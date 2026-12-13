@@ -1,0 +1,127 @@
+"""Generate a read-only local dashboard. No server, network or candidate code."""
+
+import json
+import tempfile
+from pathlib import Path
+
+from search import logs
+
+from . import records
+
+TEMPLATE = Path(__file__).with_name("dashboard.html")
+MARKER = "<!-- planner-experiment-snapshot v1 -->"
+
+
+def _fields(row, names):
+    return {name: row[name] for name in names.split()}
+
+
+def _job(job):
+    """Only embed report fields. Raw trials include private evaluator measurements."""
+    row = _fields(job, "task method seed selected_at validation_rate research_rate auc")
+    row["research"] = _fields(job["research"], "slot successes episodes")
+    row["cost"] = _fields(
+        job["usage"], "search_calls validation_calls research_calls input_tokens output_tokens"
+    )
+    row["curve"] = [
+        {
+            **_fields(point, "checkpoint charged tokens best search_rate"),
+            **_fields(point["validation"], "slot successes episodes"),
+        }
+        for point in job["curve"]
+    ]
+    row["edits"] = [
+        _fields(d, "slot parent phase eligible flagged allowed redirected votes")
+        for d in job["decisions"]
+    ]
+    if "lineage" in job:
+        row["lineage"] = [
+            _fields(
+                item,
+                "slot parent changed hold_tick grip_fraction settle_tick shortfall_fraction successes",
+            )
+            for item in job["lineage"]
+        ]
+    if "variants" in job:
+        row["variants"] = [
+            _fields(item, "slot episodes successes reached carried stable_failures")
+            for item in job["variants"]
+        ]
+    return row
+
+
+def snapshot(parent):
+    runs = []
+    for item in reversed(records.history(parent)):
+        path = Path(item["path"])
+        manifest = logs.read(path / "manifest.json")
+        spec = manifest["spec"]
+        row = _fields(item, "id mode created finished proposals total")
+        row["commit"] = (item["commit"] or "")[:7]
+        row["dirty"] = manifest["git"]["dirty"]
+        row["hypothesis"] = spec["hypothesis"]
+        row["baseline"] = spec["baseline"]
+        row["methods"] = spec["methods"]
+        row["seeds"] = spec["seeds"]
+        row["tasks"] = {
+            task: {p: len(panels[p]) for p in ("search", "validation", "research")}
+            for task, panels in spec["tasks"].items()
+        }
+        row["kind"] = (
+            "Numerical search"
+            if spec.get("peg_start")
+            else "Fixed grid"
+            if item["mode"] == "local"
+            else "Recorded search"
+            if item["mode"] == "recorded"
+            else "Model search"
+        )
+        row["budget"] = _fields(manifest["plan"]["budget"], "searches episodes live_calls")
+        if item["finished"]:
+            _, result = records.results(path)
+            note = records.conclusion(path, result)
+            row["finding"] = note["finding"] if note else None
+            row["jobs"] = [_job(j) for j in result["jobs"]]
+            row["intervals"] = {
+                task: {
+                    method: {
+                        "score": group["research_rate"]["ci95"],
+                        "difference": group["paired"]["research_rate"]["ci95"]
+                        if "paired" in group
+                        else None,
+                    }
+                    for method, group in methods.items()
+                }
+                for task, methods in result["statistics"].items()
+            }
+            row["cost"] = _fields(
+                result["usage"],
+                "search_calls validation_calls research_calls live_calls interrupted steps",
+            )
+            row["active_s"] = result.get("active_s")
+        runs.append(row)
+    if not runs:
+        raise ValueError(f"No experiment manifests found under {parent}")
+    return runs
+
+
+def render(parent, output=None):
+    """Replace only a previous generated dashboard and never an arbitrary HTML file."""
+    path = output or parent / "index.html"
+    if path.suffix.lower() != ".html":
+        raise ValueError("Choose an .html dashboard path")
+    template = TEMPLATE.read_text()
+    if path.exists() and (
+        path.resolve() == TEMPLATE.resolve() or MARKER not in path.read_text()[:100]
+    ):
+        raise FileExistsError(path)
+    data = json.dumps(snapshot(parent), allow_nan=False, separators=(",", ":"))
+    # A user-written hypothesis or conclusion must not terminate the JSON script.
+    data = data.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    page = template.replace("__EXPERIMENTS__", data)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        pending = Path(tmp) / "snapshot.html"
+        pending.write_text(page, encoding="utf-8")
+        pending.replace(path)
+    return path

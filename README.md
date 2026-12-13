@@ -6,7 +6,7 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 | Start here | What it covers |
 |---|---|
-| [Experiment manager](experiments/README.md) | Plan costs, run multiple methods and seeds, resume work and compare reports |
+| [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |
 | [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |
 | [Results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
 | [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |
@@ -55,9 +55,10 @@ export OPENBLAS_NUM_THREADS=1
 uv run --locked python -m experiments plan experiments/configs/stack-replay.json
 uv run --locked python -m experiments run experiments/configs/stack-replay.json
 uv run --locked python -m experiments history
+uv run --locked python -m experiments dashboard
 ```
 
-See the [examples and cost ceilings](experiments/README.md#design-an-iteration) for a three-method peg replay and live development designs. Live experiments require the explicit `--live` flag.
+Open `runs/experiments/index.html` in a browser to explore the results. See the [examples and cost ceilings](experiments/README.md#design-an-iteration) for a three-method peg replay and live development designs. Live experiments require the explicit `--live` flag.
 
 ## Reproduce a search
 

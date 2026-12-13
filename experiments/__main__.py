@@ -6,7 +6,7 @@ from pathlib import Path
 
 from evaluator.sandbox import SandboxUnavailable
 
-from . import audit, comparison, config, paired, records, report, runner
+from . import audit, comparison, config, dashboard, paired, records, report, runner
 
 
 def parser():
@@ -44,9 +44,12 @@ def parser():
     for name in ("analysis", "finding", "next-hypothesis"):
         note.add_argument(f"--{name}", required=True)
     history = commands.add_parser("history", help="list experiment directories and progress")
-    history.add_argument(
-        "parent", type=Path, nargs="?", default=records.REPO / "runs" / "experiments"
-    )
+    board = commands.add_parser("dashboard", help="build an offline interactive HTML snapshot")
+    for item in (history, board):
+        item.add_argument(
+            "parent", type=Path, nargs="?", default=records.REPO / "runs" / "experiments"
+        )
+    board.add_argument("--output", type=Path, help="default PARENT/index.html")
     compare = commands.add_parser(
         "compare", help="compare two finished experiments across revisions"
     )
@@ -80,6 +83,8 @@ def dispatch(args):
             else:
                 print(json.dumps(result["usage"], indent=2))
                 print("Report", report.render(root))
+        case "dashboard":
+            print("Dashboard", dashboard.render(args.parent, args.output))
         case "history":
             rows = records.history(args.parent)
             if args.json:
