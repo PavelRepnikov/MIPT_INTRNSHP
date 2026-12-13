@@ -6,7 +6,18 @@ from pathlib import Path
 
 from evaluator.sandbox import SandboxUnavailable
 
-from . import audit, comparison, config, dashboard, paired, records, report, runner, selection
+from . import (
+    audit,
+    comparison,
+    config,
+    dashboard,
+    paired,
+    parents,
+    records,
+    report,
+    runner,
+    selection,
+)
 
 
 def parser():
@@ -42,6 +53,14 @@ def parser():
         item.add_argument("--job", required=True, help="task/seed/method as shown by plan")
     replay.add_argument("--scene", type=int, required=True, help="a recorded research scene")
     replay.add_argument("--video", type=Path, help="write the verified replay to a new MP4")
+    cohort = commands.add_parser(
+        "parents",
+        help="audit phase-only decisions and freeze first eligible parent prompts offline",
+    )
+    cohort.add_argument("root", type=Path, help="completed experiment directory")
+    cohort.add_argument("--task", help="choose one task from a multi-task run")
+    cohort.add_argument("--output", type=Path, help="new JSON file with sources and paired prompts")
+    cohort.add_argument("--reference", type=Path, help="check a previously frozen cohort")
     rebuild = commands.add_parser(
         "report", help="rebuild Markdown, CSV and SVG without running searches"
     )
@@ -123,6 +142,11 @@ def dispatch(args):
             )
         case "report":
             print("Report", report.render(args.root))
+        case "parents":
+            summary = parents.freeze(
+                args.root, args.task, output=args.output, reference=args.reference
+            )
+            print(json.dumps(summary, indent=2))
         case "conclude":
             records.conclude(args.root, args.analysis, args.finding, args.next_hypothesis)
             print("Report", report.render(args.root))

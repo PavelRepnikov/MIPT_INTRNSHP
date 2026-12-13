@@ -128,6 +128,22 @@ done
 
 The [next comparison](EXPLORATION.md) adds `adaptive` only to local numerical experiments and their replays. With zero successful search scenes for the selected parent it follows clearance. Once that parent solves at least one scene, it uses the random control's `redirect_probability` on eligible placement edits. A blank draw in `decisions.csv` means this decision did not use the coin. The archived parent and the current search slot determine which rule applies. Live searches retain their original four conditions.
 
+## Inspect the first eligible parent
+
+The [parent audit](parents.py) reads a completed experiment with a phase-only arm. It verifies the journals and reports all fresh phase-only decisions, then selects the first eligible placement decision per search. It includes zero-yield searches, reports repeated sources and preserves the recommendation to keep placement as well as recommendations to change grasp. Add `--task TASK` for a multi-task run.
+
+```bash
+uv run --locked python -m experiments parents runs/experiments/peg-replay
+uv run --locked python -m experiments parents runs/experiments/peg-forward \
+  --output runs/forward-parents.json
+uv run --locked python -m experiments parents runs/experiments/peg-forward \
+  --reference runs/forward-parents.json
+```
+
+The optional new JSON includes the original source, its hash, public search evidence, reset fingerprints, the predicted decision and two prompts that differ only in which function may change. The tool reconstructs the original placement prompt for model searches. Numerical searches give hypothetical prompts for inspection. No command above contacts a provider or evaluates a child. Review the file before sharing because it contains code and prompts.
+
+In the recorded peg repair pilot, the one phase-only search supplied **no eligible parent**. Its flag rate is undefined. Across the two numerical starts, the five phase-only searches per start yielded one distinct first parent per start. All five forward selections were flagged and none of the short selections were. These repeated selections cannot estimate the flag rate for independently generated controllers. The [paired-edit protocol](../docs/PROTOCOL.md#step-8-paired-edits) requires fresh parents and a separate plan for scoring children.
+
 ## Recover a controller
 
 `export` writes the validation-selected source, including the phase driver, to a new Python file. It accepts a sealed experiment directory or the published numerical tables. The command needs no API key or simulator. For a sealed run it checks the evidence digest and the selected source hash. For a published numerical study it reads the matching `-checkpoints.csv` and `-lineage.csv` files, recomputes validation selection, reconstructs the program from the pinned ancestor and checks both source hashes. The tables must stay together.

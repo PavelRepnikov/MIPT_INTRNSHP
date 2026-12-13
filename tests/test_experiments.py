@@ -9,7 +9,7 @@ import pytest
 
 from benchmarks import deepseek, splits
 from evaluator import simulator as sim
-from experiments import analysis, audit, comparison, config, records, report, runner
+from experiments import analysis, audit, comparison, config, parents, records, report, runner
 from experiments.__main__ import dispatch, parser
 from search import evaluation, logs, population
 from search.repair import rules, tracking
@@ -742,3 +742,63 @@ def test_no_cross_task_sharing_and_plateau_keeps_earliest(tmp_path, local):
     assert calls[0]["messages"] != calls[2]["messages"]
     assert len(data["statistics"]) == 2 and all(r["selected_at"] == 1 for r in data["jobs"])
     assert len(list((root / "panels").glob("*/starts"))) == 2
+
+
+def test_first_eligible_parent_frozen_before_children(tmp_path, local, monkeypatch):
+    calls, responses = local
+    responses.extend([source(), "invalid", change("place")] * 2)
+    design = spec(slots=3, checkpoints=[1, 3], seeds=[11, 12])
+    root, _ = runner.start(save(tmp_path, design), tmp_path / "study", live=True)
+    monkeypatch.setattr(deepseek, "token", lambda: pytest.fail("No token needed"))
+    original = records.evidence_hash(root)
+    target = tmp_path / "cohort.json"
+    cli("parents", root, "--output", target)
+    data = logs.read(target)
+    counts = data["summary"]
+    assert counts["searches"] == 2 and counts["without_eligible_parent"] == 0
+    assert counts["first_eligible"]["flagged"] == 2
+    assert counts["first_eligible"]["unique_sources"] == 1
+    assert counts["all_decisions"]["eligible"] == 2  # Rejected-child retries are excluded.
+    assert len(data["evidence"]) == 1
+    for selection in data["searches"]:
+        first = selection["first"]
+        assert first["slot"] == 2 and first["parent"] == 1
+        block = data["evidence"][first["evidence"]]
+        assert logs.digest(block) == first["evidence"]
+        assert sorted(block["resets"]) == ["0", "1"]
+        grasp, place = (block["prompts"][p] for p in ("grasp", "place"))
+        assert json.dumps(grasp).replace("body of grasp.", "body of place.") == json.dumps(place)
+        for private in (
+            "layout_hash",
+            "milestones",
+            "state_hashes",
+            "private-token",
+            "private-trace",
+            "private-simulator-field",
+            "research_rate",
+            "validation_rate",
+        ):
+            assert private not in target.read_text()
+    assert parents.freeze(root, reference=target) == counts
+    with pytest.raises(FileExistsError):
+        parents.freeze(root, output=target)
+    data["searches"].pop()
+    logs.write(target, data)
+    with pytest.raises(ValueError, match="differs"):
+        parents.freeze(root, reference=target)
+    assert records.evidence_hash(root) == original and len(calls) == 6
+
+
+def test_collect_retains_search_with_no_opportunity(tmp_path, local):
+    calls, responses = local
+    responses.extend([source(), change("place")])
+    data = spec()
+    data["tasks"][TASK]["search"] = [0]
+    root, _ = runner.start(save(tmp_path, data), tmp_path / "study", live=True)
+    cohort = parents.collect(root)
+    assert cohort["summary"]["without_eligible_parent"] == 1
+    assert cohort["summary"]["all_decisions"]["flag_rate"] is None
+    assert cohort["searches"][0]["first"] is None and not cohort["evidence"]
+    with pytest.raises(ValueError, match="--task"):
+        parents.collect(root, "bad")
+    assert len(calls) == 2
