@@ -6,7 +6,7 @@ from pathlib import Path
 
 from evaluator.sandbox import SandboxUnavailable
 
-from . import audit, comparison, config, dashboard, paired, records, report, runner
+from . import audit, comparison, config, dashboard, paired, records, report, runner, selection
 
 
 def parser():
@@ -32,7 +32,14 @@ def parser():
     replay = commands.add_parser(
         "replay", help="verify a selected program and its recorded actions"
     )
-    replay.add_argument("--job", required=True, help="task/seed/method as shown by plan")
+    export = commands.add_parser(
+        "export",
+        help="recover a selected controller from a finished experiment or numerical tables",
+    )
+    export.add_argument("root", type=Path, help="experiment directory or published *-runs.csv")
+    export.add_argument("--output", type=Path, required=True, help="new .py file for the evaluator")
+    for item in (replay, export):
+        item.add_argument("--job", required=True, help="task/seed/method as shown by plan")
     replay.add_argument("--scene", type=int, required=True, help="a recorded research scene")
     replay.add_argument("--video", type=Path, help="write the verified replay to a new MP4")
     rebuild = commands.add_parser(
@@ -106,6 +113,9 @@ def dispatch(args):
                 _, result = records.results(args.root)
                 records.conclusion(args.root, result)
             print("Verified", args.root)
+        case "export":
+            policy = selection.export(args.root, args.job, args.output)
+            print(f"Exported {policy} to {args.output}")
         case "replay":
             saved = runner.replay(args.root, args.job, args.scene, args.video)
             print(

@@ -65,6 +65,21 @@ uv run --locked python -m experiments dashboard
 
 Open `runs/experiments/index.html` in a browser to explore the results. See the [examples and cost ceilings](experiments/README.md#design-an-iteration) for a three-method peg replay and live development designs. Live experiments require the explicit `--live` flag.
 
+## Try a selected peg controller
+
+The [published tables](experiments/NUMERIC.md#forward-start) let you rebuild a selected controller without rerunning the optimization. Clearance seed 804 is a successful example. The example uses its original eight development scoring layouts. Restore the policy with the first command, then run it inside the isolated evaluator. The export needs no GPU. Evaluation and replay use the simulator.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m experiments export experiments/results/peg-forward-runs.csv \
+  --job PegInsertionSide-v1/804/clearance --output runs/peg-controller.py
+uv run --locked python -m evaluator run --candidate runs/peg-controller.py \
+  --tasks PegInsertionSide-v1 --seeds 44 45 46 47 48 49 50 51 --output runs/peg-example
+uv run --locked python -m evaluator replay runs/peg-example
+```
+
+The controller scored 8/8 on those layouts. The mean over the five clearance seeds was 80%. These numbers come from local numerical evolution of one modified controller.
+
 ## Reproduce a search
 
 These commands use [recorded DeepSeek replies](benchmarks/search/stack.json) and need no key. They pause after three proposals, resume to eight, then verify the selected controller by action replay and by running its source in fresh workers. Use a new directory and video filename.

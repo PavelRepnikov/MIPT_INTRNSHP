@@ -128,6 +128,19 @@ done
 
 The [next comparison](EXPLORATION.md) adds `adaptive` only to local numerical experiments and their replays. With zero successful search scenes for the selected parent it follows clearance. Once that parent solves at least one scene, it uses the random control's `redirect_probability` on eligible placement edits. A blank draw in `decisions.csv` means this decision did not use the coin. The archived parent and the current search slot determine which rule applies. Live searches retain their original four conditions.
 
+## Recover a controller
+
+`export` writes the validation-selected source, including the phase driver, to a new Python file. It accepts a sealed experiment directory or the published numerical tables. The command needs no API key or simulator. For a sealed run it checks the evidence digest and the selected source hash. For a published numerical study it reads the matching `-checkpoints.csv` and `-lineage.csv` files, recomputes validation selection, reconstructs the program from the pinned ancestor and checks both source hashes. The tables must stay together.
+
+```bash
+uv run --locked python -m experiments export runs/experiments/stack-replay \
+  --job StackCube-v1/202601/legacy --output runs/stack-controller.py
+uv run --locked python -m experiments export experiments/results/peg-forward-runs.csv \
+  --job PegInsertionSide-v1/804/clearance --output runs/peg-controller.py
+```
+
+Use the [isolated evaluator](../README.md#try-a-selected-peg-controller) for the exported policy. A source hash checks consistency with the result. It cannot certify unfamiliar Python code for execution on the host. A job with no selected program has no source to export.
+
 ## Budget and recovery
 
 For each task and seed, reserve `methods × (slots × search scenes + checkpoints × validation scenes + research scenes)` episode slots. The live request ceiling per group is `founders + methods × (slots − founders)`. Multiply it by `max_tokens` for the maximum completion reservation. These limits cover completions. Input token counts and wall time are measured. Pricing depends on the provider. Shared responses count toward each method's attributed tokens, with a single actual request.

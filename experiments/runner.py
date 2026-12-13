@@ -14,7 +14,7 @@ from search import engine, evaluation, logs, population
 from search.repair import rules
 from search.resets import MatchedStarts
 
-from . import config, records
+from . import config, records, selection
 
 
 def _prefix(cfg, peers):
@@ -289,18 +289,11 @@ def start(spec, root=None, *, live=False, stop_after=None):
 def replay(root, key, scene, video=None):
     """Verify one scored research scene twice without changing the research record."""
     with logs.locked(root):
-        _, result = records.results(root)
-        job = next((j for j in result["jobs"] if j["key"] == key), None)
-        if job is None:
-            raise ValueError("Choose a task/seed/method listed in the experiment plan")
+        job, source = selection.from_journal(root, key)
         panel = job["research"]
         if not any(t["seed"] == scene for t in panel["trials"]):
             raise ValueError("Choose a completed research scene from this job")
-        search = root / "searches" / job["key"]
-        source = sandbox.load_source(logs.folder(search, panel["slot"]) / "program.py")
-        policy = sandbox.identifier(source)
-        if policy != panel["policy"]:
-            raise ValueError("Selection differs from the saved source")
+        policy = panel["policy"]
         path = root / "panels" / job["key"] / "research" / f"{scene}.json"
         expected = logs.read(path)
         saved, meta = recording.read(path, expected_policy=policy)

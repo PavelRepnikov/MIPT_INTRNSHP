@@ -411,6 +411,13 @@ def test_replay_selected_source_and_only_existing_research_scenes(
     responses.extend([founder, change("place")])
     root, original = runner.start(save(tmp_path, spec()), tmp_path / "a", live=True)
     key = original["jobs"][0]["key"]
+    exported = tmp_path / "source.py"
+    cli("export", root, "--job", key, "--output", exported)
+    selected = original["jobs"][0]["research"]["slot"]
+    assert (
+        exported.read_bytes()
+        == (logs.folder(root / "searches" / key, selected) / "program.py").read_bytes()
+    )
     cli("replay", root, "--job", key, "--scene", 4)
     assert f"Verified {key}, scene 4, {outcome}" in capsys.readouterr().out
     for other in (0, 3, 5, 128):
@@ -514,6 +521,8 @@ def test_empty_archive_consumes_slots_and_invalid_is_reported(tmp_path, local):
     root, r = runner.start(save(tmp_path, spec()), tmp_path / "empty", live=True)
     job = r["jobs"][0]
     assert job["selected_at"] is None and job["research"]["status"] == "empty"
+    with pytest.raises(ValueError, match="no controller"):
+        cli("export", root, "--job", job["key"], "--output", tmp_path / "empty.py")
     audited = audit.audit(root)
     assert audited["charged"] == 7 and audited["episodes"] == 0
     assert job["research_rate"] == job["auc"] == 0 and len(calls) == 2
