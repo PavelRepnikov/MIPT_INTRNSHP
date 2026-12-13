@@ -343,6 +343,26 @@ def test_replay_checks_input_frames_and_panel_outcomes(tmp_path, local):
     assert len(calls) == 2
 
 
+@pytest.mark.parametrize(
+    ("founder", "outcome"), [(source(), "terminated"), (change("grasp"), "success")]
+)
+def test_replay_selected_source_and_only_existing_research_scenes(
+    tmp_path, local, capsys, founder, outcome
+):
+    calls, responses = local
+    responses.extend([founder, change("place")])
+    root, original = runner.start(save(tmp_path, spec()), tmp_path / "a", live=True)
+    key = original["jobs"][0]["key"]
+    cli("replay", root, "--job", key, "--scene", 4)
+    assert f"Verified {key}, scene 4, {outcome}" in capsys.readouterr().out
+    for other in (0, 3, 5, 128):
+        with pytest.raises(ValueError, match="completed research"):
+            runner.replay(root, key, other)
+    with pytest.raises(ValueError, match="listed"):
+        runner.replay(root, "../bad", 4)
+    assert records.results(root)[1] == original and len(calls) == 2
+
+
 def test_same_request_shared_then_first_divergence_ends_sharing(tmp_path, local):
     calls, responses = local
     # One scene cannot trigger the repeated-failure rule, so all three edits

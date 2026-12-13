@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
-from evaluator import sandbox
+from evaluator import recording, sandbox
 from evaluator import simulator as sim
 from search import engine, evaluation, logs, population
 from search.repair import rules
@@ -284,6 +284,38 @@ def start(spec, root=None, *, live=False, stop_after=None):
         root = records.REPO / "runs" / "experiments" / plan.spec["id"]
     records.create(root, plan, tapes, spec.parent)
     return root, advance(root, live=live, stop_after=stop_after)
+
+
+def replay(root, key, scene, video=None):
+    """Verify one scored research scene twice without changing the research record."""
+    with logs.locked(root):
+        _, result = records.results(root)
+        job = next((j for j in result["jobs"] if j["key"] == key), None)
+        if job is None:
+            raise ValueError("Choose a task/seed/method listed in the experiment plan")
+        panel = job["research"]
+        if not any(t["seed"] == scene for t in panel["trials"]):
+            raise ValueError("Choose a completed research scene from this job")
+        search = root / "searches" / job["key"]
+        source = sandbox.load_source(logs.folder(search, panel["slot"]) / "program.py")
+        policy = sandbox.identifier(source)
+        if policy != panel["policy"]:
+            raise ValueError("Selection differs from the saved source")
+        path = root / "panels" / job["key"] / "research" / f"{scene}.json"
+        expected = logs.read(path)
+        saved, meta = recording.read(path, expected_policy=policy)
+        task = job["task"]
+        env = MatchedStarts(sim.make_env(task, False), root / "panels" / task, replay=True)
+        try:
+            repeated = evaluation.evaluate(env, source, scene)
+            for record in (expected, repeated):
+                del record["episode"]["elapsed_s"], record["episode"]["policy_s"], record["capture"]
+            if repeated != expected:
+                raise ValueError("Selected program diverged from the saved trial")
+            recording.replay(env, saved, meta, video)
+        finally:
+            env.close()
+        return saved
 
 
 def advance(root, *, live=False, stop_after=None):

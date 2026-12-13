@@ -58,3 +58,37 @@ Pair all eight combinations of the following settings. Vary dwell fastest, then 
 - Keep the original duration of transport or add eight approach commands before insertion. The latter uses time that would otherwise be available for release and retreat.
 
 The first direct variant must reproduce closure variant 8. Compare all 64 variant–scene pairs on native success. Use the same selection and accounting rules, separately score on validation layouts 28–31 and research layouts 80–95, and keep both zero and positive outcomes. The two new arms together cost 184 episode slots and no model calls. The source, motion choices and search scenes are shared across rounds. This is exploratory tuning of the same generated program.
+
+## Results from the second comparison
+
+The second plan was committed at `ddc1855` and implemented at `983cf94`. All 184 episodes ran in 213.68 seconds with 18,386 actions and zero model calls. All 64 search pairs tied on failure. Both methods selected their first variant after the same validation tie. See the [complete grid](results/peg-insertion.csv).
+
+| Outcome | Direct | Ramp |
+|---|---:|---:|
+| Native search insertions | 0/64 | 0/64 |
+| Tip reached the opening, private evaluator | 33/64 | 58/64 |
+| Stable failed holds near the target, sensor observer | 11/64 | 21/64 |
+| Validation insertions | 0/12 | 0/12 |
+| Selected program on the research panel | 0/16 | 1/16 |
+
+The first direct program reproduced the previous closure variant 8 on all eight layouts. All 4,992 commands and 5,056 state hashes before placement matched within the new pairs.
+
+On development scene 90, [the ramped policy succeeded at action 86](results/peg-insertion-ramp-90.mp4). The [matched direct policy timed out at action 100](results/peg-insertion-direct-90.mp4). Both were verified by running the selected source in a fresh worker and replaying its saved actions. These two examples were chosen after scoring to illustrate the single success. They provide no extra trials. This is a local variation of one DeepSeek controller with manually designed operators. The result does not establish a general advantage or an autonomous solution on the official benchmark split.
+
+### Reproduce the diagnostic evidence
+
+Run the following after [creating both experiments](README.md#local-grip-measurement-check). The first two commands check [attachment](results/peg-attachment-alignment.json) and [insertion](results/peg-insertion-alignment.json) measurements. Each replays 16 recorded search trials, verifies the action and state hashes, estimates tip offset from sensor data at placement onset and separately logs the first contacts reported by the simulator. The extra replays check existing evidence and stay outside the search budgets.
+
+```bash
+uv run --locked python -m benchmarks.peg_alignment runs/experiments/peg-attachment \
+  --reference experiments/results/peg-attachment-alignment.json
+uv run --locked python -m benchmarks.peg_alignment runs/experiments/peg-insertion --method ramp \
+  --reference experiments/results/peg-insertion-alignment.json
+for method in direct ramp
+do
+  uv run --locked python -m experiments replay runs/experiments/peg-insertion \
+    --job PegInsertionSide-v1/202601/$method --scene 90 --video "runs/$method-90.mp4"
+done
+```
+
+Among ramp variants 4 and 8 the wrist camera housing touched the fixture in 5/8 and 6/8 trials respectively. In four trials the housing touched before the peg. We inspected these variants after observing incomplete insertions. They do not estimate the population frequency of camera contact. The [Step 6 clearance proxy](../search/repair/clearance.py) evaluates finger geometry only. This suggests an identifiable missing collision body. All contact labels remain evaluator-only.

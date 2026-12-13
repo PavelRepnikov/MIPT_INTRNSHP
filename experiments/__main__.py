@@ -26,11 +26,17 @@ def parser():
             "--stop-after", type=int, help="pause after this many total proposal slots"
         )
     check = commands.add_parser("verify", help="check the completed result and raw evidence")
+    replay = commands.add_parser(
+        "replay", help="verify a selected program and its recorded actions"
+    )
+    replay.add_argument("--job", required=True, help="task/seed/method as shown by plan")
+    replay.add_argument("--scene", type=int, required=True, help="a recorded research scene")
+    replay.add_argument("--video", type=Path, help="write the verified replay to a new MP4")
     rebuild = commands.add_parser(
         "report", help="rebuild Markdown, CSV and SVG without running searches"
     )
     note = commands.add_parser("conclude", help="append one interpretation to a finished study")
-    for item in (resume, check, rebuild, note):
+    for item in (resume, check, replay, rebuild, note):
         item.add_argument("root", type=Path, help="experiment directory")
     for name in ("analysis", "finding", "next-hypothesis"):
         note.add_argument(f"--{name}", required=True)
@@ -83,6 +89,11 @@ def dispatch(args):
             _, result = records.results(args.root)
             records.conclusion(args.root, result)
             print("Verified", args.root)
+        case "replay":
+            saved = runner.replay(args.root, args.job, args.scene, args.video)
+            print(
+                f"Verified {args.job}, scene {args.scene}, {saved.outcome} after {len(saved.actions)} actions"
+            )
         case "report":
             print("Report", report.render(args.root))
         case "conclude":
