@@ -173,7 +173,9 @@ uv run --locked python -m experiments resume runs/experiments/peg-quick --live
 
 `--stop-after` is an absolute proposal count across all jobs in the printed order. Stopping at the total also runs scoring. Prefer a scheduled stop between slots. Each experiment has one writer. Resume uses saved inputs and verifies the implementation and lockfile. A missing reserved search stops recovery. Restore its original journal before retrying.
 
-If the process lost a live reply, resume charges the attempt with unknown usage and skips resending it. Interrupted simulator attempts consume budget. Incomplete panels receive zero credit and the report labels the evidence incomplete. An interrupted or divergent recorded search can fail its exact decision check. Start a new recorded run in a fresh directory for an independent attempt at exact reproduction. Active time sums measured sessions, excludes pauses and report rendering, and can undercount a process killed before it wrote its timing record.
+If the process lost a live reply, resume charges the attempt with unknown usage and skips resending it. Interrupted simulator attempts consume budget. Incomplete panels receive zero credit and the report labels the evidence incomplete. An interrupted or divergent recorded search can fail its exact decision check. Start a new recorded run in a fresh directory for an independent attempt at exact reproduction.
+
+Active time sums measured sessions and excludes pauses and report rendering. The manager checkpoints it after each proposal and validation or research panel. After a sudden stop the next session preserves the last checkpoint and marks elapsed time as a lower bound in the report and dashboard. Runs made before this feature measured only sessions that ended cleanly.
 
 ## Use the research record
 
@@ -184,6 +186,7 @@ A completed directory includes the following files. Keep the whole directory for
 | `manifest.json`, `inputs.json` | Design, job order, budget, Git revision and dirty status, code and split fingerprints, runtime versions, visible GPU details and frozen responses for recorded runs |
 | `searches/`, `panels/` | Individual search journals, isolated source, scoring trials and reset references. These contain evaluator-only measurements. |
 | `results.json` | Evidence digest, individual outcomes, private milestone counts, per-method estimates, paired differences and accounting |
+| `timing.json` | Active seconds, whether a session is open and whether any session ended without a final checkpoint |
 | `report.md`, `*.svg` | Summary, failure reasons, eligibility rates and per-task plots |
 | `runs.csv`, `checkpoints.csv`, `decisions.csv` | One row per search, checkpoint or fresh edit decision. The last file appears only when there are decisions. |
 | `panels.csv` | Every assigned validation and research scene with the selected program, outcome, credited score, steps and hashes of the actions and reset. Missing trials have blank outcomes. Empty and interrupted panels earn zero, including any trials completed before interruption. |

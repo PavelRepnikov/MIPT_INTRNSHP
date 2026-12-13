@@ -188,7 +188,10 @@ def audit(root):
     inputs = logs.read(root / "inputs.json")["transcripts"]
     _check(logs.digest(inputs), manifest["inputs"], "frozen input transcripts")
     config.check_tapes(plan, inputs)
-    _check(logs.read(root / "timing.json")["active_s"], result["active_s"], "active time")
+    timing = logs.read(root / "timing.json")
+    _check(timing["active_s"], result["active_s"], "active time")
+    _check(timing.get("running", False), False, "unfinished timing session")
+    _check(timing.get("partial", False), result.get("partial_time", False), "partial time")
     _check([job.key for job in plan.jobs], [job["key"] for job in result["jobs"]], "job order")
     counts = dict.fromkeys(("episodes", "actions", "state_hashes", "successes"), 0)
     resets, rebuilt = {}, []

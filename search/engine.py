@@ -198,7 +198,7 @@ def export(root, output):
         logs.write(output, {"config": settings, "turns": turns})
 
 
-def advance(root, *, stop_after=None):
+def advance(root, *, stop_after=None, on_checkpoint=None):
     """Run up to an absolute slot boundary. Re-opening a finished run is a no-op."""
     with logs.locked(root):
         config, state, tape = logs.load(root)
@@ -269,6 +269,8 @@ def advance(root, *, stop_after=None):
                 row["artifacts"] = logs.artifacts(path)
                 history.append(row)
                 state = logs.save(root, config, history, elapsed + time.perf_counter() - started)
+                if on_checkpoint:
+                    on_checkpoint()
                 print(
                     f"Slot {slot}/{config.slots} {row['operation']} parent={row['parent']} "
                     f"allowed={row.get('edit', {}).get('allowed') or 'any'} "

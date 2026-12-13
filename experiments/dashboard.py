@@ -110,6 +110,7 @@ def snapshot(parent):
                 "search_calls validation_calls research_calls live_calls interrupted steps",
             )
             row["active_s"] = result.get("active_s")
+            row["partial_time"] = result.get("partial_time", False)
         runs.append(row)
     if not runs:
         raise ValueError(f"No experiment manifests found under {parent}")

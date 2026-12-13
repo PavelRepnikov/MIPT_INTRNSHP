@@ -359,7 +359,13 @@ def render(root):
             + (" · [Offline replay plan](replay.json)" if result["replayable"] else ""),
         ]
         if "active_s" in result:
-            lines.append(f"- Active wall time was {result['active_s']:.2f} s across sessions.")
+            if result.get("partial_time"):
+                lines.append(
+                    f"- Recorded at least {result['active_s']:.2f} s of active wall time. "
+                    "A session ended without a final timing checkpoint."
+                )
+            else:
+                lines.append(f"- Active wall time was {result['active_s']:.2f} s across sessions.")
         if "peg_start" in spec:
             lines += [
                 "",

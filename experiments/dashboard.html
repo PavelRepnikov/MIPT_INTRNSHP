@@ -335,7 +335,7 @@ function select(index) {
   r.seeds.forEach(s=>option($("seed"),s,s));
   const stats=[
     ["Proposals",ratio(r.proposals,r.total)],["Episodes run",ratio(calls(r.cost),r.budget.episodes)],
-    ["Live requests",format(r.cost.live_calls)],["Active time",elapsed(r.active_s)]
+    ["Live requests",format(r.cost.live_calls)],["Active time",(r.partial_time?"≥ ":"")+elapsed(r.active_s)]
   ];
   $("totals").replaceChildren();
   for(const [name,value] of stats) {

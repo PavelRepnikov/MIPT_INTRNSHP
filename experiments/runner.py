@@ -3,7 +3,6 @@
 import json
 import shutil
 import tempfile
-import time
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -94,7 +93,7 @@ def _open_search(root, job, tape, prefix):
     return path, state
 
 
-def _searches(root, plan, tapes, stop):
+def _searches(root, plan, tapes, stop, checkpoint):
     """No validation outcomes exist when this stage generates the next proposal."""
     states, peers, resets = {}, {}, {}
     for index, job in enumerate(plan.jobs):
@@ -110,7 +109,7 @@ def _searches(root, plan, tapes, stop):
         if len(state["history"]) < limit:
             _copy_starts(reference, path / "starts", cfg.scenes)
             print(f"Search {index + 1}/{len(plan.jobs)} {job.key}", flush=True)
-            state = engine.advance(path, stop_after=limit)
+            state = engine.advance(path, stop_after=limit, on_checkpoint=checkpoint)
         if len(state["history"]) < cfg.slots:
             break
         _copy_starts(path / "starts", reference, cfg.scenes)
@@ -153,7 +152,7 @@ def _panel(env, path, search, candidate, scenes):
     return result
 
 
-def _score(root, env, job, state, checkpoints):
+def _score(root, env, job, state, checkpoints, checkpoint):
     cfg = job.config
     search = root / "searches" / job.key
     path = root / "panels" / job.key
@@ -164,6 +163,7 @@ def _score(root, env, job, state, checkpoints):
         elites = population.archive(prefix, cfg.elite_size)
         best = rows[elites[0] - 1] if elites else None
         validation = _panel(env, path / str(slot), search, best, job.validation)
+        checkpoint()
         cumulative = population.summary(cfg, prefix)
         curve.append(
             {
@@ -181,6 +181,7 @@ def _score(root, env, job, state, checkpoints):
     chosen = max(available, key=lambda p: p["validation"]["successes"], default=None)
     candidate = rows[chosen["validation"]["slot"] - 1] if chosen else None
     research = _panel(env, path / "research", search, candidate, job.research)
+    checkpoint()
     return {
         "key": job.key,
         "task": cfg.task,
@@ -247,7 +248,7 @@ def _bundle(root, plan, outcomes):
     tmp.replace(root / "replay.json")
 
 
-def _scores(root, plan, states):
+def _scores(root, plan, states, checkpoint):
     from .analysis import metrics
 
     jobs = []
@@ -261,7 +262,7 @@ def _scores(root, plan, states):
                     continue
                 print(f"Score {job.key}", flush=True)
                 state = states[job.key]
-                row = _score(root, env, job, state, plan.spec["checkpoints"])
+                row = _score(root, env, job, state, plan.spec["checkpoints"], checkpoint)
                 for panel in [p["validation"] for p in row["curve"]] + [row["research"]]:
                     _check_resets(resets, task, panel["trials"])
                 jobs.append(metrics(root, job, state, row))
@@ -321,15 +322,12 @@ def advance(root, *, live=False, stop_after=None):
         manifest, plan, tapes = records.inputs(root)
         _check_boundaries(plan, live, stop_after)
         stop = stop_after or plan.budget["proposals"]
-        timing = root / "timing.json"
-        active = logs.read(timing)["active_s"] if timing.exists() else 0
-        start_time = time.perf_counter()
-        try:
-            states = _searches(root, plan, tapes, stop)
+        with records.ActiveTimer(root) as timer:
+            states = _searches(root, plan, tapes, stop, timer.checkpoint)
             if stop < plan.budget["proposals"]:
                 return None
 
-            jobs = _scores(root, plan, states)
+            jobs = _scores(root, plan, states, timer.checkpoint)
             summary = aggregate(plan, jobs)
             outcomes = _outcomes(jobs)
             if "replay" in plan.spec and plan.spec["replay"]["outcomes"] != outcomes:
@@ -339,15 +337,13 @@ def advance(root, *, live=False, stop_after=None):
             replayable = not summary["usage"]["interrupted"]
             if replayable:
                 _bundle(root, plan, outcomes)
-        finally:
-            active += time.perf_counter() - start_time
-            logs.write(timing, {"active_s": active})
         if manifest["code"] != records.code():
             raise ValueError("Code changed during the experiment. Restore the original checkout.")
         result = {
             "manifest": logs.digest(manifest),
             "finished": records.now(),
-            "active_s": active,
+            "active_s": timer.active_s,
+            "partial_time": timer.partial,
             "outcomes": outcomes,
             "evidence": records.evidence_hash(root),
             "replayable": replayable,

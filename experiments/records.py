@@ -3,6 +3,7 @@
 import hashlib
 import platform
 import subprocess
+import time
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -18,6 +19,31 @@ REPO = HERE.parent
 
 def now():
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+class ActiveTimer:
+    """Checkpoint measured sessions under the run lock. An unclosed one leaves a lower bound."""
+
+    def __init__(self, root):
+        self.path = root / "timing.json"
+
+    def __enter__(self):
+        prior = logs.read(self.path) if self.path.exists() else {}
+        self.previous = prior.get("active_s", 0)
+        self.partial = prior.get("partial", False) or prior.get("running", False)
+        self.started = time.perf_counter()
+        self.checkpoint()
+        return self
+
+    def checkpoint(self, running=True):
+        self.active_s = self.previous + (time.perf_counter() - self.started)
+        logs.write(
+            self.path,
+            {"active_s": self.active_s, "running": running, "partial": self.partial},
+        )
+
+    def __exit__(self, *exc):
+        self.checkpoint(running=False)
 
 
 def _git(*args):

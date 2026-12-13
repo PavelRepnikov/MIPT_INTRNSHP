@@ -1,7 +1,6 @@
 """Evaluate prespecified, validated programs on one matched development panel."""
 
 import copy
-import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -159,38 +158,24 @@ def run(root, spec, programs, contrasts, *, implementation, resume=False, keep_m
             if saved["evidence"] != _evidence(root):
                 raise ValueError("Saved trials changed")
             return saved["results"]
-        start = time.perf_counter()
-        timing = root / "timing.json"
-        prior = logs.read(timing) if timing.exists() else {}
-        active = prior.get("active_s", 0)
-        partial_time = prior.get("partial", False) or prior.get("running", False)
-
-        def checkpoint(running=True):
-            elapsed = active + (time.perf_counter() - start)
-            logs.write(timing, {"active_s": elapsed, "running": running, "partial": partial_time})
-            return elapsed
-
-        checkpoint()
-        try:
+        with records.ActiveTimer(root) as timer:
             cells = _collect(
                 root,
                 spec["task"],
                 scenes,
                 programs,
                 keep_missing=keep_missing,
-                checkpoint=checkpoint,
+                checkpoint=timer.checkpoint,
             )
             if sum(c["episodes"] for c in cells.values()) != spec["episode_cap"]:
                 raise ValueError("Incomplete panel")
             result = _summarize(spec, cells, contrasts)
-        finally:
-            elapsed = checkpoint(running=False)
         logs.write(
             path,
             {
                 "results": result,
-                "session_s": elapsed,
-                "partial_time": partial_time,
+                "session_s": timer.active_s,
+                "partial_time": timer.partial,
                 "evidence": _evidence(root),
             },
         )
