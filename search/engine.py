@@ -7,7 +7,7 @@ from benchmarks import deepseek
 from evaluator import sandbox
 from evaluator import simulator as sim
 
-from . import evaluation, logs, model, population, program, variation
+from . import evaluation, logs, model, numeric, population, program, variation
 from .repair import rules
 from .resets import MatchedStarts
 
@@ -50,18 +50,21 @@ def _request(root, config, history):
         else:
             previous = logs.read(logs.folder(root, parent_id) / "response.json")
             content = previous["generation"]["source"]
-    body = model.request(
-        config.task,
-        config.max_tokens,
-        parent=parent,
-        content=content,
-        instruction=instruction,
-        edit=edit,
-        rejected=rejected,
-        repair=bool(config.condition),
-        camera_clearance=config.camera_clearance,
-        placement_entry=config.placement_entry,
-    )
+    if config.peg_start:
+        body = numeric.parameters(config, history, edit)
+    else:
+        body = model.request(
+            config.task,
+            config.max_tokens,
+            parent=parent,
+            content=content,
+            instruction=instruction,
+            edit=edit,
+            rejected=rejected,
+            repair=bool(config.condition),
+            camera_clearance=config.camera_clearance,
+            placement_entry=config.placement_entry,
+        )
     request = {"slot": len(history) + 1, "operation": operation, "parent": parent_id, "body": body}
     if edit:
         request["edit"] = edit
@@ -158,7 +161,11 @@ def decision(row):
         diagnostics["ik_calls"] = [trial["ik_calls"] for trial in row["trials"]]
     return {
         **diagnostics,
-        **{key: row[key] for key in ("edit", "changed", "recovered", "lost") if key in row},
+        **{
+            key: row[key]
+            for key in ("edit", "changed", "recovered", "lost", "parameters")
+            if key in row
+        },
         "slot": row["slot"],
         "parent": row["parent"],
         "operation": row["operation"],
@@ -210,6 +217,11 @@ def advance(root, *, stop_after=None):
                     local = {"request": logs.digest(request), "generation": proposal}
                 else:
                     request = _request(root, config, history)
+                    if config.peg_start:
+                        local = {
+                            "request": logs.digest(request),
+                            "generation": numeric.proposal(request["body"]),
+                        }
                 slot = request["slot"]
                 path = logs.folder(root, slot)
                 path.mkdir(exist_ok=True, parents=True)
@@ -226,6 +238,8 @@ def advance(root, *, stop_after=None):
                 if local is not None and generation != local["generation"]:
                     raise ValueError("Local proposal differs from its fixed design")
                 row, source = _prepare(path, request, generation, history)
+                if config.peg_start:
+                    row["parameters"] = request["body"]
                 if config.condition:
                     row["origin"] = "transcript" if tape else "shared" if shared else "live"
                     if local is not None:

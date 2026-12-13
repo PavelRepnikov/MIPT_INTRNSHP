@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from benchmarks import splits
 from evaluator import simulator as sim
 
-from . import variation
+from . import numeric, variation
 from .repair.rules import METHODS
 
 TASKS = (*sim.WARMUPS, sim.PEG, sim.PROCEDURAL, sim.TOOLHANG)
@@ -34,6 +34,7 @@ class Config:
     variation: str | None = None
     camera_clearance: bool = False
     placement_entry: bool = False
+    peg_start: str | None = None
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
@@ -55,6 +56,15 @@ class Config:
         ):
             raise ValueError(
                 "Placement entry requires camera clearance for the development peg task"
+            )
+        if self.peg_start is not None and (
+            self.peg_start not in numeric.STARTS
+            or not self.placement_entry
+            or self.founders != 1
+            or self.slots > numeric.SLOTS
+        ):
+            raise ValueError(
+                f"Numeric peg search requires a registered start, placement entry, one founder and at most {numeric.SLOTS} slots"
             )
         if self.variation is not None and (
             self.variation not in variation.METHODS

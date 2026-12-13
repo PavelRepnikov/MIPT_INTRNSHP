@@ -95,6 +95,33 @@ def _sweep(jobs):
     }
 
 
+def _lineage(cfg, history):
+    best = 0
+    for row in history:
+        edit = row.get("edit", {})
+        rate = row["successes"] / len(cfg.scenes) if row["status"] == "evaluated" else 0
+        best = max(best, rate)
+        yield {
+            "start": cfg.peg_start,
+            "task": cfg.task,
+            "method": cfg.condition,
+            "seed": cfg.seed,
+            "slot": row["slot"],
+            "parent": edit.get("anchor"),
+            "allowed": edit.get("allowed"),
+            "changed": ",".join(row.get("changed", ())),
+            "status": row["status"],
+            "policy": row.get("policy"),
+            "hold_tick": row["parameters"]["perceive"],
+            "grip_fraction": row["parameters"]["grasp"],
+            "settle_tick": row["parameters"]["transport"],
+            "shortfall_fraction": row["parameters"]["place"],
+            "charged": len(cfg.scenes) * row["slot"],
+            "successes": row["successes"],
+            "best": best,
+        }
+
+
 def metrics(root, job, state, result):
     cfg = job.config
     history = state["history"]
@@ -177,6 +204,8 @@ def metrics(root, job, state, result):
     if cfg.variation:
         result["founders"] = [variation.PARENT]
         result["variants"] = [_variant(cfg, row) for row in history]
+    if cfg.peg_start:
+        result["lineage"] = list(_lineage(cfg, history))
     return result
 
 

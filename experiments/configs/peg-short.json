@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "peg-short",
+  "mode": "local",
+  "peg_start": "short",
+  "hypothesis": "With a rear grip and short placement, the geometry rule retains useful placement edits more often than random redirection.",
+  "motivation": "Compare numerical repair decisions from a shared controller. Search seeds vary local edits and parent selection. Both starts descend from the same generated input.",
+  "methods": ["phase", "clearance", "random"],
+  "baseline": "phase",
+  "seeds": [801, 802, 803, 804, 805],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [36, 37, 38, 39],
+      "research": [44, 45, 46, 47, 48, 49, 50, 51],
+      "camera_clearance": true,
+      "placement_entry": true,
+      "redirect_probability": 0.5
+    }
+  },
+  "slots": 6,
+  "founders": 1,
+  "elite_size": 5,
+  "checkpoints": [1, 3, 6],
+  "budget": {
+    "episodes": 1020,
+    "live_calls": 0,
+    "completion_tokens": 0
+  }
+}

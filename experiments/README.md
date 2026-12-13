@@ -38,6 +38,8 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Local grip measurement check](configs/peg-attachment.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Local insertion motion check](configs/peg-insertion.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Wrist camera clearance](configs/peg-housing.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
+| [Numerical search, forward grip](configs/peg-forward.json) | 1 × 3 × 5 × 6 | 720 + 180 + 120 | 0 |
+| [Numerical search, short stroke](configs/peg-short.json) | 1 × 3 × 5 × 6 | 720 + 180 + 120 | 0 |
 | [Quick peg pilot](configs/peg-quick.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Camera-aware peg pilot](configs/peg-camera.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Peg pilot with pre-placement measurements](configs/peg-entry.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
@@ -54,7 +56,8 @@ The live designs are starting points for [feasibility work](../docs/PROTOCOL.md#
 | Field | Meaning |
 |---|---|
 | `schema`, `id`, `hypothesis`, `motivation` | Use schema 1 and a short identifier made of letters, digits, hyphens and underscores. Describe the prediction and why it matters. These notes stay local. |
-| `mode` | `recorded` requires a complete transcript for every job. `live` requires an explicit `--live` on start and resume. `local` runs the [fixed-parent comparison](ATTACHMENT.md). |
+| `mode` | `recorded` requires a complete transcript for every job. `live` requires an explicit `--live` on start and resume. `local` runs a [fixed grid](ATTACHMENT.md) or an [adaptive numerical search](NUMERIC.md). |
+| `peg_start` | For numerical searches use `forward` or `short`. Requires one founder, both camera options and at most nine proposal slots. Each editable parameter has nine possible values. |
 | `tasks` | Map task IDs to three disjoint, nonempty lists of development seeds. Each task gets its own panels. All methods and repetitions share them. |
 | `camera_clearance` | Optional boolean inside the peg task. Include the wrist camera in [development repair geometry](../search/REPAIR.md#camera-housing) and explain its size and sensor timing to every method. Default false. |
 | `placement_entry` | Optional boolean inside the peg task. Requires `camera_clearance`. Use [two fits before placement](ENTRY.md) for all clearance votes. Default false. |
@@ -93,6 +96,20 @@ The [housing comparison](HOUSING.md) runs with `uv run --locked python -m experi
 
 In the [four-program check](HOUSING.md#matched-results), the grip with room for the camera and a wrist refit solved 14/16 additional layouts. [Reproduce the check](HOUSING.md#reproduce-the-checks) from the frozen source hashes. The local sweep changed the controller directly. The live `peg-camera` template instead lets DeepSeek propose the controller and measures potential grasp votes under phase-only editing. Its preflight budget is 276 episodes, 30 requests and at most 122,880 completion tokens. It has not been run.
 
+### Evolve parameters without a key
+
+The [numerical experiment](NUMERIC.md) uses the normal archive, parent selection, first failures and edit permissions. A [local operator](../search/numeric.py) mutates one parameter of the permitted function. Each job begins with a specified derivative of the same original program. These seeds measure variation in numerical edits and parent selection. They do not measure variation between independently generated controllers.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+for start in forward short
+do
+  uv run --locked python -m experiments plan "experiments/configs/peg-$start.json"
+  uv run --locked python -m experiments run "experiments/configs/peg-$start.json"
+  uv run --locked python -m experiments verify "runs/experiments/peg-$start"
+done
+```
+
 ## Budget and recovery
 
 For each task and seed, reserve `methods × (slots × search scenes + checkpoints × validation scenes + research scenes)` episode slots. The live request ceiling per group is `founders + methods × (slots − founders)`. Multiply it by `max_tokens` for the maximum completion reservation. These limits cover completions. Input token counts and wall time are measured. Pricing depends on the provider. Shared responses count toward each method's attributed tokens, with a single actual request.
@@ -123,6 +140,7 @@ A completed directory includes the following files. Keep the whole directory for
 | `report.md`, `*.svg` | Summary, failure reasons, eligibility rates and per-task plots |
 | `runs.csv`, `checkpoints.csv`, `decisions.csv` | One row per search, checkpoint or fresh edit decision. The last file appears only when there are decisions. |
 | `variants.csv` | For the fixed-parent sweep, the parameters, source hash, status and solved scenes of every variant. |
+| `lineage.csv` | For numerical searches, each proposal's parent, edit permission, actual function changed, four parameters, source hash, status, successes and best search rate so far. |
 | `replay.json`, `transcripts/`, `panels/<task>/starts/*.bin` | A portable recorded configuration, model responses and public reset observations for complete runs. Preserve their relative paths. |
 | `conclusion.json` | Optional interpretation linked to the exact result. Can be written once. |
 

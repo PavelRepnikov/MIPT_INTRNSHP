@@ -29,6 +29,7 @@ def draw(path, task, jobs, stats):
     fig.subplots_adjust(left=0.056, right=0.965, bottom=0.22, top=0.73, wspace=0.37)
     ink = "#162e3e"
     local = "variants" in jobs[0]
+    numeric = "lineage" in jobs[0]
     fig.text(0.055, 0.92, task, fontsize=16, color=ink, weight="bold")
     fig.text(
         0.055,
@@ -64,11 +65,16 @@ def draw(path, task, jobs, stats):
                 ax.set_xticks(x)
                 ax.scatter(x + (index - 0.5) * 0.34, y, marker=marker, color=color, s=34)
             continue
+        series = "curve"
+        if numeric and ax is middle:
+            series = "lineage"
+            metric = "charged"
+            ax.set_xlabel("Charged episodes · best search success")
         for method in stats:
             color, marker, style = STYLE[method]
             runs = [r for r in jobs if r["method"] == method]
-            x = np.array([[0, *[p[metric] for p in j["curve"]]] for j in runs])
-            y = np.array([[0, *[100 * p["best"] for p in j["curve"]]] for j in runs])
+            x = np.array([[0, *[p[metric] for p in j[series]]] for j in runs])
+            y = np.array([[0, *[100 * p["best"] for p in j[series]]] for j in runs])
             if len(runs) > 1:
                 ax.plot(x.T, y.T, color=color, alpha=0.16, linewidth=1)
             ax.plot(
@@ -82,11 +88,11 @@ def draw(path, task, jobs, stats):
                 color=color,
                 clip_on=False,
             )
-        if not any(j["validation_rate"] for j in jobs):
+        if not any(p["best"] for j in jobs for p in j[series]):
             ax.text(
                 0.5,
                 0.47,
-                "No validation successes",
+                "No search successes" if series == "lineage" else "No validation successes",
                 ha="center",
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 3},
                 color="#587481",
@@ -140,6 +146,12 @@ def draw(path, task, jobs, stats):
     )
     if local:
         caption = "One recorded program. Both methods use the same numeric variants and scenes. No independent repetitions."
+    if numeric:
+        start = jobs[0]["lineage"][0]["start"]
+        caption = (
+            f"Shared {start} start. {repetitions} local searches per method. Thin lines show runs. "
+            "Intervals describe variation across numerical search seeds."
+        )
     fig.text(0.055, 0.035, caption, fontsize=9, color="#516677")
     with mpl.rc_context({"svg.hashsalt": "mipt-airi", "svg.fonttype": "none"}):
         fig.savefig(path, format="svg", metadata={"Date": None, "Title": task})

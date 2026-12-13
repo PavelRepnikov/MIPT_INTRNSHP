@@ -9,7 +9,7 @@ from pathlib import Path
 
 from evaluator import sandbox
 
-from . import model
+from . import model, numeric, variation
 from .population import Config, summary
 
 
@@ -90,6 +90,7 @@ def _founders(config, source):
         "elite_size",
         "camera_clearance",
         "placement_entry",
+        "peg_start",
     )
     if any(getattr(config, k) != getattr(original, k) for k in fields):
         raise ValueError("The founder task, scenes, seed and generation settings must match")
@@ -118,6 +119,12 @@ def _founders(config, source):
         }
         for turn in initial
     ]
+
+
+def generator(config):
+    if config.variation:
+        return variation.operator(config.variation)
+    return numeric.OPERATOR if config.peg_start else model.MODEL
 
 
 def create(root, config, tape=None, *, founders_from=None, shared_prefix=None):
@@ -154,7 +161,7 @@ def create(root, config, tape=None, *, founders_from=None, shared_prefix=None):
         "config": config.settings(),
         "code": code_hash(),
         "worker_limits": sandbox.LIMITS,
-        "model": model.MODEL,
+        "model": generator(config),
         "responses": digest(tape) if tape is not None else None,
     }
     if tape is not None:

@@ -76,6 +76,8 @@ def _tables(root, jobs):
     _csv(root / "checkpoints.csv", checkpoints)
     if decisions:
         _csv(root / "decisions.csv", decisions)
+    if "lineage" in jobs[0]:
+        _csv(root / "lineage.csv", [row for job in jobs for row in job["lineage"]])
     if "variants" in jobs[0]:
         _csv(
             root / "variants.csv",
@@ -317,6 +319,16 @@ def render(root):
         ]
         if "active_s" in result:
             lines.append(f"- Active wall time was {result['active_s']:.2f} s across sessions.")
+        if "peg_start" in spec:
+            lines += [
+                "",
+                (
+                    f"**Numerical search from the {spec['peg_start']} start.** "
+                    "All runs share one modified controller. The search seeds vary local edits and "
+                    "parent selection. Intervals describe only that variation, with the controller "
+                    "and layouts fixed. [Inspect every edit and its parent](lineage.csv)."
+                ),
+            ]
         if usage["interrupted"]:
             lines += [
                 "",

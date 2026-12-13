@@ -10,7 +10,7 @@ from pathlib import Path
 from benchmarks import splits
 from evaluator import protocol
 from evaluator import simulator as sim
-from search import logs, population, variation
+from search import logs, numeric, population, variation
 from search.repair import rules
 
 
@@ -125,7 +125,15 @@ def build(spec):
             "checkpoints",
             "budget",
         ),
-        ("founders", "elite_size", "max_tokens", "max_prompt_bytes", "transcripts", "replay"),
+        (
+            "founders",
+            "elite_size",
+            "max_tokens",
+            "max_prompt_bytes",
+            "transcripts",
+            "replay",
+            "peg_start",
+        ),
     )
     if type(spec["schema"]) is not int or spec["schema"] != 1:
         raise ValueError("Expected experiment schema 1")
@@ -141,7 +149,15 @@ def build(spec):
     live = spec["mode"] == "live"
     methods = _list(spec["methods"], "methods", str)
     sweep = bool(set(methods).intersection(variation.METHODS))
-    if sweep:
+    if "peg_start" in spec:
+        if (
+            live
+            or not isinstance(spec["peg_start"], str)
+            or spec["peg_start"] not in numeric.STARTS
+            or set(methods) - set(rules.METHODS)
+        ):
+            raise ValueError("Choose a registered offline peg start and repair methods")
+    elif sweep:
         if live or spec["baseline"] != variation.pair(methods)[0]:
             raise ValueError("Use the registered offline pair and baseline")
     elif spec["mode"] == "local":
@@ -181,6 +197,7 @@ def build(spec):
                     variation=method if sweep else None,
                     camera_clearance=panels.get("camera_clearance", False),
                     placement_entry=panels.get("placement_entry", False),
+                    peg_start=spec.get("peg_start"),
                     redirect_probability=panels.get("redirect_probability")
                     if method == "random"
                     else None,
@@ -245,7 +262,7 @@ def build(spec):
 def read(path: Path):
     plan = build(json.loads(path.read_text(), object_pairs_hook=_unique))
     tapes = {}
-    if plan.jobs[0].config.variation:
+    if plan.jobs[0].config.variation or plan.jobs[0].config.peg_start:
         variation.original()
     if plan.recorded:
         for job in plan.jobs:
@@ -300,6 +317,11 @@ def check_tapes(plan, tapes):
                 if turn["request"] != logs.digest(request) or turn["generation"] != generation:
                     raise ValueError("Local replay differs from the fixed grid")
             continue
+        if cfg.peg_start:
+            for turn in turns:
+                params = turn["decision"].get("parameters")
+                if not isinstance(params, dict) or numeric.proposal(params) != turn["generation"]:
+                    raise ValueError("Local proposal differs from its numeric settings")
         first = turns[: cfg.founders]
         if first != groups.setdefault((cfg.task, cfg.seed), first):
             raise ValueError(f"Unmatched founder transcripts in {job.key}")
