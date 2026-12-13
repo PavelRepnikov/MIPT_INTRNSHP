@@ -1,0 +1,30 @@
+[project]
+name = "mipt-airi"
+version = "0.1.0"
+description = "Evaluation harness for evolutionary robot motion planning"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "gymnasium==1.1.1",
+    "imageio[ffmpeg]>=2.36,<3",
+    "mani-skill==3.0.1",
+    "numpy==1.26.4",
+    "sapien==3.0.3",
+    "torch==2.13.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.4,<10", "ruff>=0.12"]
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not sim'"
+markers = ["sim: integration tests that require ManiSkill and a Vulkan GPU"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]

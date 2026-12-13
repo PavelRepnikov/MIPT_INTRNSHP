@@ -1,6 +1,6 @@
 # Evolutionary discovery of robot motion planners
 
-Plan after the [literature review](references/REVIEW.md) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). Step 1 is complete. **Next up is the evaluator pilot.** Tasks, thresholds and budgets remain provisional until that pilot.
+Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). The [literature review](references/REVIEW.md) and [warm-up evaluator](README.md#local-evaluator-check) are complete. **Next up is isolation for generated policies.** Benchmark tasks, thresholds and budgets remain provisional until the hard-task pilot.
 
 ## Goal and hypothesis
 
@@ -13,7 +13,7 @@ An insertion can fail because the fingers hit the fixture. The grasp may have pa
 ## Work sequence
 
 1. **Check novelty — complete.** [The evidence review](references/REVIEW.md) compares all 11 references and eight additional studies. ASPIRE already evolves programs from traces, RAX revises failed skills and RAPID verifies reusable phases. GigaEvo-Robotics and SCOPE further narrow the question to how goal geometry determines which function evolution may change.
-2. **Build the evaluator first.** Pin ManiSkill, robot, controller, assets and renderer. Run StackCube-v1 then StackPyramid-v1. Verify seeded resets, success flags, timeouts, video and replay. Use a simple smoke policy to check the interface. Exclude these tasks from headline results. Record per-environment seeds, reconfiguration schedule and a private initial-scene fingerprint. Check that matched trials start alike and randomized trials vary in intended properties.
+2. **Build the evaluator — complete.** The [evaluator](evaluator/) runs StackCube-v1 and StackPyramid-v1 with locked packages, seeded reconfiguration, calibrated RGB-D, native success and time limits. It records settings, robot asset hash, private initial layout and state digests, actions, outcomes, timings and optional video. [Integration tests](tests/test_maniskill.py) verify geometry variation, repeatability, native success and timeouts. Smoke and handwritten RGB-D checks replayed 2,032 actions across 16 episodes. Both warm-ups stay outside the final benchmark.
 3. **Enforce the sensor boundary.** Give generated programs calibrated RGB-D, proprioception and a narrow API for perception, IK, gripper commands and motion. Estimate poses from depth and known geometry. Keep simulator handles, object poses, segmentation IDs and full state inside the evaluator. Run candidates in isolated workers with resource limits and no network. Test that observation payloads, prompts and runtime calls cannot expose privileged state. Keep privileged diagnostics offline.
 4. **Pilot the hard tasks.** Start with two [documented ManiSkill environments](https://maniskill.readthedocs.io/en/latest/tasks/table_top_gripper/). Confirm reset diversity, visible targets, measurable intermediate progress and affordable throughput on development seeds. Record random and initial generated policy performance. Reject trivial or unobservable tasks before freezing the protocol.
    - **PegInsertionSide-v1** requires maintaining grasp and alignment during lateral insertion. Compare estimated pre-insertion alignment and actual completion to diagnose late failures.
