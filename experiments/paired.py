@@ -22,12 +22,11 @@ def _schedule(spec, task):
     )
 
 
-def _index(result, task, seeds, methods):
+def _index(result, task, seeds, methods, resets):
     jobs = [job for job in result["jobs"] if job["task"] == task]
     lookup = {(j["seed"], j["method"]): j for j in jobs}
     if len(jobs) != len(lookup) or set(lookup) != {(s, m) for s in seeds for m in methods}:
         raise ValueError("Expected exactly one completed job per method and seed")
-    resets = {}
     for job in jobs:
         if job["usage"]["interrupted"]:
             raise ValueError("Incomplete evidence from an interrupted search or panel")
@@ -35,7 +34,7 @@ def _index(result, task, seeds, methods):
         if job["founders"] != peer["founders"]:
             raise ValueError("Methods must share the same starting programs for each seed")
         # Keep charged zeros for empty archives. For each scene actually
-        # executed, the reset fingerprint must agree across all jobs.
+        # executed, the fingerprint must agree across methods, seeds and starts.
         for scene, digest in job["resets"].items():
             if digest != resets.setdefault(scene, digest):
                 raise ValueError(f"Unmatched reset for scene {scene}")
@@ -68,7 +67,7 @@ def paired(roots, focal, task=None):
     """Average across planned starting conditions first, then resample whole seeds."""
     if not roots:
         raise ValueError("Choose at least one experiment")
-    runs, starts = {}, set()
+    runs, starts, resets = {}, set(), {}
     for path in roots:
         manifest, result = records.results(path)
         spec = manifest["spec"]
@@ -94,7 +93,7 @@ def paired(roots, focal, task=None):
             if spec["peg_start"] in starts:
                 raise ValueError("Repeated numerical start with the same search seeds")
             starts.add(spec["peg_start"])
-        lookup = _index(result, task, seeds, methods)
+        lookup = _index(result, task, seeds, methods, resets)
         runs[name] = {
             method: {
                 metric: [lookup[s, method][metric] for s in seeds] for metric in analysis.METRICS

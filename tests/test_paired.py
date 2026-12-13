@@ -89,6 +89,7 @@ def test_single_run_and_charged_zero(blocks):
         ("interruption", "Incomplete"),
         ("founders", "starting programs"),
         ("resets", "Unmatched"),
+        ("cross_run_resets", "Unmatched"),
         ("replay", "repeated"),
         ("implementation", "implementation"),
         ("start", "Repeated numerical"),
@@ -106,6 +107,9 @@ def test_incompatible_inputs_cannot_be_pooled(blocks, issue, error):
         spec["slots"] += 1
     if issue == "duplicate":
         jobs.append(jobs[0])
+    if issue == "cross_run_resets":
+        for job in jobs:
+            job["resets"] = {"0": "internally consistent but a different starting state"}
     if issue == "missing":
         jobs.pop()
     if issue == "interruption":
