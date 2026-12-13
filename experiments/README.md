@@ -146,6 +146,12 @@ A completed directory includes the following files. Keep the whole directory for
 
 A finished run can be verified, rendered and compared without model access. `history` lists immediate children of a directory and reads their progress. `verify` checks the evidence digest. Checksums detect accidental changes and are not signatures. Use the original checkout for resuming unfinished searches. Earlier private journals from Steps 5 and 6 remain tied to their [original commits](../docs/RESULTS.md#what-was-built). Their published transcripts are portable.
 
+For an uninterrupted run, `verify RUN --audit` performs a second, read-only check. It rebuilds native success counts and the selected programs from episode journals, checks matched reset fingerprints, edit permissions, action and state counts, and recalculates the aggregated statistics and cost ledger. Invalid proposals retain their charged budget. The `successes` total covers **all** executed episodes, including repeated checkpoint evaluations. Use the research panel for comparisons. This audit needs compatible analysis code and no GPU. Testing the recorded physics still requires a replay.
+
+```bash
+uv run --locked python -m experiments verify runs/experiments/stack-replay --audit
+```
+
 Use `replay RUN --job TASK/SEED/METHOD --scene N` to reexecute the selected source in isolation and check the recorded actions and physics state at every step. Choose a completed research scene from that job. Add `--video FILE.mp4` to capture a new video. This uses the simulator twice and does not change the report or add a new observation. See the [verified peg examples](ATTACHMENT.md#reproduce-the-diagnostic-evidence).
 
 An exported replay reruns the simulator. It checks the physical state, depth, camera calibration and joint observations at reset and reuses the saved public frame. The existing [reset check](../search/resets.py) allows at most eight RGB channels to differ by one level. Raw differences stay in the local journal. Only search frames enter the search folders. Replay checks every search decision, the selected programs and the actions and outcomes on both scoring panels before writing a completed result.

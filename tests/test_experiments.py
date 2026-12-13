@@ -9,7 +9,7 @@ import pytest
 
 from benchmarks import deepseek, splits
 from evaluator import simulator as sim
-from experiments import analysis, comparison, config, records, report, runner
+from experiments import analysis, audit, comparison, config, records, report, runner
 from experiments.__main__ import dispatch, parser
 from search import evaluation, logs, population
 from search.repair import rules, tracking
@@ -495,6 +495,8 @@ def test_interrupted_scoring_never_rebills_and_stays_visible(tmp_path, local, mo
     assert result["usage"]["interrupted"] == 1
     assert not result["replayable"]
     assert not (out / "replay.json").exists()
+    with pytest.raises(ValueError, match="uninterrupted"):
+        audit.audit(out)
 
 
 def test_empty_archive_consumes_slots_and_invalid_is_reported(tmp_path, local):
@@ -503,6 +505,8 @@ def test_empty_archive_consumes_slots_and_invalid_is_reported(tmp_path, local):
     root, r = runner.start(save(tmp_path, spec()), tmp_path / "empty", live=True)
     job = r["jobs"][0]
     assert job["selected_at"] is None and job["research"]["status"] == "empty"
+    audited = audit.audit(root)
+    assert audited["charged"] == 7 and audited["episodes"] == 0
     assert job["research_rate"] == job["auc"] == 0 and len(calls) == 2
     assert r["usage"]["charged_research"] == 1 and r["usage"]["invalid"] == 2
     assert not any(r["usage"][f"{k}_calls"] for k in ("search", "validation", "research"))
@@ -512,6 +516,34 @@ def test_empty_archive_consumes_slots_and_invalid_is_reported(tmp_path, local):
     exposure = r["statistics"][TASK]["phase"]["opportunities"]
     assert exposure["flag_rate"] is exposure["redirect_rate"] is None
     assert exposure["search_slots_per_eligible_parent"] is None
+
+
+def test_audit_rechecks_scores_even_when_checksums_agree(tmp_path, local, monkeypatch, capsys):
+    calls, responses = local
+    responses.extend([source(), change("place")])
+    root, result = runner.start(save(tmp_path, spec()), tmp_path / "study", live=True)
+
+    def forbid(*args):
+        pytest.fail("An audit must be read only and offline")
+
+    monkeypatch.setattr(sim, "make_env", forbid)
+    monkeypatch.setattr(deepseek, "token", forbid)
+    monkeypatch.setattr(deepseek, "complete", forbid)
+    monkeypatch.setattr(evaluation, "evaluate", forbid)
+    cli("verify", root, "--audit")
+    assert '"episodes": 7' in capsys.readouterr().out
+    assert audit.audit(root)["state_hashes"] == 21 and len(calls) == 2
+    path = root / "results.json"
+    result["jobs"][0]["selected_at"] = 100
+    logs.write(path, result)
+    assert records.results(root)[1] == result
+    with pytest.raises(ValueError, match="selected_at"):
+        audit.audit(root)
+    result["jobs"][0]["selected_at"] = 1
+    result["jobs"][0]["research"]["successes"] += 1
+    logs.write(path, result)
+    with pytest.raises(ValueError, match="research"):
+        audit.audit(root)
 
 
 def test_cli_history_conclusion_integrity_and_reproducibility(tmp_path, local, capsys):

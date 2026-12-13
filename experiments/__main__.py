@@ -6,7 +6,7 @@ from pathlib import Path
 
 from evaluator.sandbox import SandboxUnavailable
 
-from . import comparison, config, paired, records, report, runner
+from . import audit, comparison, config, paired, records, report, runner
 
 
 def parser():
@@ -26,6 +26,9 @@ def parser():
             "--stop-after", type=int, help="pause after this many total proposal slots"
         )
     check = commands.add_parser("verify", help="check the completed result and raw evidence")
+    check.add_argument(
+        "--audit", action="store_true", help="rebuild scores and selections from episode journals"
+    )
     replay = commands.add_parser(
         "replay", help="verify a selected program and its recorded actions"
     )
@@ -92,8 +95,11 @@ def dispatch(args):
                         row["path"],
                     )
         case "verify":
-            _, result = records.results(args.root)
-            records.conclusion(args.root, result)
+            if args.audit:
+                print(json.dumps(audit.audit(args.root), indent=2))
+            else:
+                _, result = records.results(args.root)
+                records.conclusion(args.root, result)
             print("Verified", args.root)
         case "replay":
             saved = runner.replay(args.root, args.job, args.scene, args.video)

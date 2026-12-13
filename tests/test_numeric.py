@@ -10,7 +10,7 @@ import pytest
 from benchmarks import deepseek
 from evaluator import sandbox
 from evaluator import simulator as sim
-from experiments import comparison, config, records, report, runner
+from experiments import audit, comparison, config, records, report, runner
 from search import logs, numeric, program, variation
 from search.repair import tracking
 from tests.test_repair import trial
@@ -122,6 +122,7 @@ def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatc
     manifest, verified = records.results(root)
     assert result == verified and manifest["model"] == numeric.OPERATOR
     assert result["usage"]["search_calls"] == 18
+    assert audit.audit(root)["episodes"] == 27
     assert result["usage"]["live_calls"] == result["usage"]["invalid"] == 0
     assert len({j["founders"][0] for j in result["jobs"]}) == 1
     for job in result["jobs"]:
@@ -140,6 +141,7 @@ def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatc
     other, repeated = runner.start(root / "replay.json", tmp_path / "reproduced")
     report.render(other)
     assert result["outcomes"] == repeated["outcomes"]
+    assert audit.audit(other) == audit.audit(root)
     assert (root / "lineage.csv").read_bytes() == (other / "lineage.csv").read_bytes()
     assert all(r["same_founders"] for r in comparison.compare(root, other)["rows"])
     plan, tapes = config.read(root / "replay.json")
