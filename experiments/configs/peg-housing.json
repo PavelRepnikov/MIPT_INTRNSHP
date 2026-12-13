@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "peg-housing",
+  "mode": "local",
+  "hypothesis": "Choosing a rear grip to leave space for the wrist camera increases paired native insertion success compared with the same controller gripping at 30% of the peg half length.",
+  "motivation": "In the motion experiment the housing hit the socket before the peg on four of sixteen inspected failures. A longer lever could also make the grip less stable.",
+  "methods": ["fixed", "housing"],
+  "baseline": "fixed",
+  "seeds": [202601],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [32, 33, 34, 35],
+      "research": [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111]
+    }
+  },
+  "slots": 8,
+  "founders": 1,
+  "checkpoints": [1, 4, 8],
+  "budget": {
+    "episodes": 184,
+    "live_calls": 0,
+    "completion_tokens": 0
+  }
+}
