@@ -41,3 +41,11 @@ uv run --locked python -m benchmarks.peg_edits run \
 ```
 
 An interrupted session can reuse completed episodes with `--resume`. An interrupted attempt inside an episode consumes budget and blocks a free retry. Resuming a completed run checks the stored evidence without executing additional trials.
+
+## Interruption and treatment before continuation
+
+The [frozen plan](results/peg-edits-plan.json) at `e08864f` recommends a rear fraction of 0.75 for forward (five votes in eight placement failures) and zero shortfall for short (no votes in eight). The first process ended with status 143 after 80 completed episodes and 7,871 recorded commands. The [interruption record](results/peg-edits-interruption.json) pins the original evidence digest, the attempt marker and elapsed time to the last marker. We do not know the exact termination time or cause.
+
+The missing result is the forward placement child with 0.05 shortfall on layout 52, assignment 81. Preserve it as missing. Keep the 80 completed episodes, reuse the physical and public reset references and run only the 191 later assignments, in order, from the frozen source. The original 272 charged slots will then contain 271 measured outcomes. Report the range from assigning failure and success to the missing outcome. It affects one placement child, neither preselected child.
+
+Run a separate full verification of all 272 assignments, with its own compute cost. Compare every available original command sequence, reset, state hash and native outcome with the verification. Report the verification separately. It supplies no additional independent samples. Any disagreement must be investigated before combining or interpreting results.
