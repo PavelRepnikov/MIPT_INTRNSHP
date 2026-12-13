@@ -4,6 +4,8 @@ Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–6 ar
 
 **Between Steps 6 and 7.** The [fixed-parent experiments](experiments/HOUSING.md#matched-results) found a successful peg insertion strategy. A grip that leaves room for the wrist camera and a fresh estimate of the held object solved 14/16 new development scenes. The terminal check [redirected no parents](experiments/HOUSING.md#what-the-clearance-rule-could-detect). [Pre-placement measurements](experiments/ENTRY.md#results) changed the recommendation on all eight fixed-grip programs in replay. Step 7 needs fresh independent searches to measure the opportunity rate.
 
+The [two-start numerical comparison](experiments/NUMERIC.md#paired-results) averaged 77.5% success for clearance, 43.75% for phase only and 90% for random. The [single-edit comparison](experiments/EDITS.md) separates immediate repair from the effect of later mutations. These controlled studies do not count as independent model searches.
+
 ## Research question
 
 When a robot repeatedly fails at placement, can measurements from its cameras and joints tell a coding agent when to change the grasp? A stable grip can put the fingers in the way of the fixture. The same apparent failure can arise from aiming at the wrong opening. Rewriting the grasp in that case risks losing a working pickup.

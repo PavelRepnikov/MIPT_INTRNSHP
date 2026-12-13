@@ -70,3 +70,47 @@ Clearance beat phase only on all five seeds. Its paired difference was +67.5 per
 All 1,020 planned episodes ran. The [offline audit](README.md#use-the-research-record) verified 100,499 actions and 101,519 state hash entries. Search took 882.13 seconds, including 91.27 seconds of diagnostics and 4,164 alternative IK solves. Scoring episodes took 286.15 seconds. Total active time including setup and bookkeeping was 1,281.19 seconds. No model calls were made.
 
 The video examples will use the first clearance success and first clearance failure for the first search seed, 801. Compare clearance and phase on scene 44 and clearance and random on scene 47.
+
+## Short start
+
+![Short-stroke search, validation and research results](figures/peg-short.svg)
+
+| Search seed | Phase only | Clearance | Random |
+|---:|---:|---:|---:|
+| 801 | 6/8 | 6/8 | 7/8 |
+| 802 | 6/8 | 6/8 | 8/8 |
+| 803 | 6/8 | 6/8 | 7/8 |
+| 804 | 6/8 | 6/8 | 6/8 |
+| 805 | 6/8 | 6/8 | 8/8 |
+| **Mean** | **75.0%** | **75.0%** | **90.0%** |
+
+**The intended control failed to favor clearance over random.** The short start received no votes on its eight placement failures. All three methods changed placement on their first edit. Phase only and clearance then stayed with placement on all 25 eligible decisions each. They produced identical programs in all 30 proposal slots and matching actions and feedback on all 240 search trials. Each selected its second proposal. The five selected policies per method all missed scenes 45 and 46.
+
+Random changed grip on 12 of 23 eligible decisions, even though its parents never satisfied the redirection rule. All four winning lineages corrected placement and then moved the grip closer to center. For example, seed 802 reduced shortfall from 0.30 to 0.10, then reduced the rear grip fraction from 0.70 to 0.55 and achieved 8/8. Seed 804 selected the same policy as clearance and tied. These lineages suggest the grip can affect reliability even when the interference test finds no robust blockage.
+
+Clearance minus phase only was zero for every seed. Clearance minus random averaged −15 percentage points [−22.5, −7.5]. Mean normalized validation areas were 0.167, 0.167 and 0.317 for phase only, clearance and random.
+
+[All 15 runs](results/peg-short-runs.csv) · [90 proposals and ancestry](results/peg-short-lineage.csv) · [75 fresh edit decisions](results/peg-short-decisions.csv) · [45 checkpoints](results/peg-short-checkpoints.csv)
+
+All 1,020 episodes ran. The audit verified 99,092 actions and 100,112 state hash entries. Search took 882.96 seconds, including 89.52 seconds of diagnostics and 426 alternative IK solves. Scoring episodes took 286.75 seconds. Total active time was 1,203.55 seconds. Neither start had an invalid proposal, duplicate rejection, interrupted evaluation or model call.
+
+## Paired results
+
+We checked the same simulator and sensor reset fingerprints on all 20 layouts across all 30 jobs. The [forward](results/peg-forward-panels.csv) and [short](results/peg-short-panels.csv) tables include every validation and research assignment. All 71 failures in the 240 research trials reached the time limit. Repeated programs and layouts remain repeated measurements.
+
+| Method | Mean research success | Mean validation success | Normalized validation area |
+|---|---:|---:|---:|
+| Phase only | 43.75% | 12.5% | 0.083 |
+| Clearance | 77.50% | 37.5% | 0.250 |
+| Random | 90.00% | 60.0% | 0.296 |
+
+| Clearance minus | Mean research difference | 95% interval | Paired seeds won / tied / lost |
+|---|---:|---:|---:|
+| Phase only | +33.75 pp | [+27.5, +40.0] | 5 / 0 / 0 |
+| Random | −12.50 pp | [−23.75, +1.25] | 1 / 0 / 4 |
+
+The [paired summary](results/peg-paired.json) averages the two starts within each seed and resamples the five seeds 10,000 times. Intervals describe sensitivity to those search seeds with layouts and programs fixed. The all-tie short comparison has a zero-width interval. That does not imply certainty on new controllers or layouts.
+
+**Interpretation.** Revisiting grasp helped a search that otherwise kept a forward grip. Random redirection achieved higher average success and validation area than clearance across these two starts. The geometry rule does not establish a benefit over that control here. Five seeds all drew placement first under random, with each seed's draw shared across starts. The [single-edit comparison](EDITS.md) integrates over the entire menu to separate that first decision from later exploration.
+
+Together the searches took 2,484.73 active seconds and used 2,040 development episodes, 199,591 commands and 4,590 alternative IK solves. All model usage was zero. This comparison shares a generated ancestor, a hand-specified menu and fixed development layouts. The study of independent language model searches remains open.

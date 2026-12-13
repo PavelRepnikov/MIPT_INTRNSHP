@@ -29,6 +29,8 @@ uv run --locked python -m experiments run experiments/configs/peg-replay.json
 
 ## Interactive dashboard
 
+[Download the seven-run snapshot](results/development.html) and open it locally, or generate a snapshot of your own runs. The example contains two recorded pilots, three local comparisons and the two [numerical experiments](NUMERIC.md#paired-results). The separate fixed-panel checks are documented in [the grip study](HOUSING.md) and [the single-edit comparison](EDITS.md).
+
 ```bash
 uv run --locked python -m experiments dashboard
 ```

@@ -2,11 +2,14 @@
 
 This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). We study whether a robot that repeatedly misses a placement should change how it grasps the object.
 
-**Development status.** Autonomous search solved StackCube on 6/6 warm-up layouts and lifted the peg on 8/8 layouts. A [follow-up on one generated controller](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16. These were hand-designed variants. The next step is to measure how often autonomous search encounters and repairs this failure.
+**Development status.** Autonomous DeepSeek search solved StackCube on 6/6 warm-up layouts and lifted the peg on 8/8 layouts. A [controlled comparison](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16.
+
+In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guided edits averaged **77.5%** insertion success, phase-only edits **43.75%** and random redirection **90%**. The searches started from two modified versions of one generated program. The results show why revisiting the grip can help and why a strict rule can miss useful edits. Independent model searches and final evaluation remain open.
 
 | Start here | What it covers |
 |---|---|
 | [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |
+| [Offline dashboard](experiments/results/development.html) | Download and open locally to filter seven development runs, inspect decisions and export CSV |
 | [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |
 | [Results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
 | [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |

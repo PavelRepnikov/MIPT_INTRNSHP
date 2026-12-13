@@ -1,0 +1,545 @@
+<!doctype html>
+<!-- planner-experiment-snapshot v1 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Planner experiments</title>
+<style>
+:root {
+  --ink:#142936; --muted:#526776; --line:#dce4e8; --accent:#006c5f;
+  --mono:"Adwaita Mono","Liberation Mono",monospace; --rail:248px;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;color:var(--ink);background:#f6f8fa;font:14px/1.5 "Adwaita Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input {font:inherit;color:inherit}
+button,select {cursor:pointer}
+button,select,input {border:1px solid #cdd8dd;background:white;border-radius:7px;padding:8px 11px;min-height:36px}
+button:hover,select:hover {border-color:#759a99}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible {outline:3px solid #04a4b2;outline-offset:3px}
+svg {display:block}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-.7px;overflow-wrap:anywhere}
+h2 {font-size:17px;letter-spacing:-.25px}
+p {color:var(--muted)}
+small,.small {font-size:12px;color:var(--muted)}
+.mono {font-family:var(--mono)}
+.top,.brand,.controls,.flex,.run-head,.panel-head,.legend,.status,#export {display:flex;align-items:center}
+.top,.panel-head,.run-head,.flex {justify-content:space-between;gap:14px}
+.top {min-height:64px;background:white;border-bottom:1px solid var(--line);padding:10px 24px}
+.brand {gap:12px;font-size:17px;letter-spacing:-.3px;font-weight:700}
+.brand svg {color:var(--accent)}
+.status {gap:8px;font-size:12px;color:var(--muted)}
+.status:before {content:"";width:7px;height:7px;background:#1a8976;border-radius:50%}
+.controls {gap:10px;flex-wrap:wrap}
+.controls label {display:grid;grid-template-columns:1fr;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.controls select {color:var(--ink);font-weight:500;font-size:13px;max-width:225px}
+#export {gap:8px;font-weight:600;font-size:13px}
+#export:disabled {opacity:.5;cursor:default}
+.layout {display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:calc(100vh - 64px)}
+aside {background:#fff;border-right:1px solid var(--line);padding:26px 15px;position:sticky;top:0;align-self:start;max-height:100vh;min-height:calc(100vh - 64px);overflow-y:auto}
+aside .flex {padding:0 6px}
+aside h2 {font-size:15px}
+#count {background:#f0f3f5;border-radius:5px;font-size:12px;padding:1px 6px}
+#filter {width:100%;margin:16px 0 12px;font-size:13px;background:#fbfcfd}
+#runs {display:grid;gap:5px}
+#runs button {border:1px solid transparent;text-align:left;background:none;padding:11px 12px;min-width:0}
+#runs button:hover {background:#f4f6f8}
+#runs button[aria-current] {background:#e5f4f0;border-color:#c8e8df;color:#005d50}
+#runs strong {display:block;font-size:14px;overflow-wrap:anywhere;font-weight:630}
+#runs small {display:block;margin-top:3px;line-height:1.45}
+aside footer {margin:23px 6px 0;border-top:1px solid var(--line);padding-top:16px;font-size:12px;color:var(--muted)}
+main {width:100%;min-width:0;max-width:1550px;margin:0 auto;padding:30px clamp(20px,3vw,44px) 40px}
+.eyebrow {color:var(--accent);font-weight:700;letter-spacing:1.3px;text-transform:uppercase;font-size:11px}
+.run-head {align-items:flex-end;flex-wrap:wrap}
+#name {margin-top:5px}
+#hypothesis {margin-top:10px;max-width:82ch;overflow-wrap:anywhere}
+#stamp {font:12px var(--mono);color:var(--muted);margin:12px 0 23px}
+.panel,.totals {background:white;border:1px solid var(--line);border-radius:11px}
+.totals {display:grid;grid-template-columns:repeat(4,1fr);margin:19px 0 16px;padding:17px 0}
+.totals section {padding:0 22px;display:grid;gap:3px}
+.totals section+section {border-left:1px solid var(--line)}
+.totals b {font-weight:650;font-size:22px;line-height:1.35;letter-spacing:-.4px}
+.totals span {font-size:12px;color:var(--muted);font-weight:550}
+.plots {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(285px,1fr);gap:16px}
+.panel {min-width:0;padding:21px 23px}
+.panel-head {margin-bottom:3px;flex-wrap:wrap}
+.panel-head select {font-size:12px;min-height:30px;padding:5px 8px}
+#plot {width:100%;height:218px;overflow:visible}
+#plot text {fill:var(--muted);font:11px "Adwaita Sans",Arial,sans-serif}
+#plot .active {fill:var(--ink);font-weight:700}
+#plot .grid {stroke:#e2e8eb}
+#plot .guide {stroke:#aabdc2;stroke-dasharray:3 4}
+#hover {margin-top:6px;min-height:20px;font-size:12px;color:var(--muted)}
+.legend {flex-wrap:wrap;gap:6px 18px;font-size:12px}
+.key {display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.key:before {content:"";width:9px;height:9px;border-radius:50%;background:var(--series);flex-shrink:0}
+.key[data-shape="1"]:before {border-radius:1px}
+.key[data-shape="2"]:before {border-radius:1px;transform:rotate(45deg);width:8px;height:8px}
+.key[data-shape="3"]:before {border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#bars {display:grid;gap:17px;align-content:center;min-height:222px;padding:19px 0}
+.bar-label {font-size:13px;font-weight:600}
+.bar-label b {font-size:16px}
+.track {background:#edf1f3;border-radius:4px;height:9px;margin:5px 0;overflow:hidden}
+.track i {display:block;background:var(--series);height:100%;border-radius:4px}
+#note {margin-top:16px;padding:15px 19px;border:1px solid #c6e7dc;background:#edf8f4;border-radius:9px;overflow-wrap:anywhere;color:#1c514a}
+#note strong {margin-right:8px;color:#045b4c}
+#alert {border-left:4px solid #ab530b;background:#fff2df;padding:14px;color:#6b3910;margin:13px 0}
+.table-panel {margin-top:16px;padding:0;overflow:hidden}
+.table-panel .panel-head {padding:17px 22px 14px;margin:0}
+.scroll {overflow:auto}
+table {border-collapse:collapse;font-size:13px;text-align:right;width:100%;white-space:nowrap}
+th {font-size:12px;font-weight:550;color:var(--muted);background:#f9fbfc}
+td,th {border-top:1px solid #e6ebee;padding:10px 14px}
+td:first-child,th:first-child {text-align:left;padding-left:22px}
+td:last-child,th:last-child {padding-right:22px}
+td button {font-size:13px;padding:0;background:transparent;display:flex;gap:11px;align-items:center;min-height:22px;font-weight:550;border:0}
+td button:before {content:"";width:6px;height:6px;border:solid #687887;border-width:2px 2px 0 0;transform:rotate(45deg)}
+td button[aria-expanded=true]:before {transform:rotate(135deg)}
+.detail>td {padding:14px 22px;background:#f7fafb}
+.detail table {font-size:12px;background:white;border:1px solid var(--line);margin:9px 0}
+.detail td,.detail th {padding:7px 12px}
+.detail p {font-size:12px;line-height:1.6;white-space:normal}
+tr[data-selected] {color:var(--accent);background:#eaf7f3}
+#foot {margin-top:14px;font-size:12px}
+#pending .track {height:12px;margin:16px 0}
+#mobile {display:none}
+@media(min-width:1450px){:root{--rail:276px} .plots {grid-template-columns:1.7fr 1fr}}
+@media(max-width:1100px){
+  :root{--rail:210px}
+  .plots{grid-template-columns:minmax(0,1.32fr) minmax(250px,1fr)}
+  .panel:not(.table-panel){padding:17px}
+  .totals section{padding:0 15px}
+  .totals b{font-size:19px}
+}
+@media(max-width:940px){
+  .layout{display:block}
+  aside{display:none}
+  #mobile{display:block;width:100%;margin:0 0 20px}
+  main{padding-top:22px}
+}
+@media(max-width:700px){
+  .top{padding:11px 16px;min-height:54px}
+  .brand{gap:7px;font-size:15px}
+  .status{display:none}
+  #export{font-size:12px;padding:7px 9px}
+  main{padding:16px}
+  .plots{grid-template-columns:1fr}
+  .totals{grid-template-columns:repeat(2,1fr);gap:15px 0}
+  .totals section:nth-child(3){border:0}
+  .run-head {align-items:flex-start}
+  #stamp{font-size:11px;margin-bottom:16px}
+  #bars{min-height:0}
+  #name{font-size:26px}
+  #plot{height:196px}
+  .controls select{max-width:58vw}
+  .panel-head h2{font-size:16px}
+  .table-panel .panel-head{padding:15px}
+  .table-panel .panel-head p{max-width:100%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M5 30h26M10 30l-3-15 13-9 9 10M13 30l5-13 6 3M25 14l-2 6 5 5m2-10 3 4-2 4"/>
+      <circle cx="8" cy="15" r="3" fill="white"/><circle cx="20" cy="6" r="3" fill="white"/>
+    </svg>
+    Planner experiments
+  </div>
+  <div class="controls">
+    <span class="status">Offline snapshot</span>
+    <button id="export" title="Download the filtered search table">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>
+      Export CSV
+    </button>
+  </div>
+</header>
+<div class="layout">
+  <aside>
+    <div class="flex"><h2>Experiments</h2><span id="count"></span></div>
+    <input id="filter" type="search" aria-label="Filter experiments" placeholder="Find an experiment">
+    <nav id="runs" aria-label="Experiments"></nav>
+    <footer>Development layouts only. This snapshot includes completed reports and saved progress at export time.</footer>
+  </aside>
+  <main>
+    <select id="mobile" aria-label="Experiment"></select>
+    <div class="run-head">
+      <div>
+        <div class="eyebrow" id="kind"></div>
+        <h1 id="name"></h1>
+      </div>
+      <div class="controls" id="scope">
+        <label>Task<select id="task"></select></label>
+        <label>Search seed<select id="seed"></select></label>
+      </div>
+    </div>
+    <p id="hypothesis"><strong>Hypothesis</strong> <span id="prediction"></span></p>
+    <div id="stamp"></div>
+    <section class="panel" id="pending" hidden>
+      <h2>Saved progress</h2>
+      <div class="track"><i id="progress"></i></div>
+      <p id="progress-text"></p>
+    </section>
+    <section id="results" hidden>
+      <div id="alert" hidden></div>
+      <div id="note" hidden></div>
+      <div class="totals" id="totals" aria-label="Entire experiment"></div>
+      <div class="plots">
+        <section class="panel">
+          <div class="panel-head"><h2>Best validation success</h2>
+            <select id="axis" aria-label="Horizontal axis">
+              <option value="charged">Search episodes</option>
+              <option value="tokens">Attributed tokens</option>
+            </select>
+          </div>
+          <p class="small" id="chart-detail"></p>
+          <svg id="plot" tabindex="0" role="img" aria-label="Best validation rate at each checkpoint. Use left and right arrows to inspect checkpoints."></svg>
+          <div id="hover" aria-live="polite"></div>
+          <div class="legend" id="legend"></div>
+        </section>
+        <section class="panel">
+          <h2>Research success</h2>
+          <p class="small" id="research-detail"></p>
+          <div id="bars"></div>
+          <p class="small" id="baseline"></p>
+        </section>
+      </div>
+      <section class="panel table-panel">
+        <div class="panel-head"><h2>Search results</h2><p class="small">Select a method row to inspect its checkpoints and edits.</p></div>
+        <div class="scroll" tabindex="0" role="region" aria-label="Search table">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Seed</th><th>Chosen slot</th><th>Validation</th><th>Research</th><th>Area</th><th>Redirects</th><th>Episodes</th></tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <p id="foot"></p>
+    </section>
+    <noscript>Enable JavaScript locally to view this offline snapshot.</noscript>
+  </main>
+</div>
+<script id="data" type="application/json">[{"id":"peg-short","mode":"local","created":"2026-12-13T22:01:30+00:00","finished":true,"proposals":90,"total":90,"commit":"f02df81","dirty":false,"hypothesis":"With a rear grip and short placement, the geometry rule retains useful placement edits more often than random redirection.","baseline":"phase","methods":["phase","clearance","random"],"seeds":[801,802,803,804,805],"tasks":{"PegInsertionSide-v1":{"search":8,"validation":4,"research":8}},"kind":"Numerical search","budget":{"searches":15,"episodes":1020,"live_calls":0},"finding":"Phase only and clearance each scored 75% on the eight development layouts. Random averaged 90%, winning on four seeds and tying once. The four winning paths changed the grip after fixing placement.","jobs":[{"task":"PegInsertionSide-v1","method":"clearance","seed":801,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.15,"successes":6},{"slot":5,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.1,"successes":5}]},{"task":"PegInsertionSide-v1","method":"random","seed":801,"selected_at":3,"validation_rate":0.5,"research_rate":0.875,"auc":0.3333333333333333,"research":{"slot":3,"successes":7,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.5,"search_rate":0.875,"slot":3,"successes":2,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.5,"search_rate":0.875,"slot":3,"successes":2,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":4,"parent":3,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":5,"parent":3,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":6,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":3,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":4,"parent":3,"changed":"grasp","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":0.0,"successes":3},{"slot":5,"parent":3,"changed":"perceive","hold_tick":2,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":6,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.55,"settle_tick":20,"shortfall_fraction":0.0,"successes":7}]},{"task":"PegInsertionSide-v1","method":"phase","seed":801,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.15,"successes":6},{"slot":5,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.1,"successes":5}]},{"task":"PegInsertionSide-v1","method":"random","seed":802,"selected_at":6,"validation_rate":0.75,"research_rate":1.0,"auc":0.2916666666666667,"research":{"slot":4,"successes":8,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.875,"slot":4,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":6,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":3,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0},{"slot":4,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.55,"settle_tick":20,"shortfall_fraction":0.1,"successes":7},{"slot":5,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.2,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":6,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.3,"successes":0}]},{"task":"PegInsertionSide-v1","method":"phase","seed":802,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":5,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.1,"successes":5},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":5,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":6,"parent":5,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.2,"successes":0}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":802,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":5,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.1,"successes":5},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":5,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":6,"parent":5,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.2,"successes":0}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":803,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.15,"successes":6},{"slot":4,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":5,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5}]},{"task":"PegInsertionSide-v1","method":"random","seed":803,"selected_at":3,"validation_rate":0.75,"research_rate":0.875,"auc":0.5,"research":{"slot":3,"successes":7,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.75,"search_rate":0.875,"slot":3,"successes":3,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.875,"slot":3,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":6,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":3,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.5,"settle_tick":20,"shortfall_fraction":0.05,"successes":7},{"slot":4,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":5,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":0.05,"successes":3},{"slot":6,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.2,"settle_tick":20,"shortfall_fraction":0.05,"successes":0}]},{"task":"PegInsertionSide-v1","method":"phase","seed":803,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.15,"successes":6},{"slot":4,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":5,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5}]},{"task":"PegInsertionSide-v1","method":"random","seed":804,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":6,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.15,"successes":6},{"slot":4,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":5,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.2,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":6,"parent":4,"changed":"grasp","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":804,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.15,"successes":6},{"slot":4,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":5,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5},{"slot":6,"parent":4,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6}]},{"task":"PegInsertionSide-v1","method":"phase","seed":804,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.15,"successes":6},{"slot":4,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.1,"successes":6},{"slot":5,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5},{"slot":6,"parent":4,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6}]},{"task":"PegInsertionSide-v1","method":"random","seed":805,"selected_at":6,"validation_rate":0.75,"research_rate":1.0,"auc":0.2916666666666667,"research":{"slot":5,"successes":8,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.625,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.875,"slot":5,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":5,"parent":4,"changed":"grasp","hold_tick":1,"grip_fraction":0.55,"settle_tick":20,"shortfall_fraction":0.05,"successes":7},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":805,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.625,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":4,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":5,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":5,"parent":4,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.1,"successes":5},{"slot":6,"parent":5,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6}]},{"task":"PegInsertionSide-v1","method":"phase","seed":805,"selected_at":3,"validation_rate":0.25,"research_rate":0.75,"auc":0.16666666666666666,"research":{"slot":2,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.625,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":4,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":6,"parent":5,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.15,"successes":5},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.05,"successes":5},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.05,"successes":6},{"slot":5,"parent":4,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":-0.1,"successes":5},{"slot":6,"parent":5,"changed":"place","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6}]}],"intervals":{"PegInsertionSide-v1":{"phase":{"score":[0.75,0.75],"difference":null},"clearance":{"score":[0.75,0.75],"difference":[0.0,0.0]},"random":{"score":[0.825,0.975],"difference":[0.075,0.225]}}},"cost":{"search_calls":720,"validation_calls":180,"research_calls":120,"live_calls":0,"interrupted":0,"steps":99092},"active_s":1203.545268560003},{"id":"peg-forward","mode":"local","created":"2026-12-13T21:40:08+00:00","finished":true,"proposals":90,"total":90,"commit":"f02df81","dirty":false,"hypothesis":"With a forward grip, geometry-guided edits find more native peg insertions than phase-only placement edits.","baseline":"phase","methods":["phase","clearance","random"],"seeds":[801,802,803,804,805],"tasks":{"PegInsertionSide-v1":{"search":8,"validation":4,"research":8}},"kind":"Numerical search","budget":{"searches":15,"episodes":1020,"live_calls":0},"finding":"On the same eight research layouts, five seed averages were 80% for clearance, 12.5% for phase only and 90% for random. Geometry beat phase only on all five seeds and trailed random on three.","jobs":[{"task":"PegInsertionSide-v1","method":"clearance","seed":801,"selected_at":3,"validation_rate":0.25,"research_rate":0.625,"auc":0.16666666666666666,"research":{"slot":2,"successes":5,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.375,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.375,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2},{"slot":6,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.0,"successes":3},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":-0.05,"successes":3},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.15,"successes":3},{"slot":5,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":-0.15,"successes":3},{"slot":6,"parent":4,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.3,"successes":0}]},{"task":"PegInsertionSide-v1","method":"random","seed":801,"selected_at":3,"validation_rate":0.5,"research_rate":0.875,"auc":0.3333333333333333,"research":{"slot":3,"successes":7,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.5,"search_rate":0.875,"slot":3,"successes":2,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.5,"search_rate":0.875,"slot":3,"successes":2,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":4,"parent":3,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":5,"parent":3,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":6,"parent":4,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.15,"successes":0},{"slot":3,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":4,"parent":3,"changed":"grasp","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":0.0,"successes":3},{"slot":5,"parent":3,"changed":"perceive","hold_tick":2,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":6,"parent":4,"changed":"grasp","hold_tick":1,"grip_fraction":0.55,"settle_tick":20,"shortfall_fraction":0.0,"successes":7}]},{"task":"PegInsertionSide-v1","method":"phase","seed":801,"selected_at":1,"validation_rate":0,"research_rate":0.125,"auc":0.0,"research":{"slot":1,"successes":1,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.15,"successes":0},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.05,"successes":0},{"slot":4,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.15,"successes":0},{"slot":5,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.2,"successes":0},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.3,"successes":0}]},{"task":"PegInsertionSide-v1","method":"random","seed":802,"selected_at":6,"validation_rate":0.75,"research_rate":1.0,"auc":0.2916666666666667,"research":{"slot":4,"successes":8,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.375,"slot":3,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.875,"slot":4,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":4,"parent":3,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":6,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0},{"slot":3,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":0.0,"successes":3},{"slot":4,"parent":3,"changed":"grasp","hold_tick":1,"grip_fraction":0.55,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":5,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.2,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":6,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.0,"successes":3}]},{"task":"PegInsertionSide-v1","method":"phase","seed":802,"selected_at":1,"validation_rate":0,"research_rate":0.125,"auc":0.0,"research":{"slot":1,"successes":1,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":3,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.1,"successes":0},{"slot":4,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":5,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.05,"successes":0},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.2,"successes":0}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":802,"selected_at":3,"validation_rate":0.5,"research_rate":0.875,"auc":0.3333333333333333,"research":{"slot":2,"successes":7,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.5,"search_rate":0.875,"slot":2,"successes":2,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.5,"search_rate":0.875,"slot":2,"successes":2,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":3,"parent":2,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":4,"parent":2,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":6,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":-0.1,"successes":6},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":5,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.2,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":6,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.0,"successes":3}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":803,"selected_at":3,"validation_rate":0.75,"research_rate":0.875,"auc":0.5,"research":{"slot":3,"successes":7,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.75,"search_rate":0.875,"slot":3,"successes":3,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.875,"slot":3,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":5,"parent":4,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":6,"parent":4,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.5,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.5,"settle_tick":20,"shortfall_fraction":0.05,"successes":7},{"slot":4,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":5,"parent":4,"changed":"perceive","hold_tick":8,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":6,"parent":4,"changed":"perceive","hold_tick":7,"grip_fraction":0.65,"settle_tick":20,"shortfall_fraction":0.0,"successes":7}]},{"task":"PegInsertionSide-v1","method":"random","seed":803,"selected_at":3,"validation_rate":0.75,"research_rate":0.875,"auc":0.5,"research":{"slot":3,"successes":7,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.75,"search_rate":0.75,"slot":3,"successes":3,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.75,"slot":3,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":6,"parent":5,"phase":"place","eligible":true,"flagged":false,"allowed":"grasp","redirected":true,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.05,"successes":0},{"slot":3,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.5,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":5,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":0.0,"successes":3},{"slot":6,"parent":5,"changed":"grasp","hold_tick":1,"grip_fraction":0.2,"settle_tick":20,"shortfall_fraction":0.0,"successes":0}]},{"task":"PegInsertionSide-v1","method":"phase","seed":803,"selected_at":1,"validation_rate":0,"research_rate":0.125,"auc":0.0,"research":{"slot":1,"successes":1,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":4,"parent":3,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":6,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.05,"successes":0},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.15,"successes":0},{"slot":4,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":5,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0},{"slot":6,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.05,"successes":0}]},{"task":"PegInsertionSide-v1","method":"random","seed":804,"selected_at":6,"validation_rate":0.25,"research_rate":0.75,"auc":0.0625,"research":{"slot":5,"successes":6,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.75,"slot":5,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":6,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.15,"successes":0},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0},{"slot":5,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":6,"parent":2,"changed":"grasp","hold_tick":1,"grip_fraction":0.5,"settle_tick":20,"shortfall_fraction":0.3,"successes":0}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":804,"selected_at":3,"validation_rate":0.75,"research_rate":1.0,"auc":0.5,"research":{"slot":3,"successes":8,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.75,"search_rate":0.875,"slot":3,"successes":3,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.875,"slot":3,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0},{"slot":5,"parent":3,"phase":null,"eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0},{"slot":6,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":0}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":0.0,"successes":3},{"slot":3,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.55,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":0.1,"successes":3},{"slot":5,"parent":3,"changed":"grasp","hold_tick":1,"grip_fraction":0.7,"settle_tick":20,"shortfall_fraction":0.0,"successes":6},{"slot":6,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.75,"settle_tick":20,"shortfall_fraction":-0.05,"successes":2}]},{"task":"PegInsertionSide-v1","method":"phase","seed":804,"selected_at":1,"validation_rate":0,"research_rate":0.125,"auc":0.0,"research":{"slot":1,"successes":1,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.3,"successes":0},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.15,"successes":0},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0},{"slot":5,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.05,"successes":0},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.05,"successes":0}]},{"task":"PegInsertionSide-v1","method":"random","seed":805,"selected_at":6,"validation_rate":0.75,"research_rate":1.0,"auc":0.1875,"research":{"slot":5,"successes":8,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.75,"search_rate":0.875,"slot":5,"successes":3,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":6,"parent":3,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.15,"successes":0},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.05,"successes":0},{"slot":4,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.05,"successes":0},{"slot":5,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.55,"settle_tick":20,"shortfall_fraction":0.0,"successes":7},{"slot":6,"parent":3,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.1,"successes":0}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":805,"selected_at":3,"validation_rate":0.25,"research_rate":0.625,"auc":0.16666666666666666,"research":{"slot":2,"successes":5,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0.25,"search_rate":0.375,"slot":2,"successes":1,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0.25,"search_rate":0.375,"slot":2,"successes":1,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"grasp","redirected":true,"votes":5},{"slot":3,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2},{"slot":4,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2},{"slot":5,"parent":2,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2},{"slot":6,"parent":5,"phase":"place","eligible":true,"flagged":false,"allowed":"place","redirected":false,"votes":2}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"grasp","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.0,"successes":3},{"slot":3,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":-0.05,"successes":3},{"slot":4,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":0.05,"successes":3},{"slot":5,"parent":2,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":-0.15,"successes":3},{"slot":6,"parent":5,"changed":"place","hold_tick":1,"grip_fraction":0.4,"settle_tick":20,"shortfall_fraction":-0.1,"successes":3}]},{"task":"PegInsertionSide-v1","method":"phase","seed":805,"selected_at":1,"validation_rate":0,"research_rate":0.125,"auc":0.0,"research":{"slot":1,"successes":1,"episodes":8},"cost":{"search_calls":48,"validation_calls":12,"research_calls":8,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":6,"charged":48,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":2,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":3,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":4,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":5,"parent":1,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5},{"slot":6,"parent":4,"phase":"place","eligible":true,"flagged":true,"allowed":"place","redirected":false,"votes":5}],"lineage":[{"slot":1,"parent":null,"changed":"","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.0,"successes":0},{"slot":2,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.15,"successes":0},{"slot":3,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.05,"successes":0},{"slot":4,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.05,"successes":0},{"slot":5,"parent":1,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":-0.1,"successes":0},{"slot":6,"parent":4,"changed":"place","hold_tick":1,"grip_fraction":0.3,"settle_tick":20,"shortfall_fraction":0.1,"successes":0}]}],"intervals":{"PegInsertionSide-v1":{"phase":{"score":[0.125,0.125],"difference":null},"clearance":{"score":[0.675,0.925],"difference":[0.55,0.8]},"random":{"score":[0.825,0.975],"difference":[0.7,0.85]}}},"cost":{"search_calls":720,"validation_calls":180,"research_calls":120,"live_calls":0,"interrupted":0,"steps":100499},"active_s":1281.1894623470143},{"id":"peg-housing","mode":"local","created":"2026-12-13T21:13:35+00:00","finished":true,"proposals":16,"total":16,"commit":"a059943","dirty":false,"hypothesis":"Choosing a rear grip to leave space for the wrist camera increases paired native insertion success compared with the same controller gripping at 30% of the peg half length.","baseline":"fixed","methods":["fixed","housing"],"seeds":[202601],"tasks":{"PegInsertionSide-v1":{"search":8,"validation":4,"research":16}},"kind":"Fixed grid","budget":{"searches":2,"episodes":184,"live_calls":0},"finding":"The rear grip won 19 and lost 0 of 64 search pairs. In the follow-up, this grip with refit solved 14/16 versus 0/16 for each alternative. Only one generated parent was studied. Terminal camera checks would redirect none of its 16 variants.","jobs":[{"task":"PegInsertionSide-v1","method":"housing","seed":202601,"selected_at":8,"validation_rate":1.0,"research_rate":0.625,"auc":0.25,"research":{"slot":5,"successes":10,"episodes":16},"cost":{"search_calls":64,"validation_calls":12,"research_calls":16,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.125,"slot":1,"successes":0,"episodes":4},{"checkpoint":4,"charged":32,"tokens":0,"best":0,"search_rate":0.125,"slot":1,"successes":0,"episodes":4},{"checkpoint":8,"charged":64,"tokens":0,"best":1.0,"search_rate":0.75,"slot":5,"successes":4,"episodes":4}],"edits":[],"variants":[{"slot":1,"episodes":8,"successes":1,"reached":8,"carried":8,"stable_failures":0},{"slot":2,"episodes":8,"successes":1,"reached":8,"carried":8,"stable_failures":0},{"slot":3,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":0},{"slot":4,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":0},{"slot":5,"episodes":8,"successes":6,"reached":8,"carried":8,"stable_failures":0},{"slot":6,"episodes":8,"successes":6,"reached":8,"carried":8,"stable_failures":0},{"slot":7,"episodes":8,"successes":3,"reached":8,"carried":8,"stable_failures":0},{"slot":8,"episodes":8,"successes":2,"reached":8,"carried":8,"stable_failures":0}]},{"task":"PegInsertionSide-v1","method":"fixed","seed":202601,"selected_at":1,"validation_rate":0,"research_rate":0.0,"auc":0.0,"research":{"slot":1,"successes":0,"episodes":16},"cost":{"search_calls":64,"validation_calls":12,"research_calls":16,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":4,"charged":32,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":8,"charged":64,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[],"variants":[{"slot":1,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":2,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":2},{"slot":3,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":4},{"slot":4,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":3},{"slot":5,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":6},{"slot":6,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":4},{"slot":7,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":6},{"slot":8,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":3}]}],"intervals":{"PegInsertionSide-v1":{"fixed":{"score":null,"difference":null},"housing":{"score":null,"difference":null}}},"cost":{"search_calls":128,"validation_calls":24,"research_calls":32,"live_calls":0,"interrupted":0,"steps":18193},"active_s":216.1385452329996},{"id":"peg-insertion","mode":"local","created":"2026-12-13T21:05:09+00:00","finished":true,"proposals":16,"total":16,"commit":"983cf94","dirty":false,"hypothesis":"Interpolating the final insertion waypoint over twelve commands produces more native successes than issuing the final goal immediately.","baseline":"direct","methods":["direct","ramp"],"seeds":[202601],"tasks":{"PegInsertionSide-v1":{"search":8,"validation":4,"research":16}},"kind":"Fixed grid","budget":{"searches":2,"episodes":184,"live_calls":0},"finding":"The planned paired search comparison yielded 64 ties on failure. The selected ramp variant had one verified insertion on development scene 90. One success from a shared parent cannot establish a treatment benefit.","jobs":[{"task":"PegInsertionSide-v1","method":"ramp","seed":202601,"selected_at":1,"validation_rate":0,"research_rate":0.0625,"auc":0.0,"research":{"slot":1,"successes":1,"episodes":16},"cost":{"search_calls":64,"validation_calls":12,"research_calls":16,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":4,"charged":32,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":8,"charged":64,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[],"variants":[{"slot":1,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":2,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":3,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":3},{"slot":4,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":4},{"slot":5,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":3},{"slot":6,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":4},{"slot":7,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":2},{"slot":8,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":3}]},{"task":"PegInsertionSide-v1","method":"direct","seed":202601,"selected_at":1,"validation_rate":0,"research_rate":0.0,"auc":0.0,"research":{"slot":1,"successes":0,"episodes":16},"cost":{"search_calls":64,"validation_calls":12,"research_calls":16,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":4,"charged":32,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":8,"charged":64,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[],"variants":[{"slot":1,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":2,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":3,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":2},{"slot":4,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":2},{"slot":5,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":6,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":7,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1},{"slot":8,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":2}]}],"intervals":{"PegInsertionSide-v1":{"direct":{"score":null,"difference":null},"ramp":{"score":null,"difference":null}}},"cost":{"search_calls":128,"validation_calls":24,"research_calls":32,"live_calls":0,"interrupted":0,"steps":18386},"active_s":213.6753142660018},{"id":"peg-attachment","mode":"local","created":"2026-12-13T20:57:25+00:00","finished":true,"proposals":16,"total":16,"commit":"1137eae","dirty":false,"hypothesis":"In a matched sweep of one generated peg program, measuring the grasp transform at closure increases native insertion success compared with measuring it after lift.","baseline":"postlift","methods":["postlift","closure"],"seeds":[202601],"tasks":{"PegInsertionSide-v1":{"search":8,"validation":4,"research":16}},"kind":"Fixed grid","budget":{"searches":2,"episodes":184,"live_calls":0},"finding":"Closure increased the count of evaluator-recorded opening entries from 1 to 15 of 64. Native insertion stayed at zero in all search, validation and research episodes.","jobs":[{"task":"PegInsertionSide-v1","method":"postlift","seed":202601,"selected_at":1,"validation_rate":0,"research_rate":0.0,"auc":0.0,"research":{"slot":1,"successes":0,"episodes":16},"cost":{"search_calls":64,"validation_calls":12,"research_calls":16,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":4,"charged":32,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":8,"charged":64,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[],"variants":[{"slot":1,"episodes":8,"successes":0,"reached":6,"carried":8,"stable_failures":0},{"slot":2,"episodes":8,"successes":0,"reached":5,"carried":8,"stable_failures":0},{"slot":3,"episodes":8,"successes":0,"reached":3,"carried":8,"stable_failures":0},{"slot":4,"episodes":8,"successes":0,"reached":3,"carried":8,"stable_failures":0},{"slot":5,"episodes":8,"successes":0,"reached":4,"carried":8,"stable_failures":0},{"slot":6,"episodes":8,"successes":0,"reached":4,"carried":8,"stable_failures":0},{"slot":7,"episodes":8,"successes":0,"reached":0,"carried":8,"stable_failures":0},{"slot":8,"episodes":8,"successes":0,"reached":0,"carried":8,"stable_failures":0}]},{"task":"PegInsertionSide-v1","method":"closure","seed":202601,"selected_at":1,"validation_rate":0,"research_rate":0.0,"auc":0.0,"research":{"slot":1,"successes":0,"episodes":16},"cost":{"search_calls":64,"validation_calls":12,"research_calls":16,"input_tokens":0,"output_tokens":0},"curve":[{"checkpoint":1,"charged":8,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":4,"charged":32,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":8,"charged":64,"tokens":0,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[],"variants":[{"slot":1,"episodes":8,"successes":0,"reached":5,"carried":8,"stable_failures":0},{"slot":2,"episodes":8,"successes":0,"reached":7,"carried":8,"stable_failures":0},{"slot":3,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":0},{"slot":4,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":0},{"slot":5,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":0},{"slot":6,"episodes":8,"successes":0,"reached":7,"carried":8,"stable_failures":1},{"slot":7,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":0},{"slot":8,"episodes":8,"successes":0,"reached":8,"carried":8,"stable_failures":1}]}],"intervals":{"PegInsertionSide-v1":{"postlift":{"score":null,"difference":null},"closure":{"score":null,"difference":null}}},"cost":{"search_calls":128,"validation_calls":24,"research_calls":32,"live_calls":0,"interrupted":0,"steps":18400},"active_s":213.52792684701853},{"id":"peg-replay","mode":"recorded","created":"2026-12-13T20:52:28+00:00","finished":true,"proposals":9,"total":9,"commit":"76f820f","dirty":false,"hypothesis":"The two restricted methods issue identical requests on the Step 6 parent.","baseline":"phase","methods":["unrestricted","phase","clearance"],"seeds":[202601],"tasks":{"PegInsertionSide-v1":{"search":8,"validation":4,"research":4}},"kind":"Recorded search","budget":{"searches":3,"episodes":108,"live_calls":0},"finding":null,"jobs":[{"task":"PegInsertionSide-v1","method":"phase","seed":202601,"selected_at":2,"validation_rate":0,"research_rate":0.0,"auc":0.0,"research":{"slot":1,"successes":0,"episodes":4},"cost":{"search_calls":16,"validation_calls":8,"research_calls":4,"input_tokens":8265,"output_tokens":6350},"curve":[{"checkpoint":2,"charged":16,"tokens":8136,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":14615,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":3,"parent":1,"phase":"transport","eligible":false,"flagged":false,"allowed":"transport","redirected":false,"votes":0}]},{"task":"PegInsertionSide-v1","method":"clearance","seed":202601,"selected_at":2,"validation_rate":0,"research_rate":0.0,"auc":0.0,"research":{"slot":1,"successes":0,"episodes":4},"cost":{"search_calls":24,"validation_calls":8,"research_calls":4,"input_tokens":8265,"output_tokens":8072},"curve":[{"checkpoint":2,"charged":16,"tokens":8136,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":16337,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":3,"parent":1,"phase":"transport","eligible":false,"flagged":false,"allowed":"transport","redirected":false,"votes":0}]},{"task":"PegInsertionSide-v1","method":"unrestricted","seed":202601,"selected_at":2,"validation_rate":0,"research_rate":0.0,"auc":0.0,"research":{"slot":1,"successes":0,"episodes":4},"cost":{"search_calls":24,"validation_calls":8,"research_calls":4,"input_tokens":8261,"output_tokens":7827},"curve":[{"checkpoint":2,"charged":16,"tokens":8136,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4},{"checkpoint":3,"charged":24,"tokens":16088,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":4}],"edits":[{"slot":3,"parent":1,"phase":"transport","eligible":false,"flagged":false,"allowed":null,"redirected":false,"votes":0}]}],"intervals":{"PegInsertionSide-v1":{"unrestricted":{"score":null,"difference":null},"phase":{"score":null,"difference":null},"clearance":{"score":null,"difference":null}}},"cost":{"search_calls":64,"validation_calls":24,"research_calls":12,"live_calls":0,"interrupted":0,"steps":10000},"active_s":119.08562218901352},{"id":"stack-replay","mode":"recorded","created":"2026-12-13T20:51:49+00:00","finished":true,"proposals":8,"total":8,"commit":"76f820f","dirty":false,"hypothesis":"The successful slot 5 controller retains its advantage on additional development layouts.","baseline":"legacy","methods":["legacy"],"seeds":[202601],"tasks":{"StackCube-v1":{"search":6,"validation":2,"research":4}},"kind":"Recorded search","budget":{"searches":1,"episodes":60,"live_calls":0},"finding":null,"jobs":[{"task":"StackCube-v1","method":"legacy","seed":202601,"selected_at":5,"validation_rate":1.0,"research_rate":1.0,"auc":0.4375,"research":{"slot":5,"successes":4,"episodes":4},"cost":{"search_calls":48,"validation_calls":8,"research_calls":4,"input_tokens":18886,"output_tokens":10364},"curve":[{"checkpoint":2,"charged":12,"tokens":4724,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":2},{"checkpoint":4,"charged":24,"tokens":13215,"best":0,"search_rate":0.0,"slot":1,"successes":0,"episodes":2},{"checkpoint":5,"charged":30,"tokens":17214,"best":1.0,"search_rate":1.0,"slot":5,"successes":2,"episodes":2},{"checkpoint":8,"charged":48,"tokens":29250,"best":1.0,"search_rate":1.0,"slot":5,"successes":2,"episodes":2}],"edits":[]}],"intervals":{"StackCube-v1":{"legacy":{"score":null,"difference":null}}},"cost":{"search_calls":48,"validation_calls":8,"research_calls":4,"live_calls":0,"interrupted":0,"steps":2889},"active_s":38.721841001010034}]</script>
+<script>
+"use strict";
+const experiments = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+const show = (id, value) => { $(id).textContent = value; };
+const format = n => Number(n).toLocaleString("en-US", {maximumFractionDigits:1});
+const pct = n => format(n*100)+"%";
+const ratio = (a,b) => format(a)+" / "+format(b);
+const total = a => a.reduce((x,y) => x+y,0);
+const mean = a => total(a)/a.length;
+const list = (n, term) => format(n)+" "+term+(n===1?"":term==="search"?"es":"s");
+const calls = u => u.search_calls+u.validation_calls+u.research_calls;
+const names = {phase:"Phase only",clearance:"Clearance",random:"Random",unrestricted:"Unrestricted",
+  legacy:"Original",postlift:"Post-lift",closure:"Closure",direct:"Direct",ramp:"Ramp",fixed:"Fixed",housing:"Housing"};
+const palette = ["#b85216","#00786c","#3b64b3","#8953a3"];
+const style = {phase:0,clearance:1,random:2,unrestricted:3,legacy:1};
+const state = {index:0,active:0,rows:[],series:[],positions:[]};
+const run = () => experiments[state.index];
+const color = method => style[method] ?? run().methods.indexOf(method);
+const label = method => names[method] || method;
+function make(parent,tag,text,klass) {
+  const item=document.createElement(tag);
+  if(text!==undefined) item.textContent=text;
+  if(klass) item.className=klass;
+  parent.append(item);
+  return item;
+}
+function option(parent,value,name) {
+  const node=make(parent,"option",name);
+  node.value=value;
+  return node;
+}
+function key(parent,method,text) {
+  const item=make(parent,"span",text,"key");
+  item.dataset.shape=color(method);
+  item.style.setProperty("--series",palette[color(method)]);
+}
+function nav() {
+  const query=$("filter").value.trim().toLowerCase();
+  $("runs").replaceChildren();
+  experiments.forEach((r,i)=>{
+    if(![r.id,r.kind,...Object.keys(r.tasks)].join(" ").toLowerCase().includes(query)) return;
+    const button=make($("runs"),"button");
+    if(i===state.index) button.setAttribute("aria-current","true");
+    make(button,"strong",r.id);
+    const status=r.finished?list(r.seeds.length,"seed")+" · "+list(r.methods.length,"method"):
+      (r.proposals===r.total?"Scoring":"In progress")+" · "+ratio(r.proposals,r.total);
+    make(button,"small",status);
+    if(experiments.some((other,j)=>i!==j && other.id===r.id))
+      make(button,"small",r.created.slice(0,16).replace("T"," ")+" UTC");
+    button.onclick=()=>select(i);
+  });
+  if(!$("runs").children.length) make($("runs"),"p","No matching experiments.","small");
+}
+function elapsed(seconds) {
+  if(seconds==null) return "—";
+  const s=Math.round(seconds);
+  return s>=3600?Math.floor(s/3600)+" h "+Math.floor(s%3600/60)+" min":
+    s>=60?Math.floor(s/60)+" min "+s%60+" s":s+" s";
+}
+function select(index) {
+  state.index=index;
+  window.scrollTo(0,0);
+  const r=run();
+  nav();
+  $("mobile").value=String(index);
+  show("name",r.id);
+  document.title=r.id+" · Planner experiments";
+  show("kind",r.kind+"  /  Development");
+  show("prediction",r.hypothesis);
+  show("stamp",r.created.slice(0,16).replace("T"," ")+" UTC  ·  "+(r.commit||"no revision")+
+    (r.dirty?" (modified)":"")+"  ·  "+list(r.budget.searches,"search"));
+  $("pending").hidden=r.finished;
+  $("results").hidden=!r.finished;
+  $("scope").hidden=!r.finished;
+  $("export").disabled=!r.finished;
+  if(!r.finished) {
+    $("progress").style.setProperty("--series","#00786c");
+    $("progress").style.width=pct(r.proposals/r.total).replaceAll(",","");
+    show("progress-text",ratio(r.proposals,r.total)+" proposals completed. The results will appear in a new snapshot after scoring.");
+    return;
+  }
+  $("task").replaceChildren();
+  Object.keys(r.tasks).forEach(t=>option($("task"),t,t));
+  $("seed").replaceChildren();
+  option($("seed"),"","All seeds");
+  r.seeds.forEach(s=>option($("seed"),s,s));
+  const stats=[
+    ["Proposals",ratio(r.proposals,r.total)],["Episodes run",ratio(calls(r.cost),r.budget.episodes)],
+    ["Live requests",format(r.cost.live_calls)],["Active time",elapsed(r.active_s)]
+  ];
+  $("totals").replaceChildren();
+  for(const [name,value] of stats) {
+    const field=make($("totals"),"section");
+    make(field,"span",name);
+    make(field,"b",value);
+  }
+  $("alert").hidden=!r.cost.interrupted;
+  show("alert","Incomplete evidence. Interrupted attempts kept their assigned budget.");
+  $("note").hidden=!r.finding;
+  $("note").replaceChildren();
+  if(r.finding) {
+    make($("note"),"strong","Finding");
+    $("note").append(r.finding);
+  }
+  $("axis").value="charged";
+  filterResults();
+}
+function filterResults() {
+  const r=run(), task=$("task").value, seed=$("seed").value;
+  state.rows=r.jobs.filter(j=>j.task===task && (!seed||String(j.seed)===seed))
+    .sort((a,b)=>a.seed-b.seed || r.methods.indexOf(a.method)-r.methods.indexOf(b.method));
+  state.series=r.methods.map(method=>{
+    const rows=state.rows.filter(j=>j.method===method);
+    const curve=rows[0].curve.map((point,i)=>{
+      const avg=k=>mean(rows.map(j=>j.curve[i][k]));
+      return {slot:point.checkpoint,rate:avg("best"),charged:avg("charged"),tokens:avg("tokens")};
+    });
+    return {method,curve,successes:total(rows.map(j=>j.research.successes)),
+      episodes:total(rows.map(j=>j.research.episodes)),rate:mean(rows.map(j=>j.research_rate))};
+  });
+  state.active=state.series[0].curve.length-1;
+  const panel=r.tasks[task];
+  const n=state.rows.length/r.methods.length;
+  const tokens=state.series.some(s=>s.curve.some(p=>p.tokens));
+  $("axis").options[1].disabled=!tokens;
+  if(!tokens) $("axis").value="charged";
+  show("research-detail",list(panel.research,"layout")+" per selection · "+list(n,"search seed"));
+  show("baseline",(r.methods.length===1?"Only one method in this run.":
+    "Differences are in percentage points relative to "+label(r.baseline)+".")+
+    (n>1?" Ranges are descriptive 95% bootstrap intervals over seeds.":""));
+  const baseline=state.series.find(m=>m.method===r.baseline);
+  $("bars").replaceChildren();
+  for(const s of state.series) {
+    const bar=make($("bars"),"div");
+    const name=make(bar,"div",undefined,"flex bar-label");
+    key(name,s.method,label(s.method));
+    make(name,"b",pct(s.rate));
+    const fill=make(make(bar,"div",undefined,"track"),"i");
+    fill.style.setProperty("--series",palette[color(s.method)]);
+    fill.style.width=(100*s.rate)+"%";
+    const bottom=make(bar,"div",undefined,"flex small");
+    make(bottom,"span",ratio(s.successes,s.episodes)+" solved");
+    const delta=100*(s.rate-baseline.rate);
+    make(bottom,"span",s===baseline?"Baseline":(delta>0?"+":"")+format(delta)+" pp");
+    const ci=r.intervals[task][s.method];
+    if(n>1 && ci.score) {
+      const bounds=make(bar,"div",undefined,"flex small");
+      make(bounds,"span",ci.score.map(pct).join(" to "));
+      if(ci.difference) make(bounds,"span",ci.difference.map(d=>format(d*100)).join(" to ")+" pp");
+    }
+  }
+  const qualifier=r.kind==="Numerical search"?"Seeds vary local edits from a shared parent. ":
+    r.kind==="Fixed grid"?"All variants share one generated parent. ":
+    r.mode==="recorded"?"Replays reuse recorded proposals. ":"";
+  show("foot","The totals above the charts cover the entire run. Charts and rows use the selected task and seeds. "+
+    qualifier+"Area integrates best validation success over the charged search budget. Redirects count grasp edits among eligible placement decisions.");
+  renderRows();
+  plot();
+}
+const svgNS="http://www.w3.org/2000/svg";
+function svg(tag,attributes,text) {
+  const node=document.createElementNS(svgNS,tag);
+  for(const [k,v] of Object.entries(attributes)) node.setAttribute(k,v);
+  if(text!==undefined) node.textContent=text;
+  $("plot").append(node);
+  return node;
+}
+function plot() {
+  if(!run().finished) return;
+  const graph=$("plot"), w=Math.round(graph.clientWidth), h=graph.clientHeight;
+  if(!w) return;
+  graph.replaceChildren();
+  graph.setAttribute("viewBox","0 0 "+w+" "+h);
+  const metric=$("axis").value, byToken=metric==="tokens";
+  const top=20, bottom=h-29, left=40, right=w-19;
+  const max=Math.max(1,...state.series.flatMap(s=>s.curve.map(p=>p[metric])));
+  const x=v=>left+(right-left)*v/max, y=v=>bottom-(bottom-top)*v;
+  show("chart-detail",byToken?"Mean attributed input and output tokens":"Charged search episodes per method");
+  for(let i=0;i<5;i++){
+    const yc=y(i/4);
+    svg("line",{x1:left,x2:right,y1:yc,y2:yc,class:"grid"});
+    svg("text",{x:left-8,y:yc+3.5,"text-anchor":"end"},pct(i/4));
+  }
+  const ticks=byToken ? Array.from({length:5},(_,i)=>Math.round(i*max/4)):
+    [0,...state.series[0].curve.map(p=>p.charged)];
+  let prev=-Infinity;
+  for(const tick of ticks){
+    const xc=x(tick);
+    if(tick!==max && (xc-prev<28 || right-xc<32)) continue;
+    const value=tick>=1000?format(tick/1000)+"k":format(tick);
+    svg("text",{x:xc,y:h-6,"text-anchor":"middle"},value);
+    prev=xc;
+  }
+  state.positions=state.series[0].curve.map((p,i)=>x(mean(state.series.map(s=>s.curve[i][metric]))));
+  const selected=state.positions[state.active];
+  if(!byToken) svg("line",{x1:selected,x2:selected,y1:top,y2:bottom,class:"guide"});
+  for(const s of state.series) {
+    const identity=color(s.method), stroke=palette[identity];
+    const points=[{[metric]:0,rate:0},...s.curve].map(p=>x(p[metric])+","+y(p.rate)).join(" ");
+    svg("polyline",{points,stroke,fill:"none","stroke-width":2.5,"stroke-linejoin":"round",
+      "stroke-dasharray":["6 4","none","2 4","9 3 2 3"][identity],"stroke-linecap":"round"});
+  }
+  for(const s of state.series) {
+    const identity=color(s.method), stroke=palette[identity];
+    s.curve.forEach((p,i)=>{
+      const cx=x(p[metric]),cy=y(p.rate);
+      const size=i===state.active?4.8:3.3;
+      const style={fill:i===state.active?stroke:"#fff",stroke,"stroke-width":1.7};
+      if(identity===0) svg("circle",{cx,cy,r:size,...style});
+      else if(identity===3) svg("polygon",{points:[cx+","+(cy-size), (cx-size)+","+(cy+size),
+        (cx+size)+","+(cy+size)].join(" "),...style});
+      else svg("rect",{x:cx-size*.85,y:cy-size*.85,width:size*1.7,height:size*1.7,
+        transform:identity===2?"rotate(45 "+cx+" "+cy+")":"",...style});
+    });
+  }
+  show("hover","After "+list(state.series[0].curve[state.active].slot,"proposal")+
+    " · "+(byToken?"Mean token budget":"Validation by method"));
+  $("legend").replaceChildren();
+  for(const s of state.series) key($("legend"),s.method,label(s.method)+"  "+pct(s.curve[state.active].rate));
+}
+function inspect(event) {
+  const dx=event.clientX-$("plot").getBoundingClientRect().left;
+  const distances=state.positions.map(x=>Math.abs(dx-x));
+  const i=distances.indexOf(Math.min(...distances));
+  if(i>=0 && state.active!==i){state.active=i;plot();}
+}
+$("plot").onpointermove=inspect;
+$("plot").onpointerdown=inspect;
+$("plot").onkeydown=e=>{
+  if(!["ArrowRight","ArrowLeft"].includes(e.key)) return;
+  e.preventDefault();
+  state.active=Math.max(0,Math.min(state.positions.length-1,state.active+(e.key==="ArrowLeft"?-1:1)));
+  plot();
+};
+function subtable(parent,headers,rows,selected) {
+  const table=make(parent,"table");
+  const head=make(make(table,"thead"),"tr");
+  for(const name of headers) make(head,"th",name);
+  const body=make(table,"tbody");
+  for(const values of rows){
+    const tr=make(body,"tr");
+    if(values[0]===selected) tr.dataset.selected="";
+    for(const value of values) make(tr,"td",value??"—");
+  }
+}
+function expand(cell,job) {
+  make(cell,"p","At each checkpoint, validation scores the current search leader. The highest validation score wins, with ties going to the earliest checkpoint.");
+  subtable(cell,["Checkpoint","Leader slot","Search success","Validation","Best so far","Tokens"],
+    job.curve.map(p=>[p.checkpoint,p.slot,pct(p.search_rate),ratio(p.successes,p.episodes),pct(p.best),format(p.tokens)]),job.selected_at);
+  if(job.lineage) {
+    make(cell,"p","The grip and shortfall are fractions of the estimated peg half length. The two timing settings are measured in control ticks.");
+    subtable(cell,["Slot","Parent","Changed","Grip","Shortfall","Hold","Settle","Search solved"],
+      job.lineage.map(l=>[l.slot,l.parent,l.changed||"Initial",l.grip_fraction,l.shortfall_fraction,l.hold_tick,
+        l.settle_tick,ratio(l.successes,run().tasks[job.task].search)]),job.research.slot);
+  }
+  if(job.variants) {
+    make(cell,"p","The grid reuses one source. Stable holds count failed placement attempts with enough sensor evidence.");
+    subtable(cell,["Slot","Carried","Reached placement","Stable failed holds","Search solved"],
+      job.variants.map(v=>[v.slot,v.carried,v.reached,v.stable_failures,ratio(v.successes,v.episodes)]),job.research.slot);
+  }
+  if(job.edits.length) {
+    make(cell,"p","Each new edit uses the chosen parent’s search trials. A flag indicates a recommendation to change the grip.");
+    subtable(cell,["Slot","Parent","First failure","Grasp votes","Flag","Permission"],
+      job.edits.map(e=>[e.slot,e.parent,e.phase,e.votes,e.flagged?"Yes":"No",e.allowed||"Unrestricted"]));
+  }
+}
+function renderRows() {
+  const body=$("rows");
+  body.replaceChildren();
+  for(const [i,j] of state.rows.entries()) {
+    const row=make(body,"tr");
+    const button=make(make(row,"td"),"button");
+    button.setAttribute("aria-expanded","false");
+    button.setAttribute("aria-controls","details-"+i);
+    button.setAttribute("aria-label",label(j.method)+" for seed "+j.seed);
+    key(button,j.method,label(j.method));
+    const eligible=j.edits.filter(e=>e.eligible);
+    const values=[j.seed,j.research.slot??"Empty",pct(j.validation_rate),ratio(j.research.successes,j.research.episodes),pct(j.auc),
+      eligible.length?ratio(eligible.filter(e=>e.redirected).length,eligible.length):"—",format(calls(j.cost))];
+    for(const value of values) make(row,"td",value);
+    const detail=make(body,"tr",undefined,"detail");
+    detail.id="details-"+i;
+    detail.hidden=true;
+    const cell=make(detail,"td");
+    cell.colSpan=8;
+    button.onclick=()=>{
+      if(!cell.children.length) expand(cell,j);
+      detail.hidden=!detail.hidden;
+      button.setAttribute("aria-expanded",String(!detail.hidden));
+    };
+  }
+}
+function download() {
+  const fields=["task","method","seed","selected_at","program_slot","research_successes","research_episodes","validation_rate",
+    "research_rate","normalized_area","eligible","redirected","episodes_run","input_tokens","output_tokens"];
+  const rows=state.rows.map(j=>[j.task,j.method,j.seed,j.selected_at,j.research.slot,j.research.successes,
+    j.research.episodes,j.validation_rate,j.research_rate,j.auc,j.edits.filter(e=>e.eligible).length,
+    j.edits.filter(e=>e.redirected).length,calls(j.cost),j.cost.input_tokens,j.cost.output_tokens]);
+  const csv=[fields,...rows].map(row=>row.join(",")).join("\r\n")+"\r\n";
+  const link=document.createElement("a");
+  link.download=run().id+"-"+$("task").value+"-"+($("seed").value||"all")+".csv";
+  link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$("export").onclick=download;
+$("filter").oninput=nav;
+$("mobile").onchange=()=>select(Number($("mobile").value));
+$("task").onchange=$("seed").onchange=filterResults;
+$("axis").onchange=plot;
+show("count",experiments.length);
+experiments.forEach((r,i)=>option($("mobile"),i,r.id+(r.finished?"":" · In progress")));
+select(Math.max(0,experiments.findIndex(r=>r.finished)));
+new ResizeObserver(plot).observe($("plot"));
+</script>
+</body>
+</html>
