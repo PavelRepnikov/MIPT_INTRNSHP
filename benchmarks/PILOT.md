@@ -75,9 +75,11 @@ uv run --locked python -m evaluator replay runs/toolhang-scope
 
 The [frozen manifest](splits.json) reserves scene seeds 0–127 for development. Each task has 8 search, 20 validation and 100 held-out scenes. Seeds are disjoint across tasks and splits. Every kit uses a distinct board identity outside the development boards. Validation includes one example per shape and test includes five. The [allocator](splits.py) uses catalog metadata without evaluating any policy.
 
-The [planned experiment](../PLAN.md#experiment-design) allocates 5,400 attempts to each task. At the observed full-length random-control times, serial evaluation would occupy this machine for about **16.7 hours**. This extrapolation assumes eight-episode batches, no videos, and comparable worker costs. Expensive perception, failures, early successes, retries and verification will change the total.
+**Original estimate for three methods and three repetitions.** The initial plan allocated 5,400 attempts to each task. At the observed full-length random-control times, serial evaluation would occupy this machine for about **16.7 hours**. This extrapolation assumes eight-episode batches, no videos and comparable worker costs. Expensive perception, failures, early successes, retries and verification will change the total.
 
-At 1,350 model calls with the pilot's mean token counts, the projected volume is 0.94 million input and 3.18 million output tokens. Using [DeepSeek Flash rates](https://api-docs.deepseek.com/quick_start/pricing) checked on 13 December 2026, assuming cache misses, that is roughly USD 2.05 off-peak or USD 4.10 at peak. A scenario with 6,000 input and 6,000 output tokens per call costs USD 6.08–12.15. These are planning estimates. Measure real mutation prompts and latency before starting the full study.
+At 1,350 model calls with the pilot's mean token counts, the original projection was 0.94 million input and 3.18 million output tokens. Using [DeepSeek Flash rates](https://api-docs.deepseek.com/quick_start/pricing) checked on 13 December 2026, assuming cache misses, that was roughly USD 2.05 off-peak or USD 4.10 at peak. A scenario with 6,000 input and 6,000 output tokens per call cost USD 6.08–12.15 at those rates.
+
+The [revised scenarios](../docs/PROTOCOL.md#budget-scenarios) add a fourth method and consider more independent searches. Use actual mutation prompts, shared-reply counts and measured run times to budget that study. The [development cost table](../docs/RESULTS.md#development-cost) tracks observed usage separately.
 
 ## Implications for search
 

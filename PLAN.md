@@ -1,24 +1,34 @@
 # Evolutionary discovery of robot motion planners
 
-Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). Steps 1–6 are complete through the [development pilot](search/REPAIR.md). **Next up is obtaining placement failures from independent model programs that exercise the clearance rule.** Use development scenes only for that check. Keep the [frozen scene splits](benchmarks/splits.json) for the [three selected tasks](#benchmark-selection) separate from the pilot.
+Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–6 are complete on development scenes.** The [results through Step 6](docs/RESULTS.md) cover the implementation, evidence and costs. The [study protocol](docs/PROTOCOL.md) is a draft for Steps 7–11. The held-out comparison has yet to run.
 
-## Goal and hypothesis
+## Research question
 
-Build an agent that autonomously evolves executable robot control programs. Measure success on unseen configurations of two ManiSkill tasks and a harder robosuite task. Track the search cost on each.
+When a robot repeatedly fails at placement, can measurements from its cameras and joints tell a coding agent when to change the grasp? A stable grip can put the fingers in the way of the fixture. The same apparent failure can arise from aiming at the wrong opening. Rewriting the grasp in that case risks losing a working pickup.
 
-An insertion can fail because the fingers hit the fixture. The grasp may have passed every lift and transport check. Repeatedly rewriting insertion code leaves that grasp unchanged. Conversely, changing a good grasp in response to a poorly localized opening can break previously successful trials.
+| Hypothesis | Prediction at matched budgets | Main measurement |
+|---|---|---|
+| H1 · Generalization, primary | Geometry-guided repair (C) beats phase-only repair (B) on unseen configurations. | Paired difference in native test success, in percentage points, averaged equally over the two ManiSkill tasks. |
+| H2 · Efficiency | C discovers successful programs earlier than B. | Difference in normalized area under the best-so-far validation curve against charged search evaluations. |
+| H3 · Choice of edit | Changing the grasp helps more on parents the rule flags than on those it leaves at placement. | Difference between the two groups in the advantage of grasp edits over placement edits from the same parent. |
 
-**Primary hypothesis.** At matched simulator and model budgets, using repeated evidence of finger interference to redirect selected edits from insertion to grasp selection increases held-out success over always editing the first repeatedly failing phase. The expected benefit is largest on tasks where grasp location constrains placement. A second comparison asks whether enforcing this rule improves on a model free to edit any function with the same evidence.
+Measure ToolHang separately as a cross-simulator replication. Compare C with unrestricted editing (A) and a randomized choice of edit (D) to assess whether enforcing the rule helps and whether geometry identifies useful opportunities.
 
 ## Work sequence
 
-1. **Check novelty — complete.** [The evidence review](references/REVIEW.md) compares all 11 references and eight additional studies. ASPIRE already evolves programs from traces, RAX revises failed skills and RAPID verifies reusable phases. GigaEvo-Robotics and SCOPE further narrow the question to how goal geometry determines which function evolution may change.
-2. **Build the evaluator — complete.** The [evaluator](evaluator/) runs StackCube-v1 and StackPyramid-v1 with locked packages, seeded reconfiguration, calibrated RGB-D, native success and time limits. It records settings, robot asset hash, private initial layout and state digests, actions, outcomes, timings and optional video. [Integration tests](tests/test_maniskill.py) verify geometry variation, repeatability, native success and timeouts. Smoke and handwritten RGB-D checks replayed 2,032 actions across 16 episodes. Both warm-ups stay outside the final benchmark.
-3. **Enforce the sensor boundary — complete.** [Isolated workers](evaluator/sandbox.py) receive only public sensor data and [robot helpers](evaluator/robot.py) for depth projection, box fitting, forward and inverse kinematics, gripper and Cartesian control. Each episode has a fresh runtime, no network and bounded resources. Tests cover [payloads and prompts](tests/test_boundary.py), [runtime isolation](tests/test_sandbox.py) and [offline pose accuracy](README.md#offline-geometry-check). The handwritten worker check achieved 6/6 on StackCube development seeds. The [hard-task tests](tests/test_hard_tasks.py) verify calibration, motion, gripper direction and replay on both simulators. Each task has a [public goal and controller description](evaluator/prompts.py).
-4. **Pilot the hard tasks — complete with a kit modification.** The [pilot](benchmarks/PILOT.md) ran one initial DeepSeek program and one random control on eight development layouts per task. The [runner](benchmarks/pilot.py) verified matched resets and replay. No program solved a task. The [audit](benchmarks/audit.py) checked depth support, calibration and local IK. The unavailable kit archive led to a separately named procedural variant. No result is attributed to the original AssemblingKits task.
-5. **Close the search loop — complete.** The [engine](search/engine.py) validates four named functions, charges rejected proposals, feeds back bounded diagnostics and ranks distinct behaviors by native success then [sensor progress](search/monitor.py). It saves prompts, source, lineage, settings, per-scene records, costs and checkpoints. Both [development searches](search/README.md) resumed and replayed from saved DeepSeek replies. StackCube improved from two 0/6 founders to 6/6 in slot 5. All 48 peg trials failed before a lift. The monitor missed two brief grasps. Check failure attribution on controlled examples before restricting edits or interpreting placement failures.
-6. **Test which function to repair — implemented and piloted.** The [observer](search/repair/tracking.py) and [clearance test](search/repair/clearance.py) feed all three conditions. The [validator](search/program.py) enforces the edit permission. The [controls](search/REPAIR.md#controlled-placement-failures) redirected the forward grip and left the lateral miss at placement. The [matched DeepSeek pilot](search/REPAIR.md#matched-deepseek-pilot) exposed a phase that never ran and an ambiguous release. The revised observer uses driver counts and checks for visible material on release. No model program solved insertion or triggered redirection. The main hypothesis remains untested.
-7. **Check whether the experiment can distinguish the methods.** Run a separate development pilot with independent proposals spanning different grip locations and schedules. Measure how often parents reach placement with stable, verifiable grasps, how often B and C actually disagree, and how much the geometry checks cost. If the rule still has no opportunity to act, revise the design before committing the full budget. Freeze the final design before validation or test.
+| Step | State | Deliverable |
+|---|---|---|
+| 1. Review prior work | Complete | [Literature review and scope of the contribution](references/REVIEW.md) |
+| 2. Build the evaluator | Complete | [Warm-ups, native scores and replay](README.md#local-evaluator-check) |
+| 3. Enforce the sensor boundary | Complete | [Isolated execution with RGB-D, proprioception and robot geometry](README.md#worker-boundary) |
+| 4. Pilot the hard tasks | Complete | [Three development benchmarks](benchmarks/PILOT.md), including a separately named kit variant |
+| 5. Close the search loop | Complete | [Autonomous search, selection, mutation and replay](search/README.md) |
+| 6. Implement and pilot repair | Complete | [Three edit permissions and controlled failures](search/REPAIR.md). The search never triggered grasp redirection. |
+| 7. Check feasibility | **Next** | [Measure how often independent searches produce eligible parents](docs/PROTOCOL.md#step-7-feasibility) and estimate the cost of collecting them. |
+| 8. Test the mechanism | Planned | [Branch each frozen parent into grasp and placement edits](docs/PROTOCOL.md#step-8-paired-edits). Record the prediction before generating either edit. |
+| 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
+| 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
+| 11. Analyze and report | Planned | [Publish uncertainty, costs, failures, programs and replays](docs/PROTOCOL.md#step-11-analysis-and-report). |
 
 ## Benchmark selection
 
@@ -61,27 +71,25 @@ The [implementation and development checks](search/REPAIR.md#failure-attribution
 
 **Illustrative decision.** A parent fails first at placement on four of eight configurations. On three, the observed grasp would put a finger through the fixture at the desired pose, while a grasp farther back clears it. One view is occluded. With no repeated earlier failure, edit grasp selection (3/4). If only two support the change, edit placement (2/4). These counts illustrate the rule and are not experimental data.
 
-**Pilot check.** On development scenes, compare a grasp deliberately shifted toward the fixture with a clear grasp followed by a lateral placement error. Inspect the predicted edit, abstentions and evaluator-only replay. Freeze perturbations, clearance margin, alternative set and thresholds before the main runs. If the check cannot distinguish these cases or never redirects natural failures, revise the design before claiming a test of the hypothesis.
+**Development check.** The [handwritten controls](search/REPAIR.md#controlled-placement-failures) produced the two intended decisions. In the [autonomous pilot](search/REPAIR.md#matched-deepseek-pilot), both restricted methods requested the same transport edit. Step 7 measures whether the rule has opportunities to change an actual search decision.
 
 ## Experiment design
 
-Use DeepSeek for code generation and repair. Keep `DEEPSEEK_API_KEY` in the local `.env` (see [the template](.env.example)). Only the search process should receive the key. Exclude it from candidate workers, prompts and logs. Record the model ID and generation settings for each run.
-
-| Condition | Allowed mutation | What the comparison measures |
+| Condition | Allowed mutation | Status |
 |---|---|---|
-| A. Unrestricted baseline | Ask the model to inspect earlier causes and choose a local edit, a change to an earlier function or a broader rewrite | Whether enforcing the proposed rule helps beyond giving the same evidence to a coding agent |
-| B. Phase-only ablation | First repeatedly failing phase | Whether redirecting edits upstream adds value |
-| C. Proposed method | Same as B, with the clearance rule above | Primary comparison C − B and secondary comparison C − A |
+| A. Unrestricted | DeepSeek may change any of the four functions with the same evidence. | Implemented as `unrestricted` |
+| B. Phase-only | Edit the first repeatedly failing phase. | Implemented as `phase` |
+| C. Geometry-aware | Follow B and redirect qualifying placement edits to grasp. | Implemented as `clearance` |
+| D. Random redirection | On the same kind of placement decision, redirect at a probability calibrated on development data, independently of the current geometry. | Proposed ablation |
 
-- All three receive the same diagnostic fields, including alternative clearance estimates. Match code structure, model, initial population, proposal format, selection, simulator slots, call and token caps. Record geometry computation time and solver calls in every condition. Only the edit permission changes. Conditions B and C both permit general edits when no phase qualifies. The former scalar-only baseline is optional outside the three-condition budget.
-- Start with 50 candidate slots × 8 fixed randomized search configurations per run, including initialization. Pair three search seeds per task across the three conditions. Charge invalid candidates their slots and log actual simulator calls separately. Count retries and elite checks within budget.
-- Every ten candidates score the incumbent on 20 fixed validation configurations. Select one program per run using validation success, breaking ties by lower cost. Evaluate it once on 100 disjoint test configurations. The [allocation](benchmarks/splits.py) reserves scene seeds 0–127 for development. It uses unique scenes per split and task and balances the 20 shapes in validation and test. Keep test results out of prompts and selection.
-- Each task costs 3,600 search slots, 900 validation slots and 900 test slots. The ManiSkill pair accounts for 10,800 slots and ToolHang adds 5,400. The full design totals **16,200 episode slots** across 27 searches, with an upper bound of 7,020,000 control steps at the stated horizons. The [pilot estimate](benchmarks/PILOT.md#budget-estimate) uses measured throughput per task. Confirm it with real search prompts and candidate runtimes before launching the full budget. If necessary reduce candidate counts uniformly and document uncertainty. Preserve the baseline, ablation and held-out split.
-- Report native test success by task and search seed, paired differences in percentage points and their equal-weight mean over the ManiSkill pair and search seeds. Report the corresponding mean over ToolHang seeds separately as a cross-simulator replication. With three search seeds treat inference as exploratory. A nonpositive mean C − B fails to support the primary hypothesis. A positive C − B with C ≤ A leaves no observed advantage over unrestricted repair.
-- Plot best-so-far validation success against cumulative evaluations and tokens. Log the fraction of proposals redirected, parent failures recovered and parent successes lost on the same scenes. Report counts and denominators, including invalid proposals. Use these as diagnostics since search histories diverge. Include wall time, compute, failure categories and representative successful and failed videos.
+All methods use the same public observations, diagnostic fields, initial programs within a matched group, model settings and budget limits. Count rejected proposals, retries, actual simulator calls, tokens, wall time and geometry overhead. Steps 7 and 8 stay inside development seeds 0–127. Commit the Step 8 sampling and scoring rules before collecting its outcomes.
+
+The [scene manifest](benchmarks/splits.json) reserves 8 search, 20 validation and 100 test scenes per hard task. Its three search RNG seeds belong to the initial plan. The [revised budget](docs/PROTOCOL.md#budget-scenarios) considers 5–10 repetitions per task and method, subject to a power and cost assessment. Freeze the final run list separately so the scene allocation and prior replay records stay intact.
 
 ## Submission checklist
 
-- [ ] GitHub-ready repository with installation, search, evaluation and replay commands verified from a clean checkout. Include pinned dependencies, seed manifests, budgets, logs, discovered programs and videos.
-- [ ] ICML-style PDF with abstract, introduction, related work, method, experiments, discussion, conclusion and appendix. Include a pipeline diagram showing the evaluator boundary, learning curves, baseline and ablation tables, limitations and reproducibility details.
-- [ ] Rebuild figures from saved logs and reconcile reported success counts and costs with raw records.
+- [x] Document the [literature](references/REVIEW.md), [task choices](#benchmark-selection), [sensor boundary](README.md#worker-boundary), [development results and replay commands](docs/RESULTS.md).
+- [ ] Verify random redirection, paired edits, checkpoint selection and held-out evaluation before committing the main protocol.
+- [ ] Release seed lists, frozen settings, budgets, logs, discovered programs and representative success and failure videos. Verify installation, search, evaluation and replay from a clean checkout.
+- [ ] Rebuild figures from saved records and reconcile every success denominator, charged slot and cost.
+- [ ] Produce the ICML-style PDF with abstract, introduction, related work, method, experiments, discussion, conclusion and appendix. Include a pipeline diagram showing the evaluator boundary, learning curves, baseline and ablation tables, limitations and reproducibility details.

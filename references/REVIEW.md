@@ -2,7 +2,7 @@
 
 **Recommendation.** Keep the original phase repair idea as an ablation. Test whether a gripper clearance check can tell the search when to revise an earlier grasp after a later insertion fails. Among the assigned papers, **ASPIRE** is closest to the search loop and **RAX** to stage repair. Two further papers narrow the contribution considerably. **GigaEvo-Robotics** compares parent and child on matched scenes. **SCOPE** lets a model revise the prerequisites of a failed stage.
 
-This review covers all 11 [assignment references](README.md) and a targeted search for related work on failure attribution, grasp feasibility and program repair. Page numbers count physical PDF pages, including the FunSearch cover. The [experiment plan](../PLAN.md) is a proposal. All results cited here come from prior work.
+This review covers all 11 [assignment references](README.md) and a targeted search for related work on failure attribution, grasp feasibility and program repair. Page numbers count physical PDF pages, including the FunSearch cover. All results cited here come from prior work. Our [development results](../docs/RESULTS.md) and [proposed comparison with a random redirection control](../docs/PROTOCOL.md#step-10-autonomous-search) are documented separately.
 
 ## What should be inherited from program evolution?
 

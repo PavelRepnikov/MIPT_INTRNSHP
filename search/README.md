@@ -1,6 +1,6 @@
 # Evolving robot programs with DeepSeek
 
-The first StackCube program to solve a scene solved all six development scenes. It came from three successive mutations of an unsuccessful founder. The same loop failed to lift the peg in 48 attempts. These original runs test generation, selection and replay on familiar scenes. The [repair guide](REPAIR.md) covers the newer camera measurements, three edit conditions and development results. The [held-out comparison](../PLAN.md#experiment-design) remains open.
+The first StackCube program to solve a scene solved all six development scenes. It came from three successive mutations of an unsuccessful founder. The same loop failed to lift the peg in 48 attempts. These original runs test generation, selection and replay on familiar scenes. The [repair guide](REPAIR.md) covers the newer camera measurements, three implemented edit conditions and development results. See the [combined results](../docs/RESULTS.md) for all completed steps and the [draft protocol](../docs/PROTOCOL.md#step-10-autonomous-search) for the planned four-method comparison.
 
 ## Results on development scenes
 

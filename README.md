@@ -1,6 +1,15 @@
 # Evolutionary discovery of robot motion planners
 
-This repository uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). The [first searches](search/README.md) improved StackCube from 0/6 to 6/6 development scenes and recorded 0/48 successful peg insertions. StackCube and StackPyramid are warm-ups. The [repair study](search/REPAIR.md) tests when a failed placement calls for a different grasp. See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the hypothesis and held-out comparisons.
+This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). We study whether a robot that repeatedly misses a placement should change how it grasps the object.
+
+**Development status.** Search solved StackCube on 6/6 warm-up layouts. A generated controller lifted the peg on 8/8 development layouts. No generated program completed a hard task, and the clearance rule has yet to redirect an autonomous edit. The next step is to measure how often this decision arises.
+
+| Start here | What it covers |
+|---|---|
+| [Results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
+| [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |
+| [Study protocol, draft](docs/PROTOCOL.md) | Paired edits, four proposed search conditions, budgets, preregistration and analysis |
+| [Literature review](references/REVIEW.md) | Prior work and the specific contribution under investigation |
 
 ## Selected benchmarks
 
@@ -49,7 +58,7 @@ Inspect `runs/stack-search/slots/0005/program.py` for the first successful progr
 
 ## Check the repair rule
 
-The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The control programs are handwritten. The three search conditions use DeepSeek for every proposal.
+The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The control programs are handwritten. The three implemented search conditions use DeepSeek for every proposal. The [fourth condition](docs/PROTOCOL.md#step-10-autonomous-search) is a proposed randomized comparison.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1

@@ -4,6 +4,8 @@ A robot can hold an object securely and still be unable to insert it. The [repai
 
 ## Three edit conditions
 
+The table describes the [implemented permissions](repair/rules.py) used in Step 6. The [draft protocol](../docs/PROTOCOL.md#step-10-autonomous-search) adds a planned fourth condition that randomly revisits the grasp. The CLI and comparison report currently support A–C.
+
 | `--condition` | Permission for a mutation |
 |---|---|
 | `unrestricted` (A) | Change any of the four function bodies. |
@@ -111,7 +113,9 @@ A preliminary four-slot run revealed a problem. The leading program physically a
 
 All three selected the original first program, which scored **0/8**. A's edit executed 26 placement steps. Its peg tip [reached the mouth on scene 0](../benchmarks/repair/autonomous.mp4) at step 80, short of native success. B returned prose and a single function. Static rejection used the slot without simulating an invalid program. C reduced transport from 40 to 24 steps, leaving 16 steps for placement. It retained all eight lifts. The two valid edits recovered zero failures and lost zero successes.
 
-**No natural redirection occurred.** B and C both selected transport and their complete edit requests were byte-identical. Their replies differed. Neither this difference nor the six successful reference controls estimates the effect of redirection. The pilot needs more independently generated programs that complete transport and have different grip locations before a full comparison is informative. Keep validation and test configurations sealed during that work.
+**No natural redirection occurred.** B and C both selected transport and their complete edit requests were byte-identical. Their replies differed. Neither this difference nor the six successful reference controls estimates the effect of redirection.
+
+The 64 executions contain [32 distinct program–scene pairs](../docs/RESULTS.md#matched-autonomous-peg-pilot) because the same two founders ran under every condition. The [next study](../docs/PROTOCOL.md#step-7-feasibility) measures how often independent searches produce eligible parents before testing both edits on each frozen parent. Keep validation and test configurations sealed during that work.
 
 ### Costs and replay audit
 
