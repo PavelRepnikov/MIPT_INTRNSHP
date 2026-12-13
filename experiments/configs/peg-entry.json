@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "peg-entry",
+  "mode": "live",
+  "hypothesis": "Independent phase-only searches can produce placement failures where the camera-aware check at placement entry recommends changing the grasp.",
+  "motivation": "Measure opportunities using fresh model replies and two wrist fits before the first placement command. The fixed-parent audit cannot estimate this rate.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [701, 702, 703],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "camera_clearance": true,
+      "placement_entry": true
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 276,
+    "live_calls": 30,
+    "completion_tokens": 122880
+  }
+}

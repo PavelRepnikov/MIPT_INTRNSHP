@@ -39,6 +39,11 @@ def parser():
         action="store_true",
         help="include the Panda wrist camera in development peg clearance checks",
     )
+    run.add_argument(
+        "--placement-entry",
+        action="store_true",
+        help="measure clearance before the first placement command (requires --camera-clearance)",
+    )
     offline = commands.add_parser("reproduce", help="repeat a transcript without any model calls")
     offline.add_argument("transcript", type=Path)
     resume = commands.add_parser("resume", help="continue up to the original budget")
@@ -79,6 +84,7 @@ def dispatch(args):
                 args.condition,
                 args.redirect_probability,
                 camera_clearance=args.camera_clearance,
+                placement_entry=args.placement_entry,
             )
             turns = None
         else:

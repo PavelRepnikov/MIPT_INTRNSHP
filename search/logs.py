@@ -89,6 +89,7 @@ def _founders(config, source):
         "max_tokens",
         "elite_size",
         "camera_clearance",
+        "placement_entry",
     )
     if any(getattr(config, k) != getattr(original, k) for k in fields):
         raise ValueError("The founder task, scenes, seed and generation settings must match")

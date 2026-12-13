@@ -33,6 +33,7 @@ class Config:
     max_prompt_bytes: int | None = None
     variation: str | None = None
     camera_clearance: bool = False
+    placement_entry: bool = False
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
@@ -49,6 +50,12 @@ class Config:
             )
         ):
             raise ValueError("Camera clearance is available for development peg repairs only")
+        if type(self.placement_entry) is not bool or (
+            self.placement_entry and not self.camera_clearance
+        ):
+            raise ValueError(
+                "Placement entry requires camera clearance for the development peg task"
+            )
         if self.variation is not None and (
             self.variation not in variation.METHODS
             or self.task != sim.PEG
@@ -92,7 +99,7 @@ class Config:
         return {
             k: v
             for k, v in asdict(self).items()
-            if v is not None and (k != "camera_clearance" or v)
+            if v is not None and (k not in ("camera_clearance", "placement_entry") or v)
         }
 
 

@@ -2,7 +2,7 @@
 
 Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–6 are complete on development scenes.** The [results through Step 6](docs/RESULTS.md) cover the implementation, evidence and costs. The [study protocol](docs/PROTOCOL.md) is a draft for Steps 7–11. The held-out comparison has yet to run.
 
-**Between Steps 6 and 7.** The [fixed-parent experiments](experiments/HOUSING.md#matched-results) found a successful peg insertion strategy. A grip that leaves room for the wrist camera and a fresh estimate of the held object solved 14/16 new development scenes. Including the camera in the original terminal check still [redirected no parents](experiments/HOUSING.md#what-the-clearance-rule-could-detect). Step 7 needs fresh independent searches to measure the opportunity rate.
+**Between Steps 6 and 7.** The [fixed-parent experiments](experiments/HOUSING.md#matched-results) found a successful peg insertion strategy. A grip that leaves room for the wrist camera and a fresh estimate of the held object solved 14/16 new development scenes. The terminal check [redirected no parents](experiments/HOUSING.md#what-the-clearance-rule-could-detect). [Pre-placement measurements](experiments/ENTRY.md#results) changed the recommendation on all eight fixed-grip programs in replay. Step 7 needs fresh independent searches to measure the opportunity rate.
 
 ## Research question
 

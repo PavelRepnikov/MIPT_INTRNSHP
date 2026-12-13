@@ -50,6 +50,7 @@ def request(
     rejected="",
     repair=False,
     camera_clearance=False,
+    placement_entry=False,
 ):
     """Build from public goals, model source and allowlisted scalar feedback only."""
     contract = policy_prompt(task, phase_driver=True, vision=repair)
@@ -71,6 +72,13 @@ def request(
             "The object's initial pose can go stale during lift. Use the wrist measurement if "
             "visible to check the attachment before placement. Account for travel and settling "
             "within the action horizon."
+        )
+    if placement_entry:
+        contract += (
+            "\nOn a placement failure, placement_entry measures grasp_mm and clearance "
+            "immediately before the first place action. stable means two wrist fits agree "
+            "there. terminal_hold reports later slippage or occlusion separately. A missing "
+            "entry fit gives no vote. The closest target_delta_mm can occur later."
         )
     parts = [contract]
     if parent is None:

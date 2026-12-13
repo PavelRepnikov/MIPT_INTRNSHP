@@ -16,9 +16,9 @@ TIMEOUT = 5.0
 ERRORS = ("policy_timeout", "policy_error", "invalid_action")
 
 
-def evaluate(env, source, seed, *, diagnose=False, camera=False):
+def evaluate(env, source, seed, *, diagnose=False, camera=False, entry=False):
     monitor = Monitor(env.spec.id)
-    observer = Diagnosis(env.spec.id, camera=camera) if diagnose else None
+    observer = Diagnosis(env.spec.id, camera=camera, entry=entry) if diagnose else None
     diagnostics = {}
 
     def observe(frame):
@@ -106,6 +106,7 @@ def run_trials(path, env, config, source, history, row):
                     seed,
                     diagnose=bool(config.condition),
                     camera=getattr(config, "camera_clearance", False),
+                    entry=getattr(config, "placement_entry", False),
                 )
             except sandbox.SandboxUnavailable:
                 # No program was started and no simulator call was made.
@@ -165,6 +166,7 @@ def verify_elite(root, *, scene=None, video=None):
                     seed,
                     diagnose=bool(config.condition),
                     camera=config.camera_clearance,
+                    entry=config.placement_entry,
                 )
                 expected = logs.read(path / f"{seed}.json")
                 for record in (repeated, expected):

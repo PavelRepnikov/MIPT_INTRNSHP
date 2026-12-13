@@ -57,6 +57,10 @@ The optional `--camera-clearance` switch for development peg repairs adds the Pa
 
 On the [fixed-parent audit](../experiments/HOUSING.md#what-the-clearance-rule-could-detect), adding the housing identified 22 more individual votes for grasp repair. No program met the strict majority threshold. Endpoint clearance and physical contact during the actual trajectory answer different questions.
 
+### Pre-placement observations
+
+The additional `--placement-entry` option uses the two public views acquired two ticks apart just before the first executed place command. See the [fit requirements](../experiments/ENTRY.md#planned-comparison). Only already executed phase tags are available. When this mode is active, `stable` and `grasp_mm` describe that local measurement. The `terminal_hold` field reports stability at the end. Failed fits abstain, with no second chance at the terminal frame. Successful executions and earlier failures cannot vote. In a [replay of known variants](../experiments/ENTRY.md#results), this timing redirected 8/8 fixed-grip programs and 0/8 rear-grip programs.
+
 ## Calibration on development scenes
 
 The [calibration audit](../benchmarks/repair_audit.py) measures visible fits before comparing them to private evaluator references. The [saved results](../benchmarks/repair/calibration.json) include the omitted scene IDs. Each task starts with seed 0.

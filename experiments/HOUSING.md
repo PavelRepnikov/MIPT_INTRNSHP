@@ -98,6 +98,8 @@ On the fixed grip, 16 of the 22 camera votes coincided with actual camera contac
 
 The fixed slots received 0, 1, 4, 3, 4, 3, 4 and 3 votes out of eight placement failures each. The [strict majority rule](../search/REPAIR.md#failure-attribution) needs five. It would leave all edits at placement, even with the new geometry. The large result for a hand-designed change therefore gives no evidence yet that the automated rule can choose it.
 
+The [timing comparison](ENTRY.md#results) tests the same rule with two measurements just before placement. The extended references below include both timings.
+
 ## Reproduce the checks
 
 Use a fresh output directory for each run. These commands need a working simulator and no API key. The four-program check reconstructs its inputs directly. Use `--resume` on an interrupted check to reuse completed, verified episodes.
@@ -113,7 +115,7 @@ uv run --locked python -m experiments verify "$root"
 for method in fixed housing
 do
   uv run --locked python -m benchmarks.peg_alignment "$root" \
-    --method "$method" --slots 1 2 3 4 5 6 7 8 --compare-clearance \
+    --method "$method" --slots 1 2 3 4 5 6 7 8 --placement-entry \
     --reference "experiments/results/peg-housing-$method.json"
 done
 uv run --locked python -m experiments replay "$root" \

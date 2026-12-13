@@ -87,7 +87,9 @@ def _list(values, name, kind=int):
 def _scenes(name, task, random_method):
     fields = ("search", "validation", "research")
     _fields(
-        task, (*fields, "redirect_probability") if random_method else fields, ("camera_clearance",)
+        task,
+        (*fields, "redirect_probability") if random_method else fields,
+        ("camera_clearance", "placement_entry"),
     )
     panels = [tuple(_list(task[key], key)) for key in fields]
     if name not in population.TASKS or len(panels[0]) > 8:
@@ -178,6 +180,7 @@ def build(spec):
                     condition="unrestricted" if sweep else None if method == "legacy" else method,
                     variation=method if sweep else None,
                     camera_clearance=panels.get("camera_clearance", False),
+                    placement_entry=panels.get("placement_entry", False),
                     redirect_probability=panels.get("redirect_probability")
                     if method == "random"
                     else None,
