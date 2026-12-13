@@ -37,19 +37,21 @@ def _tip(pose, size, target):
     return [round(1000 * float(x), 2) for x in offset]
 
 
-def observe(env, path, policy, *, compare=False):
+def observe(env, path, policy, *, compare=False, entry=False):
     saved, meta = recording.read(path, expected_policy=policy)
     if meta != sim.metadata(env, False):
         raise ValueError("Replay needs matching simulator settings")
     original = logs.read(path)
     grip, place = boundaries(original["driver"], saved.actions)
-    observer = tracking.Diagnosis(sim.PEG, camera=True) if compare else None
+    observer = tracking.Diagnosis(sim.PEG, camera=True, entry=entry) if compare or entry else None
     frames = {}
     index = 0
 
     def capture(obs):
         nonlocal index
         if observer:
+            if index:
+                observer.phases.append(original["driver"][index - 1])
             observer(obs)
         if index == 0:
             frames["start"] = vision.landmarks(obs, "peg")
@@ -98,9 +100,26 @@ def observe(env, path, policy, *, compare=False):
     if observer:
         # Reuse the actual executed phase tags. The two observers see the
         # same public frames. Private contacts only enter the audit output.
-        observer.phases = original["driver"]
+        if observer.phases != original["driver"]:
+            raise ValueError(f"Driver tags diverged on scene {saved.seed}")
         updated, cost = observer.finish(saved.outcome, original["monitor"])
         old = original["diagnosis"]
+        if entry and updated["first"] == "place":
+            if updated["entry_tick"] != place:
+                raise ValueError(f"Placement frame diverged on scene {saved.seed}")
+            result["entry"] = {
+                "stable": updated["stable"],
+                "result": updated["clearance"]["result"],
+                "grasp_mm": updated.get("grasp_mm"),
+                "ik_calls": cost["ik_calls"],
+            }
+            # Recompute the terminal comparator from the same unmodified track.
+            terminal, cost["ik_calls"] = observer.track.result(
+                observer.profile, observer.phases, camera=True
+            )
+            if terminal["first"] != updated["first"]:
+                raise ValueError(f"Failure phase changed on scene {saved.seed}")
+            updated = {**terminal, "driver_steps": updated["driver_steps"]}
         if {k: v for k, v in old.items() if k != "clearance"} != {
             k: v for k, v in updated.items() if k != "clearance"
         }:
@@ -132,8 +151,12 @@ def review(rows, field):
                 "diagnosis": {
                     "reached": [],
                     "first": row["first"],
-                    "stable": row["stable"],
-                    "clearance": {"result": row[field]},
+                    "stable": row.get("entry", {}).get("stable")
+                    if field == "entry"
+                    else row["stable"],
+                    "clearance": row.get("entry", {})
+                    if field == "entry"
+                    else {"result": row[field]},
                 },
             },
         }
@@ -143,7 +166,7 @@ def review(rows, field):
     return {k: evidence[k] for k in ("phase", "grasp_votes", "redirect")}
 
 
-def audit(root, method, slots, *, compare=False):
+def audit(root, method, slots, *, compare=False, entry=False):
     manifest, result = records.results(root)
     if (
         method not in variation.METHODS
@@ -164,13 +187,22 @@ def audit(root, method, slots, *, compare=False):
         for slot in slots:
             policy = job["variants"][slot - 1]["policy"]
             rows = [
-                observe(env, logs.folder(folder, slot) / f"{s}.json", policy, compare=compare)
+                observe(
+                    env,
+                    logs.folder(folder, slot) / f"{s}.json",
+                    policy,
+                    compare=compare,
+                    entry=entry,
+                )
                 for s in manifest["spec"]["tasks"][sim.PEG]["search"]
             ]
             data["slots"][str(slot)] = summarize(rows)
-            if compare:
+            if compare or entry:
+                fields = ["fingers", "camera"]
+                if entry:
+                    fields.append("entry")
                 data["slots"][str(slot)]["permissions"] = {
-                    body: review(rows, body) for body in ("fingers", "camera")
+                    body: review(rows, body) for body in fields
                 }
             print(f"Verified {method} slot {slot}", flush=True)
     finally:
@@ -186,12 +218,23 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--reference", type=Path)
     parser.add_argument(
+        "--placement-entry",
+        action="store_true",
+        help="compare terminal and pre-placement camera checks on the same observations",
+    )
+    parser.add_argument(
         "--compare-clearance",
         action="store_true",
         help="also recompute geometry with the camera housing",
     )
     args = parser.parse_args()
-    data = audit(args.root, args.method, args.slots, compare=args.compare_clearance)
+    data = audit(
+        args.root,
+        args.method,
+        args.slots,
+        compare=args.compare_clearance,
+        entry=args.placement_entry,
+    )
     if args.reference and data != json.loads(args.reference.read_text()):
         parser.error("Sensor measurements differ from the reference")
     if args.output:

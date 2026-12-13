@@ -1,6 +1,7 @@
 """One-way sensor observer. The search never queries simulator properties here."""
 
 import time
+from collections import deque
 
 import numpy as np
 
@@ -54,6 +55,71 @@ def _limit_to_execution(report, phases):
             reason="phase_budget_exhausted",
             reached=report["reached"][: last + 1],
         )
+
+
+class PlacementEntry:
+    """Freeze a peg measurement before the first executed placement action."""
+
+    def __init__(self):
+        self.frames = deque(maxlen=3)
+        self.tick = None
+        self.reason = "entry_unobserved"
+        self.grasp = None
+
+    def observe(self, obs, phases, track, profile):
+        # A phase tag arrives with the action. Its effect is already visible
+        # in obs. Only the preceding transport frames may inform this fit.
+        if self.tick is not None or not phases:
+            return
+        phase = STAGES[phases[-1]]
+        if phase == "transport":
+            self.frames.append(obs)
+            return
+        if phase == "place":
+            self.tick = len(phases) - 1
+            self.reason = self._measure(track, profile)
+        self.frames.clear()
+
+    def _measure(self, track, profile):
+        if len(self.frames) != 3:
+            return "short_transport"
+        scene = track.scene
+        if scene is None or not scene.goals or scene.staging is None:
+            return "missing_geometry"
+        if not track.lifted or track.accepted < 2 or track.travel < 0.045:
+            return "unverified_transport"
+        if track.finished or track.lost:
+            return "lost_hold"
+        grasps = []
+        for frame in (self.frames[0], self.frames[-1]):
+            if abs(float(sum(frame.qpos[-2:])) - track.width) > 0.007:
+                return "width_changed"
+            hand = profile.fk(frame.qpos)
+            expected = hand @ np.linalg.inv(track.grip)
+            held = vision.track_peg(frame, expected, scene.parts[0].half)
+            if held is None:
+                return "entry_occluded"
+            delta, near = _stage(scene, held)
+            if not near or delta[0] >= 0:
+                return "outside_approach"
+            grasps.append(np.linalg.inv(held) @ hand)
+        if _moved(*grasps):
+            return "entry_slip"
+        self.grasp = grasps[-1]
+        self.qpos = self.frames[-1].qpos.copy()
+        return None
+
+    def result(self, report, track, profile):
+        report.update(measurement="placement_entry", entry_tick=self.tick, stable=False)
+        report.pop("grasp_mm", None)
+        if self.grasp is None:
+            report["clearance"] = {"result": self.reason}
+            return report, 0
+        report.update(stable=True, grasp_mm=_mm(self.grasp[:3, 3]))
+        report["clearance"], calls = clearance.assess(
+            track.scene, self.grasp, track.width, profile, track.pickup_q, self.qpos, camera=True
+        )
+        return report, calls
 
 
 class Track:
@@ -187,7 +253,7 @@ class Track:
             return None, "uncertain_transport"
         return "transport", "short_of_target"
 
-    def result(self, profile, phases=(), *, camera=False):
+    def result(self, profile, phases=(), *, camera=False, entry=None):
         first, reason = self.conclusion()
         reached = ["perceive"]
         for flag, phase in (
@@ -219,6 +285,11 @@ class Track:
         if report["first"] != "place":
             return report, 0
         stable = not (self.slip or self.lost or self.occluded)
+        if entry is not None:
+            report["terminal_hold"] = (
+                "stable" if stable else "occluded" if self.occluded else "slip"
+            )
+            return entry.result(report, self, profile)
         report["stable"] = stable
         if not stable:
             report["clearance"] = {"result": "occluded" if self.occluded else "slip"}
@@ -244,9 +315,12 @@ def _fallback(monitor):
 class Diagnosis:
     """Observe public frames in parallel with the original progress monitor."""
 
-    def __init__(self, task, *, camera=False):
+    def __init__(self, task, *, camera=False, entry=False):
+        if entry and (task != sim.PEG or not camera):
+            raise ValueError("Placement entry requires camera-aware peg clearance")
         self.task = task
         self.camera = camera
+        self.entry = PlacementEntry() if entry else None
         self.profile = robot.TOOLHANG if task == sim.TOOLHANG else robot.MANISKILL
         self.tick = -1
         self.phases = []
@@ -298,6 +372,8 @@ class Diagnosis:
             if refreshed is not None:
                 self.track = Track(refreshed)
         hand = self.profile.fk(obs.qpos)
+        if self.entry is not None:
+            self.entry.observe(obs, self.phases, self.track, self.profile)
         self.track.observe(self.tick, obs, hand)
         if self.task == sim.TOOLHANG:
             self._frame(obs, hand)
@@ -317,7 +393,9 @@ class Diagnosis:
             report = _fallback(monitor)
             _limit_to_execution(report, self.phases)
         else:
-            report, calls = self.track.result(self.profile, self.phases, camera=self.camera)
+            report, calls = self.track.result(
+                self.profile, self.phases, camera=self.camera, entry=self.entry
+            )
         if self.phases:
             report["driver_steps"] = {p: self.phases.count(i) for i, p in enumerate(STAGES)}
         if self.frame_history:
