@@ -15,6 +15,8 @@ STYLE = {
     "legacy": ("#006e74", "o", "-"),
     "postlift": ("#b95000", "^", "--"),
     "closure": ("#006e74", "o", "-"),
+    "direct": ("#b95000", "^", "--"),
+    "ramp": ("#006e74", "o", "-"),
 }
 
 
@@ -29,7 +31,7 @@ def draw(path, task, jobs, stats):
     fig.text(
         0.055,
         0.857,
-        "DEVELOPMENT    /    paired grip measurements"
+        "DEVELOPMENT    /    paired program variants"
         if local
         else "DEVELOPMENT    /    best validation success at each checkpoint",
         fontsize=9,

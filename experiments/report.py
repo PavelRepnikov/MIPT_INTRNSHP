@@ -5,7 +5,7 @@ import json
 from collections import Counter
 from html import escape
 
-from search import logs
+from search import logs, variation
 from search._check import PHASES
 
 from . import records
@@ -156,33 +156,36 @@ def _opportunities(stats, probability):
 
 
 def _sweep(jobs, sweep):
-    a, b = [next(j for j in jobs if j["method"] == m)["variants"] for m in ("postlift", "closure")]
+    series = {j["method"]: j["variants"] for j in jobs}
+    old, new = variation.pair(series)
+    a, b = series[old], series[new]
+    fields = [k for k in a[0] if k not in ("parent", "measurement", "approach")]
+    fields = fields[: fields.index("slot")]
+    headers = " | ".join(k.replace("_", " ").capitalize() for k in fields)
     n = sweep["pairs"]
     lines = [
         "### Paired search outcomes",
         "",
         (
-            f"On {n} variant–scene pairs the post-lift measurement solved {sweep['postlift']}/{n} "
-            f"and closure solved {sweep['closure']}/{n} "
-            f"({100 * sweep['difference']:+.1f} percentage points). Closure alone solved "
-            f"{sweep['wins']}, post-lift alone solved {sweep['losses']}, both solved {sweep['both']} "
+            f"On {n} variant–scene pairs, {old} solved {sweep[old]}/{n} "
+            f"and {new} solved {sweep[new]}/{n} "
+            f"({100 * sweep['difference']:+.1f} percentage points). {new.capitalize()} alone solved "
+            f"{sweep['wins']}, {old} alone solved {sweep['losses']}, both solved {sweep['both']} "
             f"and neither solved {sweep['neither']}."
         ),
         "",
-        "The table gives post-lift / closure counts. [Download the per-variant results](variants.csv).",
+        f"The table gives {old} / {new} counts. [Download the per-variant results](variants.csv).",
         "",
-        "| Slot | Grip fraction | Height | Setback | Carried | Reached placement | Stable failed holds | Insertions |",
-        "|---:|---:|---|---:|---:|---:|---:|---:|",
+        f"| Slot | {headers} | Carried | Reached placement | Stable failed holds | Insertions |",
+        "|---:|" + "---|" * len(fields) + "---:|---:|---:|---:|",
     ]
     for left, right in zip(a, b, strict=True):
         counts = " | ".join(
             f"{left[k]} / {right[k]}"
             for k in ("carried", "reached", "stable_failures", "successes")
         )
-        lines.append(
-            f"| {left['slot']} | {left['grip_fraction']} | {left['grip_height']} | "
-            f"{left['setback_fraction']} | {counts} |"
-        )
+        values = " | ".join(str(left[k]) for k in fields)
+        lines.append(f"| {left['slot']} | {values} | {counts} |")
     lines += [
         "",
         (

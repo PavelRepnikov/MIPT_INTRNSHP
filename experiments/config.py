@@ -138,8 +138,8 @@ def build(spec):
     methods = _list(spec["methods"], "methods", str)
     sweep = bool(set(methods).intersection(variation.METHODS))
     if sweep:
-        if live or set(methods) != set(variation.METHODS) or spec["baseline"] != "postlift":
-            raise ValueError("Compare the offline closure and postlift arms together")
+        if live or spec["baseline"] != variation.pair(methods)[0]:
+            raise ValueError("Use the registered offline pair and baseline")
     elif spec["mode"] == "local":
         raise ValueError("Local mode requires a registered fixed-parent sweep")
     elif (set(methods) - set(rules.METHODS)) and (live or methods != ["legacy"]):

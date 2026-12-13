@@ -92,7 +92,27 @@ def test_pair_counts_are_by_both_scene_and_variant():
     }
 
 
-def test_local_pause_export_and_exact_replay_without_provider(monkeypatch, tmp_path):
+def test_same_input_to_each_insertion_choice():
+    plan, tapes = config.read(DESIGN.with_name("peg-insertion.json"))
+    assert plan.budget["episodes"] == 184 and not tapes
+    _, parent = variation.proposal("closure", 8)
+    assert variation.proposal("direct", 1)[1]["source"] == parent["source"]
+    unique = set()
+    for slot in range(1, 9):
+        a, first = variation.proposal("direct", slot)
+        b, second = variation.proposal("ramp", slot)
+        assert b["body"] == {**a["body"], "approach": "ramp"}
+        baseline = program.validate(first["source"])
+        changed = program.validate(second["source"], anchor=baseline.source, allowed="place")
+        assert changed.changed == ["place"]
+        unique.update((baseline.identity, changed.identity))
+    assert len(unique) == 16
+    with pytest.raises(ValueError):
+        config.build({**plan.spec, "methods": ["direct", "closure"]})
+
+
+@pytest.mark.parametrize("file", ["peg-attachment.json", "peg-insertion.json"])
+def test_local_pause_export_and_exact_replay_without_provider(monkeypatch, tmp_path, file):
     mock_search(monkeypatch)
 
     def forbid(*args):
@@ -100,7 +120,7 @@ def test_local_pause_export_and_exact_replay_without_provider(monkeypatch, tmp_p
 
     monkeypatch.setattr(deepseek, "token", forbid)
     monkeypatch.setattr(deepseek, "complete", forbid)
-    spec = json.loads(DESIGN.read_text())
+    spec = json.loads(DESIGN.with_name(file).read_text())
     spec.update(
         tasks={sim.PEG: {"search": [0], "validation": [1], "research": [2]}}, checkpoints=[8]
     )

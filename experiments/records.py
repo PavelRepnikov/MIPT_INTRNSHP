@@ -73,7 +73,9 @@ def create(root, plan, tapes, source_dir):
         "packages": {
             k: version(k) for k in ("numpy", "mani-skill", "robosuite", "torch", "mujoco")
         },
-        "model": "local-attachment-v1" if plan.jobs[0].config.variation else model.MODEL,
+        "model": variation.operator(plan.jobs[0].config.variation)
+        if plan.jobs[0].config.variation
+        else model.MODEL,
         "spec": plan.spec,
         "plan": plan.summary(),
         "inputs": logs.digest(tapes),

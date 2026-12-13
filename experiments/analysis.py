@@ -80,12 +80,13 @@ def _sweep(jobs):
     solved = {
         j["method"]: {(v["slot"], s) for v in j["variants"] for s in v["solved"]} for j in jobs
     }
-    before, after = solved["postlift"], solved["closure"]
+    reference, treatment = variation.pair(solved)
+    before, after = solved[reference], solved[treatment]
     total = sum(v["episodes"] for v in jobs[0]["variants"])
     return {
         "pairs": total,
-        "postlift": len(before),
-        "closure": len(after),
+        reference: len(before),
+        treatment: len(after),
         "wins": len(after - before),
         "losses": len(before - after),
         "both": len(before & after),
