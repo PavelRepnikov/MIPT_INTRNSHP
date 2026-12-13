@@ -49,9 +49,10 @@ def locked(root):
 def code_hash():
     repo = Path(__file__).resolve().parents[1]
     inputs = [
-        *repo.glob("evaluator/*.py"),
-        *repo.glob("search/*.py"),
+        *(repo / "evaluator").rglob("*.py"),
+        *(repo / "search").rglob("*.py"),
         repo / "benchmarks/deepseek.py",
+        repo / "benchmarks/splits.py",
         repo / "benchmarks/splits.json",
         repo / "uv.lock",
     ]
@@ -76,7 +77,41 @@ def artifacts(path):
     )
 
 
-def create(root, config, tape=None):
+def _founders(config, source):
+    """Share only the initial model replies. Recompute all evidence on reset."""
+    data = read(source)
+    original = Config(**data["config"])
+    fields = ("task", "split", "scenes", "seed", "founders", "max_tokens", "elite_size")
+    if any(getattr(config, k) != getattr(original, k) for k in fields):
+        raise ValueError("The founder task, scenes, seed and generation settings must match")
+    if bool(config.condition) != bool(original.condition):
+        raise ValueError("Legacy transcripts use a different founder prompt")
+    initial = data["turns"][: config.founders]
+    if (
+        len(initial) != config.founders
+        or config.founders > config.slots
+        or any(
+            t["decision"]["operation"] != "initialize"
+            or t["decision"]["status"] not in ("evaluated", "invalid", "duplicate", "failed")
+            for t in initial
+        )
+    ):
+        raise ValueError("Expected a complete set of independent founder replies")
+    # Bind the original program and action/outcome stream. Never import
+    # feedback from an earlier observer into a new search.
+    return [
+        {
+            "request": turn["request"],
+            "generation": turn["generation"],
+            "expected": {
+                field: turn["decision"][field] for field in ("status", "policy", "behavior")
+            },
+        }
+        for turn in initial
+    ]
+
+
+def create(root, config, tape=None, *, founders_from=None):
     if tape is not None and (
         not isinstance(tape, list)
         or len(tape) != config.slots
@@ -86,6 +121,10 @@ def create(root, config, tape=None):
         )
     ):
         raise ValueError("Expected one recorded response per slot")
+    if founders_from is not None:
+        if tape is not None:
+            raise ValueError("Offline transcripts already include the founders")
+        initial = _founders(config, founders_from)
     root.mkdir(exist_ok=False, parents=True)
     manifest = {
         "schema": 1,
@@ -95,10 +134,25 @@ def create(root, config, tape=None):
         "model": model.MODEL,
         "responses": digest(tape) if tape is not None else None,
     }
+    if config.condition is None:
+        del manifest["config"]["condition"]
     if tape is not None:
         write(root / "responses.json", {"turns": tape})
+    if founders_from is not None:
+        manifest["shared_founders"] = digest(initial)
+        write(root / "founders.json", {"turns": initial})
     write(root / "manifest.json", manifest)
     save(root, config, [], 0.0)
+
+
+def shared_founders(root):
+    manifest = read(root / "manifest.json")
+    if "shared_founders" not in manifest:
+        return []
+    initial = read(root / "founders.json")["turns"]
+    if digest(initial) != manifest["shared_founders"]:
+        raise ValueError("Shared founders changed")
+    return initial
 
 
 def save(root, config, history, elapsed):

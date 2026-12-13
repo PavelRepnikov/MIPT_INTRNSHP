@@ -7,20 +7,56 @@ from evaluator import sandbox
 from evaluator import simulator as sim
 
 from . import evaluation, logs, model, population, program
+from .repair import rules
 from .resets import MatchedStarts
+
+
+def _anchor(root, row):
+    source = sandbox.load_source(logs.folder(root, row["slot"]) / "program.py")
+    if sandbox.identifier(source) != row["policy"]:
+        raise ValueError("The reference program changed")
+    return source
 
 
 def _request(root, config, history):
     operation, parent, instruction = population.select(config, history)
     parent_id, content = None, None
+    edit = None
+    rejected = ""
     if parent is not None:
         parent_id = parent["slot"]
-        previous = logs.read(logs.folder(root, parent_id) / "response.json")
-        content = previous["generation"]["source"]
+        if config.condition and operation == "repair" and "edit" in parent:
+            # A rejected rewrite must never become the new immutable source.
+            rejected = parent["diagnostic"]
+            if parent["trials"]:
+                fault = parent["trials"][0]["feedback"]
+                rejected += f" {fault['outcome']} {fault.get('fault', {})}"
+            parent = history[parent["edit"]["anchor"] - 1]
+        if config.condition and parent["status"] in ("evaluated", "failed"):
+            evidence = rules.review(parent["trials"])
+            edit = {
+                "anchor": parent["slot"],
+                "evidence": evidence,
+                "allowed": rules.permission(config.condition, evidence),
+            }
+            content = program.definitions(_anchor(root, parent)).decode()
+        else:
+            previous = logs.read(logs.folder(root, parent_id) / "response.json")
+            content = previous["generation"]["source"]
     body = model.request(
-        config.task, config.max_tokens, parent=parent, content=content, instruction=instruction
+        config.task,
+        config.max_tokens,
+        parent=parent,
+        content=content,
+        instruction=instruction,
+        edit=edit,
+        rejected=rejected,
+        repair=bool(config.condition),
     )
-    return {"slot": len(history) + 1, "operation": operation, "parent": parent_id, "body": body}
+    request = {"slot": len(history) + 1, "operation": operation, "parent": parent_id, "body": body}
+    if edit:
+        request["edit"] = edit
+    return request
 
 
 def _response(path, request, recorded):
@@ -70,15 +106,24 @@ def _prepare(path, request, generation, history):
         "successes": 0,
         "progress": 0,
     }
+    edit = request.get("edit")
+    if edit:
+        row["edit"] = edit
     if generation is None:
         row.update(status="interrupted", diagnostic="No durable model response")
         return row, None
     row["usage"] = {"input": generation["input_tokens"], "output": generation["output_tokens"]}
     row["generation_s"] = generation["seconds"]
+    anchor = _anchor(path.parents[1], history[edit["anchor"] - 1]) if edit else None
     try:
         if generation["finish_reason"] != "stop":
             raise ValueError("Incomplete completion. Return a shorter complete program.")
-        source, identity = program.prepare(generation["source"])
+        checked = program.validate(
+            generation["source"], anchor=anchor, allowed=edit["allowed"] if edit else None
+        )
+        source, identity = checked.source, checked.identity
+        if edit:
+            row["changed"] = checked.changed
     except ValueError as exc:
         row.update(status="invalid", diagnostic=str(exc)[:180])
         return row, None
@@ -97,7 +142,12 @@ def _prepare(path, request, generation, history):
 
 def decision(row):
     """Deterministic evidence for offline reproduction, excluding wall time."""
+    diagnostics = {}
+    if any("ik_calls" in trial for trial in row["trials"]):
+        diagnostics["ik_calls"] = [trial["ik_calls"] for trial in row["trials"]]
     return {
+        **diagnostics,
+        **{key: row[key] for key in ("edit", "changed", "recovered", "lost") if key in row},
         "slot": row["slot"],
         "parent": row["parent"],
         "operation": row["operation"],
@@ -132,6 +182,7 @@ def advance(root, *, stop_after=None):
     """Run up to an absolute slot boundary. Re-opening a finished run is a no-op."""
     with logs.locked(root):
         config, state, tape = logs.load(root)
+        founders = logs.shared_founders(root)
         limit = config.slots if stop_after is None else stop_after
         if not 1 <= limit <= config.slots:
             raise ValueError("Choose a stop boundary within the original slot budget")
@@ -146,14 +197,21 @@ def advance(root, *, stop_after=None):
                 slot = request["slot"]
                 path = logs.folder(root, slot)
                 path.mkdir(exist_ok=True, parents=True)
-                recorded = None if tape is None else tape[slot - 1]
+                shared = slot <= len(founders)
+                recorded = founders[slot - 1] if shared else None
+                if tape is not None:
+                    recorded = tape[slot - 1]
                 generation = _response(path, request, recorded)
                 row, source = _prepare(path, request, generation, history)
+                if config.condition:
+                    row["origin"] = "transcript" if tape else "shared" if shared else "live"
                 if source is not None:
                     if env is None:
                         env = MatchedStarts(sim.make_env(config.task, False), root)
                     evaluation.run_trials(path, env, config, source, history, row)
-                if recorded is not None and recorded["decision"] != decision(row):
+                if shared and any(row.get(k) != v for k, v in recorded["expected"].items()):
+                    raise ValueError(f"Shared founder differs in slot {slot}")
+                if tape is not None and recorded["decision"] != decision(row):
                     raise ValueError(f"Reproduced decision differs in slot {slot}")
                 row["elapsed_s"] = time.perf_counter() - before
                 row["artifacts"] = logs.artifacts(path)
@@ -161,6 +219,7 @@ def advance(root, *, stop_after=None):
                 state = logs.save(root, config, history, elapsed + time.perf_counter() - started)
                 print(
                     f"Slot {slot}/{config.slots} {row['operation']} parent={row['parent']} "
+                    f"allowed={row.get('edit', {}).get('allowed') or 'any'} "
                     f"{row['status']} successes={row['successes']}/{len(config.scenes)} "
                     f"progress={row['progress']} elites={state['summary']['elites']}",
                     flush=True,

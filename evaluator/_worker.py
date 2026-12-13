@@ -22,6 +22,7 @@ def fail(status, code=0, line=0):
 
 def serve():
     physics_only = sys.argv[1] == "joints"
+    report_phase = sys.argv[3:] == ["phases"]
     size = protocol.frame_size(physics_only)
     stream = sys.stdin.buffer
     # Drop prints, tracebacks and user-controlled text. Only fixed-size messages
@@ -47,12 +48,18 @@ def serve():
         frame = stream.read(size)
         if not frame:
             os._exit(0)
+        status = protocol.OK
+        if report_phase:
+            phase = namespace.get("_phase")
+            if type(phase) is not int or not 0 <= phase < 4:
+                fail(protocol.BAD_SOURCE)
+            status = protocol.PHASE_OK[phase]  # phase before act advances the driver
         proposed = act(protocol.decode(frame, physics_only))
         try:
             action = validate_action(proposed)
         except (ValueError, TypeError, OverflowError):
             fail(protocol.INVALID)
-        os.write(1, protocol.RESPONSE.pack(protocol.OK, *action))
+        os.write(1, protocol.RESPONSE.pack(status, *action))
 
 
 try:

@@ -81,9 +81,50 @@ Available helpers
 """
 
 
-def policy_prompt(task: str, *, phase_driver: bool = False) -> str:
+_VISION = {
+    "PegInsertionSide-v1": (
+        "robot.landmarks(obs, 'peg') fits the two-tone peg and the mouth of the hole. "
+        "pose is the peg center, +X toward the orange end, +Z upward. half gives half "
+        "length and two half widths. target is the center of the opening on the near "
+        "face, +X pointing into the hole, +Z upward. face is the frame at the bottom "
+        "center of that face or None. robot.track_peg(obs, expected, half) can refit a "
+        "lifted peg in the wrist view given a rough 4x4 peg pose and the same half sizes. "
+        "It returns a 4x4 peg pose or None under occlusion."
+    ),
+    "ProceduralKits-v1": (
+        "robot.landmarks(obs, 'piece') fits the loose piece and matches its outline. "
+        "pose is the center of its bounding box. target is the matching recess center "
+        "at the upper surface of the board. The two poses use corresponding axes. "
+        "grid is a boolean occupancy array indexed along object X and Y, centered on "
+        "pose. period is yaw symmetry in quarter turns. If target is None the grid, "
+        "period and yaw are unknown and pose only estimates position. "
+        "robot.track_piece(obs, expected, grid) refits the lifted piece using its rough "
+        "4x4 pose and measured grid. It returns a 4x4 pose or None."
+    ),
+    "ToolHang": (
+        "robot.landmarks(obs, 'frame') fits the frame on the table. pose is the grip "
+        "center with +X along the shaft toward the tip, 0.187 m away. target is the rim "
+        "of the stand with +Z up. robot.landmarks(obs, 'wrench') fits the handle on the "
+        "table. When ring_known is True, the larger ring is 0.0935 m along local +X. "
+        "Its target is always None. robot.hook(obs, rim_position) takes the original "
+        "stand rim 3-vector and returns a (2,3) array of visible hook root and end "
+        "positions or None. Check stability before using it."
+    ),
+}
+
+
+def policy_prompt(task: str, *, phase_driver: bool = False, vision: bool = False) -> str:
     """Only a registered task selects content. Never interpolate caller text."""
     if type(task) is not str or task not in _GOALS:
         raise ValueError("Unknown public task")
     interface = _PHASE_CONTRACT if phase_driver else _CONTRACT
-    return _GOALS[task] + "\n" + interface + _SENSORS
+    result = _GOALS[task] + "\n" + interface + _SENSORS
+    if vision and task in _VISION:
+        result += (
+            "\nShared RGB-D measurements\n"
+            "Call robot.landmarks on the initial view before moving the object. It returns "
+            "None if unseen, otherwise a dict with keys 'pose' (4x4), 'half' (3 half "
+            "dimensions), and 'target' (4x4 or None). These are estimates in the table "
+            "frame. Cache useful measurements in mem. " + _VISION[task]
+        )
+    return result

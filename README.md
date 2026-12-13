@@ -1,6 +1,6 @@
 # Evolutionary discovery of robot motion planners
 
-This repository uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). The [first searches](search/README.md) improved StackCube from 0/6 to 6/6 development scenes and recorded 0/48 successful peg insertions. StackCube and StackPyramid are warm-ups. See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the proposed repair rule and held-out comparisons.
+This repository uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). The [first searches](search/README.md) improved StackCube from 0/6 to 6/6 development scenes and recorded 0/48 successful peg insertions. StackCube and StackPyramid are warm-ups. The [repair study](search/REPAIR.md) tests when a failed placement calls for a different grasp. See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the hypothesis and held-out comparisons.
 
 ## Selected benchmarks
 
@@ -47,6 +47,18 @@ uv run --locked python -m search replay runs/stack-search --scene 3 --video runs
 
 Inspect `runs/stack-search/slots/0005/program.py` for the first successful program. Treat generated source as untrusted and run it only through the isolated evaluator. Compare [its parent](benchmarks/search/stack-4-scene-3.mp4) with [its successful release](benchmarks/search/stack-5-scene-3.mp4) on the same scene. The [search guide](search/README.md) covers billed runs, the peg failure, the scoring rule, budgets and recovery.
 
+## Check the repair rule
+
+The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The control programs are handwritten. The three search conditions use DeepSeek for every proposal.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m benchmarks.repair_pilot --output runs/repair-check \
+  --video-scene 0 --reference benchmarks/repair/controls.json
+```
+
+The [matched DeepSeek pilot](search/REPAIR.md#matched-deepseek-pilot) produced a program that lifted the peg on all eight layouts. None of the three conditions solved insertion. The shared parent exhausted its horizon before calling `place`, so both restricted conditions targeted transport. The [replay commands](search/REPAIR.md#replay-all-three-conditions-without-a-key) reproduce the individual edits and verify the comparison without a key.
+
 ## Reproduce the hard-task pilot
 
 Choose new output directories. Run the GPU checks sequentially. The [scene audit](benchmarks/audit.py) measures depth support and robot calibration. The [split checker](benchmarks/splits.py) reconstructs the frozen manifests without running any policies. The [pilot](benchmarks/pilot.py) uses the [three saved model responses](benchmarks/initial/) and a fixed [random action stream](examples/random_control.py).
@@ -86,6 +98,9 @@ Supply one UTF-8 Python file up to 64 KiB defining `act(obs)`. NumPy is availabl
 |---|---|
 | `robot.point_cloud(camera, mask=None)` | N × 3 table coordinates from positive optical depth, optionally filtered by a boolean pixel mask |
 | `robot.box_pose(camera, mask, size, support_z=0)` | 4 × 4 center pose of an upright box of known dimensions on a horizontal support, or `None` if the visible top is insufficient |
+| `robot.landmarks(obs, name)` | [Measured geometry](evaluator/vision/) of a `peg`, `piece`, `frame` or `wrench` on its support. Returns a dictionary with `pose`, `half`, optional `target` and task-specific fields, or `None` if unseen. |
+| `robot.track_peg(obs, expected, half)`, `robot.track_piece(obs, expected, grid)` | Refit a raised object near a predicted 4 × 4 pose using the measured dimensions or outline. Weak evidence returns `None`. |
+| `robot.hook(obs, rim_position)` | Two 3D endpoints of a visible arm over the measured stand, or `None` |
 | `robot.fk(qpos)` | 4 × 4 tool pose from joint positions and fixed Panda geometry |
 | `robot.ik(qpos, position, rotation=None)` | Seven joint angles or `None` from a local, joint-limited solver. Collision and path checks remain separate. |
 | `robot.move(qpos, position, rotation=None, grip=robot.OPEN)` | One bounded Cartesian action. Omit the rotation to preserve orientation. |
@@ -97,7 +112,7 @@ Use meters and radians. Poses map local column vectors into the table frame. The
 
 1. The [launcher](evaluator/sandbox.py) starts a new process per episode with separate process, mount and network namespaces. It clears the environment, closes inherited descriptors, drops capabilities and mounts the runtime read-only. The project directory, `.env`, logs, host processes, GPU and simulator stay outside. Only the trusted bootstrap needs the random device during startup.
 2. The [bootstrap](evaluator/_worker.py) applies [resource limits](https://man7.org/linux/man-pages/man2/getrlimit.2.html) and a [seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html) system call allowlist. It verifies that opening a file and creating a socket are denied. The evaluator sends source only after this check. Setup failure stops the run. There is no in-process fallback.
-3. The [wire format](evaluator/protocol.py) contains only numeric fields. A two-camera frame uses 917,744 bytes and a joint-only frame uses 72 bytes. The parent accepts a fixed 29-byte reply, checks the status and independently validates all seven actions. The worker cannot invoke simulator methods through this channel.
+3. The [wire format](evaluator/protocol.py) contains only numeric fields. A two-camera frame uses 917,744 bytes and a joint-only frame uses 72 bytes. The parent accepts a fixed 29-byte reply, checks the status and independently validates all seven actions. In phase-guided searches the status also identifies the active function. The parent checks its sequence. The worker cannot invoke simulator methods through this channel.
 4. The parent applies a five-second default deadline per call and a 30-second cumulative policy budget. The first call includes compilation. Worker limits include 10 CPU seconds per episode, 512 MiB of virtual address space, 16 file descriptors and no new processes. Errors, invalid replies and timeouts consume one attempt. A worker killed without a response is recorded as `CandidateExited`.
 5. Logs identify the source by SHA-256. The worker discards print output and exception messages. For repair, two fields of an error reply can encode an exception category and source line. The parent checks both against fixed bounds. Evaluator replay uses only saved actions. The [task prompt](evaluator/prompts.py) uses fixed public text. The [search prompt](search/model.py) adds the previous proposal and bounded trial feedback.
 

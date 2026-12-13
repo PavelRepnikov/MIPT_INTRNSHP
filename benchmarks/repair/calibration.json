@@ -1,0 +1,91 @@
+{
+  "PegInsertionSide-v1": {
+    "accepted": 58,
+    "resets": 64,
+    "abstained_seeds": [
+      4,
+      10,
+      20,
+      29,
+      31,
+      37
+    ],
+    "median_max": {
+      "pickup_mm": [
+        0.639,
+        2.662
+      ],
+      "pickup_deg": [
+        0.054,
+        0.156
+      ],
+      "goal_mm": [
+        1.332,
+        2.577
+      ],
+      "goal_deg": [
+        0.0,
+        0.011
+      ]
+    }
+  },
+  "ProceduralKits-v1": {
+    "accepted": 53,
+    "resets": 64,
+    "abstained_seeds": [
+      5,
+      17,
+      18,
+      26,
+      27,
+      28,
+      47,
+      49,
+      52,
+      54,
+      55
+    ],
+    "median_max": {
+      "pickup_xy_mm": [
+        0.339,
+        1.282
+      ],
+      "recess_xy_mm": [
+        0.066,
+        0.601
+      ],
+      "yaw_deg": [
+        0.495,
+        3.385
+      ]
+    }
+  },
+  "ToolHang": {
+    "accepted": 12,
+    "resets": 12,
+    "abstained_seeds": [],
+    "median_max": {
+      "stand_mm": [
+        0.504,
+        0.541
+      ],
+      "frame_mm": [
+        0.309,
+        2.329
+      ],
+      "frame_deg": [
+        0.106,
+        1.238
+      ],
+      "wrench_mm": [
+        0.137,
+        0.888
+      ],
+      "wrench_deg": [
+        0.096,
+        1.193
+      ]
+    }
+  },
+  "checksum": "bfd557a0abf0dbfa333d8f2b19f5c74681386bb25b2a3f083001052273f537e6"
+}

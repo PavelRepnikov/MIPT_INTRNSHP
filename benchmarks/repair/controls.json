@@ -1,0 +1,1677 @@
+{
+  "forward": {
+    "successes": 0,
+    "finger_contacts": 6,
+    "finger_first": [
+      0,
+      2,
+      3,
+      17,
+      42,
+      43
+    ],
+    "grasp_votes": [
+      0,
+      1,
+      3,
+      17,
+      42,
+      43
+    ],
+    "held_fits": {
+      "attempts": 102,
+      "accepted": 102,
+      "median_max_mm_deg": [
+        [
+          0.77,
+          0.297
+        ],
+        [
+          2.108,
+          0.829
+        ]
+      ]
+    },
+    "evidence": {
+      "reached": {
+        "perceive": 8,
+        "grasp": 8,
+        "transport": 8,
+        "place": 8
+      },
+      "first_failures": {
+        "perceive": 0,
+        "grasp": 0,
+        "transport": 0,
+        "place": 8
+      },
+      "uncertain": 0,
+      "phase": "place",
+      "grasp_votes": 6,
+      "redirect": true
+    },
+    "permission": {
+      "unrestricted": null,
+      "phase": "place",
+      "clearance": "grasp"
+    },
+    "scenes": [
+      {
+        "seed": 0,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              40,
+              0,
+              8
+            ],
+            "travel_mm": 226,
+            "target_delta_mm": [
+              2,
+              1,
+              -1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "redirect",
+              "observed_max_mm": -21.82,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -43,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 23.87,
+                  "pinch": true,
+                  "reachable": true
+                },
+                {
+                  "offset_mm": [
+                    -64,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 45.25,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -80,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 61.29,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "panda_leftfinger": 87
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 30,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 14,
+        "actions": "da1aae5276121821ed5c31f609ac5d1b0cdc264ef7352384132a12c3aae0d72e",
+        "states": "96c5c676d98d8261aee76af98794d4cca028ca690c3155920e70d680290536fe"
+      },
+      {
+        "seed": 1,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              38,
+              0,
+              2
+            ],
+            "travel_mm": 299,
+            "target_delta_mm": [
+              1,
+              -1,
+              -3
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "redirect",
+              "observed_max_mm": -24.27,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -41,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 19.27,
+                  "pinch": true,
+                  "reachable": true
+                },
+                {
+                  "offset_mm": [
+                    -61,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 39.61,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -76,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 54.86,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 14,
+        "actions": "959a8c2afbbbf36eed3cb1261cb2517a617368ec87958aeba1d37f1bffd473c4",
+        "states": "c6f264a58ab5a6766af782477b436860502dedcb142906245dc0052ac5e9fbfb"
+      },
+      {
+        "seed": 2,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              35,
+              -1,
+              0
+            ],
+            "travel_mm": 348,
+            "target_delta_mm": [
+              2,
+              1,
+              0
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "ik_inconclusive",
+              "observed_max_mm": -21.15,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -41,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 22.66,
+                  "pinch": true,
+                  "reachable": false
+                },
+                {
+                  "offset_mm": [
+                    -61,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 43.1,
+                  "pinch": true,
+                  "reachable": false
+                },
+                {
+                  "offset_mm": [
+                    -77,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 58.43,
+                  "pinch": true,
+                  "reachable": false
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "panda_rightfinger": 87,
+          "peg": 88
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 30,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 3,
+        "actions": "81e53069f64a7a2574399c21424700e7d2c98e9f63c9a58d8abace07911a7c6f",
+        "states": "990917385dc73caca2e1988d7aa2c4eda9ffba6b340cabe8af2267af822b334e"
+      },
+      {
+        "seed": 3,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              36,
+              0,
+              8
+            ],
+            "travel_mm": 500,
+            "target_delta_mm": [
+              2,
+              1,
+              -2
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "redirect",
+              "observed_max_mm": -21.73,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -43,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 24.64,
+                  "pinch": true,
+                  "reachable": true
+                },
+                {
+                  "offset_mm": [
+                    -64,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 46.07,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -80,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 62.14,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "panda_leftfinger": 88,
+          "peg": 92
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 30,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 14,
+        "actions": "2b86525fe74a45207501197eb5b9a985267316db3bf0b9b9c33a0b536f743336",
+        "states": "1d2f9eb3fcabe6a714230e9975e864dcd76d012060906e73947ca7522d237537"
+      },
+      {
+        "seed": 17,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              37,
+              -2,
+              1
+            ],
+            "travel_mm": 273,
+            "target_delta_mm": [
+              2,
+              1,
+              -1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "redirect",
+              "observed_max_mm": -23.55,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -39,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 19.8,
+                  "pinch": true,
+                  "reachable": true
+                },
+                {
+                  "offset_mm": [
+                    -58,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 39.15,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -73,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 53.66,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "panda_leftfinger": 85,
+          "peg": 87
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 14,
+        "actions": "16cf9df8d2b4730cc96a0856d99df7de21cbfa3c301f28e87c0c8f793f0dd43e",
+        "states": "15a7e62624e30916df87e35d488af768c417ef3397edaef125c43c96008b19e4"
+      },
+      {
+        "seed": 23,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              37,
+              0,
+              4
+            ],
+            "travel_mm": 301,
+            "target_delta_mm": [
+              -2,
+              2,
+              -1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "ik_inconclusive",
+              "observed_max_mm": -23.55,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -42,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 21.69,
+                  "pinch": true,
+                  "reachable": false
+                },
+                {
+                  "offset_mm": [
+                    -63,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 42.81,
+                  "pinch": true,
+                  "reachable": false
+                },
+                {
+                  "offset_mm": [
+                    -79,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 58.66,
+                  "pinch": true,
+                  "reachable": false
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36
+        },
+        "ik_calls": 3,
+        "actions": "27f0f247e949a0acce7cda65b19685dd80cf4531558acf1494ee68fbd91414e0",
+        "states": "7ac085989abaaef3d69eeeabb69f7d8787ee3847f9cb6882b38355e57de525b2"
+      },
+      {
+        "seed": 42,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              37,
+              0,
+              10
+            ],
+            "travel_mm": 204,
+            "target_delta_mm": [
+              2,
+              1,
+              -1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "redirect",
+              "observed_max_mm": -21.61,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -40,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 22.17,
+                  "pinch": true,
+                  "reachable": true
+                },
+                {
+                  "offset_mm": [
+                    -60,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 42.21,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -75,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 57.23,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "panda_leftfinger": 86,
+          "panda_rightfinger": 86
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 14,
+        "actions": "99f000dcc3d251642b3d511d8f2460025328d88e750bd59efbc49660ff0f3b42",
+        "states": "d946db0a804861365d6f56ef5bf713b30030ad8bbf66dc64080deef25c80a798"
+      },
+      {
+        "seed": 43,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              32,
+              0,
+              4
+            ],
+            "travel_mm": 429,
+            "target_delta_mm": [
+              2,
+              0,
+              -1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "redirect",
+              "observed_max_mm": -22.33,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -36,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 15.73,
+                  "pinch": true,
+                  "reachable": true
+                },
+                {
+                  "offset_mm": [
+                    -54,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 33.63,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -67,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 47.06,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "panda_leftfinger": 85
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 14,
+        "actions": "2f912924df868b47d8fcf4dc4cbc7b1d69a5b4ba1f0344d9382ffdc99e1363f7",
+        "states": "1b208e06dbb4b52efac983318945f3453eb525b1118918eed430ec54c0b7ad15"
+      }
+    ]
+  },
+  "lateral": {
+    "successes": 0,
+    "finger_contacts": 0,
+    "finger_first": [],
+    "grasp_votes": [],
+    "held_fits": {
+      "attempts": 102,
+      "accepted": 100,
+      "median_max_mm_deg": [
+        [
+          0.525,
+          0.214
+        ],
+        [
+          0.716,
+          0.321
+        ]
+      ]
+    },
+    "evidence": {
+      "reached": {
+        "perceive": 8,
+        "grasp": 8,
+        "transport": 8,
+        "place": 8
+      },
+      "first_failures": {
+        "perceive": 0,
+        "grasp": 0,
+        "transport": 0,
+        "place": 8
+      },
+      "uncertain": 0,
+      "phase": "place",
+      "grasp_votes": 0,
+      "redirect": false
+    },
+    "permission": {
+      "unrestricted": null,
+      "phase": "place",
+      "clearance": "place"
+    },
+    "scenes": [
+      {
+        "seed": 0,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -41,
+              0,
+              7
+            ],
+            "travel_mm": 175,
+            "target_delta_mm": [
+              0,
+              26,
+              -1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 32.95,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -43,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 24.49,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -64,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 45.87,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -80,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 61.91,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 30,
+          "lifted": 36
+        },
+        "ik_calls": 0,
+        "actions": "5a55a187104979433d120ac6790e750c134861b39f84f281017c228f381bb315",
+        "states": "e89862fa3f8ce332fb70ffcb96435744d2adb2601997ac5f97e4dafbb43a4044"
+      },
+      {
+        "seed": 1,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -41,
+              0,
+              1
+            ],
+            "travel_mm": 299,
+            "target_delta_mm": [
+              -3,
+              3,
+              4
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 29.32,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -41,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 18.95,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -61,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 39.29,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -76,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 54.54,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36
+        },
+        "ik_calls": 0,
+        "actions": "9de2c8b5bdb4e6f0abbcac76c9afc8e6c72f9565e9b00790ff71a9ca30219fb0",
+        "states": "641660efa5b41cc638a9113d0b603022c101239599f7ddae79560ea419ac36fd"
+      },
+      {
+        "seed": 2,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -38,
+              0,
+              -1
+            ],
+            "travel_mm": 321,
+            "target_delta_mm": [
+              0,
+              24,
+              -2
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 28.45,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -41,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 22.29,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -61,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 42.73,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -77,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 58.06,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 24,
+          "grasped": 30,
+          "lifted": 46
+        },
+        "ik_calls": 0,
+        "actions": "4c11b5c89df2d2fe5a9c3ffcab04d6341fab1b804481696a47301b62494b5b6f",
+        "states": "179c70b9481d0860006d27188ebbbbd27685b336c6e99d95758259dbe7ea6de6"
+      },
+      {
+        "seed": 3,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -43,
+              0,
+              7
+            ],
+            "travel_mm": 439,
+            "target_delta_mm": [
+              0,
+              26,
+              -2
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 34.33,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -43,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 24.86,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -64,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 46.29,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -80,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 62.36,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36
+        },
+        "ik_calls": 0,
+        "actions": "c7462438438c0e04442a10b847b5333979b996c9940fa3fd9bf9aba9f7f28746",
+        "states": "2e3fe98d49eafc97d4449a3f3313a5d44a21d6ca5886b6b2f365bef4e62a0726"
+      },
+      {
+        "seed": 17,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -40,
+              0,
+              -1
+            ],
+            "travel_mm": 247,
+            "target_delta_mm": [
+              0,
+              26,
+              -1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 30.05,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -39,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 19.75,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -58,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 39.09,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -73,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 53.6,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36
+        },
+        "ik_calls": 0,
+        "actions": "67e6460116c89ea88160e127c33d696a31abeb7193969128cc17b0a36ded88eb",
+        "states": "3ed9f31da89b03cbe81469c71557cd58b97d2fbab28f48afcabb1c28f8617f25"
+      },
+      {
+        "seed": 23,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -44,
+              0,
+              3
+            ],
+            "travel_mm": 322,
+            "target_delta_mm": [
+              -2,
+              25,
+              -2
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 29.73,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -42,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 18.35,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -63,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 39.48,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -79,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 55.32,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 46
+        },
+        "ik_calls": 0,
+        "actions": "6aaf0fd856216c7bb6eb45044b71f25ab0cb009415659c31e70aad58457eafd5",
+        "states": "28bdb37cd3dc63e807726ab2efc9ca99761df60ccefb8631c1f48dbee78dc7d3"
+      },
+      {
+        "seed": 42,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -39,
+              0,
+              9
+            ],
+            "travel_mm": 208,
+            "target_delta_mm": [
+              0,
+              24,
+              -2
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 30.37,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -40,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 21.93,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -60,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 41.97,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -75,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 56.99,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 77
+        },
+        "ik_calls": 0,
+        "actions": "faf7a2e93df63b0a5442e7a84d5301e4364b7cf175471484c48b270cba0af784",
+        "states": "f3cf69dedd95e225db4bb5afd0db77d28dcc036d9d71b9f27f42664c80d406bd"
+      },
+      {
+        "seed": 43,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -35,
+              0,
+              0
+            ],
+            "travel_mm": 385,
+            "target_delta_mm": [
+              -1,
+              23,
+              1
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 24.74,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -36,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 15.54,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -54,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 33.44,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -67,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 46.86,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36
+        },
+        "ik_calls": 0,
+        "actions": "7af35e0594bf7109863a97aba12bb7459786e0df9c16e35269bfc1d039f4f923",
+        "states": "b43e3e5784669353b9189d26710b4934b56431c4788e6be31ff10de940aaeac1"
+      }
+    ]
+  },
+  "aligned": {
+    "successes": 6,
+    "finger_contacts": 0,
+    "finger_first": [],
+    "grasp_votes": [],
+    "held_fits": {
+      "attempts": 96,
+      "accepted": 94,
+      "median_max_mm_deg": [
+        [
+          0.533,
+          0.216
+        ],
+        [
+          0.717,
+          0.354
+        ]
+      ]
+    },
+    "evidence": {
+      "reached": {
+        "perceive": 8,
+        "grasp": 8,
+        "transport": 8,
+        "place": 8
+      },
+      "first_failures": {
+        "perceive": 0,
+        "grasp": 0,
+        "transport": 0,
+        "place": 2
+      },
+      "uncertain": 0,
+      "phase": "place",
+      "grasp_votes": 0,
+      "redirect": false
+    },
+    "permission": {
+      "unrestricted": null,
+      "phase": "place",
+      "clearance": "place"
+    },
+    "scenes": [
+      {
+        "seed": 0,
+        "feedback": {
+          "outcome": "success",
+          "diagnosis": {
+            "object": "peg",
+            "first": null,
+            "reason": "success",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ]
+          }
+        },
+        "steps": 95,
+        "contacts": {},
+        "milestones": {
+          "near": 23,
+          "grasped": 30,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 0,
+        "actions": "832390888b1211564ab9f5b820c7d571a789da277d2ecb023bdab80b2117a7e9",
+        "states": "1ace1467277dc1f2029e6aa5a226fedfc84bf4fef28a8127b4baec094b855df4"
+      },
+      {
+        "seed": 1,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -40,
+              0,
+              1
+            ],
+            "travel_mm": 297,
+            "target_delta_mm": [
+              -1,
+              -1,
+              -3
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 28.32,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -41,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 18.96,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -61,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 39.3,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -76,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 54.55,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 76
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36
+        },
+        "ik_calls": 0,
+        "actions": "6192bb087ba0f32db3b2220cf79ac5ed19c94054c0d9fcccfe1eac1f037aceba",
+        "states": "40c5fbf6b193d34d489a8d264001e7015d11594161cd8dd71592dfc1f90629a9"
+      },
+      {
+        "seed": 2,
+        "feedback": {
+          "outcome": "success",
+          "diagnosis": {
+            "object": "peg",
+            "first": null,
+            "reason": "success",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ]
+          }
+        },
+        "steps": 94,
+        "contacts": {},
+        "milestones": {
+          "near": 24,
+          "grasped": 30,
+          "lifted": 46,
+          "entered": 76
+        },
+        "ik_calls": 0,
+        "actions": "37ec1b194e79f3869dcdb84187df27a60bf8e761a60baac337f4cba22875f8df",
+        "states": "c009595a42ed35776b59451eacd5cb873a040f37c06b611e932ff5661407f2bc"
+      },
+      {
+        "seed": 3,
+        "feedback": {
+          "outcome": "success",
+          "diagnosis": {
+            "object": "peg",
+            "first": null,
+            "reason": "success",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ]
+          }
+        },
+        "steps": 95,
+        "contacts": {},
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 0,
+        "actions": "53bc7a2618cddcc70529ec6ad4da8aa134a8fce1d74fdadfa24e972b01b1ed4f",
+        "states": "2b7a98e7bda7c044a8c879bbd65e53f96d03871ae6b198c499138e4e8ed99028"
+      },
+      {
+        "seed": 17,
+        "feedback": {
+          "outcome": "success",
+          "diagnosis": {
+            "object": "peg",
+            "first": null,
+            "reason": "success",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ]
+          }
+        },
+        "steps": 93,
+        "contacts": {},
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 0,
+        "actions": "e0c83b808f1f109f2ae74a50d26f88a99076ab623b773345890415a564d8704b",
+        "states": "89fd243ac24c3a3e5f32c061bce3a99c0d210eb4158ca4905dcccde4d54921b4"
+      },
+      {
+        "seed": 23,
+        "feedback": {
+          "outcome": "truncated",
+          "diagnosis": {
+            "object": "peg",
+            "first": "place",
+            "reason": "reached_target_region",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ],
+            "grasp_mm": [
+              -44,
+              0,
+              4
+            ],
+            "travel_mm": 306,
+            "target_delta_mm": [
+              3,
+              -2,
+              -3
+            ],
+            "stable": true,
+            "clearance": {
+              "result": "not_blocked",
+              "observed_max_mm": 30.43,
+              "alternatives": [
+                {
+                  "offset_mm": [
+                    -42,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 19.13,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -63,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 40.26,
+                  "pinch": true
+                },
+                {
+                  "offset_mm": [
+                    -79,
+                    0,
+                    0
+                  ],
+                  "worst_mm": 56.1,
+                  "pinch": true
+                }
+              ]
+            }
+          }
+        },
+        "steps": 100,
+        "contacts": {
+          "peg": 77
+        },
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 46,
+          "entered": 77
+        },
+        "ik_calls": 0,
+        "actions": "8e48433f7bf37e2dec1bff0f1079a34d613a66e3817d7f80eeeaeecf65a5d197",
+        "states": "c4901a7b0ebd4b129d86b2c21acd43d027978a5bd85598c3d06bb02378c44e4b"
+      },
+      {
+        "seed": 42,
+        "feedback": {
+          "outcome": "success",
+          "diagnosis": {
+            "object": "peg",
+            "first": null,
+            "reason": "success",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ]
+          }
+        },
+        "steps": 93,
+        "contacts": {},
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 0,
+        "actions": "0f79a043e339e34ca129dd02ed8ac5a654e3c3df9b8c070a785263e85ae7fca6",
+        "states": "2a2e8c1cd6e8d1a5b5f2337337eb1a9548003b71678bf021f8ca996134d718c9"
+      },
+      {
+        "seed": 43,
+        "feedback": {
+          "outcome": "success",
+          "diagnosis": {
+            "object": "peg",
+            "first": null,
+            "reason": "success",
+            "reached": [
+              "perceive",
+              "grasp",
+              "transport",
+              "place"
+            ]
+          }
+        },
+        "steps": 91,
+        "contacts": {},
+        "milestones": {
+          "near": 23,
+          "grasped": 29,
+          "lifted": 36,
+          "entered": 76
+        },
+        "ik_calls": 0,
+        "actions": "17a34baad08eddfa7b5e9ce1a02561d3b0a32f21b1fd9033124aaf14d3f8897b",
+        "states": "9058b988a1afd0cdcac064238fe1baf634feb4cd13d06d1c9158996d90e5b156"
+      }
+    ]
+  },
+  "checksum": "9274a3bdbc8703f9cbe889614dd4b2f2c090240e3def114eec150957f58bff9c"
+}

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from benchmarks import splits
 from evaluator import simulator as sim
 
+from .repair.rules import CONDITIONS
+
 TASKS = (*sim.WARMUPS, sim.PEG, sim.PROCEDURAL, sim.TOOLHANG)
 IDEAS = (
     "Favor simple robust geometry and a compact motion schedule.",
@@ -25,10 +27,13 @@ class Config:
     founders: int = 2
     elite_size: int = 5
     max_tokens: int = 4096
+    condition: str | None = None  # absent in the original Step 5 transcripts
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
             raise ValueError("Unknown task or split")
+        if self.condition is not None and self.condition not in CONDITIONS:
+            raise ValueError("Unknown repair condition")
         if not 0 <= self.seed < 2**32:
             raise ValueError("Search seed must be an unsigned 32-bit integer")
         if min(self.slots, self.founders, self.elite_size, self.max_tokens) < 1:
@@ -64,7 +69,10 @@ def archive(history, capacity):
 def select(config, history):
     """Decisions depend on the slot index, never on a process-global RNG."""
     slot = len(history) + 1
-    if history and history[-1]["status"] in ("invalid", "duplicate", "failed"):
+    # Keep founders independent after a rejected reply. Legacy transcripts
+    # predate the paired conditions and always scheduled immediate repairs.
+    independent = config.condition and slot <= config.founders
+    if history and not independent and history[-1]["status"] in ("invalid", "duplicate", "failed"):
         return "repair", history[-1], ""
     elites = archive(history, config.elite_size)
     if slot <= config.founders or not elites:
@@ -77,7 +85,7 @@ def select(config, history):
 
 def summary(config, history):
     elites = archive(history, config.elite_size)
-    return {
+    result = {
         "completed": len(history),
         "charged_scenes": len(history) * len(config.scenes),
         "simulator_calls": sum(row["simulator_calls"] for row in history),
@@ -89,3 +97,22 @@ def summary(config, history):
         "elites": elites,
         "best_program": f"slots/{elites[0]:04d}/program.py" if elites else None,
     }
+    if config.condition:
+        trials = [t for row in history for t in row["trials"]]
+        edits = [row["edit"] for row in history if "edit" in row]
+        live = [r["usage"] for r in history if r["origin"] == "live" and r["usage"]]
+        result.update(
+            condition=config.condition,
+            live_replies=len(live),
+            live_input_tokens=sum(u["input"] for u in live),
+            live_output_tokens=sum(u["output"] for u in live),
+            geometry_s=sum(t["geometry_s"] for t in trials),
+            ik_calls=sum(t["ik_calls"] for t in trials),
+            edits=len(edits),
+            restricted=sum(e["allowed"] is not None for e in edits),
+            redirected=sum(e["evidence"]["redirect"] and e["allowed"] == "grasp" for e in edits),
+            rejected=sum(r["status"] in ("invalid", "duplicate") for r in history),
+            recovered=sum(r.get("recovered", 0) for r in history),
+            lost=sum(r.get("lost", 0) for r in history),
+        )
+    return result

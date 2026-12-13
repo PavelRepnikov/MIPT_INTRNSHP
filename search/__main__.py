@@ -8,6 +8,7 @@ from evaluator.sandbox import SandboxUnavailable
 
 from . import engine, evaluation, logs
 from .population import TASKS, Config
+from .repair.rules import CONDITIONS
 
 
 def parser():
@@ -20,8 +21,16 @@ def parser():
     run.add_argument("--scenes", type=int, nargs="+", help="development scenes, default 0 1 2 3")
     run.add_argument("--search-seed", type=int, default=202601)
     run.add_argument("--founders", type=int, default=2)
+    run.add_argument(
+        "--founders-from",
+        type=Path,
+        help="reuse initial proposals from a matched transcript, then make billed edits",
+    )
     run.add_argument("--elite-size", type=int, default=5)
     run.add_argument("--max-tokens", type=int, default=4096, help="completion cap per proposal")
+    run.add_argument(
+        "--condition", choices=CONDITIONS, default="clearance", help="edit rule for new searches"
+    )
     offline = commands.add_parser("reproduce", help="repeat a transcript without any model calls")
     offline.add_argument("transcript", type=Path)
     resume = commands.add_parser("resume", help="continue up to the original budget")
@@ -59,6 +68,7 @@ def dispatch(args):
                 args.founders,
                 args.elite_size,
                 args.max_tokens,
+                args.condition,
             )
             turns = None
         else:
@@ -69,7 +79,7 @@ def dispatch(args):
                 raise ValueError("Malformed offline transcript")
         if args.stop_after is not None and not 1 <= args.stop_after <= config.slots:
             raise ValueError("Choose a stop boundary within the original slot budget")
-        logs.create(root, config, turns)
+        logs.create(root, config, turns, founders_from=getattr(args, "founders_from", None))
     state = engine.advance(root, stop_after=args.stop_after)
     print(json.dumps(state["summary"], indent=2))
     print("Checkpoint", root / "checkpoint.json")

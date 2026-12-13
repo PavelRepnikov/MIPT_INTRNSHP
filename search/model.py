@@ -39,9 +39,29 @@ most. Monitor labels are approximate, can miss occluded objects, and do not
 prove that an object is held. Never optimize the monitor itself."""
 
 
-def request(task, max_tokens, *, parent=None, content=None, instruction=""):
+def request(
+    task,
+    max_tokens,
+    *,
+    parent=None,
+    content=None,
+    instruction="",
+    edit=None,
+    rejected="",
+    repair=False,
+):
     """Build from public goals, model source and allowlisted scalar feedback only."""
-    parts = [policy_prompt(task, phase_driver=True)]
+    contract = policy_prompt(task, phase_driver=True, vision=repair)
+    if repair:
+        contract += (
+            "\nKeep the phases independently repairable. In perceive, measure the scene. "
+            "In grasp, choose the grip location and orientation, approach, close, lift "
+            "and store the relative tool/object transform. In transport, use that "
+            "transform to carry the object to a pre-placement pose. In place, finish "
+            "the operation. Keep the same memory interface between phases. Use proper "
+            "right-handed rotations and allow enough time for large orientation changes."
+        )
+    parts = [contract]
     if parent is None:
         parts.append("Design an initial policy. " + instruction)
     else:
@@ -70,6 +90,41 @@ def request(task, max_tokens, *, parent=None, content=None, instruction=""):
         ]
         if feedback["diagnostic"]:
             parts.append("Fix this problem in the new source: " + feedback["diagnostic"])
+        if edit is not None:
+            parts[1] = (
+                "Review the parent and consider earlier causes as well as late failures. "
+                "Return all four complete definitions, including unchanged functions. "
+                "A failed edit costs a full slot. Do not repeat the same program."
+            )
+            parts += [
+                (
+                    "The diagnosis is an estimate from RGB-D and joints. first is the first "
+                    "failed function or null if uncertain. driver_steps counts actions actually "
+                    "executed by each function. phase_budget_exhausted means an earlier phase "
+                    "used the remaining time before a later function ran. Reserve enough "
+                    "actions for that function. target_delta_mm is the offset of "
+                    "the leading feature near the target. For a peg, +X points into the opening. "
+                    "nearest_tool_mm is the closest tool position in the pickup object's frame. "
+                    "For a peg, jaw_angle_deg is the error aligning the closing axis across its width. "
+                    "grasp_mm is the tool in object coordinates, with +X toward the orange end "
+                    "of a peg. Negative clearance means penetration. observed_max_mm is the "
+                    "best signed clearance over sampled poses. Each offset_mm is a possible "
+                    "pinch, with worst_mm the least clearance after choosing an orientation "
+                    "in each perturbation. Reachability tests check endpoints only. Never "
+                    "hardcode scene coordinates or use trial order."
+                ),
+                json.dumps(edit["evidence"], allow_nan=False, separators=(",", ":")),
+            ]
+            if rejected:
+                parts.append(
+                    "The last attempt was rejected. Start again from this parent. " + rejected[:180]
+                )
+            phase = edit["allowed"]
+            parts.append(
+                f"Change only the body of {phase}. Preserve all other functions exactly."
+                if phase
+                else "You may change any of the four function bodies."
+            )
     return {
         "model": MODEL,
         "thinking": {"type": "disabled"},

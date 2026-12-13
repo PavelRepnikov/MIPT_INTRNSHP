@@ -9,24 +9,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .vision import hook, landmarks, point_cloud, track_peg, track_piece
+
 OPEN, CLOSE = 1.0, -1.0
-
-
-def point_cloud(camera, mask=None):
-    """Unproject positive optical depth at pixel centers to an N x 3 array."""
-    valid = camera.depth_m > 0
-    if mask is not None:
-        mask = np.asarray(mask)
-        if mask.shape != valid.shape or mask.dtype != np.bool_:
-            raise ValueError("Expected a boolean image mask")
-        valid &= mask
-    y, x = np.nonzero(valid)
-    if not x.size:
-        return np.empty((0, 3))
-    rays = np.linalg.solve(camera.intrinsic_cv, [x + 0.5, y + 0.5, np.ones_like(x)])
-    points = rays * camera.depth_m[y, x]
-    transform = camera.extrinsic_cv
-    return (transform[:, :3].T @ (points - transform[:, 3:])).T
 
 
 def _vector(value, size):
@@ -143,6 +128,10 @@ class Panda:
 
     OPEN, CLOSE = OPEN, CLOSE
     point_cloud = staticmethod(point_cloud)
+    landmarks = staticmethod(landmarks)
+    track_peg = staticmethod(track_peg)
+    track_piece = staticmethod(track_piece)
+    hook = staticmethod(hook)
     box_pose = staticmethod(box_pose)
     gripper = staticmethod(gripper)
 

@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 from evaluator.protocol import MAX_SOURCE
@@ -37,9 +38,7 @@ def functions(content):
     return "\n".join(lines) + "\n"
 
 
-def prepare(content: str) -> tuple[bytes, str]:
-    """Return worker bytes and an AST identity. No model code runs on the host."""
-    raw = functions(content).encode()
+def _inspect(raw):
     if len(raw) > _check.MAX_BYTES:
         raise ValueError(f"phase definitions exceed {_check.MAX_BYTES} bytes")
     try:
@@ -59,7 +58,61 @@ def prepare(content: str) -> tuple[bytes, str]:
     result = json.loads(proc.stdout)
     if "error" in result:
         raise ValueError(result["error"])
+    return result
+
+
+@dataclass(frozen=True)
+class Program:
+    source: bytes
+    identity: str
+    phases: dict
+    changed: list[str]
+
+
+def definitions(source):
+    if not source.endswith(DRIVER.encode()):
+        raise ValueError("Parent program has a different driver")
+    return source.removesuffix(DRIVER.encode())
+
+
+def validate(content: str, *, anchor: bytes | None = None, allowed: str | None = None):
+    """Validate all four definitions and splice only the permitted function.
+
+    Compare syntax trees so reformatting cannot earn a mutation. Preserve
+    every byte outside the selected definition, including nested helpers.
+    """
+    raw = functions(content).encode()
+    result = _inspect(raw)
+    changed = []
+    if anchor is not None:
+        original = definitions(anchor)
+        before = _inspect(original)["phases"]
+        after = result["phases"]
+        changed = [p for p in before if before[p]["hash"] != after[p]["hash"]]
+        if allowed is not None:
+            if allowed not in before or changed != [allowed]:
+                raise ValueError(
+                    f"Change only {allowed}. Changed phases: {', '.join(changed) or 'none'}."
+                )
+            parent, child = before[allowed], after[allowed]
+            lines = original.splitlines(keepends=True)
+            lines[parent["start"] - 1 : parent["end"]] = raw.splitlines(keepends=True)[
+                child["start"] - 1 : child["end"]
+            ]
+            raw = b"".join(lines)
+            assembled = _inspect(raw)
+            if assembled["digest"] != result["digest"]:
+                raise ValueError("The restricted edit changed another phase")
+            result = assembled
+    elif allowed is not None:
+        raise ValueError("A restricted edit needs a validated parent")
     source = raw + DRIVER.encode()
     if len(source) > MAX_SOURCE:
         raise ValueError("program exceeds worker byte limit")
-    return source, result["digest"]
+    return Program(source, result["digest"], result["phases"], changed)
+
+
+def prepare(content: str) -> tuple[bytes, str]:
+    """Return worker bytes and an AST identity. No model code runs on the host."""
+    checked = validate(content)
+    return checked.source, checked.identity

@@ -71,6 +71,8 @@ def _mounts():
     yield here / "_worker.py", "/runtime/worker.py"
     for module in ("__init__", "protocol", "policy", "_isolation", "robot"):
         yield here / f"{module}.py", f"/runtime/evaluator/{module}.py"
+    for module in ("__init__", "geometry", "peg", "kits", "tools"):
+        yield here / "vision" / f"{module}.py", f"/runtime/evaluator/vision/{module}.py"
     # glibc's ELF loader and the shared objects needed by CPython and NumPy.
     dirs = [
         Path("/usr/lib/x86_64-linux-gnu"),
@@ -155,12 +157,18 @@ def run_candidate(
     policy_timeout_s: float = 5.0,
     on_frame=None,
     diagnostics: dict | None = None,
+    phases: list[int] | None = None,
 ) -> Episode:
     """Start trusted runtime first. Candidate compilation is charged to its first action."""
     if not isinstance(source, bytes) or len(source) > protocol.MAX_SOURCE:
         raise ValueError("Expected at most 64 KiB of candidate bytes")
+    command = _command(physics_only, env.spec.id)
+    if phases is not None:
+        if phases:
+            raise ValueError("Phase trace must start empty")
+        command.append("phases")
     with subprocess.Popen(
-        _command(physics_only, env.spec.id),
+        command,
         cwd="/",
         env={},
         close_fds=True,
@@ -194,7 +202,16 @@ def run_candidate(
                 if len(reply) != protocol.RESPONSE.size:
                     raise CandidateExited
                 status, *values = protocol.RESPONSE.unpack(reply)
-                if status == protocol.OK:
+                if phases is not None and status in protocol.PHASE_OK:
+                    current = protocol.PHASE_OK.index(status)
+                    # The tag is untrusted. Only the fixed driver order may
+                    # be reported. It cannot change reward or termination.
+                    previous = phases[-1] if phases else 0
+                    if current != previous and (not phases or current != (previous + 1) % 4):
+                        raise CandidateException
+                    phases.append(current)
+                    return values
+                if status == protocol.OK and phases is None:
                     return values  # validate again in the evaluator
                 if status == protocol.INVALID:
                     return None

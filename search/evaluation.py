@@ -9,27 +9,40 @@ from evaluator import simulator as sim
 
 from . import logs
 from .monitor import Monitor, progress
+from .repair.tracking import Diagnosis
 from .resets import MatchedStarts
 
 TIMEOUT = 5.0
 ERRORS = ("policy_timeout", "policy_error", "invalid_action")
 
 
-def evaluate(env, source, seed):
+def evaluate(env, source, seed, *, diagnose=False):
     monitor = Monitor(env.spec.id)
+    observer = Diagnosis(env.spec.id) if diagnose else None
     diagnostics = {}
+
+    def observe(frame):
+        monitor(frame)
+        if observer:
+            observer(frame)
+
     episode = sandbox.run_candidate(
         env,
         source,
         seed=seed,
-        on_frame=monitor,
+        on_frame=observe,
         policy_timeout_s=TIMEOUT,
         diagnostics=diagnostics,
+        phases=observer.phases if observer else None,
     )
     record = recording.record(
         episode, sim.metadata(env, False), sandbox.identifier(source), TIMEOUT
     )
     record["monitor"] = monitor.report()
+    if observer:
+        del observer.phases[len(episode.actions) :]  # exclude invalid or late actions
+        record["driver"] = observer.phases
+        record["diagnosis"], record["cost"] = observer.finish(episode.outcome, record["monitor"])
     record["fault"] = diagnostics
     record["capture"] = env.capture
     return record
@@ -40,10 +53,13 @@ def summarize(record):
     outcome = episode["outcome"]
     actions = np.asarray(episode["actions"], dtype="<f4")
     feedback = {"outcome": outcome, "steps": len(actions), **record["monitor"]}
+    if "diagnosis" in record:
+        feedback["diagnosis"] = record["diagnosis"]
     if outcome in ERRORS:
         feedback["fault"] = record["fault"] or {"exception": episode["error_type"]}
     return {
         "seed": episode["seed"],
+        **record.get("cost", {}),
         "rounded_channels": record["capture"]["rounded_channels"],
         "feedback": feedback,
         "progress": 0 if outcome in (*ERRORS, "success") else progress(record["monitor"]),
@@ -84,7 +100,7 @@ def run_trials(path, env, config, source, history, row):
                 return
             logs.write(started, {"seed": seed})
             try:
-                data = evaluate(env, source, seed)
+                data = evaluate(env, source, seed, diagnose=bool(config.condition))
             except sandbox.SandboxUnavailable:
                 # No program was started and no simulator call was made.
                 logs.write(started, {"seed": None})
@@ -100,6 +116,11 @@ def run_trials(path, env, config, source, history, row):
     row["successes"] = outcomes.count("success")
     row["progress"] = sum(t["progress"] for t in trials)
     row["behavior"] = logs.digest([(t["actions"], t["feedback"]["outcome"]) for t in trials])
+    if "edit" in row:
+        anchor = history[row["edit"]["anchor"] - 1]
+        before = {t["seed"] for t in anchor["trials"] if t["feedback"]["outcome"] == "success"}
+        after = {t["seed"] for t in trials if t["feedback"]["outcome"] == "success"}
+        row["recovered"], row["lost"] = len(after - before), len(before - after)
     if all(outcome in ERRORS for outcome in outcomes):
         row.update(status="failed", diagnostic="All trials failed inside the policy")
     else:
@@ -132,9 +153,11 @@ def verify_elite(root, *, scene=None, video=None):
                     path / f"{seed}.json", expected_policy=row["policy"]
                 )
                 recording.replay(env, saved, metadata, video)
-                repeated = evaluate(env, source, seed)
+                repeated = evaluate(env, source, seed, diagnose=bool(config.condition))
                 expected = logs.read(path / f"{seed}.json")
                 for record in (repeated, expected):
+                    if "cost" in record:
+                        del record["cost"]["geometry_s"]
                     del (
                         record["episode"]["elapsed_s"],
                         record["episode"]["policy_s"],

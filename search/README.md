@@ -1,6 +1,6 @@
 # Evolving robot programs with DeepSeek
 
-The first StackCube program to solve a scene solved all six development scenes. It came from three successive mutations of an unsuccessful founder. The same loop failed to lift the peg in 48 attempts. These runs test generation, selection and replay on familiar scenes. The [planned comparison](../PLAN.md#experiment-design) still needs phase restrictions, clearance evidence and independent validation and test configurations.
+The first StackCube program to solve a scene solved all six development scenes. It came from three successive mutations of an unsuccessful founder. The same loop failed to lift the peg in 48 attempts. These original runs test generation, selection and replay on familiar scenes. The [repair guide](REPAIR.md) covers the newer camera measurements, three edit conditions and development results. The [held-out comparison](../PLAN.md#experiment-design) remains open.
 
 ## Results on development scenes
 
@@ -73,6 +73,8 @@ Two [focused tests](../tests/test_search.py) can check individual claims without
 
 ## Start a billed search
 
+New runs default to `--condition clearance`. The other choices are `phase` and `unrestricted`. All three use a common sensor interface and receive the same diagnostic evidence for a given parent. Earlier transcripts omit the condition and reproduce with their original prompt and selection rules. Use the originating checkout for existing private run directories. The two original runs above were created at `51022a4`.
+
 Put `DEEPSEEK_API_KEY` in the local ignored `.env` using [the example](../.env.example). Both `run` and `resume` on a live run can make billed requests. The following example authorizes up to eight, including the first three. The search seed fixes founder instructions and parent sampling. Live DeepSeek responses can vary.
 
 ```bash
@@ -87,11 +89,11 @@ Development runs accept one to eight distinct scenes in 0–127, defaulting to 0
 
 ## How selection works
 
-1. **Generate.** The [prompt](model.py) asks for `perceive`, `grasp`, `transport` and `place`. Each takes `(obs, mem, tick, cycle)` and returns one seven-element action and a boolean. The [fixed driver](program.py) always executes that action. A true flag advances the phase for the next step and resets its tick counter. Completing placement starts a new cycle. The memory dictionary lasts one episode. Any phase can change during mutation.
+1. **Generate.** The [prompt](model.py) asks for `perceive`, `grasp`, `transport` and `place`. Each takes `(obs, mem, tick, cycle)` and returns one seven-element action and a boolean. The [fixed driver](program.py) always executes that action. A true flag advances the phase for the next step and resets its tick counter. Completing placement starts a new cycle. The memory dictionary lasts one episode. The [condition](REPAIR.md#three-edit-conditions) determines which functions may change during mutation.
 2. **Check.** A [bounded parser](_check.py) checks the 18 KiB limit, function signatures, global references, public fields and common helper mistakes. It tolerates a local `import numpy as np` for the preloaded NumPy alias. A syntax-tree digest catches repetitions despite formatting, comments or reordered phases. Static checks cannot guarantee correct execution. Only [isolated workers](../README.md#worker-boundary) run generated source.
 3. **Evaluate.** Each scene starts from reset in a fresh worker. The [monitor](monitor.py) estimates proximity to plausible pickup surfaces from color and depth. It combines finger aperture, forward kinematics and visible material near the raised tool. Prompts can include the parent's functions, native outcomes, step counts, these measurements and bounded diagnostics. Private poses, contacts, stage flags, state hashes and seeds stay out of the model input.
 4. **Rank.** Sort by native successes, then the sum of progress scores on valid failures, then earlier slot. Each failed trial gets its highest applicable score. A policy error, timeout or invalid action earns zero. Successful trials count only in the first criterion.
-5. **Select.** The [archive](population.py) keeps one representative per sequence of action digests and outcomes across the matched scenes. If there are `k` elites, parent weights run from `k` down to 1. An invalid, duplicate or entirely erroring proposal instead receives a direct repair attempt in the next slot. Each proposal consumes a full slot even when static rejection saves simulation. No extra repair calls occur beyond the slot budget.
+5. **Select.** The [archive](population.py) keeps one representative per sequence of action digests and outcomes across the matched scenes. If there are `k` elites, parent weights run from `k` down to 1. After initialization, an invalid, duplicate or entirely erroring proposal receives a direct repair attempt in the next slot. Each proposal consumes a full slot even when static rejection saves simulation. No extra repair calls occur beyond the slot budget.
 
 | Evidence on an unsuccessful trial | Points |
 |---|---:|
@@ -100,7 +102,7 @@ Development runs accept one to eight distinct scenes in 0–127, defaulting to 0
 | At least 30 mm of tool rise with evidence of a retained object | 700 |
 | Further evidence while raised, with at least 55 mm of horizontal travel from the pinch | 900 |
 
-The monitor can mistake the wrong object for the target or miss brief contact. On development replays it detected all eight lifts by the [handwritten peg control](../examples/lift_peg.py). An early version signaled lifts in six of eight random ToolHang trials. Requiring six steady ticks, slow finger motion and visible material between the fingers removed these signals on those eight trials. These checks informed the thresholds. Independent calibration for phase attribution remains open.
+The monitor can mistake the wrong object for the target or miss brief contact. On development replays it detected all eight lifts by the [handwritten peg control](../examples/lift_peg.py). An early version signaled lifts in six of eight random ToolHang trials. Requiring six steady ticks, slow finger motion and visible material between the fingers removed these signals on those eight trials. These checks informed the thresholds. The [phase observer](REPAIR.md#failure-attribution) has separate development checks and leaves this ranking unchanged.
 
 ## Checkpoints and recovery
 

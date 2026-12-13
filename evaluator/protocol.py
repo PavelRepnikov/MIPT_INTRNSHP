@@ -13,6 +13,9 @@ LENGTH = struct.Struct("<I")
 READY = b"R"
 RESPONSE = struct.Struct("<B7f")
 OK, INVALID, BAD_SOURCE, EXCEPTION, MEMORY = range(5)
+# For a four-phase program the status byte can also be one of these four
+# successful action tags. The sensor payload and reply size are unchanged.
+PHASE_OK = range(8, 12)
 # On EXCEPTION only, the first two unused action fields may carry a type
 # index and a line number. No user-controlled text crosses the boundary.
 EXCEPTIONS = (

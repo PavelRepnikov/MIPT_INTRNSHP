@@ -38,6 +38,7 @@ def source(first=HOLD):
         (source("import os\n    " + HOLD), "remove imports"),
         (source("import numpy as np, os\n    " + HOLD), "remove imports"),
         (source("global _phase\n    " + HOLD), "Global"),
+        (source("break"), "syntax"),
         (source("return robot.box_pose('base_camera', None, [1]*3), True"), "camera object"),
         (source("return robot.point_cloud(camera='wrist'), True"), "camera object"),
         (source("return robot.move(obs.qpos, [0]*3, None, 1), True"), "keyword"),
@@ -208,6 +209,10 @@ class Scene(Environment):
 
 @pytest.fixture
 def local(monkeypatch):
+    return mock_search(monkeypatch)
+
+
+def mock_search(monkeypatch):
     calls, responses = [], []
 
     def complete(body):
@@ -432,10 +437,10 @@ def test_interrupted_simulation_consumes_slot_without_ranking_partial_batch(
     logs.create(root, cfg)
     original = evaluation.evaluate
 
-    def interrupt(env, raw, seed):
+    def interrupt(env, raw, seed, **kwargs):
         if seed == 1:
             raise KeyboardInterrupt
-        return original(env, raw, seed)
+        return original(env, raw, seed, **kwargs)
 
     monkeypatch.setattr(evaluation, "evaluate", interrupt)
     with pytest.raises(KeyboardInterrupt):
@@ -521,17 +526,20 @@ def test_real_search_driver_and_monitor_in_every_simulator(task, tmp_path, monke
     monkeypatch.setattr(deepseek, "token", lambda: "unused")
     monkeypatch.setattr(model, "propose", lambda _: reply)
     root = tmp_path / "run"
-    logs.create(root, population.Config(task, 1, scenes=(3,)))
+    logs.create(root, population.Config(task, 1, scenes=(3,), condition="clearance"))
     state = engine.advance(root)
     assert state["summary"]["elites"] == [1]
     row = state["history"][0]
     feedback = row["trials"][0]["feedback"]
     if task == sim.WARMUPS[0]:
         assert feedback["outcome"] == "success" and "carry" in feedback["events"]
+        assert feedback["diagnosis"]["first"] is None
         evaluation.verify_elite(root)
     else:
         assert feedback["outcome"] == "truncated"
         assert "lift" not in feedback["events"]
+        assert feedback["diagnosis"]["first"] != "place"
+        assert state["summary"]["ik_calls"] == 0
 
 
 @pytest.mark.sim

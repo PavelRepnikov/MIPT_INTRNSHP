@@ -35,7 +35,20 @@ _ALLOWED = {"np", "robot"} | {
 }
 _FIELDS = {
     "obs": {"qpos", "qvel", "cameras"},
-    "robot": {"fk", "ik", "move", "point_cloud", "box_pose", "gripper", "OPEN", "CLOSE"},
+    "robot": {
+        "fk",
+        "ik",
+        "move",
+        "point_cloud",
+        "box_pose",
+        "gripper",
+        "OPEN",
+        "CLOSE",
+        "landmarks",
+        "track_peg",
+        "track_piece",
+        "hook",
+    },
 }
 
 
@@ -131,9 +144,22 @@ def inspect_source(source):
                         f"line {node.lineno}: unknown {node.value.id}.{node.attr[:48]}"
                     )
     check_names(symtable.symtable(source, "<candidate>", "exec"))
+    # Parsing alone accepts invalid control flow such as break outside a loop.
+    # Check it here in the bounded parser, never execute the resulting code.
+    compile(tree, "<candidate>", "exec")
     # Ignore top-level ordering, comments, formatting and location information.
     canonical = [ast.dump(functions[name]) for name in PHASES]
-    return hashlib.sha256("\n".join(canonical).encode()).hexdigest()
+    return {
+        "digest": hashlib.sha256("\n".join(canonical).encode()).hexdigest(),
+        "phases": {
+            name: {
+                "hash": hashlib.sha256(body.encode()).hexdigest(),
+                "start": functions[name].lineno,
+                "end": functions[name].end_lineno,
+            }
+            for name, body in zip(PHASES, canonical, strict=True)
+        },
+    }
 
 
 if __name__ == "__main__":
@@ -144,7 +170,7 @@ if __name__ == "__main__":
         text = sys.stdin.buffer.read(MAX_BYTES + 1)
         if len(text) > MAX_BYTES:
             raise ValueError("source exceeds length limit")
-        result = {"digest": inspect_source(text.decode())}
+        result = inspect_source(text.decode())
     except SyntaxError as exc:
         result = {"error": f"syntax on line {exc.lineno}: {exc.msg[:100]}"}
     except (TypeError, ValueError) as exc:
