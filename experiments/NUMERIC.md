@@ -108,7 +108,7 @@ All 1,020 episodes ran. The audit verified 99,092 actions and 100,112 state hash
 
 ## Paired results
 
-We checked the same simulator and sensor reset fingerprints on all 20 layouts across all 30 jobs. The [forward](results/peg-forward-panels.csv) and [short](results/peg-short-panels.csv) tables include every validation and research assignment. All 71 failures in the 240 research trials reached the time limit. Repeated programs and layouts remain repeated measurements.
+We checked the same simulator and sensor reset fingerprints on all 20 layouts across all 30 jobs. The [forward](results/peg-forward-panels.csv) and [short](results/peg-short-panels.csv) tables include every validation and research assignment. All 71 failures in the 240 research trials reached the time limit. The 30 selections represent 12 distinct programs and 96 distinct pairs of a program and a research layout. Including validation, **152 of the 600 assignments were distinct**. All 448 repeats agreed on action hashes, step counts and outcomes. [Check these numbers offline](../report/README.md#verify-the-numbers-without-simulation).
 
 | Method | Mean research success | Mean validation success | Normalized validation area |
 |---|---:|---:|---:|

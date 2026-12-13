@@ -4,6 +4,16 @@
 
 This is a draft research report for the [MIPT assignment](../test_task_evolve%20%283%29.pdf). It separates [autonomous DeepSeek search](../docs/RESULTS.md) from [controlled changes to one generated controller](../experiments/HOUSING.md), [numerical evolution](../experiments/NUMERIC.md) and [single edits](../experiments/EDITS.md). All experiments used development layouts. The [study protocol](../docs/PROTOCOL.md) describes the remaining independent searches and final evaluation.
 
+## Verify the numbers without simulation
+
+```bash
+uv run --locked python -m report.verify
+```
+
+The [verification script](verify.py) reconstructs each numerical proposal from the published parent, settings and deterministic random streams. It checks hashes, permitted phases, validation choices, charged budgets and per-layout outcomes. It requires identical action hashes and outcomes for repeats of a program on the same scoring layout. It recomputes the validation curves, mean differences and paired bootstrap intervals from the CSVs.
+
+This checks consistency of the published records. It cannot establish that the simulator observations were correct or independently reproduce sensor diagnoses from scalar summaries. The full [journal audit and physics replay](../experiments/README.md#use-the-research-record) cover different levels of evidence.
+
 ## Rebuild the PDF
 
 Use the [project environment](../README.md#install) and put [Tectonic](https://tectonic-typesetting.github.io/) on PATH. The recorded build used Tectonic 0.17.0. From the repository root run

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from benchmarks import peg_edits, peg_factorial
-from report import build, edits
+from report import build, edits, verify
 from search import logs
 
 
@@ -71,3 +71,40 @@ def test_build_rejects_an_unrecognized_archive(tmp_path):
     with pytest.raises(ValueError, match="pinned"):
         build.install_style(tmp_path, path)
     assert list(Path(tmp_path).iterdir()) == [path]
+
+
+def test_published_numerical_evidence():
+    assert verify.verify() == {
+        "searches": 30,
+        "proposals": 180,
+        "panel_assignments": 600,
+        "program_scene_pairs": 152,
+        "repeat_assignments": 448,
+        "selected_programs": 12,
+    }
+
+
+@pytest.mark.parametrize(
+    ("name", "field", "new", "problem"),
+    [
+        ("decisions", "draw", "0.001", "draw"),
+        ("lineage", "grip_fraction", "0.123", "proposal"),
+        ("panels", "reset_hash", "changed", "reset"),
+        ("panels", "actions_hash", "changed", "repeated actions"),
+        ("runs", "auc", "0.123", "metrics"),
+    ],
+)
+def test_offline_verification_rejects_changed_evidence(tmp_path, name, field, new, problem):
+    target = f"peg-forward-{name}.csv"
+    for path in [*build.DATA.glob("peg-forward-*.csv"), build.DATA / "peg-paired.json"]:
+        if path.name != target:
+            (tmp_path / path.name).symlink_to(path)
+    with (build.DATA / target).open() as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0][field] = new
+    with (tmp_path / target).open("w") as stream:
+        writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    with pytest.raises(ValueError, match=problem):
+        verify.verify(data=tmp_path)

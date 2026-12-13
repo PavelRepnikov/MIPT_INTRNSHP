@@ -65,6 +65,10 @@ uv run --locked python -m experiments dashboard
 
 Open `runs/experiments/index.html` in a browser to explore the results. See the [examples and cost ceilings](experiments/README.md#design-an-iteration) for a three-method peg replay and live development designs. Live experiments require the explicit `--live` flag.
 
+## Check the published numerical results
+
+Run `uv run --locked python -m report.verify` to regenerate proposal hashes and recompute selection, paired scores and intervals from the published evidence. This [offline check](report/README.md#verify-the-numbers-without-simulation) needs no GPU, model key or local experiment journals.
+
 ## Try a selected peg controller
 
 The [published tables](experiments/NUMERIC.md#forward-start) let you rebuild a selected controller without rerunning the optimization. Clearance seed 804 is a successful example. The example uses its original eight development scoring layouts. Restore the policy with the first command, then run it inside the isolated evaluator. The export needs no GPU. Evaluation and replay use the simulator.
