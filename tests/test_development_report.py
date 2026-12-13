@@ -86,6 +86,30 @@ def test_published_numerical_evidence():
     }
 
 
+def test_original_forward_run_keeps_one_attempt_unobserved(tmp_path):
+    rows = verify.forward_scores(interrupted=True)
+    incident = build.DATA / "peg-adaptive-interruption.json"
+    assert len(rows) == 24
+    assert [r["key"] for r in rows if r["interrupted"]] == [logs.read(incident)["job"]]
+    (tmp_path / incident.name).symlink_to(incident)
+    folder = tmp_path / "interrupted"
+    folder.mkdir()
+    for file in (build.DATA / "interrupted").glob("peg-adaptive-forward-*.csv"):
+        if not file.name.endswith("-search.csv"):
+            (folder / file.name).symlink_to(file)
+            continue
+        with file.open() as stream:
+            records = list(csv.DictReader(stream))
+        (missing,) = (r for r in records if not r["outcome"])
+        missing["actions_hash"] = "1" * 64
+        with (folder / file.name).open("w") as stream:
+            writer = csv.DictWriter(stream, fieldnames=records[0].keys())
+            writer.writeheader()
+            writer.writerows(records)
+    with pytest.raises(ValueError, match="missing observation"):
+        verify.forward_scores(data=tmp_path, interrupted=True)
+
+
 @pytest.mark.parametrize(
     ("name", "field", "new", "problem"),
     [

@@ -9,7 +9,7 @@ from statistics import mean
 from evaluator import sandbox
 from evaluator import simulator as sim
 from experiments import analysis, config, paired
-from search import numeric, population, program
+from search import logs, numeric, population, program
 from search.repair import rules
 
 from .build import DATA, STARTS
@@ -54,20 +54,41 @@ def _trace(split, row, resets, seen):
     check(seen.setdefault(key, observed) == observed, "repeated actions or outcome")
 
 
-def _search(cfg, slot, row, trials, resets, seen):
+def _search(cfg, slot, row, trials, resets, seen, gap):
     check([int(t["scene"]) for t in trials] == list(cfg.scenes), "search scenes")
+    check(row["status"] == ("interrupted" if gap else "evaluated"), "proposal status")
+    if gap:
+        missing = trials[-1]
+        check(
+            gap["scene"] == int(missing["scene"]) and row["policy"] == gap["policy"],
+            "interrupted assignment",
+        )
     for t in trials:
         check(t["policy"] == row["policy"] and t["status"] == row["status"], "search source")
+        if gap and t is missing:
+            empty = (
+                "outcome",
+                "steps",
+                "progress",
+                "stable",
+                "first_failure",
+                "ik_calls",
+                "clearance",
+                "actions_hash",
+                "reset_hash",
+            )
+            check(t["attempted"] == "1" and not any(t[k] for k in empty), "missing observation")
+            continue
         check(t["attempted"] == "1" and t["stable"] in ("0", "1"), "search evidence")
         check(not t["first_failure"] or t["first_failure"] in numeric.VALUES, "first failure")
         _trace("search", t, resets, seen)
-    wins = sum(t["outcome"] == "success" for t in trials)
+    wins = 0 if gap else sum(t["outcome"] == "success" for t in trials)
     check(wins == int(row["successes"]), "search wins")
     return {
         "slot": slot,
         "status": row["status"],
         "successes": wins,
-        "progress": sum(int(t["progress"]) for t in trials),
+        "progress": 0 if gap else sum(int(t["progress"]) for t in trials),
         "behavior": tuple((t["actions_hash"], t["outcome"]) for t in trials),
     }
 
@@ -89,7 +110,7 @@ def _review(decision, trials):
     return phase, phase == "place" and votes >= 2 and 2 * votes > counts["place"]
 
 
-def _proposals(cfg, tables, resets, seen):
+def _proposals(cfg, tables, resets, seen, interruption):
     """Regenerate every numeric proposal from the allowed edit and seeded menu."""
     lineage, decisions = tables["lineage"], tables["decisions"]
     rows = {int(r["slot"]): r for r in lineage}
@@ -106,8 +127,8 @@ def _proposals(cfg, tables, resets, seen):
     for slot in sorted(rows):
         row = rows[slot]
         edit = None
-        check(row["status"] == "evaluated", "proposal status")
-        observed = _search(cfg, slot, row, scenes[slot], resets, seen)
+        gap = interruption if interruption and interruption["slot"] == slot else None
+        observed = _search(cfg, slot, row, scenes[slot], resets, seen, gap)
         check(row["start"] == cfg.peg_start, "start")
         best = max(best, observed["successes"] / len(cfg.scenes))
         check(
@@ -169,9 +190,9 @@ def _panel(job, rows, split, checkpoint, leader, resets, seen):
     return sum(int(r["score"]) for r in group)
 
 
-def _scores(job, slots, tables, resets, seen):
+def _scores(job, slots, tables, resets, seen, interruption=None):
     cfg = job.config
-    search, history = _proposals(cfg, tables, resets, seen)
+    search, history = _proposals(cfg, tables, resets, seen, interruption)
     points, panels = tables["checkpoints"], tables["panels"]
     check(len(tables["runs"]) == 1, "summary row")
     summary = tables["runs"][0]
@@ -185,12 +206,13 @@ def _scores(job, slots, tables, resets, seen):
     for phase, n in expected.items():
         check(int(summary["charged_" + phase]) == int(summary[phase + "_calls"]) == n, "charges")
     check(int(summary["proposals"]) == cfg.slots, "search budget")
+    check(int(summary["interrupted"]) == int(interruption is not None), "interruption count")
     check(int(summary["research_episodes"]) == len(job.research), "research episodes")
     check(
-        sum(int(r["steps"]) for r in tables["search"] + panels) == int(summary["steps"]),
+        sum(int(r["steps"] or 0) for r in tables["search"] + panels) == int(summary["steps"]),
         "commands",
     )
-    check(sum(int(r["ik_calls"]) for r in tables["search"]) == int(summary["ik_calls"]), "IK")
+    check(sum(int(r["ik_calls"] or 0) for r in tables["search"]) == int(summary["ik_calls"]), "IK")
     area = best = last = 0
     ranking = []
     for p in sorted(points, key=lambda x: int(x["checkpoint"])):
@@ -225,6 +247,50 @@ def _scores(job, slots, tables, resets, seen):
     return values
 
 
+def _tables(data, name):
+    plan = config.build(json.loads((CONFIGS / f"{name}.json").read_text()))
+    keys = {j.key for j in plan.jobs}
+    tables = {
+        t: _group(data / f"{name}-{t}.csv", keys)
+        for t in ("runs", "lineage", "checkpoints", "decisions", "panels", "search")
+    }
+    return plan, {j.key: {k: v[j.key] for k, v in tables.items()} for j in plan.jobs}
+
+
+def forward_scores(data=DATA, *, interrupted, resets=None, seen=None):
+    """Rebuild the original and technical forward runs separately, retaining the lost charge."""
+    incident = logs.read(data / "peg-adaptive-interruption.json")
+    root = data / "interrupted" if interrupted else data
+    plan, tables = _tables(root, incident["experiment"])
+    resets = {} if resets is None else resets
+    seen = {} if seen is None else seen
+    scores = []
+    if interrupted:
+        search = [t for group in tables.values() for t in group["search"]]
+        stop = incident["completed"]
+        check(
+            [i for i, t in enumerate(search) if not t["outcome"]] == [stop]
+            and incident["attempted"] == stop + 1,
+            "interruption order",
+        )
+        check(sum(int(t["steps"]) for t in search[:stop]) == incident["commands"], "prefix")
+    for job in plan.jobs:
+        group = tables[job.key]
+        gap = incident if interrupted and job.key == incident["job"] else None
+        values = _scores(job, plan.spec["checkpoints"], group, resets, seen, gap)
+        row = group["runs"][0]
+        scores.append(
+            {
+                "key": job.key,
+                **values,
+                "selected_at": int(row["checkpoint"]),
+                "program": row["policy"],
+                "interrupted": int(row["interrupted"]),
+            }
+        )
+    return scores
+
+
 def verify(prefix="peg", focal="clearance", data=DATA):
     """Independently recover the per-seed scores, then repeat the declared bootstrap."""
     published = json.loads((data / f"{prefix}-paired.json").read_text())
@@ -232,16 +298,11 @@ def verify(prefix="peg", focal="clearance", data=DATA):
     total = proposals = assignments = search_trials = 0
     for start in STARTS:
         name = f"{prefix}-{start}"
-        spec = json.loads((CONFIGS / f"{name}.json").read_text())
-        plan = config.build(spec)
-        keys = {j.key for j in plan.jobs}
-        tables = {
-            t: _group(data / f"{name}-{t}.csv", keys)
-            for t in ("runs", "lineage", "checkpoints", "decisions", "panels", "search")
-        }
+        plan, tables = _tables(data, name)
+        spec = plan.spec
         scores = {}
         for job in plan.jobs:
-            group = {k: v[job.key] for k, v in tables.items()}
+            group = tables[job.key]
             scores[job.config.seed, job.method] = _scores(
                 job, spec["checkpoints"], group, resets, seen
             )
