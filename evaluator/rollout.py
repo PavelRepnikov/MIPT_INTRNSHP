@@ -1,4 +1,4 @@
-"""One trusted policy, one independently seeded environment, one scored attempt."""
+"""One trusted callback, one independently seeded environment, one scored attempt."""
 
 import math
 import signal
@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import simulator as sim
-from .policy import Observation, Policy
+from .policy import Observation, Policy, validate_action
 
 
 @dataclass
@@ -37,6 +37,10 @@ class _Deadline(BaseException):
     """Interrupt a stalled trusted Python callback on the Linux main thread."""
 
 
+class EvaluationError(RuntimeError):
+    """Evaluator-side faults must not be attributed to an untrusted program."""
+
+
 def _expired(*_):
     raise _Deadline
 
@@ -54,15 +58,6 @@ def _deadline(timeout: float):
         signal.signal(signal.SIGALRM, previous)
 
 
-def validate_action(action) -> np.ndarray:
-    values = np.asarray(action)
-    if values.shape != (7,) or values.dtype.kind not in "iuf":
-        raise ValueError("Expected seven numeric controller values")
-    if not np.isfinite(values).all() or (values < -1).any() or (values > 1).any():
-        raise ValueError("Controller values must be finite and in [-1, 1]")
-    return values.astype(np.float32, copy=True)
-
-
 def _flag(value) -> bool:
     data = sim.array(value)
     if data.size != 1 or data.dtype != np.bool_:
@@ -78,6 +73,7 @@ def run_episode(
     max_steps: int | None = None,
     physics_only: bool = False,
     policy_timeout_s: float = 5.0,
+    policy_budget_s: float | None = None,
     on_frame: Callable[[Observation], None] | None = None,
 ) -> Episode:
     """Score native success once. Infrastructure failures propagate to the caller."""
@@ -90,6 +86,8 @@ def run_episode(
         raise ValueError("Seed must be an unsigned 32-bit integer")
     if not math.isfinite(policy_timeout_s) or policy_timeout_s <= 0:
         raise ValueError("The policy timeout must be finite and positive")
+    if policy_budget_s is not None and (not math.isfinite(policy_budget_s) or policy_budget_s <= 0):
+        raise ValueError("The policy budget must be finite and positive")
 
     started = time.perf_counter()
     raw, reset_info = env.reset(seed=seed, options={"reconfigure": True})
@@ -107,11 +105,19 @@ def run_episode(
         on_frame(observation)
 
     for _ in range(limit):
+        timeout = policy_timeout_s
+        if policy_budget_s is not None:
+            timeout = min(timeout, policy_budget_s - policy_time)
+            if timeout <= 0:
+                outcome = "policy_timeout"
+                break
         before = time.perf_counter()
         try:
-            with _deadline(policy_timeout_s):
+            with _deadline(timeout):
                 try:
                     proposed = policy(observation)
+                except EvaluationError:
+                    raise
                 except Exception as exc:  # noqa: BLE001 - any callback failure costs this attempt
                     # Exception messages may contain sensitive data. Log only the class.
                     outcome, error = "policy_error", type(exc).__name__
@@ -122,7 +128,7 @@ def run_episode(
         finally:
             duration = time.perf_counter() - before
             policy_time += duration
-        if duration > policy_timeout_s:
+        if duration > timeout:
             outcome = "policy_timeout"
             break
         try:

@@ -1,9 +1,11 @@
 """Integration checks with the real ManiSkill tasks. Run with pytest -m sim."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-from evaluator import recording, simulator
+from evaluator import recording, robot, sandbox, simulator
 from evaluator.diagnostic import RGBDCheck
 from evaluator.policy import Smoke, hold
 from evaluator.rollout import run_episode
@@ -99,6 +101,58 @@ def test_rgbd_success_from_native_reset(env):
     assert episode.success and episode.terminated and not episode.truncated
     assert 1 < len(episode.actions) < episode.limit
     recording.replay(env, episode, simulator.metadata(env, physics_only=False))
+
+
+def test_sensor_geometry_and_worker_motion(env):
+    """Only this evaluator-side test compares sensor estimates to private poses."""
+    poses = []
+
+    def check(obs):
+        actual = simulator.array(env.unwrapped.agent.tcp.pose.to_transformation_matrix())[0]
+        np.testing.assert_allclose(robot.fk(obs.qpos), actual, atol=1e-5)
+        if not poses:
+            camera = obs.cameras["base_camera"]
+            red, green, blue = camera.rgb.astype(float).transpose(2, 0, 1)
+            mask = (red > 80) & (red > 1.6 * np.maximum(green, blue))
+            estimate = robot.box_pose(camera, mask, [0.04] * 3)
+            cube = simulator.array(env.unwrapped.cubeA.pose.to_transformation_matrix())[0]
+            assert estimate is not None
+            assert np.linalg.norm(estimate[:3, 3] - cube[:3, 3]) < 0.005
+            # Compare axes up to the cube's fourfold rotational symmetry.
+            alignment = np.abs(cube[:2, :2].T @ estimate[:2, 0])
+            assert alignment.max() > np.cos(np.deg2rad(10))
+        poses.append(actual.copy())
+
+    source = b"""
+target = None
+def act(obs):
+    global target
+    if target is None:
+        pose = robot.fk(obs.qpos)
+        c, s = np.cos(0.08), np.sin(0.08)
+        rotation = np.array([[c,-s,0],[s,c,0],[0,0,1]]) @ pose[:3,:3]
+        target = (pose[:3,3] + [0.02,0.01,-0.025], rotation)
+    return robot.move(obs.qpos, *target)
+"""
+    ep = sandbox.run_candidate(env, source, seed=0, max_steps=10, on_frame=check)
+    assert ep.outcome == "step_limit"
+    change = poses[-1][:3, 3] - poses[0][:3, 3]
+    np.testing.assert_allclose(change, [0.02, 0.01, -0.025], atol=0.002)
+    delta = poses[-1][:3, :3] @ poses[0][:3, :3].T
+    assert np.arctan2(delta[1, 0], delta[0, 0]) == pytest.approx(0.08, abs=0.005)
+
+
+@pytest.mark.parametrize("seed", [0, 3])
+def test_isolated_stacking_and_replay(seed):
+    # Seed 3 also exercises wrist-camera recovery on the development GPU.
+    source = (Path(__file__).parents[1] / "examples/stack_cube.py").read_bytes()
+    instance = simulator.make_env("StackCube-v1", False)
+    try:
+        ep = sandbox.run_candidate(instance, source, seed=seed)
+        assert ep.success and ep.terminated
+        recording.replay(instance, ep, simulator.metadata(instance, physics_only=False))
+    finally:
+        instance.close()
 
 
 def test_native_success_from_controlled_fixture(env, monkeypatch):

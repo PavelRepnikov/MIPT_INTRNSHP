@@ -2,6 +2,18 @@
 
 This repository starts with the ManiSkill evaluator for the [MIPT assignment](test_task_evolve%20%283%29.pdf). See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the proposed search method. StackCube and StackPyramid are warm-ups. Their scores stay separate from the final benchmark.
 
+## Selected benchmarks
+
+The [benchmark plan](PLAN.md#benchmark-selection) pairs ManiSkill's `PegInsertionSide-v1` and `AssemblingKits-v1` with **robosuite ToolHang** on MuJoCo. ToolHang requires the robot to seat a hook frame in a stand, then hang a wrench on the newly assembled frame. This tests whether the search can distinguish a bad first placement from a bad second grasp.
+
+The main evaluator currently runs the warm-ups. For ToolHang, run the [standalone feasibility check](benchmarks/check_toolhang.py) on Linux with EGL. Its script lock keeps robosuite and MuJoCo separate from the ManiSkill environment.
+
+```bash
+uv run --locked --script benchmarks/check_toolhang.py
+```
+
+The check uses fixed gripper commands and no generated code. It validates both RGB-D views, arm and finger readings, different object layouts, the 1,000-step time limit and exact position and velocity replay over 16 steps. It does not attempt to solve ToolHang. The isolated policy adapter and hard-task evaluations are planned for Step 4.
+
 ## Install
 
 Use Linux x86-64 with [uv](https://docs.astral.sh/uv/), Python 3.12 and a CUDA-capable NVIDIA driver with Vulkan support. The [ManiSkill installation guide](https://maniskill.readthedocs.io/en/latest/user_guide/getting_started/installation.html) covers Vulkan setup. The first sync downloads several GB of PyTorch and CUDA libraries.
@@ -13,6 +25,47 @@ vulkaninfo --summary
 ```
 
 The evaluator needs no LLM credentials and makes no DeepSeek calls. Its simulator, paired camera robot and table assets come from the locked packages. No separate warm-up asset download is needed.
+
+For isolated candidates, install [Bubblewrap](https://github.com/containers/bubblewrap) and [libseccomp](https://github.com/seccomp/libseccomp) through the system package manager. The worker needs unprivileged user namespaces and `libseccomp.so.2`. Local checks used Bubblewrap 0.13.1 on Linux x86-64. The following test starts real workers without loading ManiSkill.
+
+```bash
+bwrap --version
+uv run --locked python -m pytest -q tests/test_sandbox.py
+```
+
+## Isolated candidates
+
+Use `--candidate` for generated Python. The [example](examples/stack_cube.py) is a handwritten check of the public interface. Choose a fresh output directory for each run.
+
+```bash
+uv run --locked python -m evaluator prompt --task StackCube-v1
+uv run --locked python -m evaluator run --candidate examples/stack_cube.py \
+  --tasks StackCube-v1 --seeds 0 1 2 3 4 5 --output runs/isolated-multiview --video
+uv run --locked python -m evaluator replay runs/isolated-multiview
+```
+
+Supply one UTF-8 Python file up to 64 KiB defining `act(obs)`. NumPy is available as `np` and the [robot API](evaluator/robot.py) as `robot`. Module globals persist until the episode ends. RGB-D frames, calibration and joint arrays are read-only. The optional `--physics-only` mode sends joints and an empty camera mapping. The example requires both cameras.
+
+| Helper | Result |
+|---|---|
+| `robot.point_cloud(camera, mask=None)` | N × 3 table coordinates from positive optical depth, optionally filtered by a boolean pixel mask |
+| `robot.box_pose(camera, mask, size, support_z=0)` | 4 × 4 center pose of an upright box of known dimensions on a horizontal support, or `None` if the visible top is insufficient |
+| `robot.fk(qpos)` | 4 × 4 tool pose from joint positions and fixed Panda geometry |
+| `robot.ik(qpos, position, rotation=None)` | Seven joint angles or `None` from a local, joint-limited solver. Collision and path checks remain separate. |
+| `robot.move(qpos, position, rotation=None, grip=robot.OPEN)` | One bounded Cartesian action. Omit the rotation to preserve orientation. |
+| `robot.gripper(robot.OPEN)`, `robot.gripper(robot.CLOSE)` | One finger command with zero arm deltas |
+
+Use meters and radians. Poses map local column vectors into the table frame. The robot base calibration and action scales match the two pinned warm-ups. Recheck these assumptions for a different robot, controller or mounting position.
+
+### Worker boundary
+
+1. The [launcher](evaluator/sandbox.py) starts a new process per episode with separate process, mount and network namespaces. It clears the environment, closes inherited descriptors, drops capabilities and mounts the runtime read-only. The project directory, `.env`, logs, host processes, GPU and simulator stay outside. Only the trusted bootstrap needs the random device during startup.
+2. The [bootstrap](evaluator/_worker.py) applies [resource limits](https://man7.org/linux/man-pages/man2/getrlimit.2.html) and a [seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html) system call allowlist. It verifies that opening a file and creating a socket are denied. The evaluator sends source only after this check. Setup failure stops the run. There is no in-process fallback.
+3. The [wire format](evaluator/protocol.py) contains only numeric fields. A two-camera frame uses 917,744 bytes and a joint-only frame uses 72 bytes. The parent accepts a fixed 29-byte reply, checks the status and independently validates all seven actions. The worker cannot invoke simulator methods through this channel.
+4. The parent applies a five-second default deadline per call and a 30-second cumulative policy budget. The first call includes compilation. Worker limits include 10 CPU seconds per episode, 512 MiB of virtual address space, 16 file descriptors and no new processes. Errors, invalid replies and timeouts consume one attempt. A worker killed without a response is recorded as `CandidateExited`.
+5. Logs identify the source by SHA-256. Candidate print output and exception text are discarded. Replay uses only the saved actions. The [prompt builder](evaluator/prompts.py) selects fixed public text by task and receives no run records or environment variables.
+
+This design assumes trusted host code, dependencies and Linux kernel. Python introspection is possible inside the worker. Isolation relies on the operating system and the limited protocol. It does not cover kernel vulnerabilities or timing side channels. Keep generated files separate from the evaluator package and its imports.
 
 ## Run and replay
 
@@ -71,16 +124,31 @@ A shorter `--max-steps` cap produces `step_limit`. Native time limits produce `t
 
 The Python API is [run_episode](evaluator/rollout.py). Construct a new trusted callable for each episode. It receives an [Observation](evaluator/policy.py) with copied joint positions and velocities, RGB, metric depth and OpenCV intrinsics and extrinsics. Return three translation deltas, three rotation commands and one gripper target. Positive gripper commands open the fingers. The evaluator withholds raw task extras, segmentation, ground-truth object poses, rewards, seeds and simulator handles.
 
-**Trusted policies only.** Callbacks run in the evaluator process on the Linux main thread. The timer can interrupt Python code, but a blocked native call may delay it. The sensor allowlist is an API boundary. Generated code still needs an isolated worker with its own resource, filesystem and network restrictions.
+Reserve `run_episode` for trusted callbacks. It runs on the Linux main thread, where a blocked native call may delay the timer. Use [run_candidate](evaluator/sandbox.py) for candidate bytes. It keeps candidate execution in the child process while the parent enforces the deadline.
+
+## Offline geometry check
+
+```bash
+uv run --locked python -m tests.audit_geometry
+```
+
+The [offline check](tests/audit_geometry.py) compares estimates to private simulator poses at reset on development seeds 0 through 15. It prints only aggregate errors. The base camera provided 74 of 80 estimates. The wrist camera recovered the other six when the base view was insufficient. Yaw error accounts for the square top's fourfold symmetry.
+
+| Task | Estimates | Wrist retries | Median / max center error | Median / max yaw error |
+|---|---:|---:|---:|---:|
+| StackCube | 32/32 | 5 | 0.77 / 4.54 mm | 2.03° / 16.62° |
+| StackPyramid | 48/48 | 1 | 0.79 / 2.48 mm | 0.93° / 6.99° |
+
+On StackCube seeds 0 through 5, the isolated example succeeded on five layouts with the base camera alone. The target was partially occluded on seed 3. Trying the wrist view recovered that layout and left the other five action sequences unchanged. The resulting six episodes replayed exactly across 231 actions. These checks use colored boxes of known size on a flat table. They measure warm-up sensor and control behavior and provide no evidence of autonomous discovery or performance on harder tasks.
 
 ## Tests
 
 ```bash
 uv run --locked python -m pytest -q
 uv run --locked python -m pytest -q -m sim
-uv run --locked ruff check evaluator tests
+uv run --locked ruff check evaluator examples tests
 ```
 
-The first suite exercises scoring, invalid actions, timeouts, observation isolation and replay corruption without opening the simulator. The second runs both real tasks and checks cameras, randomized positions and rotations, replay, video length and native horizons. It verifies native success from unmodified resets using RGB-D and separately tests the scorer with preassembled stacks. Those fixtures never contribute to a run's score.
+The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry and replay corruption without opening the simulator. The second runs both real tasks and checks cameras, randomized positions and rotations, tool pose accuracy, motion, replay, video length and native horizons. It verifies native success with isolated code from an unmodified reset and separately tests the scorer with preassembled stacks. Those fixtures never contribute to a run's score.
 
 ManiSkill 3.0.1 emits a warning about the initial articulation pose while constructing StackPyramid. The integration tests check that the reset places the Panda base at its expected table position before the first action.

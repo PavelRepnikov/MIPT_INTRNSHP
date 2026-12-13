@@ -19,3 +19,7 @@ Run `bash references/download.sh` from the project root with network access, cur
 | 11-voyager.pdf | Voyager | https://arxiv.org/pdf/2305.16291 |
 
 The two additional web resources in the brief are the [ManiSkill documentation](https://maniskill.readthedocs.io/) and [ICML 2025 Overleaf template](https://www.overleaf.com/latex/templates/icml2025-template/dhxrkcgkvnkt).
+
+## Additional benchmark source
+
+For [ToolHang](../PLAN.md#why-toolhang), see Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations for Robot Manipulation](https://arxiv.org/pdf/2108.03298), §3.1 and Appendix E. The [robosuite 1.5.2 implementation](https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py) defines the randomization and completion checks used in the plan. This paper is separate from the eleven assignment references.

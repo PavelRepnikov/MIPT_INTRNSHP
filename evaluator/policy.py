@@ -24,6 +24,15 @@ class Observation:
 Policy = Callable[[Observation], np.ndarray]
 
 
+def validate_action(action) -> np.ndarray:
+    values = np.asarray(action)
+    if values.shape != (7,) or values.dtype.kind not in "iuf":
+        raise ValueError("Expected seven numeric controller values")
+    if not np.isfinite(values).all() or (values < -1).any() or (values > 1).any():
+        raise ValueError("Controller values must be finite and in [-1, 1]")
+    return values.astype(np.float32, copy=True)
+
+
 def hold(obs: Observation) -> np.ndarray:
     """Hold the arm still and keep the gripper open."""
     return np.array([0, 0, 0, 0, 0, 0, 1], dtype=np.float32)

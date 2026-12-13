@@ -7,10 +7,9 @@ from pathlib import Path
 import numpy as np
 
 from .policy import Camera, Observation
+from .protocol import CAMERAS, RESOLUTION
 
 HORIZONS = {"StackCube-v1": 50, "StackPyramid-v1": 250}
-CAMERAS = ("base_camera", "hand_camera")
-RESOLUTION = 256
 ROBOT = "panda_wristcam"
 CONTROLLER = "pd_ee_delta_pose"
 

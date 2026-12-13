@@ -1,1 +1,1 @@
-"""Reproducible, single-episode ManiSkill evaluation for trusted policies."""
+"""Reproducible ManiSkill evaluation for trusted controls and isolated candidates."""

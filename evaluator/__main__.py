@@ -7,10 +7,11 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from . import recording
+from . import recording, sandbox
 from . import simulator as sim
 from .diagnostic import RGBDCheck
 from .policy import Smoke, hold
+from .prompts import policy_prompt
 from .rollout import Episode, run_episode
 
 
@@ -24,6 +25,16 @@ def summarize(results: list[Episode]) -> dict:
         "steps": sum(len(ep.actions) for ep in results),
         "distinct_layouts": len({ep.layout_hash for ep in results}),
     }
+
+
+def trusted_policy(name: str, task: str):
+    if name == "rgbd-check":
+        return RGBDCheck(pyramid=task == "StackPyramid-v1")
+    if name == "smoke":
+        return Smoke()
+    if name == "hold":
+        return hold
+    raise ValueError("Unknown built-in policy")
 
 
 def evaluate(args):
@@ -42,9 +53,13 @@ def evaluate(args):
     if not math.isfinite(args.policy_timeout) or args.policy_timeout <= 0:
         raise ValueError("The policy timeout must be finite and positive")
 
+    source = sandbox.load_source(args.candidate) if args.candidate is not None else None
+    label = sandbox.identifier(source) if source is not None else args.policy
     started = time.perf_counter()
     args.output.mkdir(parents=True, exist_ok=False)
-    summary = {"policy": args.policy, "seeds": args.seeds, "tasks": {}}
+    summary = {"policy": label, "seeds": args.seeds, "tasks": {}}
+    if source is not None:
+        summary["worker_limits"] = sandbox.LIMITS
     for task in args.tasks:
         folder = args.output / task
         folder.mkdir()
@@ -54,26 +69,21 @@ def evaluate(args):
             metadata = sim.metadata(env, args.physics_only)
             for seed in args.seeds:
                 path = folder / f"{seed}.json"
-                match args.policy:
-                    case "rgbd-check":
-                        policy = RGBDCheck(pyramid=task == "StackPyramid-v1")
-                    case "smoke":
-                        policy = Smoke()
-                    case "hold":
-                        policy = hold
                 with recording.video(
                     env, path.with_suffix(".mp4") if args.video else None
                 ) as capture:
-                    episode = run_episode(
-                        env,
-                        policy,
-                        seed=seed,
-                        max_steps=args.max_steps,
-                        physics_only=args.physics_only,
-                        policy_timeout_s=args.policy_timeout,
-                        on_frame=capture,
-                    )
-                recording.save(path, episode, metadata, args.policy, args.policy_timeout)
+                    options = {
+                        "seed": seed,
+                        "max_steps": args.max_steps,
+                        "physics_only": args.physics_only,
+                        "policy_timeout_s": args.policy_timeout,
+                        "on_frame": capture,
+                    }
+                    if source is not None:
+                        episode = sandbox.run_candidate(env, source, **options)
+                    else:
+                        episode = run_episode(env, trusted_policy(args.policy, task), **options)
+                recording.save(path, episode, metadata, label, args.policy_timeout)
                 results.append(episode)
                 print(
                     f"{task} seed={seed} {episode.outcome} steps={len(episode.actions)} "
@@ -147,11 +157,15 @@ def main():
     run.add_argument(
         "--seeds", type=int, nargs="+", default=[0, 1], help="reset seeds (default: 0 1)"
     )
-    run.add_argument(
+    policies = run.add_mutually_exclusive_group()
+    policies.add_argument(
         "--policy",
         choices=("smoke", "hold", "rgbd-check"),
         default="smoke",
         help="use rgbd-check to attempt stacking (default: smoke)",
+    )
+    policies.add_argument(
+        "--candidate", type=Path, help="execute a Python act(obs) file in a fresh isolated worker"
     )
     run.add_argument("--max-steps", type=int, help="shorten the native task horizon")
     run.add_argument("--policy-timeout", type=float, default=5.0, help="seconds per action")
@@ -159,6 +173,9 @@ def main():
     run.add_argument("--physics-only", action="store_true", help="disable cameras and rendering")
     run.add_argument("--video", action="store_true", help="save a three-view MP4 per episode")
     run.set_defaults(func=evaluate)
+    prompt = commands.add_parser("prompt", help="print the public RGB-D policy instructions")
+    prompt.add_argument("--task", choices=sim.HORIZONS, required=True)
+    prompt.set_defaults(func=lambda args: print(policy_prompt(args.task), end=""))
     replay = commands.add_parser("replay", help="check a recorded trajectory from reset")
     replay.add_argument("episode", type=Path, help="episode JSON file or run directory")
     replay.add_argument("--video", type=Path, help="optional new MP4 path")
@@ -166,7 +183,7 @@ def main():
     args = parser.parse_args()
     try:
         args.func(args)
-    except (ValueError, FileExistsError, FileNotFoundError) as exc:
+    except (ValueError, FileExistsError, FileNotFoundError, sandbox.SandboxUnavailable) as exc:
         parser.error(str(exc))
 
 
