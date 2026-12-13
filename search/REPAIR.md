@@ -51,6 +51,12 @@ Let `O` and `H` map the object and tool into table coordinates during transport.
 - Require **one** replacement offset with clearance **above +3 mm** at some allowed orientation in every case. The pickup and at least one clear endpoint in each case must also admit local IK. A solver failure alone gives no positive evidence. Stop solving after the first certified offset.
 - This test assumes rigid transport. It omits the wrist, forearm, paths, friction and contact dynamics. A geometrically blocked final pose can coexist with an earlier alignment error. Always check actual execution.
 
+### Camera housing
+
+The optional `--camera-clearance` switch for development peg repairs adds the Panda camera collision box from `panda_v3.urdf` to the finger boxes. Test all of them at the current and alternative endpoints with the same margins, uncertainty and reachability requirements. This model still omits paths and the rest of the arm. Every method receives the same camera dimensions and advice about synchronizing tool and object measurements. The [manager template](../experiments/configs/peg-camera.json) sets `camera_clearance` in the task definition. Published transcripts retain their original finger-only interpretation.
+
+On the [fixed-parent audit](../experiments/HOUSING.md#what-the-clearance-rule-could-detect), adding the housing identified 22 more individual votes for grasp repair. No program met the strict majority threshold. Endpoint clearance and physical contact during the actual trajectory answer different questions.
+
 ## Calibration on development scenes
 
 The [calibration audit](../benchmarks/repair_audit.py) measures visible fits before comparing them to private evaluator references. The [saved results](../benchmarks/repair/calibration.json) include the omitted scene IDs. Each task starts with seed 0.

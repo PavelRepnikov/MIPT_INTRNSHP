@@ -39,6 +39,7 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Local insertion motion check](configs/peg-insertion.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Wrist camera clearance](configs/peg-housing.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Quick peg pilot](configs/peg-quick.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
+| [Camera-aware peg pilot](configs/peg-camera.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
 | [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |
 | [Full development matrix](configs/full-development.json) | 3 × 4 × 5 × 50 | 24,000 + 1,200 + 240 | 2,910 |
@@ -54,6 +55,7 @@ The live designs are starting points for [feasibility work](../docs/PROTOCOL.md#
 | `schema`, `id`, `hypothesis`, `motivation` | Use schema 1 and a short identifier made of letters, digits, hyphens and underscores. Describe the prediction and why it matters. These notes stay local. |
 | `mode` | `recorded` requires a complete transcript for every job. `live` requires an explicit `--live` on start and resume. `local` runs the [fixed-parent comparison](ATTACHMENT.md). |
 | `tasks` | Map task IDs to three disjoint, nonempty lists of development seeds. Each task gets its own panels. All methods and repetitions share them. |
+| `camera_clearance` | Optional boolean inside the peg task. Include the wrist camera in [development repair geometry](../search/REPAIR.md#camera-housing) and explain its size and sensor timing to every method. Default false. |
 | `methods`, `baseline` | List unique method names and choose one of them as the comparison baseline. Use `legacy` alone for the original Step 5 tapes. |
 | `seeds` | Distinct unsigned 32-bit search seeds. Each task runs every method for each seed. |
 | `slots`, `founders`, `elite_size` | Proposed programs per search including initialization. The defaults are two founders and five distinct elite behaviors. |
@@ -86,6 +88,8 @@ Run `uv run --locked python -m experiments run experiments/configs/peg-attachmen
 The [next comparison](ATTACHMENT.md#second-comparison-plan) runs with `uv run --locked python -m experiments run experiments/configs/peg-insertion.json`. Both arms continue from the same closure variant. The `direct` arm commands the final position immediately. The `ramp` arm interpolates the position over 12 ticks. Run the jobs sequentially.
 
 The [housing comparison](HOUSING.md) runs with `uv run --locked python -m experiments run experiments/configs/peg-housing.json`. It changes only the grip rule within each pair, with the same wrist observations available to both. The input designs are versioned in the repository. Any of the three runs can start from its configuration alone.
+
+In the [four-program check](HOUSING.md#matched-results), the grip with room for the camera and a wrist refit solved 14/16 additional layouts. [Reproduce the check](HOUSING.md#reproduce-the-checks) from the frozen source hashes. The local sweep changed the controller directly. The live `peg-camera` template instead lets DeepSeek propose the controller and measures potential grasp votes under phase-only editing. Its preflight budget is 276 episodes, 30 requests and at most 122,880 completion tokens. It has not been run.
 
 ## Budget and recovery
 

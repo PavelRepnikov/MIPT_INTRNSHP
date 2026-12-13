@@ -54,3 +54,68 @@ Freeze [four existing program hashes](../benchmarks/peg_factorial.json) from slo
 Run all four programs once each on the same 16 development layouts 112–127, disjoint from the three local sweeps. Charge 64 simulator attempts, no model calls and no changes to any controller. Require the exact same initial sensor and physical state within each scene. Report every native success and failure. Do not select or tune a program on these layouts.
 
 The main descriptive comparison is housing minus fixed grip at slot 5. Also show the grip difference at slot 1 and each within-grip refit difference. Report paired wins, losses and ties for each. The difference between the two grip effects describes their interaction with refitting. This is a follow-up chosen after seeing the earlier development results. It cannot provide uncertainty across independent searches or replace the preregistered evaluation.
+
+## Matched results
+
+**The camera-aware grip with a wrist refit solved 14/16 layouts.** Each other combination solved 0/16. The [four hashes and design](../benchmarks/peg_factorial.json) were committed at `18b8865` before running [the evaluator](../benchmarks/peg_factorial.py) at `e760a45`. All four programs started each scene with the same physical state and sensor hashes.
+
+| Grip | Closure estimate only | Refit before placement | Refit difference |
+|---|---:|---:|---:|
+| Fixed | 0/16 | 0/16 | 0 percentage points |
+| Housing | 0/16 | **14/16** | +87.5 percentage points |
+| Grip difference | 0 percentage points | +87.5 percentage points | |
+
+Changing the grip with refitting enabled produced 14 wins, no losses and two ties on failure. Adding the refit to the housing grip gave the same contrast. The remaining two contrasts each gave 16 ties on failure. The interaction was +87.5 percentage points. All four failed on layouts 117 and 118. The [result file](results/peg-factorial.json) includes the complete set of solved scenes, program identities, action counts and trajectory digests.
+
+The four-way check took 64 episodes, 6,316 actions and 71.02 seconds. Together with the [first two comparisons](ATTACHMENT.md) and this grip search, that gives 616 development episodes and 61,295 actions without new model calls. Diagnostic replays, videos and verification runs are separate. All variants descend from **one generated parent**. These measurements establish a behavior of these programs on these layouts. The frequency with which an independent search could find this combination remains unknown.
+
+### Watch the selected programs
+
+The examples use the first success and first failure of the selected housing program on the earlier research panel. Each video re-executes the saved program and checks the recorded actions and physics.
+
+| Layout | Fixed, slot 1 | Housing with refit, slot 5 |
+|---|---|---|
+| 96 | [Timeout, 100 actions](results/peg-housing-fixed-96.mp4) | [Insertion, 94 actions](results/peg-housing-housing-96.mp4) |
+| 97 | | [Timeout, 100 actions](results/peg-housing-housing-97.mp4) |
+
+## What the clearance rule could detect
+
+After selection, replay all 128 search trials from the grip comparison. Recompute the public diagnosis with the wrist camera body included in each goal and alternative grasp test. Verify the original execution, arrival diagnosis and stability flags. Count actual fixture contacts separately in the private evaluator. These observations never entered the controller, proposals or rankings.
+
+| Search evidence | [Fixed](results/peg-housing-fixed.json) | [Housing](results/peg-housing-housing.json) |
+|---|---:|---:|
+| Executed placement | 64/64 | 64/64 |
+| Camera touched the fixture | 45/64 | 0/64 |
+| Camera contact preceded any peg contact | 18/64 | 0/64 |
+| Stable failed hold at the end | 29/64 | 0/45 |
+| Failure with measured slip / missing view | 16 / 19 | 31 / 14 |
+| Grasp votes from fingers alone | 0 | 0 |
+| Grasp votes including camera | 22 | 0 |
+| Additional inverse kinematics solves | 308 | 0 |
+| Parents redirected by either rule | 0/8 | 0/8 |
+
+On the fixed grip, 16 of the 22 camera votes coincided with actual camera contact. The geometric test asks whether the gripper fits at the **intended final pose**. A controller can stop short or miss the opening entirely. A contact alone cannot establish that a different grip would succeed.
+
+The fixed slots received 0, 1, 4, 3, 4, 3, 4 and 3 votes out of eight placement failures each. The [strict majority rule](../search/REPAIR.md#failure-attribution) needs five. It would leave all edits at placement, even with the new geometry. The large result for a hand-designed change therefore gives no evidence yet that the automated rule can choose it.
+
+## Reproduce the checks
+
+Use a fresh output directory for each run. These commands need a working simulator and no API key. The four-program check reconstructs its inputs directly. Use `--resume` on an interrupted check to reuse completed, verified episodes.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m benchmarks.peg_factorial \
+  --output runs/peg-factorial --reference experiments/results/peg-factorial.json
+
+uv run --locked python -m experiments run experiments/configs/peg-housing.json
+root=runs/experiments/peg-housing
+uv run --locked python -m experiments verify "$root"
+for method in fixed housing
+do
+  uv run --locked python -m benchmarks.peg_alignment "$root" \
+    --method "$method" --slots 1 2 3 4 5 6 7 8 --compare-clearance \
+    --reference "experiments/results/peg-housing-$method.json"
+done
+uv run --locked python -m experiments replay "$root" \
+  --job PegInsertionSide-v1/202601/housing --scene 96 --video runs/housing-96.mp4
+```

@@ -1,0 +1,1763 @@
+{
+  "design": "peg-housing",
+  "method": "fixed",
+  "slots": {
+    "1": {
+      "visible": 8,
+      "median_mm": [
+        -49.47,
+        1.35,
+        -4.11
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.91,
+            1.37,
+            -2.29
+          ],
+          "measured_mm": [
+            -49.33,
+            1.98,
+            -5.4
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.83,
+            -16.77,
+            -2.02
+          ],
+          "measured_mm": [
+            -50.8,
+            -14.15,
+            -3.95
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.25,
+            0.68,
+            -0.94
+          ],
+          "measured_mm": [
+            -49.06,
+            1.22,
+            -0.92
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.79,
+            1.38,
+            -2.39
+          ],
+          "measured_mm": [
+            -48.81,
+            1.49,
+            -4.27
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -53.36,
+            -22.35,
+            -0.91
+          ],
+          "measured_mm": [
+            -50.95,
+            -14.97,
+            0.04
+          ],
+          "first_fixture_contacts": {
+            "peg": 88,
+            "camera_link": 96
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -57.81,
+            43.95,
+            -0.13
+          ],
+          "measured_mm": [
+            -56.71,
+            41.99,
+            -4.64
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 99
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.44,
+            1.47,
+            -2.21
+          ],
+          "measured_mm": [
+            -49.62,
+            2.08,
+            -7.72
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.05,
+            0.15,
+            -1.66
+          ],
+          "measured_mm": [
+            -49.18,
+            0.48,
+            -1.59
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "not_blocked",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        }
+      }
+    },
+    "2": {
+      "visible": 8,
+      "median_mm": [
+        -49.47,
+        1.35,
+        -4.11
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.91,
+            1.37,
+            -2.29
+          ],
+          "measured_mm": [
+            -49.33,
+            1.98,
+            -5.4
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.83,
+            -16.77,
+            -2.02
+          ],
+          "measured_mm": [
+            -50.8,
+            -14.15,
+            -3.95
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.25,
+            0.68,
+            -0.94
+          ],
+          "measured_mm": [
+            -49.06,
+            1.22,
+            -0.92
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.79,
+            1.38,
+            -2.39
+          ],
+          "measured_mm": [
+            -48.81,
+            1.49,
+            -4.27
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -53.36,
+            -22.35,
+            -0.91
+          ],
+          "measured_mm": [
+            -50.95,
+            -14.97,
+            0.04
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -57.81,
+            43.95,
+            -0.13
+          ],
+          "measured_mm": [
+            -56.71,
+            41.99,
+            -4.64
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 99
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.44,
+            1.47,
+            -2.21
+          ],
+          "measured_mm": [
+            -49.62,
+            2.08,
+            -7.72
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 99
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.05,
+            0.15,
+            -1.66
+          ],
+          "measured_mm": [
+            -49.18,
+            0.48,
+            -1.59
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 92,
+            "peg": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "not_blocked",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 1,
+          "redirect": false
+        }
+      }
+    },
+    "3": {
+      "visible": 8,
+      "median_mm": [
+        -49.47,
+        -0.65,
+        0.14
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.91,
+            -0.63,
+            1.69
+          ],
+          "measured_mm": [
+            -49.33,
+            -0.03,
+            -1.42
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.83,
+            -18.78,
+            1.96
+          ],
+          "measured_mm": [
+            -50.8,
+            -15.24,
+            -0.64
+          ],
+          "first_fixture_contacts": {
+            "peg": 88
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.25,
+            -1.32,
+            3.05
+          ],
+          "measured_mm": [
+            -49.06,
+            -0.78,
+            3.07
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.79,
+            -0.63,
+            1.59
+          ],
+          "measured_mm": [
+            -48.81,
+            -0.52,
+            -0.29
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -53.36,
+            -24.35,
+            3.07
+          ],
+          "measured_mm": [
+            -50.94,
+            -16.97,
+            4.02
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 97
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -57.82,
+            42.0,
+            3.89
+          ],
+          "measured_mm": [
+            -56.52,
+            39.91,
+            0.56
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.44,
+            -0.53,
+            1.77
+          ],
+          "measured_mm": [
+            -49.61,
+            0.07,
+            -3.75
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.05,
+            -1.86,
+            2.32
+          ],
+          "measured_mm": [
+            -49.22,
+            -1.78,
+            2.39
+          ],
+          "first_fixture_contacts": {
+            "peg": 88
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 4,
+          "redirect": false
+        }
+      }
+    },
+    "4": {
+      "visible": 8,
+      "median_mm": [
+        -49.47,
+        -0.65,
+        0.14
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.91,
+            -0.63,
+            1.69
+          ],
+          "measured_mm": [
+            -49.33,
+            -0.03,
+            -1.42
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.83,
+            -18.78,
+            1.96
+          ],
+          "measured_mm": [
+            -50.8,
+            -15.24,
+            -0.64
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.25,
+            -1.32,
+            3.05
+          ],
+          "measured_mm": [
+            -49.06,
+            -0.78,
+            3.07
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -49.79,
+            -0.63,
+            1.59
+          ],
+          "measured_mm": [
+            -48.81,
+            -0.52,
+            -0.29
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -53.36,
+            -24.35,
+            3.07
+          ],
+          "measured_mm": [
+            -50.94,
+            -16.97,
+            4.02
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 96
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -57.82,
+            42.0,
+            3.89
+          ],
+          "measured_mm": [
+            -56.52,
+            39.91,
+            0.56
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.44,
+            -0.53,
+            1.77
+          ],
+          "measured_mm": [
+            -49.61,
+            0.07,
+            -3.75
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.05,
+            -1.86,
+            2.32
+          ],
+          "measured_mm": [
+            -49.22,
+            -1.78,
+            2.39
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 3,
+          "redirect": false
+        }
+      }
+    },
+    "5": {
+      "visible": 8,
+      "median_mm": [
+        -50.3,
+        1.0,
+        -2.37
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.57,
+            0.75,
+            0.73
+          ],
+          "measured_mm": [
+            -49.91,
+            1.36,
+            -2.36
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 94,
+            "peg": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.38,
+            -9.1,
+            -1.18
+          ],
+          "measured_mm": [
+            -50.75,
+            -6.4,
+            -3.11
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "not_blocked",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.43,
+            0.15,
+            -0.95
+          ],
+          "measured_mm": [
+            -50.24,
+            0.69,
+            -0.93
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.79,
+            1.23,
+            -0.54
+          ],
+          "measured_mm": [
+            -49.78,
+            1.34,
+            -2.4
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 94,
+            "peg": 97
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.38,
+            -6.45,
+            -2.5
+          ],
+          "measured_mm": [
+            -50.36,
+            -0.27,
+            -1.48
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 92,
+            "peg": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -58.44,
+            46.58,
+            2.01
+          ],
+          "measured_mm": [
+            -57.25,
+            44.51,
+            -2.49
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.51,
+            0.86,
+            3.14
+          ],
+          "measured_mm": [
+            -50.43,
+            1.32,
+            -2.37
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.93,
+            0.17,
+            -1.75
+          ],
+          "measured_mm": [
+            -50.1,
+            0.25,
+            -1.68
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "not_blocked",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 4,
+          "redirect": false
+        }
+      }
+    },
+    "6": {
+      "visible": 8,
+      "median_mm": [
+        -50.3,
+        1.0,
+        -2.37
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.57,
+            0.75,
+            0.73
+          ],
+          "measured_mm": [
+            -49.91,
+            1.36,
+            -2.36
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.38,
+            -9.1,
+            -1.18
+          ],
+          "measured_mm": [
+            -50.75,
+            -6.4,
+            -3.11
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 92,
+            "peg": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.43,
+            0.15,
+            -0.95
+          ],
+          "measured_mm": [
+            -50.24,
+            0.69,
+            -0.93
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.79,
+            1.23,
+            -0.54
+          ],
+          "measured_mm": [
+            -49.78,
+            1.34,
+            -2.4
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.38,
+            -6.45,
+            -2.5
+          ],
+          "measured_mm": [
+            -50.36,
+            -0.27,
+            -1.48
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 92,
+            "peg": 92
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -58.44,
+            46.58,
+            2.01
+          ],
+          "measured_mm": [
+            -57.25,
+            44.51,
+            -2.49
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.51,
+            0.86,
+            3.14
+          ],
+          "measured_mm": [
+            -50.43,
+            1.32,
+            -2.37
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.93,
+            0.17,
+            -1.75
+          ],
+          "measured_mm": [
+            -50.1,
+            0.25,
+            -1.68
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 92,
+            "peg": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "not_blocked",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 3,
+          "redirect": false
+        }
+      }
+    },
+    "7": {
+      "visible": 8,
+      "median_mm": [
+        -50.33,
+        -0.8,
+        1.92
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.57,
+            -1.25,
+            4.71
+          ],
+          "measured_mm": [
+            -49.91,
+            -0.65,
+            1.62
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 94,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.27,
+            -11.0,
+            3.39
+          ],
+          "measured_mm": [
+            -50.58,
+            -7.38,
+            0.8
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "not_blocked",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.43,
+            -1.46,
+            3.04
+          ],
+          "measured_mm": [
+            -50.23,
+            -0.92,
+            3.07
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 96
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.79,
+            -0.78,
+            3.44
+          ],
+          "measured_mm": [
+            -49.78,
+            -0.67,
+            1.58
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.54,
+            -9.74,
+            1.48
+          ],
+          "measured_mm": [
+            -50.5,
+            -3.62,
+            2.49
+          ],
+          "first_fixture_contacts": {
+            "peg": 88,
+            "camera_link": 96
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -58.58,
+            44.37,
+            5.55
+          ],
+          "measured_mm": [
+            -57.18,
+            42.08,
+            2.22
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.51,
+            -1.14,
+            7.13
+          ],
+          "measured_mm": [
+            -50.43,
+            -0.68,
+            1.62
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.92,
+            -1.84,
+            2.24
+          ],
+          "measured_mm": [
+            -50.1,
+            -1.76,
+            2.31
+          ],
+          "first_fixture_contacts": {
+            "peg": 88,
+            "camera_link": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "not_blocked",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 4,
+          "redirect": false
+        }
+      }
+    },
+    "8": {
+      "visible": 8,
+      "median_mm": [
+        -50.33,
+        -0.8,
+        1.92
+      ],
+      "trials": [
+        {
+          "scene": 0,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.57,
+            -1.25,
+            4.71
+          ],
+          "measured_mm": [
+            -49.91,
+            -0.65,
+            1.62
+          ],
+          "first_fixture_contacts": {
+            "camera_link": 93,
+            "peg": 94
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 1,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.27,
+            -11.0,
+            3.39
+          ],
+          "measured_mm": [
+            -50.58,
+            -7.38,
+            0.8
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        },
+        {
+          "scene": 2,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.43,
+            -1.46,
+            3.04
+          ],
+          "measured_mm": [
+            -50.23,
+            -0.92,
+            3.07
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 3,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.79,
+            -0.78,
+            3.44
+          ],
+          "measured_mm": [
+            -49.78,
+            -0.67,
+            1.58
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 93
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 17,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.54,
+            -9.74,
+            1.48
+          ],
+          "measured_mm": [
+            -50.5,
+            -3.62,
+            2.49
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 95
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 23,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -58.58,
+            44.37,
+            5.55
+          ],
+          "measured_mm": [
+            -57.18,
+            42.08,
+            2.22
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": true,
+          "fingers": "not_blocked",
+          "camera": "redirect",
+          "ik_calls": 14
+        },
+        {
+          "scene": 42,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -51.51,
+            -1.14,
+            7.13
+          ],
+          "measured_mm": [
+            -50.43,
+            -0.68,
+            1.62
+          ],
+          "first_fixture_contacts": {
+            "peg": 87,
+            "camera_link": 99
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "occluded",
+          "camera": "occluded",
+          "ik_calls": 0
+        },
+        {
+          "scene": 43,
+          "closure_tick": 34,
+          "placement_tick": 82,
+          "predicted_mm": [
+            -50.92,
+            -1.84,
+            2.24
+          ],
+          "measured_mm": [
+            -50.1,
+            -1.76,
+            2.31
+          ],
+          "first_fixture_contacts": {
+            "peg": 87
+          },
+          "outcome": "truncated",
+          "first": "place",
+          "stable": false,
+          "fingers": "slip",
+          "camera": "slip",
+          "ik_calls": 0
+        }
+      ],
+      "permissions": {
+        "fingers": {
+          "phase": "place",
+          "grasp_votes": 0,
+          "redirect": false
+        },
+        "camera": {
+          "phase": "place",
+          "grasp_votes": 3,
+          "redirect": false
+        }
+      }
+    }
+  }
+}

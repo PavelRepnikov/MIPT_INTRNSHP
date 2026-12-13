@@ -2,11 +2,12 @@
 
 This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). We study whether a robot that repeatedly misses a placement should change how it grasps the object.
 
-**Development status.** Search solved StackCube on 6/6 warm-up layouts. A generated controller lifted the peg on 8/8 development layouts. No generated program completed a hard task, and the clearance rule has yet to redirect an autonomous edit. The next step is to measure how often this decision arises.
+**Development status.** Autonomous search solved StackCube on 6/6 warm-up layouts and lifted the peg on 8/8 layouts. A [follow-up on one generated controller](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16. These were hand-designed variants. The next step is to measure how often autonomous search encounters and repairs this failure.
 
 | Start here | What it covers |
 |---|---|
 | [Experiment manager](experiments/README.md) | Plan costs, run multiple methods and seeds, resume work and compare reports |
+| [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |
 | [Results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
 | [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |
 | [Study protocol, draft](docs/PROTOCOL.md) | Paired edits, four proposed search conditions, budgets, preregistration and analysis |
