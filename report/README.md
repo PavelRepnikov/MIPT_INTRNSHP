@@ -14,6 +14,23 @@ The [verification script](verify.py) ranks the published search trajectories, re
 
 This checks consistency of the published records. It cannot establish that the simulator observations were correct or independently reproduce sensor diagnoses from scalar summaries. The full [journal audit and physics replay](../experiments/README.md#use-the-research-record) cover different levels of evidence.
 
+## Replay distinct trajectories
+
+The [replay tool](replay.py) rebuilds the numerical controllers and evaluates them in the [isolated simulator](../README.md#install). The first command checks the published tables and prints the required episode count without loading the simulator. The next two run a short check and then finish the remaining episodes.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m report.replay
+uv run --locked python -m report.replay --output runs/numeric-check --stop-after 4
+uv run --locked python -m report.replay --output runs/numeric-check --resume
+```
+
+Each distinct pair of controller and scene runs once. During the original searches and scoring, every allocation ran separately. We collapsed repeats for this verification only after checking that the recorded trajectories agreed. The initial comparison has 504 distinct pairs across 2,040 assignments.
+
+The [reference digests](../experiments/results/peg-trajectories.json) cover every command and physical state hash, reset observations delivered to the controller, native outcomes, phase traces, diagnoses and IK counts. They exclude timing and the raw capture fields used to check sparse RGB rounding. A different GPU or simulator stack can change a digest. A mismatch stops the check and leaves the episode in the output directory. Resuming verifies completed episodes before starting the simulator.
+
+With the original local journals, `uv run --locked python -m report.replay --journals runs/experiments` checks every assignment against the corresponding reference. A fresh checkout needs only the committed files for the three commands above. Verification runs are extra computation and contribute no additional samples to the estimates.
+
 ## Rebuild the PDF
 
 Use the [project environment](../README.md#install) and put [Tectonic](https://tectonic-typesetting.github.io/) on PATH. The recorded build used Tectonic 0.17.0. From the repository root run

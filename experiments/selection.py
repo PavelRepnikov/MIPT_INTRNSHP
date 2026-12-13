@@ -43,6 +43,20 @@ def _one(rows, kind):
     return rows[0]
 
 
+def reconstruct(slot):
+    """Rebuild one published local proposal from its four validated parameters."""
+    settings = {
+        "perceive": int(slot["hold_tick"]),
+        "grasp": float(slot["grip_fraction"]),
+        "transport": int(slot["settle_tick"]),
+        "place": float(slot["shortfall_fraction"]),
+    }
+    code = program.validate(numeric.proposal(settings)["source"]).source
+    if sandbox.identifier(code) != slot["policy"]:
+        raise ValueError("Reconstructed source differs from the published controller")
+    return code
+
+
 def from_tables(table, key):
     """Rebuild the winning numerical program from the pinned input and published settings."""
     if not table.name.endswith("-runs.csv"):
@@ -71,14 +85,8 @@ def from_tables(table, key):
             raise ValueError("The selection differs from the best validation checkpoint")
         history = _rows(table.with_name(stem + "lineage.csv"), key)
         slot = _one([p for p in history if p["slot"] == job["program"]], "proposal")
-        settings = {
-            "perceive": int(slot["hold_tick"]),
-            "grasp": float(slot["grip_fraction"]),
-            "transport": int(slot["settle_tick"]),
-            "place": float(slot["shortfall_fraction"]),
-        }
-        code = program.validate(numeric.proposal(settings)["source"]).source
-        if not sandbox.identifier(code) == slot["policy"] == job["policy"]:
+        code = reconstruct(slot)
+        if slot["policy"] != job["policy"]:
             raise ValueError("Reconstructed source differs from the published controller")
     except (KeyError, TypeError, ZeroDivisionError, csv.Error) as exc:
         raise ValueError("Invalid numerical experiment tables") from exc

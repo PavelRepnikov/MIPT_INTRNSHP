@@ -15,6 +15,7 @@ from search.repair import rules
 from .build import DATA, STARTS
 
 CONFIGS = DATA.parent / "configs"
+COMPARISONS = {"peg": "clearance"}
 
 
 def check(ok, label):
@@ -284,4 +285,8 @@ def verify(prefix="peg", focal="clearance", data=DATA):
 
 
 if __name__ == "__main__":
-    print(json.dumps(verify(), indent=2))
+    print(
+        json.dumps(
+            {prefix: verify(prefix, focal) for prefix, focal in COMPARISONS.items()}, indent=2
+        )
+    )
