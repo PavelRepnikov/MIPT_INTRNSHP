@@ -116,7 +116,7 @@ for start in forward short
 do
   uv run --locked python -m experiments plan "experiments/configs/peg-$start.json"
   uv run --locked python -m experiments run "experiments/configs/peg-$start.json"
-  uv run --locked python -m experiments verify "runs/experiments/peg-$start"
+  uv run --locked python -m experiments verify "runs/experiments/peg-$start" --audit
 done
 ```
 

@@ -1,6 +1,8 @@
 # Development results through Step 6
 
-**Snapshot of code and evidence at `7ae0df9`, 13 December 2026.** DeepSeek evolved a StackCube controller that succeeded on all six warm-up layouts. On the harder tasks, the best observed peg program lifted the object on all eight development layouts. **No generated program has completed a hard task in the recorded trials.** We have no held-out scores or estimate of the effect of geometry-guided repair.
+**Snapshot of code and evidence at `7ae0df9`, 13 December 2026.** DeepSeek evolved a StackCube controller that succeeded on all six warm-up layouts. On the harder tasks, the best observed peg program lifted the object on all eight development layouts. No generated program completed a hard task in the trials through Step 6.
+
+**Later development work.** A [controlled grip and wrist experiment](../experiments/HOUSING.md#matched-results) completed 14/16 peg insertions. The [numerical searches](../experiments/NUMERIC.md) and [single-edit comparison](../experiments/EDITS.md) start from manually designed derivatives of one generated controller. Their results and costs are separate from this snapshot. Final evaluation and an estimate across independent DeepSeek searches remain open.
 
 All policy results here use development scenes. Reusing these layouts for debugging makes them unsuitable for final evaluation. The [study protocol](PROTOCOL.md) describes the planned comparison. The [project plan](../PLAN.md) explains the task choices.
 

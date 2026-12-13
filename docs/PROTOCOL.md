@@ -1,6 +1,8 @@
 # Study protocol for geometry-guided repair
 
-**Draft for Steps 7–11.** The [development record](RESULTS.md) ends at Step 6. The [experiment manager](../experiments/README.md) now supports unrestricted editing (A), phase-only editing (B), geometry-aware editing (C) and random redirection (D). It implements checkpoint selection and paired summaries on development panels. Step 7 must estimate the rate for D. Branching from a fixed parent, the confirmatory analysis and final held-out scoring remain open.
+**Draft for Steps 7–11.** The [autonomous development record](RESULTS.md) ends at Step 6. The [experiment manager](../experiments/README.md) supports unrestricted editing (A), phase-only editing (B), geometry-aware editing (C) and random redirection (D). It implements checkpoint selection and paired summaries on development panels. Step 7 must estimate the rate for D. Independent parent collection, paired model edits, confirmatory analysis and final held-out scoring remain open.
+
+**Scope of the local studies.** [Camera clearance](../experiments/HOUSING.md) and [measurement before placement](../experiments/ENTRY.md) motivated an opt-in [peg feasibility configuration](../experiments/configs/peg-entry.json). The [numerical study](../experiments/NUMERIC.md) and [single-edit experiment](../experiments/EDITS.md) test the mechanism on two controlled starts that share a single ancestor. Their rate of intervention cannot calibrate D for independent model searches. The controlled starts count toward none of the Step 8 sampling targets.
 
 [Feasibility](#step-7-feasibility) · [Paired edits](#step-8-paired-edits) · [Preregistration](#step-9-preregistration) · [Budget](#budget-scenarios) · [Main study](#step-10-autonomous-search) · [Analysis](#step-11-analysis-and-report)
 
