@@ -154,7 +154,7 @@ def build(spec):
             live
             or not isinstance(spec["peg_start"], str)
             or spec["peg_start"] not in numeric.STARTS
-            or set(methods) - set(rules.METHODS)
+            or set(methods) - set(rules.NUMERIC_METHODS)
         ):
             raise ValueError("Choose a registered offline peg start and repair methods")
     elif sweep:
@@ -180,7 +180,8 @@ def build(spec):
         raise ValueError("Specify task panels")
     jobs = []
     for task, panels in sorted(spec["tasks"].items()):
-        search, validation, research = _scenes(task, panels, "random" in methods)
+        randomized = any(m in rules.RANDOMIZED for m in methods)
+        search, validation, research = _scenes(task, panels, randomized)
         for seed in seeds:
             order = sorted(methods)
             random.Random(f"method-order/{task}/{seed}").shuffle(order)
@@ -199,7 +200,7 @@ def build(spec):
                     placement_entry=panels.get("placement_entry", False),
                     peg_start=spec.get("peg_start"),
                     redirect_probability=panels.get("redirect_probability")
-                    if method == "random"
+                    if method in rules.RANDOMIZED
                     else None,
                     max_prompt_bytes=spec.get("max_prompt_bytes"),
                 )

@@ -43,7 +43,9 @@ def _request(root, config, history):
                 "allowed": (
                     retry["allowed"]
                     if retry is not None
-                    else rules.allowed(config, evidence, len(history) + 1)
+                    else rules.allowed(
+                        config, evidence, len(history) + 1, parent_successes=parent["successes"]
+                    )
                 ),
             }
             content = program.definitions(_anchor(root, parent)).decode()

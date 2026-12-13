@@ -77,9 +77,11 @@ def _search(root, job, fingerprint, resets, counts):
             edit = row["edit"]
             if not 1 <= edit["anchor"] < slot:
                 raise ValueError(f"Invalid edit parent at {path}")
-            evidence = rules.review(history[edit["anchor"] - 1]["trials"])
+            parent = history[edit["anchor"] - 1]
+            evidence = rules.review(parent["trials"])
             _check(edit["evidence"], evidence, f"{path} edit evidence")
-            _check(edit["allowed"], rules.allowed(cfg, evidence, slot), f"{path} edit permission")
+            allowed = rules.allowed(cfg, evidence, slot, parent_successes=parent["successes"])
+            _check(edit["allowed"], allowed, f"{path} edit permission")
         if cfg.peg_start:
             values = numeric.parameters(cfg, history[: slot - 1], row.get("edit"))
             _check(values, row["parameters"], f"{path} parameters")

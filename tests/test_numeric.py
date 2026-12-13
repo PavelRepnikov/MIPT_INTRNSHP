@@ -2,6 +2,7 @@
 
 import csv
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -12,7 +13,7 @@ from evaluator import sandbox
 from evaluator import simulator as sim
 from experiments import audit, comparison, config, records, report, runner
 from search import logs, numeric, program, variation
-from search.repair import tracking
+from search.repair import rules, tracking
 from tests.test_repair import trial
 from tests.test_search import Scene, mock_search
 
@@ -92,7 +93,8 @@ def test_one_parameter_per_mutation_no_replacement(phase):
         history.append({"parameters": candidate})
 
 
-def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatch):
+@pytest.mark.parametrize("name", ["forward", "adaptive-short"])
+def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatch, name):
     mock_search(monkeypatch)
     monkeypatch.setattr(Scene.spec, "id", sim.PEG)
     monkeypatch.setattr(sim, "layout_hash", sim.state_hash)
@@ -108,7 +110,7 @@ def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatc
     monkeypatch.setattr(tracking.Diagnosis, "finish", finish)
     monkeypatch.setattr(deepseek, "token", forbidden)
     monkeypatch.setattr(deepseek, "complete", forbidden)
-    spec = design()
+    spec = design(name)
     spec.update(seeds=[17], slots=3, checkpoints=[1, 3])
     spec["tasks"][sim.PEG].update(search=[0, 1], validation=[2], research=[3])
     path = tmp_path / "study.json"
@@ -133,7 +135,7 @@ def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatc
         for row in rows[1:]:
             assert row["changed"] == row["allowed"]
             if job["method"] != "random":
-                assert row["changed"] == ("grasp" if job["method"] == "clearance" else "place")
+                assert row["changed"] == ("place" if job["method"] == "phase" else "grasp")
     report.render(root)
     assert len(list(csv.DictReader((root / "lineage.csv").read_text().splitlines()))) == 9
     assert "best search success" in (root / f"{sim.PEG}.svg").read_text()
@@ -148,3 +150,37 @@ def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatc
     tapes[plan.jobs[0].key]["turns"][0]["generation"]["source"] = "changed"
     with pytest.raises(ValueError, match="numeric settings"):
         config.check_tapes(plan, tapes)
+
+
+@pytest.mark.parametrize("start", ["forward", "short"])
+def test_adaptive_condition_has_its_own_offline_budget(start):
+    spec = design("adaptive-" + start)
+    plan = config.build(spec)
+    assert not plan.live and not plan.recorded
+    assert {j.method for j in plan.jobs} == {"random", "clearance", "adaptive"}
+    assert len(plan.jobs) == 24 and plan.budget["episodes"] == 1632
+    assert plan.budget["live_calls"] == 0 and plan.budget["completion_tokens"] == 0
+    assert set(spec["seeds"]).isdisjoint(design(start)["seeds"])
+    panels = spec["tasks"][sim.PEG]
+    assert set(panels["research"]).isdisjoint(range(44, 60))
+    cfg = next(j.config for j in plan.jobs if j.method == "adaptive")
+    with pytest.raises(ValueError, match="Unknown repair condition"):
+        replace(cfg, peg_start=None)
+    with pytest.raises(ValueError, match="offline"):
+        config.build({**spec, "mode": "live"})
+
+
+def test_adaptive_draw_depends_on_this_parent_not_previous_success_or_flag():
+    job = next(j for j in config.build(design("adaptive-short")).jobs if j.method == "adaptive")
+    for p, expected in [(0, "place"), (1, "grasp")]:
+        cfg = replace(job.config, redirect_probability=p)
+        for flag in (True, False):
+            evidence = {"phase": "place", "redirect": flag}
+            assert rules.allowed(cfg, evidence, 2, parent_successes=1) == expected
+            assert rules.allowed(cfg, evidence, 3, parent_successes=0) == (
+                "grasp" if flag else "place"
+            )
+        assert rules.allowed(cfg, {"phase": "transport"}, 4, parent_successes=2) == "transport"
+        with pytest.raises(ValueError, match="successes"):
+            rules.allowed(cfg, evidence, 2)
+        assert rules.random_draw(cfg, 6) == rules.random_draw(replace(cfg, condition="random"), 6)

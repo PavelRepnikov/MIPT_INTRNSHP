@@ -7,6 +7,8 @@ from search._check import PHASES
 # The published Step 6 control ledgers and transcripts have exactly these arms.
 CONDITIONS = ("unrestricted", "phase", "clearance")
 METHODS = (*CONDITIONS, "random")
+NUMERIC_METHODS = (*METHODS, "adaptive")
+RANDOMIZED = ("random", "adaptive")
 
 
 def review(trials):
@@ -82,10 +84,20 @@ def random_draw(config, slot):
     return random.Random(f"redirect/{config.task}/{config.seed}/{slot}").random()
 
 
-def allowed(config, evidence, slot):
+def uses_coin(condition, parent_successes):
+    """The adaptive numerical arm explores only when this parent already works somewhere."""
+    if condition != "adaptive":
+        return condition == "random"
+    if type(parent_successes) is not int or parent_successes < 0:
+        raise ValueError("Adaptive edits need the selected parent's native successes")
+    return parent_successes > 0
+
+
+def allowed(config, evidence, slot, *, parent_successes=None):
     """Select a fresh edit. A retry reuses its previous permission."""
-    if config.condition != "random":
-        return permission(config.condition, evidence)
+    if not uses_coin(config.condition, parent_successes):
+        condition = "clearance" if config.condition == "adaptive" else config.condition
+        return permission(condition, evidence)
     if evidence["phase"] == "place" and random_draw(config, slot) < config.redirect_probability:
         return "grasp"
     return evidence["phase"]

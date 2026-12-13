@@ -166,8 +166,17 @@ def _opportunities(stats, probability):
             "as the denominator. Retries are excluded."
         ),
     ]
-    if probability is not None:
+    if "random" in stats and probability is not None:
         lines += ["", f"The random method used a planned probability of {probability:.1%}."]
+    if "adaptive" in stats:
+        lines += [
+            "",
+            (
+                "On eligible placement decisions, adaptive uses clearance when the selected parent "
+                "has zero native successes. Otherwise it redirects randomly with probability "
+                f"{probability:.1%}. The draw column in decisions.csv records each coin flip."
+            ),
+        ]
     lines += [
         "",
         *costs,

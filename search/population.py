@@ -8,7 +8,7 @@ from benchmarks import splits
 from evaluator import simulator as sim
 
 from . import numeric, variation
-from .repair.rules import METHODS
+from .repair.rules import METHODS, NUMERIC_METHODS, RANDOMIZED
 
 TASKS = (*sim.WARMUPS, sim.PEG, sim.PROCEDURAL, sim.TOOLHANG)
 IDEAS = (
@@ -39,7 +39,8 @@ class Config:
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
             raise ValueError("Unknown task or split")
-        if self.condition is not None and self.condition not in METHODS:
+        methods = NUMERIC_METHODS if self.peg_start else METHODS
+        if self.condition is not None and self.condition not in methods:
             raise ValueError("Unknown repair condition")
         if type(self.camera_clearance) is not bool or (
             self.camera_clearance
@@ -76,7 +77,7 @@ class Config:
         ):
             raise ValueError("The fixed-parent sweep requires one peg parent and the full grid")
         probability = self.redirect_probability
-        if self.condition == "random":
+        if self.condition in RANDOMIZED:
             if type(probability) not in (int, float) or not 0 <= probability <= 1:
                 raise ValueError("Random redirection needs a probability in [0, 1]")
         elif probability is not None:

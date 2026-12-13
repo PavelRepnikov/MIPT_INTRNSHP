@@ -237,10 +237,10 @@ const total = a => a.reduce((x,y) => x+y,0);
 const mean = a => total(a)/a.length;
 const list = (n, term) => format(n)+" "+term+(n===1?"":term==="search"?"es":"s");
 const calls = u => u.search_calls+u.validation_calls+u.research_calls;
-const names = {phase:"Phase only",clearance:"Clearance",random:"Random",unrestricted:"Unrestricted",
+const names = {phase:"Phase only",clearance:"Clearance",random:"Random",adaptive:"Adaptive",unrestricted:"Unrestricted",
   legacy:"Original",postlift:"Post-lift",closure:"Closure",direct:"Direct",ramp:"Ramp",fixed:"Fixed",housing:"Housing"};
 const palette = ["#b85216","#00786c","#3b64b3","#8953a3"];
-const style = {phase:0,clearance:1,random:2,unrestricted:3,legacy:1};
+const style = {phase:0,clearance:1,random:2,adaptive:3,unrestricted:3,legacy:1};
 const state = {index:0,active:0,rows:[],series:[],positions:[]};
 const run = () => experiments[state.index];
 const color = method => style[method] ?? run().methods.indexOf(method);

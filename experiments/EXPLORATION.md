@@ -23,3 +23,20 @@ The hypothesis is that the rule can choose a useful first repair while allowing 
 - Run 2 starts × 3 methods × 8 seeds × (48 search + 12 validation + 8 research) = **3,264 development episodes**. Each run has the same search and diagnostic budget. Record actual costs, interventions and failures. Include all seeds and keep the original random stream. No between-start changes or early stopping based on scores.
 - The primary comparison is **adaptive minus random** in research success. The secondary comparison is adaptive minus clearance. Give both starts equal weight within each seed. Report paired wins, ties, losses and descriptive 95% bootstrap intervals over eight complete seeds. Include normalized best validation area, the first edit per seed and how often the adaptive rule used a coin after partial success. Identify repeated controllers and identical trajectories where applicable.
 - These starts and the hypothesis were chosen using development results. No result here establishes efficacy of the rule on independently generated programs or in the other tasks. A loss, tie or interval that crosses zero must remain visible.
+
+## Reproduction
+
+Use a fresh output directory for each run. Both experiments require the local simulator and no API key. Finish both before interpreting the paired results.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+for start in forward short
+do
+  uv run --locked python -m experiments plan "experiments/configs/peg-adaptive-$start.json"
+  uv run --locked python -m experiments run "experiments/configs/peg-adaptive-$start.json"
+  uv run --locked python -m experiments verify "runs/experiments/peg-adaptive-$start" --audit
+done
+uv run --locked python -m experiments paired \
+  runs/experiments/peg-adaptive-forward runs/experiments/peg-adaptive-short \
+  --method adaptive
+```

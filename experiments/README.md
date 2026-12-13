@@ -52,6 +52,8 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Wrist camera clearance](configs/peg-housing.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Numerical search, forward grip](configs/peg-forward.json) | 1 × 3 × 5 × 6 | 720 + 180 + 120 | 0 |
 | [Numerical search, short stroke](configs/peg-short.json) | 1 × 3 × 5 × 6 | 720 + 180 + 120 | 0 |
+| [Adaptive rule, forward grip](configs/peg-adaptive-forward.json) | 1 × 3 × 8 × 6 | 1,152 + 288 + 192 | 0 |
+| [Adaptive rule, short stroke](configs/peg-adaptive-short.json) | 1 × 3 × 8 × 6 | 1,152 + 288 + 192 | 0 |
 | [Quick peg pilot](configs/peg-quick.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Camera-aware peg pilot](configs/peg-camera.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Peg pilot with pre-placement measurements](configs/peg-entry.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
@@ -121,6 +123,8 @@ do
   uv run --locked python -m experiments verify "runs/experiments/peg-$start" --audit
 done
 ```
+
+The [next comparison](EXPLORATION.md) adds `adaptive` only to local numerical experiments and their replays. With zero successful search scenes for the selected parent it follows clearance. Once that parent solves at least one scene, it uses the random control's `redirect_probability` on eligible placement edits. A blank draw in `decisions.csv` means this decision did not use the coin. The archived parent and the current search slot determine which rule applies. Live searches retain their original four conditions.
 
 ## Budget and recovery
 

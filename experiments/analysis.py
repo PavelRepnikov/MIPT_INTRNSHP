@@ -39,7 +39,7 @@ def _mutations(cfg, history):
                 "allowed": edit["allowed"],
                 "redirected": eligible and edit["allowed"] == "grasp",
                 "draw": rules.random_draw(cfg, row["slot"])
-                if cfg.condition == "random" and eligible
+                if eligible and rules.uses_coin(cfg.condition, parent["successes"])
                 else None,
                 "clearance": rules.permission("clearance", evidence),
                 "votes": evidence["grasp_votes"],
