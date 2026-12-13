@@ -137,13 +137,16 @@ def _pinch(scene, other, width, pads):
     return True
 
 
-def assess(scene, grasp, width, profile, pickup_q, placement_q):
+def assess(scene, grasp, width, profile, pickup_q, placement_q, *, camera=False):
     """Test table_from_object @ object_from_tool against the fixed fixture."""
     if scene.uncertainty or not scene.fixture or not scene.goals:
         return {"result": scene.uncertainty or "missing_geometry"}, 0
     goals = perturb(scene.goals)
     pads = fingers(width, osc=scene.name in ("frame", "wrench"))
-    margins = separation(goals @ grasp, pads, scene.fixture)
+    if camera and scene.name != "peg":
+        raise ValueError("The camera clearance model is registered for peg insertion only")
+    moving = [*pads, camera_housing()] if camera else pads
+    margins = separation(goals @ grasp, moving, scene.fixture)
     blocked = bool(margins.max() < -MARGIN)
     evidence = {
         "result": "no_clear_alternative" if blocked else "not_blocked",
@@ -154,7 +157,7 @@ def assess(scene, grasp, width, profile, pickup_q, placement_q):
     for offset in scene.alternatives:
         other = pose(offset, grasp[:3, :3])
         targets = goals @ other
-        gap = separation(targets, pads, scene.fixture)
+        gap = separation(targets, moving, scene.fixture)
         worst = float(gap.max(axis=1).min())
         alt = {"offset_mm": [round(v * 1000) for v in offset], "worst_mm": round(1000 * worst, 2)}
         evidence["alternatives"].append(alt)

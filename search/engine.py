@@ -59,6 +59,7 @@ def _request(root, config, history):
         edit=edit,
         rejected=rejected,
         repair=bool(config.condition),
+        camera_clearance=config.camera_clearance,
     )
     request = {"slot": len(history) + 1, "operation": operation, "parent": parent_id, "body": body}
     if edit:

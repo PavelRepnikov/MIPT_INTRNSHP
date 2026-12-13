@@ -49,6 +49,7 @@ def request(
     edit=None,
     rejected="",
     repair=False,
+    camera_clearance=False,
 ):
     """Build from public goals, model source and allowlisted scalar feedback only."""
     contract = policy_prompt(task, phase_driver=True, vision=repair)
@@ -60,6 +61,16 @@ def request(
             "transform to carry the object to a pre-placement pose. In place, finish "
             "the operation. Keep the same memory interface between phases. Use proper "
             "right-handed rotations and allow enough time for large orientation changes."
+        )
+    if camera_clearance:
+        contract += (
+            "\nThe peg clearance check includes the wrist camera body as well as both fingers. "
+            "The camera projects about 58 mm along tool +X from the tool center. Its center is "
+            "about 80 mm behind the fingertips along tool -Z. Consider clearance of the complete "
+            "gripper throughout the stroke. Pair object and tool poses measured at the same time. "
+            "The object's initial pose can go stale during lift. Use the wrist measurement if "
+            "visible to check the attachment before placement. Account for travel and settling "
+            "within the action horizon."
         )
     parts = [contract]
     if parent is None:

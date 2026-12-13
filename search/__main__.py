@@ -34,6 +34,11 @@ def parser():
     run.add_argument(
         "--redirect-probability", type=float, help="frozen rate for --condition random"
     )
+    run.add_argument(
+        "--camera-clearance",
+        action="store_true",
+        help="include the Panda wrist camera in development peg clearance checks",
+    )
     offline = commands.add_parser("reproduce", help="repeat a transcript without any model calls")
     offline.add_argument("transcript", type=Path)
     resume = commands.add_parser("resume", help="continue up to the original budget")
@@ -73,6 +78,7 @@ def dispatch(args):
                 args.max_tokens,
                 args.condition,
                 args.redirect_probability,
+                camera_clearance=args.camera_clearance,
             )
             turns = None
         else:

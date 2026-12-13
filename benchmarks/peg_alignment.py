@@ -12,6 +12,7 @@ from evaluator import simulator as sim
 from evaluator.rollout import run_episode
 from experiments import records
 from search import logs, variation
+from search.repair import rules, tracking
 
 from .repair_pilot import ContactAudit
 
@@ -36,16 +37,20 @@ def _tip(pose, size, target):
     return [round(1000 * float(x), 2) for x in offset]
 
 
-def observe(env, path, policy):
+def observe(env, path, policy, *, compare=False):
     saved, meta = recording.read(path, expected_policy=policy)
     if meta != sim.metadata(env, False):
         raise ValueError("Replay needs matching simulator settings")
-    grip, place = boundaries(logs.read(path)["driver"], saved.actions)
+    original = logs.read(path)
+    grip, place = boundaries(original["driver"], saved.actions)
+    observer = tracking.Diagnosis(sim.PEG, camera=True) if compare else None
     frames = {}
     index = 0
 
     def capture(obs):
         nonlocal index
+        if observer:
+            observer(obs)
         if index == 0:
             frames["start"] = vision.landmarks(obs, "peg")
         if index == grip:
@@ -82,7 +87,7 @@ def observe(env, path, policy):
     ):
         if getattr(saved, field) != getattr(check, field):
             raise ValueError(f"{field} diverged on scene {saved.seed}")
-    return {
+    result = {
         "scene": saved.seed,
         "closure_tick": grip,
         "placement_tick": place,
@@ -90,6 +95,25 @@ def observe(env, path, policy):
         "measured_mm": frames.get("measured"),
         "first_fixture_contacts": dict(env.touches),
     }
+    if observer:
+        # Reuse the actual executed phase tags. The two observers see the
+        # same public frames. Private contacts only enter the audit output.
+        observer.phases = original["driver"]
+        updated, cost = observer.finish(saved.outcome, original["monitor"])
+        old = original["diagnosis"]
+        if {k: v for k, v in old.items() if k != "clearance"} != {
+            k: v for k, v in updated.items() if k != "clearance"
+        }:
+            raise ValueError(f"The public diagnosis changed on scene {saved.seed}")
+        result.update(
+            outcome=saved.outcome,
+            first=updated["first"],
+            stable=updated.get("stable", False),
+            fingers=old.get("clearance", {}).get("result"),
+            camera=updated.get("clearance", {}).get("result"),
+            ik_calls=cost["ik_calls"],
+        )
+    return result
 
 
 def summarize(rows):
@@ -98,7 +122,28 @@ def summarize(rows):
     return {"visible": len(seen), "median_mm": centers, "trials": rows}
 
 
-def audit(root, method, slots):
+def review(rows, field):
+    """Apply the original voting rule without sending anything to a model."""
+    trials = [
+        {
+            "seed": row["scene"],
+            "feedback": {
+                "outcome": row["outcome"],
+                "diagnosis": {
+                    "reached": [],
+                    "first": row["first"],
+                    "stable": row["stable"],
+                    "clearance": {"result": row[field]},
+                },
+            },
+        }
+        for row in rows
+    ]
+    evidence = rules.review(trials)
+    return {k: evidence[k] for k in ("phase", "grasp_votes", "redirect")}
+
+
+def audit(root, method, slots, *, compare=False):
     manifest, result = records.results(root)
     if (
         method not in variation.METHODS
@@ -119,10 +164,14 @@ def audit(root, method, slots):
         for slot in slots:
             policy = job["variants"][slot - 1]["policy"]
             rows = [
-                observe(env, logs.folder(folder, slot) / f"{s}.json", policy)
+                observe(env, logs.folder(folder, slot) / f"{s}.json", policy, compare=compare)
                 for s in manifest["spec"]["tasks"][sim.PEG]["search"]
             ]
             data["slots"][str(slot)] = summarize(rows)
+            if compare:
+                data["slots"][str(slot)]["permissions"] = {
+                    body: review(rows, body) for body in ("fingers", "camera")
+                }
             print(f"Verified {method} slot {slot}", flush=True)
     finally:
         env.close()
@@ -136,8 +185,13 @@ def main():
     parser.add_argument("--slots", type=int, nargs="+", default=[4, 8])
     parser.add_argument("--output", type=Path)
     parser.add_argument("--reference", type=Path)
+    parser.add_argument(
+        "--compare-clearance",
+        action="store_true",
+        help="also recompute geometry with the camera housing",
+    )
     args = parser.parse_args()
-    data = audit(args.root, args.method, args.slots)
+    data = audit(args.root, args.method, args.slots, compare=args.compare_clearance)
     if args.reference and data != json.loads(args.reference.read_text()):
         parser.error("Sensor measurements differ from the reference")
     if args.output:

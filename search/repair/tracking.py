@@ -187,7 +187,7 @@ class Track:
             return None, "uncertain_transport"
         return "transport", "short_of_target"
 
-    def result(self, profile, phases=()):
+    def result(self, profile, phases=(), *, camera=False):
         first, reason = self.conclusion()
         reached = ["perceive"]
         for flag, phase in (
@@ -224,7 +224,7 @@ class Track:
             report["clearance"] = {"result": "occluded" if self.occluded else "slip"}
             return report, 0
         evidence, calls = clearance.assess(
-            scene, self.last, self.width, profile, self.pickup_q, self.current_q
+            scene, self.last, self.width, profile, self.pickup_q, self.current_q, camera=camera
         )
         report["clearance"] = evidence
         return report, calls
@@ -244,8 +244,9 @@ def _fallback(monitor):
 class Diagnosis:
     """Observe public frames in parallel with the original progress monitor."""
 
-    def __init__(self, task):
+    def __init__(self, task, *, camera=False):
         self.task = task
+        self.camera = camera
         self.profile = robot.TOOLHANG if task == sim.TOOLHANG else robot.MANISKILL
         self.tick = -1
         self.phases = []
@@ -316,7 +317,7 @@ class Diagnosis:
             report = _fallback(monitor)
             _limit_to_execution(report, self.phases)
         else:
-            report, calls = self.track.result(self.profile, self.phases)
+            report, calls = self.track.result(self.profile, self.phases, camera=self.camera)
         if self.phases:
             report["driver_steps"] = {p: self.phases.count(i) for i, p in enumerate(STAGES)}
         if self.frame_history:

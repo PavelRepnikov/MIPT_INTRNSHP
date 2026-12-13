@@ -80,7 +80,16 @@ def _founders(config, source):
     """Share only the initial model replies. Recompute all evidence on reset."""
     data = read(source)
     original = Config(**data["config"])
-    fields = ("task", "split", "scenes", "seed", "founders", "max_tokens", "elite_size")
+    fields = (
+        "task",
+        "split",
+        "scenes",
+        "seed",
+        "founders",
+        "max_tokens",
+        "elite_size",
+        "camera_clearance",
+    )
     if any(getattr(config, k) != getattr(original, k) for k in fields):
         raise ValueError("The founder task, scenes, seed and generation settings must match")
     if bool(config.condition) != bool(original.condition):

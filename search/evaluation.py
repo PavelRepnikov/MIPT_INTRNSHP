@@ -16,9 +16,9 @@ TIMEOUT = 5.0
 ERRORS = ("policy_timeout", "policy_error", "invalid_action")
 
 
-def evaluate(env, source, seed, *, diagnose=False):
+def evaluate(env, source, seed, *, diagnose=False, camera=False):
     monitor = Monitor(env.spec.id)
-    observer = Diagnosis(env.spec.id) if diagnose else None
+    observer = Diagnosis(env.spec.id, camera=camera) if diagnose else None
     diagnostics = {}
 
     def observe(frame):
@@ -100,7 +100,13 @@ def run_trials(path, env, config, source, history, row):
                 return
             logs.write(started, {"seed": seed})
             try:
-                data = evaluate(env, source, seed, diagnose=bool(config.condition))
+                data = evaluate(
+                    env,
+                    source,
+                    seed,
+                    diagnose=bool(config.condition),
+                    camera=getattr(config, "camera_clearance", False),
+                )
             except sandbox.SandboxUnavailable:
                 # No program was started and no simulator call was made.
                 logs.write(started, {"seed": None})
@@ -153,7 +159,13 @@ def verify_elite(root, *, scene=None, video=None):
                     path / f"{seed}.json", expected_policy=row["policy"]
                 )
                 recording.replay(env, saved, metadata, video)
-                repeated = evaluate(env, source, seed, diagnose=bool(config.condition))
+                repeated = evaluate(
+                    env,
+                    source,
+                    seed,
+                    diagnose=bool(config.condition),
+                    camera=config.camera_clearance,
+                )
                 expected = logs.read(path / f"{seed}.json")
                 for record in (repeated, expected):
                     if "cost" in record:

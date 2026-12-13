@@ -32,12 +32,23 @@ class Config:
     redirect_probability: float | None = None
     max_prompt_bytes: int | None = None
     variation: str | None = None
+    camera_clearance: bool = False
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
             raise ValueError("Unknown task or split")
         if self.condition is not None and self.condition not in METHODS:
             raise ValueError("Unknown repair condition")
+        if type(self.camera_clearance) is not bool or (
+            self.camera_clearance
+            and (
+                self.task != sim.PEG
+                or not self.condition
+                or self.variation
+                or self.split != "development"
+            )
+        ):
+            raise ValueError("Camera clearance is available for development peg repairs only")
         if self.variation is not None and (
             self.variation not in variation.METHODS
             or self.task != sim.PEG
@@ -78,7 +89,11 @@ class Config:
 
     def settings(self):
         """Leave absent options out of older portable transcripts."""
-        return {k: v for k, v in asdict(self).items() if v is not None}
+        return {
+            k: v
+            for k, v in asdict(self).items()
+            if v is not None and (k != "camera_clearance" or v)
+        }
 
 
 def archive(history, capacity):

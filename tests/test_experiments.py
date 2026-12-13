@@ -73,6 +73,7 @@ def local(monkeypatch):
         ("stack-replay", 60, 0),
         ("peg-replay", 108, 0),
         ("peg-quick", 276, 30),
+        ("peg-camera", 276, 30),
         ("peg-small", 1080, 114),
         ("peg-medium", 3072, 342),
         ("full-development", 25440, 2910),
@@ -192,6 +193,38 @@ def test_frozen_panels_and_multi_task_accounting():
     assert all(
         j.config.split == "development" and set(j.config.scenes) == {0, 1} for j in plan.jobs
     )
+
+
+def test_peg_camera_option_is_shared_by_methods_and_frozen_in_replay(tmp_path, local, monkeypatch):
+    calls, responses = local
+    design = spec(methods=["phase", "clearance"])
+    scenes = design["tasks"].pop(TASK)
+    scenes["camera_clearance"] = True
+    design["tasks"][sim.PEG] = scenes
+    responses.append(source())
+    for job in config.build(design).jobs:
+        responses.append(change("place" if job.method == "phase" else "grasp"))
+    detected = []
+    original = tracking.Diagnosis.finish
+
+    def finish(self, *args):
+        detected.append(self.camera)
+        return original(self, *args)
+
+    monkeypatch.setattr(tracking.Diagnosis, "finish", finish)
+    root, result = runner.start(save(tmp_path, design), tmp_path / "camera", live=True)
+    assert len(calls) == 3 and detected == [True] * 8
+    assert all("58 mm" in c["messages"][1]["content"] for c in calls)
+    assert all("camera_link" not in str(c) for c in calls)
+    plan, tapes = config.read(root / "replay.json")
+    assert all(j.config.camera_clearance for j in plan.jobs)
+    assert all(tape["config"]["camera_clearance"] for tape in tapes.values())
+    _, checked = runner.start(root / "replay.json", tmp_path / "repeat")
+    assert result["outcomes"] == checked["outcomes"]
+    assert len(calls) == 3
+    for task, flag in ((TASK, True), (sim.PROCEDURAL, True), (sim.PEG, "yes")):
+        with pytest.raises(ValueError, match="Camera clearance"):
+            config.build(spec(tasks={task: {**scenes, "camera_clearance": flag}}))
 
 
 def test_random_draw_ignores_geometry_and_preserves_nonplacement():

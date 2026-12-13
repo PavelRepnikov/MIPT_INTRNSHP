@@ -204,6 +204,24 @@ def test_real_geometry_and_endpoint_requirements():
         assert n == (1 if endpoint == 1 else 5)
 
 
+def test_camera_aware_peg_check_covers_both_current_and_alternative_grips():
+    scene, grasp = _peg()
+    scene.alternatives = ((-0.05, 0, 0), (-0.075, 0, 0))
+    kinematics = SimpleNamespace(ik=lambda q, p, r: q)
+
+    def assess(offset, camera):
+        hand = pose([offset, 0, 0], grasp[:3, :3])
+        return clearance.assess(scene, hand, 0.04, kinematics, 1, 2, camera=camera)
+
+    original, zero = assess(-0.03, False)
+    assert original["result"] == "not_blocked" and zero == 0
+    measured, calls = assess(-0.03, True)
+    assert measured["result"] == "redirect" and calls == 14
+    assert measured["alternatives"][0]["worst_mm"] < 0
+    assert measured["alternatives"][1]["reachable"]
+    assert assess(-0.075, True)[0]["result"] == "not_blocked"
+
+
 def test_no_mixing_alternatives_across_perturbations(monkeypatch):
     scene, grasp = _peg()
     scene.alternatives += ((-0.07, 0.0, 0.0),)
