@@ -42,6 +42,8 @@ uv run --locked python -m benchmarks.peg_edits run \
 
 An interrupted session can reuse completed episodes with `--resume`. An interrupted attempt inside an episode consumes budget and blocks a free retry. Resuming a completed run checks the stored evidence without executing additional trials.
 
+For new runs the [fixed-panel runner](../benchmarks/fixed_panel.py) can finish the untouched assignments after a process interruption. Use the same design and checkout with `--resume --keep-missing`. This explicitly preserves the lost assignment, leaves its outcome unknown and writes an `incomplete` summary. One missing result gives two possible sets of contrasts. More than one suppresses contrasts. Saved timing checkpoints carry a `partial_time` flag if a process stopped without finalizing its clock. This option also works for the [four-program comparison](HOUSING.md#reproduce-the-checks). It was added after the original interruption documented below.
+
 ## Interruption and treatment before continuation
 
 The [frozen plan](results/peg-edits-plan.json) at `e08864f` recommends a rear fraction of 0.75 for forward (five votes in eight placement failures) and zero shortfall for short (no votes in eight). The first process ended with status 143 after 80 completed episodes and 7,871 recorded commands. The [interruption record](results/peg-edits-interruption.json) pins the original evidence digest, the attempt marker and elapsed time to the last marker. We do not know the exact termination time or cause.

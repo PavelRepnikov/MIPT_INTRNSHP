@@ -187,7 +187,7 @@ def contrasts(plan, cells):
     return results
 
 
-def run(plan, output, *, resume=False):
+def run(plan, output, *, resume=False, keep_missing=False):
     locked = logs.read(plan)
     frozen, programs = _prepare(design(), locked["observations"])
     if frozen != locked["plan"]:
@@ -199,6 +199,7 @@ def run(plan, output, *, resume=False):
         lambda cells: contrasts(frozen, cells),
         implementation=__file__,
         resume=resume,
+        keep_missing=keep_missing,
     )
 
 
@@ -213,6 +214,9 @@ def main():
         item.add_argument("--output", type=Path, required=True)
     execute.add_argument("--plan", type=Path, required=True)
     execute.add_argument("--resume", action="store_true")
+    execute.add_argument(
+        "--keep-missing", action="store_true", help="skip and charge interrupted episodes on resume"
+    )
     execute.add_argument("--summary", type=Path)
     execute.add_argument("--reference", type=Path)
     args = parser.parse_args()
@@ -222,12 +226,12 @@ def main():
         return
     if args.summary and args.summary.exists():
         raise FileExistsError(args.summary)
-    result = run(args.plan, args.output, resume=args.resume)
+    result = run(args.plan, args.output, resume=args.resume, keep_missing=args.keep_missing)
     if args.reference and logs.read(args.reference) != result:
         parser.error("The recorded behavior or scores changed")
     if args.summary:
         logs.write(args.summary, result)
-    print(json.dumps(result["contrasts"], indent=2))
+    print(json.dumps(result.get("incomplete", result["contrasts"]), indent=2))
 
 
 if __name__ == "__main__":

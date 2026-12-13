@@ -7,7 +7,7 @@ import pytest
 
 from benchmarks import fixed_panel, peg_edits
 from evaluator import simulator as sim
-from search import logs, numeric, program
+from search import evaluation, logs, numeric, program
 from tests.test_repair import trial
 from tests.test_search import mock_search, source
 
@@ -136,3 +136,76 @@ def test_shared_runner_seals_trials_checks_copies_and_never_reruns(tmp_path, mon
     logs.write(bad, log)
     with pytest.raises(ValueError, match="trials changed"):
         run(resume=True)
+
+
+@pytest.mark.parametrize("interruptions", [{1}, {0, 1, 2}])
+def test_resume_charge_missing_and_finish_all_remaining(tmp_path, monkeypatch, interruptions):
+    mock_search(monkeypatch)
+    root = tmp_path / "panel"
+    scenes = [0, 1, 2]
+    spec = {
+        "development_scenes": scenes,
+        "task": sim.WARMUPS[0],
+        "episode_cap": 6,
+        "model_calls": 0,
+    }
+    raw = program.validate(source()).source
+    programs = {"left": raw, "right": raw}
+    attempts = []
+    evaluate = evaluation.evaluate
+
+    def stop(env, candidate, seed, **kwargs):
+        attempts.append(seed)
+        if seed in interruptions and attempts.count(seed) == 1:
+            raise RuntimeError("interruption")
+        return evaluate(env, candidate, seed, **kwargs)
+
+    def contrasts(cells):
+        return {"left": len(cells["left"]["solved"]) / len(scenes)}
+
+    monkeypatch.setattr(evaluation, "evaluate", stop)
+
+    def run(resume=False, keep=False):
+        return fixed_panel.run(
+            root,
+            spec,
+            programs,
+            contrasts,
+            implementation=__file__,
+            resume=resume,
+            keep_missing=keep,
+        )
+
+    with pytest.raises(ValueError, match="requires"):
+        run(keep=True)
+    with pytest.raises(RuntimeError, match="interruption"):
+        run()
+    # Simulate the checkpoint left behind after an abrupt process loss.
+    path = root / "timing.json"
+    logs.write(path, {**logs.read(path), "running": True})
+    for i in range(len(interruptions)):
+        before = list(attempts)
+        with pytest.raises(ValueError, match="Interrupted attempt"):
+            run(True)
+        assert attempts == before
+        if i < len(interruptions) - 1:
+            with pytest.raises(RuntimeError, match="interruption"):
+                run(True, True)
+    result = run(True, True)
+    assert attempts == scenes * 2
+    assert result["contrasts"] is None
+    status = result["incomplete"]
+    assert status["completed"] == 6 - len(interruptions)
+    assert status["charged"] == 6 and logs.read(root / "results.json")["partial_time"]
+    assert [r["scene"] for r in status["missing"]] == sorted(interruptions)
+    for seed in interruptions:
+        assert not (root / "left" / f"{seed}.json").exists()
+        assert (root / "right" / f"{seed}.json").exists()
+    if len(interruptions) == 1:
+        assert status["as_success"]["left"] - status["as_failure"]["left"] == pytest.approx(1 / 3)
+    else:
+        assert "as_success" not in status and "as_failure" not in status
+    assert run(True) == result and attempts == scenes * 2
+    logs.write(root / "left" / "missing.json", {"scenes": []})
+    with pytest.raises(ValueError, match="trials changed"):
+        run(True)

@@ -77,27 +77,38 @@ def contrasts(cells):
     }
 
 
-def run(root, *, resume=False):
+def run(root, *, resume=False, keep_missing=False):
     spec = json.loads(DESIGN.read_text())
     programs = {f"{method}/{slot}": raw for (method, slot), raw in prepare(spec).items()}
-    return fixed_panel.run(root, spec, programs, contrasts, implementation=__file__, resume=resume)
+    return fixed_panel.run(
+        root,
+        spec,
+        programs,
+        contrasts,
+        implementation=__file__,
+        resume=resume,
+        keep_missing=keep_missing,
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--keep-missing", action="store_true", help="skip and charge interrupted episodes on resume"
+    )
     parser.add_argument("--summary", type=Path, help="write a local, timing-independent summary")
     parser.add_argument("--reference", type=Path)
     args = parser.parse_args()
-    result = run(args.output, resume=args.resume)
+    result = run(args.output, resume=args.resume, keep_missing=args.keep_missing)
     if args.reference and logs.read(args.reference) != result:
         parser.error("The recorded contrasts or behavior hashes changed")
     if args.summary:
         if args.summary.exists():
             raise FileExistsError(args.summary)
         logs.write(args.summary, result)
-    print(json.dumps(result["contrasts"], indent=2))
+    print(json.dumps(result.get("incomplete", result["contrasts"]), indent=2))
 
 
 if __name__ == "__main__":

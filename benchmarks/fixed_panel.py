@@ -1,5 +1,6 @@
 """Evaluate prespecified, validated programs on one matched development panel."""
 
+import copy
 import time
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,14 +14,40 @@ from search.resets import MatchedStarts
 from . import splits
 
 
-def _collect(root, task, scenes, programs):
-    cfg = SimpleNamespace(scenes=scenes, condition=None)
+def _missing(path, scenes, keep_missing):
+    """Make an interrupted attempt durable before a later attempt can replace its marker."""
+    record = path / "missing.json"
+    missing = logs.read(record)["scenes"] if record.exists() else []
+    attempt = path / "attempt.json"
+    if attempt.exists():
+        seed = logs.read(attempt)["seed"]
+        if seed is not None and not (path / f"{seed}.json").exists() and seed not in missing:
+            missing.append(seed)
+    if missing and not keep_missing:
+        raise ValueError(
+            "Interrupted attempt. Resume with --keep-missing to charge it and skip its evaluation."
+        )
+    if len(set(missing)) != len(missing) or any(
+        s not in scenes or (path / f"{s}.json").exists() for s in missing
+    ):
+        raise ValueError("Inconsistent missing trial record")
+    accounted = [s for s in scenes if s in missing or (path / f"{s}.json").exists()]
+    if accounted != list(scenes[: len(accounted)]):
+        raise ValueError("A charged trial preceding a later result is missing from the journal")
+    if missing:
+        logs.write(record, {"scenes": missing})
+    return missing
+
+
+def _collect(root, task, scenes, programs, *, keep_missing=False, checkpoint=None):
     cells, resets, duplicates = {}, {}, {}
     env = MatchedStarts(sim.make_env(task, False), root)
     try:
         for key, source in programs.items():
             path = root / key
             path.mkdir(parents=True, exist_ok=True)
+            missing = _missing(path, scenes, keep_missing)
+            cfg = SimpleNamespace(scenes=[s for s in scenes if s not in missing], condition=None)
             row = {
                 "policy": sandbox.identifier(source),
                 "trials": [],
@@ -35,18 +62,28 @@ def _collect(root, task, scenes, programs):
             for trial in row["trials"]:
                 if resets.setdefault(trial["seed"], trial["reset"]) != trial["reset"]:
                     raise ValueError(f"Reset mismatch in {key}")
+                identity = (row["policy"], trial["seed"])
+                behavior = (
+                    trial["actions"],
+                    trial["feedback"]["outcome"],
+                    trial["feedback"]["steps"],
+                )
+                if duplicates.setdefault(identity, behavior) != behavior:
+                    raise ValueError(f"Repeated program diverged in {key}")
             solved = [t["seed"] for t in row["trials"] if t["feedback"]["outcome"] == "success"]
             cell = {
                 "policy": row["policy"],
-                "episodes": row["simulator_calls"],
+                "episodes": row["simulator_calls"] + len(missing),
+                **({"missing": missing} if missing else {}),
                 "solved": solved,
                 "actions": sum(t["feedback"]["steps"] for t in row["trials"]),
                 "behavior": row["behavior"],
             }
-            if duplicates.setdefault(row["policy"], cell) != cell:
-                raise ValueError(f"Repeated program diverged in {key}")
             cells[key] = cell
-            print(f"{key} solved {len(solved)}/{row['simulator_calls']}", flush=True)
+            if checkpoint:
+                checkpoint()
+            note = f" ({len(missing)} missing)" if missing else ""
+            print(f"{key} solved {len(solved)}/{row['simulator_calls']}{note}", flush=True)
     finally:
         env.close()
     return cells
@@ -59,14 +96,39 @@ def _evidence(root):
             for p in root.rglob("*")
             if p.is_file()
             and (
-                p.name in ("design.json", "timing.json", "attempt.json")
+                p.name in ("design.json", "timing.json", "attempt.json", "missing.json")
                 or (p.suffix in (".json", ".bin") and p.stem.isdigit())
             )
         }
     )
 
 
-def run(root, spec, programs, contrasts, *, implementation, resume=False):
+def _summarize(spec, cells, contrasts):
+    missing = [
+        {"program": key, "scene": scene}
+        for key, cell in cells.items()
+        for scene in cell.get("missing", [])
+    ]
+    result = {"design": logs.digest(spec), "cells": cells}
+    if not missing:
+        return {**result, "contrasts": contrasts(cells)}
+    partial = {
+        "charged": spec["episode_cap"],
+        "completed": spec["episode_cap"] - len(missing),
+        "missing": missing,
+    }
+    if len(missing) == 1:
+        # With multiple missing trials neither extreme need bound a contrast.
+        filled = copy.deepcopy(cells)
+        filled[missing[0]["program"]]["solved"].append(missing[0]["scene"])
+        partial["as_failure"] = contrasts(cells)
+        partial["as_success"] = contrasts(filled)
+    return {**result, "contrasts": None, "incomplete": partial}
+
+
+def run(root, spec, programs, contrasts, *, implementation, resume=False, keep_missing=False):
+    if keep_missing and not resume:
+        raise ValueError("--keep-missing requires --resume")
     scenes = spec["development_scenes"]
     if (
         not scenes
@@ -99,14 +161,37 @@ def run(root, spec, programs, contrasts, *, implementation, resume=False):
             return saved["results"]
         start = time.perf_counter()
         timing = root / "timing.json"
-        active = logs.read(timing)["active_s"] if timing.exists() else 0
+        prior = logs.read(timing) if timing.exists() else {}
+        active = prior.get("active_s", 0)
+        partial_time = prior.get("partial", False) or prior.get("running", False)
+
+        def checkpoint(running=True):
+            elapsed = active + (time.perf_counter() - start)
+            logs.write(timing, {"active_s": elapsed, "running": running, "partial": partial_time})
+            return elapsed
+
+        checkpoint()
         try:
-            cells = _collect(root, spec["task"], scenes, programs)
+            cells = _collect(
+                root,
+                spec["task"],
+                scenes,
+                programs,
+                keep_missing=keep_missing,
+                checkpoint=checkpoint,
+            )
             if sum(c["episodes"] for c in cells.values()) != spec["episode_cap"]:
                 raise ValueError("Incomplete panel")
-            result = {"design": logs.digest(spec), "cells": cells, "contrasts": contrasts(cells)}
+            result = _summarize(spec, cells, contrasts)
         finally:
-            active += time.perf_counter() - start
-            logs.write(timing, {"active_s": active})
-        logs.write(path, {"results": result, "session_s": active, "evidence": _evidence(root)})
+            elapsed = checkpoint(running=False)
+        logs.write(
+            path,
+            {
+                "results": result,
+                "session_s": elapsed,
+                "partial_time": partial_time,
+                "evidence": _evidence(root),
+            },
+        )
         return result
