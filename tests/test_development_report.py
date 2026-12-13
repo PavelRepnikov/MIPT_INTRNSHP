@@ -77,9 +77,11 @@ def test_published_numerical_evidence():
     assert verify.verify() == {
         "searches": 30,
         "proposals": 180,
+        "search_trials": 1440,
+        "search_program_scene_pairs": 352,
         "panel_assignments": 600,
-        "program_scene_pairs": 152,
-        "repeat_assignments": 448,
+        "panel_program_scene_pairs": 152,
+        "repeat_panel_assignments": 448,
         "selected_programs": 12,
     }
 
@@ -88,9 +90,13 @@ def test_published_numerical_evidence():
     ("name", "field", "new", "problem"),
     [
         ("decisions", "draw", "0.001", "draw"),
+        ("decisions", "votes", "4", "votes"),
+        ("search", "clearance", "not_blocked", "clearance checks"),
+        ("search", "outcome", "success", "search wins"),
         ("lineage", "grip_fraction", "0.123", "proposal"),
         ("panels", "reset_hash", "changed", "reset"),
-        ("panels", "actions_hash", "changed", "repeated actions"),
+        ("panels", "actions_hash", "3" * 64, "repeated actions"),
+        ("runs", "ik_calls", "0", "IK"),
         ("runs", "auc", "0.123", "metrics"),
     ],
 )
@@ -107,4 +113,23 @@ def test_offline_verification_rejects_changed_evidence(tmp_path, name, field, ne
         writer.writeheader()
         writer.writerows(rows)
     with pytest.raises(ValueError, match=problem):
+        verify.verify(data=tmp_path)
+
+
+def test_offline_verification_rejects_replaced_parent(tmp_path):
+    # Change both tables together, preserving their agreement but breaking the archive draw.
+    for path in [*build.DATA.glob("peg-forward-*.csv"), build.DATA / "peg-paired.json"]:
+        target = tmp_path / path.name
+        if not path.name.endswith(("-decisions.csv", "-lineage.csv")):
+            target.symlink_to(path)
+            continue
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        third = next(r for r in rows if r["slot"] == "3")
+        third["parent"] = "2" if third["parent"] == "1" else "1"
+        with target.open("w") as stream:
+            writer = csv.DictWriter(stream, fieldnames=rows[0].keys())
+            writer.writeheader()
+            writer.writerows(rows)
+    with pytest.raises(ValueError, match="archive parent"):
         verify.verify(data=tmp_path)

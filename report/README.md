@@ -10,7 +10,7 @@ This is a draft research report for the [MIPT assignment](../test_task_evolve%20
 uv run --locked python -m report.verify
 ```
 
-The [verification script](verify.py) reconstructs each numerical proposal from the published parent, settings and deterministic random streams. It checks hashes, permitted phases, validation choices, charged budgets and per-layout outcomes. It requires identical action hashes and outcomes for repeats of a program on the same scoring layout. It recomputes the validation curves, mean differences and paired bootstrap intervals from the CSVs.
+The [verification script](verify.py) ranks the published search trajectories, reconstructs the distinct-behavior archive, redraws each parent and checks the editable phase against per-layout evidence. It regenerates each numerical proposal from the published settings and random streams. It checks the source hashes, checkpoint winners, charged budgets, action counts and IK counts. It requires identical action hashes and outcomes for repeats of a program on the same layout. It recomputes the validation curves, mean differences and paired bootstrap intervals from the CSVs.
 
 This checks consistency of the published records. It cannot establish that the simulator observations were correct or independently reproduce sensor diagnoses from scalar summaries. The full [journal audit and physics replay](../experiments/README.md#use-the-research-record) cover different levels of evidence.
 

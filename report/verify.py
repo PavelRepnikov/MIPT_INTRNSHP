@@ -2,14 +2,14 @@
 
 import csv
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import cache
 from statistics import mean
 
 from evaluator import sandbox
 from evaluator import simulator as sim
 from experiments import analysis, config, paired
-from search import numeric, program
+from search import numeric, population, program
 from search.repair import rules
 
 from .build import DATA, STARTS
@@ -37,10 +37,66 @@ def _source(settings):
     return sandbox.identifier(program.validate(generation["source"]).source)
 
 
-def _proposals(cfg, lineage, decisions):
+def _trace(split, row, resets, seen):
+    scene = int(row["scene"])
+    for key in ("actions_hash", "reset_hash"):
+        value = row[key]
+        check(len(value) == 64 and not set(value) - set("0123456789abcdef"), key.replace("_", " "))
+    check(resets.setdefault(scene, row["reset_hash"]) == row["reset_hash"], "reset")
+    key = split, row["policy"], scene
+    observed = row["outcome"], int(row["steps"]), row["actions_hash"]
+    check(observed[0] in ("success", "truncated") and 0 < observed[1] <= 100, "native outcome")
+    if split == "search":
+        observed += tuple(
+            row[k] for k in ("progress", "first_failure", "stable", "clearance", "ik_calls")
+        )
+    check(seen.setdefault(key, observed) == observed, "repeated actions or outcome")
+
+
+def _search(cfg, slot, row, trials, resets, seen):
+    check([int(t["scene"]) for t in trials] == list(cfg.scenes), "search scenes")
+    for t in trials:
+        check(t["policy"] == row["policy"] and t["status"] == row["status"], "search source")
+        check(t["attempted"] == "1" and t["stable"] in ("0", "1"), "search evidence")
+        check(not t["first_failure"] or t["first_failure"] in numeric.VALUES, "first failure")
+        _trace("search", t, resets, seen)
+    wins = sum(t["outcome"] == "success" for t in trials)
+    check(wins == int(row["successes"]), "search wins")
+    return {
+        "slot": slot,
+        "status": row["status"],
+        "successes": wins,
+        "progress": sum(int(t["progress"]) for t in trials),
+        "behavior": tuple((t["actions_hash"], t["outcome"]) for t in trials),
+    }
+
+
+def _review(decision, trials):
+    failures = [r for r in trials if r["outcome"] != "success"]
+    counts = Counter(r["first_failure"] for r in failures)
+    for p in numeric.VALUES:
+        check(counts[p] == int(decision[p + "_failures"]), "parent counts")
+    check(counts[""] == int(decision["uncertain"]), "uncertain failures")
+    check(sum(int(r["stable"]) for r in trials) == int(decision["stable_holds"]), "stable holds")
+    check(sum(int(r["ik_calls"]) for r in trials) == int(decision["parent_ik_calls"]), "parent IK")
+    placed = [r for r in failures if r["first_failure"] == "place"]
+    checks = Counter(r["clearance"] or "unknown" for r in placed)
+    check(checks == json.loads(decision["clearance_checks"]), "clearance checks")
+    votes = sum(r["stable"] == "1" and r["clearance"] == "redirect" for r in placed)
+    check(int(decision["votes"]) == votes, "votes")
+    phase = next((p for p in numeric.VALUES if counts[p] >= 2), None)
+    return phase, phase == "place" and votes >= 2 and 2 * votes > counts["place"]
+
+
+def _proposals(cfg, tables, resets, seen):
     """Regenerate every numeric proposal from the allowed edit and seeded menu."""
+    lineage, decisions = tables["lineage"], tables["decisions"]
     rows = {int(r["slot"]): r for r in lineage}
     changes = {int(d["slot"]): d for d in decisions}
+    scenes = defaultdict(list)
+    for t in tables["search"]:
+        scenes[int(t["slot"])].append(t)
+    check(scenes.keys() == rows.keys(), "search slots")
     check(len(rows) == len(lineage) == cfg.slots, "proposal count")
     check(set(rows) == set(range(1, cfg.slots + 1)), "slot sequence")
     check(len(changes) == len(decisions) and set(changes) == set(rows) - {1}, "edits")
@@ -50,9 +106,9 @@ def _proposals(cfg, lineage, decisions):
         row = rows[slot]
         edit = None
         check(row["status"] == "evaluated", "proposal status")
-        successes = int(row["successes"])
-        check(row["start"] == cfg.peg_start and 0 <= successes <= len(cfg.scenes), "search counts")
-        best = max(best, successes / len(cfg.scenes))
+        observed = _search(cfg, slot, row, scenes[slot], resets, seen)
+        check(row["start"] == cfg.peg_start, "start")
+        best = max(best, observed["successes"] / len(cfg.scenes))
         check(
             float(row["best"]) == best and int(row["charged"]) == slot * len(cfg.scenes), "budget"
         )
@@ -60,22 +116,17 @@ def _proposals(cfg, lineage, decisions):
             decision = changes[slot]
             anchor = int(decision["parent"])
             check(1 <= anchor < slot and row["parent"] == str(anchor), "parent slot")
+            operation, selected, _ = population.select(cfg, history)
+            check(operation == "mutate" and anchor == selected["slot"], "archive parent")
             parent = rows[anchor]
             check(decision["policy"] == parent["policy"], "parent source")
-            counts = {p: int(decision[p + "_failures"]) for p in numeric.VALUES}
             successes = int(parent["successes"])
-            check(
-                sum(counts.values()) + int(decision["uncertain"]) + successes == len(cfg.scenes),
-                "parent counts",
-            )
-            phase = next((p for p, count in counts.items() if count >= 2), None)
-            votes = int(decision["votes"])
-            check(0 <= votes <= counts["place"], "placement vote denominator")
-            flag = phase == "place" and votes >= 2 and 2 * votes > counts["place"]
+            phase, flag = _review(decision, scenes[anchor])
             review = {"phase": phase, "redirect": flag}
             allowed = rules.allowed(cfg, review, slot, parent_successes=successes)
             coin = phase == "place" and rules.uses_coin(cfg.condition, successes)
             check(decision["phase"] == (phase or "") and decision["flagged"] == str(flag), "votes")
+            check(decision["clearance"] == (rules.permission("clearance", review) or ""), "rule")
             check(decision["eligible"] == str(phase == "place"), "eligibility")
             check(
                 decision["redirected"] == str(phase == "place" and allowed == "grasp"),
@@ -84,6 +135,8 @@ def _proposals(cfg, lineage, decisions):
             check(decision["draw"] == (str(rules.random_draw(cfg, slot)) if coin else ""), "draw")
             check(row["allowed"] == decision["allowed"] == (allowed or ""), "permission")
             edit = {"allowed": allowed, "anchor": anchor}
+        else:
+            check(not any(row[k] for k in ("parent", "allowed", "changed")), "initialization")
         expected = numeric.parameters(cfg, history, edit)
         if edit:
             before = history[edit["anchor"] - 1]["parameters"]
@@ -97,8 +150,8 @@ def _proposals(cfg, lineage, decisions):
         check(
             expected == recorded and _source(tuple(expected.items())) == row["policy"], "proposal"
         )
-        history.append({"parameters": expected})
-    return rows
+        history.append({**observed, "parameters": expected})
+    return rows, history
 
 
 def _panel(job, rows, split, checkpoint, leader, resets, seen):
@@ -109,32 +162,39 @@ def _panel(job, rows, split, checkpoint, leader, resets, seen):
         check(
             row["program"] == leader["slot"] and row["policy"] == leader["policy"], "panel source"
         )
-        check(
-            row["panel_status"] == "evaluated" and row["outcome"] in ("success", "truncated"),
-            "outcome",
-        )
+        check(row["panel_status"] == "evaluated", "panel status")
         check(int(row["score"]) == int(row["outcome"] == "success"), "native success")
-        scene = int(row["scene"])
-        check(resets.setdefault(scene, row["reset_hash"]) == row["reset_hash"], "reset")
-        key = (split, row["policy"], scene)
-        observed = row["outcome"], int(row["steps"]), row["actions_hash"]
-        check(seen.setdefault(key, observed) == observed, "repeated actions or outcome")
+        _trace(split, row, resets, seen)
     return sum(int(r["score"]) for r in group)
 
 
 def _scores(job, slots, tables, resets, seen):
     cfg = job.config
-    search = _proposals(cfg, tables["lineage"], tables["decisions"])
+    search, history = _proposals(cfg, tables, resets, seen)
     points, panels = tables["checkpoints"], tables["panels"]
     check(len(tables["runs"]) == 1, "summary row")
     summary = tables["runs"][0]
     check(sorted(int(p["checkpoint"]) for p in points) == slots, "checkpoint slots")
     check(len(panels) == len(points) * len(job.validation) + len(job.research), "panel length")
+    expected = {
+        "search": cfg.slots * len(cfg.scenes),
+        "validation": len(slots) * len(job.validation),
+        "research": len(job.research),
+    }
+    for phase, n in expected.items():
+        check(int(summary["charged_" + phase]) == int(summary[phase + "_calls"]) == n, "charges")
+    check(int(summary["proposals"]) == cfg.slots, "search budget")
+    check(int(summary["research_episodes"]) == len(job.research), "research episodes")
+    check(
+        sum(int(r["steps"]) for r in tables["search"] + panels) == int(summary["steps"]),
+        "commands",
+    )
+    check(sum(int(r["ik_calls"]) for r in tables["search"]) == int(summary["ik_calls"]), "IK")
     area = best = last = 0
     ranking = []
     for p in sorted(points, key=lambda x: int(x["checkpoint"])):
         step, leader = int(p["checkpoint"]), search[int(p["slot"])]
-        check(int(p["slot"]) <= step, "future checkpoint leader")
+        check(int(p["slot"]) == population.archive(history[:step], cfg.elite_size)[0], "elite")
         check(
             float(p["search_rate"]) == float(search[step]["best"])
             and float(p["search_rate"]) == int(leader["successes"]) / len(cfg.scenes),
@@ -143,6 +203,7 @@ def _scores(job, slots, tables, resets, seen):
         n = _panel(job, panels, "validation", step, leader, resets, seen)
         rate = n / len(job.validation)
         charged = step * len(cfg.scenes)
+        check(int(p["actual"]) == charged and int(p["episodes"]) == len(job.validation), "calls")
         check(int(p["charged"]) == charged and int(p["successes"]) == n, "checkpoint counts")
         current = max(best, rate)
         check(float(p["best"]) == current and float(p["validation_rate"]) == rate, "validation")
@@ -167,7 +228,7 @@ def verify(prefix="peg", focal="clearance", data=DATA):
     """Independently recover the per-seed scores, then repeat the declared bootstrap."""
     published = json.loads((data / f"{prefix}-paired.json").read_text())
     seen, resets, designs = {}, {}, {}
-    total = proposals = assignments = 0
+    total = proposals = assignments = search_trials = 0
     for start in STARTS:
         name = f"{prefix}-{start}"
         spec = json.loads((CONFIGS / f"{name}.json").read_text())
@@ -175,7 +236,7 @@ def verify(prefix="peg", focal="clearance", data=DATA):
         keys = {j.key for j in plan.jobs}
         tables = {
             t: _group(data / f"{name}-{t}.csv", keys)
-            for t in ("runs", "lineage", "checkpoints", "decisions", "panels")
+            for t in ("runs", "lineage", "checkpoints", "decisions", "panels", "search")
         }
         scores = {}
         for job in plan.jobs:
@@ -186,6 +247,7 @@ def verify(prefix="peg", focal="clearance", data=DATA):
             total += 1
             proposals += len(group["lineage"])
             assignments += len(group["panels"])
+            search_trials += len(group["search"])
         seeds = spec["seeds"]
         methods = spec["methods"]
         designs[name] = {
@@ -207,12 +269,16 @@ def verify(prefix="peg", focal="clearance", data=DATA):
         "overall": paired._summarize(combined, focal),
     }
     check(expected == published, "paired estimates")
+    unique_search = sum(split == "search" for split, _, _ in seen)
+    unique_panels = len(seen) - unique_search
     return {
         "searches": total,
         "proposals": proposals,
+        "search_trials": search_trials,
+        "search_program_scene_pairs": unique_search,
         "panel_assignments": assignments,
-        "program_scene_pairs": len(seen),
-        "repeat_assignments": assignments - len(seen),
+        "panel_program_scene_pairs": unique_panels,
+        "repeat_panel_assignments": assignments - unique_panels,
         "selected_programs": len({p for split, p, _ in seen if split == "research"}),
     }
 

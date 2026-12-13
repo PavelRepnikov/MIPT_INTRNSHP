@@ -325,6 +325,10 @@ def test_full_matrix_shared_prompts_selection_replay_and_comparison(tmp_path, lo
     assert all("private-token" not in p.read_text() for p in out.rglob("*.json"))
     report.render(out)
     assert len(list(csv.DictReader((out / "checkpoints.csv").read_text().splitlines()))) == 16
+    searches = list(csv.DictReader((out / "search.csv").read_text().splitlines()))
+    assert len(searches) == 32 and all(r["attempted"] == "1" for r in searches)
+    assert all(r["actions_hash"] and r["reset_hash"] and r["policy"] for r in searches)
+    assert sum(int(r["ik_calls"]) for r in searches) == usage["ik_calls"]
     panels = list(csv.DictReader((out / "panels.csv").read_text().splitlines()))
     assert len(panels) == 24 and sum(p["panel"] == "research" for p in panels) == 8
     assert sum(int(p["score"]) for p in panels) == 12
@@ -570,8 +574,12 @@ def test_empty_archive_consumes_slots_and_invalid_is_reported(tmp_path, local):
     assert job["research_rate"] == job["auc"] == 0 and len(calls) == 2
     assert r["usage"]["charged_research"] == 1 and r["usage"]["invalid"] == 2
     assert not any(r["usage"][f"{k}_calls"] for k in ("search", "validation", "research"))
-    assert not (root / "decisions.csv").exists()
     assert "empty" in (text := report.render(root).read_text())
+    assert not (root / "decisions.csv").exists()
+    unused = list(csv.DictReader((root / "search.csv").read_text().splitlines()))
+    assert len(unused) == 4 and all(
+        r["attempted"] == "0" and not r["outcome"] and r["status"] == "invalid" for r in unused
+    )
     panels = list(csv.DictReader((root / "panels.csv").read_text().splitlines()))
     assert len(panels) == 3
     assert all(
@@ -760,6 +768,11 @@ def test_interrupted_shared_start_does_not_duplicate_model_calls(
     assert result["usage"]["interrupted"] == 1 and not result["replayable"]
     assert result["usage"]["live_calls"] == len(calls) == 3
     assert result["usage"]["shared"] == 1
+    report.render(dest)
+    rows = list(csv.DictReader((dest / "search.csv").read_text().splitlines()))
+    missing = [r for r in rows if r["status"] == "interrupted"]
+    assert [r["attempted"] for r in missing] == ["1", "0"]
+    assert not any(r["outcome"] or r["actions_hash"] for r in missing)
 
 
 def test_missing_previous_search_never_triggers_new_requests(tmp_path, local):

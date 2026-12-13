@@ -70,12 +70,16 @@ def _search(root, job, fingerprint, resets, counts):
         _check(response["request"], logs.digest(request), f"{path} request")
         for field in ("slot", "parent", "operation", "edit"):
             _check(request.get(field), row.get(field), f"{path} {field}")
+        if not cfg.variation:
+            operation, parent, _ = population.select(cfg, history[: slot - 1])
+            _check(row["operation"], operation, f"{path} scheduled operation")
+            _check(row["parent"], parent["slot"] if parent else None, f"{path} scheduled parent")
         generation = response["generation"]
         if generation is None or row["status"] == "interrupted":
             raise ValueError("A complete episode audit requires uninterrupted evidence")
         if row.get("edit") and row["operation"] == "mutate":
             edit = row["edit"]
-            if not 1 <= edit["anchor"] < slot:
+            if edit["anchor"] != row["parent"] or not 1 <= edit["anchor"] < slot:
                 raise ValueError(f"Invalid edit parent at {path}")
             parent = history[edit["anchor"] - 1]
             evidence = rules.review(parent["trials"])

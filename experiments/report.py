@@ -31,6 +31,36 @@ def _csv(path, rows):
     tmp.replace(path)
 
 
+def _search_trials(root, jobs, tasks):
+    """Include every charged scene, including failed attempts and unused allocations."""
+    for job in jobs:
+        history = logs.read(root / "searches" / job["key"] / "checkpoint.json")["history"]
+        common = {k: job[k] for k in ("task", "method", "seed")}
+        for row in history:
+            trials = {t["seed"]: t for t in row["trials"]}
+            for index, scene in enumerate(tasks[job["task"]]["search"]):
+                trial = trials.get(scene, {})
+                feedback = trial.get("feedback", {})
+                diagnosis = feedback.get("diagnosis", {})
+                yield {
+                    **common,
+                    "slot": row["slot"],
+                    "scene": scene,
+                    "policy": row.get("policy"),
+                    "status": row["status"],
+                    "attempted": int(index < row["simulator_calls"]),
+                    "outcome": feedback.get("outcome"),
+                    "steps": feedback.get("steps"),
+                    "progress": trial.get("progress"),
+                    "first_failure": diagnosis.get("first"),
+                    "stable": int(bool(diagnosis.get("stable"))) if diagnosis else None,
+                    "clearance": diagnosis.get("clearance", {}).get("result"),
+                    "ik_calls": trial.get("ik_calls"),
+                    "actions_hash": trial.get("actions"),
+                    "reset_hash": trial.get("reset"),
+                }
+
+
 def _panels(jobs, tasks):
     """Keep one row per charged scene. An interrupted panel scores zero throughout."""
     for job in jobs:
@@ -104,6 +134,7 @@ def _tables(root, jobs, tasks):
                 }
             )
     _csv(root / "runs.csv", runs)
+    _csv(root / "search.csv", list(_search_trials(root, jobs, tasks)))
     _csv(root / "panels.csv", list(_panels(jobs, tasks)))
     _csv(root / "checkpoints.csv", checkpoints)
     if decisions:
@@ -350,7 +381,7 @@ def render(root):
                 f"Search includes {usage['geometry_s']:.2f} s in diagnostics and {usage['ik_calls']:,} alternative IK calls."
             ),
             "- [Frozen design](manifest.json) · [Results](results.json) · [Searches](runs.csv) · "
-            "[Checkpoints](checkpoints.csv) · [Panel outcomes](panels.csv)"
+            "[Search scenes](search.csv) · [Checkpoints](checkpoints.csv) · [Panel outcomes](panels.csv)"
             + (
                 " · [Decisions](decisions.csv)"
                 if any(j["decisions"] for j in result["jobs"])

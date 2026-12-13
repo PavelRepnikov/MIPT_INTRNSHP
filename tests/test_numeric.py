@@ -145,6 +145,7 @@ def test_local_search_pause_resume_matched_edits_and_replay(tmp_path, monkeypatc
     assert result["outcomes"] == repeated["outcomes"]
     assert audit.audit(other) == audit.audit(root)
     assert (root / "lineage.csv").read_bytes() == (other / "lineage.csv").read_bytes()
+    assert (root / "search.csv").read_bytes() == (other / "search.csv").read_bytes()
     assert all(r["same_founders"] for r in comparison.compare(root, other)["rows"])
     plan, tapes = config.read(root / "replay.json")
     tapes[plan.jobs[0].key]["turns"][0]["generation"]["source"] = "changed"

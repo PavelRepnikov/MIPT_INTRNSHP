@@ -189,6 +189,7 @@ A completed directory includes the following files. Keep the whole directory for
 | `timing.json` | Active seconds, whether a session is open and whether any session ended without a final checkpoint |
 | `report.md`, `*.svg` | Summary, failure reasons, eligibility rates and per-task plots |
 | `runs.csv`, `checkpoints.csv`, `decisions.csv` | One row per search, checkpoint or fresh edit decision. The last file appears only when there are decisions. |
+| `search.csv` | One row per allocated search scene. Includes attempt status, outcome, steps, ranking progress, first failure, hold and clearance evidence, IK calls, and action and reset hashes. A missing outcome with `attempted=1` records an interrupted attempt. Only complete proposals with `status=evaluated` enter the archive. |
 | `panels.csv` | Every assigned validation and research scene with the selected program, outcome, credited score, steps and hashes of the actions and reset. Missing trials have blank outcomes. Empty and interrupted panels earn zero, including any trials completed before interruption. |
 | `variants.csv` | For the fixed-parent sweep, the parameters, source hash, status and solved scenes of every variant. |
 | `lineage.csv` | For numerical searches, each proposal's parent, edit permission, actual function changed, four parameters, source hash, status, successes and best search rate so far. |
