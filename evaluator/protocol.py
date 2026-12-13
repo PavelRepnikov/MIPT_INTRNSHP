@@ -13,6 +13,23 @@ LENGTH = struct.Struct("<I")
 READY = b"R"
 RESPONSE = struct.Struct("<B7f")
 OK, INVALID, BAD_SOURCE, EXCEPTION, MEMORY = range(5)
+# On EXCEPTION only, the first two unused action fields may carry a type
+# index and a line number. No user-controlled text crosses the boundary.
+EXCEPTIONS = (
+    "Exception",
+    "NameError",
+    "UnboundLocalError",
+    "AttributeError",
+    "KeyError",
+    "IndexError",
+    "TypeError",
+    "ValueError",
+    "ZeroDivisionError",
+    "OverflowError",
+    "RuntimeError",
+    "AssertionError",
+    "LinAlgError",
+)
 
 # Order is part of the wire format. Never iterate over arbitrary observation keys.
 _JOINTS = np.dtype([("qpos", "<f4", 9), ("qvel", "<f4", 9)])

@@ -1,8 +1,6 @@
 """One initial DeepSeek proposal per task, with no simulator results or retries."""
 
 import argparse
-import http.client
-import json
 import time
 from pathlib import Path
 
@@ -11,6 +9,7 @@ from evaluator.recording import write_json
 from evaluator.sandbox import identifier
 
 from .audit import TASKS
+from .deepseek import complete as _complete
 
 INSTRUCTIONS = """Produce one self-contained robot control program as raw Python, without
 Markdown fences, examples or narration. Define separate functions named perceive,
@@ -33,35 +32,6 @@ def request_body(task):
             {"role": "user", "content": policy_prompt(task)},
         ],
     }
-
-
-def _token(path):
-    # Read a literal value, never evaluate shell syntax or export it to children.
-    for line in path.read_text().splitlines():
-        key, _, value = line.partition("=")
-        if key.strip() == "DEEPSEEK_API_KEY":
-            value = value.strip().strip("'").strip('"')
-            if value and value.isascii() and value.isprintable():
-                return value
-    raise ValueError("Set DEEPSEEK_API_KEY in the local .env file")
-
-
-def _complete(body):
-    key = _token(Path(__file__).resolve().parents[1] / ".env")
-    conn = http.client.HTTPSConnection("api.deepseek.com", timeout=180)
-    try:
-        conn.request(
-            "POST",
-            "/chat/completions",
-            json.dumps(body).encode(),
-            {"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-        )
-        response = conn.getresponse()
-        if response.status != 200:
-            raise RuntimeError(f"DeepSeek returned HTTP {response.status}")
-        return json.load(response)
-    finally:
-        conn.close()
 
 
 def generate(task, folder):

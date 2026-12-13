@@ -46,7 +46,14 @@ _CONTRACT = """
 Write Python source defining act(obs). Use only the provided np (NumPy), robot
 object and Python builtins. Do not import or print anything. Globals persist
 within one episode. Return exactly seven finite numbers in [-1, 1] per call.
-The first three are normalized translation deltas, the next three are normalized
+"""
+
+_PHASE_CONTRACT = """
+Use the provided np (NumPy), robot and Python builtins. Do not import or print.
+Use mem for persistent data. Each action must contain seven finite numbers in [-1, 1].
+"""
+
+_SENSORS = """The first three are normalized translation deltas, the next three are normalized
 rotation commands, and the last sets the gripper (+1 opens, -1 closes).
 Control runs at 20 Hz. Use meters and radians. The table surface is z=0.
 Determine object locations from the sensors. The tool's local +Z points from
@@ -74,8 +81,9 @@ Available helpers
 """
 
 
-def policy_prompt(task: str) -> str:
+def policy_prompt(task: str, *, phase_driver: bool = False) -> str:
     """Only a registered task selects content. Never interpolate caller text."""
     if type(task) is not str or task not in _GOALS:
         raise ValueError("Unknown public task")
-    return _GOALS[task] + "\n" + _CONTRACT
+    interface = _PHASE_CONTRACT if phase_driver else _CONTRACT
+    return _GOALS[task] + "\n" + interface + _SENSORS

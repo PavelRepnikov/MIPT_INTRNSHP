@@ -1,0 +1,610 @@
+{
+  "config": {
+    "task": "PegInsertionSide-v1",
+    "slots": 6,
+    "seed": 202601,
+    "split": "development",
+    "scenes": [
+      0,
+      1,
+      2,
+      3,
+      17,
+      23,
+      42,
+      43
+    ],
+    "founders": 2,
+    "elite_size": 5,
+    "max_tokens": 4096
+  },
+  "turns": [
+    {
+      "request": "2dec45d1b334fcc97adf484b4692b0af87ae89183253975479f693296d8eee6c",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "```python\ndef perceive(obs, mem, tick, cycle):\n    import numpy as np\n\n    def seg_cloud(cam, pred):\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        m = pred(r, g, b)\n        return m\n\n    def orange_mask(r, g, b):\n        return (r > 120) & (g > 40) & (g < 170) & (b < 90) & (r > g + 40)\n\n    def tan_mask(r, g, b):\n        return (r > 110) & (r < 210) & (g > 90) & (g < 180) & (b > 50) & (b < 140) & (np.abs(r - g) < 60) & (g > b + 20)\n\n    def white_mask(r, g, b):\n        return (r > 150) & (g > 150) & (b > 150) & (np.abs(r - g) < 30) & (np.abs(g - b) < 30)\n\n    if 'init' not in mem:\n        mem['init'] = True\n        mem['peg_axis'] = None\n        mem['peg_center'] = None\n        mem['peg_len'] = 0.21\n        mem['peg_thick'] = 0.04\n        mem['block_center'] = None\n        mem['block_yaw'] = 0.0\n        mem['block_size'] = 0.21\n        mem['opening_center'] = None\n        mem['grasp_pt'] = None\n        mem['grasp_yaw'] = 0.0\n        mem['grasp_axis'] = None\n        mem['phase_done'] = False\n\n    # Try base camera first\n    cam = obs.cameras['base_camera']\n    cloud = robot.point_cloud(cam)\n    if cloud is None or len(cloud) < 50:\n        cam = obs.cameras['hand_camera']\n        cloud = robot.point_cloud(cam)\n\n    if cloud is not None and len(cloud) > 50:\n        # Table plane: points with z small\n        z = cloud[:, 2]\n        table_pts = cloud[z < 0.02]\n        if len(table_pts) > 20:\n            # Object points above table\n            obj = cloud[z > 0.015]\n            if len(obj) > 30:\n                # Split by y sign: peg negative y, block positive y\n                y = obj[:, 1]\n                peg_pts = obj[y < 0.0]\n                blk_pts = obj[y > 0.0]\n                if len(peg_pts) > 20:\n                    pc = peg_pts.mean(axis=0)\n                    mem['peg_center'] = pc\n                    # PCA for axis\n                    centered = peg_pts - pc\n                    cov = centered.T @ centered\n                    try:\n                        w, v = np.linalg.eigh(cov)\n                        ax = v[:, np.argmax(w)]\n                        if ax[2] < 0:\n                            ax = -ax\n                        mem['peg_axis'] = ax\n                        ext = centered @ ax\n                        mem['peg_len'] = float(ext.max() - ext.min())\n                    except Exception:\n                        pass\n                if len(blk_pts) > 20:\n                    bc = blk_pts.mean(axis=0)\n                    mem['block_center'] = bc\n                    # Estimate yaw from xy extent\n                    xy = blk_pts[:, :2] - bc[:2]\n                    cov = xy.T @ xy\n                    try:\n                        w, v = np.linalg.eigh(cov)\n                        ax = v[:, np.argmax(w)]\n                        mem['block_yaw'] = float(np.arctan2(ax[1], ax[0]))\n                        ext = xy @ ax\n                        mem['block_size'] = float(ext.max() - ext.min())\n                    except Exception:\n                        pass\n\n    # Determine grasp point: near one end of peg, on the orange end\n    if mem['peg_center'] is not None and mem['peg_axis'] is not None:\n        pc = mem['peg_center']\n        ax = mem['peg_axis']\n        L = mem['peg_len']\n        # Orange end: find which end has more orange pixels via mask\n        # Use cloud-based: assume orange end is the one closer to block? No.\n        # Use color mask on base camera\n        try:\n            cam2 = obs.cameras['base_camera']\n            m = seg_cloud(cam2, orange_mask)\n            if m.sum() > 30:\n                oc = robot.point_cloud(cam2, m)\n                if oc is not None and len(oc) > 10:\n                    oc_mean = oc.mean(axis=0)\n                    e1 = pc + ax * (L * 0.5)\n                    e2 = pc - ax * (L * 0.5)\n                    if np.linalg.norm(e1 - oc_mean) < np.linalg.norm(e2 - oc_mean):\n                        orange_end = e1\n                    else:\n                        orange_end = e2\n                    mem['orange_end'] = orange_end\n        except Exception:\n            pass\n        if 'orange_end' not in mem:\n            mem['orange_end'] = pc + ax * (L * 0.5)\n        # Grasp point: back from orange end by 0.4*L (so tip protrudes)\n        oe = mem['orange_end']\n        gp = oe - ax * (L * 0.35)\n        gp[2] = max(gp[2], 0.02)\n        mem['grasp_pt'] = gp\n        # Grasp orientation: fingers close along local Y, tool +Z toward fingers\n        # We want to approach from above, gripping the peg across its width.\n        # Tool +Z points down (-z table), fingers close along peg axis? \n        # Fingers close along local Y. To grip a horizontal cylinder/box,\n        # approach from top with +Z down, and local Y aligned with peg axis\n        # so fingers close across the width... actually fingers close along Y,\n        # so Y should be perpendicular to peg axis (across width).\n        # Approach from above: tool Z = -table Z. Then Y = peg axis.\n        zt = np.array([0.0, 0.0, -1.0])\n        yt = ax.copy()\n        yt[2] = 0.0\n        n = np.linalg.norm(yt)\n        if n < 1e-3:\n            yt = np.array([0.0, 1.0, 0.0])\n        else:\n            yt = yt / n\n        xt = np.cross(yt, zt)\n        xt = xt / (np.linalg.norm(xt) + 1e-9)\n        yt = np.cross(zt, xt)\n        R = np.column_stack([xt, yt, zt])\n        mem['grasp_R'] = R\n        mem['grasp_axis'] = ax\n\n    # Opening center: on top of block, offset toward peg side\n    if mem['block_center'] is not None:\n        bc = mem['block_center']\n        # Opening is on top face, roughly centered but offset toward -y\n        # The block is on +y side, peg on -y. Opening offset toward -y.\n        yaw = mem['block_yaw']\n        # Offset direction: toward -y in table frame (toward peg)\n        off = np.array([0.0, -1.0, 0.0])\n        # Rotate into block frame? Opening is offset square, likely centered.\n        # Use block center top as opening center.\n        oc = bc.copy()\n        oc[2] = bc[2] + mem['block_size'] * 0.5\n        mem['opening_center'] = oc\n\n    mem['phase_done'] = True\n    return (np.zeros(7, dtype=np.float64), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    import numpy as np\n\n    if 'grasp_pt' not in mem or mem['grasp_pt'] is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    gp = mem['grasp_pt']\n    R = mem.get('grasp_R', None)\n\n    # Approach: lift above grasp point first, then descend\n    approach_h = 0.10\n    hover = gp + np.array([0.0, 0.0, approach_h])\n\n    if tick < 12:\n        target = hover\n        grip = robot.OPEN\n    elif tick < 24:\n        # Descend\n        frac = (tick - 12) / 12.0\n        target = hover + (gp - hover) * frac\n        grip = robot.OPEN\n    elif tick < 32:\n        target = gp\n        grip = robot.CLOSE\n    elif tick < 40:\n        # Lift\n        target = gp + np.array([0.0, 0.0, 0.06])\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    if R is not None:\n        action = robot.move(qpos, target, R, grip=grip)\n    else:\n        action = robot.move(qpos, target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef transport(obs, mem, tick, cycle):\n    import numpy as np\n\n    if 'opening_center' not in mem or mem['opening_center'] is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    oc = mem['opening_center']\n    gp = mem.get('grasp_pt', np.zeros(3))\n    ax = mem.get('grasp_axis', np.array([1.0, 0.0, 0.0]))\n\n    # We need to insert horizontally: peg axis horizontal, orange end toward block.\n    # The peg is held with axis = ax. We want orange end pointing toward +y (block).\n    # Rotate peg so its axis aligns with +y direction.\n    # Target: peg axis = +y, tool Z down, Y = peg axis\n    zt = np.array([0.0, 0.0, -1.0])\n    yt = np.array([0.0, 1.0, 0.0])\n    xt = np.cross(yt, zt)\n    xt = xt / (np.linalg.norm(xt) + 1e-9)\n    yt = np.cross(zt, xt)\n    R_target = np.column_stack([xt, yt, zt])\n\n    # Pre-insertion: position peg tip just before opening, at opening height\n    # Peg tip is orange end. Held at grasp point, tip offset along +y by ~0.35*L\n    L = mem.get('peg_len', 0.21)\n    tip_offset = L * 0.35\n    # Insertion point: opening center, but approach from -y side\n    insert_y = oc[1] - 0.05\n    pre_pos = np.array([oc[0], insert_y, oc[2]])\n    # Grasp point relative to tip: tip is at grasp + tip_offset along peg axis\n    # When peg axis = +y, tip = grasp + [0, tip_offset, 0]\n    # So grasp = pre_pos - [0, tip_offset, 0]\n    target_pre = pre_pos - np.array([0.0, tip_offset, 0.0])\n\n    if tick < 20:\n        # Move to pre-insertion pose\n        target = target_pre\n        grip = robot.CLOSE\n    elif tick < 40:\n        # Insert: advance along +y\n        frac = (tick - 20) / 20.0\n        advance = 0.5 * L * frac\n        target = target_pre + np.array([0.0, advance, 0.0])\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    action = robot.move(qpos, target, R_target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef place(obs, mem, tick, cycle):\n    import numpy as np\n\n    qpos = obs.qpos\n    gp = mem.get('grasp_pt', np.zeros(3))\n\n    if tick < 10:\n        # Open gripper\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 20:\n        # Retract upward\n        target = gp + np.array([0.0, 0.0, 0.10])\n        action = robot.move(qpos, target, grip=robot.OPEN)\n        return (np.asarray(action, dtype=np.float64), False)\n    else:\n        return (robot.gripper(robot.OPEN), True)\n```",
+        "input_tokens": 1003,
+        "output_tokens": 2966,
+        "seconds": 9.120968464994803
+      },
+      "decision": {
+        "slot": 1,
+        "parent": null,
+        "operation": "initialize",
+        "status": "evaluated",
+        "policy": "candidate:2a4ea757ed0fc8fc1862830b4a4b0229da97521b8925377621f1d5ae65f2668f",
+        "successes": 0,
+        "progress": 1128,
+        "behavior": "978247ea6d7a785f1ee4a9d6c4f8aa6e3615e0905aa4952f0c96b9f06a559759",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 19
+            },
+            "closest_mm": 12,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 20,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 62,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 17,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 21
+            },
+            "closest_mm": 17,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 39,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 185,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 194,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 22
+            },
+            "closest_mm": 33,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 18,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 82,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 125,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 20
+            },
+            "closest_mm": 22,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 16,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 59,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 18,
+            "rise_mm": 0
+          }
+        ]
+      }
+    },
+    {
+      "request": "b8ed4c4d073bafd6ba9a449731a7b9d207bdbe36083a557cb207025ed05fcd1e",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "```python\ndef perceive(obs, mem, tick, cycle):\n    # Locate peg (orange+white) and tan block from the base camera.\n    if 'peg' not in mem:\n        mem['peg'] = None\n        mem['block'] = None\n        mem['block_yaw'] = 0.0\n        mem['opening'] = None\n        mem['phase_plan'] = None\n        mem['attempt'] = 0\n    cam = obs.cameras['base_camera']\n    rgb = cam.rgb\n    depth = cam.depth_m\n    # Color masks in RGB.\n    r = rgb[:, :, 0].astype(np.float32)\n    g = rgb[:, :, 1].astype(np.float32)\n    b = rgb[:, :, 2].astype(np.float32)\n    orange = (r > 120) & (g > 40) & (g < 160) & (b < 90) & (r > g + 30)\n    tan = (r > 120) & (g > 100) & (b > 60) & (b < 160) & (np.abs(r - g) < 60) & (r > b + 20)\n    white = (r > 150) & (g > 150) & (b > 150)\n    peg_mask = orange | white\n    # Keep peg on negative-y side, block on positive-y side.\n    if peg_mask.sum() > 30:\n        pts = robot.point_cloud(cam, peg_mask)\n        if pts is not None and len(pts) > 20:\n            # Peg lies on table; use z near table.\n            low = pts[pts[:, 2] < 0.06]\n            if len(low) > 10:\n                mem['peg'] = low.mean(axis=0)\n                # Estimate long axis via PCA on XY.\n                xy = low[:, :2] - low[:, :2].mean(axis=0)\n                cov = xy.T @ xy\n                evals, evecs = np.linalg.eigh(cov)\n                axis = evecs[:, np.argmax(evals)]\n                mem['peg_axis'] = axis / (np.linalg.norm(axis) + 1e-9)\n                # Orange end location.\n                if orange.sum() > 20:\n                    opts = robot.point_cloud(cam, orange)\n                    if opts is not None and len(opts) > 10:\n                        mem['orange_center'] = opts.mean(axis=0)\n    if tan.sum() > 50:\n        pts = robot.point_cloud(cam, tan)\n        if pts is not None and len(pts) > 30:\n            high = pts[pts[:, 2] > 0.02]\n            if len(high) > 20:\n                mem['block'] = high.mean(axis=0)\n                try:\n                    bp = robot.box_pose(cam, tan, np.array([0.21, 0.21, 0.08]), support_z=0.0)\n                except Exception:\n                    bp = None\n                if bp is not None:\n                    mem['block_pose'] = bp\n                    yaw = np.arctan2(bp[1, 0], bp[0, 0])\n                    mem['block_yaw'] = yaw\n                    mem['block_center'] = bp[:3, 3]\n    # Decide plan.\n    if mem['peg'] is not None and mem['block'] is not None:\n        mem['phase_plan'] = 'go'\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    # Move above peg, align gripper to peg axis, descend, close.\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    tp = tool[:3, 3]\n    peg = mem.get('peg')\n    if peg is None:\n        return (np.zeros(7), True)\n    axis = mem.get('peg_axis', np.array([1.0, 0.0]))\n    # Grasp point: slightly toward orange end.\n    oc = mem.get('orange_center', peg)\n    grasp_xy = 0.5 * (peg[:2] + oc[:2])\n    # Approach from above.\n    hover = np.array([grasp_xy[0], grasp_xy[1], 0.10])\n    down = np.array([grasp_xy[0], grasp_xy[1], 0.025])\n    # Orientation: tool +Z down, fingers close along peg axis.\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([axis[0], axis[1], 0.0])\n    yc = yc / (np.linalg.norm(yc) + 1e-9)\n    xc = np.cross(yc, zc)\n    xc = xc / (np.linalg.norm(xc) + 1e-9)\n    yc = np.cross(zc, xc)\n    rot = np.column_stack([xc, yc, zc])\n    if tick < 6:\n        act = robot.move(qpos, hover, rot, grip=robot.OPEN)\n        return (act, False)\n    if tick < 14:\n        act = robot.move(qpos, down, rot, grip=robot.OPEN)\n        return (act, False)\n    if tick < 20:\n        act = robot.gripper(robot.CLOSE)\n        return (act, False)\n    mem['grasp_rot'] = rot\n    mem['grasp_xy'] = grasp_xy\n    return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    peg = mem.get('peg')\n    block = mem.get('block')\n    if peg is None or block is None:\n        return (np.zeros(7), True)\n    # Lift peg, then move to block opening approach.\n    lift = np.array([mem['grasp_xy'][0], mem['grasp_xy'][1], 0.12])\n    rot = mem.get('grasp_rot')\n    if rot is None:\n        rot = np.eye(3)\n    # Target: block center, approach from negative-y side, peg horizontal.\n    bc = mem.get('block_center', block)\n    yaw = mem.get('block_yaw', 0.0)\n    # Opening faces -y (toward peg). Insert along +y.\n    approach = np.array([bc[0], bc[1] - 0.20, bc[2] + 0.02])\n    if tick < 8:\n        act = robot.move(qpos, lift, rot, grip=robot.CLOSE)\n        return (act, False)\n    if tick < 30:\n        act = robot.move(qpos, approach, rot, grip=robot.CLOSE)\n        return (act, False)\n    mem['approach'] = approach\n    mem['block_center'] = bc\n    return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    bc = mem.get('block_center')\n    approach = mem.get('approach')\n    rot = mem.get('grasp_rot')\n    if bc is None or approach is None or rot is None:\n        return (np.zeros(7), True)\n    # Insert along +y by ~half block length (0.10 m from face).\n    insert = np.array([bc[0], bc[1] - 0.02, bc[2] + 0.02])\n    if tick < 10:\n        act = robot.move(qpos, insert, rot, grip=robot.CLOSE)\n        return (act, False)\n    if tick < 16:\n        act = robot.gripper(robot.OPEN)\n        return (act, False)\n    if tick < 22:\n        # Retract.\n        back = np.array([bc[0], bc[1] - 0.20, bc[2] + 0.10])\n        act = robot.move(qpos, back, rot, grip=robot.OPEN)\n        return (act, False)\n    return (np.zeros(7), True)\n```",
+        "input_tokens": 1003,
+        "output_tokens": 1837,
+        "seconds": 5.458096818008926
+      },
+      "decision": {
+        "slot": 2,
+        "parent": null,
+        "operation": "initialize",
+        "status": "evaluated",
+        "policy": "candidate:f1c12a0e6f78fc4863a02490e2f61d739057106db8e6dcf3250f426390c0566a",
+        "successes": 0,
+        "progress": 865,
+        "behavior": "f2b6aa502d328591929691f98678c256eed858b4a65cead5ecad0b2210f82909",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 8
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 21,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 163,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 20,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 51,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 20,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 146,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 20,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 60,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 20,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 115,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 20,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 52,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 21,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 145,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 20,
+            "rise_mm": 0
+          }
+        ]
+      }
+    },
+    {
+      "request": "1b93d317eda0d694fb258e9a67d5ecaa3ee38a83658703586d9f54446c953cb2",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    import numpy as np\n\n    def orange_mask(r, g, b):\n        return (r > 110) & (g > 30) & (g < 180) & (b < 100) & (r > g + 35) & (r > b + 60)\n\n    def tan_mask(r, g, b):\n        return (r > 100) & (r < 215) & (g > 80) & (g < 185) & (b > 40) & (b < 150) & (g > b + 15) & (r > b + 25) & (np.abs(r - g) < 70)\n\n    def white_mask(r, g, b):\n        return (r > 140) & (g > 140) & (b > 140) & (np.abs(r - g) < 35) & (np.abs(g - b) < 35) & (np.abs(r - b) < 35)\n\n    if 'init' not in mem:\n        mem['init'] = True\n        mem['peg_center'] = None\n        mem['peg_axis'] = None\n        mem['peg_len'] = 0.21\n        mem['peg_thick'] = 0.04\n        mem['orange_end'] = None\n        mem['block_center'] = None\n        mem['block_yaw'] = 0.0\n        mem['block_size'] = 0.21\n        mem['opening_center'] = None\n        mem['grasp_pt'] = None\n        mem['grasp_R'] = None\n        mem['grasp_axis'] = None\n        mem['grasp_offset'] = 0.0\n\n    cam = obs.cameras['base_camera']\n    cloud = robot.point_cloud(cam)\n\n    if cloud is not None and len(cloud) > 50:\n        z = cloud[:, 2]\n        obj = cloud[z > 0.012]\n        if len(obj) > 30:\n            y = obj[:, 1]\n            peg_pts = obj[y < 0.0]\n            blk_pts = obj[y > 0.0]\n            if len(peg_pts) > 20:\n                pc = peg_pts.mean(axis=0)\n                mem['peg_center'] = pc\n                centered = peg_pts - pc\n                cov = centered.T @ centered\n                w, v = np.linalg.eigh(cov)\n                ax = v[:, np.argmax(w)]\n                if ax[2] < 0:\n                    ax = -ax\n                mem['peg_axis'] = ax\n                ext = centered @ ax\n                mem['peg_len'] = float(ext.max() - ext.min())\n                # thickness from second axis\n                ax2 = v[:, np.argsort(w)[-2]]\n                ext2 = centered @ ax2\n                mem['peg_thick'] = float(ext2.max() - ext2.min())\n            if len(blk_pts) > 20:\n                bc = blk_pts.mean(axis=0)\n                mem['block_center'] = bc\n                xy = blk_pts[:, :2] - bc[:2]\n                cov = xy.T @ xy\n                w, v = np.linalg.eigh(cov)\n                ax = v[:, np.argmax(w)]\n                mem['block_yaw'] = float(np.arctan2(ax[1], ax[0]))\n                ext = xy @ ax\n                mem['block_size'] = float(ext.max() - ext.min())\n\n    # Orange end detection via color mask\n    if mem['peg_center'] is not None and mem['peg_axis'] is not None:\n        pc = mem['peg_center']\n        ax = mem['peg_axis']\n        L = mem['peg_len']\n        orange_end = None\n        for camname in ('base_camera', 'hand_camera'):\n            cam2 = obs.cameras[camname]\n            rgb = cam2.rgb\n            r = rgb[:, :, 0].astype(np.float32)\n            g = rgb[:, :, 1].astype(np.float32)\n            b = rgb[:, :, 2].astype(np.float32)\n            m = orange_mask(r, g, b)\n            if m.sum() > 25:\n                oc = robot.point_cloud(cam2, m)\n                if oc is not None and len(oc) > 8:\n                    oc_mean = oc.mean(axis=0)\n                    e1 = pc + ax * (L * 0.5)\n                    e2 = pc - ax * (L * 0.5)\n                    if np.linalg.norm(e1 - oc_mean) < np.linalg.norm(e2 - oc_mean):\n                        orange_end = e1\n                    else:\n                        orange_end = e2\n                    break\n        if orange_end is None:\n            # fallback: assume orange end is toward block (+y side of peg)\n            e1 = pc + ax * (L * 0.5)\n            e2 = pc - ax * (L * 0.5)\n            if e1[1] > e2[1]:\n                orange_end = e1\n            else:\n                orange_end = e2\n        mem['orange_end'] = orange_end\n\n        # Grasp point: back from orange end along axis so tip protrudes\n        oe = orange_end\n        # direction from orange end toward peg body\n        body_dir = -ax if np.dot(oe - pc, ax) > 0 else ax\n        # grasp offset from orange tip\n        goff = min(L * 0.30, 0.06)\n        gp = oe + body_dir * goff\n        gp[2] = max(gp[2], 0.02)\n        mem['grasp_pt'] = gp\n        mem['grasp_offset'] = goff\n\n        # Orientation: approach from above, tool Z down, fingers close along peg axis\n        zt = np.array([0.0, 0.0, -1.0])\n        yt = ax.copy()\n        yt[2] = 0.0\n        n = np.linalg.norm(yt)\n        if n < 1e-3:\n            yt = np.array([0.0, 1.0, 0.0])\n        else:\n            yt = yt / n\n        xt = np.cross(yt, zt)\n        xt = xt / (np.linalg.norm(xt) + 1e-9)\n        yt = np.cross(zt, xt)\n        R = np.column_stack([xt, yt, zt])\n        mem['grasp_R'] = R\n        mem['grasp_axis'] = ax\n\n    if mem['block_center'] is not None:\n        bc = mem['block_center']\n        oc = bc.copy()\n        oc[2] = bc[2] + mem['block_size'] * 0.5\n        mem['opening_center'] = oc\n\n    return (np.zeros(7, dtype=np.float64), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    import numpy as np\n\n    if mem.get('grasp_pt') is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    gp = mem['grasp_pt']\n    R = mem.get('grasp_R', None)\n    thick = mem.get('peg_thick', 0.04)\n    # hover height above peg top\n    hover_h = max(0.06, thick + 0.04)\n    hover = gp + np.array([0.0, 0.0, hover_h])\n    # descend target: slightly below peg center to grip mid-height\n    grip_target = gp.copy()\n    grip_target[2] = max(gp[2], thick * 0.5 + 0.005)\n\n    if tick < 14:\n        target = hover\n        grip = robot.OPEN\n    elif tick < 26:\n        frac = (tick - 14) / 12.0\n        target = hover + (grip_target - hover) * frac\n        grip = robot.OPEN\n    elif tick < 34:\n        target = grip_target\n        grip = robot.CLOSE\n    elif tick < 44:\n        target = grip_target + np.array([0.0, 0.0, 0.07])\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    if R is not None:\n        action = robot.move(qpos, target, R, grip=grip)\n    else:\n        action = robot.move(qpos, target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef transport(obs, mem, tick, cycle):\n    import numpy as np\n\n    if mem.get('opening_center') is None or mem.get('grasp_pt') is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    oc = mem['opening_center']\n    L = mem.get('peg_len', 0.21)\n    goff = mem.get('grasp_offset', 0.06)\n    # tip protrudes from grasp point by goff along peg axis\n    tip_offset = goff\n\n    # Target orientation: peg axis along +y (toward block), tool Z down\n    zt = np.array([0.0, 0.0, -1.0])\n    yt = np.array([0.0, 1.0, 0.0])\n    xt = np.cross(yt, zt)\n    xt = xt / (np.linalg.norm(xt) + 1e-9)\n    yt = np.cross(zt, xt)\n    R_target = np.column_stack([xt, yt, zt])\n\n    # Insertion: tip should reach halfway through block along +y\n    # Opening center oc; block extends along y. Advance tip to oc[1] + block_size*0.25\n    block_size = mem.get('block_size', 0.21)\n    half_advance = block_size * 0.25\n    # tip target y\n    tip_y_target = oc[1] + half_advance\n    # start tip just before opening\n    tip_y_start = oc[1] - 0.06\n    # grasp point y = tip_y - tip_offset (since tip is ahead along +y)\n    grasp_y_start = tip_y_start - tip_offset\n    grasp_y_end = tip_y_target - tip_offset\n    z_target = oc[2]\n\n    pre_pos = np.array([oc[0], grasp_y_start, z_target])\n    end_pos = np.array([oc[0], grasp_y_end, z_target])\n\n    if tick < 18:\n        target = pre_pos\n        grip = robot.CLOSE\n    elif tick < 40:\n        frac = (tick - 18) / 22.0\n        target = pre_pos + (end_pos - pre_pos) * frac\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    action = robot.move(qpos, target, R_target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef place(obs, mem, tick, cycle):\n    import numpy as np\n\n    qpos = obs.qpos\n    oc = mem.get('opening_center', np.zeros(3))\n    L = mem.get('peg_len', 0.21)\n    goff = mem.get('grasp_offset', 0.06)\n\n    if tick < 6:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 20:\n        # retract along -y (pull back) and up\n        target = np.array([oc[0], oc[1] - 0.10, oc[2] + 0.08])\n        action = robot.move(qpos, target, grip=robot.OPEN)\n        return (np.asarray(action, dtype=np.float64), False)\n    else:\n        return (robot.gripper(robot.OPEN), True)",
+        "input_tokens": 4456,
+        "output_tokens": 2730,
+        "seconds": 7.0248683969984995
+      },
+      "decision": {
+        "slot": 3,
+        "parent": 1,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:23229d06d10b1f02667d1c0b444e0505cb72823e1b87b38ee147cb5d032df310",
+        "successes": 0,
+        "progress": 862,
+        "behavior": "7c8f752981f6ebea39360e95382871b98dd1b03cddcf2328e25d5f02629305d8",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 52,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 97,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 61,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 106,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 69,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 100,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 243,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 194,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 73,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 114,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 155,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 175,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 65,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 115,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 63,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 105,
+            "rise_mm": 0
+          }
+        ]
+      }
+    },
+    {
+      "request": "c31c527d12a64c7c9d259c5563825a4c24de46deed611543136c937a05977bf3",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    # Locate peg (orange+white) and tan block from base camera; estimate\n    # peg long axis, orange end, block center and yaw. Cache in mem.\n    cam = obs.cameras['base_camera']\n    rgb = cam.rgb\n    r = rgb[:, :, 0].astype(np.float32)\n    g = rgb[:, :, 1].astype(np.float32)\n    b = rgb[:, :, 2].astype(np.float32)\n    orange = (r > 110) & (g > 35) & (g < 170) & (b < 100) & (r > g + 25) & (r > b + 60)\n    white = (r > 140) & (g > 140) & (b > 140) & (np.abs(r - b) < 40)\n    tan = (r > 110) & (g > 90) & (b > 50) & (b < 170) & (np.abs(r - g) < 70) & (r > b + 15) & (g > b + 5)\n    peg_mask = orange | white\n\n    if 'peg_xy' not in mem:\n        mem['peg_xy'] = None\n        mem['peg_axis'] = np.array([1.0, 0.0])\n        mem['orange_xy'] = None\n        mem['block_xy'] = None\n        mem['block_z'] = 0.04\n        mem['block_yaw'] = 0.0\n        mem['have_peg'] = False\n        mem['have_block'] = False\n        mem['attempt'] = 0\n\n    # Peg estimate.\n    if peg_mask.sum() > 40:\n        pts = robot.point_cloud(cam, peg_mask)\n        if pts is not None and len(pts) > 25:\n            low = pts[pts[:, 2] < 0.07]\n            if len(low) > 15:\n                c = low.mean(axis=0)\n                xy = low[:, :2] - c[:2]\n                cov = xy.T @ xy\n                evals, evecs = np.linalg.eigh(cov)\n                axis = evecs[:, np.argmax(evals)]\n                n = np.linalg.norm(axis)\n                if n > 1e-6:\n                    axis = axis / n\n                mem['peg_axis'] = axis\n                mem['peg_xy'] = c[:2]\n                mem['have_peg'] = True\n    if orange.sum() > 25:\n        opts = robot.point_cloud(cam, orange)\n        if opts is not None and len(opts) > 12:\n            lowo = opts[opts[:, 2] < 0.07]\n            if len(lowo) > 8:\n                mem['orange_xy'] = lowo.mean(axis=0)[:2]\n\n    # Block estimate.\n    if tan.sum() > 60:\n        pts = robot.point_cloud(cam, tan)\n        if pts is not None and len(pts) > 40:\n            high = pts[pts[:, 2] > 0.015]\n            if len(high) > 25:\n                mem['block_xy'] = high.mean(axis=0)[:2]\n                mem['block_z'] = float(np.median(high[:, 2]))\n                mem['have_block'] = True\n                bp = robot.box_pose(cam, tan, np.array([0.21, 0.21, 0.06]), support_z=0.0)\n                if bp is not None:\n                    yaw = np.arctan2(bp[1, 0], bp[0, 0])\n                    # Snap to nearest 90 deg to disambiguate square top.\n                    q = np.round(yaw / (np.pi / 2.0)) * (np.pi / 2.0)\n                    mem['block_yaw'] = q\n                    mem['block_xy'] = bp[:2, 3]\n                    mem['block_z'] = float(bp[2, 3])\n\n    # Done when we have both; otherwise keep looking a few ticks.\n    if mem['have_peg'] and mem['have_block']:\n        return (np.zeros(7), True)\n    if tick > 12 and (mem['have_peg'] or mem['have_block']):\n        return (np.zeros(7), True)\n    return (np.zeros(7), False)\n\n\ndef grasp(obs, mem, tick, cycle):\n    # Align gripper so fingers close across peg axis, descend, close.\n    qpos = obs.qpos\n    peg_xy = mem.get('peg_xy')\n    if peg_xy is None:\n        return (np.zeros(7), True)\n    axis = mem.get('peg_axis', np.array([1.0, 0.0]))\n    axis = axis / (np.linalg.norm(axis) + 1e-9)\n    orange_xy = mem.get('orange_xy')\n    # Grasp near the orange end but a bit inboard so fingers straddle peg.\n    if orange_xy is not None:\n        # Move from peg center toward orange end by ~0.03 m.\n        d = orange_xy - peg_xy\n        nd = np.linalg.norm(d)\n        if nd > 1e-6:\n            d = d / nd\n        else:\n            d = axis\n        gxy = peg_xy + d * 0.03\n    else:\n        gxy = peg_xy + axis * 0.03\n    # Orientation: tool +Z down, fingers close along peg axis (local Y).\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([axis[0], axis[1], 0.0])\n    yc = yc / (np.linalg.norm(yc) + 1e-9)\n    xc = np.cross(yc, zc)\n    xc = xc / (np.linalg.norm(xc) + 1e-9)\n    yc = np.cross(zc, xc)\n    rot = np.column_stack([xc, yc, zc])\n\n    hover = np.array([gxy[0], gxy[1], 0.11])\n    down = np.array([gxy[0], gxy[1], 0.035])\n    # Reachability check for the descent pose.\n    if tick == 0:\n        ik = robot.ik(qpos, down, rot)\n        if ik is None:\n            # Fall back to a higher grasp point.\n            down = np.array([gxy[0], gxy[1], 0.05])\n    if tick < 8:\n        act = robot.move(qpos, hover, rot, grip=robot.OPEN)\n        return (act, False)\n    if tick < 18:\n        act = robot.move(qpos, down, rot, grip=robot.OPEN)\n        return (act, False)\n    if tick < 26:\n        act = robot.gripper(robot.CLOSE)\n        return (act, False)\n    mem['grasp_rot'] = rot\n    mem['grasp_xy'] = gxy\n    mem['grasp_axis'] = axis\n    return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    # Lift, then move to a staging point on the -y side of the block,\n    # with peg horizontal pointing along +y toward the opening.\n    qpos = obs.qpos\n    gxy = mem.get('grasp_xy')\n    if gxy is None:\n        return (np.zeros(7), True)\n    axis = mem.get('grasp_axis', np.array([1.0, 0.0]))\n    bx, by = mem.get('block_xy', np.array([0.0, 0.2]))\n    bz = mem.get('block_z', 0.04)\n    yaw = mem.get('block_yaw', 0.0)\n    # Opening axis: along block local +y after yaw. We insert along +y in\n    # table frame if yaw is 0; otherwise rotate.\n    fwd = np.array([-np.sin(yaw), np.cos(yaw)])\n    fwd = fwd / (np.linalg.norm(fwd) + 1e-9)\n    # Peg long axis should align with insertion direction. We need the\n    # gripper's local Y (finger closing axis) perpendicular to insertion,\n    # and local Z pointing along -insertion? Actually the peg is held along\n    # its long axis = finger closing axis (local Y). So local Y = peg axis,\n    # and we want peg axis parallel to insertion direction fwd.\n    yc = np.array([fwd[0], fwd[1], 0.0])\n    zc = np.array([0.0, 0.0, -1.0])\n    xc = np.cross(yc, zc)\n    xc = xc / (np.linalg.norm(xc) + 1e-9)\n    yc = np.cross(zc, xc)\n    rot = np.column_stack([xc, yc, zc])\n\n    lift = np.array([gxy[0], gxy[1], 0.12])\n    # Staging point: back off from block face along -fwd by ~0.12 m,\n    # at block top height + small clearance.\n    stage = np.array([bx - fwd[0] * 0.12, by - fwd[1] * 0.12, bz + 0.03])\n    if tick < 10:\n        act = robot.move(qpos, lift, rot, grip=robot.CLOSE)\n        return (act, False)\n    if tick < 30:\n        act = robot.move(qpos, stage, rot, grip=robot.CLOSE)\n        return (act, False)\n    mem['stage'] = stage\n    mem['insert_dir'] = fwd\n    mem['insert_rot'] = rot\n    mem['block_xy2'] = np.array([bx, by])\n    mem['block_z2'] = bz\n    return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    # Advance along +insertion direction to push peg tip halfway through.\n    qpos = obs.qpos\n    stage = mem.get('stage')\n    fwd = mem.get('insert_dir')\n    rot = mem.get('insert_rot')\n    if stage is None or fwd is None or rot is None:\n        return (np.zeros(7), True)\n    bx, by = mem.get('block_xy2', np.array([0.0, 0.2]))\n    bz = mem.get('block_z2', 0.04)\n    # Target: peg tip halfway into block. Peg length ~0.21, so advance\n    # from staging (0.12 back) by ~0.12 + 0.10 = 0.22 m along fwd.\n    # But we only need the tip to reach ~half block length from face.\n    # Face is at block center - half_length*fwd = bx - 0.105*fwd.\n    # Tip should reach center + 0.05*fwd. Staging tip is roughly at\n    # stage + 0.5*peg_len*fwd (peg extends forward from gripper).\n    # Advance by ~0.17 m to be safe.\n    target = np.array([stage[0] + fwd[0] * 0.17,\n                       stage[1] + fwd[1] * 0.17,\n                       bz + 0.03])\n    if tick < 14:\n        act = robot.move(qpos, target, rot, grip=robot.CLOSE)\n        return (act, False)\n    if tick < 20:\n        act = robot.gripper(robot.OPEN)\n        return (act, False)\n    if tick < 28:\n        back = np.array([stage[0], stage[1], stage[2] + 0.06])\n        act = robot.move(qpos, back, rot, grip=robot.OPEN)\n        return (act, False)\n    return (np.zeros(7), True)",
+        "input_tokens": 3318,
+        "output_tokens": 2742,
+        "seconds": 8.042362203996163
+      },
+      "decision": {
+        "slot": 4,
+        "parent": 2,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:192505e6ce1c6a62663c7df9056f5a551854c4b4cd1a6cc8eade55979c2e7d88",
+        "successes": 0,
+        "progress": 745,
+        "behavior": "3fc2acb16ebdcc9ed5b3a79a5691dfe32f8e00a02b4b81ef77ec0796008e2f87",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 11
+            },
+            "closest_mm": 9,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 44,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 182,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 30,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 74,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 30,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 178,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 30,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 87,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 30,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 139,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 30,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 40
+            },
+            "closest_mm": 10,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 30,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 176,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 30,
+            "rise_mm": 0
+          }
+        ]
+      }
+    },
+    {
+      "request": "696d56bc20bd64e0793e3b9ed1ff1f796738b3796232bcd82db7cbf1bc6c6979",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    import numpy as np\n\n    def orange_mask(r, g, b):\n        return (r > 110) & (g > 30) & (g < 180) & (b < 100) & (r > g + 35) & (r > b + 60)\n\n    if 'init' not in mem:\n        mem['init'] = True\n        mem['peg_center'] = None\n        mem['peg_axis'] = None\n        mem['peg_len'] = 0.21\n        mem['peg_thick'] = 0.04\n        mem['orange_end'] = None\n        mem['block_center'] = None\n        mem['block_yaw'] = 0.0\n        mem['block_size'] = 0.21\n        mem['opening_center'] = None\n        mem['grasp_pt'] = None\n        mem['grasp_R'] = None\n        mem['grasp_axis'] = None\n        mem['grasp_offset'] = 0.0\n        mem['tip_axis'] = None\n\n    cam = obs.cameras['base_camera']\n    cloud = robot.point_cloud(cam)\n\n    if cloud is not None and len(cloud) > 50:\n        z = cloud[:, 2]\n        obj = cloud[z > 0.012]\n        if len(obj) > 30:\n            y = obj[:, 1]\n            peg_pts = obj[y < 0.0]\n            blk_pts = obj[y > 0.0]\n            if len(peg_pts) > 20:\n                pc = peg_pts.mean(axis=0)\n                mem['peg_center'] = pc\n                centered = peg_pts - pc\n                cov = centered.T @ centered\n                w, v = np.linalg.eigh(cov)\n                ax = v[:, np.argmax(w)]\n                if ax[2] < 0:\n                    ax = -ax\n                # keep axis mostly horizontal\n                if abs(ax[2]) > 0.5:\n                    ax = np.array([1.0, 0.0, 0.0])\n                mem['peg_axis'] = ax\n                ext = centered @ ax\n                mem['peg_len'] = float(ext.max() - ext.min())\n                ax2 = v[:, np.argsort(w)[-2]]\n                ext2 = centered @ ax2\n                mem['peg_thick'] = float(ext2.max() - ext2.min())\n            if len(blk_pts) > 20:\n                bc = blk_pts.mean(axis=0)\n                mem['block_center'] = bc\n                xy = blk_pts[:, :2] - bc[:2]\n                cov = xy.T @ xy\n                w, v = np.linalg.eigh(cov)\n                ax = v[:, np.argmax(w)]\n                mem['block_yaw'] = float(np.arctan2(ax[1], ax[0]))\n                ext = xy @ ax\n                mem['block_size'] = float(ext.max() - ext.min())\n\n    if mem['peg_center'] is not None and mem['peg_axis'] is not None:\n        pc = mem['peg_center']\n        ax = mem['peg_axis']\n        L = mem['peg_len']\n        orange_end = None\n        for camname in ('base_camera', 'hand_camera'):\n            cam2 = obs.cameras[camname]\n            rgb = cam2.rgb\n            r = rgb[:, :, 0].astype(np.float32)\n            g = rgb[:, :, 1].astype(np.float32)\n            b = rgb[:, :, 2].astype(np.float32)\n            m = orange_mask(r, g, b)\n            if m.sum() > 25:\n                oc = robot.point_cloud(cam2, m)\n                if oc is not None and len(oc) > 8:\n                    oc_mean = oc.mean(axis=0)\n                    e1 = pc + ax * (L * 0.5)\n                    e2 = pc - ax * (L * 0.5)\n                    if np.linalg.norm(e1 - oc_mean) < np.linalg.norm(e2 - oc_mean):\n                        orange_end = e1\n                    else:\n                        orange_end = e2\n                    break\n        if orange_end is None:\n            e1 = pc + ax * (L * 0.5)\n            e2 = pc - ax * (L * 0.5)\n            if e1[1] > e2[1]:\n                orange_end = e1\n            else:\n                orange_end = e2\n        mem['orange_end'] = orange_end\n\n        oe = orange_end\n        body_dir = -ax if np.dot(oe - pc, ax) > 0 else ax\n        # direction from grasp toward orange tip (for insertion)\n        tip_dir = -body_dir\n        tip_dir[2] = 0.0\n        n = np.linalg.norm(tip_dir)\n        if n < 1e-3:\n            tip_dir = np.array([0.0, 1.0, 0.0])\n        else:\n            tip_dir = tip_dir / n\n        mem['tip_axis'] = tip_dir\n\n        goff = min(L * 0.30, 0.06)\n        gp = oe + body_dir * goff\n        gp[2] = max(gp[2], 0.02)\n        mem['grasp_pt'] = gp\n        mem['grasp_offset'] = goff\n\n        # Orientation: approach from above, tool Z down, fingers close along peg axis\n        zt = np.array([0.0, 0.0, -1.0])\n        yt = ax.copy()\n        yt[2] = 0.0\n        n = np.linalg.norm(yt)\n        if n < 1e-3:\n            yt = np.array([0.0, 1.0, 0.0])\n        else:\n            yt = yt / n\n        xt = np.cross(yt, zt)\n        xt = xt / (np.linalg.norm(xt) + 1e-9)\n        yt = np.cross(zt, xt)\n        R = np.column_stack([xt, yt, zt])\n        mem['grasp_R'] = R\n        mem['grasp_axis'] = ax\n\n    if mem['block_center'] is not None:\n        bc = mem['block_center']\n        oc = bc.copy()\n        oc[2] = bc[2] + mem['block_size'] * 0.5\n        mem['opening_center'] = oc\n\n    return (np.zeros(7, dtype=np.float64), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    import numpy as np\n\n    if mem.get('grasp_pt') is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    gp = mem['grasp_pt']\n    R = mem.get('grasp_R', None)\n    thick = mem.get('peg_thick', 0.04)\n    hover_h = max(0.06, thick + 0.04)\n    hover = gp + np.array([0.0, 0.0, hover_h])\n    grip_target = gp.copy()\n    grip_target[2] = max(gp[2], thick * 0.5 + 0.005)\n\n    if tick < 16:\n        target = hover\n        grip = robot.OPEN\n    elif tick < 30:\n        frac = (tick - 16) / 14.0\n        target = hover + (grip_target - hover) * frac\n        grip = robot.OPEN\n    elif tick < 40:\n        target = grip_target\n        grip = robot.CLOSE\n    elif tick < 52:\n        target = grip_target + np.array([0.0, 0.0, 0.08])\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    if R is not None:\n        action = robot.move(qpos, target, R, grip=grip)\n    else:\n        action = robot.move(qpos, target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef transport(obs, mem, tick, cycle):\n    import numpy as np\n\n    if mem.get('opening_center') is None or mem.get('grasp_pt') is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    oc = mem['opening_center']\n    goff = mem.get('grasp_offset', 0.06)\n    tip_dir = mem.get('tip_axis', np.array([0.0, 1.0, 0.0]))\n    block_size = mem.get('block_size', 0.21)\n\n    # Orient peg axis along +y toward block, tool Z down\n    zt = np.array([0.0, 0.0, -1.0])\n    yt = np.array([0.0, 1.0, 0.0])\n    xt = np.cross(yt, zt)\n    xt = xt / (np.linalg.norm(xt) + 1e-9)\n    yt = np.cross(zt, xt)\n    R_target = np.column_stack([xt, yt, zt])\n\n    # tip protrudes from grasp point by goff along +y\n    tip_y_target = oc[1] + block_size * 0.25\n    tip_y_start = oc[1] - 0.08\n    grasp_y_start = tip_y_start - goff\n    grasp_y_end = tip_y_target - goff\n    z_target = oc[2]\n\n    pre_pos = np.array([oc[0], grasp_y_start, z_target])\n    end_pos = np.array([oc[0], grasp_y_end, z_target])\n\n    if tick < 20:\n        target = pre_pos\n        grip = robot.CLOSE\n    elif tick < 46:\n        frac = (tick - 20) / 26.0\n        target = pre_pos + (end_pos - pre_pos) * frac\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    action = robot.move(qpos, target, R_target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef place(obs, mem, tick, cycle):\n    import numpy as np\n\n    qpos = obs.qpos\n    oc = mem.get('opening_center', np.zeros(3))\n\n    if tick < 6:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 22:\n        target = np.array([oc[0], oc[1] - 0.10, oc[2] + 0.08])\n        action = robot.move(qpos, target, grip=robot.OPEN)\n        return (np.asarray(action, dtype=np.float64), False)\n    else:\n        return (robot.gripper(robot.OPEN), True)",
+        "input_tokens": 4212,
+        "output_tokens": 2510,
+        "seconds": 5.763958284005639
+      },
+      "decision": {
+        "slot": 5,
+        "parent": 3,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:f8657e3f7a7da770deb0d6cc66f3aabe7b9e7eaaa43cce57407b1f5d40a8ea90",
+        "successes": 0,
+        "progress": 555,
+        "behavior": "a7e5c9dfc6b438cf987c44d5dc40081b4f072aa3bb73f31f3f42cfc7975c31f1",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 101,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 146,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 171,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 151,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 157,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 165,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 143,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 157,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 135,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 130,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 61,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 110,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 138,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 175,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 139,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 161,
+            "rise_mm": 0
+          }
+        ]
+      }
+    },
+    {
+      "request": "1c61a548ad811404ee029f5acdfc655339f9d2e818cf9e8c751e81d75032bdc1",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    import numpy as np\n\n    def orange_mask(r, g, b):\n        return (r > 110) & (g > 35) & (g < 175) & (b < 95) & (r > g + 35) & (r > b + 60)\n\n    def tan_mask(r, g, b):\n        return (r > 100) & (r < 215) & (g > 85) & (g < 185) & (b > 45) & (b < 150) & (g > b + 15) & (r > b + 25)\n\n    def white_mask(r, g, b):\n        return (r > 145) & (g > 145) & (b > 145) & (np.abs(r - g) < 32) & (np.abs(g - b) < 32)\n\n    if 'init' not in mem:\n        mem['init'] = True\n        mem['peg_center'] = None\n        mem['peg_axis'] = None\n        mem['peg_len'] = 0.21\n        mem['peg_thick'] = 0.04\n        mem['orange_end'] = None\n        mem['block_center'] = None\n        mem['block_yaw'] = 0.0\n        mem['block_size'] = 0.21\n        mem['opening_center'] = None\n        mem['grasp_pt'] = None\n        mem['grasp_R'] = None\n        mem['grasp_axis'] = None\n        mem['tip_offset'] = 0.10\n\n    cam = obs.cameras['base_camera']\n    cloud = robot.point_cloud(cam)\n    if cloud is None or len(cloud) < 50:\n        cam = obs.cameras['hand_camera']\n        cloud = robot.point_cloud(cam)\n\n    peg_pts = None\n    blk_pts = None\n    if cloud is not None and len(cloud) > 50:\n        z = cloud[:, 2]\n        obj = cloud[z > 0.012]\n        if len(obj) > 30:\n            y = obj[:, 1]\n            p = obj[y < -0.01]\n            b = obj[y > 0.01]\n            if len(p) > 15:\n                peg_pts = p\n            if len(b) > 15:\n                blk_pts = b\n\n    # Refine peg with orange+white color evidence\n    if peg_pts is None:\n        m = orange_mask(cam.rgb[:, :, 0].astype(np.float32),\n                        cam.rgb[:, :, 1].astype(np.float32),\n                        cam.rgb[:, :, 2].astype(np.float32))\n        if m.sum() > 30:\n            oc = robot.point_cloud(cam, m)\n            if oc is not None and len(oc) > 10:\n                peg_pts = oc\n\n    if peg_pts is not None and len(peg_pts) > 10:\n        pc = peg_pts.mean(axis=0)\n        centered = peg_pts - pc\n        cov = centered.T @ centered\n        w, v = np.linalg.eigh(cov)\n        ax = v[:, np.argmax(w)]\n        if ax[2] < 0:\n            ax = -ax\n        # Force horizontal\n        ax[2] = 0.0\n        n = np.linalg.norm(ax)\n        if n > 1e-6:\n            ax = ax / n\n        ext = centered @ ax\n        L = float(ext.max() - ext.min())\n        if 0.10 < L < 0.35:\n            mem['peg_len'] = L\n        mem['peg_center'] = pc\n        mem['peg_axis'] = ax\n\n    if blk_pts is not None and len(blk_pts) > 10:\n        bc = blk_pts.mean(axis=0)\n        xy = blk_pts[:, :2] - bc[:2]\n        cov = xy.T @ xy\n        w, v = np.linalg.eigh(cov)\n        ax = v[:, np.argmax(w)]\n        mem['block_yaw'] = float(np.arctan2(ax[1], ax[0]))\n        ext = xy @ ax\n        mem['block_size'] = float(ext.max() - ext.min())\n        mem['block_center'] = bc\n\n    # Orange end determination\n    if mem['peg_center'] is not None and mem['peg_axis'] is not None:\n        pc = mem['peg_center']\n        ax = mem['peg_axis']\n        L = mem['peg_len']\n        e1 = pc + ax * (L * 0.5)\n        e2 = pc - ax * (L * 0.5)\n        orange_end = None\n        om = orange_mask(cam.rgb[:, :, 0].astype(np.float32),\n                         cam.rgb[:, :, 1].astype(np.float32),\n                         cam.rgb[:, :, 2].astype(np.float32))\n        if om.sum() > 25:\n            oc = robot.point_cloud(cam, om)\n            if oc is not None and len(oc) > 8:\n                ocm = oc.mean(axis=0)\n                if np.linalg.norm(e1 - ocm) < np.linalg.norm(e2 - ocm):\n                    orange_end = e1\n                else:\n                    orange_end = e2\n        if orange_end is None:\n            # Guess: orange end toward block (+y)\n            if e1[1] > e2[1]:\n                orange_end = e1\n            else:\n                orange_end = e2\n        mem['orange_end'] = orange_end\n\n        # Grasp point: back from orange end so tip protrudes ~0.10 m\n        tip_off = min(0.10, L * 0.45)\n        mem['tip_offset'] = tip_off\n        gp = orange_end - ax * tip_off\n        gp[2] = max(gp[2], 0.025)\n        mem['grasp_pt'] = gp\n\n        # Orientation: approach from above, tool Z down, local Y = peg axis\n        zt = np.array([0.0, 0.0, -1.0])\n        yt = ax.copy()\n        yt[2] = 0.0\n        n = np.linalg.norm(yt)\n        if n < 1e-3:\n            yt = np.array([0.0, 1.0, 0.0])\n        else:\n            yt = yt / n\n        xt = np.cross(yt, zt)\n        xt = xt / (np.linalg.norm(xt) + 1e-9)\n        yt = np.cross(zt, xt)\n        mem['grasp_R'] = np.column_stack([xt, yt, zt])\n        mem['grasp_axis'] = ax\n\n    if mem['block_center'] is not None:\n        bc = mem['block_center']\n        oc = bc.copy()\n        oc[2] = bc[2] + mem['block_size'] * 0.5\n        mem['opening_center'] = oc\n\n    return (np.zeros(7, dtype=np.float64), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    import numpy as np\n\n    gp = mem.get('grasp_pt')\n    if gp is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    R = mem.get('grasp_R')\n    hover = gp + np.array([0.0, 0.0, 0.09])\n\n    if tick < 10:\n        target = hover\n        grip = robot.OPEN\n    elif tick < 20:\n        frac = (tick - 10) / 10.0\n        target = hover + (gp - hover) * frac\n        grip = robot.OPEN\n    elif tick < 26:\n        target = gp\n        grip = robot.OPEN\n    elif tick < 34:\n        target = gp\n        grip = robot.CLOSE\n    elif tick < 42:\n        target = gp + np.array([0.0, 0.0, 0.07])\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    if R is not None:\n        action = robot.move(qpos, target, R, grip=grip)\n    else:\n        action = robot.move(qpos, target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef transport(obs, mem, tick, cycle):\n    import numpy as np\n\n    oc = mem.get('opening_center')\n    gp = mem.get('grasp_pt')\n    if oc is None or gp is None:\n        return (np.zeros(7, dtype=np.float64), True)\n\n    qpos = obs.qpos\n    L = mem.get('peg_len', 0.21)\n    tip_off = mem.get('tip_offset', 0.10)\n\n    # Target orientation: peg axis along +y (toward block), tool Z down\n    zt = np.array([0.0, 0.0, -1.0])\n    yt = np.array([0.0, 1.0, 0.0])\n    xt = np.cross(yt, zt)\n    xt = xt / (np.linalg.norm(xt) + 1e-9)\n    yt = np.cross(zt, xt)\n    R_target = np.column_stack([xt, yt, zt])\n\n    # Opening height: peg center should be at opening center z\n    open_z = oc[2]\n    # Pre-insertion: tip just before opening on -y side\n    tip_pre = np.array([oc[0], oc[1] - 0.04, open_z])\n    grasp_pre = tip_pre - np.array([0.0, tip_off, 0.0])\n\n    # Lift first (rotate to horizontal at safe height), then align\n    lift_pos = np.array([gp[0], gp[1], max(gp[2] + 0.10, open_z + 0.06)])\n\n    if tick < 12:\n        # Lift and rotate\n        target = lift_pos\n        grip = robot.CLOSE\n    elif tick < 26:\n        # Move to pre-insertion pose\n        frac = (tick - 12) / 14.0\n        target = lift_pos + (grasp_pre - lift_pos) * frac\n        grip = robot.CLOSE\n    elif tick < 40:\n        # Insert: advance along +y by half peg length\n        frac = (tick - 26) / 14.0\n        advance = 0.5 * L * frac\n        target = grasp_pre + np.array([0.0, advance, 0.0])\n        grip = robot.CLOSE\n    else:\n        return (robot.gripper(robot.CLOSE), True)\n\n    action = robot.move(qpos, target, R_target, grip=grip)\n    return (np.asarray(action, dtype=np.float64), False)\n\n\ndef place(obs, mem, tick, cycle):\n    import numpy as np\n\n    qpos = obs.qpos\n    gp = mem.get('grasp_pt', np.zeros(3))\n    oc = mem.get('opening_center', np.zeros(3))\n\n    if tick < 8:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 18:\n        target = np.array([gp[0], gp[1], max(gp[2] + 0.10, 0.15)])\n        action = robot.move(qpos, target, grip=robot.OPEN)\n        return (np.asarray(action, dtype=np.float64), False)\n    else:\n        return (robot.gripper(robot.OPEN), True)",
+        "input_tokens": 4456,
+        "output_tokens": 2695,
+        "seconds": 6.763506300994777
+      },
+      "decision": {
+        "slot": 6,
+        "parent": 1,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:c8710cc75f413d1733cf65a2cacff969a08b5a36b5c733d53b461eb699a63a59",
+        "successes": 0,
+        "progress": 678,
+        "behavior": "aa18f906f419ee4bcef138bf64ec790daa1634e707b9940e5b0bfeca09ea44a2",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 63,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 108,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 171,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 151,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 113,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 141,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 113,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 153,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 138,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 130,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {
+              "approach": 19
+            },
+            "closest_mm": 15,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 58,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 138,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 175,
+            "rise_mm": 0
+          },
+          {
+            "outcome": "truncated",
+            "steps": 100,
+            "events": {},
+            "closest_mm": 171,
+            "minimum_width_mm": 0,
+            "lowest_tool_mm": 161,
+            "rise_mm": 0
+          }
+        ]
+      }
+    }
+  ],
+  "checksum": "1caaaa28aa82d881ee946acbf7eacde7b214b753f683dab981d17921f9b2f063"
+}

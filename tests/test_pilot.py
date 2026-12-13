@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from benchmarks import audit, generate, pilot, splits
+from benchmarks import audit, deepseek, generate, pilot, splits
 from evaluator import __main__ as cli
 from evaluator import recording, sandbox
 from evaluator import simulator as sim
@@ -74,10 +74,10 @@ def test_generation_emits_data_only_and_refuses_duplicate_request(tmp_path, monk
 def test_client_reads_literal_key_without_echo_or_export(tmp_path, monkeypatch, capsys):
     env_file = tmp_path / ".env"
     env_file.write_text('LLM_PROVIDER=deepseek\nDEEPSEEK_API_KEY="dummy-key"\n')
-    assert generate._token(env_file) == "dummy-key"
+    assert deepseek.token(env_file) == "dummy-key"
     env_file.write_text("DEEPSEEK_API_KEY=\n")
     with pytest.raises(ValueError, match="Set DEEPSEEK_API_KEY"):
-        generate._token(env_file)
+        deepseek.token(env_file)
     assert "dummy-key" not in str(capsys.readouterr())
 
 

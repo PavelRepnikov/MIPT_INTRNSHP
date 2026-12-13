@@ -15,8 +15,8 @@ from evaluator._isolation import restrict
 from evaluator.policy import validate_action
 
 
-def fail(status):
-    os.write(1, protocol.RESPONSE.pack(status, *([0] * 7)))
+def fail(status, code=0, line=0):
+    os.write(1, protocol.RESPONSE.pack(status, code, line, 0, 0, 0, 0, 0))
     os._exit(1)
 
 
@@ -59,5 +59,15 @@ try:
     serve()
 except MemoryError:
     fail(protocol.MEMORY)
-except BaseException:  # noqa: BLE001 - never forward exception text or tracebacks
-    fail(protocol.EXCEPTION)
+except BaseException as exc:  # noqa: BLE001 - handle even an untrusted SystemExit
+    # Only send an enum and the innermost source line. The parent validates
+    # both, even if a candidate has forged the entire reply.
+    name = type(exc).__name__
+    code = protocol.EXCEPTIONS.index(name) if name in protocol.EXCEPTIONS else 0
+    line = 0
+    tb = exc.__traceback__
+    while tb is not None:
+        if tb.tb_frame.f_code.co_filename == "<candidate>":
+            line = tb.tb_lineno
+        tb = tb.tb_next
+    fail(protocol.EXCEPTION, code, line)

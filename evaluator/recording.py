@@ -64,18 +64,19 @@ def write_json(path: Path, data: dict):
         file.write("\n")
 
 
+def record(episode: Episode, metadata: dict, policy: str, timeout: float) -> dict:
+    return {
+        "schema": 2,
+        "simulator": metadata,
+        "policy": policy,
+        "policy_timeout_s": timeout,
+        "success": episode.success,
+        "episode": asdict(episode),
+    }
+
+
 def save(path: Path, episode: Episode, metadata: dict, policy: str, timeout: float):
-    write_json(
-        path,
-        {
-            "schema": 2,
-            "simulator": metadata,
-            "policy": policy,
-            "policy_timeout_s": timeout,
-            "success": episode.success,
-            "episode": asdict(episode),
-        },
-    )
+    write_json(path, record(episode, metadata, policy, timeout))
 
 
 def read(path: Path, *, expected_policy: str | None = None) -> tuple[Episode, dict]:

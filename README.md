@@ -1,6 +1,6 @@
 # Evolutionary discovery of robot motion planners
 
-This repository contains the ManiSkill and robosuite evaluator for the [MIPT assignment](test_task_evolve%20%283%29.pdf). See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the proposed search method. StackCube and StackPyramid are warm-ups. Their scores stay separate from the final benchmark.
+This repository uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). The [first searches](search/README.md) improved StackCube from 0/6 to 6/6 development scenes and recorded 0/48 successful peg insertions. StackCube and StackPyramid are warm-ups. See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the proposed repair rule and held-out comparisons.
 
 ## Selected benchmarks
 
@@ -32,6 +32,20 @@ For isolated candidates, install [Bubblewrap](https://github.com/containers/bubb
 bwrap --version
 uv run --locked python -m pytest -q tests/test_sandbox.py
 ```
+
+## Reproduce a search
+
+These commands use [recorded DeepSeek replies](benchmarks/search/stack.json) and need no key. They pause after three proposals, resume to eight, then verify the selected controller by action replay and by running its source in fresh workers. Use a new directory and video filename.
+
+```bash
+uv run --locked python -m search reproduce benchmarks/search/stack.json \
+  --output runs/stack-search --stop-after 3
+uv run --locked python -m search resume runs/stack-search
+uv run --locked python -m search replay runs/stack-search
+uv run --locked python -m search replay runs/stack-search --scene 3 --video runs/stack-search/scene-3.mp4
+```
+
+Inspect `runs/stack-search/slots/0005/program.py` for the first successful program. Treat generated source as untrusted and run it only through the isolated evaluator. Compare [its parent](benchmarks/search/stack-4-scene-3.mp4) with [its successful release](benchmarks/search/stack-5-scene-3.mp4) on the same scene. The [search guide](search/README.md) covers billed runs, the peg failure, the scoring rule, budgets and recovery.
 
 ## Reproduce the hard-task pilot
 
@@ -85,7 +99,7 @@ Use meters and radians. Poses map local column vectors into the table frame. The
 2. The [bootstrap](evaluator/_worker.py) applies [resource limits](https://man7.org/linux/man-pages/man2/getrlimit.2.html) and a [seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html) system call allowlist. It verifies that opening a file and creating a socket are denied. The evaluator sends source only after this check. Setup failure stops the run. There is no in-process fallback.
 3. The [wire format](evaluator/protocol.py) contains only numeric fields. A two-camera frame uses 917,744 bytes and a joint-only frame uses 72 bytes. The parent accepts a fixed 29-byte reply, checks the status and independently validates all seven actions. The worker cannot invoke simulator methods through this channel.
 4. The parent applies a five-second default deadline per call and a 30-second cumulative policy budget. The first call includes compilation. Worker limits include 10 CPU seconds per episode, 512 MiB of virtual address space, 16 file descriptors and no new processes. Errors, invalid replies and timeouts consume one attempt. A worker killed without a response is recorded as `CandidateExited`.
-5. Logs identify the source by SHA-256. Candidate print output and exception text are discarded. Replay uses only the saved actions. The [prompt builder](evaluator/prompts.py) selects fixed public text by task and receives no run records or environment variables.
+5. Logs identify the source by SHA-256. The worker discards print output and exception messages. For repair, two fields of an error reply can encode an exception category and source line. The parent checks both against fixed bounds. Evaluator replay uses only saved actions. The [task prompt](evaluator/prompts.py) uses fixed public text. The [search prompt](search/model.py) adds the previous proposal and bounded trial feedback.
 
 This design assumes trusted host code, dependencies and Linux kernel. Python introspection is possible inside the worker. Isolation relies on the operating system and the limited protocol. It does not cover kernel vulnerabilities or timing side channels. Keep generated files separate from the evaluator package and its imports.
 
@@ -168,10 +182,10 @@ On StackCube seeds 0 through 5, the isolated example succeeded on five layouts w
 ```bash
 uv run --locked python -m pytest -q
 uv run --locked python -m pytest -q -m sim
-uv run --locked ruff check evaluator benchmarks examples tests
+uv run --locked ruff check evaluator benchmarks examples search tests
 ```
 
-The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. The second runs both warm-ups and all three hard tasks. It checks camera calibration, randomized layouts, motion, replay, video length and native horizons. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.
+The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. [Search tests](tests/test_search.py) reconstruct the recorded requests, validate the programs, check ranking and simulate interruptions without any API calls. The second suite runs both warm-ups and all three hard tasks. It checks camera calibration, randomized layouts, motion, replay, video length, native horizons and the search driver. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.
 
 To check the transition between Vulkan and EGL on a headless machine, run the simulation suite with `DISPLAY` and `WAYLAND_DISPLAY` unset. The [regression test](tests/test_hard_tasks.py) compares reset frames and states before and after switching simulators.
 

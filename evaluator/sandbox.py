@@ -154,6 +154,7 @@ def run_candidate(
     physics_only: bool = False,
     policy_timeout_s: float = 5.0,
     on_frame=None,
+    diagnostics: dict | None = None,
 ) -> Episode:
     """Start trusted runtime first. Candidate compilation is charged to its first action."""
     if not isinstance(source, bytes) or len(source) > protocol.MAX_SOURCE:
@@ -201,6 +202,12 @@ def run_candidate(
                     raise CandidateSourceError
                 if status == protocol.MEMORY:
                     raise CandidateMemoryLimit
+                if status == protocol.EXCEPTION and diagnostics is not None:
+                    code, line = values[:2]
+                    if code.is_integer() and 0 <= code < len(protocol.EXCEPTIONS):
+                        diagnostics["exception"] = protocol.EXCEPTIONS[int(code)]
+                    if line.is_integer() and 1 <= line <= source.count(b"\n") + 1:
+                        diagnostics["line"] = int(line)
                 raise CandidateException
 
             return run_episode(
