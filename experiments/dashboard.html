@@ -90,6 +90,14 @@ main {width:100%;min-width:0;max-width:1550px;margin:0 auto;padding:30px clamp(2
 .table-panel {margin-top:16px;padding:0;overflow:hidden}
 .table-panel .panel-head {padding:17px 22px 14px;margin:0}
 .scroll {overflow:auto}
+#layout-note {padding:0 22px 14px}
+#map th,#map td {text-align:center;min-width:45px;padding:8px 5px}
+#map th:first-child {text-align:left;padding-left:22px;position:sticky;left:0;background:white;min-width:127px}
+#map th:last-child,#map td:last-child {padding-right:22px}
+#map th[scope="row"] {color:var(--ink);font-size:13px;font-weight:600}
+#map .tile {padding:6px 5px;border-radius:4px;display:block;font-weight:600}
+#map #map-head th {background:#f9fbfc}
+#map tbody .program-count {color:var(--muted)}
 table {border-collapse:collapse;font-size:13px;text-align:right;width:100%;white-space:nowrap}
 th {font-size:12px;font-weight:550;color:var(--muted);background:#f9fbfc}
 td,th {border-top:1px solid #e6ebee;padding:10px 14px}
@@ -208,6 +216,19 @@ tr[data-selected] {color:var(--accent);background:#eaf7f3}
           <p class="small" id="baseline"></p>
         </section>
       </div>
+      <section class="panel table-panel">
+        <div class="panel-head">
+          <h2 id="layout-title">Research success by layout</h2>
+          <select id="measure" aria-label="Layout comparison">
+            <option value="count">Success count</option>
+            <option value="delta">Change from baseline</option>
+          </select>
+        </div>
+        <p id="layout-note" class="small"></p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="layout-title">
+          <table id="map" aria-describedby="layout-note"><thead id="map-head"></thead><tbody id="map-values"></tbody></table>
+        </div>
+      </section>
       <section class="panel table-panel">
         <div class="panel-head"><h2>Search results</h2><p class="small">Select a method row to inspect its checkpoints and edits.</p></div>
         <div class="scroll" tabindex="0" role="region" aria-label="Search table">
@@ -382,8 +403,46 @@ function filterResults() {
     r.mode==="recorded"?"Replays reuse recorded proposals. ":"";
   show("foot","The totals above the charts cover the entire run. Charts and rows use the selected task and seeds. "+
     qualifier+"Area integrates best validation success over the charged search budget. Redirects count grasp edits among eligible placement decisions.");
+  renderLayouts();
   renderRows();
   plot();
+}
+function renderLayouts() {
+  const r=run(), layouts=r.layouts[$("task").value];
+  const byMethod=r.methods.map(method=>state.rows.filter(j=>j.method===method));
+  const n=byMethod[0].length;
+  const scores=byMethod.map(group=>layouts.map((_,i)=>total(group.map(j=>j.scores[i]||0))));
+  const baseline=scores[r.methods.indexOf(r.baseline)];
+  $("measure").disabled=r.methods.length===1;
+  if($("measure").disabled) $("measure").value="count";
+  const diff=$("measure").value==="delta";
+  const unscored=state.rows.filter(j=>j.scores.includes(null)).length;
+  const description=diff?"Extra successes relative to "+label(r.baseline)+" on each layout.":
+    "Successes on each layout out of "+list(n,"search seed")+".";
+  show("layout-note",description+" The last column counts distinct controllers across selected seeds."+
+    (unscored?" Empty or interrupted panels contribute zero.":""));
+  $("map-head").replaceChildren();
+  $("map-values").replaceChildren();
+  const head=make($("map-head"),"tr");
+  for(const name of ["Method",...layouts,"Programs"]) make(head,"th",name).scope="col";
+  for(const [m,method] of r.methods.entries()) {
+    const row=make($("map-values"),"tr");
+    const name=make(row,"th");
+    name.scope="row";
+    key(name,method,label(method));
+    layouts.forEach((scene,i)=>{
+      const score=scores[m][i],value=diff?score-baseline[i]:score;
+      const tile=make(make(row,"td"),"span",(diff&&value>0?"+":"")+value,"tile");
+      const magnitude=Math.abs(value)/n;
+      const strength=magnitude>=0.68?0.86+0.14*magnitude:0.09+0.56*magnitude;
+      tile.style.background=value===0?"#f1f4f6":
+        "rgba("+(value<0?"168,67,12,":"0,106,94,")+strength+")";
+      tile.style.color=magnitude>=0.68?"white":"#142936";
+      tile.title=label(method)+" · Layout "+scene+" · "+ratio(score,n)+" solved";
+    });
+    const programs=new Set(byMethod[m].map(j=>j.program).filter(Boolean));
+    make(row,"td",ratio(programs.size,n),"program-count");
+  }
 }
 const svgNS="http://www.w3.org/2000/svg";
 function svg(tag,attributes,text) {
@@ -472,6 +531,7 @@ function subtable(parent,headers,rows,selected) {
   }
 }
 function expand(cell,job) {
+  if(job.program) make(cell,"p","Selected program "+job.program+". Equal program numbers identify identical source within this experiment.");
   make(cell,"p","At each checkpoint, validation scores the current search leader. The highest validation score wins, with ties going to the earliest checkpoint.");
   subtable(cell,["Checkpoint","Leader slot","Search success","Validation","Best so far","Tokens"],
     job.curve.map(p=>[p.checkpoint,p.slot,pct(p.search_rate),ratio(p.successes,p.episodes),pct(p.best),format(p.tokens)]),job.selected_at);
@@ -488,8 +548,8 @@ function expand(cell,job) {
   }
   if(job.edits.length) {
     make(cell,"p","Each new edit uses the chosen parent’s search trials. A flag indicates a recommendation to change the grip.");
-    subtable(cell,["Slot","Parent","First failure","Grasp votes","Flag","Permission"],
-      job.edits.map(e=>[e.slot,e.parent,e.phase,e.votes,e.flagged?"Yes":"No",e.allowed||"Unrestricted"]));
+    subtable(cell,["Slot","Parent","First failure","Grasp votes","Flag","Random draw","Permission"],
+      job.edits.map(e=>[e.slot,e.parent,e.phase,e.votes,e.flagged?"Yes":"No",e.draw===null?"—":e.draw.toFixed(3),e.allowed||"Unrestricted"]));
   }
 }
 function renderRows() {
@@ -536,6 +596,7 @@ $("filter").oninput=nav;
 $("mobile").onchange=()=>select(Number($("mobile").value));
 $("task").onchange=$("seed").onchange=filterResults;
 $("axis").onchange=plot;
+$("measure").onchange=renderLayouts;
 show("count",experiments.length);
 experiments.forEach((r,i)=>option($("mobile"),i,r.id+(r.finished?"":" · In progress")));
 select(Math.max(0,experiments.findIndex(r=>r.finished)));

@@ -16,10 +16,18 @@ def _fields(row, names):
     return {name: row[name] for name in names.split()}
 
 
-def _job(job):
+def _job(job, layouts, programs):
     """Only embed report fields. Raw trials include private evaluator measurements."""
     row = _fields(job, "task method seed selected_at validation_rate research_rate auc")
     row["research"] = _fields(job["research"], "slot successes episodes")
+    panel = job["research"]
+    policy = panel["policy"]
+    row["program"] = programs.setdefault(policy, len(programs) + 1) if policy else None
+    solved = {t["seed"] for t in panel["trials"] if t["feedback"]["outcome"] == "success"}
+    scored = panel["status"] not in ("empty", "interrupted")
+    row["scores"] = [int(s in solved) if scored else None for s in layouts]
+    if sum(s or 0 for s in row["scores"]) != panel["successes"]:
+        raise ValueError(f"Research scoring mismatch in {job['key']}")
     row["cost"] = _fields(
         job["usage"], "search_calls validation_calls research_calls input_tokens output_tokens"
     )
@@ -31,7 +39,7 @@ def _job(job):
         for point in job["curve"]
     ]
     row["edits"] = [
-        _fields(d, "slot parent phase eligible flagged allowed redirected votes")
+        _fields(d, "slot parent phase eligible flagged allowed redirected votes draw")
         for d in job["decisions"]
     ]
     if "lineage" in job:
@@ -81,7 +89,10 @@ def snapshot(parent):
             _, result = records.results(path)
             note = records.conclusion(path, result)
             row["finding"] = note["finding"] if note else None
-            row["jobs"] = [_job(j) for j in result["jobs"]]
+            row["layouts"] = {task: p["research"] for task, p in spec["tasks"].items()}
+            # Use local program numbers to identify repeated selections without publishing code.
+            programs = {}
+            row["jobs"] = [_job(j, row["layouts"][j["task"]], programs) for j in result["jobs"]]
             row["intervals"] = {
                 task: {
                     method: {

@@ -35,7 +35,9 @@ uv run --locked python -m experiments run experiments/configs/peg-replay.json
 uv run --locked python -m experiments dashboard
 ```
 
-Open `runs/experiments/index.html` in a browser. The file works offline. Search the run list, switch tasks or seeds, and use the pointer or arrow keys on the validation chart to inspect checkpoints. Expand a search row to see which program won, each recorded decision and any numerical parameter changes. **Export CSV** downloads the filtered search rows. The top totals always describe the entire experiment.
+Open `runs/experiments/index.html` in a browser. The file works offline. Search the run list, switch tasks or seeds, and use the pointer or arrow keys on the validation chart to inspect checkpoints. **Export CSV** downloads the filtered search rows. The top totals always describe the entire experiment.
+
+The layout table shows which scenes a method solves across search seeds. Switch to **Change from baseline** to see gains and losses on each layout. The last column counts distinct controllers selected across the displayed seeds. Expand a search row for its checkpoints, edit decisions, random draws and numerical parameter changes. Matching program numbers identify identical source within the displayed experiment.
 
 The command verifies completed records and includes saved progress for unfinished runs. Run it again to refresh the snapshot. An optional parent directory selects another collection. Use `--output FILE.html` for a portable copy. The file embeds hypotheses, findings, revisions and report statistics. It excludes prompts, program sources, raw observations, private simulator traces and local paths. Review your own notes before sharing it.
 

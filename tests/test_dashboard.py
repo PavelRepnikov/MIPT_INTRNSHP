@@ -72,6 +72,11 @@ def test_read_only_offline_dashboard_and_safe_notes(tmp_path, monkeypatch):
     assert row["finished"] and row["finding"] == row["hypothesis"] == attack
     assert row["cost"]["live_calls"] == 2
     assert row["jobs"][0]["research"]["slot"] == 1
+    job = row["jobs"][0]
+    assert row["layouts"][job["task"]] == design["tasks"][job["task"]]["research"]
+    assert job["program"] == 1
+    assert len(job["scores"]) == job["research"]["episodes"]
+    assert sum(job["scores"]) == job["research"]["successes"]
     assert dashboard.render(tmp_path).read_text() == raw
     assert records.evidence_hash(root) == digest and len(calls) == 2
 
@@ -88,3 +93,33 @@ def test_dashboard_refuses_overwrite_or_missing_runs(tmp_path):
         dashboard.render(tmp_path, dashboard.TEMPLATE)
     with pytest.raises(ValueError, match="html"):
         dashboard.render(tmp_path, tmp_path / "data.json")
+
+
+def test_layout_order_repeated_programs_and_interrupted_panels(tmp_path, monkeypatch):
+    _, responses = mock_search(monkeypatch)
+    responses.extend([source(), "invalid"])
+    _, result = runner.start(save(tmp_path, spec()), tmp_path / "study", live=True)
+    job = result["jobs"][0]
+    panel = job["research"]
+    trial = panel["trials"][0]
+    panel.update(
+        successes=1,
+        episodes=2,
+        trials=[
+            {**trial, "seed": 4, "feedback": {"outcome": "truncated"}},
+            {**trial, "seed": 8, "feedback": {"outcome": "success"}},
+        ],
+    )
+    programs = {}
+    a = dashboard._job(job, [8, 4], programs)
+    b = dashboard._job(job, [4, 8], programs)
+    assert a["scores"] == [1, 0] and b["scores"] == [0, 1]
+    assert a["program"] == b["program"] == 1
+    panel.update(policy="other", status="interrupted", successes=0)
+    skip = dashboard._job(job, [8, 4], programs)
+    assert skip["scores"] == [None, None] and skip["program"] == 2
+    panel.update(policy=None, status="empty", trials=[])
+    assert dashboard._job(job, [8, 4], programs)["program"] is None
+    panel["successes"] = 1
+    with pytest.raises(ValueError, match="scoring mismatch"):
+        dashboard._job(job, [8, 4], programs)
