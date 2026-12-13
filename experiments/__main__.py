@@ -8,6 +8,7 @@ from evaluator.sandbox import SandboxUnavailable
 
 from . import (
     audit,
+    branches,
     comparison,
     config,
     dashboard,
@@ -23,6 +24,7 @@ from . import (
 def parser():
     cli = argparse.ArgumentParser(prog="python -m experiments", description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
+    branches.register(commands)
     plan = commands.add_parser("plan", help="validate inputs and print the cost ceiling")
     run = commands.add_parser("run", help="start a new experiment")
     for item in (plan, run):
@@ -94,6 +96,8 @@ def parser():
 
 def dispatch(args):
     match args.command:
+        case "branches":
+            branches.dispatch(args)
         case "plan":
             plan, _ = config.read(args.spec)
             print(json.dumps(plan.summary(), indent=2))

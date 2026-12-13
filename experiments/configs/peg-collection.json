@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "peg-collection",
+  "mode": "live",
+  "hypothesis": "Phase-only searches can provide parents for a paired comparison of grasp and placement edits.",
+  "motivation": "Collect a new first eligible parent from each sampled search. Retain all searches with no eligible parents.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [1101, 1102, 1103, 1104],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "camera_clearance": true,
+      "placement_entry": true
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 368,
+    "live_calls": 40,
+    "completion_tokens": 163840
+  }
+}

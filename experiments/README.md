@@ -144,6 +144,48 @@ The optional new JSON includes the original source, its hash, public search evid
 
 In the recorded peg repair pilot, the one phase-only search supplied **no eligible parent**. Its flag rate is undefined. Across the two numerical starts, the five phase-only searches per start yielded one distinct first parent per start. All five forward selections were flagged and none of the short selections were. These repeated selections cannot estimate the flag rate for independently generated controllers. The [paired-edit protocol](../docs/PROTOCOL.md#step-8-paired-edits) requires fresh parents and a separate plan for scoring children.
 
+## Compare edits from one parent
+
+The [Step 8 protocol](../docs/PROTOCOL.md#step-8-paired-edits) asks whether geometry predicts when a grasp edit beats a placement edit. The [paired-edit template](designs/paired-peg.json) references a separate [phase-only collection](configs/peg-collection.json) with four seeds. Both files are examples. The group sizes and budget for a scientific study depend on the pilot yield. Commit the sampling design, scoring scenes and analysis before collecting parents.
+
+Run this preflight offline. It checks the collection budget and the worst case in which all four searches supply an eligible parent. The eight scoring layouts must be disjoint from all three collection panels, including board identities for kits.
+
+```bash
+uv run --locked python -m experiments branches plan experiments/designs/paired-peg.json
+```
+
+| Stage | Maximum episodes | Maximum live requests | Maximum completion tokens |
+|---|---:|---:|---:|
+| Four searches with ten proposals each | 368 | 40 | 163,840 |
+| Up to four parents with two children per editable function | 160 | 16 | 65,536 |
+| Combined | 528 | 56 | 229,376 |
+
+**The commands with `--live` can incur charges.** The first run collects parents. The next two commands work offline. Freezing checks the sampling specification and re-derives the exact cohort from the journals. It saves the source, prediction, evidence and both prompts for each parent in `design.json`. All branch requests use the same parent and evidence, with the permitted function as the sole change between the prompts.
+
+```bash
+uv run --locked python -m experiments run experiments/configs/peg-collection.json --live
+uv run --locked python -m experiments parents runs/experiments/peg-collection \
+  --output runs/peg-parents.json
+uv run --locked python -m experiments branches freeze experiments/designs/paired-peg.json \
+  runs/experiments/peg-collection --reference runs/peg-parents.json \
+  --output runs/branches/peg
+```
+
+Check the frozen group sizes against the sampling plan. The optional `min_unique_per_group` sets the minimum count of distinct parent sources in each group before any child request. The example uses one to demonstrate the check. This is too small to estimate variability. If the threshold is missed, `freeze` preserves the cohort and reports `minimum_met=false`. The run command refuses to bill. Omitting the field or setting it to zero allows exploratory runs with one group.
+
+The runner includes every first eligible parent. It records searches with no eligible parents, and repeated source hashes remain visible in the group counts. The separate `runs/branches/` directory keeps this analysis outside the search dashboard.
+
+```bash
+uv run --locked python -m experiments branches run runs/branches/peg --live
+uv run --locked python -m experiments branches verify runs/branches/peg
+```
+
+The runner randomizes the request order within each parent using the design seed. Every child starts from the original source. Generation finishes before any scoring. Use `--stop-after N` to pause at an absolute number of child requests. Repeat the run command without the bound to resume. A missing reply stays charged and is never resent. The offline verification command checks the sealed evidence and recomputes outcomes, charges and estimates from the journals.
+
+**Reading `results.json`.** Each candidate has a status and list of solved layouts. Each parent has the two rates, their difference, changes from the unchanged parent and counts of failures recovered and successes lost. Invalid edits, duplicate children within the same parent and failed proposals retain their assignments and score zero. The same source selected by different searches gets a fresh set of edits for each search. If any reply or scoring batch is interrupted, the budget record remains available and the overall estimates are withheld.
+
+The reported interaction is the mean grasp advantage among flagged parents minus that among unflagged parents. A positive interaction can coexist with a negative grasp advantage in both groups. Inspect both means. The unflagged group includes uncertain diagnoses. Its `inconclusive_only` subset contains parents with no `redirect` or `not_blocked` result on placement failures. With no parent in either group the interaction is undefined. With at least two parents in **each** group, 10,000 bootstrap draws resample whole parents separately within groups. Shared sources and layouts restrict how far the results generalize.
+
 ## Recover a controller
 
 `export` writes the validation-selected source, including the phase driver, to a new Python file. It accepts a sealed experiment directory or the published numerical tables. The command needs no API key or simulator. For a sealed run it checks the evidence digest and the selected source hash. For a published numerical study it reads the matching `-checkpoints.csv` and `-lineage.csv` files, recomputes validation selection, reconstructs the program from the pinned ancestor and checks both source hashes. The tables must stay together.

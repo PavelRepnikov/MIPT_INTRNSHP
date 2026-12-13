@@ -75,6 +75,7 @@ def local(monkeypatch):
         ("peg-quick", 276, 30),
         ("peg-camera", 276, 30),
         ("peg-entry", 276, 30),
+        ("peg-collection", 368, 40),
         ("peg-small", 1080, 114),
         ("peg-medium", 3072, 342),
         ("full-development", 25440, 2910),

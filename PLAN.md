@@ -29,7 +29,7 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 5. Close the search loop | Complete | [Autonomous search, selection, mutation and replay](search/README.md) |
 | 6. Implement and pilot repair | Complete | [Three edit permissions and controlled failures](search/REPAIR.md). The search never triggered grasp redirection. |
 | 7. Check feasibility | **Next** | Use the [experiment manager](experiments/README.md) to [measure how often independent searches produce eligible parents](docs/PROTOCOL.md#step-7-feasibility) and estimate the cost of collecting them. |
-| 8. Test the mechanism | Planned | [Branch each frozen parent into grasp and placement edits](docs/PROTOCOL.md#step-8-paired-edits). Record the prediction before generating either edit. |
+| 8. Test the mechanism | [Runner implemented](experiments/README.md#compare-edits-from-one-parent) | [Branch each frozen parent into grasp and placement edits](docs/PROTOCOL.md#step-8-paired-edits). Independent parent collection and paired model edits await Step 7. |
 | 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
 | 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
 | 11. Analyze and report | [Development draft](report/development.pdf) | The [final analysis](docs/PROTOCOL.md#step-11-analysis-and-report) still needs independent searches and held-out evaluation. |

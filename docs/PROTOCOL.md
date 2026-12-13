@@ -31,7 +31,7 @@ For each task, estimate the random control probability `p = flagged decisions / 
 
 ## Step 8. Paired edits
 
-Commit the sampling rule, sample cap, branch size `K`, scoring scenes and analysis **before** generating the paired children. Use new development searches under the fixed Step 7 sampling procedure. Take the first eligible parent from each independent search, including those for which the rule keeps `place`. Record searches with no eligible parent. Freeze the cohort and predictions with `experiments parents --output` before seeing branch outcomes.
+Commit the sampling rule, sample cap, branch size `K`, scoring scenes and analysis **before** generating the paired children. Use new development searches under the fixed Step 7 sampling procedure. Take the first eligible parent from each independent search, including those for which the rule keeps `place`. Record searches with no eligible parent. Freeze the cohort and predictions with `experiments parents --output` before seeing branch outcomes. The [paired-edit runner](../experiments/README.md#compare-edits-from-one-parent) checks both budgets and freezes the prompts and randomized order. Its example uses four searches to illustrate the workflow. Choose the study size using the pilot.
 
 ```text
 Independent search → first eligible parent → record prediction
