@@ -325,6 +325,11 @@ def test_full_matrix_shared_prompts_selection_replay_and_comparison(tmp_path, lo
     assert all("private-token" not in p.read_text() for p in out.rglob("*.json"))
     report.render(out)
     assert len(list(csv.DictReader((out / "checkpoints.csv").read_text().splitlines()))) == 16
+    panels = list(csv.DictReader((out / "panels.csv").read_text().splitlines()))
+    assert len(panels) == 24 and sum(p["panel"] == "research" for p in panels) == 8
+    assert sum(int(p["score"]) for p in panels) == 12
+    assert all(p["score"] == str(int(p["outcome"] == "success")) for p in panels)
+    assert all(p["actions_hash"] and p["reset_hash"] for p in panels)
     edits = list(csv.DictReader((out / "decisions.csv").read_text().splitlines()))
     assert len(edits) == 8
     assert all(e["parent_ik_calls"] == "28" and e["stable_holds"] == "2" for e in edits)
@@ -497,6 +502,10 @@ def test_interrupted_scoring_never_rebills_and_stays_visible(tmp_path, local, mo
     assert not (out / "replay.json").exists()
     with pytest.raises(ValueError, match="uninterrupted"):
         audit.audit(out)
+    report.render(out)
+    rows = list(csv.DictReader((out / "panels.csv").read_text().splitlines()))
+    interrupted = [p for p in rows if p["panel_status"] == "interrupted"]
+    assert interrupted and all(p["score"] == "0" for p in interrupted)
 
 
 def test_empty_archive_consumes_slots_and_invalid_is_reported(tmp_path, local):
@@ -512,6 +521,11 @@ def test_empty_archive_consumes_slots_and_invalid_is_reported(tmp_path, local):
     assert not any(r["usage"][f"{k}_calls"] for k in ("search", "validation", "research"))
     assert not (root / "decisions.csv").exists()
     assert "empty" in (text := report.render(root).read_text())
+    panels = list(csv.DictReader((root / "panels.csv").read_text().splitlines()))
+    assert len(panels) == 3
+    assert all(
+        p["panel_status"] == "empty" and p["score"] == "0" and not p["outcome"] for p in panels
+    )
     assert "undefined" in text
     exposure = r["statistics"][TASK]["phase"]["opportunities"]
     assert exposure["flag_rate"] is exposure["redirect_rate"] is None

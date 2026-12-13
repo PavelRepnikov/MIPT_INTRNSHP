@@ -149,6 +149,7 @@ A completed directory includes the following files. Keep the whole directory for
 | `results.json` | Evidence digest, individual outcomes, private milestone counts, per-method estimates, paired differences and accounting |
 | `report.md`, `*.svg` | Summary, failure reasons, eligibility rates and per-task plots |
 | `runs.csv`, `checkpoints.csv`, `decisions.csv` | One row per search, checkpoint or fresh edit decision. The last file appears only when there are decisions. |
+| `panels.csv` | Every assigned validation and research scene with the selected program, outcome, credited score, steps and hashes of the actions and reset. Missing trials have blank outcomes. Empty and interrupted panels earn zero, including any trials completed before interruption. |
 | `variants.csv` | For the fixed-parent sweep, the parameters, source hash, status and solved scenes of every variant. |
 | `lineage.csv` | For numerical searches, each proposal's parent, edit permission, actual function changed, four parameters, source hash, status, successes and best search rate so far. |
 | `replay.json`, `transcripts/`, `panels/<task>/starts/*.bin` | A portable recorded configuration, model responses and public reset observations for complete runs. Preserve their relative paths. |

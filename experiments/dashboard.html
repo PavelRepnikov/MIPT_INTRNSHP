@@ -177,7 +177,7 @@ tr[data-selected] {color:var(--accent);background:#eaf7f3}
         <label>Search seed<select id="seed"></select></label>
       </div>
     </div>
-    <p id="hypothesis"></p>
+    <p id="hypothesis"><strong>Hypothesis</strong> <span id="prediction"></span></p>
     <div id="stamp"></div>
     <section class="panel" id="pending" hidden>
       <h2>Saved progress</h2>
@@ -186,6 +186,7 @@ tr[data-selected] {color:var(--accent);background:#eaf7f3}
     </section>
     <section id="results" hidden>
       <div id="alert" hidden></div>
+      <div id="note" hidden></div>
       <div class="totals" id="totals" aria-label="Entire experiment"></div>
       <div class="plots">
         <section class="panel">
@@ -207,7 +208,6 @@ tr[data-selected] {color:var(--accent);background:#eaf7f3}
           <p class="small" id="baseline"></p>
         </section>
       </div>
-      <div id="note" hidden></div>
       <section class="panel table-panel">
         <div class="panel-head"><h2>Search results</h2><p class="small">Select a method row to inspect its checkpoints and edits.</p></div>
         <div class="scroll" tabindex="0" role="region" aria-label="Search table">
@@ -294,7 +294,7 @@ function select(index) {
   show("name",r.id);
   document.title=r.id+" · Planner experiments";
   show("kind",r.kind+"  /  Development");
-  show("hypothesis",r.hypothesis);
+  show("prediction",r.hypothesis);
   show("stamp",r.created.slice(0,16).replace("T"," ")+" UTC  ·  "+(r.commit||"no revision")+
     (r.dirty?" (modified)":"")+"  ·  "+list(r.budget.searches,"search"));
   $("pending").hidden=r.finished;

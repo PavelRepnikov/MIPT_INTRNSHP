@@ -31,7 +31,38 @@ def _csv(path, rows):
     tmp.replace(path)
 
 
-def _tables(root, jobs):
+def _panels(jobs, tasks):
+    """Keep one row per charged scene. An interrupted panel scores zero throughout."""
+    for job in jobs:
+        layout = tasks[job["task"]]
+        panels = [("validation", p["checkpoint"], p["validation"]) for p in job["curve"]]
+        panels.append(("research", job["selected_at"], job["research"]))
+        for split, checkpoint, result in panels:
+            trials = {t["seed"]: t for t in result["trials"]}
+            for scene in layout[split]:
+                trial = trials.get(scene, {})
+                feedback = trial.get("feedback", {})
+                yield {
+                    "task": job["task"],
+                    "method": job["method"],
+                    "seed": job["seed"],
+                    "panel": split,
+                    "checkpoint": checkpoint,
+                    "program": result["slot"],
+                    "policy": result["policy"],
+                    "scene": scene,
+                    "panel_status": result["status"],
+                    "outcome": feedback.get("outcome"),
+                    "score": int(
+                        result["status"] != "interrupted" and feedback.get("outcome") == "success"
+                    ),
+                    "steps": feedback.get("steps"),
+                    "actions_hash": trial.get("actions"),
+                    "reset_hash": trial.get("reset"),
+                }
+
+
+def _tables(root, jobs, tasks):
     runs, checkpoints, decisions = [], [], []
     for job in jobs:
         common = {k: job[k] for k in ("task", "method", "seed")}
@@ -73,6 +104,7 @@ def _tables(root, jobs):
                 }
             )
     _csv(root / "runs.csv", runs)
+    _csv(root / "panels.csv", list(_panels(jobs, tasks)))
     _csv(root / "checkpoints.csv", checkpoints)
     if decisions:
         _csv(root / "decisions.csv", decisions)
@@ -273,7 +305,7 @@ def render(root):
         manifest, result = records.results(root)
         note = records.conclusion(root, result)
         spec, usage = manifest["spec"], result["usage"]
-        _tables(root, result["jobs"])
+        _tables(root, result["jobs"], spec["tasks"])
         attempted = sum(usage[k + "_calls"] for k in ("search", "validation", "research"))
         lines = [
             f"# {spec['id']}",
@@ -309,7 +341,7 @@ def render(root):
                 f"Search includes {usage['geometry_s']:.2f} s in diagnostics and {usage['ik_calls']:,} alternative IK calls."
             ),
             "- [Frozen design](manifest.json) · [Results](results.json) · [Searches](runs.csv) · "
-            "[Checkpoints](checkpoints.csv)"
+            "[Checkpoints](checkpoints.csv) · [Panel outcomes](panels.csv)"
             + (
                 " · [Decisions](decisions.csv)"
                 if any(j["decisions"] for j in result["jobs"])
