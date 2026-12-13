@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "peg-attachment",
+  "mode": "local",
+  "hypothesis": "In a matched sweep of one generated peg program, measuring the grasp transform at closure increases native insertion success compared with measuring it after lift.",
+  "motivation": "The Step 6 unrestricted edit estimates the object relative to the moving tool using the original object pose, even after lift. Test the timing of this estimate while keeping the numeric variants paired.",
+  "methods": ["postlift", "closure"],
+  "baseline": "postlift",
+  "seeds": [202601],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [24, 25, 26, 27],
+      "research": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
+    }
+  },
+  "slots": 8,
+  "founders": 1,
+  "checkpoints": [1, 4, 8],
+  "budget": {
+    "episodes": 184,
+    "live_calls": 0,
+    "completion_tokens": 0
+  }
+}
