@@ -7,6 +7,8 @@ from evaluator.vision.geometry import local, point_cloud, pose, turn
 
 from .geometry import Scene, box
 
+REAR_FRACTIONS = (0.40, 0.60, 0.75)
+
 
 def tip_visible(obs, scene):
     """Partial arrival evidence only. This cannot certify a rigid grasp."""
@@ -55,5 +57,5 @@ def estimate(obs):
             half[i] = abs(boundary - lip) / 2
             walls.append(box(center + rotation @ position, half, rotation))
     scene.fixture = tuple(walls)
-    scene.alternatives = tuple((f * length, 0.0, 0.0) for f in (-0.40, -0.60, -0.75))
+    scene.alternatives = tuple((-f * length, 0.0, 0.0) for f in REAR_FRACTIONS)
     return scene

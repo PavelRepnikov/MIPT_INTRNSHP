@@ -2,17 +2,14 @@
 
 import argparse
 import json
-import time
 from pathlib import Path
-from types import SimpleNamespace
 
 from evaluator import sandbox
 from evaluator import simulator as sim
-from experiments import config, records
-from search import evaluation, logs, program, variation
-from search.resets import MatchedStarts
+from experiments import config
+from search import logs, program, variation
 
-from . import splits
+from . import fixed_panel, splits
 
 DESIGN = Path(__file__).with_suffix(".json")
 
@@ -80,61 +77,10 @@ def contrasts(cells):
     }
 
 
-def _collect(root, spec, programs):
-    cfg = SimpleNamespace(scenes=spec["development_scenes"], condition=None)
-    cells = {}
-    env = MatchedStarts(sim.make_env(sim.PEG, False), root)
-    try:
-        for (method, slot), source in programs.items():
-            key = f"{method}/{slot}"
-            path = root / key
-            path.mkdir(parents=True, exist_ok=True)
-            row = {
-                "policy": sandbox.identifier(source),
-                "trials": [],
-                "simulator_calls": 0,
-                "successes": 0,
-            }
-            evaluation.run_trials(path, env, cfg, source, [], row)
-            if row["status"] == "interrupted":
-                raise ValueError(
-                    f"Interrupted attempt in {key}. An automatic retry would exceed the design."
-                )
-            solved = [t["seed"] for t in row["trials"] if t["feedback"]["outcome"] == "success"]
-            cells[key] = {
-                "policy": row["policy"],
-                "episodes": row["simulator_calls"],
-                "solved": solved,
-                "actions": sum(t["feedback"]["steps"] for t in row["trials"]),
-                "behavior": row["behavior"],
-            }
-            print(f"{key} solved {len(solved)}/{row['simulator_calls']}", flush=True)
-    finally:
-        env.close()
-    if sum(c["episodes"] for c in cells.values()) != spec["episode_cap"]:
-        raise ValueError("Incomplete factorial evaluation")
-    return {"design": logs.digest(spec), "cells": cells, "contrasts": contrasts(cells)}
-
-
 def run(root, *, resume=False):
     spec = json.loads(DESIGN.read_text())
-    programs = prepare(spec)
-    identity = {"design": spec, "code": records.code(), "audit": records.file_hash(Path(__file__))}
-    if not resume:
-        root.mkdir(exist_ok=False, parents=True)
-        logs.write(root / "design.json", identity)
-    with logs.locked(root):
-        if logs.read(root / "design.json") != identity:
-            raise ValueError("The ablation design or code changed")
-        start = time.perf_counter()
-        result = _collect(root, spec, programs)
-        path = root / "results.json"
-        if path.exists():
-            if logs.read(path)["results"] != result:
-                raise ValueError("Saved trials changed")
-        else:
-            logs.write(path, {"results": result, "session_s": time.perf_counter() - start})
-        return result
+    programs = {f"{method}/{slot}": raw for (method, slot), raw in prepare(spec).items()}
+    return fixed_panel.run(root, spec, programs, contrasts, implementation=__file__, resume=resume)
 
 
 def main():

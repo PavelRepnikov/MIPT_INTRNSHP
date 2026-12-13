@@ -1,8 +1,10 @@
 """Bounded local evolution of one measured peg controller. No model calls."""
 
 import random
+from collections import Counter
 
 from . import variation
+from .repair import peg, rules
 
 OPERATOR = "local-peg-numeric-v1"
 DEFAULTS = {"perceive": 1, "grasp": 0.30, "transport": 20, "place": 0.0}
@@ -59,3 +61,36 @@ def proposal(parameters):
             raise ValueError(f"The original {phase} definition changed")
         source = source.replace(old, template.format(value))
     return {**generation, "source": source, "model": OPERATOR}
+
+
+def recommend(parent, trials):
+    """Choose one numerical edit from public placement evidence before scoring any child."""
+    evidence = rules.review(trials)
+    preferred = rules.permission("clearance", evidence)
+    counts = Counter()
+    value = None
+    if preferred == "grasp" and evidence["phase"] == "place":
+        for trial in trials:
+            feedback = trial["feedback"]
+            d = feedback["diagnosis"]
+            if feedback["outcome"] == "success" or d["first"] != "place" or not d.get("stable"):
+                continue
+            check = d.get("clearance", {})
+            if check.get("result") != "redirect":
+                continue
+            for fraction, alt in zip(peg.REAR_FRACTIONS, check["alternatives"], strict=True):
+                if alt.get("reachable") and alt["pinch"] and fraction != parent["grasp"]:
+                    counts[fraction] += 1
+                    break
+        if counts:
+            value = min(counts, key=lambda x: (-counts[x], round(abs(x - parent["grasp"]), 8), x))
+    elif preferred == "place" and parent["place"] > 0:
+        value = 0.0
+    return {
+        "phase": evidence["phase"],
+        "permission": preferred,
+        "placement_failures": evidence["first_failures"]["place"],
+        "votes": evidence["grasp_votes"],
+        "certified": {str(k): v for k, v in sorted(counts.items())},
+        "value": value,
+    }

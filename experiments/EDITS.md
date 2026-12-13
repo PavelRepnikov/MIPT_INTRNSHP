@@ -17,3 +17,19 @@ For each start, take the public search feedback on the first program from the ph
 **Secondary engineering check.** Test whether the same measurements can suggest a value. When a grasp change is indicated, count the certified reachable replacements in the camera-aware evidence across the placement failures. Use the most frequent of the registered rear fractions, breaking ties by smallest change in grip and then smaller fraction. The clearance solver stops at its first certified offset per trial, so these counts favor earlier candidates. When placement is indicated and the program stops short, aim the peg center at the opening with zero shortfall. Abstain when neither option applies. Report the specified child's success and compare with its branch mean. These rules use previous engineering experience and have only two opportunities to act.
 
 All panel outcomes are exploratory. Keep these eight scenes out of further proposal feedback. This check can demonstrate a mechanism on two controlled starts. The [Step 8 experiment](../docs/PROTOCOL.md#step-8-paired-edits) still requires independently generated parents and new language model edits.
+
+## Reproduction
+
+The [freeze step](../benchmarks/peg_edits.py) reads the initial search measurements from [both numerical experiments](README.md#evolve-parameters-without-a-key), selects the two predictions and saves the full menu. It runs offline. The scoring step requires the simulator. Each execution starts from a matched reset and the program order is fixed before scoring.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m benchmarks.peg_edits freeze \
+  --forward runs/experiments/peg-forward \
+  --short runs/experiments/peg-short \
+  --output runs/peg-edits-plan.json
+uv run --locked python -m benchmarks.peg_edits run \
+  --plan runs/peg-edits-plan.json --output runs/peg-edits
+```
+
+An interrupted session can reuse completed episodes with `--resume`. An interrupted attempt inside an episode consumes budget and blocks a free retry. Resuming a completed run checks the stored evidence without executing additional trials.
