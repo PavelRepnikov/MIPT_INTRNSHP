@@ -40,3 +40,11 @@ uv run --locked python -m experiments paired \
   runs/experiments/peg-adaptive-forward runs/experiments/peg-adaptive-short \
   --method adaptive
 ```
+
+## Technical interruption before any scoring
+
+The first process for the forward start exited with status 143. The [attempt record](results/peg-adaptive-interruption.json) captures the job, policy and original evidence digest. It contains 887 completed search trials and an attempt marker for the 888th. The process stopped in adaptive seed 907, slot 3, scene 43. No validation or research episode had begun. A copy of the interrupted journals was retained before resuming.
+
+We will preserve that charge and finish the original run under the manager's interruption rule. A partial candidate cannot enter the archive. We will not fill its missing observation from a matching execution. The original run will remain visible and will not be pooled as an extra repetition.
+
+The paired estimator requires a complete ledger. Before observing any scores, we specify one technical verification of the **entire forward configuration**, at an additional cost of 1,632 local slots. Run the same code, configurations and seeds. Use the complete forward run and the planned short run for the fully observed comparison. Also report the original budget-constrained result and compare it with the verification for every job. Check all available actions before the interruption and investigate any later divergence outside the affected job. No independent samples are gained. The short configuration and all decision rules stay unchanged.
