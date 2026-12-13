@@ -1,22 +1,22 @@
 # Evolutionary discovery of robot motion planners
 
-This repository starts with the ManiSkill evaluator for the [MIPT assignment](test_task_evolve%20%283%29.pdf). See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the proposed search method. StackCube and StackPyramid are warm-ups. Their scores stay separate from the final benchmark.
+This repository contains the ManiSkill and robosuite evaluator for the [MIPT assignment](test_task_evolve%20%283%29.pdf). See the [experiment plan](PLAN.md) and [literature review](references/REVIEW.md) for the proposed search method. StackCube and StackPyramid are warm-ups. Their scores stay separate from the final benchmark.
 
 ## Selected benchmarks
 
-The [benchmark plan](PLAN.md#benchmark-selection) pairs ManiSkill's `PegInsertionSide-v1` and `AssemblingKits-v1` with **robosuite ToolHang** on MuJoCo. ToolHang requires the robot to seat a hook frame in a stand, then hang a wrench on the newly assembled frame. This tests whether the search can distinguish a bad first placement from a bad second grasp.
+The [hard-task pilot](benchmarks/PILOT.md) uses three tasks. All run through the same isolated worker, success checks and action replay. See the [experiment plan](PLAN.md#benchmark-selection) for the selection rationale.
 
-The main evaluator currently runs the warm-ups. For ToolHang, run the [standalone feasibility check](benchmarks/check_toolhang.py) on Linux with EGL. Its script lock keeps robosuite and MuJoCo separate from the ManiSkill environment.
+| Task | Simulator | Steps | Challenge |
+|---|---|---:|---|
+| `PegInsertionSide-v1` | ManiSkill | 100 | Insert an orange peg tip into a horizontal socket with 3 mm clearance per side. |
+| `ProceduralKits-v1` | ManiSkill, modified task | 200 | Select the right recess among three openings and align one of 20 shapes. |
+| `ToolHang` | robosuite | 1,000 | Assemble the hook frame, hang the wrench and let go without dislodging the frame. |
 
-```bash
-uv run --locked --script benchmarks/check_toolhang.py
-```
-
-The check uses fixed gripper commands and no generated code. It validates both RGB-D views, arm and finger readings, different object layouts, the 1,000-step time limit and exact position and velocity replay over 16 steps. It does not attempt to solve ToolHang. The isolated policy adapter and hard-task evaluations are planned for Step 4.
+**Kit assets.** The original `AssemblingKits-v1` archive was unavailable during the pilot. The [procedural variant](evaluator/kits.py) generates separate pieces and boards using the same placement and success code. Its scores apply only to that variant. The original task has a separate CLI option and requires its [official archive](https://github.com/haosulab/ManiSkill/blob/v3.0.1/mani_skill/utils/assets/data.py). When the host is available, install it with `uv run --locked python -m mani_skill.utils.download_asset assembling_kits`. Missing assets stop the run.
 
 ## Install
 
-Use Linux x86-64 with [uv](https://docs.astral.sh/uv/), Python 3.12 and a CUDA-capable NVIDIA driver with Vulkan support. The [ManiSkill installation guide](https://maniskill.readthedocs.io/en/latest/user_guide/getting_started/installation.html) covers Vulkan setup. The first sync downloads several GB of PyTorch and CUDA libraries.
+Use Linux x86-64 with [uv](https://docs.astral.sh/uv/), Python 3.12 and a CUDA-capable NVIDIA driver with Vulkan and EGL support. The [ManiSkill installation guide](https://maniskill.readthedocs.io/en/latest/user_guide/getting_started/installation.html) covers Vulkan setup. The first sync downloads several GB of PyTorch and CUDA libraries.
 
 ```bash
 uv sync --locked --python 3.12
@@ -24,13 +24,35 @@ uv run --locked python -c "import torch; print(torch.__version__, torch.cuda.get
 vulkaninfo --summary
 ```
 
-The evaluator needs no LLM credentials and makes no DeepSeek calls. Its simulator, paired camera robot and table assets come from the locked packages. No separate warm-up asset download is needed.
+The warm-ups and all three pilot tasks need no external mesh downloads. Evaluation, replay and the saved pilot require no DeepSeek credentials. The [standalone ToolHang check](benchmarks/check_toolhang.py) remains available via `uv run --locked --script benchmarks/check_toolhang.py` for diagnosing EGL independently of the project environment.
 
 For isolated candidates, install [Bubblewrap](https://github.com/containers/bubblewrap) and [libseccomp](https://github.com/seccomp/libseccomp) through the system package manager. The worker needs unprivileged user namespaces and `libseccomp.so.2`. Local checks used Bubblewrap 0.13.1 on Linux x86-64. The following test starts real workers without loading ManiSkill.
 
 ```bash
 bwrap --version
 uv run --locked python -m pytest -q tests/test_sandbox.py
+```
+
+## Reproduce the hard-task pilot
+
+Choose new output directories. Run the GPU checks sequentially. The [scene audit](benchmarks/audit.py) measures depth support and robot calibration. The [split checker](benchmarks/splits.py) reconstructs the frozen manifests without running any policies. The [pilot](benchmarks/pilot.py) uses the [three saved model responses](benchmarks/initial/) and a fixed [random action stream](examples/random_control.py).
+
+```bash
+uv run --locked python -m benchmarks.audit
+uv run --locked python -m benchmarks.splits
+uv run --locked python -m benchmarks.pilot --output runs/pilot --reference benchmarks/pilot.json
+uv run --locked python -m evaluator replay \
+  runs/pilot/PegInsertionSide-v1/initial/PegInsertionSide-v1/17.json \
+  --video runs/peg-replay.mp4
+```
+
+The runner writes `pilot.json` only after all 48 development episodes replay and every pair matches on simulator metadata, initial geometry, state and public sensor bytes. The optional `--reference` check then compares every field except timings with [the recorded results](benchmarks/pilot.json). This includes exact hashes of images and actions, which can differ on other hardware. Omit the option for a new hardware baseline. See [the pilot report](benchmarks/PILOT.md) for the results and limitations. No held-out episodes are part of this check.
+
+To sample fresh programs, set `DEEPSEEK_API_KEY` in the ignored `.env` file using [the example](.env.example). Only the first command below calls [DeepSeek](https://api-docs.deepseek.com/). It makes one billed request per task, with no retries, and stores the public prompt, settings, model, usage, elapsed time and source as JSON. New samples can differ from the saved initial programs.
+
+```bash
+uv run --locked python -m benchmarks.generate --output runs/proposals
+uv run --locked python -m benchmarks.pilot --proposals runs/proposals --output runs/fresh-pilot
 ```
 
 ## Isolated candidates
@@ -55,7 +77,7 @@ Supply one UTF-8 Python file up to 64 KiB defining `act(obs)`. NumPy is availabl
 | `robot.move(qpos, position, rotation=None, grip=robot.OPEN)` | One bounded Cartesian action. Omit the rotation to preserve orientation. |
 | `robot.gripper(robot.OPEN)`, `robot.gripper(robot.CLOSE)` | One finger command with zero arm deltas |
 
-Use meters and radians. Poses map local column vectors into the table frame. The robot base calibration and action scales match the two pinned warm-ups. Recheck these assumptions for a different robot, controller or mounting position.
+Use meters and radians. Poses map local column vectors into the table frame. The worker selects the calibrated Panda profile for the task. ToolHang uses the raised pedestal, a different gripper transform and OSC scaling. In both profiles, positive commands open the gripper and both finger positions increase as it opens.
 
 ### Worker boundary
 
@@ -69,7 +91,7 @@ This design assumes trusted host code, dependencies and Linux kernel. Python int
 
 ## Run and replay
 
-From the repository root, choose a **new output directory** for each run. Default evaluation uses both tasks with seeds 0 and 1.
+From the repository root, choose a **new output directory** for each run. Default evaluation uses both warm-ups with seeds 0 and 1.
 
 ```bash
 uv run --locked python -m evaluator run --output runs/warmup --video
@@ -94,7 +116,7 @@ uv run --locked python -m evaluator replay runs/physics
 - `summary.json` reports successes, attempt counts, stopping reasons, simulator steps and unique layout counts per task. The total wall time includes simulator setup and any video encoding.
 - `<task>/<seed>.json` records settings, package versions, seed, outcome, timings, actions and SHA-256 digests. Keep these records on the evaluator side. A failed policy still counts as one attempt.
 - `<task>/<seed>.mp4` shows the scene on the left and the base and wrist views on the right. It includes the reset and every executed control step. The recorder verifies the frame count before renaming a `.partial.mp4` file.
-- Replay resets the task and executes only saved actions. It checks the initial cube layout, exact simulator state after reset and every action, episode length and native termination flags. A mismatch fails the command. For policy errors it can check only the executed prefix. Exact matches across different hardware or library versions are not assumed.
+- Replay resets the task and executes only saved actions. It checks the initial layout, the public reset frame, exact simulator state after reset and every action, private milestones, episode length and native termination flags. Earlier schema 1 logs lack the public frame digest. A mismatch fails the command. For policy errors it can check only the executed prefix. Exact matches across different hardware or library versions are not assumed.
 
 ## Local evaluator check
 
@@ -111,14 +133,14 @@ One earlier batch stopped with Vulkan `ErrorDeviceLost`. Running evaluations one
 
 ## Evaluation contract
 
-| Setting | Value |
-|---|---|
-| Simulator | ManiSkill 3.0.1, SAPIEN 3.0.3, one PhysX CPU environment, 100 Hz physics and 20 Hz control |
-| Robot and control | `panda_wristcam`, `pd_ee_delta_pose`, 7 normalized actions in [−1, 1] |
-| Cameras | GPU rendering, minimal shader, 256 × 256 calibrated RGB-D from base and wrist |
-| Reset | Reconfigure at every reset, explicit seed, enhanced determinism |
-| Native horizons | StackCube-v1 has 50 steps and StackPyramid-v1 has 250 steps |
-| Score | One for native success, zero otherwise. Success wins on the last allowed step even if the simulator also reports truncation. |
+| Setting | ManiSkill | ToolHang |
+|---|---|---|
+| Engine | ManiSkill 3.0.1 with SAPIEN 3.0.3, PhysX CPU at 100 Hz | robosuite 1.5.2 with MuJoCo 3.3.7 at 500 Hz |
+| Controller | `panda_wristcam`, `pd_ee_delta_pose` | Panda, `OSC_POSE` |
+| Cameras | Base and wrist, Vulkan minimal shader | `agentview` and `robot0_eye_in_hand`, EGL with offscreen multisampling disabled |
+| Reset | Reconfigure every time with enhanced determinism | New environment per seed, reuse its renderer on reset |
+
+Both simulators use 20 Hz control, seven normalized actions in [−1, 1] and two calibrated 256 × 256 RGB-D views. The warm-up horizons are 50 steps for StackCube and 250 for StackPyramid. Native success scores one and ends the attempt, including on the last allowed step. All other outcomes score zero. The [ToolHang adapter](evaluator/toolhang.py) checks joint assembly and hanging separately from the native timeout.
 
 A shorter `--max-steps` cap produces `step_limit`. Native time limits produce `truncated`. The evaluator separately reports unsuccessful termination, malformed actions, callback exceptions and per-action timeouts. The default `--policy-timeout` is 5 seconds. Simulator and recording failures propagate so an infrastructure problem cannot silently lower a policy score.
 
@@ -146,9 +168,11 @@ On StackCube seeds 0 through 5, the isolated example succeeded on five layouts w
 ```bash
 uv run --locked python -m pytest -q
 uv run --locked python -m pytest -q -m sim
-uv run --locked ruff check evaluator examples tests
+uv run --locked ruff check evaluator benchmarks examples tests
 ```
 
-The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry and replay corruption without opening the simulator. The second runs both real tasks and checks cameras, randomized positions and rotations, tool pose accuracy, motion, replay, video length and native horizons. It verifies native success with isolated code from an unmodified reset and separately tests the scorer with preassembled stacks. Those fixtures never contribute to a run's score.
+The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. The second runs both warm-ups and all three hard tasks. It checks camera calibration, randomized layouts, motion, replay, video length and native horizons. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.
+
+To check the transition between Vulkan and EGL on a headless machine, run the simulation suite with `DISPLAY` and `WAYLAND_DISPLAY` unset. The [regression test](tests/test_hard_tasks.py) compares reset frames and states before and after switching simulators.
 
 ManiSkill 3.0.1 emits a warning about the initial articulation pose while constructing StackPyramid. The integration tests check that the reset places the Panda base at its expected table position before the first action.

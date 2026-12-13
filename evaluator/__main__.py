@@ -1,4 +1,4 @@
-"""Evaluate ManiSkill warm-ups and replay recorded action sequences."""
+"""Evaluate ManiSkill and robosuite policies and replay recorded actions."""
 
 import argparse
 import json
@@ -17,7 +17,7 @@ from .rollout import Episode, run_episode
 
 def summarize(results: list[Episode]) -> dict:
     successes = sum(ep.success for ep in results)
-    return {
+    summary = {
         "episodes": len(results),
         "successes": successes,
         "success_rate": successes / len(results),
@@ -25,6 +25,9 @@ def summarize(results: list[Episode]) -> dict:
         "steps": sum(len(ep.actions) for ep in results),
         "distinct_layouts": len({ep.layout_hash for ep in results}),
     }
+    if results[0].task not in sim.WARMUPS:
+        summary["milestones"] = dict(Counter(key for ep in results for key in ep.milestones))
+    return summary
 
 
 def trusted_policy(name: str, task: str):
@@ -42,6 +45,8 @@ def evaluate(args):
         raise ValueError("--video requires RGB-D rendering")
     if args.policy == "rgbd-check" and args.physics_only:
         raise ValueError("rgbd-check requires RGB-D rendering")
+    if args.policy == "rgbd-check" and set(args.tasks).difference(sim.WARMUPS):
+        raise ValueError("rgbd-check only supports the stacking warm-ups")
     if len(set(args.tasks)) != len(args.tasks) or len(set(args.seeds)) != len(args.seeds):
         raise ValueError("Use unique tasks and seeds within a run")
     if not all(0 <= seed < 2**32 for seed in args.seeds):
@@ -146,13 +151,13 @@ def verify(args):
 def main():
     parser = argparse.ArgumentParser(prog="python -m evaluator", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser("run", help="evaluate the warm-ups")
+    run = commands.add_parser("run", help="evaluate one or more tasks")
     run.add_argument(
         "--tasks",
         choices=sim.HORIZONS,
         nargs="+",
-        default=list(sim.HORIZONS),
-        help="warm-up tasks to evaluate (default: both)",
+        default=list(sim.WARMUPS),
+        help="tasks to evaluate (default: both warm-ups)",
     )
     run.add_argument(
         "--seeds", type=int, nargs="+", default=[0, 1], help="reset seeds (default: 0 1)"

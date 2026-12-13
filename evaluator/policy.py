@@ -1,4 +1,4 @@
-"""The sensor and action interface shared by the warm-up tasks."""
+"""The sensor and action interface shared by all tasks."""
 
 from collections.abc import Callable
 from dataclasses import dataclass

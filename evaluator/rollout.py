@@ -1,14 +1,16 @@
 """One trusted callback, one independently seeded environment, one scored attempt."""
 
+import hashlib
 import math
 import signal
 import time
 from collections.abc import Callable
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
+from . import protocol
 from . import simulator as sim
 from .policy import Observation, Policy, validate_action
 
@@ -27,6 +29,8 @@ class Episode:
     elapsed_s: float
     policy_s: float
     error_type: str | None = None
+    milestones: dict[str, int] = field(default_factory=dict)
+    reset_sensor_hash: str | None = None
 
     @property
     def success(self) -> bool:
@@ -39,6 +43,13 @@ class _Deadline(BaseException):
 
 class EvaluationError(RuntimeError):
     """Evaluator-side faults must not be attributed to an untrusted program."""
+
+
+def sensor_frame(obs: Observation, physics_only: bool) -> bytes:
+    try:
+        return protocol.encode(obs, physics_only)
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        raise EvaluationError("Cannot encode the public sensor frame") from exc
 
 
 def _expired(*_):
@@ -92,11 +103,13 @@ def run_episode(
     started = time.perf_counter()
     raw, reset_info = env.reset(seed=seed, options={"reconfigure": True})
     if not reset_info["reconfigure"]:
-        raise RuntimeError("ManiSkill skipped the requested scene reconfiguration")
+        raise RuntimeError("Simulator skipped the requested scene reconfiguration")
     observation = sim.observe(raw, physics_only)
+    reset_sensor_hash = hashlib.sha256(sensor_frame(observation, physics_only)).hexdigest()
     hashes = [sim.state_hash(env)]
     layout = sim.layout_hash(env)
     actions = []
+    milestones = {}
     policy_time = 0.0
     terminated = truncated = False
     error = None
@@ -140,6 +153,12 @@ def run_episode(
         raw, _, term, trunc, info = env.step(action)
         actions.append(action.tolist())
         hashes.append(sim.state_hash(env))
+        flags = sim.milestones(env, info)
+        if "assembled" in milestones and not flags["assembled"]:
+            milestones.setdefault("lost_assembly", len(actions))
+        for name, reached in flags.items():
+            if reached:
+                milestones.setdefault(name, len(actions))
         observation = sim.observe(raw, physics_only)
         if on_frame:
             on_frame(observation)
@@ -168,4 +187,6 @@ def run_episode(
         elapsed_s=time.perf_counter() - started,
         policy_s=policy_time,
         error_type=error,
+        milestones=milestones,
+        reset_sensor_hash=reset_sensor_hash,
     )

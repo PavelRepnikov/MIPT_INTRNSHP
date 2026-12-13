@@ -33,7 +33,8 @@ def serve():
     if length > protocol.MAX_SOURCE:
         fail(protocol.BAD_SOURCE)
     source = stream.read(length)
-    namespace = {"np": np, "robot": robot, "__name__": "candidate"}
+    calibration = {"panda": robot.MANISKILL, "osc": robot.TOOLHANG}[sys.argv[2]]
+    namespace = {"np": np, "robot": calibration, "__name__": "candidate"}
     try:
         code = compile(source.decode("utf-8"), "<candidate>", "exec")
         exec(code, namespace)  # noqa: S102 - only after the Linux restrictions and probes pass

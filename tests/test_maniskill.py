@@ -13,7 +13,7 @@ from evaluator.rollout import run_episode
 pytestmark = pytest.mark.sim
 
 
-@pytest.fixture(params=list(simulator.HORIZONS))
+@pytest.fixture(params=simulator.WARMUPS)
 def env(request):
     instance = simulator.make_env(request.param, physics_only=False)
     try:
@@ -82,7 +82,7 @@ def test_reset_randomizes_geometry_and_sets_robot_base(env):
     assert (np.abs((first[:, 3:] * second[:, 3:]).sum(axis=1)) < 0.99999).all()
 
 
-@pytest.mark.parametrize("task", simulator.HORIZONS)
+@pytest.mark.parametrize("task", (*simulator.WARMUPS, simulator.PEG, simulator.PROCEDURAL))
 def test_native_horizon(task):
     env = simulator.make_env(task, physics_only=True)
     try:

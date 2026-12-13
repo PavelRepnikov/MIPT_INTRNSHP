@@ -13,7 +13,7 @@ import numpy as np
 
 from . import protocol
 from ._isolation import ADDRESS_BYTES, CPU_SECONDS, MAX_FILES
-from .rollout import Episode, EvaluationError, run_episode
+from .rollout import Episode, run_episode, sensor_frame
 
 STARTUP_SECONDS = 10
 POLICY_SECONDS = 30
@@ -91,7 +91,7 @@ def _mounts():
             yield path.resolve(), f"/lib64/{name}"
 
 
-def _command(physics_only: bool) -> list[str]:
+def _command(physics_only: bool, task: str) -> list[str]:
     bwrap = shutil.which("bwrap", path=os.defpath)
     if not bwrap:
         raise SandboxUnavailable("Bubblewrap is required for candidate evaluation")
@@ -139,6 +139,7 @@ def _command(physics_only: bool) -> list[str]:
             "-S",
             "/runtime/worker.py",
             "joints" if physics_only else "rgbd",
+            "osc" if task == "ToolHang" else "panda",
         ]
     )
     return cmd
@@ -158,7 +159,7 @@ def run_candidate(
     if not isinstance(source, bytes) or len(source) > protocol.MAX_SOURCE:
         raise ValueError("Expected at most 64 KiB of candidate bytes")
     with subprocess.Popen(
-        _command(physics_only),
+        _command(physics_only, env.spec.id),
         cwd="/",
         env={},
         close_fds=True,
@@ -181,10 +182,7 @@ def run_candidate(
                 nonlocal header
                 # The evaluator's SIGALRM covers *both* pipes, including a candidate
                 # that stops reading, writes too much data or stalls in native code.
-                try:
-                    data = memoryview(header + protocol.encode(obs, physics_only))
-                except (ValueError, KeyError, TypeError, AttributeError) as exc:
-                    raise EvaluationError("Cannot encode the public sensor frame") from exc
+                data = memoryview(header + sensor_frame(obs, physics_only))
                 header = b""
                 try:
                     while data:

@@ -46,5 +46,5 @@ def audit(task, seeds):
 
 
 if __name__ == "__main__":
-    for task in simulator.HORIZONS:
+    for task in simulator.WARMUPS:
         audit(task, range(16))

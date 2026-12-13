@@ -9,6 +9,7 @@ import pytest
 
 from evaluator import __main__ as cli
 from evaluator import protocol, recording, sandbox, simulator
+from evaluator.rollout import EvaluationError
 from tests.fakes import Environment
 
 
@@ -123,7 +124,7 @@ def test_sensor_packaging_failure_is_an_infrastructure_error(monkeypatch):
         raise ValueError("Invalid sensor format")
 
     monkeypatch.setattr(protocol, "encode", broken)
-    with pytest.raises(sandbox.EvaluationError):
+    with pytest.raises(EvaluationError):
         evaluate("def act(o): return [0]*7")
 
 
@@ -152,7 +153,7 @@ def test_worker_is_required_even_for_load_errors(monkeypatch):
         context.setattr(sandbox.shutil, "which", lambda *args, **kwargs: None)
         with pytest.raises(sandbox.SandboxUnavailable, match="Bubblewrap"):
             evaluate("bad syntax")
-    monkeypatch.setattr(sandbox, "_command", lambda _: ["/usr/bin/false"])
+    monkeypatch.setattr(sandbox, "_command", lambda *_: ["/usr/bin/false"])
     with pytest.raises(sandbox.SandboxUnavailable, match="startup"):
         evaluate("bad syntax")
 

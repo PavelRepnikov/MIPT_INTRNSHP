@@ -1,4 +1,4 @@
-"""All access to ManiSkill internals stays on the evaluator side."""
+"""Task selection, observation allowlist and private evaluator diagnostics."""
 
 import hashlib
 from importlib.metadata import version
@@ -9,12 +9,24 @@ import numpy as np
 from .policy import Camera, Observation
 from .protocol import CAMERAS, RESOLUTION
 
-HORIZONS = {"StackCube-v1": 50, "StackPyramid-v1": 250}
+WARMUPS = ("StackCube-v1", "StackPyramid-v1")
+PEG = "PegInsertionSide-v1"
+KITS = "AssemblingKits-v1"
+PROCEDURAL = "ProceduralKits-v1"
+TOOLHANG = "ToolHang"
+HORIZONS = {
+    "StackCube-v1": 50,
+    "StackPyramid-v1": 250,
+    PEG: 100,
+    KITS: 200,
+    PROCEDURAL: 200,
+    TOOLHANG: 1000,
+}
 ROBOT = "panda_wristcam"
 CONTROLLER = "pd_ee_delta_pose"
 
 
-def settings(physics_only: bool) -> dict:
+def settings(physics_only: bool, task: str | None = None) -> dict:
     options = {
         "num_envs": 1,
         "robot_uids": ROBOT,
@@ -38,16 +50,39 @@ def settings(physics_only: bool) -> dict:
             "height": 2 * RESOLUTION,
             "shader_pack": "minimal",
         }
+        if task == PEG:
+            from mani_skill.utils.sapien_utils import look_at
+
+            # The default close-up crops the peg tail at many reset poses.
+            mount = look_at([0, -0.67, 0.33], [0, -0.035, 0.035])
+            options["sensor_configs"]["base_camera"] = {
+                "pose": mount.raw_pose[0].tolist(),
+                "fov": 0.82,
+            }
     return options
 
 
 def make_env(task: str, physics_only: bool):
+    if task == TOOLHANG:
+        from .toolhang import ToolHang
+
+        return ToolHang(physics_only)
+
     import gymnasium as gym
     import mani_skill.envs  # noqa: F401  -- register the tasks
+    from mani_skill import ASSET_DIR
 
     if task not in HORIZONS:
-        raise ValueError(f"Unknown warm-up task {task}")
-    env = gym.make(task, **settings(physics_only))
+        raise ValueError(f"Unknown task {task}")
+    if task == PROCEDURAL:
+        from . import kits  # noqa: F401 -- register the explicitly modified task
+    if task == KITS and not (ASSET_DIR / "tasks/assembling_kits/episodes.json").is_file():
+        # ManiSkill would otherwise block on an interactive download prompt.
+        raise FileNotFoundError(
+            "Missing AssemblingKits-v1 assets. Run python -m mani_skill.utils.download_asset "
+            "assembling_kits or explicitly select the separate ProceduralKits-v1 task."
+        )
+    env = gym.make(task, **settings(physics_only, task))
     space = env.unwrapped.single_action_space
     if (
         gym.spec(task).max_episode_steps != HORIZONS[task]
@@ -61,9 +96,11 @@ def make_env(task: str, physics_only: bool):
 
 
 def metadata(env, physics_only: bool) -> dict:
+    if env.spec.id == TOOLHANG:
+        return env.metadata()
     asset = Path(env.unwrapped.agent.urdf_path)
-    return {
-        "settings": settings(physics_only),
+    result = {
+        "settings": settings(physics_only, env.spec.id),
         "robot_asset": asset.name,
         "robot_sha256": hashlib.sha256(asset.read_bytes()).hexdigest(),
         "control_hz": env.unwrapped.control_freq,
@@ -72,6 +109,14 @@ def metadata(env, physics_only: bool) -> dict:
             name: version(name) for name in ("mani-skill", "sapien", "torch", "numpy", "gymnasium")
         },
     }
+    if env.spec.id == PROCEDURAL:
+        result["kit_generator_sha256"] = hashlib.sha256(
+            Path(__file__).with_name("kits.py").read_bytes()
+        ).hexdigest()
+    if env.spec.id == KITS:
+        path = env.unwrapped.asset_root / "episodes.json"
+        result["kit_manifest_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
 
 
 def array(value) -> np.ndarray:
@@ -88,8 +133,13 @@ def _sample(batch, shape: tuple[int, ...]) -> np.ndarray:
     return data[0].copy()
 
 
-def observe(raw: dict, physics_only: bool) -> Observation:
+def observe(raw: dict | Observation, physics_only: bool) -> Observation:
     """Construct an allowlist from scratch. Never forward task-specific extra or info."""
+    if isinstance(raw, Observation):
+        # ToolHang performs its own allowlisting and metric conversion.
+        if bool(raw.cameras) == physics_only:
+            raise ValueError("Observation does not match the requested camera mode")
+        return raw
     cameras = {}
     if not physics_only:
         for name in CAMERAS:
@@ -121,8 +171,56 @@ def state_hash(env) -> str:
 
 
 def layout_hash(env) -> str:
-    """Fingerprint just the cubes so joint noise cannot pass a layout diversity check."""
-    poses = [array(env.unwrapped.cubeA.pose.raw_pose), array(env.unwrapped.cubeB.pose.raw_pose)]
-    if env.spec.id == "StackPyramid-v1":
-        poses.append(array(env.unwrapped.cubeC.pose.raw_pose))
-    return hashlib.sha256(np.concatenate(poses, axis=-1).tobytes()).hexdigest()
+    """Include randomized object geometry and poses, excluding robot joint noise."""
+    base, task = env.unwrapped, env.spec.id
+    if task == TOOLHANG:
+        parts = [env.layout()]
+    elif task == PEG:
+        parts = [
+            base.peg.pose.raw_pose,
+            base.box.pose.raw_pose,
+            base.peg_half_sizes,
+            base.box_hole_offsets.raw_pose,
+            base.box_hole_radii,
+        ]
+    elif task in (KITS, PROCEDURAL):
+        parts = [base.obj.pose.raw_pose, base.object_ids, base.goal_pos, base.goal_rot]
+        if task == PROCEDURAL:
+            parts.append([base.kit_id])
+        else:
+            parts.extend(
+                actor.pose.raw_pose
+                for name, actor in sorted(base.scene.actors.items())
+                if name.startswith("in_place_obj_")
+            )
+    else:
+        parts = [base.cubeA.pose.raw_pose, base.cubeB.pose.raw_pose]
+        if task == "StackPyramid-v1":
+            parts.append(base.cubeC.pose.raw_pose)
+    return hashlib.sha256(b"".join(array(part).tobytes() for part in parts)).hexdigest()
+
+
+def milestones(env, info: dict) -> dict:
+    """Private, post-action checks. These never feed the policy or alter success."""
+    task, base = env.spec.id, env.unwrapped
+    if task in WARMUPS:
+        return {}
+    if task == TOOLHANG:
+        return env.milestones()
+    obj = base.peg if task == PEG else base.obj
+    pos = array(obj.pose.p)[0]
+    grasped = bool(base.agent.is_grasping(obj).item())
+    rest_z = array(base.peg_half_sizes)[0, 2] if task == PEG else 0.02
+    flags = {
+        "near": np.linalg.norm(array(base.agent.tcp.pose.p)[0] - pos) < 0.06,
+        "grasped": grasped,
+        "lifted": grasped and pos[2] > rest_z + 0.03,
+    }
+    if task == PEG:
+        x, y, z = array(info["peg_head_pos_at_hole"])[0]
+        radius = base.box_hole_radii.item()
+        flags["entered"] = x >= -base.peg_half_sizes[0, 0].item() and max(abs(y), abs(z)) <= radius
+    else:
+        flags["at_slot"] = info["pos_correct"].item()
+        flags["aligned"] = flags["at_slot"] and info["rot_correct"].item()
+    return flags

@@ -1,1 +1,1 @@
-"""Reproducible ManiSkill evaluation for trusted controls and isolated candidates."""
+"""Reproducible ManiSkill and robosuite evaluation for trusted controls and isolated candidates."""

@@ -5,6 +5,7 @@ vectors into that frame. All calculations run inside the worker.
 """
 
 import math
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -80,8 +81,7 @@ def box_pose(camera, mask, size, support_z=0.0):
 
 
 # Fixed joint origins, X rotations in quarter turns, and limits from the
-# pinned panda_v3.urdf. The table mount is calibrated once for these tasks.
-_BASE = np.array([-0.615, 0.0, 0.0])
+# pinned panda_v3.urdf. The two simulators differ at the base and wrist.
 _ORIGINS = np.array(
     [
         [0, 0, 0.333],
@@ -105,28 +105,6 @@ def _arm(qpos):
     return _vector(joints[:7], 7)
 
 
-def _chain(qpos):
-    q = _arm(qpos)
-    rotation, position = np.eye(3), _BASE.copy()
-    origins, axes = np.empty((7, 3)), np.empty((7, 3))
-    for i, angle in enumerate(q):
-        position += rotation @ _ORIGINS[i]
-        turn = _TURNS[i]
-        if turn:
-            rotation = rotation @ np.array([[1, 0, 0], [0, 0, -turn], [0, turn, 0]])
-        origins[i], axes[i] = position, rotation[:, 2]
-        rotation = rotation @ _yaw(angle)
-    pose = np.eye(4)
-    pose[:3, :3] = rotation @ _yaw(-math.pi / 4)
-    pose[:3, 3] = position + rotation[:, 2] * (0.107 + 0.1034)
-    return pose, origins, axes
-
-
-def fk(qpos):
-    """Table-from-tool 4 x 4 pose from seven arm joints or all nine positions."""
-    return _chain(qpos)[0]
-
-
 def _orientation(target, current):
     target = np.asarray(target, dtype=float)
     if (
@@ -146,26 +124,6 @@ def _orientation(target, current):
     return skew[[2, 0, 1], [1, 2, 0]] * (angle / (2 * math.sin(angle)))
 
 
-def ik(qpos, position, rotation=None):
-    """Local joint-limited damped least squares. No collision or path guarantee."""
-    target = _vector(position, 3)
-    q = np.clip(_arm(qpos), _LOW, _HIGH)
-    if rotation is None:
-        rotation = fk(q)[:3, :3]
-    for _ in range(80):
-        pose, origins, axes = _chain(q)
-        dp = target - pose[:3, 3]
-        dr = _orientation(rotation, pose[:3, :3])
-        if np.linalg.norm(dp) < 0.001 and np.linalg.norm(dr) < 0.01:
-            return q
-        jacobian = np.vstack((np.cross(axes, pose[:3, 3] - origins).T, axes.T))
-        update = jacobian.T @ np.linalg.solve(
-            jacobian @ jacobian.T + 0.001 * np.eye(6), np.concatenate((dp, dr))
-        )
-        q = np.clip(q + update / max(1, np.max(np.abs(update)) / 0.2), _LOW, _HIGH)
-    return None
-
-
 def gripper(command):
     """Open or close the fingers while holding the current arm pose."""
     if not -1 <= command <= 1:
@@ -173,13 +131,81 @@ def gripper(command):
     return np.array([0, 0, 0, 0, 0, 0, command], dtype=np.float32)
 
 
-def move(qpos, position, rotation=None, *, grip=OPEN):
-    """One bounded pd_ee_delta_pose command. Call again on each new observation."""
-    current = fk(qpos)
-    action = gripper(grip)
-    action[:3] = np.clip(14 * (_vector(position, 3) - current[:3, 3]), -0.75, 0.75)
-    if rotation is not None:
-        error = _orientation(rotation, current[:3, :3])
-        # The locked controller scales XYZ rotation by rot_lower (-0.1).
-        action[3:6] = -error / max(0.1, np.linalg.norm(error) / 0.75)
-    return action
+@dataclass(frozen=True)
+class Panda:
+    """Fixed mount, tool transform and controller calibration. No environment data."""
+
+    base: tuple[float, float, float]
+    tool_yaw: float
+    tool_z: float
+    position_gain: float
+    rotation_scale: float
+
+    OPEN, CLOSE = OPEN, CLOSE
+    point_cloud = staticmethod(point_cloud)
+    box_pose = staticmethod(box_pose)
+    gripper = staticmethod(gripper)
+
+    def _chain(self, qpos):
+        q = _arm(qpos)
+        rotation, position = np.eye(3), np.array(self.base)
+        origins, axes = np.empty((7, 3)), np.empty((7, 3))
+        for i, angle in enumerate(q):
+            position += rotation @ _ORIGINS[i]
+            turn = _TURNS[i]
+            if turn:
+                rotation = rotation @ np.array([[1, 0, 0], [0, 0, -turn], [0, turn, 0]])
+            origins[i], axes[i] = position, rotation[:, 2]
+            rotation = rotation @ _yaw(angle)
+        pose = np.eye(4)
+        pose[:3, :3] = rotation @ _yaw(self.tool_yaw)
+        pose[:3, 3] = position + rotation[:, 2] * self.tool_z
+        return pose, origins, axes
+
+    def fk(self, qpos):
+        """Table-from-tool 4 x 4 pose from seven arm joints or all nine positions."""
+        return self._chain(qpos)[0]
+
+    def ik(self, qpos, position, rotation=None):
+        """Local joint-limited damped least squares. No collision or path guarantee."""
+        target = _vector(position, 3)
+        q = np.clip(_arm(qpos), _LOW, _HIGH)
+        if rotation is None:
+            rotation = self.fk(q)[:3, :3]
+        for _ in range(80):
+            pose, origins, axes = self._chain(q)
+            dp = target - pose[:3, 3]
+            dr = _orientation(rotation, pose[:3, :3])
+            if np.linalg.norm(dp) < 0.001 and np.linalg.norm(dr) < 0.01:
+                return q
+            jacobian = np.vstack((np.cross(axes, pose[:3, 3] - origins).T, axes.T))
+            update = jacobian.T @ np.linalg.solve(
+                jacobian @ jacobian.T + 0.001 * np.eye(6), np.concatenate((dp, dr))
+            )
+            q = np.clip(q + update / max(1, np.max(np.abs(update)) / 0.2), _LOW, _HIGH)
+        return None
+
+    def move(self, qpos, position, rotation=None, *, grip=OPEN):
+        """One bounded Cartesian command. Call again on each new observation."""
+        current = self.fk(qpos)
+        action = gripper(grip)
+        action[:3] = np.clip(
+            self.position_gain * (_vector(position, 3) - current[:3, 3]), -0.75, 0.75
+        )
+        if rotation is not None:
+            error = _orientation(rotation, current[:3, :3])
+            # ManiSkill uses signed XYZ deltas. OSC_POSE uses a rotation vector.
+            delta = error / self.rotation_scale
+            action[3:6] = delta / max(1.0, np.linalg.norm(delta) / 0.75)
+        return action
+
+
+MANISKILL = Panda((-0.615, 0.0, 0.0), -math.pi / 4, 0.107 + 0.1034, 14, -0.1)
+# Panda XML uses a rounded wrist quaternion, then a -90 degree gripper mount.
+# The arm base is raised 112 mm above the table by the default pedestal.
+TOOLHANG = Panda(
+    (-0.56, 0.0, 0.112), -2 * math.atan2(0.383, 0.924) - math.pi / 2, 0.1065 + 0.097, 20, 0.5
+)
+
+# Preserve the original module API for the warm-ups and trusted ManiSkill callbacks.
+fk, ik, move = MANISKILL.fk, MANISKILL.ik, MANISKILL.move

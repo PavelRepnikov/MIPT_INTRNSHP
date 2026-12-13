@@ -68,7 +68,7 @@ def save(path: Path, episode: Episode, metadata: dict, policy: str, timeout: flo
     write_json(
         path,
         {
-            "schema": 1,
+            "schema": 2,
             "simulator": metadata,
             "policy": policy,
             "policy_timeout_s": timeout,
@@ -80,11 +80,13 @@ def save(path: Path, episode: Episode, metadata: dict, policy: str, timeout: flo
 
 def read(path: Path, *, expected_policy: str | None = None) -> tuple[Episode, dict]:
     data = json.loads(path.read_text())
-    if data["schema"] != 1:
+    if data["schema"] not in (1, 2):
         raise ValueError(f"Unknown log format in {path}")
     if expected_policy is not None and data["policy"] != expected_policy:
         raise ValueError(f"Policy mismatch in {path}")
     episode = Episode(**data["episode"])
+    if data["schema"] == 2 and not episode.reset_sensor_hash:
+        raise ValueError(f"Missing reset sensor digest in {path}")
     if episode.success is not data["success"]:
         raise ValueError(f"Inconsistent success and outcome in {path}")
     return episode, data["simulator"]
@@ -111,7 +113,11 @@ def replay(env, saved: Episode, metadata: dict, video_path: Path | None = None):
             on_frame=capture,
         )
     if saved.layout_hash != actual.layout_hash:
-        raise ValueError("Initial cube layout changed on replay")
+        raise ValueError("Initial object layout changed on replay")
+    if saved.reset_sensor_hash is not None and saved.reset_sensor_hash != actual.reset_sensor_hash:
+        raise ValueError("Initial public sensor frame changed on replay")
+    if saved.milestones != actual.milestones:
+        raise ValueError("Private progress milestones changed on replay")
     for step, (expected, observed) in enumerate(
         zip(saved.state_hashes, actual.state_hashes, strict=True)
     ):
