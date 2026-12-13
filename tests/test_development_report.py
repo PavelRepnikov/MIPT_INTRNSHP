@@ -110,6 +110,27 @@ def test_original_forward_run_keeps_one_attempt_unobserved(tmp_path):
         verify.forward_scores(data=tmp_path, interrupted=True)
 
 
+def test_recovery_recomputes_both_selection_histories(tmp_path):
+    assert verify.recovery() == {
+        "charged": 1632,
+        "recorded": 1631,
+        "changed_episodes": 8,
+        "changed_selections": 0,
+    }
+    for path in [
+        *build.DATA.glob("peg-adaptive-forward-*.csv"),
+        build.DATA / "peg-adaptive-interruption.json",
+        build.DATA / "interrupted",
+    ]:
+        (tmp_path / path.name).symlink_to(path)
+    reference = "peg-adaptive-recovery.json"
+    saved = logs.read(build.DATA / reference)
+    saved["changed_descendants"] = []
+    logs.write(tmp_path / reference, saved)
+    with pytest.raises(ValueError, match="changed descendants"):
+        verify.recovery(tmp_path)
+
+
 @pytest.mark.parametrize(
     ("name", "field", "new", "problem"),
     [

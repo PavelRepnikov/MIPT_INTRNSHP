@@ -291,6 +291,47 @@ def forward_scores(data=DATA, *, interrupted, resets=None, seen=None):
     return scores
 
 
+def recovery(data=DATA):
+    """Reconstruct the effect of excluding the interrupted proposal from its archive."""
+    incident = logs.read(data / "peg-adaptive-interruption.json")
+    saved = logs.read(data / "peg-adaptive-recovery.json")
+    seen, resets = {}, {}
+    versions = []
+    for label, interrupted in (("interrupted", True), ("verification", False)):
+        scores = forward_scores(data, interrupted=interrupted, resets=resets, seen=seen)
+        check(scores == saved[label], f"{label} selection")
+        root = data / "interrupted" if interrupted else data
+        _, tables = _tables(root, incident["experiment"])
+        trials = {}
+        for job, group in tables.items():
+            for t in group["search"]:
+                path = f"searches/{job}/slots/{int(t['slot']):04d}/{t['scene']}.json"
+                trials[path] = t
+            for t in group["panels"]:
+                panel = t["checkpoint"] if t["panel"] == "validation" else "research"
+                trials[f"panels/{job}/{panel}/{t['scene']}.json"] = t
+        versions.append(trials)
+    left, right = versions
+    check(left.keys() == right.keys(), "recovery schedule")
+    changed = sorted(k for k in left if left[k]["policy"] != right[k]["policy"])
+    check(changed == saved["changed_descendants"], "changed descendants")
+    shared = [v for k, v in left.items() if v["outcome"] and k not in changed]
+    check(len(shared) == saved["exact_matches"], "matching trial count")
+    actions = sum(int(t["steps"]) for t in shared)
+    check(actions == saved["matched_actions"], "matching action count")
+    check(actions + len(shared) == saved["matched_state_hashes"], "state hash count")
+    check(saved["prefix_matched"] == incident["completed"], "prefix count")
+    return {
+        "charged": len(left),
+        "recorded": len(shared) + len(changed),
+        "changed_episodes": len(changed),
+        "changed_selections": sum(
+            a["program"] != b["program"]
+            for a, b in zip(saved["interrupted"], saved["verification"], strict=True)
+        ),
+    }
+
+
 def verify(prefix="peg", focal="clearance", data=DATA):
     """Independently recover the per-seed scores, then repeat the declared bootstrap."""
     published = json.loads((data / f"{prefix}-paired.json").read_text())
@@ -346,8 +387,6 @@ def verify(prefix="peg", focal="clearance", data=DATA):
 
 
 if __name__ == "__main__":
-    print(
-        json.dumps(
-            {prefix: verify(prefix, focal) for prefix, focal in COMPARISONS.items()}, indent=2
-        )
-    )
+    results = {prefix: verify(prefix, focal) for prefix, focal in COMPARISONS.items()}
+    results["forward_recovery"] = recovery()
+    print(json.dumps(results, indent=2))

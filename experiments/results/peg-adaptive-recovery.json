@@ -1,0 +1,454 @@
+{
+  "prefix_matched": 887,
+  "exact_matches": 1623,
+  "matched_actions": 158448,
+  "matched_state_hashes": 160071,
+  "matches_with_different_raw_capture": 12,
+  "changed_descendants": [
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/0.json",
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/1.json",
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/17.json",
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/2.json",
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/23.json",
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/3.json",
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/42.json",
+    "searches/PegInsertionSide-v1/907/adaptive/slots/0005/43.json"
+  ],
+  "interrupted": [
+    {
+      "key": "PegInsertionSide-v1/901/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:458b8483d245e1aa0086e1bda387bde2a4c83bf7838c28b0e54a1fd363ab0179",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/901/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:458b8483d245e1aa0086e1bda387bde2a4c83bf7838c28b0e54a1fd363ab0179",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/901/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:458b8483d245e1aa0086e1bda387bde2a4c83bf7838c28b0e54a1fd363ab0179",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/902/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:565dcbada4b6b07d353fe244b34afb7cf872f89e4c3a087b00f30ef4e2e26adb",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/902/random",
+      "validation_rate": 0.25,
+      "research_rate": 0.75,
+      "auc": 0.0625,
+      "selected_at": 6,
+      "program": "candidate:82895df41e3f30011a5d52ee118d77f96bde0da9cd896ecbb818df10dd0ee446",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/902/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:565dcbada4b6b07d353fe244b34afb7cf872f89e4c3a087b00f30ef4e2e26adb",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/903/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/903/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/903/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/904/adaptive",
+      "validation_rate": 0.25,
+      "research_rate": 0.25,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:4202bc5c59d7d15ac7d066a9a3ebaaa609546355f38ef2b05d753deceec01931",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/904/random",
+      "validation_rate": 0.25,
+      "research_rate": 0.25,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:4202bc5c59d7d15ac7d066a9a3ebaaa609546355f38ef2b05d753deceec01931",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/904/clearance",
+      "validation_rate": 0.25,
+      "research_rate": 0.25,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:4202bc5c59d7d15ac7d066a9a3ebaaa609546355f38ef2b05d753deceec01931",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/905/random",
+      "validation_rate": 0.5,
+      "research_rate": 0.75,
+      "auc": 0.125,
+      "selected_at": 6,
+      "program": "candidate:e73b7382b84c0954707d2c744d85cc78dc2f315e52a833acb976a99a06300f07",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/905/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/905/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/906/clearance",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:fabf14c4dc82e13951cdcda59865bfbc114f335c98fc554db1d7c5bc1466871c",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/906/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.2916666666666667,
+      "selected_at": 6,
+      "program": "candidate:99b66cca1a5b4f4408caf0f9b90a1f521895517a6e74c1cabf27010d97959449",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/906/random",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:0f2fe59f7ac167aa42c24dec828ec4c5a1a11264ec56e2fbeb36238d17bb11aa",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/907/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 1
+    },
+    {
+      "key": "PegInsertionSide-v1/907/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.2916666666666667,
+      "selected_at": 6,
+      "program": "candidate:20a423ced8bdd4a0e7ff31211938f5653d0b41179b4b48eea2a53763d8ef7ae5",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/907/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/908/adaptive",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:fabf14c4dc82e13951cdcda59865bfbc114f335c98fc554db1d7c5bc1466871c",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/908/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.1875,
+      "selected_at": 6,
+      "program": "candidate:565dcbada4b6b07d353fe244b34afb7cf872f89e4c3a087b00f30ef4e2e26adb",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/908/clearance",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:fabf14c4dc82e13951cdcda59865bfbc114f335c98fc554db1d7c5bc1466871c",
+      "interrupted": 0
+    }
+  ],
+  "verification": [
+    {
+      "key": "PegInsertionSide-v1/901/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:458b8483d245e1aa0086e1bda387bde2a4c83bf7838c28b0e54a1fd363ab0179",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/901/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:458b8483d245e1aa0086e1bda387bde2a4c83bf7838c28b0e54a1fd363ab0179",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/901/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:458b8483d245e1aa0086e1bda387bde2a4c83bf7838c28b0e54a1fd363ab0179",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/902/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:565dcbada4b6b07d353fe244b34afb7cf872f89e4c3a087b00f30ef4e2e26adb",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/902/random",
+      "validation_rate": 0.25,
+      "research_rate": 0.75,
+      "auc": 0.0625,
+      "selected_at": 6,
+      "program": "candidate:82895df41e3f30011a5d52ee118d77f96bde0da9cd896ecbb818df10dd0ee446",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/902/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:565dcbada4b6b07d353fe244b34afb7cf872f89e4c3a087b00f30ef4e2e26adb",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/903/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/903/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/903/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/904/adaptive",
+      "validation_rate": 0.25,
+      "research_rate": 0.25,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:4202bc5c59d7d15ac7d066a9a3ebaaa609546355f38ef2b05d753deceec01931",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/904/random",
+      "validation_rate": 0.25,
+      "research_rate": 0.25,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:4202bc5c59d7d15ac7d066a9a3ebaaa609546355f38ef2b05d753deceec01931",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/904/clearance",
+      "validation_rate": 0.25,
+      "research_rate": 0.25,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:4202bc5c59d7d15ac7d066a9a3ebaaa609546355f38ef2b05d753deceec01931",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/905/random",
+      "validation_rate": 0.5,
+      "research_rate": 0.75,
+      "auc": 0.125,
+      "selected_at": 6,
+      "program": "candidate:e73b7382b84c0954707d2c744d85cc78dc2f315e52a833acb976a99a06300f07",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/905/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/905/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/906/clearance",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:fabf14c4dc82e13951cdcda59865bfbc114f335c98fc554db1d7c5bc1466871c",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/906/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.2916666666666667,
+      "selected_at": 6,
+      "program": "candidate:99b66cca1a5b4f4408caf0f9b90a1f521895517a6e74c1cabf27010d97959449",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/906/random",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:0f2fe59f7ac167aa42c24dec828ec4c5a1a11264ec56e2fbeb36238d17bb11aa",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/907/adaptive",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/907/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.2916666666666667,
+      "selected_at": 6,
+      "program": "candidate:20a423ced8bdd4a0e7ff31211938f5653d0b41179b4b48eea2a53763d8ef7ae5",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/907/clearance",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.5,
+      "selected_at": 3,
+      "program": "candidate:9a9d7b828c7e066b4dddeac5b492bf3f93f4066070525086267f856696d8dbd4",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/908/adaptive",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:fabf14c4dc82e13951cdcda59865bfbc114f335c98fc554db1d7c5bc1466871c",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/908/random",
+      "validation_rate": 0.75,
+      "research_rate": 0.75,
+      "auc": 0.1875,
+      "selected_at": 6,
+      "program": "candidate:565dcbada4b6b07d353fe244b34afb7cf872f89e4c3a087b00f30ef4e2e26adb",
+      "interrupted": 0
+    },
+    {
+      "key": "PegInsertionSide-v1/908/clearance",
+      "validation_rate": 0.25,
+      "research_rate": 0.875,
+      "auc": 0.16666666666666666,
+      "selected_at": 3,
+      "program": "candidate:fabf14c4dc82e13951cdcda59865bfbc114f335c98fc554db1d7c5bc1466871c",
+      "interrupted": 0
+    }
+  ],
+  "checksum": "4f4b870252c6c936c9104cee645194136fbf8d24ab3f17cc4c05ca5bca606da8"
+}
