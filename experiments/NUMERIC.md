@@ -45,3 +45,28 @@ Use search seeds 801–805 and the same eight search layouts as the timing audit
 Each start costs at most 15 searches × (6 × 8 search + 3 × 4 validation + 8 research) = 1,020 episodes. Total budget across the two starts is **2,040 development episodes**.
 
 Report mean native success on the research panel by method and start, including each seed. The primary comparison is C minus B, averaging the two starting points equally within a seed, then the five paired seeds. Also report C minus D, first-edit decisions, realized redirection rates, best-so-far validation curves by charged search evaluations, normalized area, solver calls, time and failure counts. Keep losses and ties visible. Variation across seeds measures only local parent and mutation choices on a fixed set of layouts. The two starts share one ancestor. Neither individual simulator episodes nor the 30 searches are independent replicates of a language model.
+
+## Forward start
+
+We committed the [analysis plan](#budget-and-analysis) at `5ca7359`, then both designs and the numerical operator at `f02df81`. The two runs use that same clean checkout. Each uses one common program across all 15 searches. The outcome of a paired search is the native success rate of its selected controller on the eight research layouts.
+
+![Forward-grip search, validation and research results](figures/peg-forward.svg)
+
+| Search seed | Phase only | Clearance | Random |
+|---:|---:|---:|---:|
+| 801 | 1/8 | 5/8 | 7/8 |
+| 802 | 1/8 | 7/8 | 8/8 |
+| 803 | 1/8 | 7/8 | 7/8 |
+| 804 | 1/8 | 8/8 | 6/8 |
+| 805 | 1/8 | 5/8 | 8/8 |
+| **Mean** | **12.5%** | **80.0%** | **90.0%** |
+
+Clearance beat phase only on all five seeds. Its paired difference was +67.5 percentage points, with a descriptive 95% bootstrap interval of [+55, +80]. Against random the difference was −10 points [−27.5, +10], with one win, one tie and three losses. The mean normalized validation areas were 0, 0.333 and 0.275 for phase only, clearance and random respectively.
+
+**Which edits occurred?** All five clearance runs switched the first edit to grasp. All five phase-only runs retained the starting program through selection. The same starting program solved only scene 49 on the research panel. Across all fresh edits, phase only redirected 0/25 eligible decisions, clearance 9/20 and random 12/23. The two methods that could change the grip sometimes selected the same program. For instance, clearance at seed 804 and random at 802 and 805 selected a rear fraction of 0.55 and zero shortfall, with eight successes each. These outcomes show an advantage for revisiting the grasp in this controlled case. They leave the added value of geometry over random redirection unresolved.
+
+[All 15 runs](results/peg-forward-runs.csv) · [90 proposals and ancestry](results/peg-forward-lineage.csv) · [75 fresh edit decisions](results/peg-forward-decisions.csv) · [45 checkpoints](results/peg-forward-checkpoints.csv)
+
+All 1,020 planned episodes ran. The [offline audit](README.md#use-the-research-record) verified 100,499 actions and 101,519 state hash entries. Search took 882.13 seconds, including 91.27 seconds of diagnostics and 4,164 alternative IK solves. Scoring episodes took 286.15 seconds. Total active time including setup and bookkeeping was 1,281.19 seconds. No model calls were made.
+
+The video examples will use the first clearance success and first clearance failure for the first search seed, 801. Compare clearance and phase on scene 44 and clearance and random on scene 47.
