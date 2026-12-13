@@ -12,6 +12,21 @@ TRANSLATION = 0.005
 ANGLE = np.deg2rad(4)
 
 
+def camera_housing():
+    """ManiSkill Panda wrist camera collision box in TCP coordinates, from panda_v3.urdf."""
+    rotation = turn(3.1415, 2) @ turn(-1.5707, 1)
+    mount = np.array([0.035, 0.0, 0.036 - 0.1034])
+    center = mount + rotation @ np.array([-0.0125, 0.0, 0.0115])
+    return box(center, [0.010025, 0.0495, 0.0115], rotation)
+
+
+def camera_offset():
+    """Nominal forward tool extent plus the translation and clearance allowances."""
+    housing = camera_housing()
+    extent = housing.transform[0, 3] + abs(housing.transform[0, :3]) @ housing.half
+    return round(float(extent + TRANSLATION + MARGIN), 3)
+
+
 def fingers(gap, *, osc=False):
     """Collision boxes in tool coordinates from the Panda URDF or OSC finger pads."""
     result = []

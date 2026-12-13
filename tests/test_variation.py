@@ -2,15 +2,21 @@
 
 import csv
 import json
+import xml.etree.ElementTree as ET
+from importlib.metadata import distribution
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from benchmarks import deepseek
 from evaluator import sandbox
 from evaluator import simulator as sim
+from evaluator.vision.geometry import pose, turn
 from experiments import analysis, comparison, config, records, report, runner
 from search import logs, program, variation
+from search.repair import clearance
+from search.repair.geometry import box
 from tests.test_search import mock_search
 
 DESIGN = Path(config.__file__).parent / "configs" / "peg-attachment.json"
@@ -111,7 +117,54 @@ def test_same_input_to_each_insertion_choice():
         config.build({**plan.spec, "methods": ["direct", "closure"]})
 
 
-@pytest.mark.parametrize("file", ["peg-attachment.json", "peg-insertion.json"])
+def test_camera_projection_and_missing_clearance():
+    urdf = distribution("mani-skill").locate_file("mani_skill/assets/robots/panda/panda_v3.urdf")
+    tree = ET.parse(urdf)
+
+    def frame(name):
+        x = tree.find(name + "/origin")
+        xyz = np.fromstring(x.attrib["xyz"], sep=" ")
+        a, b, c = np.fromstring(x.attrib["rpy"], sep=" ")
+        return pose(xyz, turn(c, 2) @ turn(b, 1) @ turn(a, 0))
+
+    collision = "./link[@name='camera_link']/collision"
+    actual = clearance.camera_housing()
+    expected = (
+        np.linalg.inv(frame("./joint[@name='panda_hand_tcp_joint']"))
+        @ frame("./joint[@name='realsense_joint']")
+        @ frame("./joint[@name='camera_link_joint']")
+        @ frame(collision)
+    )
+    assert np.allclose(expected, actual.transform)
+    full = np.fromstring(tree.find(collision + "/geometry/box").attrib["size"], sep=" ")
+    assert np.allclose(2 * actual.half, full)
+    assert clearance.camera_offset() == 0.066
+    fixture = [box([0.1, 0, -0.08], [0.1, 0.12, 0.12])]
+    old = pose([-0.03, 0, 0])
+    new = pose([-clearance.camera_offset(), 0, 0])
+    assert clearance.separation(old, clearance.fingers(0.04), fixture) > 0
+    assert clearance.separation(old, [actual], fixture) < 0
+    assert clearance.separation(new, [actual], fixture) > clearance.MARGIN
+
+
+def test_housing_arms_change_only_grasp_and_keep_reference():
+    plan, _ = config.read(DESIGN.with_name("peg-housing.json"))
+    assert plan.budget["episodes"] == 184
+    assert variation.proposal("fixed", 1)[1]["source"] == variation.proposal("ramp", 2)[1]["source"]
+    unique = set()
+    for slot in range(1, 9):
+        left, first = variation.proposal("fixed", slot)
+        right, second = variation.proposal("housing", slot)
+        assert left["body"] == {**right["body"], "grip_rule": "fixed"}
+        start = program.validate(first["source"])
+        change = program.validate(second["source"], anchor=start.source, allowed="grasp")
+        assert change.changed == ["grasp"]
+        assert ("robot.track_peg(" in second["source"]) == left["body"]["refit"]
+        unique.update((start.identity, change.identity))
+    assert len(unique) == 16
+
+
+@pytest.mark.parametrize("file", ["peg-attachment.json", "peg-insertion.json", "peg-housing.json"])
 def test_local_pause_export_and_exact_replay_without_provider(monkeypatch, tmp_path, file):
     mock_search(monkeypatch)
 

@@ -37,6 +37,7 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Peg replay](configs/peg-replay.json) | 1 × 3 × 1 × 3 | 72 + 24 + 12 | 0 |
 | [Local grip measurement check](configs/peg-attachment.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Local insertion motion check](configs/peg-insertion.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
+| [Wrist camera clearance](configs/peg-housing.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Quick peg pilot](configs/peg-quick.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
 | [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |
@@ -83,6 +84,8 @@ For live comparisons, the manager samples independent founders for each task and
 Run `uv run --locked python -m experiments run experiments/configs/peg-attachment.json` for a no-key comparison on one previously generated program. The [local operator](../search/variation.py) checks the source hash and varies three numeric settings in pairs. The `postlift` arm keeps the original timing of the grip estimate. The `closure` arm caches the measured pose during closure. The pinned input came from Step 6. These are engineering checks on that single input and do not count as fresh Step 7 searches.
 
 The [next comparison](ATTACHMENT.md#second-comparison-plan) runs with `uv run --locked python -m experiments run experiments/configs/peg-insertion.json`. Both arms continue from the same closure variant. The `direct` arm commands the final position immediately. The `ramp` arm interpolates the position over 12 ticks. Run the jobs sequentially.
+
+The [housing comparison](HOUSING.md) runs with `uv run --locked python -m experiments run experiments/configs/peg-housing.json`. It changes only the grip rule within each pair, with the same wrist observations available to both. The input designs are versioned in the repository. Any of the three runs can start from its configuration alone.
 
 ## Budget and recovery
 

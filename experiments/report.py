@@ -159,7 +159,7 @@ def _sweep(jobs, sweep):
     series = {j["method"]: j["variants"] for j in jobs}
     old, new = variation.pair(series)
     a, b = series[old], series[new]
-    fields = [k for k in a[0] if k not in ("parent", "measurement", "approach")]
+    fields = [k for k in a[0] if k not in ("parent", "measurement", "approach", "grip_rule")]
     fields = fields[: fields.index("slot")]
     headers = " | ".join(k.replace("_", " ").capitalize() for k in fields)
     n = sweep["pairs"]

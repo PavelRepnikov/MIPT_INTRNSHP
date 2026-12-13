@@ -5,12 +5,15 @@ from itertools import product
 from pathlib import Path
 
 from . import program
+from .repair import clearance
 
 ATTACHMENT = ("postlift", "closure")
 INSERTION = ("direct", "ramp")
-METHODS = (*ATTACHMENT, *INSERTION)
+HOUSING = ("fixed", "housing")
+METHODS = (*ATTACHMENT, *INSERTION, *HOUSING)
 GRID = tuple(product((0.55, 0.30), ("above", "center"), (0.5, 0.0)))
 INSERTION_GRID = tuple(product((0.30, 0.15), ("none", "calibrated"), (0, 8)))
+HOUSING_GRID = tuple(product((False, True), ("none", "calibrated"), (0.0, -0.10)))
 TRANSCRIPT = Path(__file__).resolve().parents[1] / "benchmarks/repair/unrestricted.json"
 SOURCE = "97c8b1a6adc76c9308beb6f92012e0fba78948108d33707065bd0ee339ffaef7"
 PARENT = "candidate:b31bab700325fb52ff397a3b5b71053a88e8a930b1959a5f657054a6f6383cc7"
@@ -18,13 +21,15 @@ PARENT = "candidate:b31bab700325fb52ff397a3b5b71053a88e8a930b1959a5f657054a6f638
 
 def pair(methods):
     methods = set(methods)
-    for group in (ATTACHMENT, INSERTION):
+    for group in (ATTACHMENT, INSERTION, HOUSING):
         if methods == set(group):
             return group
     raise ValueError("Choose a registered pair of local methods")
 
 
 def operator(method):
+    if method in HOUSING:
+        return "local-housing-v1"
     return "local-insertion-v1" if method in INSERTION else "local-attachment-v1"
 
 
@@ -42,6 +47,15 @@ def original():
 def settings(method, slot):
     if method not in METHODS or not 1 <= slot <= len(GRID):
         raise ValueError("Unknown local variant")
+    if method in HOUSING:
+        refit, shift, setback = HOUSING_GRID[slot - 1]
+        return {
+            "parent": PARENT,
+            "grip_rule": method,
+            "refit": refit,
+            "correction": shift,
+            "setback_fraction": setback,
+        }
     if method in INSERTION:
         fraction, shift, wait = INSERTION_GRID[slot - 1]
         return {
@@ -101,11 +115,44 @@ def _insertion(params):
     return edits
 
 
+def _housing(params):
+    edits = _insertion({**settings("ramp", 2), "correction": params["correction"]})
+    edits["(hl * 0.5)"] = f"(hl * {params['setback_fraction']})"
+    if params["grip_rule"] == "housing":
+        edits["grasp_x = -hl * 0.55"] = f"grasp_x = -min(hl * 0.8, {clearance.camera_offset()})"
+    if params["refit"]:
+        # Recompute object-in-tool from a single public wrist view. Keep the
+        # closure estimate if visibility is inadequate. No simulator state.
+        original = "        act = robot.move(q, tool_pre, R_tool, grip=robot.CLOSE)"
+        edits[original] = (
+            """        if tick - mem['trans_t0'] == 13:
+            tool = robot.fk(q)
+            rel = np.linalg.inv(mem['closure_pose']) @ mem['peg_pose0']
+            measured = robot.track_peg(obs, tool @ rel, mem['peg_half'])
+            if measured is not None:
+                refit = np.linalg.inv(tool) @ measured
+                mem['rel_R'] = refit[:3, :3]
+                mem['rel_t'] = refit[:3, 3]
+                R_tool = mem['pre_R'] @ mem['rel_R'].T
+                tool_pre = mem['pre_pos'] - R_tool @ mem['rel_t']
+                mem['R_tool_trans'] = R_tool
+                mem['tool_pre'] = tool_pre
+"""
+            + original
+        )
+    return edits
+
+
 def proposal(method, slot):
     """Apply the registered factorial edits and record their inputs separately from LLM calls."""
     params = settings(method, slot)
     source = original()
-    edits = _insertion(params) if method in INSERTION else _attachment(params)
+    if method in HOUSING:
+        edits = _housing(params)
+    elif method in INSERTION:
+        edits = _insertion(params)
+    else:
+        edits = _attachment(params)
     for old, new in edits.items():
         if source.count(old) != 1:
             raise ValueError("Expected a single match for the registered variation")
