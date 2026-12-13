@@ -1,5 +1,6 @@
 """One proposal per budget slot. Only the isolated worker executes a proposal."""
 
+import json
 import time
 
 from benchmarks import deepseek
@@ -22,11 +23,13 @@ def _request(root, config, history):
     operation, parent, instruction = population.select(config, history)
     parent_id, content = None, None
     edit = None
+    retry = None
     rejected = ""
     if parent is not None:
         parent_id = parent["slot"]
         if config.condition and operation == "repair" and "edit" in parent:
             # A rejected rewrite must never become the new immutable source.
+            retry = parent["edit"]
             rejected = parent["diagnostic"]
             if parent["trials"]:
                 fault = parent["trials"][0]["feedback"]
@@ -37,7 +40,11 @@ def _request(root, config, history):
             edit = {
                 "anchor": parent["slot"],
                 "evidence": evidence,
-                "allowed": rules.permission(config.condition, evidence),
+                "allowed": (
+                    retry["allowed"]
+                    if retry is not None
+                    else rules.allowed(config, evidence, len(history) + 1)
+                ),
             }
             content = program.definitions(_anchor(root, parent)).decode()
         else:
@@ -56,6 +63,8 @@ def _request(root, config, history):
     request = {"slot": len(history) + 1, "operation": operation, "parent": parent_id, "body": body}
     if edit:
         request["edit"] = edit
+    if config.max_prompt_bytes and len(json.dumps(body).encode()) > config.max_prompt_bytes:
+        raise ValueError(f"Request in slot {request['slot']} exceeds the prompt byte limit")
     return request
 
 
@@ -197,7 +206,12 @@ def advance(root, *, stop_after=None):
                 slot = request["slot"]
                 path = logs.folder(root, slot)
                 path.mkdir(exist_ok=True, parents=True)
-                shared = slot <= len(founders)
+                # Lost simulator attempts consume their slot and end the common
+                # history. Independent founder requests are still identical.
+                shared = slot <= len(founders) and (
+                    slot <= config.founders
+                    or not any(r["status"] == "interrupted" for r in history)
+                )
                 recorded = founders[slot - 1] if shared else None
                 if tape is not None:
                     recorded = tape[slot - 1]
@@ -209,10 +223,21 @@ def advance(root, *, stop_after=None):
                     if env is None:
                         env = MatchedStarts(sim.make_env(config.task, False), root)
                     evaluation.run_trials(path, env, config, source, history, row)
-                if shared and any(row.get(k) != v for k, v in recorded["expected"].items()):
+                if (
+                    shared
+                    and "expected" in recorded
+                    and any(row.get(k) != v for k, v in recorded["expected"].items())
+                ):
                     raise ValueError(f"Shared founder differs in slot {slot}")
                 if tape is not None and recorded["decision"] != decision(row):
                     raise ValueError(f"Reproduced decision differs in slot {slot}")
+                if shared and "decision" in recorded:
+                    expected = recorded["decision"]
+                    interrupted = "interrupted" in (expected["status"], row["status"])
+                    if row.get("policy") != expected["policy"] or (
+                        not interrupted and expected != decision(row)
+                    ):
+                        raise ValueError(f"Shared decision differs in slot {slot}")
                 row["elapsed_s"] = time.perf_counter() - before
                 row["artifacts"] = logs.artifacts(path)
                 history.append(row)

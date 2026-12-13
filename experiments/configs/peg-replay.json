@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "peg-replay",
+  "mode": "recorded",
+  "hypothesis": "The two restricted methods issue identical requests on the Step 6 parent.",
+  "motivation": "Verify the matched pilot, including the rejected proposal and zero redirections.",
+  "methods": ["unrestricted", "phase", "clearance"],
+  "baseline": "phase",
+  "seeds": [202601],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11]
+    }
+  },
+  "slots": 3,
+  "checkpoints": [2, 3],
+  "budget": {
+    "episodes": 108,
+    "live_calls": 0,
+    "completion_tokens": 0
+  },
+  "transcripts": {
+    "PegInsertionSide-v1/202601/unrestricted": "../../benchmarks/repair/unrestricted.json",
+    "PegInsertionSide-v1/202601/phase": "../../benchmarks/repair/phase.json",
+    "PegInsertionSide-v1/202601/clearance": "../../benchmarks/repair/clearance.json"
+  }
+}

@@ -1,0 +1,142 @@
+# Research experiment manager
+
+Use `python -m experiments` to compare robot program searches on **development scenes**. One JSON file defines the task panels, edit methods, repeated search seeds, checkpoints and spending limits. One output directory preserves the inputs and results. The [study protocol](../docs/PROTOCOL.md) explains the scientific questions. For the historical experiments see [Steps 1–6](../docs/RESULTS.md).
+
+## Try a recorded experiment
+
+After [installation](../README.md#install), run from the project root. Planning reads the files and checks budgets without starting a simulator or contacting DeepSeek. Running a recorded design needs the GPU and sandbox. It never needs a key.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m experiments plan experiments/configs/stack-replay.json
+uv run --locked python -m experiments run experiments/configs/stack-replay.json --stop-after 3
+uv run --locked python -m experiments resume runs/experiments/stack-replay
+uv run --locked python -m experiments verify runs/experiments/stack-replay
+uv run --locked python -m experiments history
+```
+
+Open `runs/experiments/stack-replay/report.md`. On the development machine the recorded warm-up selected slot 5. It succeeded on both validation layouts and all four additional research layouts. The normalized validation area was 0.4375. These are small, reused development samples.
+
+![StackCube validation and research scores](figures/stack-replay.svg)
+
+The second example exercises three conditions, shared founders and an invalid edit. The historical [Step 6 pilot](../search/REPAIR.md#matched-deepseek-pilot) sampled replies independently after initialization. This replay preserves those replies. It charged 108 episodes and executed 100. All three methods scored 0/4 on the additional panel. No parent qualified for a placement edit.
+
+```bash
+uv run --locked python -m experiments run experiments/configs/peg-replay.json
+```
+
+![Peg development comparison](figures/peg-replay.svg)
+
+## Design an iteration
+
+Copy a configuration and set a new `id`, hypothesis and motivation. Change one factor at a time when possible. Keep decision thresholds and unsuccessful runs in the research record. Use a fresh directory for each experiment. The default is `runs/experiments/<id>`. Pass `--output PATH` to choose another location.
+
+| Configuration | Tasks × methods × seeds × slots | Search + validation + research | Maximum live calls |
+|---|---:|---:|---:|
+| [Stack replay](configs/stack-replay.json) | 1 × 1 × 1 × 8 | 48 + 8 + 4 | 0 |
+| [Peg replay](configs/peg-replay.json) | 1 × 3 × 1 × 3 | 72 + 24 + 12 | 0 |
+| [Quick peg pilot](configs/peg-quick.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
+| [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
+| [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |
+| [Full development matrix](configs/full-development.json) | 3 × 4 × 5 × 50 | 24,000 + 1,200 + 240 | 2,910 |
+
+The live designs are starting points for [feasibility work](../docs/PROTOCOL.md#step-7-feasibility). A seed determines the founder instructions, parent choices and method order. Fresh provider responses can vary.
+
+**The medium and full templates use an illustrative 50% redirection rate.** Replace it with a measured probability per task before using D as the calibrated ablation. The full development matrix has four validation and four research scenes per task. The [main study budget](../docs/PROTOCOL.md#budget-scenarios) instead reserves 20 validation and 100 final test scenes. Inspect a template offline with `uv run --locked python -m experiments plan experiments/configs/full-development.json`.
+
+### Configuration fields
+
+| Field | Meaning |
+|---|---|
+| `schema`, `id`, `hypothesis`, `motivation` | Use schema 1 and a short identifier made of letters, digits, hyphens and underscores. Describe the prediction and why it matters. These notes stay local. |
+| `mode` | `recorded` requires a complete transcript for every job. `live` requires an explicit `--live` on start and resume. |
+| `tasks` | Map task IDs to three disjoint, nonempty lists of development seeds. Each task gets its own panels. All methods and repetitions share them. |
+| `methods`, `baseline` | List unique method names and choose one of them as the comparison baseline. Use `legacy` alone for the original Step 5 tapes. |
+| `seeds` | Distinct unsigned 32-bit search seeds. Each task runs every method for each seed. |
+| `slots`, `founders`, `elite_size` | Proposed programs per search including initialization. The defaults are two founders and five distinct elite behaviors. |
+| `checkpoints` | Increasing absolute proposal numbers ending at `slots`. Each checkpoint selects the best search-ranked program so far. |
+| `max_tokens`, `max_prompt_bytes` | Completion cap per response, default 4,096 tokens. The optional byte limit checks the full serialized model request before sending. The live examples use 65,536 bytes. |
+| `budget` | Explicit ceilings on `episodes`, `live_calls` and `completion_tokens`. The planner reserves worst-case usage across the entire matrix. |
+| `transcripts` | Recorded mode maps each `task/seed/method` to a file relative to the specification. The task, methods, model settings, scene order and founders must agree. |
+| `replay` | Exported by the manager. Contains checksums for the original public reset observations and the expected checkpoint selections and scoring outcomes. Only recorded experiments accept this field. |
+
+### Scene boundaries
+
+- **Search** has one to eight scenes. Only these trials enter the model's feedback and parent ranking.
+- **Validation** scores each incumbent after all searches finish. Choose the most successful incumbent, breaking ties by earlier checkpoint. An empty archive earns zero. A runnable program wins a tie with an empty archive.
+- **Research** evaluates that selected program once on another development panel. This measures progress between iterations. Repeated inspection makes this panel part of development. Refresh it for a new question and keep the original version.
+
+The manager rejects seeds outside 0–127, overlaps and repeated kit board identities. The [official search, validation and test scenes](../benchmarks/splits.json) stay outside these experiments. There is no final-test switch. The [main study](../docs/PROTOCOL.md#step-9-preregistration) still needs its own preregistered evaluation procedure.
+
+### Edit methods
+
+`unrestricted`, `phase` and `clearance` implement [A–C](../search/REPAIR.md#three-edit-conditions). To include D, add `random` to `methods` and supply `redirect_probability` in each task alongside its three scene lists. Replan the budget for the additional searches. D follows B and draws once when B chooses placement. A separate deterministic draw keyed by task, search seed and proposal slot selects grasp with the specified probability. Retries preserve the original choice.
+
+Use phase-only development histories to estimate the rate of flags among eligible decisions. The rate is undefined with no eligible parents. Report both the chosen probability and the realized frequency. No calibrated rate is available from the Step 6 pilot.
+
+For live comparisons, the manager samples independent founders for each task and seed, then reuses those replies across methods. It continues sharing replies while the complete prior decisions and request hashes agree. A changed permission ends the shared history for that pair. Each method still executes its own programs on matched resets. Identical runs remain in the comparison.
+
+## Budget and recovery
+
+For each task and seed, reserve `methods × (slots × search scenes + checkpoints × validation scenes + research scenes)` episode slots. The live request ceiling per group is `founders + methods × (slots − founders)`. Multiply it by `max_tokens` for the maximum completion reservation. These limits cover completions. Input token counts and wall time are measured. Pricing depends on the provider. Shared responses count toward each method's attributed tokens, with a single actual request.
+
+A plan that exceeds a ceiling fails before creating a run. Rejected, duplicate and interrupted proposals consume their assigned slots. An oversized request stops before provider access. The frozen design cannot be changed in place. Start a new experiment to change a constraint.
+
+**These commands can incur API charges.** Add a key to the [ignored local file](../.env.example) first. The plan command remains offline.
+
+```bash
+uv run --locked python -m experiments plan experiments/configs/peg-quick.json
+uv run --locked python -m experiments run experiments/configs/peg-quick.json --live --stop-after 4
+uv run --locked python -m experiments resume runs/experiments/peg-quick --live
+```
+
+`--stop-after` is an absolute proposal count across all jobs in the printed order. Stopping at the total also runs scoring. Prefer a scheduled stop between slots. Each experiment has one writer. Resume uses saved inputs and verifies the implementation and lockfile. A missing reserved search stops recovery. Restore its original journal before retrying.
+
+If the process lost a live reply, resume charges the attempt with unknown usage and skips resending it. Interrupted simulator attempts consume budget. Incomplete panels receive zero credit and the report labels the evidence incomplete. An interrupted or divergent recorded search can fail its exact decision check. Start a new recorded run in a fresh directory for an independent attempt at exact reproduction. Active time sums measured sessions, excludes pauses and report rendering, and can undercount a process killed before it wrote its timing record.
+
+## Use the research record
+
+A completed directory includes the following files. Keep the whole directory for verification. The local `runs/` tree is ignored by Git.
+
+| File | Contents |
+|---|---|
+| `manifest.json`, `inputs.json` | Design, job order, budget, Git revision and dirty status, code and split fingerprints, runtime versions, visible GPU details and frozen responses for recorded runs |
+| `searches/`, `panels/` | Individual search journals, isolated source, scoring trials and reset references. These contain evaluator-only measurements. |
+| `results.json` | Evidence digest, individual outcomes, private milestone counts, per-method estimates, paired differences and accounting |
+| `report.md`, `*.svg` | Summary, failure reasons, eligibility rates and per-task plots |
+| `runs.csv`, `checkpoints.csv`, `decisions.csv` | One row per search, checkpoint or fresh edit decision. The last file appears only when there are decisions. |
+| `replay.json`, `transcripts/`, `panels/<task>/starts/*.bin` | A portable recorded configuration, model responses and public reset observations for complete runs. Preserve their relative paths. |
+| `conclusion.json` | Optional interpretation linked to the exact result. Can be written once. |
+
+A finished run can be verified, rendered and compared without model access. `history` lists immediate children of a directory and reads their progress. `verify` checks the evidence digest. Checksums detect accidental changes and are not signatures. Use the original checkout for resuming unfinished searches. Earlier private journals from Steps 5 and 6 remain tied to their [original commits](../docs/RESULTS.md#what-was-built). Their published transcripts are portable.
+
+An exported replay reruns the simulator. It checks the physical state, depth, camera calibration and joint observations at reset and reuses the saved public frame. The existing [reset check](../search/resets.py) allows at most eight RGB channels to differ by one level. Raw differences stay in the local journal. Only search frames enter the search folders. Replay checks every search decision, the selected programs and the actions and outcomes on both scoring panels before writing a completed result.
+
+```bash
+uv run --locked python -m experiments history runs/experiments --json
+uv run --locked python -m experiments report runs/experiments/stack-replay
+uv run --locked python -m experiments run runs/experiments/stack-replay/replay.json \
+  --output runs/experiments/stack-check
+uv run --locked python -m experiments compare runs/experiments/stack-replay runs/experiments/stack-check
+```
+
+For the next iteration, use `compare OLD NEW` to compare corresponding methods. Add `--json` for paired validation and area statistics. Differences use matching scene panels, reset evidence, seeds, checkpoints and search settings. Incompatible runs appear side by side without a paired estimate. The comparison flags different founder programs. A replay adds no independent search evidence.
+
+Record an interpretation after inspecting the raw evidence. The following example describes the observed peg replay. Use it only with matching results.
+
+```bash
+uv run --locked python -m experiments conclude runs/experiments/peg-replay \
+  --analysis "The selected parent never executed placement." \
+  --finding "The restricted requests matched and no grasp edit was triggered." \
+  --next-hypothesis "Varying the timing of transport will produce eligible placement failures."
+```
+
+## Statistics
+
+The independent observation is a complete search. Each condition gets one observation per search seed, including zero scores. The paired difference subtracts the chosen baseline within the same task and seed. The manager reports the equal-weight mean of both ManiSkill tasks when both are present. ToolHang stays separate.
+
+The area measure starts at zero and integrates the best validation rate by trapezoids over charged search episodes, divided by the full search budget. The second curve uses mean attributed token cost at each checkpoint. The 95% intervals use 10,000 deterministic bootstrap draws of search seeds on fixed scene panels. One search gets no interval. Small samples and identical outputs can give unreliable or collapsed intervals. Treat these development summaries as exploratory.
+
+`Eligible` means B selected placement. `Flagged` means C would change the grasp. `Redirected` counts the actual chosen grasp edits on eligible decisions. The manager excludes retries from these counts, reports unique parents by source hash and keeps runs with zero opportunities. The flag and redirection rates divide by eligible decisions. The cost per distinct eligible parent includes all charged proposals or search episodes for that method and task. These ratios are undefined with zero opportunities.
+
+`decisions.csv` includes the parent program hash, phase execution counts, first failures, stable holds, geometry checks, alternative IK calls and time. A parent can be selected repeatedly, so use `runs.csv` to sum actual costs. When the relevant methods are present, the report includes paired differences between clearance and each control. A low flag rate may explain a small observed effect. It cannot establish that the rule works.

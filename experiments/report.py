@@ -1,0 +1,321 @@
+"""Rebuild human-readable reports, vector plots and tidy tables from sealed results."""
+
+import csv
+import json
+from collections import Counter
+from html import escape
+
+from search import logs
+from search._check import PHASES
+
+from . import records
+
+
+def _text(string):
+    # Keep user notes as text in Markdown, including when a report is shared.
+    return escape(" ".join(string.splitlines())).replace("|", "&#124;")
+
+
+def _write(path, content):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(content)
+    tmp.replace(path)
+
+
+def _csv(path, rows):
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=rows[0].keys(), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    tmp.replace(path)
+
+
+def _tables(root, jobs):
+    runs, checkpoints, decisions = [], [], []
+    for job in jobs:
+        common = {k: job[k] for k in ("task", "method", "seed")}
+        runs.append(
+            {
+                **common,
+                "checkpoint": job["selected_at"],
+                "program": job["research"]["slot"],
+                "policy": job["research"]["policy"],
+                "research_successes": job["research"]["successes"],
+                "research_episodes": job["research"]["episodes"],
+                "validation_rate": job["validation_rate"],
+                "research_rate": job["research_rate"],
+                "auc": job["auc"],
+                **job["usage"],
+            }
+        )
+        for point in job["curve"]:
+            validation = point["validation"]
+            checkpoints.append(
+                {
+                    **common,
+                    **{k: v for k, v in point.items() if k != "validation"},
+                    "slot": validation["slot"],
+                    "successes": validation["successes"],
+                    "episodes": validation["episodes"],
+                    "validation_rate": validation["rate"],
+                }
+            )
+        for edit in job["decisions"]:
+            decisions.append(
+                {
+                    **common,
+                    **{k: v for k, v in edit.items() if not isinstance(v, dict)},
+                    **{f"{p}_failures": edit["failures"][p] for p in PHASES},
+                    **{f"{p}_steps": edit["driver_steps"].get(p, 0) for p in PHASES},
+                    "clearance_checks": json.dumps(edit["checks"], sort_keys=True),
+                    "objects": json.dumps(edit["objects"], sort_keys=True),
+                }
+            )
+    _csv(root / "runs.csv", runs)
+    _csv(root / "checkpoints.csv", checkpoints)
+    if decisions:
+        _csv(root / "decisions.csv", decisions)
+
+
+def interval(stat, *, delta=False):
+    """Format fractions as percentages or percentage-point differences."""
+    value = 100 * stat["mean"]
+    label = f"{value:+.1f} pp" if delta else f"{value:.1f}%"
+    if stat["ci95"]:
+        a, b = stat["ci95"]
+        label += f" [{100 * a:.1f}, {100 * b:.1f}]"
+    return label
+
+
+def _opportunities(stats, probability):
+    lines = [
+        "### Edit opportunities",
+        "",
+        "| Method | New mutations | Eligible | Flagged | Redirected | Flag rate | Redirection rate |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    costs = [
+        "| Method | Searches with eligible parents | Searches with flags | Distinct eligible parents | Flagged / unflagged parents | Proposals per parent | Search episode slots per parent |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for method, row in stats.items():
+        o = row["opportunities"]
+        n = row["research_rate"]["n"]
+        rates = [
+            f"{o[k] / o['eligible']:.1%}" if o["eligible"] else "undefined"
+            for k in ("flagged", "redirected")
+        ]
+        lines.append(
+            f"| {method} | {o['mutations']} | {o['eligible']} | {o['flagged']} | "
+            f"{o['redirected']} | {rates[0]} | {rates[1]} |"
+        )
+        cost = [
+            f"{o[k]:.1f}" if o.get(k) is not None else "—"
+            for k in ("proposals_per_eligible_parent", "search_slots_per_eligible_parent")
+        ]
+        costs.append(
+            f"| {method} | {o['eligible_searches']}/{n} | {o['flagged_searches']}/{n} | "
+            f"{o['unique_eligible']} | {o['unique_flagged']} / {o['unique_unflagged']} | "
+            f"{cost[0]} | {cost[1]} |"
+        )
+    lines += [
+        "",
+        (
+            "Eligible means the phase rule chose placement. Flagged means geometry recommended "
+            "a grasp edit. Redirected counts actual permissions. Both rates use eligible decisions "
+            "as the denominator. Retries are excluded."
+        ),
+    ]
+    if probability is not None:
+        lines += ["", f"The random method used a planned probability of {probability:.1%}."]
+    lines += [
+        "",
+        *costs,
+        "",
+        (
+            "Costs divide the full search budget by the number of distinct eligible parent programs "
+            "within each method, including the cost of searches with no eligible parents. "
+            "A dash indicates no eligible parent."
+        ),
+    ]
+    if not any(row["opportunities"]["flagged"] for row in stats.values()):
+        lines += [
+            "",
+            (
+                "**No geometry flag occurred in this sample.** These searches provide no "
+                "examples of the proposed redirection."
+            ),
+        ]
+    return lines
+
+
+def _task(task, jobs, stats, baseline, probability):
+    lines = [
+        f"## {task}",
+        "",
+        f"![Validation by episode and token cost, and research scores]({task}.svg)",
+        "",
+        f"Baseline is **{baseline}**. Differences are in percentage points.",
+        "",
+        "| Method | Searches | Research success | Paired difference | Best validation | Normalized area |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for method, row in stats.items():
+        score = row["research_rate"]
+        delta = (
+            interval(row["paired"]["research_rate"], delta=True) if "paired" in row else "reference"
+        )
+        lines.append(
+            f"| {method} | {score['n']} | {interval(score)} | {delta} | "
+            f"{interval(row['validation_rate'])} | {interval(row['auc'])} |"
+        )
+    for other, paired in stats.get("clearance", {}).get("controls", {}).items():
+        lines += [
+            "",
+            (
+                f"Clearance minus {other} on the research panel was "
+                f"{interval(paired['research_rate'], delta=True)} across paired searches."
+            ),
+        ]
+    lines += [
+        "",
+        "### Individual searches",
+        "",
+        "| Method | Seed | Chosen checkpoint | Program slot | Validation | Research | Episodes run / charged | Tokens |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for job in jobs:
+        c = job["usage"]
+        slot = job["research"]["slot"]
+        program = (
+            f"[{slot}](searches/{job['key']}/slots/{slot:04d}/program.py)" if slot else "empty"
+        )
+        used = c["search_calls"] + c["validation_calls"] + c["research_calls"]
+        charged = c["charged_search"] + c["charged_validation"] + c["charged_research"]
+        final = job["research"]
+        lines.append(
+            f"| {job['method']} | {job['seed']} | {job['selected_at'] or '—'} | {program} | "
+            f"{job['validation_rate']:.1%} | {final['successes']}/{final['episodes']} | "
+            f"{used}/{charged} | {c['input_tokens'] + c['output_tokens']:,} |"
+        )
+    if "legacy" not in stats:
+        lines += ["", *_opportunities(stats, probability)]
+    lines += ["", "### Search failures", ""]
+    for method in stats:
+        failures = Counter()
+        for job in jobs:
+            if job["method"] == method:
+                failures.update(job["reasons"])
+        detail = ", ".join(f"`{k}` {v}" for k, v in failures.most_common())
+        lines.append(
+            f"- **{method}** recorded {sum(failures.values())} unsuccessful episodes"
+            + (f" ({detail})." if detail else ".")
+        )
+    return lines
+
+
+def render(root):
+    from . import charts
+
+    with logs.locked(root):
+        manifest, result = records.results(root)
+        note = records.conclusion(root, result)
+        spec, usage = manifest["spec"], result["usage"]
+        _tables(root, result["jobs"])
+        attempted = sum(usage[k + "_calls"] for k in ("search", "validation", "research"))
+        lines = [
+            f"# {spec['id']}",
+            "",
+            f"Development experiment · {spec['mode']} · {manifest['created']} · "
+            f"`{manifest['git']['commit'] or 'unknown revision'}`"
+            + (" (modified checkout)" if manifest["git"]["dirty"] else ""),
+            "",
+            f"**Hypothesis.** {_text(spec['hypothesis'])}",
+            "",
+            f"**Motivation.** {_text(spec['motivation'])}",
+            "",
+            (
+                "All scenes belong to development. Only search scenes affect proposals. Validation selects "
+                "one program per search and the separate research panel scores that selection."
+            ),
+            "",
+            "## Cost and reproducibility",
+            "",
+            (
+                f"- {usage['proposals']:,} proposal slots including {usage['invalid']} invalid and "
+                f"{usage['duplicates']} duplicate proposals. {attempted:,} simulator calls out of "
+                f"{manifest['plan']['budget']['episodes']:,} charged slots, {usage['steps']:,} recorded actions."
+            ),
+            (
+                f"- {usage['input_tokens']:,} input and {usage['output_tokens']:,} output tokens attributed to methods. "
+                f"Live requests totalled {usage['live_calls']:,} with "
+                f"{usage['live_input_tokens'] + usage['live_output_tokens']:,} known tokens. "
+                f"Unknown usage affected {usage['unknown_usage']} slots."
+            ),
+            (
+                f"- {usage['search_s']:.2f} s in search and {usage['scoring_episode_s']:.2f} s in scoring episodes. "
+                f"Search includes {usage['geometry_s']:.2f} s in diagnostics and {usage['ik_calls']:,} alternative IK calls."
+            ),
+            "- [Frozen design](manifest.json) · [Results](results.json) · [Searches](runs.csv) · "
+            "[Checkpoints](checkpoints.csv)"
+            + (
+                " · [Decisions](decisions.csv)"
+                if any(j["decisions"] for j in result["jobs"])
+                else ""
+            )
+            + (" · [Offline replay plan](replay.json)" if result["replayable"] else ""),
+        ]
+        if "active_s" in result:
+            lines.append(f"- Active wall time was {result['active_s']:.2f} s across sessions.")
+        if usage["interrupted"]:
+            lines += [
+                "",
+                (
+                    f"**Incomplete evidence.** {usage['interrupted']} interrupted slots or panels consumed budget. "
+                    "Treat the affected comparisons as incomplete."
+                ),
+            ]
+        if note:
+            lines += [
+                "",
+                "## Interpretation",
+                "",
+                f"**Failure analysis.** {_text(note['analysis'])}",
+                "",
+                f"**Conclusion.** {_text(note['finding'])}",
+                "",
+                f"**Next hypothesis.** {_text(note['next_hypothesis'])}",
+            ]
+        if result["maniskill_paired"]:
+            lines += ["", "## Mean paired difference across the ManiSkill tasks", ""]
+            for method, row in result["maniskill_paired"].items():
+                lines.append(
+                    f"- {method} minus {spec['baseline']} in research success was "
+                    f"{interval(row['research_rate'], delta=True)}."
+                )
+        for task, stats in result["statistics"].items():
+            jobs = [j for j in result["jobs"] if j["task"] == task]
+            tmp = root / f"{task}.svg.tmp"
+            charts.draw(tmp, task, jobs, stats)
+            tmp.replace(root / f"{task}.svg")
+            probability = spec["tasks"][task].get("redirect_probability")
+            lines += ["", *_task(task, jobs, stats, spec["baseline"], probability)]
+        lines += [
+            "",
+            "## Reading these results",
+            "",
+            (
+                "A search is the unit of replication. Brackets give descriptive 95% bootstrap intervals across "
+                "search seeds with the scene panels fixed. Paired differences resample the same seeds together. "
+                "One repetition gives no interval. Few repetitions or constant scores can give misleadingly narrow intervals."
+            ),
+            "",
+            (
+                "Validation curves show the best score by each checkpoint. The token axis uses mean attributed tokens "
+                "at each checkpoint. Normalized area uses trapezoids over charged search episodes starting from zero. "
+                "Empty archives receive zero. Replaying a transcript repeats the original proposals and cannot add an independent seed."
+            ),
+        ]
+        _write(root / "report.md", "\n".join(lines) + "\n")
+    return root / "report.md"

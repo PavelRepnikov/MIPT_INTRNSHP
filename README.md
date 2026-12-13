@@ -6,6 +6,7 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 | Start here | What it covers |
 |---|---|
+| [Experiment manager](experiments/README.md) | Plan costs, run multiple methods and seeds, resume work and compare reports |
 | [Results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
 | [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |
 | [Study protocol, draft](docs/PROTOCOL.md) | Paired edits, four proposed search conditions, budgets, preregistration and analysis |
@@ -42,6 +43,21 @@ bwrap --version
 uv run --locked python -m pytest -q tests/test_sandbox.py
 ```
 
+## Run a development experiment
+
+The [experiment manager](experiments/README.md) runs a matrix of tasks, methods and search seeds. It checks budget ceilings and separates search, checkpoint validation and research scenes. All three panels use development seeds. The official evaluation scenes stay reserved.
+
+Try a [recorded warm-up](experiments/configs/stack-replay.json) with no API key. The first command only prints the plan. The second runs the simulator, selects a program by validation success and writes a report with plots at `runs/experiments/stack-replay/report.md`. Use a fresh output directory for a new run.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m experiments plan experiments/configs/stack-replay.json
+uv run --locked python -m experiments run experiments/configs/stack-replay.json
+uv run --locked python -m experiments history
+```
+
+See the [examples and cost ceilings](experiments/README.md#design-an-iteration) for a three-method peg replay and live development designs. Live experiments require the explicit `--live` flag.
+
 ## Reproduce a search
 
 These commands use [recorded DeepSeek replies](benchmarks/search/stack.json) and need no key. They pause after three proposals, resume to eight, then verify the selected controller by action replay and by running its source in fresh workers. Use a new directory and video filename.
@@ -58,7 +74,7 @@ Inspect `runs/stack-search/slots/0005/program.py` for the first successful progr
 
 ## Check the repair rule
 
-The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The control programs are handwritten. The three implemented search conditions use DeepSeek for every proposal. The [fourth condition](docs/PROTOCOL.md#step-10-autonomous-search) is a proposed randomized comparison.
+The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The controls are handwritten. The Step 6 search pilot compared three edit conditions. A [fourth, randomized control](experiments/README.md#edit-methods) is now available for future studies.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
@@ -206,7 +222,7 @@ On StackCube seeds 0 through 5, the isolated example succeeded on five layouts w
 ```bash
 uv run --locked python -m pytest -q
 uv run --locked python -m pytest -q -m sim
-uv run --locked ruff check evaluator benchmarks examples search tests
+uv run --locked ruff check evaluator benchmarks examples experiments search tests
 ```
 
 The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. [Search tests](tests/test_search.py) reconstruct the recorded requests, validate the programs, check ranking and simulate interruptions without any API calls. The second suite runs both warm-ups and all three hard tasks. It checks camera calibration, randomized layouts, motion, replay, video length, native horizons and the search driver. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.

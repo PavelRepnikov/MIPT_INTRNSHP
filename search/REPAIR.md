@@ -4,7 +4,7 @@ A robot can hold an object securely and still be unable to insert it. The [repai
 
 ## Three edit conditions
 
-The table describes the [implemented permissions](repair/rules.py) used in Step 6. The [draft protocol](../docs/PROTOCOL.md#step-10-autonomous-search) adds a planned fourth condition that randomly revisits the grasp. The CLI and comparison report currently support A–C.
+The table describes the [permissions](repair/rules.py) used in Step 6. The historical comparison report reproduces A–C. A fourth, randomized condition is available for new searches with a specified probability. Use the [experiment manager](../experiments/README.md#edit-methods) for new comparisons across all four methods.
 
 | `--condition` | Permission for a mutation |
 |---|---|

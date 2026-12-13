@@ -24,7 +24,7 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 4. Pilot the hard tasks | Complete | [Three development benchmarks](benchmarks/PILOT.md), including a separately named kit variant |
 | 5. Close the search loop | Complete | [Autonomous search, selection, mutation and replay](search/README.md) |
 | 6. Implement and pilot repair | Complete | [Three edit permissions and controlled failures](search/REPAIR.md). The search never triggered grasp redirection. |
-| 7. Check feasibility | **Next** | [Measure how often independent searches produce eligible parents](docs/PROTOCOL.md#step-7-feasibility) and estimate the cost of collecting them. |
+| 7. Check feasibility | **Next** | Use the [experiment manager](experiments/README.md) to [measure how often independent searches produce eligible parents](docs/PROTOCOL.md#step-7-feasibility) and estimate the cost of collecting them. |
 | 8. Test the mechanism | Planned | [Branch each frozen parent into grasp and placement edits](docs/PROTOCOL.md#step-8-paired-edits). Record the prediction before generating either edit. |
 | 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
 | 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
@@ -80,7 +80,9 @@ The [implementation and development checks](search/REPAIR.md#failure-attribution
 | A. Unrestricted | DeepSeek may change any of the four functions with the same evidence. | Implemented as `unrestricted` |
 | B. Phase-only | Edit the first repeatedly failing phase. | Implemented as `phase` |
 | C. Geometry-aware | Follow B and redirect qualifying placement edits to grasp. | Implemented as `clearance` |
-| D. Random redirection | On the same kind of placement decision, redirect at a probability calibrated on development data, independently of the current geometry. | Proposed ablation |
+| D. Random redirection | On the same kind of placement decision, redirect at a probability calibrated on development data, independently of the current geometry. | Implemented as `random`. Rate awaits Step 7. |
+
+Use the [development designs](experiments/README.md#design-an-iteration) to iterate on the algorithms. Freeze a configuration and hypotheses for each version, reserve separate development scenes for validation and comparison, and record failure analysis and the next hypothesis. The manager keeps the official scene allocation outside these iterations.
 
 All methods use the same public observations, diagnostic fields, initial programs within a matched group, model settings and budget limits. Count rejected proposals, retries, actual simulator calls, tokens, wall time and geometry overhead. Steps 7 and 8 stay inside development seeds 0–127. Commit the Step 8 sampling and scoring rules before collecting its outcomes.
 

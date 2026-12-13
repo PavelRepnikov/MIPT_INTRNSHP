@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from contextlib import contextmanager
-from dataclasses import asdict
 from pathlib import Path
 
 from evaluator import sandbox
@@ -111,7 +110,7 @@ def _founders(config, source):
     ]
 
 
-def create(root, config, tape=None, *, founders_from=None):
+def create(root, config, tape=None, *, founders_from=None, shared_prefix=None):
     if tape is not None and (
         not isinstance(tape, list)
         or len(tape) != config.slots
@@ -125,20 +124,32 @@ def create(root, config, tape=None, *, founders_from=None):
         if tape is not None:
             raise ValueError("Offline transcripts already include the founders")
         initial = _founders(config, founders_from)
+    if shared_prefix is not None:
+        if tape is not None or founders_from is not None:
+            raise ValueError("Choose one source of recorded responses")
+        if (
+            not isinstance(shared_prefix, list)
+            or not config.founders <= len(shared_prefix) <= config.slots
+        ):
+            raise ValueError("A matched prefix must include all founders")
+        if not all(
+            isinstance(turn, dict) and {"generation", "request", "decision"} <= turn.keys()
+            for turn in shared_prefix
+        ):
+            raise ValueError("Missing turn in matched prefix")
+        initial = shared_prefix
     root.mkdir(exist_ok=False, parents=True)
     manifest = {
         "schema": 1,
-        "config": asdict(config),
+        "config": config.settings(),
         "code": code_hash(),
         "worker_limits": sandbox.LIMITS,
         "model": model.MODEL,
         "responses": digest(tape) if tape is not None else None,
     }
-    if config.condition is None:
-        del manifest["config"]["condition"]
     if tape is not None:
         write(root / "responses.json", {"turns": tape})
-    if founders_from is not None:
+    if founders_from is not None or shared_prefix is not None:
         manifest["shared_founders"] = digest(initial)
         write(root / "founders.json", {"turns": initial})
     write(root / "manifest.json", manifest)
@@ -151,7 +162,7 @@ def shared_founders(root):
         return []
     initial = read(root / "founders.json")["turns"]
     if digest(initial) != manifest["shared_founders"]:
-        raise ValueError("Shared founders changed")
+        raise ValueError("Shared founders or edits changed")
     return initial
 
 

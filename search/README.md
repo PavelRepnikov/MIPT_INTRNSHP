@@ -73,7 +73,9 @@ Two [focused tests](../tests/test_search.py) can check individual claims without
 
 ## Start a billed search
 
-New runs default to `--condition clearance`. The other choices are `phase` and `unrestricted`. All three use a common sensor interface and receive the same diagnostic evidence for a given parent. Earlier transcripts omit the condition and reproduce with their original prompt and selection rules. Use the originating checkout for existing private run directories. The two original runs above were created at `51022a4`.
+New runs default to `--condition clearance`. Other choices are `phase`, `unrestricted` and `random`. Random redirection requires `--redirect-probability` in [0, 1]. All four receive the same diagnostic evidence for a given parent. For comparisons across conditions and seeds use the [experiment manager](../experiments/README.md). It shares replies across identical histories, reserves costs and separates development panels.
+
+Earlier transcripts reproduce with their original settings. Use the originating checkout for existing private run directories. The two original runs above were created at `51022a4`. The [Step 6 pilot](REPAIR.md#matched-deepseek-pilot) used the code at `7ae0df9`.
 
 Put `DEEPSEEK_API_KEY` in the local ignored `.env` using [the example](../.env.example). Both `run` and `resume` on a live run can make billed requests. The following example authorizes up to eight, including the first three. The search seed fixes founder instructions and parent sampling. Live DeepSeek responses can vary.
 

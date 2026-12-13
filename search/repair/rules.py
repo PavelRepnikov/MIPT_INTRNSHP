@@ -1,8 +1,12 @@
 """Choose an edit from matched, sensor-diagnosed trial outcomes."""
 
+import random
+
 from search._check import PHASES
 
+# The published Step 6 control ledgers and transcripts have exactly these arms.
 CONDITIONS = ("unrestricted", "phase", "clearance")
+METHODS = (*CONDITIONS, "random")
 
 
 def review(trials):
@@ -69,5 +73,19 @@ def permission(condition, evidence):
     if condition == "unrestricted":
         return None
     if condition == "clearance" and evidence["redirect"]:
+        return "grasp"
+    return evidence["phase"]
+
+
+def random_draw(config, slot):
+    """Keep the coin toss independent of geometry, parent choice and global RNG state."""
+    return random.Random(f"redirect/{config.task}/{config.seed}/{slot}").random()
+
+
+def allowed(config, evidence, slot):
+    """Select a fresh edit. A retry reuses its previous permission."""
+    if config.condition != "random":
+        return permission(config.condition, evidence)
+    if evidence["phase"] == "place" and random_draw(config, slot) < config.redirect_probability:
         return "grasp"
     return evidence["phase"]

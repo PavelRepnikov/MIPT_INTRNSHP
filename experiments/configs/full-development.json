@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "full-development",
+  "mode": "live",
+  "hypothesis": "Repeated geometry checks make better grasp choices than a uniform random decision on eligible placements.",
+  "motivation": "Size a four-method development comparison. The illustrative fair coin has no empirical calibration. Freeze a rate for each task before testing the protocol.",
+  "methods": ["unrestricted", "phase", "clearance", "random"],
+  "baseline": "phase",
+  "seeds": [701, 702, 703, 704, 705],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "redirect_probability": 0.5
+    },
+    "ProceduralKits-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "redirect_probability": 0.5
+    },
+    "ToolHang": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "redirect_probability": 0.5
+    }
+  },
+  "slots": 50,
+  "checkpoints": [10, 20, 30, 40, 50],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 25440,
+    "live_calls": 2910,
+    "completion_tokens": 11919360
+  }
+}

@@ -8,7 +8,7 @@ from evaluator.sandbox import SandboxUnavailable
 
 from . import engine, evaluation, logs
 from .population import TASKS, Config
-from .repair.rules import CONDITIONS
+from .repair.rules import METHODS
 
 
 def parser():
@@ -29,7 +29,10 @@ def parser():
     run.add_argument("--elite-size", type=int, default=5)
     run.add_argument("--max-tokens", type=int, default=4096, help="completion cap per proposal")
     run.add_argument(
-        "--condition", choices=CONDITIONS, default="clearance", help="edit rule for new searches"
+        "--condition", choices=METHODS, default="clearance", help="edit rule for new searches"
+    )
+    run.add_argument(
+        "--redirect-probability", type=float, help="frozen rate for --condition random"
     )
     offline = commands.add_parser("reproduce", help="repeat a transcript without any model calls")
     offline.add_argument("transcript", type=Path)
@@ -69,6 +72,7 @@ def dispatch(args):
                 args.elite_size,
                 args.max_tokens,
                 args.condition,
+                args.redirect_probability,
             )
             turns = None
         else:

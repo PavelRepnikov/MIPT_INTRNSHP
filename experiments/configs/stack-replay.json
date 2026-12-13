@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "stack-replay",
+  "mode": "recorded",
+  "hypothesis": "The successful slot 5 controller retains its advantage on additional development layouts.",
+  "motivation": "Check selection and replay on a warm-up with a change in success.",
+  "methods": ["legacy"],
+  "baseline": "legacy",
+  "seeds": [202601],
+  "tasks": {
+    "StackCube-v1": {
+      "search": [0, 1, 2, 3, 4, 5],
+      "validation": [6, 7],
+      "research": [8, 9, 10, 11]
+    }
+  },
+  "slots": 8,
+  "checkpoints": [2, 4, 5, 8],
+  "budget": {
+    "episodes": 60,
+    "live_calls": 0,
+    "completion_tokens": 0
+  },
+  "transcripts": {
+    "StackCube-v1/202601/legacy": "../../benchmarks/search/stack.json"
+  }
+}

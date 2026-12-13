@@ -1,6 +1,6 @@
 # Study protocol for geometry-guided repair
 
-**Draft for Steps 7–11.** The [development record](RESULTS.md) ends at Step 6. The current [search engine](../search/README.md) implements unrestricted editing (A), phase-only editing (B) and geometry-aware editing (C). Random redirection (D), automated branching from a fixed parent, validation-based selection, held-out scoring and the statistical analysis still need implementation and verification.
+**Draft for Steps 7–11.** The [development record](RESULTS.md) ends at Step 6. The [experiment manager](../experiments/README.md) now supports unrestricted editing (A), phase-only editing (B), geometry-aware editing (C) and random redirection (D). It implements checkpoint selection and paired summaries on development panels. Step 7 must estimate the rate for D. Branching from a fixed parent, the confirmatory analysis and final held-out scoring remain open.
 
 [Feasibility](#step-7-feasibility) · [Paired edits](#step-8-paired-edits) · [Preregistration](#step-9-preregistration) · [Budget](#budget-scenarios) · [Main study](#step-10-autonomous-search) · [Analysis](#step-11-analysis-and-report)
 
@@ -13,6 +13,8 @@ Two experiments answer different questions. First, given the **same failed contr
 | H3 · Choice of edit, mechanism study | One parent from an independent search | How much the grasp edit advantage differs between flagged and unflagged parents |
 
 ## Step 7. Feasibility
+
+Each iteration uses three disjoint development panels. Search outcomes guide evolution. Validation ranks checkpoints. The research panel scores the selected program and informs the next iteration. Treat all these outcomes as exploratory. The [manager](../experiments/README.md#scene-boundaries) reserves the official search, validation and test configurations for the main study.
 
 The [pilot](../search/REPAIR.md#matched-deepseek-pilot) exposed the immediate risk. The selected parent never ran `place`. B and C both requested a transport edit. A larger run with the same failure pattern could spend its entire budget without testing the proposed decision.
 

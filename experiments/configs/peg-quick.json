@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "peg-quick",
+  "mode": "live",
+  "hypothesis": "Independent phase-only searches reach placement often enough to compare the two repair choices.",
+  "motivation": "Count eligible parents, flags and abstentions in a small development pilot.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [701, 702, 703],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11]
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 276,
+    "live_calls": 30,
+    "completion_tokens": 122880
+  }
+}

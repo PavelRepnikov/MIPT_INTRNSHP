@@ -3,7 +3,6 @@
 import argparse
 import json
 from collections import Counter
-from dataclasses import asdict
 from pathlib import Path
 
 from search import engine, evaluation, logs
@@ -46,7 +45,7 @@ def compare(roots):
             history = state["history"]
             if len(history) != cfg.slots or cfg.founders >= cfg.slots:
                 raise ValueError("A complete search with at least one edit is required")
-            shared = asdict(cfg)
+            shared = cfg.settings()
             del shared["condition"]
             shared["scenes"] = list(cfg.scenes)
             founders = []

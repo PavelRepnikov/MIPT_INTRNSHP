@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "peg-small",
+  "mode": "live",
+  "hypothesis": "Geometry-guided edits improve success on the research panel relative to phase-only edits.",
+  "motivation": "Compare two methods with shared founder programs and equal proposal budgets.",
+  "methods": ["phase", "clearance"],
+  "baseline": "phase",
+  "seeds": [701, 702, 703],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11]
+    }
+  },
+  "slots": 20,
+  "checkpoints": [5, 10, 15, 20],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 1080,
+    "live_calls": 114,
+    "completion_tokens": 466944
+  }
+}

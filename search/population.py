@@ -2,12 +2,12 @@
 
 import json
 import random
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 
 from benchmarks import splits
 from evaluator import simulator as sim
 
-from .repair.rules import CONDITIONS
+from .repair.rules import METHODS
 
 TASKS = (*sim.WARMUPS, sim.PEG, sim.PROCEDURAL, sim.TOOLHANG)
 IDEAS = (
@@ -28,12 +28,24 @@ class Config:
     elite_size: int = 5
     max_tokens: int = 4096
     condition: str | None = None  # absent in the original Step 5 transcripts
+    redirect_probability: float | None = None
+    max_prompt_bytes: int | None = None
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
             raise ValueError("Unknown task or split")
-        if self.condition is not None and self.condition not in CONDITIONS:
+        if self.condition is not None and self.condition not in METHODS:
             raise ValueError("Unknown repair condition")
+        probability = self.redirect_probability
+        if self.condition == "random":
+            if type(probability) not in (int, float) or not 0 <= probability <= 1:
+                raise ValueError("Random redirection needs a probability in [0, 1]")
+        elif probability is not None:
+            raise ValueError("Only random redirection takes a probability")
+        if self.max_prompt_bytes is not None and (
+            type(self.max_prompt_bytes) is not int or self.max_prompt_bytes < 1
+        ):
+            raise ValueError("Prompt byte limit must be a positive integer")
         if not 0 <= self.seed < 2**32:
             raise ValueError("Search seed must be an unsigned 32-bit integer")
         if min(self.slots, self.founders, self.elite_size, self.max_tokens) < 1:
@@ -52,6 +64,10 @@ class Config:
         if len(seeds) != len(set(seeds)) or not 1 <= len(seeds) <= 8:
             raise ValueError("Use one to eight distinct scenes")
         object.__setattr__(self, "scenes", seeds)
+
+    def settings(self):
+        """Leave absent options out of older portable transcripts."""
+        return {k: v for k, v in asdict(self).items() if v is not None}
 
 
 def archive(history, capacity):
@@ -110,7 +126,9 @@ def summary(config, history):
             ik_calls=sum(t["ik_calls"] for t in trials),
             edits=len(edits),
             restricted=sum(e["allowed"] is not None for e in edits),
-            redirected=sum(e["evidence"]["redirect"] and e["allowed"] == "grasp" for e in edits),
+            redirected=sum(
+                e["evidence"]["phase"] == "place" and e["allowed"] == "grasp" for e in edits
+            ),
             rejected=sum(r["status"] in ("invalid", "duplicate") for r in history),
             recovered=sum(r.get("recovered", 0) for r in history),
             lost=sum(r.get("lost", 0) for r in history),
