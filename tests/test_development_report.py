@@ -1,0 +1,73 @@
+"""Cross-check the paper's published inputs without a GPU, network or LaTeX."""
+
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+from benchmarks import peg_edits, peg_factorial
+from report import build, edits
+from search import logs
+
+
+def test_published_fixed_panel_scores_and_costs():
+    data = build.DATA
+    costs = json.loads((data / "peg-costs.json").read_text())
+    for name in ("factorial", "edits"):
+        measured = logs.read(data / f"peg-{name}.json")
+        cells = measured["cells"]
+        if name == "edits":
+            record = logs.read(data / "peg-edits-plan.json")
+            plan, _ = peg_edits._prepare(peg_edits.design(), record["observations"])
+            assert plan == record["plan"]
+            assert measured["design"] == logs.digest(plan)
+            primary = logs.read(data / "peg-edits-observed.json")
+            assert primary["charged"] == primary["completed"] + 1 == 272
+            assert primary["design"] == measured["design"]
+            assert primary["bounds"] == edits.bounds(plan, primary["cells"], primary["missing"])
+            assert costs["edits"]["commands"] == primary["commands"]
+            assert primary["commands"] + primary["completed"] == primary["states"]
+            for key, row in primary["cells"].items():
+                missing = key == primary["missing"]["program"]
+                solved = cells[key]["solved"]
+                if missing:
+                    solved = [s for s in solved if s != primary["missing"]["scene"]]
+                assert row["observed"] == 8 - missing
+                assert row["solved"] == solved
+            scores = peg_edits.contrasts(plan, cells)
+            name = "edits-verification"
+        else:
+            scores = peg_factorial.contrasts(cells)
+        assert scores == measured["contrasts"]
+        assert sum(c["actions"] for c in cells.values()) == costs[name]["commands"]
+        assert sum(c["episodes"] for c in cells.values()) == costs[name]["episodes"]
+    assert costs.pop("edits-verification")["episodes"] == 272
+    assert sum(x["episodes"] for x in costs.values()) == 2928
+
+
+def test_report_tables_match_research_success_and_validation_selection():
+    data = build.DATA
+    tables = build.tables(data)
+    for name in ("scoreRows", "seedRows", "costRows"):
+        assert tables.count("\\" + name) == 1
+    for start in build.STARTS:
+        with (data / f"peg-{start}-runs.csv").open() as source:
+            runs = list(csv.DictReader(source))
+        with (data / f"peg-{start}-checkpoints.csv").open() as source:
+            checkpoints = list(csv.DictReader(source))
+        assert len(checkpoints) == len(runs) * 3 == 45
+        for run in runs:
+            group = [
+                c for c in checkpoints if (c["method"], c["seed"]) == (run["method"], run["seed"])
+            ]
+            assert sorted(int(c["charged"]) for c in group) == [8, 24, 48]
+            assert max(float(c["best"]) for c in group) == float(run["validation_rate"])
+
+
+def test_build_rejects_an_unrecognized_archive(tmp_path):
+    path = tmp_path / "icml.zip"
+    path.write_bytes(b"not the pinned style")
+    with pytest.raises(ValueError, match="pinned"):
+        build.install_style(tmp_path, path)
+    assert list(Path(tmp_path).iterdir()) == [path]

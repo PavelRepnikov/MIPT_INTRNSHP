@@ -1,0 +1,29 @@
+# Development report
+
+[Read the paper](development.pdf) · [Inspect all 30 numerical searches](../experiments/NUMERIC.md) · [See the underlying videos and tables](../experiments/results/)
+
+This is a draft research report for the [MIPT assignment](../test_task_evolve%20%283%29.pdf). It separates [autonomous DeepSeek search](../docs/RESULTS.md) from [controlled changes to one generated controller](../experiments/HOUSING.md), [numerical evolution](../experiments/NUMERIC.md) and [single edits](../experiments/EDITS.md). All experiments used development layouts. The [study protocol](../docs/PROTOCOL.md) describes the remaining independent searches and final evaluation.
+
+## Rebuild the PDF
+
+Use the [project environment](../README.md#install) and put [Tectonic](https://tectonic-typesetting.github.io/) on PATH. The recorded build used Tectonic 0.17.0. From the repository root run
+
+```bash
+uv run --locked python -m report.build
+```
+
+The build downloads the [ICML 2025 style archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip), checks its SHA-256 digest and unpacks four style files in a temporary directory. Tectonic fetches and caches its own TeX packages and fonts on first use. Supply the same archive with `--style path/to/icml2025.zip` to reuse a local copy. With those dependencies cached, the build runs offline. Use `--output runs/paper.pdf` for a separate PDF. The paper uses the template for formatting only.
+
+The [article](study.tex) contains the text and interpretations. The [builder](build.py) checks the per-seed research counts against the [paired comparison](../experiments/results/peg-paired.json) and writes the numerical tables. It extracts the final frames from the three grip videos. The [figure code](figures.py) reads checkpoint records and the frozen single-edit design and results. These steps require no simulator, GPU or model key.
+
+## Reconstruct the costs
+
+The [cost table](../experiments/results/peg-costs.json) records the original machine's timings. The figure and table inputs in Git suffice to render the paper. To extract costs from a fresh reproduction, first complete the [five local experiments](../experiments/README.md), the [four-program comparison](../experiments/HOUSING.md) and the [single edits](../experiments/EDITS.md) using the same output names. Then run
+
+```bash
+uv run --locked python -m report.costs --runs runs > runs/peg-costs.json
+```
+
+Expect wall times to vary. The [interruption record](../experiments/EDITS.md#interruption-and-treatment-before-continuation) explains the one missing observation in our first panel. Its 271 completed assignments and one interrupted assignment consumed the 272 slots. We report the separate full verification on its own row. A fresh complete run will have one single-edit row. Other diagnostic replays, video capture and software tests are outside the cost table.
+
+On the original machine `uv run --locked python -m report.edits` checks all 271 observations against the verification using the local `runs/peg-edits`, `runs/peg-edits-continuation` and `runs/peg-edits-verification` journals. The checks cover resets, outcomes, all recorded actions and all physical state hashes. The committed summary keeps one digest per program. The [reproduction commands](../experiments/EDITS.md#reproduction) use the frozen plan to regenerate the complete panel directly.

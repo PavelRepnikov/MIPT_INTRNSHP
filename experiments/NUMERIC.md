@@ -69,7 +69,19 @@ Clearance beat phase only on all five seeds. Its paired difference was +67.5 per
 
 All 1,020 planned episodes ran. The [offline audit](README.md#use-the-research-record) verified 100,499 actions and 101,519 state hash entries. Search took 882.13 seconds, including 91.27 seconds of diagnostics and 4,164 alternative IK solves. Scoring episodes took 286.15 seconds. Total active time including setup and bookkeeping was 1,281.19 seconds. No model calls were made.
 
-The video examples will use the first clearance success and first clearance failure for the first search seed, 801. Compare clearance and phase on scene 44 and clearance and random on scene 47.
+We selected the first clearance success and first clearance failure for search seed 801. Fresh isolated workers reproduced the recorded actions and physics on all four replays.
+
+| Scene | Matched comparison |
+|---|---|
+| 44 | [Phase only reached the 100-command limit](results/peg-forward-phase-44.mp4) · [Clearance succeeded after 94 commands](results/peg-forward-clearance-44.mp4) |
+| 47 | [Clearance reached the 100-command limit](results/peg-forward-clearance-47.mp4) · [Random succeeded after 94 commands](results/peg-forward-random-47.mp4) |
+
+To regenerate one of these videos after the [forward search](README.md#evolve-parameters-without-a-key), use a new output file.
+
+```bash
+uv run --locked python -m experiments replay runs/experiments/peg-forward \
+  --job PegInsertionSide-v1/801/clearance --scene 44 --video runs/clearance-44.mp4
+```
 
 ## Short start
 

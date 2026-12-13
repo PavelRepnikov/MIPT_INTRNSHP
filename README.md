@@ -8,6 +8,8 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 
 | Start here | What it covers |
 |---|---|
+| [Development paper (PDF)](report/development.pdf) | Seven-page draft with the method, figures, paired results, ablation, costs and limitations. [Rebuild the PDF](report/README.md) |
+| [Single edits](experiments/EDITS.md#results-of-the-original-assignments) | Why the better first move differs from the better search strategy |
 | [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |
 | [Offline dashboard](experiments/results/development.html) | Download and open locally to filter seven development runs, inspect decisions and export CSV |
 | [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |

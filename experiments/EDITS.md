@@ -49,3 +49,41 @@ The [frozen plan](results/peg-edits-plan.json) at `e08864f` recommends a rear fr
 The missing result is the forward placement child with 0.05 shortfall on layout 52, assignment 81. Preserve it as missing. Keep the 80 completed episodes, reuse the physical and public reset references and run only the 191 later assignments, in order, from the frozen source. The original 272 charged slots will then contain 271 measured outcomes. Report the range from assigning failure and success to the missing outcome. It affects one placement child, neither preselected child.
 
 Run a separate full verification of all 272 assignments, with its own compute cost. Compare every available original command sequence, reset, state hash and native outcome with the verification. Report the verification separately. It supplies no additional independent samples. Any disagreement must be investigated before combining or interpreting results.
+
+## Results of the original assignments
+
+Both unchanged parents failed on all eight layouts. Of 272 assignments, [271 completed](results/peg-edits-observed.json). They contain 26,591 commands and 26,862 state hashes. The interval to the last attempt marker and the completed continuation together account for approximately 293.04 seconds. There were no model requests.
+
+| Starting controller | Grasp successes | Placement successes | G − P, percentage points | Preselected edit |
+|---|---:|---:|---:|---|
+| Forward grip | 45/64 | 0/63 observed, one missing | +68.75 to +70.31 | Grip 0.75, 6/8 |
+| Short stroke | 0/64 | 42/64 | −65.63 | Shortfall 0, 6/8 |
+
+All successes recovered parent failures and no original successes were lost. Counting the missing observation as either a failure or a success yields a difference of **134.38 to 135.94 percentage points** between the two G − P contrasts. A difference of differences can exceed 100 points. This range describes one missing outcome and has no sampling interpretation.
+
+The forward choice exceeded its branch mean by 4.69 points. The short choice exceeded its mean by 9.38 points. The clearance check chose 0.75 because it was the first reachable replacement in all five positive diagnoses. There were stronger alternatives on this panel. Moving 0.50 or 0.55 half lengths back solved 8/8. Seven of the eight short-stroke placement edits solved exactly 6/8.
+
+### Expected success of a single child
+
+| Rule | Expected success, both starts equally weighted |
+|---|---:|
+| Always edit placement | 32.81–33.59% |
+| Equal probability of grasp and placement | 33.98–34.38% |
+| Always edit grasp | 35.16% |
+| Choose the function using clearance | **67.97%** |
+
+The test picked the better branch for both parents. It beats every fixed probability of changing the grip on this single-edit measure. The [six-proposal searches](NUMERIC.md#paired-results) on a different panel favored random redirection over clearance. One explanation is that a placement correction changes which future grip edits are useful. The [next experiment](EXPLORATION.md) tests whether using clearance on unsuccessful parents and allowing random exploration after partial success improves search.
+
+## Separate verification
+
+A [complete run](results/peg-edits.json) of the frozen plan charged a further 272 episodes and recorded 26,691 commands in 292.51 seconds. The [comparison of original journals](../report/edits.py) matched all 271 available outcomes, resets, 26,591 commands and 26,862 state hashes. The missing assignment reached the time limit on verification. Its original outcome remains unknown. The two repeated programs were identical in behavior on all eight layouts. The values in [the paper](../report/development.pdf) for the full single-edit grid come from this verification. See the [cost ledger](results/peg-costs.json) for the two separate rows.
+
+Use the frozen predictions and menu directly for a complete reproduction. This skips the numerical searches. An exact match compares policies, successes, episode counts, action counts, behavior hashes and all aggregate contrasts.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m benchmarks.peg_edits run \
+  --plan experiments/results/peg-edits-plan.json \
+  --output runs/peg-edits-verification \
+  --reference experiments/results/peg-edits.json
+```

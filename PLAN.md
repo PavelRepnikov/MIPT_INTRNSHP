@@ -32,7 +32,7 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 8. Test the mechanism | Planned | [Branch each frozen parent into grasp and placement edits](docs/PROTOCOL.md#step-8-paired-edits). Record the prediction before generating either edit. |
 | 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
 | 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
-| 11. Analyze and report | Planned | [Publish uncertainty, costs, failures, programs and replays](docs/PROTOCOL.md#step-11-analysis-and-report). |
+| 11. Analyze and report | [Development draft](report/development.pdf) | The [final analysis](docs/PROTOCOL.md#step-11-analysis-and-report) still needs independent searches and held-out evaluation. |
 
 ## Benchmark selection
 
