@@ -6,7 +6,7 @@ from pathlib import Path
 
 from evaluator.sandbox import SandboxUnavailable
 
-from . import comparison, config, records, report, runner
+from . import comparison, config, paired, records, report, runner
 
 
 def parser():
@@ -49,7 +49,13 @@ def parser():
     )
     compare.add_argument("before", type=Path)
     compare.add_argument("after", type=Path)
-    for item in (history, compare):
+    pairs = commands.add_parser(
+        "paired", help="compare methods by seed, averaging matched experiments equally"
+    )
+    pairs.add_argument("roots", type=Path, nargs="+", help="completed experiment directories")
+    pairs.add_argument("--method", required=True, help="focal method to compare against the others")
+    pairs.add_argument("--task", help="select one task for multi-task runs")
+    for item in (history, compare, pairs):
         item.add_argument("--json", action="store_true")
     return cli
 
@@ -102,6 +108,9 @@ def dispatch(args):
         case "compare":
             data = comparison.compare(args.before, args.after)
             print(json.dumps(data, indent=2) if args.json else comparison.markdown(data))
+        case "paired":
+            data = paired.paired(args.roots, args.method, args.task)
+            print(json.dumps(data, indent=2) if args.json else paired.markdown(data))
 
 
 def main():

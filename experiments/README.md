@@ -160,6 +160,15 @@ uv run --locked python -m experiments compare runs/experiments/stack-replay runs
 
 For the next iteration, use `compare OLD NEW` to compare corresponding methods. Add `--json` for paired validation and area statistics. Differences use matching scene panels, reset evidence, seeds, checkpoints and search settings. Incompatible runs appear side by side without a paired estimate. The comparison flags different founder programs. A replay adds no independent search evidence.
 
+Use `paired RUN [RUN ...] --method NAME` to compare methods **within** a planned experiment or set of starting conditions. Add `--task TASK` for a multi-task run. The manager verifies each experiment, checks the schedule and generator, checks matching founders within each seed and checks reset fingerprints within each run. Interrupted panels and missing jobs prevent pooling. An empty archive keeps its assigned zero. With multiple runs the analysis averages their scores equally within each seed before subtracting controls and resampling seeds. Choose the set of runs in advance. A copied directory or an offline replay supplies no new evidence.
+
+```bash
+uv run --locked python -m experiments paired \
+  runs/experiments/peg-forward runs/experiments/peg-short --method clearance
+```
+
+The Markdown table reports paired wins, ties and losses over seeds. Add `--json` to get per-method scores, differences, per-seed values, means and intervals for the research rate, validation rate and normalized area. The numerical search chart uses its middle panel for best search success because its token cost is zero.
+
 Record an interpretation after inspecting the raw evidence. The following example describes the observed peg replay. Use it only with matching results.
 
 ```bash
