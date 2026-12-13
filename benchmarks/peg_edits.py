@@ -5,6 +5,7 @@ import json
 import random
 from collections import Counter
 from pathlib import Path
+from statistics import mean
 
 from evaluator import sandbox
 from evaluator import simulator as sim
@@ -170,6 +171,19 @@ def contrasts(plan, cells):
     results["difference"] = (
         results["forward"]["grasp_minus_place"] - results["short"]["grasp_minus_place"]
     )
+    # Integrate over the complete menu before selection. This is a one-edit
+    # quantity, distinct from a rollout of the multi-step search.
+    choices = plan["predictions"]
+    results["one_edit"] = None
+    if all(c["phase"] == "place" for c in choices.values()):
+        grasp = mean(results[s]["grasp"]["rate"] for s in choices)
+        place = mean(results[s]["place"]["rate"] for s in choices)
+        results["one_edit"] = {
+            "phase": place,
+            "clearance": mean(results[s][c["permission"]]["rate"] for s, c in choices.items()),
+            "random": (grasp + place) / 2,
+            "always_grasp": grasp,
+        }
     return results
 
 

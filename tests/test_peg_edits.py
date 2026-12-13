@@ -80,6 +80,14 @@ def test_exhaustive_menu_and_score_all_children():
     assert result["forward"]["grasp"]["recovered"] == 8
     assert result["short"]["grasp"]["lost"] == 8
     assert result["short"]["prespecified"]["above_mean"] == 0
+    assert result["one_edit"] == {
+        "phase": 0.125,
+        "clearance": 0.25,
+        "random": 0.125,
+        "always_grasp": 0.125,
+    }
+    plan["predictions"]["short"]["phase"] = "transport"
+    assert peg_edits.contrasts(plan, cells)["one_edit"] is None
     del cells["forward/grasp/0"]
     with pytest.raises(ValueError, match="eight"):
         peg_edits.contrasts(plan, cells)

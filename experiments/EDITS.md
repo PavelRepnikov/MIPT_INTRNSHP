@@ -18,6 +18,14 @@ For each start, take the public search feedback on the first program from the ph
 
 All panel outcomes are exploratory. Keep these eight scenes out of further proposal feedback. This check can demonstrate a mechanism on two controlled starts. The [Step 8 experiment](../docs/PROTOCOL.md#step-8-paired-edits) still requires independently generated parents and new language model edits.
 
+## Additional one-edit comparison
+
+We inspected the numerical search logs before scoring these single edits. The five random-control seeds all drew placement on their first decision. Each seed reuses the draw across starts. To separate the choice of function from this small sample of random draws, compute the **exact expectation for one edit** under uniform sampling from the eight other values. This secondary analysis adds no proposals. Preserve the primary measurements and all original random runs.
+
+If both parents are eligible, average the two parents equally. Phase only has expected success `mean(P)`. Clearance uses each parent's predicted branch rate. A control that independently changes grasp with probability `p` scores `p × mean(G) + (1 − p) × mean(P)`. Report `p = 0.5` and the always-grasp endpoint. The two endpoints bound every such fixed-probability control. Report the two preselected parameter values separately. If either parent is ineligible, leave this comparison undefined.
+
+This expectation measures the proposed child on these eight layouts with one edit. It excludes selection, later edits and the option to keep the parent. It cannot replace the six-proposal comparison.
+
 ## Reproduction
 
 The [freeze step](../benchmarks/peg_edits.py) reads the initial search measurements from [both numerical experiments](README.md#evolve-parameters-without-a-key), selects the two predictions and saves the full menu. It runs offline. The scoring step requires the simulator. Each execution starts from a matched reset and the program order is fixed before scoring.
