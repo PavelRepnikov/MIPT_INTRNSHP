@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "peg-insertion",
+  "mode": "local",
+  "hypothesis": "Interpolating the final insertion waypoint over twelve commands produces more native successes than issuing the final goal immediately.",
+  "motivation": "The closure arm got closer to the opening without solving the task. Pair the same eight grip and alignment settings while varying the approach to the final target.",
+  "methods": ["direct", "ramp"],
+  "baseline": "direct",
+  "seeds": [202601],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [28, 29, 30, 31],
+      "research": [80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95]
+    }
+  },
+  "slots": 8,
+  "founders": 1,
+  "checkpoints": [1, 4, 8],
+  "budget": {
+    "episodes": 184,
+    "live_calls": 0,
+    "completion_tokens": 0
+  }
+}
