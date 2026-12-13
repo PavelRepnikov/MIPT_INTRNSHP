@@ -1,0 +1,16 @@
+{
+  "id": "peg-edits",
+  "task": "PegInsertionSide-v1",
+  "starts": {
+    "forward": "candidate:59400571d2a204a1238f5c2e8dc6ff82041cc0c6459523019418f710baf87df3",
+    "short": "candidate:f8cca4fb58cca5a2eb6d58d4a000791fbe7fde2a0806ea08dc6ec4bb60b3ec1b"
+  },
+  "feedback_method": "phase",
+  "feedback_seed": 801,
+  "parameter_space": "7ea5799a648ff3c5852afbc0dfe91507a4ea0e62658c75998c22955f14d42fb6",
+  "phases": ["grasp", "place"],
+  "order_seed": 20261214,
+  "development_scenes": [52, 53, 54, 55, 56, 57, 58, 59],
+  "episode_cap": 272,
+  "model_calls": 0
+}
