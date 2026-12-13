@@ -6,7 +6,7 @@ from statistics import mean
 import numpy as np
 
 from evaluator import simulator as sim
-from search import logs
+from search import logs, variation
 from search.repair import rules
 
 
@@ -54,6 +54,44 @@ def _mutations(cfg, history):
             }
         )
     return decisions
+
+
+def _variant(cfg, row):
+    """Keep the per-scene outcomes together for comparison with the same numeric variant."""
+    completed = row["status"] == "evaluated"
+    feedback = [t["feedback"] for t in row["trials"]]
+    return {
+        **variation.settings(cfg.variation, row["slot"]),
+        "slot": row["slot"],
+        "policy": row.get("policy"),
+        "status": row["status"],
+        "episodes": len(cfg.scenes),
+        "successes": row["successes"],
+        "solved": [
+            t["seed"] for t in row["trials"] if completed and t["feedback"]["outcome"] == "success"
+        ],
+        "carried": sum("carry" in f["events"] for f in feedback),
+        "reached": sum("place" in f["diagnosis"]["reached"] for f in feedback),
+        "stable_failures": sum(bool(f["diagnosis"].get("stable")) for f in feedback),
+    }
+
+
+def _sweep(jobs):
+    solved = {
+        j["method"]: {(v["slot"], s) for v in j["variants"] for s in v["solved"]} for j in jobs
+    }
+    before, after = solved["postlift"], solved["closure"]
+    total = sum(v["episodes"] for v in jobs[0]["variants"])
+    return {
+        "pairs": total,
+        "postlift": len(before),
+        "closure": len(after),
+        "wins": len(after - before),
+        "losses": len(before - after),
+        "both": len(before & after),
+        "neither": total - len(before | after),
+        "difference": (len(after) - len(before)) / total,
+    }
 
 
 def metrics(root, job, state, result):
@@ -135,6 +173,9 @@ def metrics(root, job, state, result):
         founders=[r.get("policy") for r in history[: cfg.founders]],
         statuses=[r["status"] for r in history],
     )
+    if cfg.variation:
+        result["founders"] = [variation.PARENT]
+        result["variants"] = [_variant(cfg, row) for row in history]
     return result
 
 
@@ -240,4 +281,7 @@ def aggregate(plan, jobs):
                     )
                     for metric in METRICS
                 }
-    return {"usage": usage, "statistics": stats, "maniskill_paired": pair}
+    result = {"usage": usage, "statistics": stats, "maniskill_paired": pair}
+    if plan.jobs[0].config.variation:
+        result["sweep"] = _sweep(jobs)
+    return result

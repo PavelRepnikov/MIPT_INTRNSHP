@@ -104,7 +104,7 @@ def _searches(root, plan, tapes, stop):
             break
         group = peers.setdefault((cfg.task, cfg.seed), [])
         prefix = _prefix(cfg, group) if plan.live else None
-        tape = tapes[job.key]["turns"] if not plan.live else None
+        tape = tapes[job.key]["turns"] if plan.recorded else None
         path, state = _open_search(root, job, tape, prefix)
         reference = root / "panels" / cfg.task / "starts"
         if len(state["history"]) < limit:
@@ -272,7 +272,7 @@ def _scores(root, plan, states):
 
 def _check_boundaries(plan, live, stop):
     if plan.live != live:
-        raise ValueError("Live experiments require --live. Omit it for recorded experiments.")
+        raise ValueError("Live experiments require --live. Omit it for recorded and local designs.")
     if stop is not None and not 1 <= stop <= plan.budget["proposals"]:
         raise ValueError("Choose a stop boundary within the total proposal budget")
 

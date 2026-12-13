@@ -35,6 +35,7 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 |---|---:|---:|---:|
 | [Stack replay](configs/stack-replay.json) | 1 × 1 × 1 × 8 | 48 + 8 + 4 | 0 |
 | [Peg replay](configs/peg-replay.json) | 1 × 3 × 1 × 3 | 72 + 24 + 12 | 0 |
+| [Local grip measurement check](configs/peg-attachment.json) | 1 × 2 × 1 × 8 | 128 + 24 + 32 | 0 |
 | [Quick peg pilot](configs/peg-quick.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
 | [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |
@@ -49,7 +50,7 @@ The live designs are starting points for [feasibility work](../docs/PROTOCOL.md#
 | Field | Meaning |
 |---|---|
 | `schema`, `id`, `hypothesis`, `motivation` | Use schema 1 and a short identifier made of letters, digits, hyphens and underscores. Describe the prediction and why it matters. These notes stay local. |
-| `mode` | `recorded` requires a complete transcript for every job. `live` requires an explicit `--live` on start and resume. |
+| `mode` | `recorded` requires a complete transcript for every job. `live` requires an explicit `--live` on start and resume. `local` runs the [fixed-parent comparison](ATTACHMENT.md). |
 | `tasks` | Map task IDs to three disjoint, nonempty lists of development seeds. Each task gets its own panels. All methods and repetitions share them. |
 | `methods`, `baseline` | List unique method names and choose one of them as the comparison baseline. Use `legacy` alone for the original Step 5 tapes. |
 | `seeds` | Distinct unsigned 32-bit search seeds. Each task runs every method for each seed. |
@@ -75,6 +76,10 @@ The manager rejects seeds outside 0–127, overlaps and repeated kit board ident
 Use phase-only development histories to estimate the rate of flags among eligible decisions. The rate is undefined with no eligible parents. Report both the chosen probability and the realized frequency. No calibrated rate is available from the Step 6 pilot.
 
 For live comparisons, the manager samples independent founders for each task and seed, then reuses those replies across methods. It continues sharing replies while the complete prior decisions and request hashes agree. A changed permission ends the shared history for that pair. Each method still executes its own programs on matched resets. Identical runs remain in the comparison.
+
+### Local grip measurement check
+
+Run `uv run --locked python -m experiments run experiments/configs/peg-attachment.json` for a no-key comparison on one previously generated program. The [local operator](../search/variation.py) checks the source hash and varies three numeric settings in pairs. The `postlift` arm keeps the original timing of the grip estimate. The `closure` arm caches the measured pose during closure. The pinned input came from Step 6. These are engineering checks on that single input and do not count as fresh Step 7 searches.
 
 ## Budget and recovery
 
@@ -105,6 +110,7 @@ A completed directory includes the following files. Keep the whole directory for
 | `results.json` | Evidence digest, individual outcomes, private milestone counts, per-method estimates, paired differences and accounting |
 | `report.md`, `*.svg` | Summary, failure reasons, eligibility rates and per-task plots |
 | `runs.csv`, `checkpoints.csv`, `decisions.csv` | One row per search, checkpoint or fresh edit decision. The last file appears only when there are decisions. |
+| `variants.csv` | For the fixed-parent sweep, the parameters, source hash, status and solved scenes of every variant. |
 | `replay.json`, `transcripts/`, `panels/<task>/starts/*.bin` | A portable recorded configuration, model responses and public reset observations for complete runs. Preserve their relative paths. |
 | `conclusion.json` | Optional interpretation linked to the exact result. Can be written once. |
 

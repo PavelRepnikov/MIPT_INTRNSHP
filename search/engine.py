@@ -7,7 +7,7 @@ from benchmarks import deepseek
 from evaluator import sandbox
 from evaluator import simulator as sim
 
-from . import evaluation, logs, model, population, program
+from . import evaluation, logs, model, population, program, variation
 from .repair import rules
 from .resets import MatchedStarts
 
@@ -202,7 +202,12 @@ def advance(root, *, stop_after=None):
         try:
             while len(history) < limit:
                 before = time.perf_counter()
-                request = _request(root, config, history)
+                local = None
+                if config.variation:
+                    request, proposal = variation.proposal(config.variation, len(history) + 1)
+                    local = {"request": logs.digest(request), "generation": proposal}
+                else:
+                    request = _request(root, config, history)
                 slot = request["slot"]
                 path = logs.folder(root, slot)
                 path.mkdir(exist_ok=True, parents=True)
@@ -212,13 +217,17 @@ def advance(root, *, stop_after=None):
                     slot <= config.founders
                     or not any(r["status"] == "interrupted" for r in history)
                 )
-                recorded = founders[slot - 1] if shared else None
+                recorded = founders[slot - 1] if shared else local
                 if tape is not None:
                     recorded = tape[slot - 1]
                 generation = _response(path, request, recorded)
+                if local is not None and generation != local["generation"]:
+                    raise ValueError("Local proposal differs from its fixed design")
                 row, source = _prepare(path, request, generation, history)
                 if config.condition:
                     row["origin"] = "transcript" if tape else "shared" if shared else "live"
+                    if local is not None:
+                        row["origin"] = "local"
                 if source is not None:
                     if env is None:
                         env = MatchedStarts(sim.make_env(config.task, False), root)

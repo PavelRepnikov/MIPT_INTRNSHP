@@ -8,7 +8,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from benchmarks import splits
-from search import logs, model
+from search import logs, model, variation
 
 from . import config
 
@@ -73,11 +73,13 @@ def create(root, plan, tapes, source_dir):
         "packages": {
             k: version(k) for k in ("numpy", "mani-skill", "robosuite", "torch", "mujoco")
         },
-        "model": model.MODEL,
+        "model": "local-attachment-v1" if plan.jobs[0].config.variation else model.MODEL,
         "spec": plan.spec,
         "plan": plan.summary(),
         "inputs": logs.digest(tapes),
     }
+    if plan.jobs[0].config.variation:
+        manifest["parent"] = variation.PARENT
     root.mkdir(exist_ok=False, parents=True)
     config.check_frames(plan, source_dir, copy_to=root)
     logs.write(root / "inputs.json", {"transcripts": tapes})

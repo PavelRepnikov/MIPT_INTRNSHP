@@ -10,7 +10,7 @@ from pathlib import Path
 from benchmarks import splits
 from evaluator import protocol
 from evaluator import simulator as sim
-from search import logs, population
+from search import logs, population, variation
 from search.repair import rules
 
 
@@ -22,7 +22,7 @@ class Job:
 
     @property
     def method(self):
-        return self.config.condition or "legacy"
+        return self.config.variation or self.config.condition or "legacy"
 
     @property
     def key(self):
@@ -38,6 +38,10 @@ class Plan:
     @property
     def live(self):
         return self.spec["mode"] == "live"
+
+    @property
+    def recorded(self):
+        return self.spec["mode"] == "recorded"
 
     def summary(self):
         return {
@@ -128,15 +132,23 @@ def build(spec):
     for field in ("hypothesis", "motivation"):
         if not isinstance(spec[field], str) or not spec[field].strip():
             raise ValueError(f"Describe the experiment's {field}")
-    if spec["mode"] not in ("live", "recorded"):
-        raise ValueError("Choose live or recorded mode")
+    if spec["mode"] not in ("live", "recorded", "local"):
+        raise ValueError("Choose live, recorded or local mode")
     live = spec["mode"] == "live"
     methods = _list(spec["methods"], "methods", str)
-    if (set(methods) - set(rules.METHODS)) and (live or methods != ["legacy"]):
+    sweep = bool(set(methods).intersection(variation.METHODS))
+    if sweep:
+        if live or set(methods) != set(variation.METHODS) or spec["baseline"] != "postlift":
+            raise ValueError("Compare the offline closure and postlift arms together")
+    elif spec["mode"] == "local":
+        raise ValueError("Local mode requires a registered fixed-parent sweep")
+    elif (set(methods) - set(rules.METHODS)) and (live or methods != ["legacy"]):
         raise ValueError("Use supported methods or replay legacy alone")
     if spec["baseline"] not in methods:
         raise ValueError("Baseline must be one of the methods")
     seeds = _list(spec["seeds"], "search seeds")
+    if sweep and seeds != [202601]:
+        raise ValueError("The fixed-parent sweep represents one recorded search with seed 202601")
     slots = _number(spec["slots"], "slots")
     founders = _number(spec.get("founders", 2), "founders")
     elites = _number(spec.get("elite_size", 5), "elite_size")
@@ -161,7 +173,8 @@ def build(spec):
                     founders=founders,
                     elite_size=elites,
                     max_tokens=tokens,
-                    condition=None if method == "legacy" else method,
+                    condition="unrestricted" if sweep else None if method == "legacy" else method,
+                    variation=method if sweep else None,
                     redirect_probability=panels.get("redirect_probability")
                     if method == "random"
                     else None,
@@ -169,9 +182,9 @@ def build(spec):
                 )
                 jobs.append(Job(cfg, validation, research))
 
-    if live:
+    if spec["mode"] != "recorded":
         if "transcripts" in spec or "replay" in spec:
-            raise ValueError("Live designs cannot include transcripts or reference frames")
+            raise ValueError("Only recorded designs can include transcripts or reference frames")
     else:
         _fields(spec.get("transcripts"), [job.key for job in jobs])
         if not all(isinstance(s, str) and s.strip() for s in spec["transcripts"].values()):
@@ -226,7 +239,9 @@ def build(spec):
 def read(path: Path):
     plan = build(json.loads(path.read_text(), object_pairs_hook=_unique))
     tapes = {}
-    if not plan.live:
+    if plan.jobs[0].config.variation:
+        variation.original()
+    if plan.recorded:
         for job in plan.jobs:
             tapes[job.key] = logs.read(path.parent / plan.spec["transcripts"][job.key])
         check_tapes(plan, tapes)
@@ -254,9 +269,9 @@ def check_frames(plan, base, *, copy_to=None):
 
 def check_tapes(plan, tapes):
     """Reject missing jobs, split overrides and unmatched founders up front."""
-    if plan.live:
+    if not plan.recorded:
         if tapes:
-            raise ValueError("Unexpected recordings in live experiment")
+            raise ValueError("Unexpected recordings outside recorded mode")
         return
     _fields(tapes, [job.key for job in plan.jobs])
     groups = {}
@@ -273,6 +288,12 @@ def check_tapes(plan, tapes):
             _fields(turn, ("generation", "request", "decision"))
             if not isinstance(turn["generation"], dict) or not isinstance(turn["decision"], dict):
                 raise TypeError(f"Incomplete response for {job.key}")
+        if cfg.variation:
+            for slot, turn in enumerate(turns, 1):
+                request, generation = variation.proposal(cfg.variation, slot)
+                if turn["request"] != logs.digest(request) or turn["generation"] != generation:
+                    raise ValueError("Local replay differs from the fixed grid")
+            continue
         first = turns[: cfg.founders]
         if first != groups.setdefault((cfg.task, cfg.seed), first):
             raise ValueError(f"Unmatched founder transcripts in {job.key}")

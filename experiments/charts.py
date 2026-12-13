@@ -13,6 +13,8 @@ STYLE = {
     "clearance": ("#006e74", "o", "-"),
     "random": ("#3058b6", "D", ":"),
     "legacy": ("#006e74", "o", "-"),
+    "postlift": ("#b95000", "^", "--"),
+    "closure": ("#006e74", "o", "-"),
 }
 
 
@@ -22,11 +24,14 @@ def draw(path, task, jobs, stats):
     left, middle, right = fig.subplots(1, 3, gridspec_kw={"width_ratios": [1, 1, 0.9]})
     fig.subplots_adjust(left=0.056, right=0.965, bottom=0.22, top=0.73, wspace=0.37)
     ink = "#162e3e"
+    local = "variants" in jobs[0]
     fig.text(0.055, 0.92, task, fontsize=16, color=ink, weight="bold")
     fig.text(
         0.055,
         0.857,
-        "DEVELOPMENT    /    best validation success at each checkpoint",
+        "DEVELOPMENT    /    paired grip measurements"
+        if local
+        else "DEVELOPMENT    /    best validation success at each checkpoint",
         fontsize=9,
         color="#516677",
     )
@@ -45,6 +50,16 @@ def draw(path, task, jobs, stats):
         ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
         ax.set_xlabel(xlabel, labelpad=12, color=ink, fontsize=10)
         ax.grid(axis="y", color="#dde6ea")
+        if local and ax is middle:
+            ax.set_xlabel("Variant number · search success")
+            for index, job in enumerate(jobs):
+                color, marker, _ = STYLE[job["method"]]
+                variants = job["variants"]
+                x = np.array([v["slot"] for v in variants])
+                y = np.array([100 * v["successes"] / v["episodes"] for v in variants])
+                ax.set_xticks(x)
+                ax.scatter(x + (index - 0.5) * 0.34, y, marker=marker, color=color, s=34)
+            continue
         for method in stats:
             color, marker, style = STYLE[method]
             runs = [r for r in jobs if r["method"] == method]
@@ -119,6 +134,8 @@ def draw(path, task, jobs, stats):
         if repetitions == 1
         else f"{repetitions} searches per method. Thin lines show runs. Right panel shows means and 95% bootstrap intervals."
     )
+    if local:
+        caption = "One recorded program. Both methods use the same numeric variants and scenes. No independent repetitions."
     fig.text(0.055, 0.035, caption, fontsize=9, color="#516677")
     with mpl.rc_context({"svg.hashsalt": "mipt-airi", "svg.fonttype": "none"}):
         fig.savefig(path, format="svg", metadata={"Date": None, "Title": task})

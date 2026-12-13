@@ -76,6 +76,11 @@ def _tables(root, jobs):
     _csv(root / "checkpoints.csv", checkpoints)
     if decisions:
         _csv(root / "decisions.csv", decisions)
+    if "variants" in jobs[0]:
+        _csv(
+            root / "variants.csv",
+            [{**v, "solved": json.dumps(v["solved"])} for job in jobs for v in job["variants"]],
+        )
 
 
 def interval(stat, *, delta=False):
@@ -150,11 +155,50 @@ def _opportunities(stats, probability):
     return lines
 
 
-def _task(task, jobs, stats, baseline, probability):
+def _sweep(jobs, sweep):
+    a, b = [next(j for j in jobs if j["method"] == m)["variants"] for m in ("postlift", "closure")]
+    n = sweep["pairs"]
+    lines = [
+        "### Paired search outcomes",
+        "",
+        (
+            f"On {n} variant–scene pairs the post-lift measurement solved {sweep['postlift']}/{n} "
+            f"and closure solved {sweep['closure']}/{n} "
+            f"({100 * sweep['difference']:+.1f} percentage points). Closure alone solved "
+            f"{sweep['wins']}, post-lift alone solved {sweep['losses']}, both solved {sweep['both']} "
+            f"and neither solved {sweep['neither']}."
+        ),
+        "",
+        "The table gives post-lift / closure counts. [Download the per-variant results](variants.csv).",
+        "",
+        "| Slot | Grip fraction | Height | Setback | Carried | Reached placement | Stable failed holds | Insertions |",
+        "|---:|---:|---|---:|---:|---:|---:|---:|",
+    ]
+    for left, right in zip(a, b, strict=True):
+        counts = " | ".join(
+            f"{left[k]} / {right[k]}"
+            for k in ("carried", "reached", "stable_failures", "successes")
+        )
+        lines.append(
+            f"| {left['slot']} | {left['grip_fraction']} | {left['grip_height']} | "
+            f"{left['setback_fraction']} | {counts} |"
+        )
+    lines += [
+        "",
+        (
+            "The variants reuse one recorded controller and the same scene panel. They do not "
+            "provide independent search repetitions. Stable holds count failed placement attempts "
+            "with sufficient sensor evidence. Only native insertions count as successes."
+        ),
+    ]
+    return lines
+
+
+def _task(task, jobs, stats, baseline, probability, sweep):
     lines = [
         f"## {task}",
         "",
-        f"![Validation by episode and token cost, and research scores]({task}.svg)",
+        f"![Development curves and research scores]({task}.svg)",
         "",
         f"Baseline is **{baseline}**. Differences are in percentage points.",
         "",
@@ -199,7 +243,9 @@ def _task(task, jobs, stats, baseline, probability):
             f"{job['validation_rate']:.1%} | {final['successes']}/{final['episodes']} | "
             f"{used}/{charged} | {c['input_tokens'] + c['output_tokens']:,} |"
         )
-    if "legacy" not in stats:
+    if sweep:
+        lines += ["", *_sweep(jobs, sweep)]
+    elif "legacy" not in stats:
         lines += ["", *_opportunities(stats, probability)]
     lines += ["", "### Search failures", ""]
     for method in stats:
@@ -300,7 +346,10 @@ def render(root):
             charts.draw(tmp, task, jobs, stats)
             tmp.replace(root / f"{task}.svg")
             probability = spec["tasks"][task].get("redirect_probability")
-            lines += ["", *_task(task, jobs, stats, spec["baseline"], probability)]
+            lines += [
+                "",
+                *_task(task, jobs, stats, spec["baseline"], probability, result.get("sweep")),
+            ]
         lines += [
             "",
             "## Reading these results",
@@ -312,8 +361,8 @@ def render(root):
             ),
             "",
             (
-                "Validation curves show the best score by each checkpoint. The token axis uses mean attributed tokens "
-                "at each checkpoint. Normalized area uses trapezoids over charged search episodes starting from zero. "
+                "Validation curves show the best score by each checkpoint. Where shown, the token axis uses mean attributed "
+                "tokens at each checkpoint. Normalized area uses trapezoids over charged search episodes starting from zero. "
                 "Empty archives receive zero. Replaying a transcript repeats the original proposals and cannot add an independent seed."
             ),
         ]

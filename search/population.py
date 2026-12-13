@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 from benchmarks import splits
 from evaluator import simulator as sim
 
+from . import variation
 from .repair.rules import METHODS
 
 TASKS = (*sim.WARMUPS, sim.PEG, sim.PROCEDURAL, sim.TOOLHANG)
@@ -30,12 +31,22 @@ class Config:
     condition: str | None = None  # absent in the original Step 5 transcripts
     redirect_probability: float | None = None
     max_prompt_bytes: int | None = None
+    variation: str | None = None
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
             raise ValueError("Unknown task or split")
         if self.condition is not None and self.condition not in METHODS:
             raise ValueError("Unknown repair condition")
+        if self.variation is not None and (
+            self.variation not in variation.METHODS
+            or self.task != sim.PEG
+            or self.split != "development"
+            or self.condition != "unrestricted"
+            or self.slots != len(variation.GRID)
+            or self.founders != 1
+        ):
+            raise ValueError("The fixed-parent sweep requires one peg parent and the full grid")
         probability = self.redirect_probability
         if self.condition == "random":
             if type(probability) not in (int, float) or not 0 <= probability <= 1:
