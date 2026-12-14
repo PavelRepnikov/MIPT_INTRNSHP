@@ -1,5 +1,7 @@
 """Project calibrated depth into the table frame. Poses map local to table."""
 
+import math
+
 import numpy as np
 
 
@@ -39,3 +41,38 @@ def turn(theta, axis=2):
 
 def local(points, transform):
     return (points - transform[:3, 3]) @ transform[:3, :3]
+
+
+def yaw(angle):
+    c, s = math.cos(angle), math.sin(angle)
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+
+
+def fit_top(top, size, support_z):
+    """Fit the known x and y extents to an N x 2 horizontal surface."""
+    if len(top) < 8:
+        return None
+    # Bound the cost even for a full-frame close-up. Search over distinct
+    # orientations and fit extents using the known footprint.
+    top = top[:: math.ceil(len(top) / 2048)]
+    angles = np.deg2rad(np.arange(90 if size[0] == size[1] else 180))
+    directions = np.stack((np.cos(angles), np.sin(angles)))
+    x = top @ directions
+    y = top @ np.stack((-directions[1], directions[0]))
+    spans = np.stack((np.ptp(x, axis=0), np.ptp(y, axis=0)))
+    residuals = spans / size[:2, None] - 1
+    best = np.argmin((residuals**2).sum(axis=0))
+    if np.max(np.abs(residuals[:, best])) > 0.25:
+        return None
+    # A thin diagonal sliver can have plausible extents along both axes.
+    # A full, uniformly sampled face has normalized standard deviation 0.289.
+    normalized = np.stack((x[:, best], y[:, best])) / size[:2, None]
+    normalized -= normalized.mean(axis=1, keepdims=True)
+    if np.linalg.eigvalsh(normalized @ normalized.T / len(top))[0] < 0.15**2:
+        return None
+    center = [(axis[:, best].min() + axis[:, best].max()) / 2 for axis in (x, y)]
+    pose = np.eye(4)
+    pose[:3, :3] = yaw(angles[best])
+    pose[:2, 3] = pose[:2, :2] @ center
+    pose[2, 3] = support_z + size[2] / 2
+    return pose

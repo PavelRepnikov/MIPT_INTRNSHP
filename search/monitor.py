@@ -13,6 +13,7 @@ _GEOMETRY = {
     sim.PEG: (0.018, 0.054, 0.14),
     sim.PROCEDURAL: (0.031, 0.045, 0.06),
     sim.TOOLHANG: (0.008, 0.12, 0.08),
+    sim.ASSEMBLY: (0.055, 0.165, 0.06),
 }
 
 
@@ -20,6 +21,8 @@ def _points(task, camera, *, lifted):
     red, green, blue = camera.rgb.astype(np.int16).transpose(2, 0, 1)
     if task == sim.TOOLHANG:
         mask = camera.rgb.max(axis=2) < 70
+    elif task == sim.ASSEMBLY:
+        mask = (red > 20) & (red > green * 1.4) & (red > blue * 1.4)
     elif task in (sim.PROCEDURAL, "StackPyramid-v1"):
         mask = np.ptp(camera.rgb, axis=2) > 65
     else:
@@ -29,8 +32,16 @@ def _points(task, camera, *, lifted):
     return robot.point_cloud(camera, mask)
 
 
-def pickup_points(task, obs):
+def pickup_points(task, obs, part="insert"):
     low, high, _ = _GEOMETRY[task]
+    if task == sim.ASSEMBLY:
+        fit = robot.landmarks(obs, part)
+        if fit is None:
+            return np.empty((0, 3))
+        if part == "insert":
+            high = 0.107
+        else:
+            low = 0.110
     views = []
     for camera in obs.cameras.values():
         points = _points(task, camera, lifted=False)
@@ -38,6 +49,8 @@ def pickup_points(task, obs):
         mask = (abs(x) < 0.32) & (abs(y) < 0.45) & (z > low) & (z < high)
         if task == sim.PEG:
             mask &= y < 0.08
+        if task == sim.ASSEMBLY:
+            mask &= np.linalg.norm(points[:, :2] - fit["pose"][:2, 3], axis=1) < 0.09
         views.append(points[mask])
     points = np.vstack(views)
     # A few isolated depth pixels are insufficient evidence of an object.
@@ -73,9 +86,10 @@ class Monitor:
     and the evaluator's private object poses cannot advance this monitor.
     """
 
-    def __init__(self, task):
+    def __init__(self, task, *, part="insert"):
         self.task = task
-        self.profile = robot.TOOLHANG if task == sim.TOOLHANG else robot.MANISKILL
+        self.part = part
+        self.profile = robot.OSC if task in sim.OSC_TASKS else robot.MANISKILL
         self.tick = -1
         self.events = {}
         self.distance = None
@@ -88,7 +102,7 @@ class Monitor:
     def __call__(self, obs):
         self.tick += 1
         if self.tick == 0:
-            self.points = pickup_points(self.task, obs)
+            self.points = pickup_points(self.task, obs, self.part)
         pose = self.profile.fk(obs.qpos)
         tool = pose[:3, 3]
         width = float(sum(obs.qpos[-2:]))
@@ -111,12 +125,12 @@ class Monitor:
 
         if self.grip is None:
             contact = 0.007 <= width < self.opening - 0.007 and distance < 0.045
-            if self.task == sim.TOOLHANG:
+            if self.task in sim.OSC_TASKS:
                 # OSC gripper commands integrate over many ticks. Brief
                 # plateaus are common even during random opening and closing.
                 contact &= 0.015 < width < 0.05 and max(abs(obs.qvel[-2:])) < 0.012
             self.stable = self.stable + 1 if steady and contact else 0
-            if self.stable >= (6 if self.task == sim.TOOLHANG else 2):
+            if self.stable >= (6 if self.task in sim.OSC_TASKS else 2):
                 self.grip = (width, tool)
                 self.events.setdefault("pinch", self.tick)
             return

@@ -10,7 +10,7 @@ from evaluator import simulator as sim
 from . import numeric, variation
 from .repair.rules import METHODS, NUMERIC_METHODS, RANDOMIZED
 
-TASKS = (*sim.WARMUPS, sim.PEG, sim.PROCEDURAL, sim.TOOLHANG)
+TASKS = (*sim.WARMUPS, sim.PEG, sim.PROCEDURAL, *sim.OSC_TASKS)
 IDEAS = (
     "Favor simple robust geometry and a compact motion schedule.",
     "Use feedback to guard transitions and handle occasional missing observations.",
@@ -42,6 +42,10 @@ class Config:
         methods = NUMERIC_METHODS if self.peg_start else METHODS
         if self.condition is not None and self.condition not in methods:
             raise ValueError("Unknown repair condition")
+        if self.task == sim.ASSEMBLY and self.condition not in (None, "phase", "unrestricted"):
+            raise ValueError(
+                "Assembly D2 has no validated clearance model. Use phase or unrestricted"
+            )
         if type(self.camera_clearance) is not bool or (
             self.camera_clearance
             and (
@@ -93,7 +97,7 @@ class Config:
         if self.split == "search":
             manifest = json.loads(splits.MANIFEST.read_text())
             if self.task not in manifest["scenes"]:
-                raise ValueError("Warm-ups have development scenes only")
+                raise ValueError(f"{self.task} has development scenes only")
             seeds = tuple(manifest["scenes"][self.task]["search"])
             if self.scenes and tuple(self.scenes) != seeds:
                 raise ValueError("The search split is frozen")

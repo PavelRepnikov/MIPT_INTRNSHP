@@ -27,7 +27,7 @@ def test_camera_support_layout_diversity_and_calibration(task):
     assert all(probe["either"] == 2 for probe in report["depth_support"].values())
 
 
-@pytest.mark.parametrize("task", audit.TASKS)
+@pytest.mark.parametrize("task", (*audit.TASKS, sim.ASSEMBLY))
 def test_worker_motion_and_replay(task, tmp_path):
     import imageio_ffmpeg
 
@@ -46,7 +46,7 @@ def act(obs):
     t += 1
     return robot.move(obs.qpos, *target, grip=robot.CLOSE if t <= 9 else robot.OPEN)
 """
-    profile = robot.TOOLHANG if task == sim.TOOLHANG else robot.MANISKILL
+    profile = robot.OSC if task in sim.OSC_TASKS else robot.MANISKILL
     with closing(sim.make_env(task, False)) as env:
         poses, widths, wrists = [], [], []
 
@@ -192,8 +192,9 @@ def test_toolhang_native_stages_require_joint_success():
         assert flags["hanging"] and not flags["assembled"] and not base._check_success()
 
 
-def test_toolhang_native_timeout_and_exact_replay():
-    with closing(sim.make_env(sim.TOOLHANG, True)) as env:
+@pytest.mark.parametrize("task", sim.OSC_TASKS)
+def test_osc_native_timeout_and_exact_replay(task):
+    with closing(sim.make_env(task, True)) as env:
         ep = run_episode(env, hold, seed=23, physics_only=True)
         assert len(ep.actions) == 1000
         assert ep.truncated and not ep.terminated and ep.outcome == "truncated"

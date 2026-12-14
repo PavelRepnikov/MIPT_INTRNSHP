@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "assembly-probe",
+  "mode": "live",
+  "hypothesis": "A coding agent can make measurable pickup progress on MimicGen Three Piece Assembly D2 from calibrated RGB-D.",
+  "motivation": "Test two fresh founders and a mutation end to end before considering a larger development search. Native success requires the two operations together.",
+  "methods": ["unrestricted"],
+  "baseline": "unrestricted",
+  "seeds": [601],
+  "tasks": {
+    "ThreePieceAssembly_D2": {
+      "search": [17, 23],
+      "validation": [0, 1],
+      "research": [2, 3]
+    }
+  },
+  "slots": 3,
+  "checkpoints": [3],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 10,
+    "live_calls": 3,
+    "completion_tokens": 12288
+  }
+}

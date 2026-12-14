@@ -526,7 +526,8 @@ def test_real_search_driver_and_monitor_in_every_simulator(task, tmp_path, monke
     monkeypatch.setattr(deepseek, "token", lambda: "unused")
     monkeypatch.setattr(model, "propose", lambda _: reply)
     root = tmp_path / "run"
-    logs.create(root, population.Config(task, 1, scenes=(3,), condition="clearance"))
+    condition = "phase" if task == sim.ASSEMBLY else "clearance"
+    logs.create(root, population.Config(task, 1, scenes=(3,), condition=condition))
     state = engine.advance(root)
     assert state["summary"]["elites"] == [1]
     row = state["history"][0]
@@ -539,6 +540,9 @@ def test_real_search_driver_and_monitor_in_every_simulator(task, tmp_path, monke
         assert feedback["outcome"] == "truncated"
         assert "lift" not in feedback["events"]
         assert feedback["diagnosis"]["first"] != "place"
+        if task == sim.ASSEMBLY:
+            assert feedback["steps"] == 1000 and feedback["diagnosis"]["object"] == "insert"
+            assert "clearance" not in feedback["diagnosis"]
         assert state["summary"]["ik_calls"] == 0
 
 

@@ -32,7 +32,7 @@ def review(trials):
         for phase in phases:
             reached[phase] += 1
         for item in (prior, evidence):
-            if item and item.get("object") in ("frame", "wrench"):
+            if item and item.get("object") in ("frame", "wrench", "insert", "cap"):
                 totals = objects.setdefault(
                     item["object"],
                     {

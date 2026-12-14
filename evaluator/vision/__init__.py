@@ -4,7 +4,7 @@ This package imports only NumPy and its own sensor math. It never imports
 search, task code, private scoring or a simulator.
 """
 
-from . import kits, peg, tools
+from . import assembly, kits, peg, tools
 from .geometry import point_cloud as point_cloud
 
 hook = tools.hook
@@ -21,4 +21,6 @@ def landmarks(obs, name):
         return kits.measure(obs)
     if name in ("frame", "wrench"):
         return tools.measure(obs, name)
-    raise ValueError("Expected peg, piece, frame or wrench")
+    if name in ("insert", "cap"):
+        return assembly.measure(obs, name)
+    raise ValueError("Expected peg, piece, frame, wrench, insert or cap")

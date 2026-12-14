@@ -24,13 +24,14 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 
 ## Selected benchmarks
 
-The [hard-task pilot](benchmarks/PILOT.md) uses three tasks. All run through the same isolated worker, success checks and action replay. See the [experiment plan](PLAN.md#benchmark-selection) for the selection rationale.
+The [hard-task pilot](benchmarks/PILOT.md) uses three tasks. [MimicGen Three Piece Assembly D2](benchmarks/ASSEMBLY.md) adds a fourth development benchmark for autonomous discovery. All run through the same isolated worker and replay system. See the [experiment plan](PLAN.md#benchmark-selection) for the selection rationale.
 
 | Task | Simulator | Steps | Challenge |
 |---|---|---:|---|
 | `PegInsertionSide-v1` | ManiSkill | 100 | Insert an orange peg tip into a horizontal socket with 3 mm clearance per side. |
 | `ProceduralKits-v1` | ManiSkill, modified task | 200 | Select the right recess among three openings and align one of 20 shapes. |
 | `ToolHang` | robosuite | 1,000 | Assemble the hook frame, hang the wrench and let go without dislodging the frame. |
+| `ThreePieceAssembly_D2` | MimicGen port to robosuite | 1,000 | Fit a finned insert into a moving ring and slot a second part over the fin with 3 mm clearance per side. [Research and evaluation use](evaluator/mimicgen/LICENSE). |
 
 **Kit assets.** The original `AssemblingKits-v1` archive was unavailable during the pilot. The [procedural variant](evaluator/kits.py) generates separate pieces and boards using the same placement and success code. Its scores apply only to that variant. The original task has a separate CLI option and requires its [official archive](https://github.com/haosulab/ManiSkill/blob/v3.0.1/mani_skill/utils/assets/data.py). When the host is available, install it with `uv run --locked python -m mani_skill.utils.download_asset assembling_kits`. Missing assets stop the run.
 
@@ -44,7 +45,7 @@ uv run --locked python -c "import torch; print(torch.__version__, torch.cuda.get
 vulkaninfo --summary
 ```
 
-The warm-ups and all three pilot tasks need no external mesh downloads. Evaluation, replay and the saved pilot require no DeepSeek credentials. The [standalone ToolHang check](benchmarks/check_toolhang.py) remains available via `uv run --locked --script benchmarks/check_toolhang.py` for diagnosing EGL independently of the project environment.
+The warm-ups and all four selected tasks need no external mesh downloads. Evaluation, replay and the saved pilot require no DeepSeek credentials. The [standalone ToolHang check](benchmarks/check_toolhang.py) remains available via `uv run --locked --script benchmarks/check_toolhang.py` for diagnosing EGL independently of the project environment.
 
 For isolated candidates, install [Bubblewrap](https://github.com/containers/bubblewrap) and [libseccomp](https://github.com/seccomp/libseccomp) through the system package manager. The worker needs unprivileged user namespaces and `libseccomp.so.2`. Local checks used Bubblewrap 0.13.1 on Linux x86-64. The following test starts real workers without loading ManiSkill.
 

@@ -156,6 +156,8 @@ def run_episode(
         flags = sim.milestones(env, info)
         if "assembled" in milestones and not flags["assembled"]:
             milestones.setdefault("lost_assembly", len(actions))
+        if "first_piece_assembled" in milestones and not flags["first_piece_assembled"]:
+            milestones.setdefault("lost_insert", len(actions))
         for name, reached in flags.items():
             if reached:
                 milestones.setdefault(name, len(actions))

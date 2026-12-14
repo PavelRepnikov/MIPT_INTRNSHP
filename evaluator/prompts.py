@@ -32,6 +32,17 @@ _GOALS = {
         "align the yaw up to symmetry, release and let the piece seat fully. "
         "The horizon is 200 actions."
     ),
+    "ThreePieceAssembly_D2": (
+        "Assemble three red wooden parts with the Panda. All three positions and "
+        "yaws vary. The square base is 0.190 m wide and 0.038 m tall, with a square "
+        "0.114 m opening. Seat the insert inside that opening and release it. "
+        "Its 0.102 m square foot is 0.034 m high and its central vertical fin "
+        "is 0.034 m thick and rises another 0.068 m. Next fit the slotted cap "
+        "over the fin and release it without dislodging the insert. The cap is "
+        "0.120 m square. A 0.040 m wide slot extends 0.080 m up from the bottom. "
+        "Above that are a 0.040 m thick roof and a centered 0.040 m cube. "
+        "The horizon is 1000 actions shared between both operations."
+    ),
     "ToolHang": (
         "First pick up the brown hook frame by its black grip, reorient the long "
         "shaft upright and seat its lower end in the vertical hollow stand. Next "
@@ -100,6 +111,15 @@ _VISION = {
         "period and yaw are unknown and pose only estimates position. "
         "robot.track_piece(obs, expected, grid) refits the lifted piece using its rough "
         "4x4 pose and measured grid. It returns a 4x4 pose or None."
+    ),
+    "ThreePieceAssembly_D2": (
+        "robot.landmarks(obs, 'insert') and robot.landmarks(obs, 'cap') fit the "
+        "upright parts resting on the table. Measure both before moving either. "
+        "pose is the part's bounding box center with +Z up. Local Y runs along "
+        "the fin or slot, up to 180 degrees. If axis_known is False the roof is "
+        "visible but the slot direction is ambiguous by 90 degrees. target is the "
+        "base center, midway up the walls with axes along its edges up to 90 degrees. "
+        "It can be obscured after the first placement."
     ),
     "ToolHang": (
         "robot.landmarks(obs, 'frame') fits the frame on the table. pose is the grip "

@@ -14,6 +14,8 @@ PEG = "PegInsertionSide-v1"
 KITS = "AssemblingKits-v1"
 PROCEDURAL = "ProceduralKits-v1"
 TOOLHANG = "ToolHang"
+ASSEMBLY = "ThreePieceAssembly_D2"
+OSC_TASKS = (TOOLHANG, ASSEMBLY)
 HORIZONS = {
     "StackCube-v1": 50,
     "StackPyramid-v1": 250,
@@ -21,6 +23,7 @@ HORIZONS = {
     KITS: 200,
     PROCEDURAL: 200,
     TOOLHANG: 1000,
+    ASSEMBLY: 1000,
 }
 ROBOT = "panda_wristcam"
 CONTROLLER = "pd_ee_delta_pose"
@@ -63,6 +66,11 @@ def settings(physics_only: bool, task: str | None = None) -> dict:
 
 
 def make_env(task: str, physics_only: bool):
+    if task == ASSEMBLY:
+        from .assembly import ThreePieceAssembly
+
+        return ThreePieceAssembly(physics_only)
+
     if task == TOOLHANG:
         from .toolhang import ToolHang
 
@@ -96,7 +104,7 @@ def make_env(task: str, physics_only: bool):
 
 
 def metadata(env, physics_only: bool) -> dict:
-    if env.spec.id == TOOLHANG:
+    if env.spec.id in OSC_TASKS:
         return env.metadata()
     asset = Path(env.unwrapped.agent.urdf_path)
     result = {
@@ -136,7 +144,7 @@ def _sample(batch, shape: tuple[int, ...]) -> np.ndarray:
 def observe(raw: dict | Observation, physics_only: bool) -> Observation:
     """Construct an allowlist from scratch. Never forward task-specific extra or info."""
     if isinstance(raw, Observation):
-        # ToolHang performs its own allowlisting and metric conversion.
+        # The robosuite adapter performs its own allowlisting and metric conversion.
         if bool(raw.cameras) == physics_only:
             raise ValueError("Observation does not match the requested camera mode")
         return raw
@@ -173,7 +181,7 @@ def state_hash(env) -> str:
 def layout_hash(env) -> str:
     """Include randomized object geometry and poses, excluding robot joint noise."""
     base, task = env.unwrapped, env.spec.id
-    if task == TOOLHANG:
+    if task in OSC_TASKS:
         parts = [env.layout()]
     elif task == PEG:
         parts = [
@@ -205,7 +213,7 @@ def milestones(env, info: dict) -> dict:
     task, base = env.spec.id, env.unwrapped
     if task in WARMUPS:
         return {}
-    if task == TOOLHANG:
+    if task in OSC_TASKS:
         return env.milestones()
     obj = base.peg if task == PEG else base.obj
     pos = array(obj.pose.p)[0]

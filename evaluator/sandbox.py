@@ -14,6 +14,7 @@ import numpy as np
 from . import protocol
 from ._isolation import ADDRESS_BYTES, CPU_SECONDS, MAX_FILES
 from .rollout import Episode, run_episode, sensor_frame
+from .simulator import OSC_TASKS
 
 STARTUP_SECONDS = 10
 POLICY_SECONDS = 30
@@ -71,7 +72,7 @@ def _mounts():
     yield here / "_worker.py", "/runtime/worker.py"
     for module in ("__init__", "protocol", "policy", "_isolation", "robot"):
         yield here / f"{module}.py", f"/runtime/evaluator/{module}.py"
-    for module in ("__init__", "geometry", "peg", "kits", "tools"):
+    for module in ("__init__", "geometry", "peg", "kits", "tools", "assembly"):
         yield here / "vision" / f"{module}.py", f"/runtime/evaluator/vision/{module}.py"
     # glibc's ELF loader and the shared objects needed by CPython and NumPy.
     dirs = [
@@ -141,7 +142,7 @@ def _command(physics_only: bool, task: str) -> list[str]:
             "-S",
             "/runtime/worker.py",
             "joints" if physics_only else "rgbd",
-            "osc" if task == "ToolHang" else "panda",
+            "osc" if task in OSC_TASKS else "panda",
         ]
     )
     return cmd

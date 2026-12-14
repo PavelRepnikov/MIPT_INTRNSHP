@@ -10,6 +10,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from .vision import hook, landmarks, peg_opening, point_cloud, track_peg, track_piece
+from .vision.geometry import fit_top
+from .vision.geometry import yaw as _yaw
 
 OPEN, CLOSE = 1.0, -1.0
 
@@ -19,11 +21,6 @@ def _vector(value, size):
     if data.shape != (size,) or not np.isfinite(data).all():
         raise ValueError(f"Expected {size} finite numbers")
     return data
-
-
-def _yaw(angle):
-    c, s = math.cos(angle), math.sin(angle)
-    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
 def box_pose(camera, mask, size, support_z=0.0):
@@ -37,32 +34,7 @@ def box_pose(camera, mask, size, support_z=0.0):
         raise ValueError("Expected positive side lengths and a finite support height")
     points = point_cloud(camera, mask)
     top = points[np.abs(points[:, 2] - support_z - size[2]) < 0.003, :2]
-    if len(top) < 8:
-        return None
-    # Bound the cost even for a full-frame close-up. Search over distinct
-    # orientations and fit extents using the known footprint.
-    top = top[:: math.ceil(len(top) / 2048)]
-    angles = np.deg2rad(np.arange(90 if size[0] == size[1] else 180))
-    directions = np.stack((np.cos(angles), np.sin(angles)))
-    x = top @ directions
-    y = top @ np.stack((-directions[1], directions[0]))
-    spans = np.stack((np.ptp(x, axis=0), np.ptp(y, axis=0)))
-    residuals = spans / size[:2, None] - 1
-    best = np.argmin((residuals**2).sum(axis=0))
-    if np.max(np.abs(residuals[:, best])) > 0.25:
-        return None
-    # A thin diagonal sliver can have plausible extents along both axes.
-    # A full, uniformly sampled face has normalized standard deviation 0.289.
-    normalized = np.stack((x[:, best], y[:, best])) / size[:2, None]
-    normalized -= normalized.mean(axis=1, keepdims=True)
-    if np.linalg.eigvalsh(normalized @ normalized.T / len(top))[0] < 0.15**2:
-        return None
-    center = [(axis[:, best].min() + axis[:, best].max()) / 2 for axis in (x, y)]
-    pose = np.eye(4)
-    pose[:3, :3] = _yaw(angles[best])
-    pose[:2, 3] = pose[:2, :2] @ center
-    pose[2, 3] = support_z + size[2] / 2
-    return pose
+    return fit_top(top, size, support_z)
 
 
 # Fixed joint origins, X rotations in quarter turns, and limits from the
@@ -193,9 +165,10 @@ class Panda:
 MANISKILL = Panda((-0.615, 0.0, 0.0), -math.pi / 4, 0.107 + 0.1034, 14, -0.1)
 # Panda XML uses a rounded wrist quaternion, then a -90 degree gripper mount.
 # The arm base is raised 112 mm above the table by the default pedestal.
-TOOLHANG = Panda(
+OSC = Panda(
     (-0.56, 0.0, 0.112), -2 * math.atan2(0.383, 0.924) - math.pi / 2, 0.1065 + 0.097, 20, 0.5
 )
+TOOLHANG = OSC
 
 # Preserve the original module API for the warm-ups and trusted ManiSkill callbacks.
 fk, ik, move = MANISKILL.fk, MANISKILL.ik, MANISKILL.move

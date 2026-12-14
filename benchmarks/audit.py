@@ -88,7 +88,7 @@ def _tool(env, camera):
 
 
 def reference_pose(env):
-    if env.spec.id != sim.TOOLHANG:
+    if env.spec.id not in sim.OSC_TASKS:
         return _pose(env.unwrapped.agent.tcp)
     base = env.native
     site = base.robots[0].eef_site_id["right"]

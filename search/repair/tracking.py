@@ -9,6 +9,7 @@ from evaluator import robot, vision
 from evaluator import simulator as sim
 from evaluator.vision.geometry import local
 from search._check import PHASES as STAGES
+from search.monitor import Monitor
 
 from . import clearance, kits, peg, tools
 
@@ -301,13 +302,13 @@ class Track:
         return report, calls
 
 
-def _fallback(monitor):
+def _fallback(monitor, name="cube"):
     events = monitor["events"]
     count = 1 + int("approach" in events) + int("lift" in events) + int("carry" in events)
     return {
-        "object": "cube",
+        "object": name,
         "first": STAGES[count - 1] if monitor["closest_mm"] is not None else None,
-        "reason": "warmup_progress",
+        "reason": "warmup_progress" if name == "cube" else "assembly_progress",
         "reached": list(STAGES[:count]),
     }
 
@@ -321,13 +322,39 @@ class Diagnosis:
         self.task = task
         self.camera = camera
         self.entry = PlacementEntry() if entry else None
-        self.profile = robot.TOOLHANG if task == sim.TOOLHANG else robot.MANISKILL
+        self.profile = robot.OSC if task in sim.OSC_TASKS else robot.MANISKILL
         self.tick = -1
         self.phases = []
         self.seconds = 0.0
         self.arm = None
         self.confirmations = 0
         self.frame_history = None
+        self.cap_monitor = None
+
+    def _assembly(self, obs):
+        if self.cap_monitor:
+            self.cap_monitor(obs)
+            return
+        if self.tick % 20:
+            return
+        # Two separated observations of a released insert near the ring.
+        # This is public progress evidence only. The native score is private.
+        fit = vision.landmarks(obs, "insert")
+        if fit is None or fit["target"] is None or sum(obs.qpos[-2:]) < 0.058:
+            self.confirmations = 0
+            return
+        insert = fit["pose"][:3, 3]
+        near = np.linalg.norm(insert[:2] - fit["target"][:2, 3]) < 0.018
+        away = np.linalg.norm(insert - self.profile.fk(obs.qpos)[:3, 3]) > 0.12
+        self.confirmations = self.confirmations + 1 if near and away else 0
+        if self.confirmations >= 2:
+            self.frame_history = {
+                "object": "insert",
+                "reached": list(STAGES),
+                "reason": "visible_insert_at_base",
+            }
+            self.cap_monitor = Monitor(self.task, part="cap")
+            self.cap_monitor(obs)
 
     def _frame(self, obs, hand):
         scene = self.track.scene
@@ -363,6 +390,10 @@ class Diagnosis:
         if self.task in sim.WARMUPS:
             return
         start = time.perf_counter()
+        if self.task == sim.ASSEMBLY:
+            self._assembly(obs)
+            self.seconds += time.perf_counter() - start
+            return
         if self.tick == 0:
             fit = {sim.PEG: peg.estimate, sim.PROCEDURAL: kits.estimate, sim.TOOLHANG: tools.frame}
             self.track = Track(fit[self.task](obs))
@@ -383,14 +414,24 @@ class Diagnosis:
         start = time.perf_counter()
         calls = 0
         if outcome == "success":
-            name = {sim.PEG: "peg", sim.PROCEDURAL: "piece", sim.TOOLHANG: "wrench"}.get(
-                self.task, "cube"
-            )
+            name = {
+                sim.PEG: "peg",
+                sim.PROCEDURAL: "piece",
+                sim.TOOLHANG: "wrench",
+                sim.ASSEMBLY: "cap",
+            }.get(self.task, "cube")
             report = {"object": name, "first": None, "reason": "success", "reached": list(STAGES)}
         elif outcome in ("policy_timeout", "policy_error", "invalid_action"):
             report = {"object": "unknown", "first": None, "reason": outcome, "reached": []}
         elif self.task in sim.WARMUPS:
             report = _fallback(monitor)
+            _limit_to_execution(report, self.phases)
+        elif self.task == sim.ASSEMBLY:
+            report = (
+                _fallback(self.cap_monitor.report(), "cap")
+                if self.cap_monitor
+                else _fallback(monitor, "insert")
+            )
             _limit_to_execution(report, self.phases)
         else:
             report, calls = self.track.result(
@@ -400,9 +441,10 @@ class Diagnosis:
             report["driver_steps"] = {p: self.phases.count(i) for i, p in enumerate(STAGES)}
         if self.frame_history:
             report["previous"] = self.frame_history
-        elif outcome == "success" and self.task == sim.TOOLHANG:
+        elif outcome == "success" and self.task in sim.OSC_TASKS:
             # Joint success entails both operations, even when occlusion
             # prevented the observer from recording the transition.
-            report["previous"] = {"object": "frame", "reached": list(STAGES), "reason": "success"}
+            first = "insert" if self.task == sim.ASSEMBLY else "frame"
+            report["previous"] = {"object": first, "reached": list(STAGES), "reason": "success"}
         self.seconds += time.perf_counter() - start
         return report, {"geometry_s": self.seconds, "ik_calls": calls}
