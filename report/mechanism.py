@@ -2,13 +2,15 @@
 
 import argparse
 import csv
+import difflib
 import json
 import tempfile
 from collections import Counter
 from copy import deepcopy
+from itertools import zip_longest
 from pathlib import Path
 
-from evaluator import recording
+from evaluator import recording, sandbox
 from evaluator import simulator as sim
 from experiments import branches, parents, records
 from search import evaluation, logs
@@ -81,15 +83,32 @@ def predict(sample, root, design, output):
     return receipt["design_sha256"]
 
 
+def _action_change(parent, child):
+    """Compare recorded, executed commands only for complete, error-free pairs."""
+    if not parent or not child or any(t["outcome"] in evaluation.ERRORS for t in (parent, child)):
+        return None, None
+    for step, (a, b) in enumerate(zip_longest(parent["actions"], child["actions"]), 1):
+        if a != b:
+            return 0, step
+    return 1, None
+
+
 def _trials(root, result, scenes):
     """Emit an explicit row even when a rejected or repeated edit has no trajectory."""
     groups = {r["job"]: (i, r) for i, r in enumerate(result["parents"])}
+    anchors = {}
     for entry in result["candidates"]:
         job, index = entry["job"], entry["index"]
         group, parent = groups[job]
         for scene in scenes:
             path = root / "panels" / str(group) / str(index) / f"{scene}.json"
             episode = logs.read(path)["episode"] if path.is_file() else None
+            complete = episode if entry["status"] == "evaluated" else None
+            same, change = _action_change(anchors.get((job, scene)), complete)
+            if index == 0:
+                anchors[job, scene] = complete
+            elif (job, scene) not in anchors:
+                raise ValueError("Missing unchanged parent in the paired schedule")
             yield {
                 "job": job,
                 "flagged": int(parent["flagged"]),
@@ -103,6 +122,8 @@ def _trials(root, result, scenes):
                 "outcome": episode["outcome"] if episode else "",
                 "success": int(scene in entry["solved"]),
                 "steps": len(episode["actions"]) if episode else 0,
+                "identical_actions": same,
+                "first_change_step": change,
                 "milestones": ",".join(sorted(episode["milestones"])) if episode else "",
             }
 
@@ -184,6 +205,11 @@ def _outcomes(trials):
             "milestones": dict(Counter(m for t in subset for m in t["milestones"].split(",") if m)),
             "successes": sum(t["success"] for t in subset),
         }
+        if phase != "parent":
+            by_phase[phase].update(
+                comparable=sum(t["identical_actions"] is not None for t in subset),
+                identical_actions=sum(t["identical_actions"] == 1 for t in subset),
+            )
     return by_phase
 
 
@@ -199,13 +225,61 @@ def _export(folder, summary, searches, trials):
             out.writerows(rows)
 
 
-def replay(root, *, case=None, video=None):
+def export_programs(root, folder):
+    """Write inert source and diffs for program review, after journal verification."""
+    frozen, state = branches._inputs(root)
+    decisions = {(r["job"], r["index"]): r for r in branches._verified(root)["candidates"]}
+    folder.mkdir(parents=True, exist_ok=False)
+    rows = []
+    for selected, candidates in branches._programs(frozen, state):
+        job = selected["job"]
+        seed = int(job.split("/")[1])
+        parent = candidates[0][2]
+        for index, (phase, _, source) in enumerate(candidates):
+            decision = decisions[job, index]
+            row = {k: decision[k] for k in ("job", "index", "phase", "policy", "status")}
+            row.update(source="", change="")
+            if source is not None:
+                if sandbox.identifier(source) != row["policy"]:
+                    raise ValueError(f"{job}/{index} source differs from the scored program")
+                stem = f"{seed}-{index}-{phase}"
+                row["source"] = f"{stem}.py.txt"
+                (folder / row["source"]).write_bytes(source)
+                if index:
+                    diff = difflib.unified_diff(
+                        parent.decode().splitlines(keepends=True),
+                        source.decode().splitlines(keepends=True),
+                        fromfile=f"{seed}-0-parent.py.txt",
+                        tofile=row["source"],
+                    )
+                    row["change"] = f"{stem}.diff"
+                    (folder / row["change"]).write_text("".join(diff))
+            rows.append(row)
+    with (folder / "programs.csv").open("x", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    return rows
+
+
+def replay(root, *, case=None, video=None, measurements=None):
     """Rerun each recorded program in isolation. Optionally replay one action stream to video."""
     frozen, state = branches._inputs(root)
     task = frozen["cohort"]["summary"]["task"]
     scenes = frozen["design"]["scenes"]
     if video and not case:
         raise ValueError("Choose one recorded case for video")
+    if video:
+        if video.exists():
+            raise FileExistsError(video)
+        video.parent.mkdir(parents=True, exist_ok=True)
+    wrapper = MatchedStarts
+    if measurements is not None:
+        if case or task != sim.PEG:
+            raise ValueError("Approach diagnostics require a complete peg replay")
+        from .approach import PegReplay
+
+        wrapper = PegReplay
     base = root / "panels"
     env = None
     counts = Counter()
@@ -222,7 +296,7 @@ def replay(root, *, case=None, video=None):
                     if not path.is_file():
                         continue
                     if env is None:
-                        env = MatchedStarts(sim.make_env(task, False), base, replay=True)
+                        env = wrapper(sim.make_env(task, False), base, replay=True)
                     expected = logs.read(path)
                     actual = evaluation.evaluate(env, source, scene)
                     for record in (expected, actual):
@@ -230,6 +304,8 @@ def replay(root, *, case=None, video=None):
                         del record["capture"]
                     if expected != actual:
                         raise ValueError(f"Child or parent diverged at {seed}/{j}/{scene}")
+                    if measurements is not None:
+                        measurements.append(env.measurement(item["job"], j, actual["episode"]))
                     counts["episodes"] += 1
                     counts["actions"] += len(actual["episode"]["actions"])
                     counts["successes"] += int(actual["success"])
@@ -256,9 +332,19 @@ def main():
         sub.add_argument("prediction", type=Path, help="prediction JSON")
         if action == "verify":
             sub.add_argument("--output", type=Path, help="write tables to a new directory")
+            sub.add_argument(
+                "--programs", type=Path, help="extract sources and diffs as plain text"
+            )
+            sub.add_argument("--diagnostics", type=Path, help="check prior peg replay measurements")
+            sub.add_argument("--view", type=Path, help="write interactive HTML with diagnostics")
         if action == "replay":
             sub.add_argument("--case", type=int, nargs=3, metavar=("SEED", "INDEX", "SCENE"))
             sub.add_argument("--video", type=Path)
+            diagnostics = sub.add_mutually_exclusive_group()
+            diagnostics.add_argument(
+                "--measure", type=Path, help="write peg diagnostics to new JSON"
+            )
+            diagnostics.add_argument("--reference", type=Path, help="match a prior peg replay")
     args = parser.parse_args()
     design = branches.read(args.design)
     if args.action == "predict":
@@ -270,13 +356,35 @@ def main():
         evidence.unpack(args.paired, root)
         summary, searches, trials = verify(sample, root, design, args.prediction)
         if args.action == "replay":
-            checked = replay(root, case=args.case, video=args.video)
+            if args.measure and args.measure.exists():
+                raise FileExistsError(args.measure)
+            measurements = [] if args.measure or args.reference else None
+            checked = replay(root, case=args.case, video=args.video, measurements=measurements)
             if args.case is None and checked.get("episodes", 0) != summary["paired"]["episodes"]:
                 raise ValueError("Replayed episode count disagrees with journals")
+            if measurements is not None:
+                from . import approach
+
+                data = approach.record(summary, trials, measurements)
+                if args.reference and data != approach.verify(args.reference, summary, trials):
+                    raise ValueError("Peg diagnostics changed during replay")
+                if args.measure:
+                    approach.save(args.measure, data)
+                checked["groups"] = data["groups"]
             print(json.dumps(checked, indent=2))
         else:
+            if args.view and not args.diagnostics:
+                parser.error("--view requires --diagnostics from the peg replay")
+            if args.diagnostics:
+                from . import approach, paired_view
+
+                metrics = approach.verify(args.diagnostics, summary, trials)
+                if args.view:
+                    paired_view.render(args.view, summary, searches, trials, metrics)
             if args.output:
                 _export(args.output, summary, searches, trials)
+            if args.programs:
+                export_programs(root, args.programs)
             print(json.dumps(summary, indent=2, allow_nan=False))
 
 

@@ -1,14 +1,14 @@
 # Evolutionary discovery of robot motion planners
 
-Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–6 are complete on development scenes.** The [results through Step 6](docs/RESULTS.md) cover the implementation, evidence and costs. The [study protocol](docs/PROTOCOL.md) is a draft for Steps 7–11. The held-out comparison has yet to run.
+Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–7 cover development scenes.** The [early results](docs/RESULTS.md) and [independent feasibility pilots](experiments/FEASIBILITY.md) provide the evidence for the [Step 8 sampling plan](experiments/MECHANISM_PLAN.md). Steps 9–11 remain a [draft](docs/PROTOCOL.md). All official search, validation and test panels remain unused.
 
-**Between Steps 6 and 7.** The [fixed-parent experiments](experiments/HOUSING.md#matched-results) found a successful peg insertion strategy. A grip that leaves room for the wrist camera and a fresh estimate of the held object solved 14/16 new development scenes. The terminal check [redirected no parents](experiments/HOUSING.md#what-the-clearance-rule-could-detect). [Pre-placement measurements](experiments/ENTRY.md#results) changed the recommendation on all eight fixed-grip programs in replay. Step 7 needs fresh independent searches to measure the opportunity rate.
+**Between Steps 6 and 7.** The [fixed-parent experiments](experiments/HOUSING.md#matched-results) found a successful peg insertion strategy. A grip that leaves room for the wrist camera and a fresh estimate of the held object solved 14/16 new development scenes. The terminal check [redirected no parents](experiments/HOUSING.md#what-the-clearance-rule-could-detect). [Pre-placement measurements](experiments/ENTRY.md#results) changed the recommendation on all eight fixed-grip programs in replay. The fifth [independent pilot](experiments/FEASIBILITY.md#fifth-pilot-result) measured 10 possible redirections among 35 eligible mutation decisions.
 
 The [two-start numerical comparison](experiments/NUMERIC.md#paired-results) averaged 77.5% success for clearance, 43.75% for phase only and 90% for random. The [single-edit comparison](experiments/EDITS.md) separates immediate repair from the effect of later mutations. These controlled studies do not count as independent model searches.
 
 The [adaptive revision](experiments/EXPLORATION.md#paired-results) tied random at 75.8% on a new development panel. Clearance reached 79.7%. All five additional successes came from a single layout. Live search retains the original four conditions.
 
-All 16 distinct selected controllers failed when the wrist obscured the opening on layout 20. A [second measurement after pickup](experiments/REOBSERVATION.md#results) yielded one observed gain elsewhere. A [lower-edge estimate at reset](experiments/SQUARE.md#matched-results) recovered ten insertions, including layout 20, raising the same controller from 83 to 93 of 112. Both changes were human proposals on reused development layouts. The independent language model comparison remains the next scientific step.
+All 16 distinct selected controllers failed when the wrist obscured the opening on layout 20. A [second measurement after pickup](experiments/REOBSERVATION.md#results) yielded one observed gain elsewhere. A [lower-edge estimate at reset](experiments/SQUARE.md#matched-results) recovered ten insertions, including layout 20, raising the same controller from 83 to 93 of 112. Both changes were human proposals on reused development layouts. The independent searches started with fresh language model proposals.
 
 ## Research question
 
@@ -32,15 +32,15 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 4. Pilot the hard tasks | Complete | [Three development benchmarks](benchmarks/PILOT.md), including a separately named kit variant |
 | 5. Close the search loop | Complete | [Autonomous search, selection, mutation and replay](search/README.md) |
 | 6. Implement and pilot repair | Complete | [Three edit permissions and controlled failures](search/REPAIR.md). The search never triggered grasp redirection. |
-| 7. Check feasibility | [Independent pilots](experiments/FEASIBILITY.md) | Check first-parent yield per version under the [sampling plan](experiments/FEASIBILITY_PLAN.md), with [separate checks on other tasks](experiments/OBJECTS.md). |
-| 8. Test the mechanism | [Runner implemented](experiments/README.md#compare-edits-from-one-parent) | [Branch each frozen parent into grasp and placement edits](docs/PROTOCOL.md#step-8-paired-edits). Independent parent collection and paired model edits await Step 7. |
+| 7. Check feasibility | Complete | [Five peg pilots](experiments/FEASIBILITY.md) and [separate searches on the other three tasks](experiments/OBJECTS.md). [Explore proposals](experiments/results/discovery/searches.html) or [verify the journals](report/README.md#autonomous-discovery-journals). |
+| 8. Test the mechanism | [Design frozen](experiments/MECHANISM_PLAN.md) | Collect first eligible parents in 24 new peg searches. Pair two grasp and two placement edits from each on eight reserved layouts. |
 | 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
 | 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
-| 11. Analyze and report | [Development draft](report/development.pdf) | The [final analysis](docs/PROTOCOL.md#step-11-analysis-and-report) still needs independent searches and held-out evaluation. |
+| 11. Analyze and report | [Development draft](report/development.pdf) | The [final analysis](docs/PROTOCOL.md#step-11-analysis-and-report) still needs whole-search comparisons and held-out evaluation. |
 
 ## Benchmark selection
 
-The warm-ups use cubes that can be placed from above. Even StackPyramid, which needs two placements, leaves the gripper free to approach a broad top face. The selected tasks constrain how the gripper can reach the final pose. They also give the same edit rule three different failure patterns to distinguish.
+The warm-ups use cubes that can be placed from above. Even StackPyramid, which needs two placements, leaves the gripper free to approach a broad top face. The selected tasks constrain how the gripper can reach the final pose. They expose different causes of failure. The first three support a clearance comparison. D2 tests progress through a longer assembly.
 
 | Benchmark and task | Added difficulty and native score | What the comparison tests |
 |---|---|---|
@@ -80,7 +80,7 @@ The [implementation and development checks](search/REPAIR.md#failure-attribution
 
 **Illustrative decision.** A parent fails first at placement on four of eight configurations. On three, the observed grasp would put a finger through the fixture at the desired pose, while a grasp farther back clears it. One view is occluded. With no repeated earlier failure, edit grasp selection (3/4). If only two support the change, edit placement (2/4). These counts illustrate the rule and are not experimental data.
 
-**Development check.** The [handwritten controls](search/REPAIR.md#controlled-placement-failures) produced the two intended decisions. In the [autonomous pilot](search/REPAIR.md#matched-deepseek-pilot), both restricted methods requested the same transport edit. Step 7 measures whether the rule has opportunities to change an actual search decision.
+**Development check.** The [handwritten controls](search/REPAIR.md#controlled-placement-failures) produced the two intended decisions. In the [autonomous pilot](search/REPAIR.md#matched-deepseek-pilot), both restricted methods requested the same transport edit. Step 7 found that the rule would have changed ten decisions in the final peg pilot.
 
 ## Experiment design
 
@@ -89,7 +89,7 @@ The [implementation and development checks](search/REPAIR.md#failure-attribution
 | A. Unrestricted | DeepSeek may change any of the four functions with the same evidence. | Implemented as `unrestricted` |
 | B. Phase-only | Edit the first repeatedly failing phase. | Implemented as `phase` |
 | C. Geometry-aware | Follow B and redirect qualifying placement edits to grasp. | Implemented as `clearance` |
-| D. Random redirection | On the same kind of placement decision, redirect at a probability calibrated on development data, independently of the current geometry. | Implemented as `random`. Rate awaits Step 7. |
+| D. Random redirection | On the same kind of placement decision, redirect at a probability calibrated on development data, independently of the current geometry. | Implemented as `random`. [Step 7 estimate](experiments/FEASIBILITY.md#fifth-pilot-result) of 10/35 on the final peg configuration only. |
 
 Use the [development designs](experiments/README.md#design-an-iteration) to iterate on the algorithms. Freeze a configuration and hypotheses for each version, reserve separate development scenes for validation and comparison, and record failure analysis and the next hypothesis. The manager keeps the official scene allocation outside these iterations.
 

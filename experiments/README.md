@@ -66,12 +66,13 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Three founders and ranking on arrivals](FEASIBILITY.md#fourth-pilot-plan) in [the fourth pilot](configs/peg-arrivals.json) | 1 × 1 × 9 × 10 | 720 + 72 + 36 | 90 |
 | [Wrist symmetry and dimensions](FEASIBILITY.md#fifth-pilot-plan) in [the fifth pilot](configs/peg-symmetry.json) | 1 × 1 × 12 × 10 | 960 + 96 + 48 | 120 |
 | [Separate checks on kits, ToolHang and D2](OBJECTS.md) with [two new founders](configs/object-discovery.json) | 3 × 1 × 3 × 6 | 216 + 36 + 18 | 54 |
+| [Step 8 parent collection](configs/peg-mechanism.json) under the [paired plan](MECHANISM_PLAN.md) | 1 × 1 × 24 × 10 | 1,920 + 192 + 96 | 240 |
 | [MimicGen assembly probe](../benchmarks/ASSEMBLY.md#autonomous-integration-trial) | 1 × 1 × 1 × 3 | 6 + 2 + 2 | 3 |
 | [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
 | [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |
 | [Full development matrix](configs/full-development.json) | 3 × 4 × 5 × 50 | 24,000 + 1,200 + 240 | 2,910 |
 
-The live designs are starting points for [feasibility work](../docs/PROTOCOL.md#step-7-feasibility). A seed determines the founder instructions, parent choices and method order. Fresh provider responses can vary.
+The [feasibility pilots](FEASIBILITY.md) used the live phase-only designs. The small, medium and full comparisons are planning templates. A seed determines the founder instructions, parent choices and method order. Fresh provider responses can vary.
 
 **The medium and full templates use an illustrative 50% redirection rate.** Replace it with a measured probability per task before using D as the calibrated ablation. The full development matrix has four validation and four research scenes per task. The [main study budget](../docs/PROTOCOL.md#budget-scenarios) instead reserves 20 validation and 100 final test scenes. Inspect a template offline with `uv run --locked python -m experiments plan experiments/configs/full-development.json`.
 
@@ -156,7 +157,9 @@ In the recorded peg repair pilot, the one phase-only search supplied **no eligib
 
 ## Compare edits from one parent
 
-The [Step 8 protocol](../docs/PROTOCOL.md#step-8-paired-edits) asks whether geometry predicts when a grasp edit beats a placement edit. The [paired-edit template](designs/paired-peg.json) references a separate [phase-only collection](configs/peg-collection.json) with four seeds. Both files are examples. The group sizes and budget for a scientific study depend on the pilot yield. Commit the sampling design, scoring scenes and analysis before collecting parents.
+The [Step 8 study](MECHANISM_PLAN.md) uses [24 independent searches](configs/peg-mechanism.json) and a [paired design](designs/paired-mechanism.json) with two edits per permission, eight scoring scenes and at most 960 branch assignments. The forecast comes from [twelve pilot searches](FEASIBILITY.md#fifth-pilot-result). The study plans are fixed before collecting the new parents.
+
+The [Step 8 protocol](../docs/PROTOCOL.md#step-8-paired-edits) asks whether geometry predicts when a grasp edit beats a placement edit. The [paired-edit template](designs/paired-peg.json) references a separate [phase-only collection](configs/peg-collection.json) with four seeds. Both files illustrate the workflow below.
 
 Run this preflight offline. It checks the collection budget and the worst case in which all four searches supply an eligible parent. The eight scoring layouts must be disjoint from all three collection panels, including board identities for kits.
 

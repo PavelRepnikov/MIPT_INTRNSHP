@@ -26,6 +26,75 @@ _STAGES = {
     sim.TOOLHANG: ("frame_", "assembled"),
     sim.ASSEMBLY: ("piece_1_", "first_piece_assembled"),
 }
+_MILESTONES = [
+    prefix + name
+    for prefix in ("", "frame_", "tool_", "piece_1_", "piece_2_")
+    for name in ("near", "grasped", "lifted")
+] + [
+    "entered",
+    "at_slot",
+    "aligned",
+    "assembled",
+    "lost_assembly",
+    "hanging",
+    "first_piece_assembled",
+    "lost_insert",
+]
+
+
+def _batches(root, job):
+    search = root / "searches" / job["key"]
+    panels = root / "panels" / job["key"]
+    history = logs.read(search / "checkpoint.json")["history"]
+    for row in history:
+        yield "search", None, row, logs.folder(search, row["slot"])
+    for point in job["curve"]:
+        at = point["checkpoint"]
+        yield "validation", at, point["validation"], panels / str(at)
+    yield "research", job["selected_at"], job["research"], panels / "research"
+
+
+def _episodes(root, spec, job):
+    """Keep the observer and private milestone clocks separate, including missing trials."""
+    for panel, checkpoint, batch, path in _batches(root, job):
+        for i, scene in enumerate(spec["tasks"][job["task"]][panel]):
+            file = path / f"{scene}.json"
+            executed = file.is_file()
+            data = logs.read(file) if executed else {}
+            episode, d = data.get("episode", {}), data.get("diagnosis", {})
+            nearest = d.get("nearest_tool_mm", [None] * 3)
+            stages = episode.get("milestones", {})
+            if stages.keys() - set(_MILESTONES):
+                raise ValueError(f"Unreported task milestone in {file}")
+            yield {
+                "study": spec["id"],
+                "task": job["task"],
+                "seed": job["seed"],
+                "panel": panel,
+                "checkpoint": checkpoint,
+                "slot": batch["slot"],
+                "scene": scene,
+                "policy": batch.get("policy"),
+                "status": batch["status"],
+                "attempted": int(i < batch["simulator_calls"]),
+                "executed": int(executed),
+                "outcome": episode.get("outcome"),
+                "success": int(batch["status"] == "evaluated" and data.get("success", False)),
+                "steps": len(episode.get("actions", ())),
+                "exception": data.get("fault", {}).get("exception"),
+                "lowest_tool_mm": data.get("monitor", {}).get("lowest_tool_mm"),
+                "object": d.get("object"),
+                "first_failure": d.get("first"),
+                "reason": d.get("reason"),
+                "jaw_angle_deg": d.get("jaw_angle_deg"),
+                **{f"nearest_{k}_mm": v for k, v in zip("xyz", nearest, strict=True)},
+                "driver_place_steps": d.get("driver_steps", {}).get("place"),
+                "observer_place": int("place" in d["reached"]) if d else None,
+                "entry_tick": d.get("entry_tick"),
+                "stable_hold": int(d["stable"]) if "stable" in d else None,
+                "clearance": d.get("clearance", {}).get("result"),
+                **{f"{name}_step": stages.get(name) for name in _MILESTONES},
+            }
 
 
 def _peg_rotations(folder):
@@ -234,7 +303,7 @@ def _task(root, name, task, jobs, curves):
     }, rows
 
 
-def study(root, *, curves=None):
+def study(root, *, curves=None, episodes=None):
     manifest, result = records.results(root)
     spec = manifest["spec"]
     if spec["methods"] != ["phase"] or not set(spec["tasks"]) <= _STAGES.keys():
@@ -244,6 +313,20 @@ def study(root, *, curves=None):
         jobs = [job for job in result["jobs"] if job["task"] == task]
         by_task[task], part = _task(root, spec["id"], task, jobs, curves)
         rows.extend(part)
+        if episodes is not None:
+            for job in jobs:
+                entries = list(_episodes(root, spec, job))
+                usage = job["usage"]
+                for panel in ("search", "validation", "research"):
+                    subset = [r for r in entries if r["panel"] == panel]
+                    if (
+                        len(subset) != usage[f"charged_{panel}"]
+                        or sum(r["attempted"] for r in subset) != usage[f"{panel}_calls"]
+                    ):
+                        raise ValueError("Episode list differs from the charged budget")
+                if sum(r["steps"] for r in entries) != usage["steps"]:
+                    raise ValueError("Recorded steps differ from the study total")
+                episodes.extend(entries)
     return {
         "id": spec["id"],
         "revision": manifest["git"]["commit"],
@@ -256,11 +339,11 @@ def study(root, *, curves=None):
     }
 
 
-def read(archive, *, curves=None):
+def read(archive, *, curves=None, episodes=None):
     with tempfile.TemporaryDirectory() as path:
         root = Path(path) / "study"
         evidence.unpack(archive, root)
-        return study(root, curves=curves)
+        return study(root, curves=curves, episodes=episodes)
 
 
 def main():
@@ -269,13 +352,16 @@ def main():
     parser.add_argument("--csv", type=Path, help="write one row per search, keeping zero yields")
     parser.add_argument("--curves", type=Path, help="write outcomes and cumulative maxima by slot")
     parser.add_argument(
+        "--episodes", type=Path, help="write phase diagnoses and private milestones"
+    )
+    parser.add_argument(
         "--project",
         type=int,
         help="project first-parent counts in N new searches for each task separately",
     )
     args = parser.parse_args()
-    curves = []
-    studies = [read(archive, curves=curves) for archive in args.archives]
+    curves, episodes = [], [] if args.episodes else None
+    studies = [read(archive, curves=curves, episodes=episodes) for archive in args.archives]
     if args.project is not None:
         for s in studies:
             for name, summary in s.get("tasks", {s.get("task"): s}).items():
@@ -288,6 +374,7 @@ def main():
     for output, rows in (
         (args.csv, [r for s in studies for r in s["rows"]]),
         (args.curves, curves),
+        (args.episodes, episodes),
     ):
         if not output:
             continue

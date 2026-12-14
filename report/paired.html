@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Grasp or placement? · Paired peg edits</title>
+<style>
+:root {--ink:#172e3c;--muted:#526773;--line:#d6e0e4;--sea:#006b64;--rust:#88421e;--mono:"Adwaita Mono","Liberation Mono",monospace}
+* {box-sizing:border-box}
+body {margin:0;background:#f4f7f8;color:var(--ink);font:14px/1.48 "Adwaita Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden] {display:none!important}
+main {max-width:1120px;padding:24px 24px 40px;margin:auto}
+header,.row,.keys,.brand {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row {justify-content:space-between}
+header {padding:14px max(24px,calc((100vw - 1072px)/2));background:white;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.brand {font-size:16px;font-weight:650;color:var(--ink)}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(28px,3vw,36px);line-height:1.13;letter-spacing:-.8px}
+h2 {font-size:17px;letter-spacing:-.2px}
+p,small,footer {color:var(--muted)}
+#meta {margin:6px 0 16px}
+section {padding:17px 20px;margin-top:12px;background:white;border-radius:10px;border:1px solid var(--line)}
+.row p,.keys,small,footer {font-size:12px}
+small,.keys {display:flex;gap:14px;flex-wrap:wrap}
+.key::before {content:"";display:inline-block;width:9px;height:9px;border-radius:2px;box-shadow:inset 0 0 0 1px #0001;margin-right:5px}
+.key.grasp::before {background:#f2cfae}
+.key.place::before {background:#95d8cd}
+.key.empty::before {background:#e2e8eb}
+button,select {font:inherit;color:inherit;cursor:pointer;background:white;border-radius:6px;border:1px solid #c9d6db}
+select {padding:7px 10px;font-size:13px}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible {outline:3px solid #0699ab;outline-offset:2px}
+button:hover,button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--ink)}
+.scroll {overflow:auto;padding:3px 3px 6px;margin:6px -3px 4px}
+table {border-collapse:collapse;text-align:right;width:100%;font-size:13px;white-space:nowrap}
+th,td {padding:6px 13px;border-bottom:1px solid #e6ecef}
+th:first-child,td:first-child {text-align:left;padding-left:1px}
+th:last-child,td:last-child {padding-right:1px}
+thead th {font-size:12px;font-weight:550;color:var(--muted)}
+#effect {font-size:14px;font-weight:600}
+#meaning {font-size:13px;color:var(--ink)}
+#seeds {margin:12px 0 2px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+#seeds button {background:#f1f4f6;color:var(--muted);font:13px var(--mono);padding:9px 0;border:none}
+#seeds .grasp {background:#f9e3ce;color:#753509}
+#seeds .place {background:#d6f0ed;color:#00554f}
+#who {max-width:58%}
+#why {font-size:13px;margin:3px 0}
+#matrix th:first-child {position:sticky;left:0;background:white;z-index:1;min-width:118px}
+#matrix th,#matrix td {border:none;text-align:center;padding:3px}
+#matrix tbody th {font-weight:550}
+#matrix th:first-child {text-align:left}
+#matrix button {width:100%;min-width:74px;padding:9px 5px;border:none;border-radius:4px;font:12px var(--mono);background:#f1f4f6}
+#matrix button[data-tone=better] {background:#cef0e5;color:#00584f}
+#matrix button[data-tone=worse] {background:#fae3cf;color:#77350f}
+#matrix button[data-tone=skipped] {color:var(--muted);background:repeating-linear-gradient(130deg,#f8f9fa,#f8f9fa 5px,#ebeff1 5px,#ebeff1 7px)}
+#matrix tr:first-child button {font-weight:bold;background:#e4ecf1}
+#detail {margin-top:12px;padding:14px 16px;background:#f6f9fa;border-radius:6px;border-left:3px solid var(--sea)}
+#detail p {margin-top:4px;font-size:13px;color:#395360}
+#case,footer span {font:12px var(--mono);overflow-wrap:anywhere}
+details {margin-top:8px;font-size:13px;color:var(--muted)}
+summary {cursor:pointer;color:var(--sea);font-weight:600}
+code {display:block;white-space:normal;overflow-wrap:anywhere;user-select:all;line-height:1.5;margin:6px 0}
+footer {padding:14px 2px}
+@media (max-width:880px) {#seeds {grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:600px) {
+  header {padding:12px 15px;gap:3px;font-size:12px}
+  main {padding:18px 12px}
+  section {padding:14px}
+  th,td {padding:6px 8px}
+  .row {gap:6px}
+  .keys {gap:8px}
+  #who {max-width:100%}
+  #scores thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #groups tr {display:grid}
+  #groups td {display:flex;justify-content:space-between;flex-wrap:wrap;font-size:12px;padding:5px 0}
+  #groups td::before {content:attr(data-label);color:var(--muted)}
+  #groups td:last-child {font-weight:600}
+  #seeds {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #seeds button {font-size:12px}
+  #matrix th:first-child {min-width:88px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">
+<svg width="26" height="25" viewBox="0 0 28 27" aria-hidden="true" fill="none" stroke="#006b64" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v5M5 18V8h18v10M5 18l3 3m15-3-3 3"/><rect x="11" y="13" width="6" height="12" rx="1" fill="#006b64"/></svg>
+Planner experiments
+</div>
+<span>Step 8 · Peg insertion · Development layouts</span>
+</header>
+<main>
+<h1>Grasp or placement?</h1>
+<p id="meta"></p>
+<section>
+<div class="row"><h2>Native success</h2><strong id="effect"></strong></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Assigned trials by group">
+<table id="scores">
+<thead><tr><th>Prediction</th><th>Parents</th><th>Original</th><th>Grasp edits</th><th>Place edits</th><th>Grasp − place</th></tr></thead>
+<tbody id="groups"></tbody>
+</table>
+</div>
+<p id="meaning"></p>
+<details><summary>How to read this comparison</summary>
+<p>Each parent received two new edits per permission, with the same feedback. Each fraction counts native successes over assigned trials. An unusable edit costs all its assignments. The interaction subtracts the unflagged grasp advantage from the flagged grasp advantage, weighting each parent equally. Differences are in percentage points (pp). Positive values favor grasp edits more in the flagged group. The result is exploratory.</p></details>
+</section>
+<section>
+<div class="row"><h2>First eligible parent by search</h2>
+<div class="keys"><span class="key grasp" id="flag"></span><span class="key place" id="keep"></span><span class="key empty" id="none"></span></div></div>
+<div id="seeds" aria-label="Search seeds"></div>
+</section>
+<section>
+<div class="row">
+<div id="who"><h2 id="parent"></h2><p id="why"></p></div>
+<select id="metric" aria-label="Replay measurement">
+<option value="gap">Closest distance (mm)</option>
+<option value="change">Change from original (mm)</option>
+<option value="stage">Milestones and outcome</option>
+<option value="contact">Gripper contact</option>
+</select>
+</div>
+<div id="results">
+<div class="scroll" tabindex="0" role="region" aria-label="Child programs and unchanged parent on each layout">
+<table id="matrix"></table>
+</div>
+<small id="guide"></small>
+<div id="detail" aria-live="polite">
+<strong id="cell"></strong><p id="description"></p>
+<details id="video"><summary>Replay this case</summary>
+<p>From the project root, use a fresh video path. The command needs the pinned simulator and no model key.</p>
+<code id="case"></code></details>
+</div>
+</div>
+</section>
+<footer>These replay diagnostics were measured after scoring. They had no role in the model requests, selection or native results.<br>Frozen design <span id="digest"></span></footer>
+</main>
+<script type="application/json" id="payload">__PAIRED_RESULTS__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,text)=>{$(id).textContent=text};
+const add=(el,tag,text)=>{
+  const c=document.createElement(tag); if(text!==undefined)c.textContent=text;el.append(c);return c;
+};
+const data=JSON.parse($("payload").textContent);
+const {parents,estimates,paired,groups}=data;
+const nFlag=parents.filter(p=>p.flagged).length;
+const nStay=parents.filter(p=>p.flagged===false).length;
+const nParents=nStay+nFlag;
+const phaseNames={parent:"Original",grasp:"Grasp",place:"Place"};
+const ratio=r=>r.successes+" / "+r.assigned;
+const signed=(value,n=1)=>(value>0?"+":value<0?"−":"")+Math.abs(value).toFixed(n);
+const delta=value=>value==null?"—":signed(value*100)+" pp";
+function header(){
+  show("meta",parents.length+" independent searches  ·  "+nParents+" parents  ·  "+
+    paired.live_calls+" edits  ·  "+paired.episodes+" of "+paired.charged+" assigned trials executed");
+  show("effect","Interaction  "+delta(estimates?.interaction));
+  for (const [k,name] of [["flagged","Flagged"],["unflagged","Unflagged"]]){
+    const g=groups[k],row=add($("groups"),"tr");
+    add(row,"th",name).scope="row";
+    const labels=["Parents","Original","Grasp","Place","Difference"];
+    [k==="flagged"?nFlag:nStay,ratio(g.parent),ratio(g.grasp),ratio(g.place),
+      delta(estimates?.[k]?.difference.mean)].forEach((text,i)=>add(row,"td",text).dataset.label=labels[i]);
+  }
+  const floor=parents.every(p=>p.trials.every(t=>!t.success));
+  show("meaning",!estimates?"The interaction is unavailable because scoring was interrupted.":
+    floor?"No program completed insertion. Identical zero scores cannot establish equivalent edits.":
+    estimates.ci95?"The parent bootstrap interval for the interaction runs from "+delta(estimates.ci95[0])+" to "+delta(estimates.ci95[1])+".":
+    "Fewer than two parents in one group. There is no bootstrap interval for this interaction.");
+  show("flag",nFlag+" flagged");
+  show("keep",nStay+" unflagged");
+  show("none",(parents.length-nParents)+" without a parent");
+  show("digest",data.design);
+}
+const guide={
+  gap:"Distance to the native success region for the peg head. Teal is closer than the original and amber is farther. A dash means no complete measurement.",
+  change:"Each edited program minus the original on that layout. Negative values are closer. A dash means a complete pair was unavailable.",
+  stage:"Furthest recorded milestone during a trial. Entry alone is insufficient for a native success. A dash indicates missing or unusable evidence.",
+  contact:"A contact with the fixture during the verified execution. Missing contact does not imply a clear path to the goal."
+};
+function contact(t){
+  return t.camera&&t.finger?"Both":t.camera?"Camera":t.finger?"Finger":"None";
+}
+function milestone(t){
+  return t.success?"Solved":t.entered?"Entry":t.lifted?"Lift":"No lift";
+}
+const available=t=>Number.isFinite(t?.mm);
+function compare(t,anchor){
+  return available(t)&&available(anchor)?Math.round(100*t.mm)/100-Math.round(100*anchor.mm)/100:null;
+}
+function cell(t,anchor){
+  if(!available(t))return ["—","skipped"];
+  const diff=compare(t,anchor);
+  const tone=diff<0?"better":diff>0?"worse":"";
+  switch($("metric").value){
+    case "change": return diff==null?["—","skipped"]:[signed(diff,2),tone];
+    case "contact": return [contact(t),t.camera||t.finger?"worse":""];
+    case "stage": return [milestone(t),t.success||t.entered?"better":""];
+    default:return [t.mm.toFixed(2),tone];
+  }
+}
+function selectButton(button){
+  const area=button.closest("table, #seeds");
+  const old=area.querySelector('[aria-pressed="true"]');
+  if(old)old.setAttribute("aria-pressed","false");
+  button.setAttribute("aria-pressed","true");
+}
+let active,focusCase;
+function detail(parent,t,anchor,label,button){
+  selectButton(button);
+  focusCase=[t.index,t.scene];
+  const status=t.success?"Success":t.status==="truncated"?"Step limit":t.status.replaceAll("_"," ");
+  show("cell","Layout "+t.scene+"  ·  "+label+"  ·  "+status);
+  let description=t.executed?t.steps+" actions. ":"This edit used its full assignment without a simulator run. ";
+  if(t.same===1)description+="The commands exactly matched the original. ";
+  if(t.same===0)description+="The first different command was at step "+t.firstChange+". ";
+  if(available(t)){
+    description+=milestone(t)+". Closest approach was "+t.mm.toFixed(2)+" mm at step "+t.tick+". ";
+    const diff=compare(t,anchor);
+    if(t.index>0&&diff!=null)description+=diff===0?"Same distance as the original. ":
+      Math.abs(diff).toFixed(2)+" mm "+(diff<0?"closer":"farther")+" than the original. ";
+    description+=t.camera&&t.finger?"Both camera and fingers touched the fixture.":
+      t.camera?"The wrist camera touched the fixture.":t.finger?"A finger touched the fixture.":
+      "No camera or finger contact with the fixture.";
+  }else description+="No complete replay measurement.";
+  show("description",description);
+  $("video").hidden=!t.executed;
+  show("case",t.executed?"uv run --locked python -m report.mechanism replay experiments/results/discovery/peg-mechanism.tar.xz experiments/results/discovery/peg-paired.tar.xz experiments/designs/paired-mechanism.json experiments/results/discovery/peg-paired-predictions.json --case "+parent.seed+" "+t.index+" "+t.scene+
+    " --video runs/peg-"+parent.seed+"-"+t.index+"-"+t.scene+".mp4":"");
+}
+function table(p){
+  const table=$("matrix");
+  table.replaceChildren();
+  const top=add(add(table,"thead"),"tr");
+  const anchors=p.trials.filter(t=>t.index===0);
+  add(top,"th","Layout").scope="col";
+  for(const t of anchors)add(top,"th",t.scene).scope="col";
+  const body=add(table,"tbody");
+  let selected;
+  for(const phase of ["parent","grasp","place"]){
+    const order=[...new Set(p.trials.filter(t=>t.phase===phase).map(t=>t.index))];
+    for(const [j,index] of order.entries()){
+      const label=phaseNames[phase]+(index?" "+(j+1):"");
+      const row=add(body,"tr");
+      add(row,"th",label).scope="row";
+      for(const anchor of anchors){
+        const t=p.trials.find(v=>v.scene===anchor.scene&&v.index===index);
+        const [text,tone]=cell(t,anchor);
+        const b=add(add(row,"td"),"button",text);
+        b.dataset.tone=tone;b.setAttribute("aria-pressed","false");
+        b.setAttribute("aria-label",label+" on layout "+t.scene+", "+text);
+        b.onclick=()=>detail(p,t,anchor,label,b);
+        if(t.index===focusCase[0]&&t.scene===focusCase[1])selected=b;
+      }
+    }
+  }
+  show("guide",guide[$("metric").value]);
+  (selected||table.querySelector("button")).click();
+}
+function choose(p,b){
+  active=p;
+  selectButton(b);
+  $("results").hidden=!p.parent;
+  $("metric").hidden=!p.parent;
+  show("parent","Seed "+p.seed+(p.parent?"  ·  Parent "+p.parent:"  ·  No eligible parent"));
+  if(!p.parent){
+    show("why","No placement selection in "+p.fresh+" fresh mutations. This search contributed to collection cost only.");
+    return;
+  }
+  show("why","Proposal "+p.decision+"  ·  "+p.votes+" grasp votes in "+p.failures+
+    " placement failures  ·  "+(p.flagged?"Flagged":p.inconclusive_only?"Unflagged, inconclusive checks":"Unflagged"));
+  focusCase=[0,p.trials[0].scene];
+  $("video").open=false;
+  table(p);
+}
+header();
+let initial;
+for(const p of parents){
+  const b=add($("seeds"),"button",p.seed);
+  b.className=p.flagged?"grasp":p.parent?"place":"empty";
+  b.title="Search "+p.seed+(p.flagged?" · Flagged":p.parent?" · Unflagged":" · No eligible parent");
+  b.setAttribute("aria-label",b.title);
+  b.setAttribute("aria-pressed","false");
+  b.onclick=()=>choose(p,b);
+  if(!initial&&p.parent)initial=b;
+}
+$("metric").onchange=()=>table(active);
+(initial||$("seeds").firstChild).click();
+</script>
+</body>
+</html>

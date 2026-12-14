@@ -73,3 +73,15 @@ The next block can bill up to three DeepSeek requests, with at most 12,288 gener
 uv run --locked python -m experiments run experiments/configs/assembly-probe.json --live
 uv run --locked python -m experiments verify runs/experiments/assembly-probe --audit
 ```
+
+## First placement in autonomous search
+
+In [Step 7](../experiments/OBJECTS.md#three-piece-assembly-d2) we ran three new six-proposal searches without supplied code or trajectories. In search 801 one generated edit of `grasp` released the insert above the ring and later lifted the cap on development scene 23. A descendant repeated the first placement on that same layout. The cap tipped onto its side in the first execution. Neither completed the second placement. [Watch the first execution](../experiments/results/discovery/assembly-801-5-23.mp4) from reset. The left pane is an evaluator view. Only the two right views went to the controller, together with depth, calibration and proprioception.
+
+Reconstruct this episode from its [journal](../experiments/results/discovery/object-discovery.tar.xz) on a GPU with no API key. The command checks the program execution against the archived actions and state hashes, then renders those actions at 20 Hz. Use a new video path.
+
+```bash
+mkdir -p runs
+uv run --locked python -m report.recheck experiments/results/discovery/object-discovery.tar.xz \
+  --job ThreePieceAssembly_D2/801/phase --slot 5 --scene 23 --video runs/d2-insert.mp4
+```

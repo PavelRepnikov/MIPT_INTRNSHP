@@ -52,8 +52,25 @@ def test_complete_d2_record_is_reproducible(tmp_path, monkeypatch):
 
 
 def test_reset_rotation_audit_uses_only_saved_frames():
-    curves = []
-    result = discovery.read(PUBLISHED / "peg-frames.tar.xz", curves=curves)
+    curves, episodes = [], []
+    result = discovery.read(PUBLISHED / "peg-frames.tar.xz", curves=curves, episodes=episodes)
+    assert len(episodes) == 276 and sum(r["executed"] for r in episodes) == 220
+    assert sum(r["attempted"] for r in episodes) == 220
+    assert sum(r["steps"] for r in episodes) == result["usage"]["steps"]
+    search = [r for r in episodes if r["panel"] == "search"]
+    assert len(search) == 240
+    assert all(r["policy"] for r in episodes if r["executed"])
+    assert all(r["lowest_tool_mm"] is None for r in search if not r["executed"])
+    assert sum(
+        r["slot"] <= 2 and r["first_failure"] == "grasp" and r["jaw_angle_deg"] is not None
+        for r in search
+    ) == sum(s["founder_grasp_angles"] for s in result["rows"])
+    assert sum(r["observer_place"] or 0 for r in search) == 45
+    assert all(r["observer_place"] is None for r in episodes if r["panel"] != "search")
+    assert (
+        sum(r["lifted_step"] is not None for r in search) == result["search_milestones"]["lifted"]
+    )
+    assert all(r["outcome"] is None for r in episodes if not r["attempted"])
     assert len(curves) == 30
     assert [(r["slot"], r["parent"]) for r in curves if r["eligible"]] == [(5, 3), (8, 5), (9, 3)]
     assert sum(r["success"] for r in curves) == 0

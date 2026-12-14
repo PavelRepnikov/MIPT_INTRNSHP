@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "collection": "../configs/peg-mechanism.json",
+  "hypothesis": "The advantage of grasp edits over placement edits is larger among flagged parents than among unflagged parents.",
+  "children": 2,
+  "min_unique_per_group": 1,
+  "scenes": [12, 13, 14, 15, 60, 61, 62, 63],
+  "seed": 20261214,
+  "budget": {
+    "episodes": 960,
+    "live_calls": 96,
+    "completion_tokens": 393216
+  }
+}
