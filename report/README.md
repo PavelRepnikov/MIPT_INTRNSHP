@@ -16,6 +16,25 @@ The same command checks the [interrupted second measurement](../experiments/REOB
 
 These checks establish consistency of the published records. Recomputing diagnoses for entire trajectories requires the original observation sequences. The full [journal audit and physics replay](../experiments/README.md#use-the-research-record) cover different levels of evidence.
 
+## Autonomous discovery journals
+
+The [discovery archives](../experiments/results/discovery/) contain original requests, recorded replies, source, reset frames, episode journals and checksums from development runs. Candidate code is untrusted. Keep it inside the isolated evaluator. A journal contains evaluator diagnostics for auditing. Neither those private records nor the API key are available to generated policies.
+
+The [offline checker](evidence.py) validates a fresh extraction against the manager's evidence digest and recomputes scores, selection, decisions, timing and costs. Verification does not call DeepSeek or start a simulator. It cannot confirm that a physics trace is genuine. For an independent check, repeat the recorded study on the pinned simulator. The second command leaves the verified files in a new directory.
+
+```bash
+uv run --locked python -m report.evidence verify experiments/results/discovery/assembly-probe.tar.xz
+uv run --locked python -m report.evidence verify experiments/results/discovery/assembly-probe.tar.xz --extract runs/check-assembly
+uv run --locked python -m experiments report runs/check-assembly
+```
+
+To repeat the [D2 search](../benchmarks/ASSEMBLY.md#autonomous-integration-trial) from saved replies, use the extracted `replay.json`. This runs the simulator without provider access. The manager checks the recorded requests and outcomes, including the selected checkpoint, hashes of actions and reset matching. Choose new output paths for subsequent runs.
+
+```bash
+uv run --locked python -m experiments run runs/check-assembly/replay.json --output runs/replay-assembly
+uv run --locked python -m experiments verify runs/replay-assembly --audit
+```
+
 ## Sensitivity to layout choice
 
 The original intervals resample paired search seeds while holding the eight scoring layouts fixed. We asked two additional questions after observing the results. How much does the mean change when we remove each layout in turn? How much does the spread change when we resample both seeds and layouts? All numbers below are differences in percentage points, first method minus second.

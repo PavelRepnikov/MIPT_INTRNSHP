@@ -48,7 +48,7 @@ The **same five layouts** (0, 2, 3, 23 and 42) supplied the votes for each fixed
 
 The [reproduction commands](HOUSING.md#reproduce-the-checks) now check both timings against the extended reference files. Removing the entry fields recovers every original measurement. The `--compare-clearance` option still computes just the terminal comparison. The `--placement-entry` audit includes both.
 
-For a new development search, enable `camera_clearance` and `placement_entry` together. Only the entry check determines votes in this mode. The unmodified terminal hold classification stays in the public evidence for interpretation. The [phase-only template](configs/peg-entry.json) estimates how often a new search would be eligible. It uses the same budget as the [terminal template](configs/peg-camera.json). Neither live pilot has run.
+For a new development search, enable `camera_clearance` and `placement_entry` together. Only the entry check determines votes in this mode. The unmodified terminal hold classification stays in the public evidence for interpretation. The [first independent pilot](FEASIBILITY.md#first-pilot) used the [entry configuration](configs/peg-entry.json) and the same budget as the [terminal template](configs/peg-camera.json).
 
 ```bash
 uv run --locked python -m experiments plan experiments/configs/peg-entry.json

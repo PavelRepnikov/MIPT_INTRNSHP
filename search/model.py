@@ -7,7 +7,7 @@ from benchmarks import deepseek
 from evaluator.prompts import policy_prompt
 
 from . import _check, program
-from .population import PEG_PROFILE
+from .population import PATCH_PROFILE, PEG_PROFILES
 
 MODEL = "deepseek-flash"
 SYSTEM = """You design sensor-based robot controllers. Return only Python source, no fences.
@@ -82,7 +82,7 @@ def request(
             "there. terminal_hold reports later slippage or occlusion separately. A missing "
             "entry fit gives no vote. The closest target_delta_mm can occur later."
         )
-    if prompt_profile == PEG_PROFILE:
+    if prompt_profile in PEG_PROFILES:
         contract += (
             "\nUse any of these public measurements as needed. robot.peg_opening("
             "obs, face, half, square=True) uses the known square cross section "
@@ -160,6 +160,23 @@ def request(
                 if phase
                 else "You may change any of the four function bodies."
             )
+    system = SYSTEM
+    if prompt_profile == PATCH_PROFILE and edit and edit["allowed"]:
+        # Preserve the same complete evidence, including the parent. The two
+        # branch requests still differ only in the final function name.
+        system = SYSTEM.replace(
+            "Provide exactly these four top-level definitions in a single complete proposal:",
+            "The host replaces one function in a program with these four signatures:",
+        )
+        parts[1] = (
+            "Review the complete parent and diagnose the failure. Return a single "
+            "replacement function. The host preserves every other byte of the program. "
+            "A failed edit costs a full slot. Do not repeat the same function."
+        )
+        parts[-1] = (
+            "Return exactly one full function definition, including its body, "
+            f"with signature def {edit['allowed']}(obs, mem, tick, cycle):"
+        )
     return {
         "model": MODEL,
         "thinking": {"type": "disabled"},
@@ -167,7 +184,7 @@ def request(
         "max_tokens": max_tokens,
         "stream": False,
         "messages": [
-            {"role": "system", "content": SYSTEM},
+            {"role": "system", "content": system},
             {"role": "user", "content": "\n\n".join(parts)},
         ],
     }

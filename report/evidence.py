@@ -1,0 +1,128 @@
+"""Publish and audit complete, offline development journals in reproducible tar.xz files."""
+
+import argparse
+import io
+import json
+import re
+import tarfile
+import tempfile
+from pathlib import Path
+
+from experiments import audit, branches, config, parents, records
+
+# Journal inputs and outputs only. Exclude credentials, locks, caches, edited
+# notes and generated web pages, even if they happen to be in the run folder.
+_ROOT = {
+    "manifest.json",
+    "design.json",
+    "inputs.json",
+    "results.json",
+    "replay.json",
+    "conclusion.json",
+    "timing.json",
+}
+_TREES = {"searches", "panels", "transcripts", "reservations"}
+_PRIVATE = re.compile(rb"sk-[a-zA-Z0-9_-]{20,}|DEEPSEEK_API_KEY\s*=|/(?:home|tmp)/")
+
+
+def _allowed(rel):
+    if rel.is_absolute() or any(p.startswith(".") for p in rel.parts):
+        return False
+    if len(rel.parts) == 1:
+        return rel.name in _ROOT
+    return bool(
+        rel.parts
+        and rel.parts[0] in _TREES
+        and (
+            rel.suffix == ".json"
+            or (rel.parent.name == "starts" and rel.suffix == ".bin" and rel.stem.isdigit())
+            or (rel.parts[0] == "searches" and rel.name == "program.py")
+        )
+    )
+
+
+def check(root):
+    """No connection to a provider. Candidate source remains inert data."""
+    if (root / "design.json").is_file():
+        result = branches._verified(root)
+        return {"paired": result["usage"], "estimates": result["estimates"]}
+    counts = audit.audit(root)
+    manifest, result = records.results(root)
+    spec = manifest["spec"]
+    plan, _ = config.read(root / "replay.json")
+    if not plan.recorded or plan.spec["replay"]["outcomes"] != result["outcomes"]:
+        raise ValueError("Missing or inconsistent zero-call replay")
+    summary = {
+        "experiment": spec["id"],
+        "commit": manifest["git"]["commit"],
+        "active_s": result["active_s"],
+        "verified": counts,
+        "usage": result["usage"],
+    }
+    if "phase" in spec["methods"]:
+        summary["parents"] = [
+            parents.collect(root, task)["summary"] for task in sorted(spec["tasks"])
+        ]
+    return summary
+
+
+def pack(root, output):
+    """Write only ordinary files and strip local uid, gid and modification time."""
+    expected = check(root)
+    files = [p for p in root.rglob("*") if _allowed(p.relative_to(root)) and p.is_file()]
+    # Place identical reset frames from multiple searches next to each other.
+    files.sort(key=lambda p: (p.suffix, p.name, str(p.relative_to(root))))
+    with tarfile.open(output, mode="x:xz", format=tarfile.USTAR_FORMAT) as tar:
+        for path in files:
+            if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+                raise ValueError("Unexpected link in experiment journal")
+            data = path.read_bytes()
+            if path.suffix != ".bin" and _PRIVATE.search(data):
+                raise ValueError(f"Check private content in {path.name}")
+            info = tarfile.TarInfo(path.relative_to(root).as_posix())
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    with tempfile.TemporaryDirectory() as temp:
+        actual = unpack(output, Path(temp) / "check")
+        if actual != expected:
+            raise ValueError("Published journal disagrees with local results")
+    return actual
+
+
+def unpack(archive, dest):
+    """Use a fresh destination and disallow links, special files and overwrites."""
+    dest.mkdir(parents=True, exist_ok=False)
+    with tarfile.open(archive, mode="r:xz") as tar:
+        for info in tar:
+            rel = Path(info.name)
+            if not info.isfile() or not _allowed(rel):
+                raise ValueError("Unexpected file in research archive")
+            target = dest / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with tar.extractfile(info) as src, target.open("xb") as dst:
+                dst.write(src.read())
+    return check(dest)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    save = commands.add_parser("pack", help="verify and package one complete journal")
+    save.add_argument("root", type=Path)
+    save.add_argument("output", type=Path)
+    read = commands.add_parser("verify", help="audit a journal without a provider or simulator")
+    read.add_argument("archive", type=Path)
+    read.add_argument("--extract", type=Path, help="retain the verified records in a new directory")
+    args = parser.parse_args()
+    if args.action == "pack":
+        summary = pack(args.root, args.output)
+    elif args.extract:
+        summary = unpack(args.archive, args.extract)
+    else:
+        with tempfile.TemporaryDirectory() as temp:
+            summary = unpack(args.archive, Path(temp) / "check")
+    print(json.dumps(summary, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

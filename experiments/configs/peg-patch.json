@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "peg-patch",
+  "mode": "live",
+  "hypothesis": "Asking for just the permitted phase reduces rejected mutations and yields more opportunities to choose a placement edit.",
+  "motivation": "Eight of thirty assigned replies were invalid in the first pilot. Change the response format only, preserve founder prompts, sample fresh model outputs and keep both the eligibility and voting rules fixed.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [710, 711, 712],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "camera_clearance": true,
+      "placement_entry": true,
+      "prompt_profile": "peg-patch-v2"
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 276,
+    "live_calls": 30,
+    "completion_tokens": 122880
+  }
+}

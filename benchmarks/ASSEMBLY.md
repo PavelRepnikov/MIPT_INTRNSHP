@@ -51,6 +51,16 @@ uv run --locked python -m benchmarks.compare_assembly runs/mimicgen
 
 ## Autonomous integration trial
 
+The [frozen probe](../experiments/configs/assembly-probe.json) ran locally at project revision `e915d9e` with `deepseek-flash`. The [verified journal](../experiments/results/discovery/assembly-probe.tar.xz) contains all three replies, including the first one that hit the 4,096-token limit. The second founder and its mutation each ran on both search layouts. The mutation won the sensor-based tie-break 398 to 395 after both scored zero. It also scored 0/2 on validation and 0/2 on the research panel.
+
+Across **ten assigned episodes**, two assignments were consumed by the truncated reply. All eight executions reached the 1,000-action horizon. The evaluator measured the tool within 60 mm of the insert on all eight. None established a two-pad grasp, lifted the insert or completed the assembly. The [selected program replay on layout 2](../experiments/results/discovery/assembly-2.mp4) illustrates the pickup failure. The camera fit at reset alone cannot close this gap.
+
+Three calls used 8,260 input and 10,894 output tokens. Active time was 146.8 s. An independent replay in a clean checkout without credentials reproduced all eight executions, with 8,000 actions and 8,008 state hashes in the audited trajectory records. The additional replay is excluded from discovery cost.
+
+To read the original costs and responses offline, follow the [journal instructions](../report/README.md#autonomous-discovery-journals).
+
+### Original design
+
 The [probe](../experiments/configs/assembly-probe.json) asks for two independent founders and one further proposal. Rank on two layouts, validate on two others and evaluate the selected program on two further development layouts. Report invalid proposals, reach, grasp, lift and joint success. The small panel tests the pipeline and cannot establish a success rate. There is no supplied controller.
 
 ```bash
