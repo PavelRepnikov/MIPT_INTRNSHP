@@ -1,0 +1,17 @@
+# Measuring the opening again after pickup
+
+## Development finding and prediction
+
+On the second [numerical study](EXPLORATION.md) scoring panel, no selected program inserted the peg on layout 20. Sixteen distinct selected programs all grasped and lifted it. The reset RGB-D estimate returned a peg and a fixture face but no opening center. Without a target, the controller has no pre-placement waypoint. We inspected the public reset observations from the five local grids and numerical designs, including their common layouts. We saw 15 missing opening estimates among 88 distinct layouts. All 15 had usable peg and fixture face estimates.
+
+The hypothesis is that some of those views improve when the robot has moved from its initial pose. A second observation might recover a missing target. The robot might still occlude the fixture, and a new fit could be inaccurate. Estimating a target is only an intermediate step toward insertion.
+
+## Fixed comparison before any new trials
+
+1. Use the already [published example](../README.md#try-a-selected-peg-controller), forward start, clearance seed 804, proposal 3. Its grip is at 55% of the estimated peg half length behind center and its axial shortfall is zero. Keep the unmodified program as the baseline. This choice predates the second numerical study.
+2. Change only the transport function. On the first transport tick, if the original target is missing and a face and peg size are available, attempt one new opening measurement from the current public base-camera depth frame. Reuse the reset estimate of the fixed face, the original peg dimensions and the existing four-edge support checks. Preserve the missing value if the fit fails. No extra movement, camera, time step or change to the original search records.
+3. Score both frozen programs once each on the same 112 development layouts. Use 0–3, 16–59 and 64–127. Exclude 4–15 and 60–63 for the proposed collection and branch scoring panels. This costs 224 local simulator episodes with the normal 100-command horizon and zero model requests. Include the 88 layouts inspected above and 24 layouts used in earlier ablations. None is a final test layout.
+4. Compare native success across all matched layouts. Report gains, losses and the number of changed command histories. Separately report results for the 15 previously observed missing targets, other missing targets and layouts with an initial target. Check that the latter retain identical commands and physical state hashes. Keep failures even when there is no change. Inspect whether scene 20 is recovered. An interrupted attempt stays charged.
+5. Freeze both program hashes and the code before simulation. Do not select variants by the new results. This is a human-proposed, post-hoc repair on reused development data. It cannot provide an independent generalization estimate or change the earlier comparisons.
+
+The 15 inspected layouts with missing opening estimates were 20, 29, 31, 37, 66, 70, 75, 80, 81, 88, 92, 93, 95, 103 and 111.
