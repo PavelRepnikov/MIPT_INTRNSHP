@@ -117,7 +117,10 @@ def _row(root, experiment, job, first):
         "invalid_restricted": sum(r["status"] == "invalid" for r in restricted),
         "retries": sum(r["operation"] == "repair" for r in history),
         "assigned": usage["charged_search"],
+        "attempted": usage["search_calls"],
         "executed": len(trials),
+        "interrupted": job["statuses"].count("interrupted"),
+        "unscored_trials": sum(len(r["trials"]) for r in history if r["status"] == "interrupted"),
         "near": milestones.get(prefix + "near", 0),
         "grasped": milestones.get(prefix + "grasped", 0),
         "lifted": milestones.get(prefix + "lifted", 0),
@@ -131,14 +134,20 @@ def _row(root, experiment, job, first):
         "stable_place_failures": sum(
             bool(d.get("stable")) for d in diagnoses if d["first"] == "place"
         ),
-        "votes": sum(r["grasp_votes"] for r in candidates) if clearance else None,
+        "votes": sum(
+            bool(d.get("stable")) and d.get("clearance", {}).get("result") == "redirect"
+            for d in diagnoses
+            if d["first"] == "place"
+        )
+        if clearance
+        else None,
         "qualifying_candidates": sum(r["phase"] == "place" for r in candidates),
         "fresh": len(decisions),
         "eligible": sum(d["eligible"] for d in decisions),
         "flags": sum(d["flagged"] for d in decisions) if clearance else None,
         "first_parent": first["parent"] if first else None,
         "first_flag": int(first["flagged"]) if first and clearance else None,
-        "search_successes": sum(t["outcome"] == "success" for t in trials),
+        "search_successes": sum(r["successes"] for r in history),
         "selected": job["research"]["slot"],
         "validation_wins": sum(p["validation"]["successes"] for p in job["curve"]),
         "validation_trials": usage["charged_validation"],
@@ -151,8 +160,48 @@ def _row(root, experiment, job, first):
     }
 
 
+def _sensitivity(rows):
+    """Keep the repeated-decision estimand while omitting one whole search at a time."""
+    flagged = sum(r["flags"] for r in rows)
+    eligible = sum(r["eligible"] for r in rows)
+    return {
+        str(r["seed"]): (flagged - r["flags"]) / (eligible - r["eligible"])
+        if eligible > r["eligible"]
+        else None
+        for r in rows
+    }
+
+
+def project(rows, searches):
+    """Pilot plug-in forecast under independent draws, including zero-yield searches."""
+    if not rows or searches < 1 or len({(r["study"], r["task"]) for r in rows}) != 1:
+        raise ValueError("Choose one task and sampling version and a positive search count")
+    if any(row["flags"] is None for row in rows):
+        raise ValueError("Task has no clearance intervention")
+    flagged = sum(r["first_flag"] == 1 for r in rows) / len(rows)
+    other = sum(r["first_flag"] == 0 for r in rows) / len(rows)
+    empty = sum(r["first_flag"] is None for r in rows) / len(rows)
+    # Cap each count at two. This avoids an independence assumption between the
+    # two mutually exclusive outcomes within a single search.
+    mass = Counter({(0, 0): 1.0})
+    for _ in range(searches):
+        changes = Counter()
+        for (f, u), p in mass.items():
+            changes[f, u] += p * empty
+            changes[min(2, f + 1), u] += p * flagged
+            changes[f, min(2, u + 1)] += p * other
+        mass = changes
+    return {
+        "new_searches": searches,
+        "expected_flagged": searches * flagged,
+        "expected_unflagged": searches * other,
+        "one_each": sum(p for (f, u), p in mass.items() if f and u),
+        "two_each": mass[2, 2],
+    }
+
+
 def _task(root, name, task, jobs, curves):
-    cohort = parents.collect(root, task)
+    cohort = parents.collect(root, task, allow_interrupted=True)
     first = {s["job"]: s["first"] for s in cohort["searches"]}
     rows = [_row(root, name, j, first[j["key"]]) for j in jobs]
     edits, checks = Counter(), Counter()
@@ -180,6 +229,7 @@ def _task(root, name, task, jobs, curves):
         "fresh_phases": dict(edits),
         "search_trial_checks": dict(checks) if clearance else None,
         "decisions": cohort["summary"]["all_decisions"] if clearance else None,
+        "flag_rate_without_search": _sensitivity(rows) if clearance else None,
         "first": cohort["summary"]["first_eligible"] if clearance else None,
     }, rows
 
@@ -198,6 +248,8 @@ def study(root, *, curves=None):
         "id": spec["id"],
         "revision": manifest["git"]["commit"],
         "active_s": result["active_s"],
+        "partial_time": result["partial_time"],
+        "replayable": result["replayable"],
         "usage": result["usage"],
         **(next(iter(by_task.values())) if len(by_task) == 1 else {"tasks": by_task}),
         "rows": rows,
@@ -216,9 +268,21 @@ def main():
     parser.add_argument("archives", type=Path, nargs="+")
     parser.add_argument("--csv", type=Path, help="write one row per search, keeping zero yields")
     parser.add_argument("--curves", type=Path, help="write outcomes and cumulative maxima by slot")
+    parser.add_argument(
+        "--project",
+        type=int,
+        help="project first-parent counts in N new searches for each task separately",
+    )
     args = parser.parse_args()
     curves = []
     studies = [read(archive, curves=curves) for archive in args.archives]
+    if args.project is not None:
+        for s in studies:
+            for name, summary in s.get("tasks", {s.get("task"): s}).items():
+                if summary["first"] is not None:
+                    summary["projection"] = project(
+                        [r for r in s["rows"] if r["task"] == name], args.project
+                    )
     if len({s["id"] for s in studies}) != len(studies):
         raise ValueError("Each study may appear only once")
     for output, rows in (

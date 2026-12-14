@@ -48,22 +48,26 @@ def check(root):
     if (root / "design.json").is_file():
         result = branches._verified(root)
         return {"paired": result["usage"], "estimates": result["estimates"]}
-    counts = audit.audit(root)
+    counts = audit.audit(root, allow_interrupted=True)
     manifest, result = records.results(root)
     spec = manifest["spec"]
-    plan, _ = config.read(root / "replay.json")
-    if not plan.recorded or plan.spec["replay"]["outcomes"] != result["outcomes"]:
-        raise ValueError("Missing or inconsistent zero-call replay")
+    if result["replayable"]:
+        plan, _ = config.read(root / "replay.json")
+        if not plan.recorded or plan.spec["replay"]["outcomes"] != result["outcomes"]:
+            raise ValueError("Missing or inconsistent zero-call replay")
     summary = {
         "experiment": spec["id"],
         "commit": manifest["git"]["commit"],
         "active_s": result["active_s"],
+        "partial_time": result["partial_time"],
+        "replayable": result["replayable"],
         "verified": counts,
         "usage": result["usage"],
     }
     if "phase" in spec["methods"]:
         summary["parents"] = [
-            parents.collect(root, task)["summary"] for task in sorted(spec["tasks"])
+            parents.collect(root, task, allow_interrupted=True)["summary"]
+            for task in sorted(spec["tasks"])
         ]
     return summary
 
@@ -106,7 +110,7 @@ def unpack(archive, dest):
     return check(dest)
 
 
-def _cost(root):
+def _cost(root, checked):
     """Keep the original assigned slots and exclude all verification replays."""
     if (root / "design.json").exists():
         design = logs.read(root / "design.json")["design"]
@@ -115,6 +119,8 @@ def _cost(root):
         name = design["collection"]["id"] + "-branches"
         assigned = usage["charged"]
         executed = usage["episodes"]
+        attempted = usage["attempted"]
+        interrupted = usage["statuses"].get("interrupted", 0)
         actions = usage["actions"]
         seconds = result["timing"]["active_s"]
         partial = result["timing"]["partial"]
@@ -125,7 +131,9 @@ def _cost(root):
         usage = result["usage"]
         panels = ("search", "validation", "research")
         assigned = sum(usage[f"charged_{p}"] for p in panels)
-        executed = sum(usage[f"{p}_calls"] for p in panels)
+        attempted = sum(usage[f"{p}_calls"] for p in panels)
+        executed = checked["verified"]["episodes"]
+        interrupted = usage["interrupted"]
         actions = usage["steps"]
         seconds = result["active_s"]
         partial = result.get("partial_time", False)
@@ -133,7 +141,9 @@ def _cost(root):
     return {
         "study": name,
         "assigned": assigned,
+        "attempted": attempted,
         "executed": executed,
+        "interrupted_batches": interrupted,
         "actions": actions,
         "requests": usage["live_calls"],
         "unknown_usage": usage["unknown_usage"],
@@ -153,8 +163,8 @@ def index(archives, *, html=None, costs=None):
         parent = Path(work)
         for i, archive in enumerate(archives):
             root = parent / str(i)
-            unpack(archive, root)
-            rows.append(_cost(root))
+            checked = unpack(archive, root)
+            rows.append(_cost(root, checked))
         if not rows or len({r["study"] for r in rows}) != len(rows):
             raise ValueError("Provide each distinct study once")
         if html:

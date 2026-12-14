@@ -107,6 +107,19 @@ td button {font-size:13px;padding:0;background:transparent;display:flex;gap:11px
 td button:before {content:"";width:6px;height:6px;border:solid #687887;border-width:2px 2px 0 0;transform:rotate(45deg)}
 td button[aria-expanded=true]:before {transform:rotate(135deg)}
 .detail>td {padding:14px 22px;background:#f7fafb}
+#discovery {margin:0 0 16px}
+#proposal-grid td,#proposal-grid th {padding:4px 3px;text-align:center}
+#proposal-grid th:first-child {text-align:left;padding-left:22px}
+#proposal-grid td:last-child,#proposal-grid th:last-child {text-align:left;padding-left:15px;padding-right:20px}
+#proposal-grid button {display:block;width:100%;min-width:30px;font:12px var(--mono);border-radius:4px;min-height:26px}
+#proposal-grid button:before {display:none}
+#proposal-grid button:focus-visible {outline-offset:0}
+#proposal-grid button:hover,#proposal-grid button[data-current] {box-shadow:inset 0 0 0 2px var(--ink)}
+#discovery .panel-head {gap:6px;padding-bottom:5px}
+#progress-guide {padding:0 22px 14px}
+#proposal-tip {display:block;margin:10px 22px 16px;color:var(--ink);font-size:13px}
+#proposal-grid tbody th {font:12px var(--mono);color:var(--ink);background:white}
+#proposal-grid .recommend {color:#92400e;font-weight:650}
 .detail table {font-size:12px;background:white;border:1px solid var(--line);margin:9px 0}
 .detail td,.detail th {padding:7px 12px}
 .detail p {font-size:12px;line-height:1.6;white-space:normal}
@@ -196,6 +209,14 @@ tr[data-selected] {color:var(--accent);background:#eaf7f3}
       <div id="alert" hidden></div>
       <div id="note" hidden></div>
       <div class="totals" id="totals" aria-label="Entire experiment"></div>
+      <section id="discovery" class="panel table-panel" hidden>
+        <div class="panel-head"><h2>Autonomous proposals</h2><p class="small" id="opportunities"></p></div>
+        <p id="progress-guide" class="small"></p>
+        <div class="scroll" role="region" aria-label="Search progress by proposal" tabindex="0">
+          <table id="proposal-grid" aria-describedby="progress-guide"></table>
+        </div>
+        <output id="proposal-tip"></output>
+      </section>
       <div class="plots">
         <section class="panel">
           <div class="panel-head"><h2>Best validation success</h2>
@@ -334,7 +355,7 @@ function select(index) {
   option($("seed"),"","All seeds");
   r.seeds.forEach(s=>option($("seed"),s,s));
   const stats=[
-    ["Proposals",ratio(r.proposals,r.total)],["Episodes run",ratio(calls(r.cost),r.budget.episodes)],
+    ["Proposals",ratio(r.proposals,r.total)],["Episodes attempted",ratio(calls(r.cost),r.budget.episodes)],
     ["Live requests",format(r.cost.live_calls)],["Active time",(r.partial_time?"≥ ":"")+elapsed(r.active_s)]
   ];
   $("totals").replaceChildren();
@@ -403,9 +424,61 @@ function filterResults() {
     r.mode==="recorded"?"Replays reuse recorded proposals. ":"";
   show("foot","The totals above the charts cover the entire run. Charts and rows use the selected task and seeds. "+
     qualifier+"Area integrates best validation success over the charged search budget. Redirects count grasp edits among eligible placement decisions.");
+  renderDiscovery();
   renderLayouts();
   renderRows();
   plot();
+}
+function renderDiscovery() {
+  const rows=state.rows;
+  const available=rows.length && rows.every(j=>j.progress);
+  $("discovery").hidden=!available;
+  if(!available) return;
+  const clearance=rows[0].has_clearance;
+  const batch=run().tasks[rows[0].task].search;
+  const edits=rows.flatMap(j=>j.edits), eligible=edits.filter(e=>e.eligible);
+  const flagCount=eligible.filter(e=>e.flagged).length;
+  const firsts=rows.map(j=>j.edits.find(e=>e.eligible)).filter(Boolean);
+  const facts=[ratio(eligible.length,edits.length)+" eligible decisions",ratio(firsts.length,rows.length)+" searches with a parent"];
+  if(clearance) facts.push(eligible.length?ratio(flagCount,eligible.length)+" flagged":"Flag rate undefined");
+  show("opportunities",facts.join("  ·  "));
+  show("progress-guide","Cells count layouts reaching placement out of "+batch+" per proposal. A star marks native success. A dash marks an unscored proposal. "+
+    (clearance?"The final column shows the first eligible parent and the clearance recommendation. Phase-only edits always keep placement on these decisions.":
+    "D2 has no validated clearance check. The final column shows the first parent eligible for a placement edit."));
+  const table=$("proposal-grid");
+  table.replaceChildren();
+  const top=make(make(table,"thead"),"tr");
+  ["Seed",...rows[0].progress.map(p=>p.slot),"First parent"].forEach(t=>make(top,"th",t).scope="col");
+  const body=make(table,"tbody");
+  let active;
+  show("proposal-tip","Choose a cell to inspect the proposal, its parent and its score.");
+  for(const j of rows) {
+    const tr=make(body,"tr");
+    make(tr,"th",j.seed).scope="row";
+    for (const p of j.progress) {
+      const e=j.edits.find(e=>e.slot===p.slot);
+      const desc=["Seed "+j.seed,"proposal "+p.slot,
+        p.parent?p.operation+" from "+p.parent:"founder",p.status];
+      if(p.reached!==null) desc.push(p.reached+" reached placement",p.successes+" solved");
+      if(e) desc.push(e.allowed?"edit "+e.allowed:"unrestricted edit");
+      if(e?.eligible && clearance) desc.push(ratio(e.votes,e.failures)+" grasp votes",e.flagged?"flagged":"unflagged");
+      const b=make(make(tr,"td"),"button",p.reached===null?"—":p.reached+(p.successes?"*":""));
+      b.title=desc.join("  ·  ");
+      b.setAttribute("aria-label",b.title);
+      const t=p.reached/batch;
+      b.style.background=p.reached===null?"#f7f7f7":t<.5?"hsl(165 43% "+(95-45*t)+"%)":"hsl(171 67% "+(40-18*t)+"%)";
+      b.style.color=t>=.5?"white":"#16353b";
+      b.onclick=b.onfocus=b.onmouseenter=()=>{
+        if(active) active.removeAttribute("data-current");
+        active=b;
+        b.setAttribute("data-current","");
+        show("proposal-tip",b.title);
+      };
+    }
+    const first=j.edits.find(e=>e.eligible);
+    const advice=clearance?(first?.flagged?" · grasp":" · place"):"";
+    make(tr,"td",first?"Slot "+first.parent+advice:"None",clearance && first?.flagged?"recommend":"");
+  }
 }
 function renderLayouts() {
   const r=run(), layouts=r.layouts[$("task").value];
@@ -549,7 +622,8 @@ function expand(cell,job) {
   if(job.edits.length) {
     make(cell,"p","Each new edit uses the chosen parent’s search trials. A flag indicates a recommendation to change the grip.");
     subtable(cell,["Slot","Parent","First failure","Grasp votes","Flag","Random draw","Permission"],
-      job.edits.map(e=>[e.slot,e.parent,e.phase,e.votes,e.flagged?"Yes":"No",e.draw===null?"—":e.draw.toFixed(3),e.allowed||"Unrestricted"]));
+      job.edits.map(e=>[e.slot,e.parent,e.phase,job.has_clearance===false?"—":e.votes,
+        job.has_clearance===false || !e.eligible?"—":e.flagged?"Yes":"No",e.draw===null?"—":e.draw.toFixed(3),e.allowed||"Unrestricted"]));
   }
 }
 function renderRows() {
@@ -580,10 +654,16 @@ function renderRows() {
 }
 function download() {
   const fields=["task","method","seed","selected_at","program_slot","research_successes","research_episodes","validation_rate",
-    "research_rate","normalized_area","eligible","redirected","episodes_run","input_tokens","output_tokens"];
-  const rows=state.rows.map(j=>[j.task,j.method,j.seed,j.selected_at,j.research.slot,j.research.successes,
+    "research_rate","normalized_area","eligible","redirected","attempted_episodes","input_tokens","output_tokens",
+    "fresh_decisions","flagged","first_eligible_parent","first_flag"];
+  const rows=state.rows.map(j=>{
+    const first=j.edits.find(e=>e.eligible);
+    return [j.task,j.method,j.seed,j.selected_at,j.research.slot,j.research.successes,
     j.research.episodes,j.validation_rate,j.research_rate,j.auc,j.edits.filter(e=>e.eligible).length,
-    j.edits.filter(e=>e.redirected).length,calls(j.cost),j.cost.input_tokens,j.cost.output_tokens]);
+    j.edits.filter(e=>e.redirected).length,calls(j.cost),j.cost.input_tokens,j.cost.output_tokens,
+    j.edits.length,j.has_clearance===false?"":j.edits.filter(e=>e.flagged).length,first?.parent??"",
+    !first || j.has_clearance===false?"":Number(first.flagged)];
+  });
   const csv=[fields,...rows].map(row=>row.join(",")).join("\r\n")+"\r\n";
   const link=document.createElement("a");
   link.download=run().id+"-"+$("task").value+"-"+($("seed").value||"all")+".csv";

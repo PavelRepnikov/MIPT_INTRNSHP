@@ -5,6 +5,7 @@ import csv
 import json
 import tempfile
 from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 
 from evaluator import recording
@@ -14,6 +15,22 @@ from search import evaluation, logs
 from search.resets import MatchedStarts
 
 from . import evidence
+
+
+def _prompt_hashes(prompts):
+    """Check that the *only* change is the final permission, including model settings."""
+    alternate = deepcopy(prompts["grasp"])
+    message = alternate["messages"][-1]
+    head, name, tail = message["content"].rpartition("grasp")
+    if not name or tail not in (
+        "(obs, mem, tick, cycle):",
+        ". Preserve all other functions exactly.",
+    ):
+        raise ValueError("Missing grasp permission")
+    message["content"] = head + "place" + tail
+    if alternate != prompts["place"]:
+        raise ValueError("Branch requests differ beyond the editable phase")
+    return {phase: logs.digest(request) for phase, request in prompts.items()}
 
 
 def _receipt(sample, root, design):
@@ -35,6 +52,7 @@ def _receipt(sample, root, design):
         if first:
             block = cohort["evidence"][first["evidence"]]
             row["placement_failures"] = block["review"]["first_failures"]["place"]
+            row["prompt_sha256"] = _prompt_hashes(block["prompts"])
         searches.append(row)
     return {
         "schema": 1,
@@ -138,6 +156,24 @@ def verify(sample, root, design, prediction):
         "output_tokens": s["live_output_tokens"] + usage["output_tokens"],
         "active_s": search["active_s"] + results["timing"]["active_s"],
     }
+    summary = {
+        "design_sha256": receipt["design_sha256"],
+        "collection": results["collection"],
+        "paired": usage,
+        "paired_time": results["timing"],
+        "combined": combined,
+        "phase": _outcomes(trials),
+        "by_prediction": {
+            group: _outcomes([t for t in trials if bool(t["flagged"]) == flag])
+            for group, flag in (("flagged", True), ("unflagged", False))
+        },
+        "estimates": results["estimates"],
+    }
+    return summary, strata, trials
+
+
+def _outcomes(trials):
+    """Keep evaluator-only milestones separate from the primary native estimates."""
     by_phase = {}
     for phase in ("parent", "grasp", "place"):
         subset = [t for t in trials if t["phase"] == phase]
@@ -148,16 +184,7 @@ def verify(sample, root, design, prediction):
             "milestones": dict(Counter(m for t in subset for m in t["milestones"].split(",") if m)),
             "successes": sum(t["success"] for t in subset),
         }
-    summary = {
-        "design_sha256": receipt["design_sha256"],
-        "collection": results["collection"],
-        "paired": usage,
-        "paired_time": results["timing"],
-        "combined": combined,
-        "phase": by_phase,
-        "estimates": results["estimates"],
-    }
-    return summary, strata, trials
+    return by_phase
 
 
 def _export(folder, summary, searches, trials):

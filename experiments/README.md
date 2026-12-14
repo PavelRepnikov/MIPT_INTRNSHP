@@ -29,6 +29,8 @@ uv run --locked python -m experiments run experiments/configs/peg-replay.json
 
 ## Interactive dashboard
 
+The [autonomous discovery dashboard](results/discovery/searches.html) follows the independent coding-agent searches. Choose a study, a task and a seed. In **Autonomous proposals**, select a cell to inspect the proposal's parent, permission, outcome, placement arrivals and grasp votes. Each column represents one proposal, including unsuccessful ones. The last column gives the first eligible parent in each search and the permission the clearance rule would have chosen, when available. [Regenerate the page](../report/README.md#autonomous-discovery-journals) from the published journals without credentials.
+
 [Download the nine-run snapshot](results/development.html) and open it locally, or generate a snapshot of your own runs. The example contains two recorded pilots, three local grids, two [initial numerical runs](NUMERIC.md#paired-results) and two [adaptive runs](EXPLORATION.md#paired-results). The [interrupted forward record](EXPLORATION.md#original-forward-record) is separate. The fixed panels cover [grip and wrist refitting](HOUSING.md), [individual edits](EDITS.md), [a second opening measurement](REOBSERVATION.md) and [partly visible openings](SQUARE.md).
 
 ```bash

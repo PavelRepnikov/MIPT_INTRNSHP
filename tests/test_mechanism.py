@@ -5,10 +5,53 @@ import json
 import pytest
 
 from experiments import branches
-from report import evidence, mechanism
-from search import logs
+from report import evidence, mechanism, recheck
+from search import evaluation, logs
 from tests.test_branches import collect, design, local  # noqa: F401
 from tests.test_repair import change
+
+
+def test_matched_permissions_cover_prompts_and_settings():
+    prompts = {}
+    for phase in ("grasp", "place"):
+        user = f"Parent contains def grasp. Return def {phase}(obs, mem, tick, cycle):"
+        prompts[phase] = {"messages": [{"content": user}], "temperature": 0.5}
+    original = json.dumps(prompts)
+    assert mechanism._prompt_hashes(prompts) == {k: logs.digest(v) for k, v in prompts.items()}
+    assert json.dumps(prompts) == original
+    prompts["place"]["temperature"] = 0.6
+    with pytest.raises(ValueError, match="beyond the editable phase"):
+        mechanism._prompt_hashes(prompts)
+    prompts["place"]["temperature"] = 0.5
+    prompts["place"]["messages"][0]["content"] = (
+        "extra " + prompts["place"]["messages"][0]["content"]
+    )
+    with pytest.raises(ValueError, match="beyond the editable phase"):
+        mechanism._prompt_hashes(prompts)
+
+
+def test_isolated_recheck_matches_evidence_and_never_charges(tmp_path, local, monkeypatch):  # noqa: F811
+    calls, _ = local
+    _, sample, _ = collect(tmp_path, local, design())
+    job = logs.read(sample / "results.json")["jobs"][0]["key"]
+    before = evidence.check(sample)
+    repeat = recheck.repeat(sample, job, 1)
+    assert [r["matched_original"] for r in repeat["trials"]] == [True, True]
+    assert recheck.repeat(sample, job, 1, scene=1)["trials"] == repeat["trials"][1:]
+    with pytest.raises(ValueError, match="search scene"):
+        recheck.repeat(sample, job, 1, scene=3)
+    original = evaluation.evaluate
+
+    def altered(*args, **kwargs):
+        trial = original(*args, **kwargs)
+        trial["episode"]["outcome"] = "different"
+        return trial
+
+    monkeypatch.setattr(evaluation, "evaluate", altered)
+    with pytest.raises(ValueError, match="diverged"):
+        recheck.repeat(sample, job, 1, scene=0)
+    assert evidence.check(sample) == before
+    assert len(calls) == 2
 
 
 def test_binding_before_generation_and_offline_verification(tmp_path, local):  # noqa: F811
@@ -37,6 +80,8 @@ def test_binding_before_generation_and_offline_verification(tmp_path, local):  #
     summary, parents, trials = mechanism.verify(sample, restored, plan, prediction)
     assert len(trials) == 10 and len(parents) == 1
     assert summary["phase"]["grasp"]["successes"] == 2
+    assert summary["by_prediction"]["flagged"] == summary["phase"]
+    assert summary["by_prediction"]["unflagged"]["grasp"]["assigned"] == 0
     assert parents[0]["grasp_recovered"] == 2
     assert summary["combined"]["assigned"] == 17
     assert summary["combined"]["live_calls"] == 6

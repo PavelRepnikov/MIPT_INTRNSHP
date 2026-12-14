@@ -49,7 +49,7 @@ def _evidence(folder, cfg, decision):
     }
 
 
-def collect(root: Path, task=None):
+def collect(root: Path, task=None, *, allow_interrupted=False):
     """Keep zero-yield searches, count repeated sources and never pool different tasks."""
     manifest, result = records.results(root)
     plan = config.build(manifest["spec"])
@@ -59,7 +59,7 @@ def collect(root: Path, task=None):
         raise ValueError("Choose one --task from the experiment")
     if "phase" not in plan.spec["methods"]:
         raise ValueError("Parent collection requires a phase-only arm")
-    audit.audit(root)
+    audit.audit(root, allow_interrupted=allow_interrupted)
     configs = {job.key: job.config for job in plan.jobs}
     jobs = [j for j in result["jobs"] if j["method"] == "phase" and j["task"] == task]
     selections, evidence = [], {}
