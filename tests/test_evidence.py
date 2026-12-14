@@ -51,6 +51,36 @@ def test_complete_d2_record_is_reproducible(tmp_path, monkeypatch):
         evidence.check(root)
 
 
+def test_reset_rotation_audit_uses_only_saved_frames():
+    curves = []
+    result = discovery.read(PUBLISHED / "peg-frames.tar.xz", curves=curves)
+    assert len(curves) == 30
+    assert [(r["slot"], r["parent"]) for r in curves if r["eligible"]] == [(5, 3), (8, 5), (9, 3)]
+    assert sum(r["success"] for r in curves) == 0
+    assert sum(r["place"] for r in curves) == 45
+    assert curves[1]["best_place"] == 0 and curves[2]["best_place"] == 1
+    assert curves[-1]["best_place"] == 0 and curves[-1]["assigned"] == 80
+    near, far = zip(*result["reset_turns_deg"].values(), strict=True)
+    assert (len(near), min(near), max(near), min(far), max(far)) == (8, 4, 60, 121, 177)
+    assert sum(r["founder_grasp_angles"] for r in result["rows"]) == 22
+    assert sum(r["founder_angles_over_45"] for r in result["rows"]) == 20
+    assert result["decisions"]["unique_eligible"] == 2
+    assert result["first"]["unique_sources"] == 1
+
+
+def test_attributed_costs_exclude_verification_and_reject_duplicate_runs(tmp_path):
+    examples = [PUBLISHED / f"{name}.tar.xz" for name in ("assembly-probe", "peg-frames")]
+    html, costs = tmp_path / "study.html", tmp_path / "study.csv"
+    totals = evidence.index(examples, html=html, costs=costs)
+    assert totals["requests"] == 33 and totals["unknown_usage"] == 0
+    assert totals["assigned"] == 286 and totals["executed"] == 228
+    assert totals["actions"] == 30000 and totals["ik_calls"] == 455
+    assert all(p.name.split(".")[0] in html.read_text() for p in examples)
+    assert len(costs.read_text().splitlines()) == 3
+    with pytest.raises(ValueError, match="distinct study"):
+        evidence.index([examples[0], examples[0]])
+
+
 @pytest.mark.parametrize(
     "name", ["../outside", "panels/../../outside.json", "/tmp/file.json", ".env"]
 )

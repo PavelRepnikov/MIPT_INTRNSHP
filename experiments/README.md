@@ -61,6 +61,9 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Step 7 sampling plan](FEASIBILITY_PLAN.md) with [pre-placement measurements](configs/peg-entry.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Single-function pilot](FEASIBILITY.md#second-pilot-plan) with [fresh founders](configs/peg-patch.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Pose timing and frame checks](FEASIBILITY.md#third-pilot-plan) in [the third pilot](configs/peg-frames.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
+| [Three founders and ranking on arrivals](FEASIBILITY.md#fourth-pilot-plan) in [the fourth pilot](configs/peg-arrivals.json) | 1 × 1 × 9 × 10 | 720 + 72 + 36 | 90 |
+| [Wrist symmetry and dimensions](FEASIBILITY.md#fifth-pilot-plan) in [the fifth pilot](configs/peg-symmetry.json) | 1 × 1 × 12 × 10 | 960 + 96 + 48 | 120 |
+| [Separate checks on kits, ToolHang and D2](OBJECTS.md) with [two new founders](configs/object-discovery.json) | 3 × 1 × 3 × 6 | 216 + 36 + 18 | 54 |
 | [MimicGen assembly probe](../benchmarks/ASSEMBLY.md#autonomous-integration-trial) | 1 × 1 × 1 × 3 | 6 + 2 + 2 | 3 |
 | [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
 | [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |
@@ -78,6 +81,8 @@ The live designs are starting points for [feasibility work](../docs/PROTOCOL.md#
 | `mode` | `recorded` requires a complete transcript for every job. `live` requires an explicit `--live` on start and resume. `local` runs a [fixed grid](ATTACHMENT.md) or an [adaptive numerical search](NUMERIC.md). |
 | `peg_start` | For numerical searches use `forward` or `short`. Requires one founder, both camera options and at most nine proposal slots. Each editable parameter has nine possible values. |
 | `tasks` | Map task IDs to three disjoint, nonempty lists of development seeds. Each task gets its own panels. All methods and repetitions share them. |
+| `prompt_profile` | Optional task setting for autonomous discovery. [Peg versions](FEASIBILITY.md) require placement entry. [Kits, ToolHang and D2](OBJECTS.md) use `object-frames-v1`. Single-function replies are spliced into the anchor and checked against the complete program. |
+| `rank_arrivals` | Optional peg setting with placement entry. On equal native scores rank by the number of trials where the observer reached placement, then progress and earlier slot. Default false. |
 | `camera_clearance` | Optional boolean inside the peg task. Include the wrist camera in [development repair geometry](../search/REPAIR.md#camera-housing) and explain its size and sensor timing to every method. Default false. |
 | `placement_entry` | Optional boolean inside the peg task. Requires `camera_clearance`. Use [two fits before placement](ENTRY.md) for all clearance votes. Default false. |
 | `methods`, `baseline` | List unique method names and choose one of them as the comparison baseline. Use `legacy` alone for the original Step 5 tapes. |
@@ -184,6 +189,8 @@ uv run --locked python -m experiments branches verify runs/branches/peg
 ```
 
 The runner randomizes the request order within each parent using the design seed. Every child starts from the original source. Generation finishes before any scoring. Use `--stop-after N` to pause at an absolute number of child requests. Repeat the run command without the bound to resume. A missing reply stays charged and is never resent. The offline verification command checks the sealed evidence and recomputes outcomes, charges and estimates from the journals.
+
+For publication use [the prediction and replay tool](../report/mechanism.py) to record the full design digest and every search's first eligible decision before generation. The verifier compares them with both archived studies. Unfinished runs require their original code. A completed study can be audited after a revision if the same decisions, scores and costs reconstruct exactly.
 
 **Reading `results.json`.** Each candidate has a status and list of solved layouts. Each parent has the two rates, their difference, changes from the unchanged parent and counts of failures recovered and successes lost. Invalid edits, duplicate children within the same parent and failed proposals retain their assignments and score zero. The same source selected by different searches gets a fresh set of edits for each search. If any reply or scoring batch is interrupted, the budget record remains available and the overall estimates are withheld.
 

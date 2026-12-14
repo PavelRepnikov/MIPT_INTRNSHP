@@ -1,6 +1,6 @@
 # Step 7 · Can autonomous searches supply parents for paired edits?
 
-[Per-search counts](results/discovery/searches.csv) · [Offline analysis](../report/discovery.py) · [Sampling and stopping](FEASIBILITY_PLAN.md)
+[Per-search counts](results/discovery/searches.csv) · [Per-proposal progress](results/discovery/curves.csv) · [Offline analysis](../report/discovery.py) · [Sampling and stopping](FEASIBILITY_PLAN.md)
 
 The [sampling plan](FEASIBILITY_PLAN.md) defines an opportunity as a fresh mutation where the phase-only rule B selects `place`. A flagged opportunity is one for which geometry-aware rule C would choose `grasp` instead. B controls the experiments. C is observed on the same evidence. A failed trial with a vote is only one part of a decision.
 
@@ -88,3 +88,43 @@ The first-parent criterion still fails. In search 719 both slot 2 and slot 3 ear
 In [peg-arrivals](configs/peg-arrivals.json) start nine new ten-slot searches at seeds 728–736, with a different order of the same three founder prompts in each rotation. Every search now receives all three prompts. The archive retains two distinct behaviors. After native successes, [rank](../search/population.py) by the number of trials where the public observer reached `place`, then progress and earlier slot. A call to `place` by itself earns no credit. Ranking ignores votes and private milestones. The original weighting gives the higher ranked of two parents twice the selection probability of the second. This tests the combined sampling procedure. It cannot isolate the effect of archive size, founder count or ranking alone.
 
 Keep the third pilot prompt, single-function format, B decisions, eligibility, clearance thresholds, panel assignments, checkpoints and [gate](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling). The larger sample gives three replications per rotation. Keep all searches even if both kinds of parents appear early. Limit this separate pilot to 90 requests, 368,640 output tokens and 828 assigned episodes. Estimate the intervention rate only from this pilot if it qualifies.
+
+### Fourth pilot result
+
+At `881406e` the [nine searches](results/discovery/peg-arrivals.tar.xz) produced **26 eligible decisions in 56 fresh mutations, with zero flags**. B requested two perception, 28 grasp and 26 placement edits. There were 27 founders and seven repairs. Five independent searches supplied a first parent. Repeated selections of nine different sources accounted for the 26 opportunities. The empirical D probability of 0/26 gives the same choice as B on every placement. With no flagged parent the comparison cannot proceed from this version.
+
+| Seed | Search trials executed / assigned | Called `place` | Reached placement | Stable entry | Votes | Eligible decisions | First parent |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 728 | 80/80 | 72 | 56 | 0 | 0 | 6 | 3 |
+| 729 | 64/80 | 40 | 0 | 0 | 0 | 0 | — |
+| 730 | 64/80 | 64 | 0 | 0 | 0 | 0 | — |
+| 731 | 80/80 | 80 | 27 | 16 | 0 | 0 | — |
+| 732 | 56/80 | 48 | 7 | 1 | 0 | 0 | — |
+| 733 | 80/80 | 48 | 42 | 24 | 18 | 5 | 5 |
+| 734 | 80/80 | 80 | 25 | 20 | 0 | 4 | 3 |
+| 735 | 80/80 | 72 | 42 | 0 | 0 | 4 | 6 |
+| 736 | 80/80 | 72 | 56 | 48 | 24 | 7 | 3 |
+| Total | 664/720 | 576 | 255 | 109 | 42 | 26 | 5 searches |
+
+The 42 votes refer to trials across all evaluated proposals. Of 255 placement failures, 114 fell outside the approach region, 24 had an occluded entry and eight lacked verified transport. The remaining 109 stable checks comprised 42 votes, 36 unobstructed estimates, 17 with no proven alternative and 14 inconclusive IK checks.
+
+- The first eligible parent in each of 733 and 736 had three votes in seven placement failures. A strict majority requires four. Search 734 had four clear checks and an occlusion. Its parent spent 98 actions before `place`.
+- All eight failures on each first parent in 728 and 735 had missing evidence at approach. This kind of abstention does not establish that the grasp leaves room.
+- In 731 one candidate reached placement five times but failed at grasp three times. The earlier repeated failure has priority.
+
+Across the 664 search trials the simulator recorded 356 lifts and 42 instances where the tip entered the opening. The 42 entries and 42 votes are different measurements. There were **no native successes** in 664 search, 72 validation or 36 research trials. Each earlier checkpoint won on a tie. Four programs failed on every layout and seven invalid replies consumed 56 assignments.
+
+The full cost was 90 requests, 401,380 input tokens, 105,969 output tokens, 772 executions out of 828 assigned, 74,188 actions, 672 IK calls and 1,287.0 s, including 47.7 s in the observer. That is 18 requests and 165.6 assignments per first eligible parent. The conditional angular error described below exceeded 45° on 102 of 136 measured founder failures.
+
+## Fifth pilot plan
+
+The first-parent groups from the third and fourth pilots cannot be combined. Their prompts match, but the founder count, archive and selection differ. Use a new twelve-search pilot to check whether the agent can handle wrist symmetry and task dimensions while keeping the fourth pilot's sampling design fixed.
+
+The [offline calculation](../report/discovery.py) recovers the part's axes from RGB-D and the current tool orientation from joints. For a vertical approach to the peg, reversing both transverse tool axes preserves the pinch. For each of the two proper rotations compute the rotation relative to the initial wrist and take the angle from its trace. Across the eight search layouts the smaller turns span 4°–60° and the larger 121°–177°. The limit on the rotation requested by `robot.move` is about 0.075 radians per step. A half turn takes at least 42 such commands before accounting for lag.
+
+- In the third pilot 20 of 22 first-grasp failures with a measured jaw angle in **founder trials** exceeded 45°. This statistic is conditional on the observer reporting an angle. Failed programs and unmeasured holds cannot be assigned a residual.
+- Search 733, slot 3 set a tool orientation with determinant −1 and failed on all eight configurations. An unrestricted model repair eventually reached placement. In search 735, slot 6 interpreted half the block depth as half of an already halved peg length. Both errors can occur even if all four phase definitions parse.
+
+In [peg-symmetry](configs/peg-symmetry.json) change the [prompt](../search/model.py) to request an explicit runtime comparison of the two equivalent jaw frames, a determinant check and a review of the length convention. The model still selects all grips, actions, durations and code. Neither the measured angles nor any trial-specific answer is in the prompt. No change to the robot helper, monitor, placement entry, clearance calculation, single-function format, ranking or vote threshold.
+
+Use new independent searches 746–757, three founders and ten slots each. Preserve the same prompts across the three rotations except for the new checklist. Preserve panels and stopping rules. Four complete rotations extend coverage of rare first-parent outcomes. Stop at twelve searches even if both groups appear earlier. Reserve 120 requests, 491,520 output tokens and 1,104 assigned episodes. Count the same decision denominators, first parents, native success and conditional angular errors as before. Use the [original gate](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling). Results remain descriptive because new founders are also sampled.

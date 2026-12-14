@@ -131,9 +131,12 @@ def freeze(design, sample, root, reference=None):
 
 
 def _inputs(root):
+    """Lock unfinished work to its code. Finished studies are audited from the raw records."""
     frozen = logs.read(root / "design.json")
     state = logs.read(root / "inputs.json")
-    if state["design"] != logs.digest(frozen) or frozen["code"] != records.code():
+    if state["design"] != logs.digest(frozen) or (
+        not (root / "results.json").exists() and frozen["code"] != records.code()
+    ):
         raise ValueError("Paired edit design or code changed")
     plan(frozen["design"])
     if frozen["order"] != _order(frozen["design"], frozen["cohort"]) or len(

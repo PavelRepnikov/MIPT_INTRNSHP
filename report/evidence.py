@@ -1,6 +1,7 @@
 """Publish and audit complete, offline development journals in reproducible tar.xz files."""
 
 import argparse
+import csv
 import io
 import json
 import re
@@ -8,7 +9,8 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-from experiments import audit, branches, config, parents, records
+from experiments import audit, branches, config, dashboard, parents, records
+from search import logs
 
 # Journal inputs and outputs only. Exclude credentials, locks, caches, edited
 # notes and generated web pages, even if they happen to be in the run folder.
@@ -104,6 +106,67 @@ def unpack(archive, dest):
     return check(dest)
 
 
+def _cost(root):
+    """Keep the original assigned slots and exclude all verification replays."""
+    if (root / "design.json").exists():
+        design = logs.read(root / "design.json")["design"]
+        result = logs.read(root / "results.json")["results"]
+        usage = result["usage"]
+        name = design["collection"]["id"] + "-branches"
+        assigned = usage["charged"]
+        executed = usage["episodes"]
+        actions = usage["actions"]
+        seconds = result["timing"]["active_s"]
+        partial = result["timing"]["partial"]
+        token = ""
+    else:
+        manifest, result = records.results(root)
+        name = manifest["spec"]["id"]
+        usage = result["usage"]
+        panels = ("search", "validation", "research")
+        assigned = sum(usage[f"charged_{p}"] for p in panels)
+        executed = sum(usage[f"{p}_calls"] for p in panels)
+        actions = usage["steps"]
+        seconds = result["active_s"]
+        partial = result.get("partial_time", False)
+        token = "live_"
+    return {
+        "study": name,
+        "assigned": assigned,
+        "executed": executed,
+        "actions": actions,
+        "requests": usage["live_calls"],
+        "unknown_usage": usage["unknown_usage"],
+        "input_tokens": usage[token + "input_tokens"],
+        "output_tokens": usage[token + "output_tokens"],
+        "ik_calls": usage.get("ik_calls", 0),
+        "observer_s": round(usage.get("geometry_s", 0), 3),
+        "active_s": round(seconds, 3),
+        "partial_time": int(partial),
+    }
+
+
+def index(archives, *, html=None, costs=None):
+    """Rebuild the search dashboard and a separate cost ledger including paired edits."""
+    rows = []
+    with tempfile.TemporaryDirectory() as work:
+        parent = Path(work)
+        for i, archive in enumerate(archives):
+            root = parent / str(i)
+            unpack(archive, root)
+            rows.append(_cost(root))
+        if not rows or len({r["study"] for r in rows}) != len(rows):
+            raise ValueError("Provide each distinct study once")
+        if html:
+            dashboard.render(parent, html)
+        if costs:
+            with costs.open("w", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+                writer.writeheader()
+                writer.writerows(rows)
+    return {k: round(sum(row[k] for row in rows), 3) for k in rows[0] if k != "study"}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -113,8 +176,18 @@ def main():
     read = commands.add_parser("verify", help="audit a journal without a provider or simulator")
     read.add_argument("archive", type=Path)
     read.add_argument("--extract", type=Path, help="retain the verified records in a new directory")
+    group = commands.add_parser(
+        "index", help="audit all journals, optionally rebuild the dashboard and costs"
+    )
+    group.add_argument("archives", type=Path, nargs="+")
+    group.add_argument(
+        "--html", type=Path, help="dashboard for the searches, excluding paired edits"
+    )
+    group.add_argument("--costs", type=Path, help="CSV including any paired edit studies")
     args = parser.parse_args()
-    if args.action == "pack":
+    if args.action == "index":
+        summary = index(args.archives, html=args.html, costs=args.costs)
+    elif args.action == "pack":
         summary = pack(args.root, args.output)
     elif args.extract:
         summary = unpack(args.archive, args.extract)

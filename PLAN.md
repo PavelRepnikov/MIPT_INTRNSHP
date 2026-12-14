@@ -32,7 +32,7 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 4. Pilot the hard tasks | Complete | [Three development benchmarks](benchmarks/PILOT.md), including a separately named kit variant |
 | 5. Close the search loop | Complete | [Autonomous search, selection, mutation and replay](search/README.md) |
 | 6. Implement and pilot repair | Complete | [Three edit permissions and controlled failures](search/REPAIR.md). The search never triggered grasp redirection. |
-| 7. Check feasibility | [First pilot complete](experiments/FEASIBILITY.md) | No eligible parents in 17 fresh mutation decisions. Check whether a shorter edit format helps under the same [sampling plan](experiments/FEASIBILITY_PLAN.md). |
+| 7. Check feasibility | [Independent pilots](experiments/FEASIBILITY.md) | Check first-parent yield per version under the [sampling plan](experiments/FEASIBILITY_PLAN.md), with [separate checks on other tasks](experiments/OBJECTS.md). |
 | 8. Test the mechanism | [Runner implemented](experiments/README.md#compare-edits-from-one-parent) | [Branch each frozen parent into grasp and placement edits](docs/PROTOCOL.md#step-8-paired-edits). Independent parent collection and paired model edits await Step 7. |
 | 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
 | 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |

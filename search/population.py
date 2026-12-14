@@ -19,8 +19,25 @@ IDEAS = (
 PEG_PROFILE = "peg-discovery-v1"
 PATCH_PROFILE = "peg-patch-v2"
 FRAME_PROFILE = "peg-frames-v3"
-PATCH_PROFILES = (PATCH_PROFILE, FRAME_PROFILE)
-PEG_PROFILES = (PEG_PROFILE, *PATCH_PROFILES)
+JAW_PROFILE = "peg-symmetry-v4"
+OBJECT_PROFILE = "object-frames-v1"
+PEG_PROFILES = (PEG_PROFILE, PATCH_PROFILE, FRAME_PROFILE, JAW_PROFILE)
+PROMPT_PROFILES = (*PEG_PROFILES, OBJECT_PROFILE)
+PATCH_PROFILES = (PATCH_PROFILE, FRAME_PROFILE, JAW_PROFILE, OBJECT_PROFILE)
+OBJECT_IDEAS = (
+    (
+        "Look for a stable, balanced grip. Consider the smallest feasible wrist rotation. "
+        "Allow enough time for release and settling."
+    ),
+    (
+        "Explore an off-center grip on available material. Compare finger orientations "
+        "at pickup and placement. Budget for reorientation and any later object."
+    ),
+    (
+        "Choose the grip and approach direction independently from the observed shape. "
+        "Consider feedback transitions with an upper time limit per phase."
+    ),
+)
 PEG_IDEAS = (
     (
         "Explore a balanced grip near the center. Consider the smallest wrist turn "
@@ -84,7 +101,16 @@ class Config:
             raise ValueError(
                 "Placement entry requires camera clearance for the development peg task"
             )
-        if self.prompt_profile is not None and (
+        if self.prompt_profile == OBJECT_PROFILE:
+            if (
+                self.task not in (sim.PROCEDURAL, *sim.OSC_TASKS)
+                or not self.condition
+                or self.split != "development"
+            ):
+                raise ValueError(
+                    "Object discovery needs a development kit or assembly task with repair"
+                )
+        elif self.prompt_profile is not None and (
             self.prompt_profile not in PEG_PROFILES or not self.placement_entry or self.peg_start
         ):
             raise ValueError("The peg discovery prompt requires placement entry and model search")
@@ -183,6 +209,8 @@ def select(config, history):
     elites = archive(history, config.elite_size, rank_arrivals=config.rank_arrivals)
     if slot <= config.founders or not elites:
         ideas = PEG_IDEAS if config.prompt_profile in PEG_PROFILES else IDEAS
+        if config.prompt_profile == OBJECT_PROFILE:
+            ideas = OBJECT_IDEAS
         return "initialize", None, ideas[(config.seed + slot - 1) % len(ideas)]
     rng = random.Random(f"{config.seed}/{slot}")
     weights = range(len(elites), 0, -1)

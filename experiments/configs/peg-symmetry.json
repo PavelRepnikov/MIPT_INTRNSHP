@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "peg-symmetry",
+  "mode": "live",
+  "hypothesis": "An explicit symmetry and dimension check helps independent coding-agent searches reach the opening and supply both kinds of first placement parent.",
+  "motivation": "The two vertical wrist orientations at reset differed by over 60 degrees in turn cost on the search layouts. Several founders struggled with sign, reflections or insufficient time to rotate, and one halved an already halved length. Change the checklist and the independent search seeds.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "camera_clearance": true,
+      "placement_entry": true,
+      "prompt_profile": "peg-symmetry-v4",
+      "rank_arrivals": true
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 1104,
+    "live_calls": 120,
+    "completion_tokens": 491520
+  },
+  "founders": 3,
+  "elite_size": 2
+}
