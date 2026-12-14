@@ -125,3 +125,17 @@ uv run --locked python -m report.peg_edits report/results/mechanics --verify
 uv run --locked python -m report.peg_edits runs/mechanics-copy
 diff -qr report/results/mechanics runs/mechanics-copy
 ```
+
+## Separate missing capability from rare activation
+
+The [program coverage analysis](bottlenecks.py) asks how often a search generated any eligible program, found a repeated lift or arrival, and eventually produced native success. A column maximum always refers to one evaluated program. The best program may differ across columns, so do not sum them or infer a sequence from them. Trial records of proposals that never entered the pool of evaluated programs are excluded here and remain in the full accounting. This extra descriptive calculation was specified while the main search was running. The primary comparison still includes every assigned search.
+
+The `activation` section shows how far a more successful intervention could move the overall C minus B estimate if it were confined to the same set of searches. In the 60 primary task pairs, a five-point gain requires 300 net additional wins. Count the pairs in which the first difference was permission, and separately those in which C ever redirected. For each set, hold B and all other C outcomes fixed. Divide the number of remaining C failures in the set by all 6,000 C assignments. Add that proportion in percentage points to the observed effect to get `upper_total_pp`. The maximum contribution of the set alone (`upper_contribution_pp`) compares perfect C outcomes there with B's actual wins, again using the full denominator. Task-specific bounds use their own denominators.
+
+Perfect performance here is an arithmetic extreme. It assumes neither that a fix is possible nor that activating in different searches would preserve these histories. There is no new controller, selection or statistical test in this calculation.
+
+```bash
+uv run --locked python -m report.bottlenecks runs/bottlenecks-copy \
+  --registered report/results/registered --diagnostics report/results/diagnostics
+diff -qr report/results/bottlenecks runs/bottlenecks-copy
+```
