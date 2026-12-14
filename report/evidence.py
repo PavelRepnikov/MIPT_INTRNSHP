@@ -72,10 +72,9 @@ def check(root):
     return summary
 
 
-def pack(root, output):
+def write_archive(root, output, allowed):
     """Write only ordinary files and strip local uid, gid and modification time."""
-    expected = check(root)
-    files = [p for p in root.rglob("*") if _allowed(p.relative_to(root)) and p.is_file()]
+    files = [p for p in root.rglob("*") if allowed(p.relative_to(root)) and p.is_file()]
     # Place identical reset frames from multiple searches next to each other.
     files.sort(key=lambda p: (p.suffix, p.name, str(p.relative_to(root))))
     with tarfile.open(output, mode="x:xz", format=tarfile.USTAR_FORMAT) as tar:
@@ -88,6 +87,12 @@ def pack(root, output):
             info = tarfile.TarInfo(path.relative_to(root).as_posix())
             info.size = len(data)
             tar.addfile(info, io.BytesIO(data))
+
+
+def pack(root, output):
+    """Audit the original research journal before and after packing."""
+    expected = check(root)
+    write_archive(root, output, _allowed)
     with tempfile.TemporaryDirectory() as temp:
         actual = unpack(output, Path(temp) / "check")
         if actual != expected:
@@ -95,18 +100,22 @@ def pack(root, output):
     return actual
 
 
-def unpack(archive, dest):
+def extract_archive(archive, dest, allowed):
     """Use a fresh destination and disallow links, special files and overwrites."""
     dest.mkdir(parents=True, exist_ok=False)
     with tarfile.open(archive, mode="r:xz") as tar:
         for info in tar:
             rel = Path(info.name)
-            if not info.isfile() or not _allowed(rel):
+            if not info.isfile() or rel.is_absolute() or ".." in rel.parts or not allowed(rel):
                 raise ValueError("Unexpected file in research archive")
             target = dest / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             with tar.extractfile(info) as src, target.open("xb") as dst:
                 dst.write(src.read())
+
+
+def unpack(archive, dest):
+    extract_archive(archive, dest, _allowed)
     return check(dest)
 
 
