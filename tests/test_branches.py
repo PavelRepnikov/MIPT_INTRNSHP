@@ -171,6 +171,30 @@ def test_paired_prompts_frozen_before_billing_and_duplicate_credit(tmp_path, loc
         cli("branches", "verify", root)
 
 
+def test_closed_branch_can_be_reaudited_after_revision_but_live_edits_stay_locked(
+    tmp_path, local, monkeypatch
+):
+    calls, responses = local
+    plan = design(children=1)
+    _, sample, root = collect(tmp_path, local, plan)
+    branches.freeze(plan, sample, root)
+    with monkeypatch.context() as patch:
+        patch.setattr(records, "code", lambda: {"manager": "another revision"})
+        with pytest.raises(ValueError, match="code changed"):
+            branches.advance(root, live=True)
+    assert len(calls) == 2
+    frozen = logs.read(root / "design.json")
+    responses.extend(change(t["phase"]) for t in frozen["order"])
+    result = branches.advance(root, live=True)
+    monkeypatch.setattr(records, "code", lambda: {"manager": "another revision"})
+    assert branches._verified(root) == result
+    assert len(calls) == 4
+    frozen["code"] = records.code()
+    logs.write(root / "design.json", frozen)
+    with pytest.raises(ValueError, match="design or code"):
+        branches._verified(root)
+
+
 def test_budget_includes_lost_reply_and_wrong_function(tmp_path, local, monkeypatch):
     calls, responses = local
     plan = design(children=1)
@@ -287,7 +311,9 @@ def test_interaction_keeps_parent_as_unit_and_empty_strata_undefined():
 
 
 @pytest.mark.sim
-@pytest.mark.parametrize("profile", ["peg-discovery-v1", "peg-patch-v2", "peg-frames-v3"])
+@pytest.mark.parametrize(
+    "profile", ["peg-discovery-v1", "peg-patch-v2", "peg-frames-v3", "peg-symmetry-v4"]
+)
 def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, monkeypatch, profile):
     """Re-use previously studied layouts. These synthetic replies carry no research weight."""
     from search import model, numeric, program
@@ -308,7 +334,7 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
     initial = numeric.STARTS["forward"]
     place = numeric.proposal({**initial, "place": 0.1})
     grasp = numeric.proposal({**initial, "grasp": 0.55})
-    if profile in ("peg-patch-v2", "peg-frames-v3"):
+    if profile != "peg-discovery-v1":
         for reply, phase in ((place, "place"), (grasp, "grasp")):
             span = program.validate(reply["source"]).phases[phase]
             lines = reply["source"].splitlines()
@@ -321,7 +347,7 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
         "camera_clearance": True,
         "placement_entry": True,
         "prompt_profile": profile,
-        "rank_arrivals": profile == "peg-frames-v3",
+        "rank_arrivals": profile in ("peg-frames-v3", "peg-symmetry-v4"),
     }
     collection = spec(
         tasks={sim.PEG: task},
@@ -343,7 +369,7 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
         responses.append(place if turn["phase"] == "place" else grasp)
     r = branches.advance(root, live=True)
     assert len(calls) == 4 and not responses and not r["interrupted"]
-    if profile in ("peg-patch-v2", "peg-frames-v3"):
+    if profile != "peg-discovery-v1":
         assert all(
             "Return exactly one full function" in x["messages"][1]["content"] for x in calls[1:]
         )

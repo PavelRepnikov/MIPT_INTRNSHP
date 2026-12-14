@@ -7,7 +7,7 @@ from pathlib import Path
 from evaluator.sandbox import SandboxUnavailable
 
 from . import engine, evaluation, logs
-from .population import PEG_PROFILES, TASKS, Config
+from .population import PROMPT_PROFILES, TASKS, Config
 from .repair.rules import METHODS
 
 
@@ -44,7 +44,7 @@ def parser():
         action="store_true",
         help="measure clearance before the first placement command (requires --camera-clearance)",
     )
-    run.add_argument("--prompt-profile", choices=PEG_PROFILES)
+    run.add_argument("--prompt-profile", choices=PROMPT_PROFILES)
     run.add_argument(
         "--rank-arrivals",
         action="store_true",

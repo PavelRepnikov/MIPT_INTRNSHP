@@ -7,7 +7,7 @@ from benchmarks import deepseek
 from evaluator.prompts import policy_prompt
 
 from . import _check, program
-from .population import FRAME_PROFILE, PATCH_PROFILES, PEG_PROFILES
+from .population import FRAME_PROFILE, JAW_PROFILE, OBJECT_PROFILE, PATCH_PROFILES, PEG_PROFILES
 
 MODEL = "deepseek-flash"
 SYSTEM = """You design sensor-based robot controllers. Return only Python source, no fences.
@@ -96,7 +96,7 @@ def request(
             "Account for the fact that tick starts over at zero in each function. "
             "Keep the program compact, under 3000 tokens, with minimal commentary."
         )
-    if prompt_profile == FRAME_PROFILE:
+    if prompt_profile in (FRAME_PROFILE, JAW_PROFILE):
         contract += (
             "\nAudit the geometry of your proposed code before returning it. "
             "Check the observation time of every pose. A reset peg pose is valid "
@@ -112,6 +112,32 @@ def request(
             "when testing alignment, approach distance and insertion depth. "
             "State the time and direction of the attachment transform in a brief "
             "code comment where you set it. Choose all movements and timings yourself."
+        )
+    if prompt_profile == JAW_PROFILE:
+        contract += (
+            "\nParallel jaws are symmetric. Tool Y can point either way across the "
+            "peg. Negating the first two columns of a rotation together leaves the "
+            "pinch unchanged. Negating one creates an invalid reflection. Verify "
+            "each determinant is +1. At runtime explicitly compare BOTH equivalent "
+            "rotations to the measured starting wrist with robot.fk. A half turn "
+            "can use more than the entire approach budget. Keep the chosen wrist "
+            "frame consistent with the attachment through transport and placement. "
+            "Check how long the motions can take before switching phases and what "
+            "will happen if the arm lags. Audit the task dimensions too: half[0] "
+            "already denotes HALF the peg length. The block thickness equals the "
+            "FULL length. Separate the measured hand location from the leading tip "
+            "when defining where transport ends and placement starts. The choice "
+            "of grasp and actions is yours."
+        )
+    if prompt_profile == OBJECT_PROFILE:
+        contract += (
+            "\nAudit the frame, units and timestamp of every pose. Check the origin of "
+            "each fitted part and target against the task description. A measurement "
+            "from reset can become stale. Infer rigid transforms from observations at "
+            "the same instant. Check the gripper axes, shape symmetries and available "
+            "time across all cycles. Handle missing views explicitly. Each tick count "
+            "restarts at zero. Choose the motion and durations yourself. Keep the four "
+            "functions compact, below 3000 tokens total, with minimal commentary."
         )
     parts = [contract]
     if parent is None:

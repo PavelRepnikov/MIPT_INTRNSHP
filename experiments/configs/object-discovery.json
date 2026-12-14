@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "object-discovery",
+  "mode": "live",
+  "hypothesis": "Fresh coding-agent searches with phase-only mutation reach placement decisions in ProceduralKits and ToolHang. Separately, the model can acquire the first part in Three Piece Assembly D2.",
+  "motivation": "Measure task-specific bottlenecks before any extrapolation from peg insertion. D2 has no clearance intervention. Keep its native task outcome, visible progress and first-part pickup analysis separate.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [801, 802, 803],
+  "tasks": {
+    "ProceduralKits-v1": {
+      "search": [0, 1, 17, 23],
+      "validation": [4, 5],
+      "research": [8, 9],
+      "prompt_profile": "object-frames-v1"
+    },
+    "ToolHang": {
+      "search": [0, 1, 17, 23],
+      "validation": [4, 5],
+      "research": [8, 9],
+      "prompt_profile": "object-frames-v1"
+    },
+    "ThreePieceAssembly_D2": {
+      "search": [0, 1, 17, 23],
+      "validation": [4, 5],
+      "research": [8, 9],
+      "prompt_profile": "object-frames-v1"
+    }
+  },
+  "slots": 6,
+  "founders": 2,
+  "elite_size": 2,
+  "checkpoints": [3, 6],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 270,
+    "live_calls": 54,
+    "completion_tokens": 221184
+  }
+}

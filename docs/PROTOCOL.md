@@ -16,7 +16,7 @@ Two experiments answer different questions. First, given the **same failed contr
 
 ## Step 7. Feasibility
 
-The [first sampling plan](../experiments/FEASIBILITY_PLAN.md) specifies the independent founders, scenes, decision counts and stopping rule for the live peg study.
+The [first sampling plan](../experiments/FEASIBILITY_PLAN.md) specifies the independent founders, scenes, decision counts and stopping rule for the live peg study. The [pilot record](../experiments/FEASIBILITY.md) keeps each revision separate. The [other hard tasks](../experiments/OBJECTS.md) have their own sampling plan. Three Piece Assembly D2 measures autonomous assembly progress only. No validated clearance model supports that intervention on D2.
 
 Each iteration uses three disjoint development panels. Search outcomes guide evolution. Validation ranks checkpoints. The research panel scores the selected program and informs the next iteration. Treat all these outcomes as exploratory. The [manager](../experiments/README.md#scene-boundaries) reserves the official search, validation and test configurations for the main study.
 

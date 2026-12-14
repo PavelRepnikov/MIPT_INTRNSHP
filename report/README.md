@@ -35,6 +35,17 @@ uv run --locked python -m experiments run runs/check-assembly/replay.json --outp
 uv run --locked python -m experiments verify runs/replay-assembly --audit
 ```
 
+To audit all published autonomous runs and rebuild a cost ledger and interactive search dashboard locally, run
+
+```bash
+mkdir -p runs/checked
+uv run --locked python -m report.evidence index experiments/results/discovery/*.tar.xz --costs runs/checked/costs.csv --html runs/checked/searches.html
+```
+
+The ledger includes any paired edits. The dashboard compares searches only. Each archive counts once and excludes replay, testing and rendering. Input and output token totals refer to actual responses. A lost reply would be recorded under `unknown_usage`. The observer time covers diagnostics during search. Wall time counts active sessions, and a partial time flag marks a lower bound.
+
+[Per-search analysis](discovery.py) reads the phase-only archives. It counts retries, fresh decisions, eligible selections and distinct first parents separately. For peg insertion it additionally estimates the two equivalent vertical wrist turns at reset using RGB-D and forward kinematics. Jaw-angle errors are available on a subset of failures. The output preserves their denominator.
+
 ## Sensitivity to layout choice
 
 The original intervals resample paired search seeds while holding the eight scoring layouts fixed. We asked two additional questions after observing the results. How much does the mean change when we remove each layout in turn? How much does the spread change when we resample both seeds and layouts? All numbers below are differences in percentage points, first method minus second.

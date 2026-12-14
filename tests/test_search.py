@@ -49,6 +49,16 @@ def test_fresh_peg_profiles_are_balanced_and_versioned(tmp_path):
             frame_body = engine._request(tmp_path, checked, history)["body"]
             assert "same instant" in frame_body["messages"][1]["content"]
             assert frame_body["messages"][0] == body["messages"][0]
+            symmetry = population.Config(
+                sim.PEG, 10, seed=seed, **opts, prompt_profile=population.JAW_PROFILE
+            )
+            revised_body = engine._request(tmp_path, symmetry, history)["body"]
+            checked_user = frame_body["messages"][1]["content"]
+            jaw_user = revised_body["messages"][1]["content"]
+            assert "same instant" in jaw_user and "Parallel jaws" in jaw_user
+            assert "Parallel jaws" not in checked_user
+            assert revised_body["messages"][0] == frame_body["messages"][0]
+            assert population.JAW_PROFILE in population.PATCH_PROFILES
             user = body["messages"][-1]["content"]
             legacy = engine._request(tmp_path, default, history)["body"]
             assert "peg_opening(" in user and "square=True" in user
@@ -61,6 +71,27 @@ def test_fresh_peg_profiles_are_balanced_and_versioned(tmp_path):
         population.Config(sim.PEG, 2, prompt_profile=population.PEG_PROFILE)
     with pytest.raises(ValueError, match="discovery prompt"):
         population.Config(sim.PEG, 2, prompt_profile="arbitrary", **opts)
+
+
+@pytest.mark.parametrize("task", [sim.PROCEDURAL, sim.TOOLHANG, sim.ASSEMBLY])
+def test_object_discovery_profiles_keep_task_boundaries(tmp_path, task):
+    profile = population.OBJECT_PROFILE
+    with pytest.raises(ValueError, match="Object discovery"):
+        population.Config(sim.PEG, 6, condition="phase", prompt_profile=profile)
+    with pytest.raises(ValueError, match="Object discovery"):
+        population.Config(task, 6, prompt_profile=profile)
+    prompts = []
+    for seed in range(801, 804):
+        cfg = population.Config(task, 6, seed=seed, condition="phase", prompt_profile=profile)
+        for i in range(2):
+            history = [{"status": "invalid", "slot": 1}] * i
+            body = engine._request(tmp_path, cfg, history)["body"]
+            user = body["messages"][-1]["content"]
+            assert "peg_opening(" not in user and "same instant" in user
+            assert "robot.landmarks(obs," in user and "Previous proposal" not in user
+            prompts.append(next(p for p in population.OBJECT_IDEAS if user.endswith(p)))
+    assert profile in population.PATCH_PROFILES
+    assert all(prompts.count(p) == 2 for p in population.OBJECT_IDEAS)
 
 
 def test_single_phase_splice_obeys_the_same_validation_and_lock():
