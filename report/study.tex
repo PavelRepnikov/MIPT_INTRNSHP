@@ -382,7 +382,7 @@ Camera and finger contacts count episodes with any contact impulse above $10^{-6
 \paragraph{What remains uncertain.}
 We engineered both numerical starts from a controller with working perception, timing and wrist refitting. Familiar layouts motivated the new measurements. The independent language model searches reveal how easily a failure before placement can keep both rules on the same path. A placement call alone can be misleading. In the fifth pilot the driver ran placement code in 662 trials. The observer registered arrival in 371 and the simulator recorded entry in 72.
 
-The paired comparison tested an immediate edit of a fixed program. The later leaders in the longer searches improved on the best founders on other layouts, even though validation never distinguished the checkpoints. These leaders benefited from seven additional requests. Spending those requests on independent proposals would provide a matched control for the value of mutation.
+The paired comparison tested one edit of a fixed program. In three searches the later leaders improved on the best founders on other layouts, despite ties on validation. They benefited from seven additional requests. We registered a comparison with spending those requests on fresh programs (Appendix~\ref{app:plan}).
 
 \section{Conclusion}
 
@@ -691,5 +691,31 @@ In a post hoc comparison, five final leaders differed from their founders only i
 
 \smallskip\noindent\textbf{Cost.}
 The 72 roles shared 41 programs. All 4,264 executions produced records. They used 424,569 commands and 5,146.9 active seconds on a machine also running verification. We counted each execution once per role. This panel is separate from Table~\ref{tab:livecost}.
+
+\clearpage
+\section{A prospective comparison of evolution and fresh sampling}
+\label{app:plan}
+
+\noindent\textbf{Status on 14 December 2026.}
+Step 9 fixes an exploratory study. The official scenes remain unused. This appendix reports planning calculations, with no new robot scores. We committed the smallest useful gain of five percentage points before simulating power. It corresponds to one additional successful episode in twenty at matched budgets.
+
+\smallskip\noindent\textbf{Matched groups.}
+Each group starts with three fresh DeepSeek proposals. Five methods share them and each spends seven further slots. A permits unrestricted changes. B restricts edits to the earliest repeated failure. C adds the clearance rule. D redirects randomly with probability $10/35$ on eligible peg edits. The other tasks had no eligible pilot decisions, so D uses an uncalibrated fair coin there. E draws fresh programs throughout, without seeing previous programs or outcomes. Shared requests count toward each budget and each program runs again.
+
+\smallskip\noindent\textbf{Outcome.}
+After all searches, evaluate the leaders at slots five and ten on twenty validation scenes. Ties favor the later available checkpoint, a change motivated by Appendix~\ref{app:transfer}. Commit all selections together before scoring each once on a hundred test layouts. H1 compares C with B. The discovery question compares B with E. For each of 30 repetitions average the two paired differences on PegInsertionSide and ProceduralKits with equal weights. Report five ToolHang repetitions separately. D2 has no validated clearance model or official split.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.97\textwidth]{power.pdf}
+\caption{Simulated probability that a two-sided paired interval excludes zero in the positive direction. Methods can differ in a fraction of searches. In the rare case only one peg search in six changes, gaining 60 points on average. In the variable case one peg search in three and one kit search in six change, with gains or losses averaging 50 points in magnitude. The other two cases have smaller, more frequent changes. The sample sizes represent feasible budgets. They isolate precision at a fixed effect distribution.}
+\label{fig:power}
+\end{figure}
+
+\noindent\textbf{Limits on inference.}
+At 30 repetitions the rare and variable scenarios miss the 80\% target (Figure~\ref{fig:power}). Under a skewed zero-mean model, half the peg searches changed. Among these a tenth gained 60 points on average while the rest lost about 6.7. Kits always tied. The nominal 95\% paired interval excluded zero in 21.25\% of studies. We will report all paired estimates, including ties, resample entire repetitions, check sensitivity to layout choice and show a conservative bound for bounded independent differences. A narrow empirical interval cannot rule out an unseen rare outcome.
+
+\smallskip\noindent\textbf{Resources.}
+The planned 325 searches have 3,250 proposal slots, up to 2,470 distinct provider calls and 71,500 episode assignments. Recorded development rates suggest about 51 serial hours before verification. At 50 proposals the same resource ceilings allow nine repetitions per primary task. Longer searches might discover different strategies. The registration, schedule, simulation assumptions and commands are in the repository's \fn{study/} directory.
 
 \end{document}

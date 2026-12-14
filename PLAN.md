@@ -1,6 +1,6 @@
 # Evolutionary discovery of robot motion planners
 
-Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–8 are complete on development scenes.** The [first autonomous peg insertions](experiments/MECHANISM.md#what-the-model-discovered) came from three independent searches. [Inspect their programs and replays](experiments/results/discovery/insertions/index.html). Steps 9–11 remain a [draft](docs/PROTOCOL.md). All official search, validation and test panels remain unused.
+Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–9 are complete.** The [first autonomous peg insertions](experiments/MECHANISM.md#what-the-model-discovered) came from three independent searches. [Inspect their programs and replays](experiments/results/discovery/insertions/index.html). The [registered study](study/README.md) is exploratory. Steps 10 and 11 cover the main experiment and final report. All official search, validation and test panels remain unused.
 
 **Follow-up on Step 8.** On [104 additional development layouts](experiments/TRANSFER.md) the frozen final leaders kept all 20 founder successes and gained 64. One [generated program](experiments/results/transfer/index.html#1116-16) went from 6 to 65 wins. This comparison uses different numbers of requests and leaves the matched-budget hypotheses open.
 
@@ -8,7 +8,7 @@ Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–8 ar
 
 The [two-start numerical comparison](experiments/NUMERIC.md#paired-results) averaged 77.5% success for clearance, 43.75% for phase only and 90% for random. The [single-edit comparison](experiments/EDITS.md) separates immediate repair from the effect of later mutations. These controlled studies do not count as independent model searches.
 
-The [adaptive revision](experiments/EXPLORATION.md#paired-results) tied random at 75.8% on a new development panel. Clearance reached 79.7%. All five additional successes came from a single layout. Live search retains the original four conditions.
+The [adaptive revision](experiments/EXPLORATION.md#paired-results) tied random at 75.8% on a new development panel. Clearance reached 79.7%. All five additional successes came from a single layout. The adaptive rule stays outside the registered comparison.
 
 All 16 distinct selected controllers failed when the wrist obscured the opening on layout 20. A [second measurement after pickup](experiments/REOBSERVATION.md#results) yielded one observed gain elsewhere. A [lower-edge estimate at reset](experiments/SQUARE.md#matched-results) recovered ten insertions, including layout 20, raising the same controller from 83 to 93 of 112. Both changes were human proposals on reused development layouts. The independent searches started with fresh language model proposals.
 
@@ -21,6 +21,7 @@ When a robot repeatedly fails at placement, can measurements from its cameras an
 | H1 · Generalization, primary | Geometry-guided repair (C) beats phase-only repair (B) on unseen configurations. | Paired difference in native test success, in percentage points, averaged equally over the two ManiSkill tasks. |
 | H2 · Efficiency | C discovers successful programs earlier than B. | Difference in normalized area under the best-so-far validation curve against charged search evaluations. |
 | H3 · Choice of edit | Changing the grasp helps more on parents the rule flags than on those it leaves at placement. | Difference between the two groups in the advantage of grasp edits over placement edits from the same parent. |
+| H4 · Autonomous discovery | Phase-only evolution (B) beats fresh sampling (E) at the same proposal budget. | Paired difference in native test success, with the same task weights as H1. |
 
 Measure ToolHang separately as a cross-simulator replication. Compare C with unrestricted editing (A) and a randomized choice of edit (D) to assess whether enforcing the rule helps and whether geometry identifies useful opportunities.
 
@@ -36,8 +37,8 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 6. Implement and pilot repair | Complete | [Three edit permissions and controlled failures](search/REPAIR.md). The search never triggered grasp redirection. |
 | 7. Check feasibility | Complete | [Five peg pilots](experiments/FEASIBILITY.md) and [separate searches on the other three tasks](experiments/OBJECTS.md). [Explore proposals](experiments/results/discovery/searches.html) or [verify the journals](report/README.md#autonomous-discovery-journals). |
 | 8. Test the mechanism | Complete | [24 independent searches and 18 paired parents](experiments/MECHANISM.md) under a [prospective plan](experiments/MECHANISM_PLAN.md). Neither permission recovered a failed layout. [Compare every edit](experiments/results/discovery/paired/index.html). |
-| 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
-| 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
+| 9. Preregister the main study | Complete | [Design and code freeze](docs/PROTOCOL.md#step-9-preregistration), [power and cost assessment](study/POWER.md) and [development rehearsal](study/README.md#rehearse-on-development-scenes) for 325 matched-budget searches. |
+| 10. Run the main study | Planned | [Compare five methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
 | 11. Analyze and report | [Development draft](report/development.pdf) | The [final analysis](docs/PROTOCOL.md#step-11-analysis-and-report) still needs whole-search comparisons and held-out evaluation. |
 
 ## Benchmark selection
@@ -91,18 +92,19 @@ The [implementation and development checks](search/REPAIR.md#failure-attribution
 | A. Unrestricted | DeepSeek may change any of the four functions with the same evidence. | Implemented as `unrestricted` |
 | B. Phase-only | Edit the first repeatedly failing phase. | Implemented as `phase` |
 | C. Geometry-aware | Follow B and redirect qualifying placement edits to grasp. | Implemented as `clearance` |
-| D. Random redirection | On the same kind of placement decision, redirect at a probability calibrated on development data, independently of the current geometry. | Implemented as `random`. [Step 7 estimate](experiments/FEASIBILITY.md#fifth-pilot-result) of 10/35 on the final peg configuration only. |
+| D. Random redirection | Redirect an eligible placement edit independently of the current geometry. | `random` with the [peg estimate](experiments/FEASIBILITY.md#fifth-pilot-result) of 10/35. Use an uncalibrated 1/2 for kits and ToolHang because neither pilot reached an eligible decision. |
+| E. Fresh sampling | Spend all ten slots on initial programs. Give no previous code or feedback. | `fresh` in the [registered runner](study/README.md). |
 
 Use the [development designs](experiments/README.md#design-an-iteration) to iterate on the algorithms. Freeze a configuration and hypotheses for each version, reserve separate development scenes for validation and comparison, and record failure analysis and the next hypothesis. The manager keeps the official scene allocation outside these iterations.
 
-All methods use the same public observations, diagnostic fields, initial programs within a matched group, model settings and budget limits. Count rejected proposals, retries, actual simulator calls, tokens, wall time and geometry overhead. Steps 7 and 8 stay inside development seeds 0–127. We committed the [sampling and scoring rules](experiments/MECHANISM_PLAN.md) before the Step 8 collection and [parent predictions](experiments/results/discovery/peg-paired-predictions.json) before requesting the paired edits.
+All methods use the same public observations, initial programs within a matched group, model settings and budget limits. A–D see the same diagnostics for a common parent. Count rejected proposals, retries, actual simulator calls, tokens, wall time and geometry overhead. Steps 7 and 8 stay inside development seeds 0–127. We committed the [sampling and scoring rules](experiments/MECHANISM_PLAN.md) before the Step 8 collection and [parent predictions](experiments/results/discovery/peg-paired-predictions.json) before requesting the paired edits.
 
-The [scene manifest](benchmarks/splits.json) reserves 8 search, 20 validation and 100 test scenes per hard task. Its three search RNG seeds belong to the initial plan. The [revised budget](docs/PROTOCOL.md#budget-scenarios) considers 5–10 repetitions per task and method, subject to a power and cost assessment. Freeze the final run list separately so the scene allocation and prior replay records stay intact.
+The [scene manifest](benchmarks/splits.json) reserves 8 search, 20 validation and 100 test scenes per task for peg, kits and ToolHang. The [registered schedule](docs/PROTOCOL.md#budget-scenarios) replaces the preliminary three search seeds with 30 matched repetitions for each ManiSkill task and five for ToolHang. Each method gets ten slots, three shared founders and validation after slots five and ten. Freeze all selections together before any test evaluation. The [planning calculations](study/POWER.md) show that rare gains can be missed even with this allocation.
 
 ## Submission checklist
 
 - [x] Document the [literature](references/REVIEW.md), [task choices](#benchmark-selection), [sensor boundary](README.md#worker-boundary), [development results and replay commands](docs/RESULTS.md).
-- [ ] Verify random redirection, paired edits, checkpoint selection and held-out evaluation before committing the main protocol.
+- [x] Verify random redirection, paired edits, checkpoint selection and held-out evaluation on development fixtures before committing the main protocol.
 - [ ] Release seed lists, frozen settings, budgets, logs, discovered programs and representative success and failure videos. Verify installation, search, evaluation and replay from a clean checkout.
 - [ ] Rebuild figures from saved records and reconcile every success denominator, charged slot and cost.
 - [ ] Produce the ICML-style PDF with abstract, introduction, related work, method, experiments, discussion, conclusion and appendix. Include a pipeline diagram showing the evaluator boundary, learning curves, baseline and ablation tables, limitations and reproducibility details.

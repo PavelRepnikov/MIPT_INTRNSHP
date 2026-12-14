@@ -146,6 +146,8 @@ def tables(data):
 def build(folder, style):
     from imageio_ffmpeg import get_ffmpeg_exe
 
+    from study.plots import planning
+
     from .figures import draw
 
     os.environ["SOURCE_DATE_EPOCH"] = "1797206400"
@@ -178,6 +180,8 @@ def build(folder, style):
             check=True,
         )
     draw(DATA, folder)
+    with (HERE.parent / "study/planning/power.csv").open(newline="") as stream:
+        planning(list(csv.DictReader(stream)), folder / "power.pdf")
     subprocess.run(["tectonic", "--untrusted", "--keep-logs", "study.tex"], cwd=folder, check=True)
     for line in (folder / "study.log").read_text(errors="replace").splitlines():
         if any(s in line for s in ("Overfull", "Missing character:", "undefined references")):
