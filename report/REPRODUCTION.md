@@ -1,0 +1,100 @@
+# Verify the autonomous study
+
+Use the [locked installation](../README.md#install) and a full Git checkout with the original history. No command below contacts a model. The first stages can run without a GPU. Simulator replays need the registered hardware and drivers. Generated Python source in any journal is untrusted data. Only the isolated evaluator should run it.
+
+The [preflight review](../docs/PREFLIGHT.md), [registration](../study/registration.json), [collection procedure](../collection/README.md) and [incident history](../study/DEVIATIONS.md) describe what the experiment measures. The amended audit retains the registered journal, decisions and inference. [Amendment 1](../collection/amendment.py) checks differing lengths at runtime limits against the exact common physical trajectory. Running the historical unamended auditor on these data will stop at the second shared founder.
+
+## What can be verified independently?
+
+| Evidence | Check | Limit |
+|---|---|---|
+| Registration and Git history | Regenerate the schedule, hashes, prompt versions, splits, budgets and source revision. Verify publication order. | Requires the initial commits. A snapshot of the final tree cannot establish timing. |
+| Assignment tables | Reconstruct scores, choices, areas, the 40 paired estimates and 10,000 resamples per contrast from CSVs. Check calls, actions and example selection. | The [second calculation](check_main.py) does not reconstruct the execution transcripts. |
+| Journal archives | Check the part hashes, file counts, extracted byte hashes and a strict path allowlist. Check every journal entry, accepted source and stage seal and link the selection to its original commit. | This checks recorded evidence. It cannot certify the provider's weights or the physical trajectory independent of replay. |
+| Motion replay | Execute the recorded source through the original worker and compare actions and states. Replay the saved actions and verify the outcome before rendering. | A worker that exhausted a time limit can exit at a different action. Each such example is identified. |
+| Supplementary ranking | Recompute the alternative choices using only the search record. Check the separate development journal and paired summary. | The choice among frozen programs cannot answer what evolution would have proposed after a different parent choice. |
+
+## Offline statistical check
+
+After publication, `report/results/registered` contains the frozen [tables and plots](../study/tables.py), `report/results/diagnostics` the descriptive analyses and `report/results/videos` the prespecified examples. Run at the repository root.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --locked python -m study verify --history
+uv run --locked python -m report.check_main report/results/registered
+uv run --locked python -m report.main_videos report/results/videos --verify report/results/registered
+uv run --locked python -m report.bundle verify report/results/evidence
+```
+
+The result of `report.check_main` includes every task and the equal-weight mean, five ordered contrasts and two outcomes. It computes the areas directly from two checkpoints, applies the later available tie rule, verifies each recorded test source, and reproduces the matched resampling stream from the seed. [Tests](../tests/test_main_analysis.py) also use known synthetic effects.
+
+## Reconstruct all decisions
+
+Use a fresh checkout for restoration. If the original journal already exists, skip restore and add `--against runs/autonomous-v1` to the archive verification. The [archive tool](bundle.py) refuses to overwrite an existing journal. Each part is a normal tar.xz file. The indexes bind part names and compressed bytes, uncompressed content digests, the collection manifest and the relevant stage seal. Restore to a new directory only. Never invoke paid search again to replace missing evidence.
+
+```bash
+uv run --locked python -m report.bundle restore report/results/evidence runs/autonomous-v1
+uv run --locked python -m collection.amendment audit
+uv run --locked python -m collection.verify
+uv run --locked python -m report.diagnostics runs/diagnostics-copy --registered runs/registered-copy
+diff -qr report/results/registered runs/registered-copy
+diff -qr report/results/diagnostics runs/diagnostics-copy
+uv run --locked python -m report.rank_plan verify
+```
+
+The [dispatch checker](../collection/verify.py) separately verifies the supplementary reservations and completed episodes. It reports discarded work in interrupted batches. In the main seal, `episodes` counts the serially accepted episode records, including completed trials of a proposal interrupted later. An interrupted proposal cannot enter the archive. A later scene that finished in parallel after the first missing result has no effect on the search. Its physical work is listed in `diagnostics.json` under `incomplete_batches`. No known duration can recover all work inside a failed process.
+
+### Read the diagnostic tables
+
+Join tables on `job` (task, search seed, method) and where appropriate `slot` or `scene`. Read integer scene identifiers as labels. Empty fields can mean unavailable. Do not recode missing events as measured zeros, or treat recurring scene identifiers as independent samples.
+
+| File in `report/results/diagnostics` | Unit and use |
+|---|---|
+| `lineages.csv` | One row per search. Follow the selected proposal's parent pointers, including rejected edits later repaired. The original founders are slots 1–3. Later independent draws remain distinct from edits. |
+| `opportunities.csv` | Every evaluated proposal, including unused parents and final slots. The target follows the registered phase priority. An earlier veto requires at least two placement failures and an earlier qualifying phase. |
+| `decisions.csv` | Each fresh mutation, its parent, permission, immediate status and the result after contiguous retries. Retention is membership of the two elites at the end of that attempt. Behavior includes outcomes and action sequences. |
+| `search_trials.csv` | All assigned search scenes. Compare the public diagnosis with the first recorded simulator milestones. Times in event columns are action numbers. A blank arrival on an unexecuted proposal is unobserved. |
+| `pairs.csv` | Per-task matched searches for each registered contrast. The earliest request, execution or permission difference is descriptive. Histories can differ while the selected source remains identical. Layout wins are paired for the two fixed selections. |
+| `test_layouts.csv` | One row per method and test layout, with counts across repetitions. Stage means peg entry, kit alignment or frame assembly. |
+| `rejections.csv` and `panel_faults.csv` | Non-evaluated proposals and exceptional validation/test assignments respectively. A file is omitted if it has no rows. |
+| `diagnostics.json` | Method summaries, measured costs, public/private label discrepancies, first divergence, runtime exceptions and partial batch records. |
+
+An apparent recovery on eight search layouts can be selection noise. An intervention followed by a selected descendant can have many intermediate edits. A high success rate among the few triggered pairs cannot replace the registered all-pair estimate.
+
+## Verify the separate development comparison
+
+The [frozen ranking plan](ranking/README.md) specifies the hypothesis and denominators. Only pairs with different sources need new simulations. Pairs with identical sources make a structural zero contribution. Their absolute scores are absent. Restoration and auditing are offline and require the original search journal for the sources.
+
+```bash
+uv run --locked python -m report.bundle verify report/ranking/evidence --stage development
+uv run --locked python -m report.bundle restore report/ranking/evidence runs/leader-check-v1 --development
+uv run --locked python -m report.rank_eval export --output runs/leader-results-copy
+diff -qr report/ranking/results runs/leader-results-copy
+```
+
+## Reproduce the videos
+
+The [renderer](main_videos.py) chooses examples using the registered trial order. It reads the 18 method/task/outcome cells, including missing examples. Video frames consist of a spectator view on the left and the two policy camera views on the right. Every movie has one reset frame plus one per accepted command. The source and a checksum are saved next to it.
+
+```bash
+uv run --locked python -m report.main_videos runs/replay-videos
+uv run --locked python -m report.main_videos runs/replay-videos --verify report/results/registered
+```
+
+The strict replay command `uv run --locked python -m collection.amendment replay --all` requires a full trajectory match even on censored episodes. Its first divergence stops the check. The video's action-only verification always checks every saved state and the native result. Replayed trials never earn credit.
+
+## Original publication commands
+
+These are production commands, separate from verification. Pack a stage only after its seal and audit. Archives never include the local environment, lock files or temporary files. Collect [the additional development pairs](rank_eval.py) only once, after the official estimates are available and the program choices have been frozen.
+
+```bash
+uv run --locked python -m report.bundle pack search report/results/evidence
+uv run --locked python -m report.bundle pack validation report/results/evidence
+uv run --locked python -m report.bundle pack test report/results/evidence
+uv run --locked python -m report.diagnostics runs/main-diagnostics --registered runs/main-report --videos runs/main-videos
+uv run --locked python -m report.rank_eval run --registered runs/main-report
+uv run --locked python -m report.rank_eval export --registered runs/main-report --output runs/leader-results
+uv run --locked python -m report.bundle pack development report/ranking/evidence --root runs/leader-check-v1
+```
+
+The registration requires a clean checkout before live work. Keep unpublished archives in a separate checkout or ignored working directory until publication. Never let a regenerated figure, video or analysis overwrite the original journals.
