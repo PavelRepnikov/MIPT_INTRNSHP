@@ -8,7 +8,9 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 **Does the clearance rule choose a better edit?** We [compared two grasp edits and two placement edits](experiments/MECHANISM.md#did-a-grasp-edit-help-when-recommended) from each of 18 independently selected programs. Neither edit type solved a layout for the four flagged parents. Every success in the other group repeated a parent’s success on layout 60. The estimated interaction was **−0.89 percentage points**, driven by one parent.
 
-**Three Piece Assembly D2.** On the [MimicGen port](benchmarks/ASSEMBLY.md), a generated program [released the insert over the ring and lifted the cap](experiments/results/discovery/assembly-801-5-23.mp4). The cap tipped over and the assembly remained incomplete. The [other benchmark pilots](experiments/OBJECTS.md) also cover ProceduralKits and ToolHang.
+**Where the robot held the peg.** All 20 reachable alternatives in the flagged prompts pointed toward the white end. In [replays of the generated programs](experiments/GRIP_AUDIT.md#what-the-robot-actually-did), five of eight grasp edits held the peg toward the orange tip. Only one shifted the median grip at least 40% of the half length toward the white end.
+
+**Three Piece Assembly D2.** On the [MimicGen port](benchmarks/ASSEMBLY.md), a generated program [released the insert over the ring and lifted the cap](experiments/results/discovery/assembly-801-5-23.mp4). On [one validation layout](experiments/results/discovery/assembly-801-5-4.mp4) the insert foot [fit inside the opening and stayed below the rim](benchmarks/ASSEMBLY.md#did-the-insert-fit-inside-the-ring). No program completed the assembly. The [other benchmark pilots](experiments/OBJECTS.md) also cover ProceduralKits and ToolHang.
 
 **Controlled studies.** A [controlled comparison](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16.
 

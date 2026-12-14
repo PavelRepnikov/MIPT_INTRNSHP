@@ -213,7 +213,7 @@ A flagged parent predicts an obstruction at a **desired** pose on the search lay
 
 Three distinct parents account for the 28 new contacts. Search 1102 contributed eight, 1113 ten and 1119 ten. In 1102, the original entered on seven of eight layouts with no camera contact. Its two grasp edits moved farther from the goal in all 16 comparisons and entered only twice. In 1113, grasp edits moved closer in 14 of 16 comparisons despite ten new contacts. In 1110, the original already made contact on all eight layouts. Its grasp edits removed one instance out of 16 and still failed every time.
 
-We controlled which function could change. We did not constrain the model to adopt a suggested grip or verify that it would execute that grip. The comparison tests whether the permission helps the search under the given prompts. It leaves open whether reliably executing a particular alternative pose would improve a given trajectory. A [follow-up analysis](GRIP_AUDIT.md) compares what the prompt offered with the tool position at lift.
+We controlled which function could change. We did not constrain the model to adopt a suggested grip or verify that it would execute that grip. The comparison tests whether the permission helps the search under the given prompts. It leaves open whether reliably executing a particular alternative pose would improve a given trajectory. A [follow-up analysis](GRIP_AUDIT.md#what-the-robot-actually-did) found that five of the eight flagged grasp edits held the peg toward the orange tip. All 20 reachable alternatives in these prompts pointed toward the white end.
 
 ## Cost and limits
 

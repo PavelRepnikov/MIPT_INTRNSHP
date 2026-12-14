@@ -56,6 +56,8 @@ thead th {font-size:12px;font-weight:550;color:var(--muted)}
 #matrix button[data-tone=worse] {background:#fae3cf;color:#77350f}
 #matrix button[data-tone=skipped] {color:var(--muted);background:repeating-linear-gradient(130deg,#f8f9fa,#f8f9fa 5px,#ebeff1 5px,#ebeff1 7px)}
 #matrix tr:first-child button {font-weight:bold;background:#e4ecf1}
+#matrix button[data-tone=white] {background:#dce7fe;color:#193e82}
+#matrix button[data-tone=orange] {background:#fde4d5;color:#863505}
 #detail {margin-top:12px;padding:14px 16px;background:#f6f9fa;border-radius:6px;border-left:3px solid var(--sea)}
 #detail p {margin-top:4px;font-size:13px;color:#395360}
 #case,footer span {font:12px var(--mono);overflow-wrap:anywhere}
@@ -181,7 +183,8 @@ function retention(){
 function header(){
   show("meta",parents.length+" independent "+(parents.length===1?"search":"searches")+"  ·  "+
     nParents+" "+(nParents===1?"parent":"parents")+"  ·  "+
-    paired.live_calls+" edits  ·  "+paired.episodes+" of "+paired.charged+" assigned trials executed");
+    paired.live_calls+" edit requests  ·  "+paired.episodes+" of "+paired.charged+" assigned trials executed");
+  if(data.hasLifts)add($("metric"),"option","Grip at first lift (%)").value="grip";
   show("effect","Interaction  "+delta(estimates?.interaction));
   for (const [k,name] of [["flagged","Flagged"],["unflagged","Unflagged"]]){
     const g=groups[k],row=add($("groups"),"tr");
@@ -202,6 +205,7 @@ function header(){
   show("digest",data.design);
 }
 const guide={
+  grip:"Tool center along the peg as a percentage of half length. Negative points toward the white end, positive toward the orange tip. Blue marks −40% or below, orange +40% or above. This follow-up includes lifts before later errors.",
   wins:"Each child is compared with the original on that layout. A gain recovers an original failure. A loss gives up an original success. A rejected edit counts as a failure.",
   gap:"Distance to the native success region for the peg head. Teal is closer than the original and amber is farther. A dash means no complete measurement.",
   change:"Each edited program minus the original on that layout. Negative values are closer. A dash means a complete pair was unavailable.",
@@ -219,6 +223,11 @@ function compare(t,anchor){
   return available(t)&&available(anchor)?Math.round(100*t.mm)/100-Math.round(100*anchor.mm)/100:null;
 }
 function cell(t,anchor){
+  if($("metric").value==="grip"){
+    if(!t.lift)return ["—","skipped"];
+    const x=t.lift.x_mm/t.lift.half_mm;
+    return [signed(100*x,1)+"%",x<=-0.4?"white":x>=0.4?"orange":""];
+  }
   if($("metric").value==="wins"){
     if(!t.index)return [t.success?"Win":"Fail",""];
     if(t.success)return [anchor.success?"Retained":"Gained","better"];
@@ -276,7 +285,13 @@ function detail(parent,t,anchor,label,button){
     description+=t.camera&&t.finger?"Both camera and fingers touched the fixture.":
       t.camera?"The wrist camera touched the fixture.":t.finger?"A finger touched the fixture.":
       "No camera or finger contact with the fixture.";
-  }else description+="No complete replay measurement.";
+  }else description+="No complete distance comparison.";
+  if(t.lift){
+    const x=t.lift.x_mm;
+    description+=" At first lift (action "+t.lift.step+") the tool center was "+
+      (x===0?"centered on the peg":Math.abs(x).toFixed(2)+" mm toward the "+(x<0?"white end":"orange tip"))+
+      ". Peg half length was "+t.lift.half_mm.toFixed(2)+" mm.";
+  }
   show("description",description);
   review(parent,t);
   $("video").hidden=!t.executed;

@@ -85,3 +85,24 @@ mkdir -p runs
 uv run --locked python -m report.recheck experiments/results/discovery/object-discovery.tar.xz \
   --job ThreePieceAssembly_D2/801/phase --slot 5 --scene 23 --video runs/d2-insert.mp4
 ```
+
+## Did the insert fit inside the ring?
+
+**Once in four recorded cases.** This is a follow-up on every Step 7 episode that passed the first-piece check. All came from one search. The difference matters because the native check tests release and horizontal position alone. When the check first passed, even the lowest corner of the insert foot was **24.9–52.5 mm above** the rim. Only on validation layout 4 did the foot subsequently fit laterally and remain below the rim. No program completed the assembly.
+
+Each link opens the entire episode, with one reset frame and one frame per command. Positive heights are above the rim. The last column counts commands where the first-piece check passed, the foot fit laterally and its highest point lay between the ring's bottom and its rim.
+
+| Panel and layout | Proposal | First check | Lowest point then (mm) | Highest point at 1,000 (mm) | Steps fitting below rim |
+|---|---:|---:|---:|---:|---:|
+| [Search 23](../experiments/results/discovery/assembly-801-5-23.mp4) | 5 | 236 | +24.9 | +24.8 | 0 |
+| [Search 23](../experiments/results/discovery/assembly-801-6-23.mp4) | 6 | 246 | +25.2 | +31.5 | 0 |
+| [Validation 4](../experiments/results/discovery/assembly-801-5-4.mp4) | 5 | 236 | +52.5 | −4.0 | 762 |
+| [Validation 5](../experiments/results/discovery/assembly-801-5-5.mp4) | 5 | 236 | +34.1 | +39.0 | 0 |
+
+**The same program on two new layouts.** In validation, both first checks passed at 11.80 seconds. On layout 4 the highest point dropped below the rim at command 239 and stayed there through 1,000. From command 260 the foot had 3.44 mm of side clearance and its top was 4.01 mm below the rim. On layout 5 the center moved 21.42 mm from the ring center at command 241, outside the 20 mm tolerance. The check passed again at command 242 with a 17.09 mm offset. Even at the end the foot extended 17.09 mm beyond the opening laterally and its top was 38.98 mm above the rim.
+
+**How we checked.** The [replay code](../report/assembly.py) checks the collision boxes and expresses all eight corners of the 102 × 102 × 34 mm foot in the moving ring frame. Side clearance equals half the opening (57 mm) minus the largest absolute horizontal coordinate of any corner. Relative to the rim, the ring extends down 38 mm. We measured the center distance separately in world coordinates to match the scorer.
+
+**Contact matters.** On layout 4 the lowest point passed 8.17 mm below the nominal lower plane on impact. The residual overlap was about 0.011 mm by command 260. If we also require every point to stay on or above that plane with zero tolerance, **no step** meets all conditions. A fit below the rim therefore says little about physical stability outside simulation. This diagnostic uses private state in replay only. Search, selection and the benchmark score are unchanged.
+
+[Inspect all 4,000 measurements](../experiments/results/discovery/assembly-fit.csv) or [replay all four cases](../report/README.md#checking-first-placements-in-three-piece-assembly-d2). The replays check 4,004 state hashes including the resets.

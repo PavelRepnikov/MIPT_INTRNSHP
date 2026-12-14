@@ -356,7 +356,7 @@ On ProceduralKits the evaluator recorded 41 lifts. The piece reached the right h
 
 ToolHang produced no two-pad frame grasp. Drivers issued placement commands in 56 trials, but the observer never saw arrival with the frame. On the 34 diagnosed grasp failures the tool was still $26$--$49\mm$ above the estimated handle at closest approach. Neither kits nor ToolHang yielded a fresh placement decision for the paired comparison.
 
-In D2, search 801 produced all eight insert grasps and four lifts. A generated grasp edit and its placement edit descendant each passed the first placement check on the same search layout (Figure~\ref{fig:d2}). The grasp edit passed that check again on both validation layouts, losing it after five commands on one of them. Neither checkpoint achieved joint success. The earlier checkpoint therefore won the tie, and its founder never lifted the insert on the two research layouts. The decision was made without access to the evaluator's intermediate checks.
+In D2, search 801 produced all eight insert grasps and four lifts. A generated grasp edit and its placement edit descendant each passed the first placement check on the same search layout (Figure~\ref{fig:d2}). The grasp edit passed it on both validation layouts. Only on one did the insert foot fit laterally and remain below the rim (Appendix~\ref{app:d2}). Neither checkpoint achieved joint success. The earlier checkpoint therefore won the tie, and its founder never lifted the insert on the two research layouts. The decision was made without access to the evaluator's intermediate checks.
 
 \subsection{Computational cost}
 
@@ -375,7 +375,7 @@ The 19 remaining failures after the perception change span several stages. Every
 \paragraph{What changed physically?}
 We reexecuted all 648 trials, matching 64,678 commands and 65,326 state hashes. The median first changed action, among pairs that changed, was 2.5 for grasp and 78 for placement in flagged parents, and 4 and 79 respectively in unflagged ones. All programs lifted. Two placement trials errored later. Grasp edits reduced the minimum gap in 25 of 64 flagged pairs. Placement edits did so in 22 of 56 (Figure~\ref{fig:paired}). No flagged program came within $5\mm$ of success.
 
-Camera and finger contacts count episodes with any contact impulse above $10^{-6}$ against the fixture. A post hoc comparison in the flagged group found that grasp edits added 28 camera contacts and removed one across 64 pairs. Placement edits added one and removed four across 56 pairs. In search 1102 grasp edits moved farther from the goal in all 16 comparisons. In 1113 they came closer in 14 of 16. The two searches contributed eight and ten new contacts respectively. Allowing a grip change did not guarantee that the model executed a particular alternative. Measured contact alone cannot explain a failure.
+Camera and finger contacts count episodes with any contact impulse above $10^{-6}$ against the fixture. A post hoc comparison in the flagged group found that grasp edits added 28 camera contacts and removed one across 64 pairs. Placement edits added one and removed four across 56 pairs. In search 1102 grasp edits moved farther from the goal in all 16 comparisons. In 1113 they came closer in 14 of 16. The two searches contributed eight and ten new contacts respectively. Allowing a grip change did not guarantee that the model executed a particular alternative. Measured contact alone cannot explain a failure. After observing these results we checked the actual grip positions (Appendix~\ref{app:grips}). The reachable alternatives all pointed toward the white end. Five of the eight edits from flagged parents aimed toward the orange tip.
 
 \paragraph{What remains uncertain.}
 We engineered both numerical starts from a controller with working perception, timing and wrist refitting. Familiar layouts motivated the new measurements. The independent language model searches reveal how easily a failure before placement can keep both rules on the same path. A placement call alone can be misleading. In the fifth pilot the driver ran placement code in 662 trials. The observer registered arrival in 371 and the simulator recorded entry in 72.
@@ -618,5 +618,54 @@ We checked that $d_t=0$ agreed with the native result before rounding. We compar
 \caption{Each row represents one parent. Votes count grasp recommendations over placement failures in the original search. In each column of bars, two new programs each received eight assigned trials. Colors count how many came closer, reached the same minimum distance, moved farther away or lacked a complete comparison to the original.}
 \label{fig:paired}
 \end{figure}
+
+\clearpage
+\section{Did a grasp edit change where the robot held the peg?}
+\label{app:grips}
+
+We asked this question after inspecting the paired results and the generated edits. We recorded the measurement procedure before extracting the physical grip coordinates. This analysis uses the same replies and layouts as Appendix~\ref{app:mechanism}. It contributes no new outcome trials.
+
+\smallskip\noindent\textbf{What the model saw.}
+In the four flagged searches, 20 of 32 original trials supplied a grasp vote. Each gave the model a reachable alternative 75--80 millimeters toward the white end. All were the third and most rearward member of the offset menu. Nine other checks were inconclusive for inverse kinematics, two found no clear alternative and one trial lacked a check. The two edit permissions shared all this information. The model received possible alternatives and could choose its own grip.
+
+\smallskip\noindent\textbf{What the model wrote.}
+The supplied peg frame points toward the orange tip. Five of eight grasp edits aimed toward that end by adding a positive multiple of the estimated half length. Two aimed at the center. One subtracted $45\mm$, moving the target toward the white end. We read the formulas in the generated source. Comments sometimes gave a different impression of the intended direction.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{grips.pdf}
+\caption{All four flagged parents and their eight grasp edits. Diamonds mark median axial grip position at first lift and lines span the observed range across the eight paired layouts. Shading starts 40\% of the half length from the center. The blue dashed line marks the $-75\%$ option on the search layouts. Contact counts newly observed and removed wrist-camera contacts with the fixture, in that order. Closer counts trials reducing the minimum distance to success relative to the unchanged parent on the same layout.}
+\label{fig:grips}
+\end{figure}
+
+\noindent\textbf{What the robot did.}
+At the first step when the robot held the peg more than $30\mm$ above its resting height, we measured the axial position of the tool center relative to the peg center. We divided it by the true half length. Only the evaluator could read these poses. A projection onto the axis from center to orange tip and a rigid transform into the peg frame had to agree within one micrometer. All 648 executed trials reached a lift. All 272 placement edits that ran reproduced the actions and state hashes through that step, including the two trials that later errored. For grasp edits this occurred in 64 of 168 unflagged comparisons and none of the 64 flagged ones.
+
+Among the eight grasp edits of flagged parents, one had a median grip at least 40\% of half length toward the white end. Two lay between the thresholds. Five were at least 40\% toward the orange tip (Figure~\ref{fig:grips}). Across the 64 trials, these regions contained five, 19 and 40 measured grips respectively. All five grips in the white region came from the single edit with a fixed $45\mm$ target shift. Even that edit came no closer to a native success than its parent on any layout.
+
+\smallskip\noindent\textbf{Limits.}
+The alternative positions refer to the search layouts. The observed grips come from different layouts. The object can also move relative to the hand during transport. A difference in sign cannot identify the model's reasoning or establish what would have happened had a particular recommendation been followed.
+
+\clearpage
+\section{Did the first insert fit inside the ring?}
+\label{app:d2}
+
+We replayed every Step 7 episode in which MimicGen's check for the first part passed. These four episodes cover two programs from one lineage on three layouts. The check requires a released insert whose center lies less than $20\mm$ from the ring center in the horizontal plane. The second part is also required for native success. The private checks in this appendix had no effect on the search.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{assembly-fit.pdf}
+\caption{At the first passing check in all four episodes, the entire foot is still above the rim. The plot follows the next second of motion at 20 Hz. Lines connect heights measured at individual commands. The green band spans the height of the ring. Black squares indicate that the first-piece check passes. The gap in the lower right panel lasts one command.}
+\label{fig:fit}
+\end{figure}
+
+\noindent\textbf{Geometry.}
+The insert has a solid foot measuring $102\times102\times34\mm$ beneath the fin. We checked the simulator's collision boxes and transformed the eight corners of the foot into the ring frame at every command. With the origin at the ring center, the foot fits laterally if its largest absolute horizontal coordinate is at most $57\mm$. We measured height relative to the upper rim. When the check first passed, the lowest point of the foot was $24.9$--$52.5\mm$ above the rim (Figure~\ref{fig:fit}).
+
+\smallskip\noindent\textbf{One program on two new layouts.}
+On validation layout 4, proposal five passed the check at command 236. From command 239 through 1,000 its foot fit laterally and the highest point remained below the rim. By command 260 the foot had $3.44\mm$ of side clearance and its top was $4.01\mm$ below the rim. On validation layout 5 the center distance exceeded tolerance at command 241 ($21.42\mm$) and fell back within tolerance at 242 ($17.09\mm$). Its highest point was still $38.98\mm$ above the rim at the end. On the two search episodes the corresponding heights were $24.84$ and $31.55\mm$. Neither program completed the second placement.
+
+\smallskip\noindent\textbf{Sensitivity to simulated contact.}
+On layout 4 the lowest point dipped $8.17\mm$ below the bottom plane of the ring on impact. The residual overlap was about $0.011\mm$ by command 260. If we also require that no point pass below this plane, with zero tolerance, no command meets all the conditions. The observed fit below the rim provides limited evidence about real contact or stability.
 
 \end{document}

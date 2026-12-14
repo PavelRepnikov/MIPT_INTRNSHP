@@ -58,7 +58,7 @@ Only search 801 reached the insert with the tool, on 12 of its 20 executed trial
 - **Failure attribution.** In 802 the second founder set the tool's local +Z to point upward during top-down pickup. The [tool convention](../evaluator/prompts.py) defines +Z toward the fingertips. All four later requests were restricted to `perceive` and preserved the orientation code inside `grasp`. The lowest observed tool heights across the 24 trials ranged from 173 to 215 mm above the table. The sensor monitor labeled all 24 as perception failures. The same label occurred in all 24 trials of 803. This is a plausible case where the permission prevented the relevant repair. We did not hand-correct the programs to test that explanation.
 - **Scope.** The first part's position and release checks allow some imperfect fits. Count the two events as milestones. Overall there were 64 trials with placement commands and four observer arrivals. One decision called for a placement edit. There is no validated clearance intervention on D2.
 
-**Validation.** In 801, checkpoints 3 and 6 nominated proposals 2 and 5 respectively. Proposal 5 met the first placement predicate on both validation layouts at step 236. On layout 5 this ceased to hold at step 241. The full assembly score was zero for both programs, so the earlier checkpoint won. Proposal 2 grasped the insert without lifting it on both research layouts. The tie-break discarded an improvement in an intermediate event. That event was private and unavailable to the optimizer.
+**Validation.** In 801, checkpoints 3 and 6 nominated proposals 2 and 5 respectively. Proposal 5 met the first placement predicate on both validation layouts at step 236. The check failed on layout 5 at step 241 and passed again at 242. A [replay of all four cases](../benchmarks/ASSEMBLY.md#did-the-insert-fit-inside-the-ring) found that the foot fit inside the opening and stayed below the rim only on [validation layout 4](results/discovery/assembly-801-5-4.mp4), from step 239 to the end. The full assembly score was zero for both programs, so the earlier checkpoint won. Proposal 2 grasped the insert without lifting it on both research layouts. The tie-break discarded an improvement in an intermediate event. That event was private and unavailable to the optimizer.
 
 ### ToolHang
 
@@ -85,7 +85,7 @@ These videos were selected after scoring. Each action stream was replayed from r
 | Task | Search, proposal, scene | What to check |
 |---|---|---|
 | [Kits](results/discovery/kits-802-3-23.mp4) | 802, 3, 23 | A private lift on action 29 and planar alignment on 55 coexist with a sensor diagnosis of no retained lift. |
-| [D2](results/discovery/assembly-801-5-5.mp4) | 801, 5, 5 in validation | The first-piece check becomes true at 11.80 s and false at 12.05 s. |
+| [D2](results/discovery/assembly-801-5-5.mp4) | 801, 5, 5 in validation | The first-piece check becomes true at 11.80 s, false at 12.05 s and true again at 12.10 s. |
 | [ToolHang](results/discovery/toolhang-802-3-17.mp4) | 802, 3, 17 | The tool comes within 60 mm of the wrench on action 289 without ever grasping the frame. |
 
 To repeat these three action replays, use an empty output directory. No API key is needed.

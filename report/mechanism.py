@@ -342,7 +342,7 @@ def export_programs(root, folder):
     return rows
 
 
-def replay(root, *, case=None, video=None, measurements=None):
+def replay(root, *, case=None, video=None, measurements=None, lifts=None):
     """Rerun each recorded program in isolation. Optionally replay one action stream to video."""
     frozen, state = branches._inputs(root)
     task = frozen["cohort"]["summary"]["task"]
@@ -360,6 +360,12 @@ def replay(root, *, case=None, video=None, measurements=None):
         from .approach import PegReplay
 
         wrapper = PegReplay
+    if lifts is not None:
+        if measurements is None:
+            raise ValueError("Lift positions require a full measured replay")
+        from .grips import LiftReplay
+
+        wrapper = LiftReplay
     base = root / "panels"
     env = None
     counts = Counter()
@@ -378,6 +384,8 @@ def replay(root, *, case=None, video=None, measurements=None):
                     if env is None:
                         env = wrapper(sim.make_env(task, False), base, replay=True)
                     expected = logs.read(path)
+                    if lifts is not None:
+                        env.lift_step = expected["episode"]["milestones"].get("lifted")
                     actual = evaluation.evaluate(env, source, scene)
                     for record in (expected, actual):
                         del record["episode"]["elapsed_s"], record["episode"]["policy_s"]
@@ -386,6 +394,8 @@ def replay(root, *, case=None, video=None, measurements=None):
                         raise ValueError(f"Child or parent diverged at {seed}/{j}/{scene}")
                     if measurements is not None:
                         measurements.append(env.measurement(item["job"], j, actual["episode"]))
+                    if lifts is not None:
+                        lifts.append(env.lift(item["job"], j, actual["episode"]))
                     counts["episodes"] += 1
                     counts["actions"] += len(actual["episode"]["actions"])
                     counts["successes"] += int(actual["success"])
@@ -416,6 +426,7 @@ def main():
                 "--programs", type=Path, help="extract sources and diffs as plain text"
             )
             sub.add_argument("--diagnostics", type=Path, help="check prior peg replay measurements")
+            sub.add_argument("--lift-data", type=Path, help="also check a first-lift export")
             sub.add_argument("--view", type=Path, help="write interactive HTML with diagnostics")
         if action == "replay":
             sub.add_argument("--case", type=int, nargs=3, metavar=("SEED", "INDEX", "SCENE"))
@@ -425,7 +436,24 @@ def main():
                 "--measure", type=Path, help="write peg diagnostics to new JSON"
             )
             diagnostics.add_argument("--reference", type=Path, help="match a prior peg replay")
+            lift = sub.add_mutually_exclusive_group()
+            lift.add_argument(
+                "--grips", type=Path, help="record first-lift positions in a new directory"
+            )
+            lift.add_argument(
+                "--check-grips", type=Path, help="compare first-lift positions to a prior export"
+            )
     args = parser.parse_args()
+    if args.action == "replay":
+        if (args.grips or args.check_grips) and not args.reference:
+            parser.error("First-lift measurements require --reference")
+        if args.case and (args.measure or args.reference):
+            parser.error("Peg diagnostics require a complete replay without --case")
+        for path in (args.measure, args.grips):
+            if path and path.exists():
+                raise FileExistsError(path)
+    if args.action == "verify" and (args.view or args.lift_data) and not args.diagnostics:
+        parser.error("--view and --lift-data require --diagnostics from the peg replay")
     design = branches.read(args.design)
     if args.action == "predict":
         print(predict(args.sample, args.paired, design, args.prediction))
@@ -436,31 +464,50 @@ def main():
         evidence.unpack(args.paired, root)
         summary, searches, trials = verify(sample, root, design, args.prediction)
         if args.action == "replay":
-            if args.measure and args.measure.exists():
-                raise FileExistsError(args.measure)
+            from . import approach
+
+            reference = approach.verify(args.reference, summary, trials) if args.reference else None
+            if args.check_grips:
+                from . import grips
+
+                grips.verify(args.check_grips, root, trials, reference)
             measurements = [] if args.measure or args.reference else None
-            checked = replay(root, case=args.case, video=args.video, measurements=measurements)
+            lifts = [] if args.grips or args.check_grips else None
+            checked = replay(
+                root, case=args.case, video=args.video, measurements=measurements, lifts=lifts
+            )
             if args.case is None and checked.get("episodes", 0) != summary["paired"]["episodes"]:
                 raise ValueError("Replayed episode count disagrees with journals")
             if measurements is not None:
-                from . import approach
-
                 data = approach.record(summary, trials, measurements)
-                if args.reference and data != approach.verify(args.reference, summary, trials):
+                if reference is not None and data != reference:
                     raise ValueError("Peg diagnostics changed during replay")
                 if args.measure:
                     approach.save(args.measure, data)
                 checked["groups"] = data["groups"]
+                if lifts is not None:
+                    from . import grips
+
+                    if args.grips:
+                        checked["grips"] = grips.export(args.grips, root, trials, data, lifts)
+                    else:
+                        checked["grips"] = grips.verify(args.check_grips, root, trials, data, lifts)
             print(json.dumps(checked, indent=2))
         else:
-            if args.view and not args.diagnostics:
-                parser.error("--view requires --diagnostics from the peg replay")
             if args.diagnostics:
                 from . import approach, paired_view
 
                 metrics = approach.verify(args.diagnostics, summary, trials)
+                points = None
+                if args.lift_data:
+                    from . import grips
+
+                    points = logs.read(args.lift_data / "positions.json")["points"]
+                    grips.verify(args.lift_data, root, trials, metrics, points)
                 if args.view:
-                    paired_view.render(args.view, summary, searches, trials, metrics, review(root))
+                    paired_view.render(
+                        args.view, summary, searches, trials, metrics, review(root), lifts=points
+                    )
             if args.output:
                 _export(args.output, summary, searches, trials, root=root)
             if args.programs:
