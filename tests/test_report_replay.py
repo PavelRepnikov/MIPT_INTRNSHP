@@ -18,10 +18,10 @@ def test_catalogue_checks_every_assigned_run_offline(monkeypatch):
     programs, cases, paths = replay.catalogue()
     reference = logs.read(replay.REFERENCE)
     plan = replay._plan(cases, paths, reference)
-    assert plan["assignments"] == 2040
-    assert plan["episodes"] == 504
-    assert plan["actions"] == 49153
-    assert plan["programs"] == len(programs) == 44
+    assert plan["assignments"] == 5304
+    assert plan["episodes"] == 896
+    assert plan["actions"] == 87047
+    assert plan["programs"] == len(programs) == 71
     assert len({file for group in paths.values() for file in group}) == plan["assignments"]
     assert set(programs) == set(reference)
     assert all(

@@ -15,7 +15,7 @@ from search.repair import rules
 from .build import DATA, STARTS
 
 CONFIGS = DATA.parent / "configs"
-COMPARISONS = {"peg": "clearance"}
+COMPARISONS = {"peg": "clearance", "peg-adaptive": "adaptive"}
 
 
 def check(ok, label):

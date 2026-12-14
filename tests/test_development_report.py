@@ -42,21 +42,24 @@ def test_published_fixed_panel_scores_and_costs():
         assert scores == measured["contrasts"]
         assert sum(c["actions"] for c in cells.values()) == costs[name]["commands"]
         assert sum(c["episodes"] for c in cells.values()) == costs[name]["episodes"]
+    assert sum(x["commands"] for x in costs.values()) == 792133
+    assert sum(x["episodes"] for x in costs.values()) == 8096
     assert costs.pop("edits-verification")["episodes"] == 272
-    assert sum(x["episodes"] for x in costs.values()) == 2928
+    assert costs.pop("adaptive-interrupted")["episodes"] == 1632
+    assert sum(x["episodes"] for x in costs.values()) == 6192
 
 
 def test_report_tables_match_research_success_and_validation_selection():
     data = build.DATA
     tables = build.tables(data)
-    for name in ("scoreRows", "seedRows", "costRows"):
+    for name in ("scoreRows", "seedRows", "adaptiveRows", "adaptiveSeeds", "costRows"):
         assert tables.count("\\" + name) == 1
-    for start in build.STARTS:
+    for start in (*build.STARTS, "adaptive-forward", "adaptive-short"):
         with (data / f"peg-{start}-runs.csv").open() as source:
             runs = list(csv.DictReader(source))
         with (data / f"peg-{start}-checkpoints.csv").open() as source:
             checkpoints = list(csv.DictReader(source))
-        assert len(checkpoints) == len(runs) * 3 == 45
+        assert len(checkpoints) == len(runs) * 3 == (72 if "adaptive" in start else 45)
         for run in runs:
             group = [
                 c for c in checkpoints if (c["method"], c["seed"]) == (run["method"], run["seed"])
@@ -83,6 +86,16 @@ def test_published_numerical_evidence():
         "panel_program_scene_pairs": 152,
         "repeat_panel_assignments": 448,
         "selected_programs": 12,
+    }
+    assert verify.verify("peg-adaptive", "adaptive") == {
+        "searches": 48,
+        "proposals": 288,
+        "search_trials": 2304,
+        "search_program_scene_pairs": 480,
+        "panel_assignments": 960,
+        "panel_program_scene_pairs": 208,
+        "repeat_panel_assignments": 752,
+        "selected_programs": 16,
     }
 
 

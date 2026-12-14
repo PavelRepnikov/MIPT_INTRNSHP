@@ -7,12 +7,22 @@ from pathlib import Path
 from experiments import records
 from search import logs
 
+from .build import DATA
 from .edits import audit
+from .repeat import compare
 
 
 def costs(runs):
     rows = {}
-    for name in ("attachment", "insertion", "housing", "forward", "short"):
+    for name in (
+        "attachment",
+        "insertion",
+        "housing",
+        "forward",
+        "short",
+        "adaptive-forward",
+        "adaptive-short",
+    ):
         manifest, result = records.results(runs / "experiments" / f"peg-{name}")
         u = result["usage"]
         calls = sum(u[k + "_calls"] for k in ("search", "validation", "research"))
@@ -21,6 +31,7 @@ def costs(runs):
             or manifest["spec"]["mode"] != "local"
             or calls != manifest["plan"]["budget"]["episodes"]
             or u["interrupted"]
+            or result.get("partial_time")
             or u["live_calls"]
         ):
             raise ValueError(f"Expected a complete local run for peg-{name}")
@@ -29,6 +40,19 @@ def costs(runs):
             "commands": u["steps"],
             "active_s": result["active_s"],
             "ik_calls": u["ik_calls"],
+        }
+    interrupted = runs / "interrupted" / "peg-adaptive-forward"
+    if interrupted.exists():
+        incident = logs.read(DATA / "peg-adaptive-interruption.json")
+        if compare(runs) != logs.read(DATA / "peg-adaptive-recovery.json"):
+            raise ValueError("The original forward verification changed")
+        manifest, result = records.results(interrupted)
+        usage = result["usage"]
+        rows["adaptive-interrupted"] = {
+            "episodes": manifest["plan"]["budget"]["episodes"],
+            "commands": usage["steps"],
+            "active_s": incident["seconds_to_last_marker"] + result["active_s"],
+            "ik_calls": usage["ik_calls"],
         }
     fixed = ["factorial", "edits"]
     if (runs / "peg-edits-continuation").is_dir():

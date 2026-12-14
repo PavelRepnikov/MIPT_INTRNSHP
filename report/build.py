@@ -19,6 +19,7 @@ DATA = HERE.parent / "experiments" / "results"
 STYLE = "https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip"
 SHA256 = "9fe6c79d886fb20bacdbdcf53c4370d6604f5546b5f8383ae39e9d2c219e65d2"
 METHODS = ("phase", "clearance", "random")
+REVISED = ("clearance", "random", "adaptive")
 STARTS = ("forward", "short")
 
 
@@ -40,16 +41,16 @@ def _command(name, rows):
     return rf"\newcommand{{\{name}}}{{%" + "\n" + body + "\n}\n"
 
 
-def _counts(data, start, seeds, estimates, costs):
+def _counts(data, start, seeds, estimates, costs, methods):
     with (data / f"peg-{start}-runs.csv").open() as source:
         rows = list(csv.DictReader(source))
     values = {(int(r["seed"]), r["method"]): int(r["research_successes"]) for r in rows}
-    keys = {(seed, method) for seed in seeds for method in METHODS}
+    keys = {(seed, method) for seed in seeds for method in methods}
     if set(values) != keys or len(rows) != len(keys):
         raise ValueError(f"Incomplete or duplicated rows for {start}")
     if any(int(r["research_episodes"]) != 8 or int(r["live_calls"]) for r in rows):
         raise ValueError(f"Unexpected scoring panel or API use in {start}")
-    for method in METHODS:
+    for method in methods:
         rates = [values[seed, method] / 8 for seed in seeds]
         if rates != estimates[method]["research_rate"]["values"]:
             raise ValueError(f"Paired scores disagree with counts for {start}/{method}")
@@ -59,24 +60,24 @@ def _counts(data, start, seeds, estimates, costs):
     return values
 
 
-def tables(data):
-    paired = json.loads((data / "peg-paired.json").read_text())
-    costs = json.loads((data / "peg-costs.json").read_text())
+def _study(data, costs, prefix, methods, expected_seeds, focal, names):
+    paired = json.loads((data / f"peg-{prefix}paired.json").read_text())
     seeds = paired["seeds"]
-    if seeds != list(range(801, 806)) or paired["method"] != "clearance":
-        raise ValueError("Expected all five paired clearance comparisons")
+    if seeds != list(expected_seeds) or paired["method"] != focal:
+        raise ValueError(f"Expected all paired {focal} comparisons")
     counts, means = {}, {}
     for start in STARTS:
-        estimates = paired["experiments"]["peg-" + start]["methods"]
-        counts[start] = _counts(data, start, seeds, estimates, costs[start])
-        means[start] = [mean(counts[start][s, m] / 8 for s in seeds) for m in METHODS]
-    means["mean"] = [mean(counts[g][s, m] / 8 for g in STARTS for s in seeds) for m in METHODS]
+        name = prefix + start
+        estimates = paired["experiments"]["peg-" + name]["methods"]
+        counts[start] = _counts(data, name, seeds, estimates, costs[name], methods)
+        means[start] = [mean(counts[start][s, m] / 8 for s in seeds) for m in methods]
+    means["mean"] = [mean(counts[g][s, m] / 8 for g in STARTS for s in seeds) for m in methods]
     overall = paired["overall"]["methods"]
-    if means["mean"] != [overall[m]["research_rate"]["mean"] for m in METHODS]:
+    if means["mean"] != [overall[m]["research_rate"]["mean"] for m in methods]:
         raise ValueError("Summary means disagree with the paired scores")
 
     output = _command(
-        "scoreRows",
+        names[0],
         [[key.title(), *[f"{100 * v:.2f}" for v in group]] for key, group in means.items()],
     )
     seed_rows = []
@@ -85,9 +86,25 @@ def tables(data):
         for start in STARTS:
             if start == "short":
                 row.append("")
-            row.extend(str(counts[start][seed, m]) for m in METHODS)
+            row.extend(str(counts[start][seed, m]) for m in methods)
         seed_rows.append(row)
-    output += _command("seedRows", seed_rows)
+    return output + _command(names[1], seed_rows)
+
+
+def tables(data):
+    costs = json.loads((data / "peg-costs.json").read_text())
+    output = _study(
+        data, costs, "", METHODS, range(801, 806), "clearance", ("scoreRows", "seedRows")
+    )
+    output += _study(
+        data,
+        costs,
+        "adaptive-",
+        REVISED,
+        range(901, 909),
+        "adaptive",
+        ("adaptiveRows", "adaptiveSeeds"),
+    )
     groups = {
         "Three initial grids": ["attachment", "insertion", "housing"],
         "Grip by wrist refit": ["factorial"],
@@ -95,6 +112,9 @@ def tables(data):
         "Short": ["short"],
         "Single edits": ["edits"],
         "Verification of single edits": ["edits-verification"],
+        "Adaptive, first forward run": ["adaptive-interrupted"],
+        "Adaptive, forward verification": ["adaptive-forward"],
+        "Adaptive, short stroke": ["adaptive-short"],
     }
     cost_rows = []
     for title, names in groups.items():

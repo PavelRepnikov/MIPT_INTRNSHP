@@ -2,8 +2,9 @@
 
 import csv
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import pairwise
+from math import ceil
 from statistics import mean
 
 import matplotlib as mpl
@@ -228,8 +229,87 @@ def edits(data, path):
     fig.savefig(path)
 
 
+def differences(data, path, *, focal, controls):
+    """Show every paired seed, including coincident points, and the reported intervals."""
+    names = {m: style[0] for m, style in METHODS.items()}
+    names["adaptive"] = "Adaptive"
+    if data["method"] != focal or len(data["experiments"]) != 2:
+        raise ValueError("Expected both starting conditions in the requested comparison")
+    rows = [*data["experiments"].values(), data["overall"]]
+    samples = [[r["differences"][m]["research_rate"] for r in rows] for m in controls]
+    largest = max(abs(v) for group in samples for s in group for v in s["values"])
+    limit = max(25, ceil(largest * 4) * 25)
+    fig = Figure(figsize=(WIDTH, 2.40))
+    axes = fig.subplots(1, len(controls), sharey=True)
+    fig.subplots_adjust(left=0.11, right=0.985, top=0.85, bottom=0.22, wspace=0.13)
+    for ax, other, group in zip(axes, controls, samples, strict=True):
+        ax.set_title(
+            f"{names[focal]} − {names[other].lower()}",
+            fontsize=9,
+            weight="bold",
+            loc="left",
+            color=INK,
+            pad=5,
+        )
+        ax.set(
+            xlim=(-1.12 * limit, 1.12 * limit),
+            ylim=(-0.55, 2.55),
+            yticks=[2, 1, 0],
+            yticklabels=["Forward", "Short", "Mean"],
+        )
+        ax.set_xticks([-limit, -limit / 2, 0, limit / 2, limit])
+        ax.xaxis.set_major_formatter("{x:g}")
+        ax.tick_params(length=0, pad=3, labelsize=8, labelcolor=SLATE)
+        ax.spines[:].set_visible(False)
+        ax.grid(axis="x", color="#d5e0e5", linewidth=0.52)
+        ax.axvline(0, color=SLATE, linewidth=0.7, linestyle="--")
+        for y, stats in zip((2, 1, 0), group, strict=True):
+            if len(stats["values"]) != len(data["seeds"]):
+                raise ValueError("Incomplete paired sample")
+            for value, n in Counter(stats["values"]).items():
+                # Break ties vertically. The horizontal position is always exact.
+                for i in range(n):
+                    offset = (i - (n - 1) / 2) * min(0.13, 0.65 / max(1, n - 1))
+                    ax.plot(
+                        value * 100,
+                        y + 0.12 + offset,
+                        marker="o",
+                        ms=3.10,
+                        markeredgewidth=0.35,
+                        markeredgecolor="white",
+                        color=SLATE,
+                    )
+            lo, hi = stats["ci95"]
+            ax.plot([lo * 100, hi * 100], [y - 0.35] * 2, color=TEAL, lw=1.35)
+            ax.plot(
+                stats["mean"] * 100,
+                y - 0.35,
+                marker="D",
+                ms=4.35,
+                color=TEAL,
+                markeredgewidth=0.42,
+                markeredgecolor="white",
+            )
+    fig.text(
+        0.5,
+        0.036,
+        "Difference in research success (percentage points)",
+        ha="center",
+        color=INK,
+        fontsize=8.2,
+    )
+    fig.savefig(path)
+
+
 def draw(data, output):
     with mpl.rc_context({"pdf.fonttype": 42, "font.family": "DejaVu Sans"}):
         pipeline(output / "pipeline.pdf")
         curves(data, output / "curves.pdf")
         edits(data, output / "edits.pdf")
+        comparison = json.loads((data / "peg-adaptive-paired.json").read_text())
+        differences(
+            comparison,
+            output / "differences.pdf",
+            focal="adaptive",
+            controls=("random", "clearance"),
+        )
