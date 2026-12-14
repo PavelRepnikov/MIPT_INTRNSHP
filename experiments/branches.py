@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from benchmarks import deepseek
 from evaluator import sandbox
 from evaluator import simulator as sim
-from search import evaluation, logs, model, program
+from search import evaluation, logs, model, population, program
 from search.resets import MatchedStarts
 
 from . import audit, branch_stats, config, parents, records
@@ -164,6 +164,8 @@ def _generate(root, frozen, state, limit, timer):
 
 def _programs(frozen, state):
     """The anchor stays fixed. Duplicate checks are local to the same parent search."""
+    sample = config.build(frozen["design"]["collection"])
+    patches = sample.jobs[0].config.prompt_profile == population.PATCH_PROFILE
     children = defaultdict(list)
     for turn, reply in zip(frozen["order"], state["responses"], strict=True):
         children[turn["job"]].append((turn["phase"], reply))
@@ -180,7 +182,9 @@ def _programs(frozen, state):
             try:
                 if reply["finish_reason"] != "stop":
                     raise ValueError("Truncated reply")
-                checked = program.validate(reply["source"], anchor=anchor, allowed=phase)
+                checked = program.validate(
+                    reply["source"], anchor=anchor, allowed=phase, single=patches
+                )
             except ValueError:
                 candidates.append((phase, "invalid", None))
                 continue

@@ -75,18 +75,30 @@ def definitions(source):
     return source.removesuffix(DRIVER.encode())
 
 
-def validate(content: str, *, anchor: bytes | None = None, allowed: str | None = None):
+def validate(
+    content: str, *, anchor: bytes | None = None, allowed: str | None = None, single=False
+):
     """Validate all four definitions and splice only the permitted function.
 
     Compare syntax trees so reformatting cannot earn a mutation. Preserve
     every byte outside the selected definition, including nested helpers.
     """
     raw = functions(content).encode()
-    result = _inspect(raw)
-    changed = []
     if anchor is not None:
         original = definitions(anchor)
         before = _inspect(original)["phases"]
+    if single:
+        # Assemble bytes first, then apply all existing syntax, resource,
+        # single-phase and semantic checks to the resulting whole program.
+        if anchor is None or allowed not in _check.PHASES:
+            raise ValueError("A single-function reply needs a parent and a permitted phase")
+        span = before[allowed]
+        lines = original.splitlines(keepends=True)
+        lines[span["start"] - 1 : span["end"]] = [raw]
+        raw = b"".join(lines)
+    result = _inspect(raw)
+    changed = []
+    if anchor is not None:
         after = result["phases"]
         changed = [p for p in before if before[p]["hash"] != after[p]["hash"]]
         if allowed is not None:

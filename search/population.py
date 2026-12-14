@@ -17,6 +17,8 @@ IDEAS = (
     "Consider alternative grasp orientations and a fallback camera view.",
 )
 PEG_PROFILE = "peg-discovery-v1"
+PATCH_PROFILE = "peg-patch-v2"
+PEG_PROFILES = (PEG_PROFILE, PATCH_PROFILE)
 PEG_IDEAS = (
     (
         "Explore a balanced grip near the center. Consider the smallest wrist turn "
@@ -80,7 +82,7 @@ class Config:
                 "Placement entry requires camera clearance for the development peg task"
             )
         if self.prompt_profile is not None and (
-            self.prompt_profile != PEG_PROFILE or not self.placement_entry or self.peg_start
+            self.prompt_profile not in PEG_PROFILES or not self.placement_entry or self.peg_start
         ):
             raise ValueError("The peg discovery prompt requires placement entry and model search")
         if self.peg_start is not None and (
@@ -161,7 +163,7 @@ def select(config, history):
         return "repair", history[-1], ""
     elites = archive(history, config.elite_size)
     if slot <= config.founders or not elites:
-        ideas = PEG_IDEAS if config.prompt_profile == PEG_PROFILE else IDEAS
+        ideas = PEG_IDEAS if config.prompt_profile in PEG_PROFILES else IDEAS
         return "initialize", None, ideas[(config.seed + slot - 1) % len(ideas)]
     rng = random.Random(f"{config.seed}/{slot}")
     weights = range(len(elites), 0, -1)

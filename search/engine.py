@@ -111,7 +111,7 @@ def _response(path, request, recorded):
     return result
 
 
-def _prepare(path, request, generation, history):
+def _prepare(path, request, generation, history, *, patches=False):
     row = {
         "slot": request["slot"],
         "operation": request["operation"],
@@ -136,7 +136,10 @@ def _prepare(path, request, generation, history):
         if generation["finish_reason"] != "stop":
             raise ValueError("Incomplete completion. Return a shorter complete program.")
         checked = program.validate(
-            generation["source"], anchor=anchor, allowed=edit["allowed"] if edit else None
+            generation["source"],
+            anchor=anchor,
+            allowed=edit["allowed"] if edit else None,
+            single=patches and bool(edit and edit["allowed"]),
         )
         source, identity = checked.source, checked.identity
         if edit:
@@ -240,7 +243,13 @@ def advance(root, *, stop_after=None, on_checkpoint=None):
                 generation = _response(path, request, recorded)
                 if local is not None and generation != local["generation"]:
                     raise ValueError("Local proposal differs from its fixed design")
-                row, source = _prepare(path, request, generation, history)
+                row, source = _prepare(
+                    path,
+                    request,
+                    generation,
+                    history,
+                    patches=config.prompt_profile == population.PATCH_PROFILE,
+                )
                 if config.peg_start:
                     row["parameters"] = request["body"]
                 if config.condition:

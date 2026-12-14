@@ -287,9 +287,10 @@ def test_interaction_keeps_parent_as_unit_and_empty_strata_undefined():
 
 
 @pytest.mark.sim
-def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, monkeypatch):
+@pytest.mark.parametrize("profile", ["peg-discovery-v1", "peg-patch-v2"])
+def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, monkeypatch, profile):
     """Re-use previously studied layouts. These synthetic replies carry no research weight."""
-    from search import model, numeric
+    from search import model, numeric, program
 
     responses = []
     calls = []
@@ -307,6 +308,11 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
     initial = numeric.STARTS["forward"]
     place = numeric.proposal({**initial, "place": 0.1})
     grasp = numeric.proposal({**initial, "grasp": 0.55})
+    if profile == "peg-patch-v2":
+        for reply, phase in ((place, "place"), (grasp, "grasp")):
+            span = program.validate(reply["source"]).phases[phase]
+            lines = reply["source"].splitlines()
+            reply["source"] = "\n".join(lines[span["start"] - 1 : span["end"]])
     responses.extend([numeric.proposal(initial), place])
     task = {
         "search": [0, 2],
@@ -314,7 +320,7 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
         "research": [37],
         "camera_clearance": True,
         "placement_entry": True,
-        "prompt_profile": "peg-discovery-v1",
+        "prompt_profile": profile,
     }
     collection = spec(
         tasks={sim.PEG: task},
@@ -336,6 +342,13 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
         responses.append(place if turn["phase"] == "place" else grasp)
     r = branches.advance(root, live=True)
     assert len(calls) == 4 and not responses and not r["interrupted"]
+    if profile == "peg-patch-v2":
+        assert all(
+            "Return exactly one full function" in x["messages"][1]["content"] for x in calls[1:]
+        )
+        a, b = [x["messages"][1]["content"] for x in calls[-2:]]
+        assert a.rsplit("def ", 1)[0] == b.rsplit("def ", 1)[0]
+        assert calls[-2]["messages"][0] == calls[-1]["messages"][0]
     assert r["usage"]["charged"] == r["usage"]["episodes"] == 6
     assert r["parents"][0]["grasp"]["successes"] == 2
     assert r["parents"][0]["parent_rate"] == 0

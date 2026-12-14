@@ -39,6 +39,10 @@ def test_fresh_peg_profiles_are_balanced_and_versioned(tmp_path):
             # Founders are independent even if the previous source was invalid.
             history = [{"status": "invalid", "slot": 1}] * i
             body = engine._request(tmp_path, cfg, history)["body"]
+            revised = population.Config(
+                sim.PEG, 10, seed=seed, **opts, prompt_profile=population.PATCH_PROFILE
+            )
+            assert body == engine._request(tmp_path, revised, history)["body"]
             user = body["messages"][-1]["content"]
             legacy = engine._request(tmp_path, default, history)["body"]
             assert "peg_opening(" in user and "square=True" in user
@@ -50,6 +54,29 @@ def test_fresh_peg_profiles_are_balanced_and_versioned(tmp_path):
         population.Config(sim.PEG, 2, prompt_profile=population.PEG_PROFILE)
     with pytest.raises(ValueError, match="discovery prompt"):
         population.Config(sim.PEG, 2, prompt_profile="arbitrary", **opts)
+
+
+def test_single_phase_splice_obeys_the_same_validation_and_lock():
+    parent = program.validate(source()).source
+    fragment = "def grasp(obs, mem, tick, cycle):\n    return robot.gripper(robot.CLOSE), True"
+    expected = source().replace("def grasp(obs, mem, tick, cycle):\n    " + HOLD, fragment)
+    child = program.validate(fragment, anchor=parent, allowed="grasp", single=True)
+    assert child == program.validate(expected, anchor=parent, allowed="grasp")
+    assert child.changed == ["grasp"]
+    with pytest.raises(ValueError, match="missing phase"):
+        program.validate(fragment, anchor=parent, allowed="grasp")
+    with pytest.raises(ValueError, match="parent"):
+        program.validate(fragment, allowed="grasp", single=True)
+    for bad in (
+        source(),
+        fragment.replace("grasp", "place"),
+        fragment.replace("CLOSE", "OPEN"),
+        fragment.replace("return", "import os\n    return"),
+        fragment.replace("robot.CLOSE", "obs.extra"),
+        fragment + "\nx = 42",
+    ):
+        with pytest.raises(ValueError):
+            program.validate(bad, anchor=parent, allowed="grasp", single=True)
 
 
 @pytest.mark.parametrize(
