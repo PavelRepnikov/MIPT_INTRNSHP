@@ -8,9 +8,23 @@ import pytest
 
 from benchmarks import deepseek
 from evaluator import simulator as sim
-from report import evidence
+from report import discovery, evidence
 
 PUBLISHED = Path("experiments/results/discovery")
+
+
+def test_original_peg_search_keeps_votes_separate_from_mutation_opportunities():
+    result = discovery.read(PUBLISHED / "peg-entry.tar.xz")
+    rows = result["rows"]
+    assert [row["fresh"] for row in rows] == [6, 5, 6]
+    assert [row["eligible"] for row in rows] == [0, 0, 0]
+    assert all(row["first_parent"] is None and row["first_flag"] is None for row in rows)
+    assert sum(row["called_place"] for row in rows) == 112
+    assert sum(row["place_failure"] for row in rows) == 12
+    assert sum(row["votes"] for row in rows) == 6
+    assert result["decisions"]["flag_rate"] is None
+    assert result["decisions"]["proposals_per_eligible_parent"] is None
+    assert sum(row["invalid_restricted"] for row in rows) == 8
 
 
 def test_complete_d2_record_is_reproducible(tmp_path, monkeypatch):

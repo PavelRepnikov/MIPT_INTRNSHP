@@ -18,7 +18,9 @@ IDEAS = (
 )
 PEG_PROFILE = "peg-discovery-v1"
 PATCH_PROFILE = "peg-patch-v2"
-PEG_PROFILES = (PEG_PROFILE, PATCH_PROFILE)
+FRAME_PROFILE = "peg-frames-v3"
+PATCH_PROFILES = (PATCH_PROFILE, FRAME_PROFILE)
+PEG_PROFILES = (PEG_PROFILE, *PATCH_PROFILES)
 PEG_IDEAS = (
     (
         "Explore a balanced grip near the center. Consider the smallest wrist turn "

@@ -60,6 +60,7 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Camera-aware peg pilot](configs/peg-camera.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Step 7 sampling plan](FEASIBILITY_PLAN.md) with [pre-placement measurements](configs/peg-entry.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Single-function pilot](FEASIBILITY.md#second-pilot-plan) with [fresh founders](configs/peg-patch.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
+| [Pose timing and frame checks](FEASIBILITY.md#third-pilot-plan) in [the third pilot](configs/peg-frames.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [MimicGen assembly probe](../benchmarks/ASSEMBLY.md#autonomous-integration-trial) | 1 × 1 × 1 × 3 | 6 + 2 + 2 | 3 |
 | [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
 | [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |

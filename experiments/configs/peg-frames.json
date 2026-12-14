@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "peg-frames",
+  "mode": "live",
+  "hypothesis": "Asking the coding agent to check observation timing and frame consistency increases arrival at the opening and supplies independently generated placement failures.",
+  "motivation": "Fresh searches still paired pre-lift peg positions with raised hand measurements despite valid single-phase edits. Keep the edit format, rule and panel budget fixed and change the public prompt checklist.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [719, 720, 721],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "camera_clearance": true,
+      "placement_entry": true,
+      "prompt_profile": "peg-frames-v3"
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 276,
+    "live_calls": 30,
+    "completion_tokens": 122880
+  }
+}

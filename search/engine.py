@@ -248,7 +248,7 @@ def advance(root, *, stop_after=None, on_checkpoint=None):
                     request,
                     generation,
                     history,
-                    patches=config.prompt_profile == population.PATCH_PROFILE,
+                    patches=config.prompt_profile in population.PATCH_PROFILES,
                 )
                 if config.peg_start:
                     row["parameters"] = request["body"]

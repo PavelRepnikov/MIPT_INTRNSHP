@@ -165,7 +165,7 @@ def _generate(root, frozen, state, limit, timer):
 def _programs(frozen, state):
     """The anchor stays fixed. Duplicate checks are local to the same parent search."""
     sample = config.build(frozen["design"]["collection"])
-    patches = sample.jobs[0].config.prompt_profile == population.PATCH_PROFILE
+    patches = sample.jobs[0].config.prompt_profile in population.PATCH_PROFILES
     children = defaultdict(list)
     for turn, reply in zip(frozen["order"], state["responses"], strict=True):
         children[turn["job"]].append((turn["phase"], reply))
