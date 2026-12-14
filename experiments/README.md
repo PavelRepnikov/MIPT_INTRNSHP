@@ -74,7 +74,7 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 
 The [feasibility pilots](FEASIBILITY.md) used the live phase-only designs. The small, medium and full comparisons are planning templates. A seed determines the founder instructions, parent choices and method order. Fresh provider responses can vary.
 
-**The medium and full templates use an illustrative 50% redirection rate.** Replace it with a measured probability per task before using D as the calibrated ablation. The full development matrix has four validation and four research scenes per task. The [main study budget](../docs/PROTOCOL.md#budget-scenarios) instead reserves 20 validation and 100 final test scenes. Inspect a template offline with `uv run --locked python -m experiments plan experiments/configs/full-development.json`.
+**The medium and full templates use an illustrative 50% redirection rate.** Replace it with a measured probability per task before using D as the calibrated ablation. The full development matrix has four validation and four research scenes per task. The [registered study](../docs/PROTOCOL.md#budget-scenarios) reserves 20 validation and 100 final test scenes, with a calibrated probability for peg and explicitly uncalibrated controls for kits and ToolHang. Inspect a template offline with `uv run --locked python -m experiments plan experiments/configs/full-development.json`.
 
 ### Configuration fields
 
@@ -103,7 +103,7 @@ The [feasibility pilots](FEASIBILITY.md) used the live phase-only designs. The s
 - **Validation** scores each incumbent after all searches finish. Choose the most successful incumbent, breaking ties by earlier checkpoint. An empty archive earns zero. A runnable program wins a tie with an empty archive.
 - **Research** evaluates that selected program once on another development panel. This measures progress between iterations. Repeated inspection makes this panel part of development. Refresh it for a new question and keep the original version.
 
-The manager rejects seeds outside 0–127, overlaps and repeated kit board identities. The [official search, validation and test scenes](../benchmarks/splits.json) stay outside these experiments. There is no final-test switch. The [main study](../docs/PROTOCOL.md#step-9-preregistration) still needs its own preregistered evaluation procedure.
+The manager rejects seeds outside 0–127, overlaps and repeated kit board identities. The [official search, validation and test scenes](../benchmarks/splits.json) stay outside these experiments. There is no final-test switch. The [registered runner](../study/README.md) handles main search, validation and the committed selection before testing.
 
 ### Edit methods
 
@@ -137,7 +137,7 @@ do
 done
 ```
 
-The [adaptive comparison](EXPLORATION.md#paired-results) adds `adaptive` only to local numerical experiments and their replays. With zero successful search scenes for the selected parent it follows clearance. Once that parent solves at least one scene, it uses the random control's `redirect_probability` on eligible placement edits. A blank draw in `decisions.csv` means this decision did not use the coin. The archived parent and the current search slot determine which rule applies. Live searches retain their original four conditions.
+The [adaptive comparison](EXPLORATION.md#paired-results) adds `adaptive` only to local numerical experiments and their replays. With zero successful search scenes for the selected parent it follows clearance. Once that parent solves at least one scene, it uses the random control's `redirect_probability` on eligible placement edits. A blank draw in `decisions.csv` means this decision did not use the coin. The archived parent and the current search slot determine which rule applies. This development manager retains its original four live search conditions. The [main study](../study/README.md) adds fresh sampling as a fifth method.
 
 ## Inspect the first eligible parent
 

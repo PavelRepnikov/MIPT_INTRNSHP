@@ -6,6 +6,8 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 **Transfer across all 24 searches.** The [frozen final leaders](experiments/TRANSFER.md) kept all 20 founder wins and gained 64, moving from 20/2,496 to **84/2,496**. One search contributed 59 gains. These programs had seven more requests per search than the founding population. This comparison cannot determine whether seven more fresh proposals would have done as well.
 
+**Step 9 is registered.** The [main study](study/README.md) compares evolution with ten fresh samples at the same budget, alongside the primary comparison of geometry-guided and phase-only repair. We fixed 30 matched repetitions for each ManiSkill task and five for ToolHang. The [power analysis](study/POWER.md) shows that even 30 repetitions can miss a five-point gain concentrated in a few searches. The study is exploratory. Collection has yet to start.
+
 **Original selection.** All validation checkpoints tied at zero on four layouts. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11. The official panels remain unused.
 
 **Does the clearance rule choose a better edit?** We [compared two grasp edits and two placement edits](experiments/MECHANISM.md#did-a-grasp-edit-help-when-recommended) from each of 18 independently selected programs. Neither edit type solved a layout for the four flagged parents. Every success in the other group repeated a parent’s success on layout 60. The estimated interaction was **−0.89 percentage points**, driven by one parent.
@@ -36,7 +38,7 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 | [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |
 | [Earlier results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
 | [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |
-| [Study protocol](docs/PROTOCOL.md) | Paired edits, four proposed search conditions, budgets, preregistration and analysis |
+| [Study protocol](docs/PROTOCOL.md#step-9-preregistration) | [Check the registration](study/README.md#check-the-registration), [inspect power and budgets](study/POWER.md) or [rehearse all five methods locally](study/README.md#rehearse-on-development-scenes) |
 | [Literature review](references/REVIEW.md) | Prior work and the specific contribution under investigation |
 
 ## Selected benchmarks
@@ -69,6 +71,16 @@ For isolated candidates, install [Bubblewrap](https://github.com/containers/bubb
 ```bash
 bwrap --version
 uv run --locked python -m pytest -q tests/test_sandbox.py
+```
+
+## Inspect the registered study
+
+These commands verify the dated plan, print the resource limits and reproduce the planning calculations with no model or simulator. The history check needs a full clone. See the [runbook](study/README.md) for the development rehearsal and the separate Step 10 procedure.
+
+```bash
+uv run --locked python -m study verify --history
+uv run --locked python -m study plan
+uv run --locked python -m study.power
 ```
 
 ## Run a development experiment
