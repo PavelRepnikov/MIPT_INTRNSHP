@@ -20,6 +20,16 @@ These checks establish consistency of the published records. Recomputing diagnos
 
 The [discovery archives](../experiments/results/discovery/) contain original requests, recorded replies, source, reset frames, episode journals and checksums from development runs. Candidate code is untrusted. Keep it inside the isolated evaluator. A journal contains evaluator diagnostics for auditing. Neither those private records nor the API key are available to generated policies.
 
+Run this from the repository root for a **single offline check of the published autonomous studies**. No key or simulator is needed.
+
+```bash
+uv run --locked python -m report.autonomous
+```
+
+The [verification script](autonomous.py) checks the released configurations, journals and outcomes. It rebuilds each model request from the history available then, applies the response to a temporary copy of the original parent, checks the edit and matches the stored source or reason for rejection. It compares all [search rows](../experiments/results/discovery/searches.csv), [progress curves](../experiments/results/discovery/curves.csv), the [cost ledger](../experiments/results/discovery/costs.csv) and the [interactive dashboard](../experiments/results/discovery/searches.html) against the journals. Keep model-generated actions separate from post-study measurements.
+
+With the full local Git history, add `--history`. The [provenance check](provenance.py) recomputes the original source, dependency and scene split hashes directly from each recorded commit. It never imports an earlier implementation. These checks can establish consistency with a versioned design and saved replies. They cannot establish server-side randomness or the time at which a model actually received a request.
+
 The [offline checker](evidence.py) validates a fresh extraction against the manager's evidence digest and recomputes scores, selection, decisions, timing and costs. Verification does not call DeepSeek or start a simulator. It cannot confirm that a physics trace is genuine. For an independent check, repeat the recorded study on the pinned simulator. The second command leaves the verified files in a new directory.
 
 ```bash
@@ -48,6 +58,19 @@ The ledger includes any paired edits. The dashboard compares searches only. Each
 
 The [cost ledger](../experiments/results/discovery/costs.csv) distinguishes assignments from attempts and completed episodes. A rejected proposal uses its assigned budget. A simulator attempt can stop before it writes a result, and a completed episode from an incomplete batch can earn zero credit. A proposal cell in the [dashboard](../experiments/results/discovery/searches.html) counts credited placement arrivals. The search-level diagnostics in `searches.csv` include all saved trials. The `unscored_trials` column gives the number from interrupted batches.
 
+The [phase-only episode table](../experiments/results/discovery/episodes.csv) gives every assignment in search, validation and research scoring. Match a row by study, task, search seed, panel, checkpoint if applicable, proposal number and scene. `driver_place_steps` counts commands attributed to placement. `observer_place` indicates that the public observer detected arrival for the object in the diagnosis. Validation and research omit the observer. The private milestone columns give the first action at which the evaluator recorded the event. An empty field can indicate an absent event, unavailable measurement or unexecuted trial. Check the task, status and execution columns first. Only the `success` column gives native credit.
+
+Compare program hashes in `policy` when checking what the manager used on each panel. The `exception` field reports a worker fault where available. Heights in `lowest_tool_mm` come from forward kinematics. Nearest tool offsets use the axes and center of the sensor estimate at pickup. The [observer](../search/repair/tracking.py) reports them during approach failures and adds jaw angle for the peg. Where the peg observer attempted an entry check, `entry_tick` records its time. A stable hold by itself is insufficient to vote. The `clearance` field gives the outcome of that check.
+
+For example, rebuild one pilot with the optional forecast using
+
+```bash
+mkdir -p runs/checked
+uv run --locked python -m report.discovery experiments/results/discovery/peg-symmetry.tar.xz \
+  --csv runs/checked/searches.csv --curves runs/checked/curves.csv \
+  --episodes runs/checked/episodes.csv --project 24
+```
+
 ### Interrupted search evidence
 
 During [the fifth peg pilot](../experiments/FEASIBILITY.md#fifth-pilot-plan), the simulator stopped during proposal 8 of search 746. The reply was already on disk. The manager retained the first five episode journals and a marker for the next layout. The [archive checker](evidence.py) checks this prefix, the next seed, zero credit and the remaining reservations. The interrupted study has `replayable=false`, no full transcript and a lower bound on active time. The ordinary `experiments verify --audit` and `experiments parents` commands still require complete evidence. The read-only analysis accepts a documented interruption for feasibility estimates.
@@ -61,6 +84,20 @@ uv run --locked python -m report.recheck experiments/results/discovery/peg-symme
 ```
 
 Use `--scene 0 --video runs/check.mp4` in place of `--reference …` to record a trace from a single previously saved scene. Use a new destination. The replay stays in the isolated worker and never imports the proposed code in the reporting process.
+
+### Checking every saved execution
+
+The [search replay tool](replay_searches.py) checks all **completed** search, validation and research episodes in a search archive, including failed programs and recorded trials from a partial batch. It first rebuilds requests and programs offline. Then it executes the programs inside the worker on the saved public reset frames. The original and repeated traces must match in every action, state hash, outcome, milestone, driver tag, diagnosis and solver count. The fingerprint excludes elapsed time and the raw capture before the [reset rounding check](../search/resets.py). It retains the hash of the observation the program actually received.
+
+For a small check on the GPU, run
+
+```bash
+uv run --locked python -m report.replay_searches \
+  experiments/results/discovery/assembly-probe.tar.xz \
+  --work runs/verify-assembly --output runs/assembly-replay.json
+```
+
+Pass one or more original search archives. For paired edits use the separate [matched replay](mechanism.py). The optional `--work` path preserves completed checks per search and ties them to the code, original evidence and trajectory hashes. Reuse it to resume after a stop. A fresh directory reexecutes all trials. Use the optional `--reference` instead of `--output` to require agreement with an earlier receipt. Verification consumes simulator time and makes no requests to the model.
 
 ## Sensitivity to layout choice
 

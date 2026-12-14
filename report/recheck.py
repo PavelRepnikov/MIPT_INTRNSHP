@@ -13,20 +13,50 @@ from search import evaluation, logs
 from search.resets import MatchedStarts
 
 from . import evidence
+from .replay import fingerprint
 
 
-def _digest(record):
-    # Timings and tolerated rounding of the raw reset capture are machine specific.
-    # The frame actually passed to the policy is still bound to the episode.
-    episode = record["episode"]
-    data = {
-        **record,
-        "episode": {k: v for k, v in episode.items() if k not in ("elapsed_s", "policy_s")},
-    }
-    del data["capture"]
-    if "cost" in data:
-        data["cost"] = {"ik_calls": data["cost"]["ik_calls"]}
-    return logs.digest(data)
+def check_prefix(root, reference):
+    """Verify the archived subset offline. Only fresh physics can check extra executions."""
+    data = logs.read(reference)
+    manifest, result = records.results(root)
+    jobs = {j.key: j.config for j in config.build(manifest["spec"]).jobs}
+    key, slot = data["job"], data["slot"]
+    if key not in jobs or slot < 1 or slot > jobs[key].slots:
+        raise ValueError("No matching search proposal")
+    folder = root / "searches" / key
+    proposal = logs.read(folder / "checkpoint.json")["history"][slot - 1]
+    trials = data["trials"]
+    if (
+        data["original_evidence"] != result["evidence"]
+        or data["study"] != manifest["spec"]["id"]
+        or data["policy"] != proposal["policy"]
+        or data["status"] != proposal["status"]
+        or data["credited_successes"] != proposal["successes"]
+        or [t["scene"] for t in trials] != list(jobs[key].scenes)
+        or data["episodes"] != len(trials)
+        or data["actions"] != sum(t["actions"] for t in trials)
+    ):
+        raise ValueError("Recheck disagrees with proposal or budget")
+    matched = 0
+    for trial in trials:
+        saved = logs.folder(folder, slot) / f"{trial['scene']}.json"
+        if not saved.exists():
+            if trial["matched_original"] is not None:
+                raise ValueError("No earlier episode to compare")
+            continue
+        record = logs.read(saved)
+        ep = record["episode"]
+        if (
+            trial["matched_original"] is not True
+            or trial["digest"] != fingerprint(record)
+            or trial["actions"] != len(ep["actions"])
+            or trial["milestones"] != ep["milestones"]
+            or trial["outcome"] != ep["outcome"]
+        ):
+            raise ValueError("Recheck disagrees with the original episode")
+        matched += 1
+    return {"matched": matched, "additional": len(trials) - matched}
 
 
 def repeat(root, key, slot, *, scene=None, video=None):
@@ -46,6 +76,8 @@ def repeat(root, key, slot, *, scene=None, video=None):
         raise ValueError("Choose a single search scene for video")
     if video and (video.exists() or not (path / f"{scene}.json").exists()):
         raise ValueError("Choose a previously recorded scene and a new video path")
+    if video:
+        video.parent.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     env = MatchedStarts(sim.make_env(cfg.task, False), folder, replay=True)
     trials = []
@@ -59,9 +91,9 @@ def repeat(root, key, slot, *, scene=None, video=None):
                 camera=cfg.camera_clearance,
                 entry=cfg.placement_entry,
             )
-            digest = _digest(actual)
+            digest = fingerprint(actual)
             old = path / f"{seed}.json"
-            if old.exists() and digest != _digest(logs.read(old)):
+            if old.exists() and digest != fingerprint(logs.read(old)):
                 raise ValueError(f"Proposal diverged on scene {seed}")
             episode = actual["episode"]
             trials.append(

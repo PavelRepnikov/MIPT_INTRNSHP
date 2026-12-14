@@ -1,8 +1,24 @@
 # Step 7 · Can autonomous searches supply parents for paired edits?
 
-[Per-search counts](results/discovery/searches.csv) · [Per-proposal progress](results/discovery/curves.csv) · [Offline analysis](../report/discovery.py) · [Sampling and stopping](FEASIBILITY_PLAN.md)
+[Interactive searches](results/discovery/searches.html) · [Per-search counts](results/discovery/searches.csv) · [Per-proposal progress](results/discovery/curves.csv) · [Trial details](results/discovery/episodes.csv) · [Sampling and stopping](FEASIBILITY_PLAN.md)
+
+**Decision.** The fifth version supplied both kinds of first parent. Use its search procedure for [24 new independent searches](MECHANISM_PLAN.md). No pilot program enters the paired experiment. The [other three tasks](OBJECTS.md) have separate results.
+
+**Step 7 totals.** Thirty peg searches and nine searches across the three other tasks used 354 fresh requests. The 99 founder requests were followed by 218 new mutation decisions and 37 retries. The evaluator executed 323 distinct programs. None solved a hard task in the 2,377 completed search episodes, 276 validation episodes or 138 research episodes. All 31 rejected replies and the [interrupted batch](#interruption-and-costs) remain in the assignment counts.
+
+The [cost ledger](results/discovery/costs.csv) gives **3,030 assignments, 2,792 simulator attempts and 2,791 completed episodes** for these studies. They recorded 422,987 actions, 1,559,738 input tokens and 439,878 generated tokens in at least 7,071.5 s of active time. The ledger also lists the [earlier integration probe](../benchmarks/ASSEMBLY.md#autonomous-integration-trial) separately. We aggregate costs and keep the scientific comparisons within each version and task.
 
 The [sampling plan](FEASIBILITY_PLAN.md) defines an opportunity as a fresh mutation where the phase-only rule B selects `place`. A flagged opportunity is one for which geometry-aware rule C would choose `grasp` instead. B controls the experiments. C is observed on the same evidence. A failed trial with a vote is only one part of a decision.
+
+| Sampling version | Eligible / fresh decisions | Flags / eligible | First flagged | First unflagged | No parent |
+|---|---:|---:|---:|---:|---:|
+| [Complete program](#first-pilot) | 0/17 | Undefined | 0 | 0 | 3 |
+| [Single function](#second-pilot-result) | 0/23 | Undefined | 0 | 0 | 3 |
+| [Pose timing](#third-pilot-result) | 3/20 | 3/3 | 1 | 0 | 2 |
+| [Arrival ranking](#fourth-pilot-result) | 26/56 | 0/26 | 0 | 5 | 4 |
+| [Jaw symmetry](#fifth-pilot-result) | 35/67 | 10/35 | 2 | 6 | 4 |
+
+These are sequential development experiments with fresh founders. The model received new instructions between versions and the fourth version also changed selection. Interpret the differences descriptively. The first-parent counts sum to the number of searches in each version. The rate for D uses repeated eligible decisions within the final version only.
 
 ## First pilot
 

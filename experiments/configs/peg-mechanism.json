@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "peg-mechanism",
+  "mode": "live",
+  "hypothesis": "Independent searches under the fixed feasibility procedure supply both flagged and unflagged first placement parents for a paired edit study.",
+  "motivation": "Measure the yield in a new cohort and freeze the first eligible parent from every search before any paired responses. Retain all searches and their costs.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [1100, 1101, 1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1113, 1114, 1115, 1116, 1117, 1118, 1119, 1120, 1121, 1122, 1123],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "camera_clearance": true,
+      "placement_entry": true,
+      "prompt_profile": "peg-symmetry-v4",
+      "rank_arrivals": true
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 2208,
+    "live_calls": 240,
+    "completion_tokens": 983040
+  },
+  "founders": 3,
+  "elite_size": 2
+}
