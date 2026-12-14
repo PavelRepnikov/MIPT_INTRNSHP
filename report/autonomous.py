@@ -12,8 +12,10 @@ from search import logs
 
 from . import (
     approach,
+    assembly,
     discovery,
     evidence,
+    grips,
     insertions,
     mechanism,
     paired_view,
@@ -80,6 +82,9 @@ def _paired(folders, output, history):
         provenance.check_order(spec, receipt, DATA / "peg-paired.tar.xz")
     mechanism._export(output, summary, parents, trials, root=folders[BRANCHES])
     metrics = approach.verify(publication / "approach.json", summary, trials)
+    positions = DATA / "grips"
+    points = logs.read(positions / "positions.json")["points"]
+    counts = grips.verify(positions, folders[BRANCHES], trials, metrics, points)
     paired_view.render(
         output / "index.html",
         summary,
@@ -87,6 +92,7 @@ def _paired(folders, output, history):
         trials,
         metrics,
         mechanism.review(folders[BRANCHES]),
+        lifts=points,
     )
     for path in output.iterdir():
         _same(path, publication / path.name)
@@ -95,6 +101,7 @@ def _paired(folders, output, history):
         "combined": summary["combined"],
         "estimates": summary["estimates"],
         "diagnostics": metrics["groups"],
+        "lift_tables": counts,
     }
 
 
@@ -162,6 +169,7 @@ def verify(*, history=False):
         _csv(DATA / "curves.csv", curves)
         _csv(DATA / "episodes.csv", episodes)
         _csv(DATA / "repairs.csv", discovery.repair_chains(curves, episodes))
+        output["assembly"] = assembly.verify(folders["object-discovery"], DATA / "assembly-fit.csv")
         output["recheck"] = recheck.check_prefix(
             folders["peg-symmetry"], DATA / "peg-symmetry-recheck.json"
         )

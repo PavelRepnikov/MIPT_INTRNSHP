@@ -161,6 +161,41 @@ uv run --locked python -m report.mechanism replay "${study[@]}" \
   --reference "$data/paired/approach.json"
 ```
 
+### Grip position at first lift
+
+The [post hoc grip audit](../experiments/GRIP_AUDIT.md) uses the **same 648 executions** as the paired comparison. The [evidence table](../experiments/results/discovery/grips/evidence.csv) reports what each parent prompt showed about the eight search layouts. The [trial table](../experiments/results/discovery/grips/trials.csv) instead covers the paired layouts. The [program summaries](../experiments/results/discovery/grips/programs.csv) describe a program across its assigned scenes. A blank grip means there is no recorded lift. An unexecuted edit still has all its assigned rows. A lift before a later error is measurable. Gap and contact comparisons require a complete pair.
+
+Use the `study` and `data` variables from the preceding example. To regenerate the [viewer](../experiments/results/discovery/paired/index.html) with the additional position measurements, run
+
+```bash
+uv run --locked python -m report.mechanism verify "${study[@]}" \
+  --diagnostics "$data/paired/approach.json" --lift-data "$data/grips" \
+  --view runs/paired-with-lifts.html
+```
+
+For the full physics check, use one command in place of the earlier `replay` command. It verifies all original results and the additional [lift coordinates](../experiments/results/discovery/grips/positions.json). Use `--grips runs/fresh-lifts` instead of `--check-grips` and its path to write a new export.
+
+```bash
+uv run --locked python -m report.mechanism replay "${study[@]}" \
+  --reference "$data/paired/approach.json" --check-grips "$data/grips"
+```
+
+The [measurement code](grips.py) projects the tool center onto the axis from the peg center to the orange tip and independently transforms it into the peg frame. It checks these positions and the half length to within one micrometer before recording millimeter values. The stored precision makes tiny numerical changes visible during replay. It does not describe the accuracy of real sensors. An offline audit can check coverage, the first lift step, action and state prefixes, and consistency of the derived values. Repeating the simulation is necessary to verify the coordinates themselves.
+
+
+## Checking first placements in Three Piece Assembly D2
+
+The [D2 audit](assembly.py) selects every episode whose first placement passed the original predicate in the [three-task archive](../experiments/results/discovery/object-discovery.tar.xz). The evaluator replays the commands, checks the robot and object states at every step and reconstructs the eight corners of the insert foot in the ring frame. The [time series](../experiments/results/discovery/assembly-fit.csv) includes both the original check and continuous measurements relative to the ring. It never changes the benchmark score.
+
+```bash
+data=experiments/results/discovery
+uv run --locked python -m report.assembly "$data/object-discovery.tar.xz" \
+  --reference "$data/assembly-fit.csv"
+```
+
+Use `--videos runs/assembly-replays` to render all four recordings in a new directory. Use `--output runs/assembly-fit.csv` in place of `--reference` and its path for a fresh table. Offline verification checks case coverage, first-event and loss times, and the identity of each state. Only physics replay can check the measurements against those states.
+
+
 ## Sensitivity to layout choice
 
 The original intervals resample paired search seeds while holding the eight scoring layouts fixed. We asked two additional questions after observing the results. How much does the mean change when we remove each layout in turn? How much does the spread change when we resample both seeds and layouts? All numbers below are differences in percentage points, first method minus second.

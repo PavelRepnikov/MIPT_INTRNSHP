@@ -5,7 +5,7 @@ import json
 from collections import Counter, defaultdict
 from itertools import pairwise
 from math import ceil
-from statistics import mean
+from statistics import mean, median
 
 import matplotlib as mpl
 from matplotlib.figure import Figure
@@ -576,6 +576,85 @@ def assembly(data, path):
     fig.savefig(path)
 
 
+def assembly_fit(data, path):
+    """Align the foot's vertical extent to each native first-piece event."""
+    cases = defaultdict(list)
+    with (data / "assembly-fit.csv").open() as stream:
+        for record in csv.DictReader(stream):
+            cases[record["panel"], record["slot"], record["scene"]].append(record)
+    if len(cases) != 4:
+        raise ValueError("Check coverage of D2 placements")
+    fig = Figure(figsize=(WIDTH, 3.96))
+    for index, ((panel, slot, scene), rows) in enumerate(cases.items()):
+        row, col = divmod(index, 2)
+        first = next(i for i, t in enumerate(rows) if t["native_first"] == "1")
+        subset = rows[first - 3 : first + 21]
+        start = int(rows[first]["action"])
+        x = [int(t["action"]) - start for t in subset]
+        high = [float(t["top_above_rim_mm"]) for t in subset]
+        low = [float(t["bottom_above_rim_mm"]) for t in subset]
+        if x != list(range(-3, 21)) or max(high) > 115 or min(low) < -50:
+            raise ValueError("Recorded placement extends beyond the D2 chart")
+        ax = fig.add_axes((0.083 + 0.473 * col, 0.551 - 0.432 * row, 0.424, 0.306))
+        ax.set_title(
+            f"{panel.capitalize()} {scene}  ·  Proposal {slot}",
+            fontsize=8.6,
+            color=INK,
+            loc="left",
+            weight="bold",
+            pad=4,
+        )
+        ax.set_title(f"First at {start}", fontsize=7.6, color=SLATE, loc="right", pad=4)
+        ax.axhspan(-38, 0, color="#ddf2ef", lw=0, label="Ring height")
+        ax.axhline(0, color=TEAL, lw=0.85)
+        ax.axhline(-38, color=TEAL, ls="--", lw=0.58)
+        ax.axvline(0, color=SLATE, lw=0.8, ls=":")
+        ax.fill_between(x, low, high, color=INK, alpha=0.09, lw=0)
+        ax.plot(x, high, lw=1.35, color=RUST, label="Highest corner")
+        ax.plot(x, low, lw=1.35, color=BLUE, ls="--", label="Lowest corner")
+        active = [t for t, r in zip(x, subset, strict=True) if r["native_first"] == "1"]
+        ax.scatter(active, [126] * len(active), s=11, marker="s", color=INK, label="Check passes")
+        ax.set(
+            xlim=(-3, 20.5), ylim=(-52, 136), xticks=[0, 5, 10, 15, 20], yticks=[-38, 0, 50, 100]
+        )
+        ax.tick_params(length=0, pad=3, labelsize=7.6, labelcolor=SLATE)
+        ax.spines[:].set_visible(False)
+        if not index:
+            handles, labels = ax.get_legend_handles_labels()
+            fig.legend(
+                handles,
+                labels,
+                loc="upper center",
+                bbox_to_anchor=(0.51, 1.01),
+                ncol=4,
+                frameon=False,
+                labelcolor=INK,
+                fontsize=8,
+                columnspacing=1.6,
+                handlelength=2.1,
+                handletextpad=0.6,
+            )
+    fig.text(
+        0.012,
+        0.493,
+        "Height above rim (mm)",
+        fontsize=8.2,
+        color=INK,
+        ha="center",
+        va="center",
+        rotation=90,
+    )
+    fig.text(
+        0.526,
+        0.017,
+        "Commands relative to first passing check",
+        fontsize=8.2,
+        ha="center",
+        color=INK,
+    )
+    fig.savefig(path)
+
+
 def same_layout(data, path):
     """For each placement recovery, compare the two wrists at the child's stopping time."""
     import imageio_ffmpeg
@@ -731,6 +810,126 @@ def paired_progress(data, path):
     fig.savefig(path)
 
 
+def grip_positions(data, path):
+    """Show one row per flagged parent or runnable grasp proposal at first lift."""
+    with (data / "programs.csv").open() as stream:
+        programs = [
+            p
+            for p in csv.DictReader(stream)
+            if p["flagged"] == "1" and p["phase"] in ("parent", "grasp")
+        ]
+    positions = defaultdict(list)
+    with (data / "trials.csv").open() as stream:
+        for t in csv.DictReader(stream):
+            if t["fraction"]:
+                positions[t["job"], t["index"]].append(float(t["fraction"]))
+    height = len(programs) + 2.65
+    fig = Figure(figsize=(WIDTH, 0.245 * height))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(0, 100), ylim=(-0.7, height - 0.7))
+    ax.set_axis_off()
+
+    def label(x, y, t, *, color=INK, bold=False, align="center"):
+        ax.text(
+            x,
+            y,
+            t,
+            fontsize=8.2,
+            weight="bold" if bold else "normal",
+            ha=align,
+            va="center",
+            color=color,
+        )
+
+    def scale(p):
+        return 44 + 21 * p
+
+    for a, b, color in ((-1, -0.4, "#e9effb"), (-0.4, 0.4, "#f1f5f7"), (0.4, 1, "#fdeade")):
+        ax.add_patch(
+            Rectangle(
+                (scale(a), -0.46),
+                scale(b) - scale(a),
+                len(programs),
+                facecolor=color,
+                edgecolor="none",
+            )
+        )
+
+    for x, name in (
+        (4, "Search"),
+        (13.5, "Program"),
+        (73, "Median"),
+        (84.5, "Contact"),
+        (95.5, "Closer"),
+    ):
+        label(x, height - 2.23, name, bold=True)
+    label(28.5, height - 1.11, "White end", color=BLUE, bold=True)
+    label(44, height - 1.11, "Tool position", bold=True)
+    label(59.5, height - 1.11, "Orange tip", color=RUST, bold=True)
+    for p in (-0.75, -0.4, 0, 0.4, 0.75):
+        x = scale(p)
+        label(
+            x,
+            height - 2.23,
+            f"{p:+.0%}".replace("-", "−") if p else "0",
+            color=BLUE if p == -0.75 else SLATE,
+            bold=p == -0.75,
+        )
+        ax.plot(
+            [x, x],
+            [-0.46, len(programs) - 0.46],
+            lw=0.85 if p == -0.75 else 0.5,
+            color=BLUE if p == -0.75 else "#9babb4",
+            linestyle="-" if p == 0 else (0, (2, 3)),
+        )
+
+    ordinals = Counter()
+    for i, r in enumerate(programs):
+        job = r["job"]
+        y = len(programs) - i - 1
+        if r["phase"] == "parent":
+            if i:
+                ax.plot((0, 100), (y + 0.5,) * 2, color="#c4d2da", lw=0.8)
+            label(4, y, job.split("/")[1], bold=True)
+            label(13.5, y, "Original")
+        else:
+            ordinals[job] += 1
+            label(13.5, y, f"Grasp {ordinals[job]}", color=SLATE)
+            label(84.5, y, f"+{r['camera_added']} / −{r['camera_removed']}")
+            label(95.5, y, f"{r['closer']}/{r['complete_pairs']}")
+        values = positions[job, r["index"]]
+        if len(values) != int(r["lifts"]) or any(abs(v) > 1 for v in values):
+            raise ValueError(f"Inconsistent recorded grip coordinates for {job}")
+        if not values:
+            label(43, y, "No lift")
+            continue
+        mid = float(r["fraction"])
+        if mid != median(values):
+            raise ValueError("Median grip position differs from recorded lifts")
+        color = {"white": BLUE, "orange": RUST, "middle": INK}[r["region"]]
+        ax.plot(
+            [scale(min(values)), scale(max(values))],
+            [y, y],
+            color=color,
+            lw=1.6,
+            marker="|",
+            ms=5,
+            solid_capstyle="round",
+        )
+        ax.scatter(
+            [scale(mid)],
+            [y],
+            s=22,
+            marker="D",
+            edgecolors="white",
+            linewidths=0.55,
+            color=color,
+            zorder=4,
+        )
+        label(73, y, f"{mid:+.1%}".replace("-", "−"), color=color, bold=True)
+    fig.savefig(path)
+
+
 def draw(data, output):
     with mpl.rc_context({"pdf.fonttype": 42, "font.family": "DejaVu Sans"}):
         pipeline(output / "pipeline.pdf")
@@ -741,7 +940,9 @@ def draw(data, output):
         discoveries(data / "discovery", output / "discoveries.pdf")
         same_layout(data / "discovery" / "insertions", output / "recoveries.pdf")
         assembly(data / "discovery", output / "assembly.pdf")
+        assembly_fit(data / "discovery", output / "assembly-fit.pdf")
         paired_progress(data / "discovery" / "paired", output / "paired-progress.pdf")
+        grip_positions(data / "discovery" / "grips", output / "grips.pdf")
         comparison = json.loads((data / "peg-adaptive-paired.json").read_text())
         differences(
             comparison,

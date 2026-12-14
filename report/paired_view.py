@@ -10,7 +10,7 @@ from search import evaluation
 TEMPLATE = Path(__file__).with_name("paired.html")
 
 
-def _trial(row, measurement):
+def _trial(row, measurement, lift=None):
     complete = row["status"] == "evaluated" and row["outcome"] not in evaluation.ERRORS
     return {
         "scene": row["scene"],
@@ -25,6 +25,11 @@ def _trial(row, measurement):
         "lifted": "lifted" in row["milestones"].split(","),
         "entered": "entered" in row["milestones"].split(","),
         **(
+            {"lift": {"step": lift["lift_step"], **lift["position"]}}
+            if lift and lift["position"]
+            else {}
+        ),
+        **(
             {
                 "mm": measurement["nearest_mm"],
                 "tick": measurement["closest_step"],
@@ -37,10 +42,15 @@ def _trial(row, measurement):
     }
 
 
-def render(output, summary, searches, trials, diagnostics, programs=None):
+def render(output, summary, searches, trials, diagnostics, programs=None, *, lifts=None):
     if output.suffix != ".html":
         raise ValueError("Choose a new HTML file")
     observations = {(r["job"], r["index"], r["scene"]): r for r in diagnostics["observations"]}
+    positions = {(p["job"], p["index"], p["scene"]): p for p in lifts or []}
+    if lifts is not None and (
+        positions.keys() != observations.keys() or len(lifts) != len(positions)
+    ):
+        raise ValueError("Lift and replay data differ in coverage")
     parents = []
     for row in searches:
         seed = int(row["job"].split("/")[1])
@@ -71,7 +81,11 @@ def render(output, summary, searches, trials, diagnostics, programs=None):
                 "seed": seed,
                 "programs": sources,
                 "trials": [
-                    _trial(t, observations.get((t["job"], t["index"], t["scene"])))
+                    _trial(
+                        t,
+                        observations.get((t["job"], t["index"], t["scene"])),
+                        positions.get((t["job"], t["index"], t["scene"])),
+                    )
                     for t in trials
                     if t["job"] == row["job"]
                 ],
@@ -83,6 +97,7 @@ def render(output, summary, searches, trials, diagnostics, programs=None):
         "estimates": summary["estimates"],
         "paired": {k: summary["paired"][k] for k in ("episodes", "charged", "live_calls")},
         "design": summary["design_sha256"],
+        "hasLifts": lifts is not None,
     }
     page = static_page(TEMPLATE, "__PAIRED_RESULTS__", data)
     output.parent.mkdir(parents=True, exist_ok=True)
