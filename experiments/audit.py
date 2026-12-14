@@ -3,7 +3,7 @@
 from collections import Counter
 
 from evaluator import sandbox
-from search import engine, evaluation, logs, numeric, population, variation
+from search import engine, evaluation, logs, numeric, population, program, variation
 from search.repair import rules
 
 from . import analysis, config, records, runner
@@ -14,9 +14,23 @@ def _check(actual, expected, what):
         raise ValueError(f"Audit mismatch in {what}")
 
 
-def _trials(folder, task, policy, scenes, resets, counts):
+def _trials(folder, task, policy, scenes, resets, counts, *, allow_partial=False):
     """Count native outcomes and commands from the episode files, including policy faults."""
     trials, milestones = [], Counter()
+    interrupted = False
+    if allow_partial:
+        # A stopped attempt leaves a contiguous prefix and a marker for exactly
+        # the next scene. Never let a saved prefix earn an archive or panel score.
+        completed = [s for s in scenes if (folder / f"{s}.json").exists()]
+        if len(completed) != len(scenes):
+            _check(completed, list(scenes[: len(completed)]), f"{folder} trial prefix")
+            _check(
+                logs.read(folder / "attempt.json"),
+                {"seed": scenes[len(completed)]},
+                f"{folder} interrupted scene",
+            )
+            counts["unfinished_attempts"] += 1
+            scenes, interrupted = completed, True
     for scene in scenes:
         path = folder / f"{scene}.json"
         data = logs.read(path)
@@ -36,6 +50,15 @@ def _trials(folder, task, policy, scenes, resets, counts):
         counts["actions"] += actions
         counts["state_hashes"] += actions + 1
         counts["successes"] += int(data["success"])
+    if interrupted:
+        return {
+            "trials": trials,
+            "successes": 0,
+            "simulator_calls": len(trials) + 1,
+            "status": "interrupted",
+            "milestones": dict(milestones),
+            "diagnostic": "Interrupted simulator attempt",
+        }
     outcomes = [t["feedback"]["outcome"] for t in trials]
     return {
         "trials": trials,
@@ -48,7 +71,7 @@ def _trials(folder, task, policy, scenes, resets, counts):
     }
 
 
-def _search(root, job, fingerprint, resets, counts):
+def _search(root, job, fingerprint, resets, counts, *, partial=False):
     cfg = job.config
     search = root / "searches" / job.key
     manifest = logs.read(search / "manifest.json")
@@ -75,7 +98,15 @@ def _search(root, job, fingerprint, resets, counts):
             _check(row["operation"], operation, f"{path} scheduled operation")
             _check(row["parent"], parent["slot"] if parent else None, f"{path} scheduled parent")
         generation = response["generation"]
-        if generation is None or row["status"] == "interrupted":
+        if partial and not cfg.variation:
+            # There is no full replay bundle for an interrupted study. Recreate
+            # each request from its observed prefix instead.
+            _check(
+                engine._request(search, cfg, history[: slot - 1]),
+                request,
+                f"{path} regenerated request",
+            )
+        if not partial and (generation is None or row["status"] == "interrupted"):
             raise ValueError("A complete episode audit requires uninterrupted evidence")
         if row.get("edit") and row["operation"] == "mutate":
             edit = row["edit"]
@@ -92,6 +123,23 @@ def _search(root, job, fingerprint, resets, counts):
             _check(numeric.proposal(values), generation, f"{path} proposal")
         if cfg.variation:
             _check(variation.proposal(cfg.variation, slot), (request, generation), f"{path} grid")
+        if generation is None:
+            _check(row["status"], "interrupted", f"{path} missing reply")
+            _check(row["diagnostic"], "No durable model response", f"{path} missing reply")
+            _check(
+                (
+                    row["usage"],
+                    row["trials"],
+                    row["simulator_calls"],
+                    row["successes"],
+                    row["progress"],
+                ),
+                (None, [], 0, 0, 0),
+                f"{path} lost request",
+            )
+            _check((path / "program.py").exists(), False, f"{path} unavailable program")
+            counts["missing_replies"] += 1
+            continue
         expected_usage = {
             "input": generation["input_tokens"],
             "output": generation["output_tokens"],
@@ -100,20 +148,39 @@ def _search(root, job, fingerprint, resets, counts):
         if row["status"] in ("invalid", "duplicate"):
             _check((row["trials"], row["simulator_calls"], row["successes"]), ([], 0, 0), path)
         else:
-            policy = sandbox.identifier(sandbox.load_source(path / "program.py"))
+            raw = sandbox.load_source(path / "program.py")
+            policy = sandbox.identifier(raw)
+            if partial and not cfg.variation:
+                edit = row.get("edit")
+                anchor = engine._anchor(search, history[edit["anchor"] - 1]) if edit else None
+                allowed = edit.get("allowed") if edit else None
+                checked = program.validate(
+                    generation["source"],
+                    anchor=anchor,
+                    allowed=allowed,
+                    single=bool(allowed) and cfg.prompt_profile in population.PATCH_PROFILES,
+                )
+                _check(checked.source, raw, f"{path} regenerated source")
             _check(policy, row["policy"], f"{path} source")
-            observed = _trials(path, cfg.task, policy, cfg.scenes, resets, counts)
+            interrupted = row["status"] == "interrupted"
+            if interrupted:
+                _check(row["diagnostic"], "Interrupted simulator attempt", f"{path} interrupted")
+                _check(row["progress"], 0, f"{path} partial score")
+            observed = _trials(
+                path, cfg.task, policy, cfg.scenes, resets, counts, allow_partial=interrupted
+            )
             for key, value in observed.items():
                 if key != "milestones":
                     _check(row[key], value, f"{path} {key}")
         turns.append({**response, "decision": engine.decision(row)})
     _check(state["summary"], population.summary(cfg, history), f"{job.key} accounting")
-    transcript = logs.read(root / "transcripts" / (job.key + ".json"))
-    _check(transcript, {"config": manifest["config"], "turns": turns}, f"{job.key} transcript")
+    if not partial:
+        transcript = logs.read(root / "transcripts" / (job.key + ".json"))
+        _check(transcript, {"config": manifest["config"], "turns": turns}, f"{job.key} transcript")
     return state
 
 
-def _panel(folder, task, candidate, scenes, resets, counts):
+def _panel(folder, task, candidate, scenes, resets, counts, *, partial=False):
     if candidate is None:
         return {
             "slot": None,
@@ -127,7 +194,7 @@ def _panel(folder, task, candidate, scenes, resets, counts):
             "rate": 0,
         }
     policy = candidate["policy"]
-    observed = _trials(folder, task, policy, scenes, resets, counts)
+    observed = _trials(folder, task, policy, scenes, resets, counts, allow_partial=partial)
     return {
         "slot": candidate["slot"],
         "policy": policy,
@@ -137,7 +204,7 @@ def _panel(folder, task, candidate, scenes, resets, counts):
     }
 
 
-def _rebuild(root, job, state, checkpoints, resets, counts):
+def _rebuild(root, job, state, checkpoints, resets, counts, *, partial=False):
     """Independently rank all valid candidates. Only the first tie can win a checkpoint."""
     cfg = job.config
     history = state["history"]
@@ -160,7 +227,15 @@ def _rebuild(root, job, state, checkpoints, resets, counts):
             key=rank,
             default=None,
         )
-        panel = _panel(folder / str(checkpoint), cfg.task, leader, job.validation, resets, counts)
+        panel = _panel(
+            folder / str(checkpoint),
+            cfg.task,
+            leader,
+            job.validation,
+            resets,
+            counts,
+            partial=partial,
+        )
         if leader and panel["successes"] > best_score:
             selected, selected_at, best_score = leader, checkpoint, panel["successes"]
         curve.append(
@@ -168,12 +243,14 @@ def _rebuild(root, job, state, checkpoints, resets, counts):
                 "checkpoint": checkpoint,
                 "charged": checkpoint * len(cfg.scenes),
                 "actual": sum(r["simulator_calls"] for r in prefix),
-                "tokens": sum(sum(r["usage"].values()) for r in prefix),
+                "tokens": sum(sum(r["usage"].values()) for r in prefix if r["usage"]),
                 "search_rate": leader["successes"] / len(cfg.scenes) if leader else 0,
                 "validation": panel,
             }
         )
-    research = _panel(folder / "research", cfg.task, selected, job.research, resets, counts)
+    research = _panel(
+        folder / "research", cfg.task, selected, job.research, resets, counts, partial=partial
+    )
     return analysis.metrics(
         root,
         job,
@@ -190,11 +267,12 @@ def _rebuild(root, job, state, checkpoints, resets, counts):
     )
 
 
-def audit(root):
+def audit(root, *, allow_interrupted=False):
     """Read-only check. Physics and sensor reconstruction require a separate replay."""
     manifest, result = records.results(root)
     records.conclusion(root, result)
-    if not result["replayable"]:
+    partial = not result["replayable"]
+    if partial and not allow_interrupted:
         raise ValueError("A complete episode audit requires uninterrupted evidence")
     plan = config.build(manifest["spec"])
     _check(plan.summary(), manifest["plan"], "frozen plan")
@@ -207,10 +285,16 @@ def audit(root):
     _check(timing.get("partial", False), result.get("partial_time", False), "partial time")
     _check([job.key for job in plan.jobs], [job["key"] for job in result["jobs"]], "job order")
     counts = dict.fromkeys(("episodes", "actions", "state_hashes", "successes"), 0)
+    if partial:
+        if (root / "replay.json").exists() or (root / "transcripts").exists():
+            raise ValueError("Interrupted studies cannot claim a complete replay bundle")
+        counts.update(unfinished_attempts=0, missing_replies=0)
     resets, rebuilt = {}, []
     for job, saved in zip(plan.jobs, result["jobs"], strict=True):
-        state = _search(root, job, manifest["code"]["search"], resets, counts)
-        actual = _rebuild(root, job, state, plan.spec["checkpoints"], resets, counts)
+        state = _search(root, job, manifest["code"]["search"], resets, counts, partial=partial)
+        actual = _rebuild(
+            root, job, state, plan.spec["checkpoints"], resets, counts, partial=partial
+        )
         for key in actual:
             _check(actual[key], saved[key], f"{job.key} {key}")
         rebuilt.append(actual)
@@ -218,9 +302,17 @@ def audit(root):
     for key, value in analysis.aggregate(plan, rebuilt).items():
         _check(value, result[key], key)
     usage = result["usage"]
+    if partial:
+        _check(
+            counts["unfinished_attempts"] + counts["missing_replies"],
+            usage["interrupted"],
+            "interrupted batches",
+        )
+        _check(counts["missing_replies"], usage["unknown_usage"], "lost responses")
+        _check(bool(usage["interrupted"]), True, "interruption evidence")
     _check(counts["actions"], usage["steps"], "total actions")
     _check(
-        counts["episodes"],
+        counts["episodes"] + counts.get("unfinished_attempts", 0),
         sum(usage[k + "_calls"] for k in ("search", "validation", "research")),
         "total episodes",
     )

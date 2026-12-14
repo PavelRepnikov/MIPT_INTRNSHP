@@ -75,6 +75,10 @@ def test_read_only_offline_dashboard_and_safe_notes(tmp_path, monkeypatch):
     job = row["jobs"][0]
     assert row["layouts"][job["task"]] == design["tasks"][job["task"]]["research"]
     assert job["program"] == 1
+    assert [c["status"] for c in job["progress"]] == ["evaluated", "invalid"]
+    assert job["progress"][1]["reached"] is None
+    expected = {"operation", "slot", "parent", "status", "reached", "successes"}
+    assert all(c.keys() == expected for c in job["progress"])
     assert len(job["scores"]) == job["research"]["episodes"]
     assert sum(job["scores"]) == job["research"]["successes"]
     assert dashboard.render(tmp_path).read_text() == raw

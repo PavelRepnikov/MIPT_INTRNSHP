@@ -66,6 +66,24 @@ def test_reset_rotation_audit_uses_only_saved_frames():
     assert sum(r["founder_angles_over_45"] for r in result["rows"]) == 20
     assert result["decisions"]["unique_eligible"] == 2
     assert result["first"]["unique_sources"] == 1
+    assert result["flag_rate_without_search"] == {"719": None, "720": 1.0, "721": 1.0}
+
+
+def test_parent_yield_forecast_includes_empty_searches():
+    rows = [
+        {"study": "p", "task": sim.PEG, "first_flag": f, "flags": int(bool(f))}
+        for f in (1, 0, None)
+    ]
+    projection = discovery.project(rows, 2)
+    assert projection["expected_flagged"] == 2 / 3
+    assert projection["expected_unflagged"] == 2 / 3
+    assert projection["one_each"] == pytest.approx(2 / 9)
+    assert projection["two_each"] == 0
+    assert discovery.project(rows, 4)["two_each"] == pytest.approx(6 / 81)
+    with pytest.raises(ValueError, match="one task"):
+        discovery.project([*rows, {**rows[0], "study": "other"}], 8)
+    with pytest.raises(ValueError, match="clearance"):
+        discovery.project([{**rows[0], "flags": None}], 8)
 
 
 def test_attributed_costs_exclude_verification_and_reject_duplicate_runs(tmp_path):

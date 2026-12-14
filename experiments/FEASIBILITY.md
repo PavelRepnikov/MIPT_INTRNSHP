@@ -128,3 +128,44 @@ The [offline calculation](../report/discovery.py) recovers the part's axes from 
 In [peg-symmetry](configs/peg-symmetry.json) change the [prompt](../search/model.py) to request an explicit runtime comparison of the two equivalent jaw frames, a determinant check and a review of the length convention. The model still selects all grips, actions, durations and code. Neither the measured angles nor any trial-specific answer is in the prompt. No change to the robot helper, monitor, placement entry, clearance calculation, single-function format, ranking or vote threshold.
 
 Use new independent searches 746–757, three founders and ten slots each. Preserve the same prompts across the three rotations except for the new checklist. Preserve panels and stopping rules. Four complete rotations extend coverage of rare first-parent outcomes. Stop at twelve searches even if both groups appear earlier. Reserve 120 requests, 491,520 output tokens and 1,104 assigned episodes. Count the same decision denominators, first parents, native success and conditional angular errors as before. Use the [original gate](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling). Results remain descriptive because new founders are also sampled.
+
+### Fifth pilot result
+
+**Both groups appeared in independent searches.** The twelve [symmetry searches](results/discovery/peg-symmetry.tar.xz) at `a65c71b` supplied two flagged and six unflagged first parents, all with distinct source hashes. Four searches had no eligible decision. The [entry criterion](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling) is met for a new paired peg cohort. There were **zero native successes** in 917 completed search trials, 96 validation trials and 48 research trials. All twelve searches selected checkpoint 5.
+
+| Seed | Search trials | Lifted | Arrived | Stable failures | Votes | Fresh mutations | Eligible | Flagged | First parent and C's choice |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 746 | 77 | 58 | 40 | 28 | 23 | 7 | 5 | 5 | 1 · grasp |
+| 747 | 80 | 74 | 52 | 35 | 17 | 7 | 2 | 0 | 7 · place |
+| 748 | 80 | 9 | 8 | 7 | 3 | 0 | 0 | 0 | — |
+| 749 | 80 | 80 | 0 | 0 | 0 | 7 | 0 | 0 | — |
+| 750 | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — |
+| 751 | 80 | 73 | 60 | 52 | 0 | 7 | 7 | 0 | 2 · place |
+| 752 | 80 | 61 | 34 | 12 | 0 | 7 | 4 | 0 | 6 · place |
+| 753 | 72 | 71 | 51 | 36 | 0 | 7 | 5 | 0 | 5 · place |
+| 754 | 80 | 80 | 41 | 14 | 0 | 7 | 6 | 0 | 1 · place |
+| 755 | 72 | 66 | 27 | 18 | 2 | 7 | 1 | 0 | 9 · place |
+| 756 | 80 | 80 | 56 | 52 | 45 | 7 | 5 | 5 | 5 · grasp |
+| 757 | 56 | 34 | 2 | 0 | 0 | 4 | 0 | 0 | — |
+| Total | 917 | 686 | 371 | 254 | 90 | 67 | 35 | 10 | 8 of 12 searches |
+
+The table includes all saved search trials. Each search had 80 assignments. The 36 founders were followed by 67 fresh decisions and 17 retries. The decisions requested six grasp edits, 24 transport edits, 35 placement edits and two unrestricted changes. B always retained placement for eligible decisions.
+
+- The fifth pilot alone estimates **p = 10/35 = 28.6%** for the random control under this sampling procedure. Sixteen distinct sources were eligible, three flagged and thirteen unflagged. Repeated selections of these sources count toward the decision rate. Dropping each search in turn changes the estimate to between 16.7% and 35.7%. Using the two flags among eight first parents would answer a different question.
+- The flagged first parents in 746 and 756 received 4/7 and 6/8 votes respectively. The unflagged parent in 747 received 2/7. In 755, one vote and six clear estimates occurred on the same parent. The decision needs a strict majority. Among all 371 placement failures, 128 checks found an unobstructed path, 90 supported a change, 26 had inconclusive IK and 10 lacked a clear alternative. The other 117 comprised 68 occluded entries, 46 outside the approach region and three lost holds.
+- The driver called `place` on 662 trials. The observer saw placement on 371. The private evaluator detected entry on 72. None completed insertion. In 749 the peg lifted on all 80 trials and never reached the approach region. In 748 and 750 the third founder and seven subsequent repairs each raised a `ValueError` on the approach call to `robot.move` across all eight layouts. They never reached a fresh mutation. Five replies in the pilot were rejected, including four of 68 restricted replies.
+- Among founder grasp failures with observed jaw angles, 40 of 82 exceeded 45°, compared with 102 of 136 in the fourth pilot. Differences in the generated programs and in which failures yielded angles complicate any causal interpretation.
+
+### Interruption and costs
+
+The simulator process stopped in search 746, slot 8 on layout 23. The first eligible parent had been chosen at slot 6. The slot 8 decision to mutate parent 1 and the response were both on disk. Resume kept the five earlier trials in that batch, charged all eight assignments, awarded zero credit and excluded the batch from selection. All 120 replies were saved. Removing only this already-issued decision would give 9/34 flagged. Removing search 746 entirely would leave one flagged and six unflagged first parents.
+
+The [cost ledger](results/discovery/costs.csv) records 1,104 assignments, 1,062 attempts, 1,061 complete episodes, 93,227 actions, 572,554 input tokens and 157,367 output tokens. Active time was at least 1,941.3 s including 82.0 s of observer work and 1,404 IK calls. Per distinct eligible source the cost was 7.5 proposals or 60 search assignments. Per first parent, including all twelve searches, it was 15 requests or 138 assignments across the three panels.
+
+A [separate isolated check](results/discovery/peg-symmetry-recheck.json) reran that one program on all eight search layouts without model access. The first five matched the stored traces, including actions and state hashes. The other three are additional measurements. All eight reached the 100-action horizon without success. The extra 800 actions and 12.2 s carry no search credit and do not replace the missing evidence. See [what is reproducible](../report/README.md#interrupted-search-evidence).
+
+For planning, [project the first-parent yield](../report/discovery.py) from whole searches. The following command includes all four zero-yield searches, reports a sensitivity check that omits each search in turn and does not contact the model.
+
+```bash
+uv run --locked python -m report.discovery experiments/results/discovery/peg-symmetry.tar.xz --project 24
+```

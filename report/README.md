@@ -46,6 +46,22 @@ The ledger includes any paired edits. The dashboard compares searches only. Each
 
 [Per-search analysis](discovery.py) reads the phase-only archives. It counts retries, fresh decisions, eligible selections and distinct first parents separately. For peg insertion it additionally estimates the two equivalent vertical wrist turns at reset using RGB-D and forward kinematics. Jaw-angle errors are available on a subset of failures. The output preserves their denominator.
 
+The [cost ledger](../experiments/results/discovery/costs.csv) distinguishes assignments from attempts and completed episodes. A rejected proposal uses its assigned budget. A simulator attempt can stop before it writes a result, and a completed episode from an incomplete batch can earn zero credit. A proposal cell in the [dashboard](../experiments/results/discovery/searches.html) counts credited placement arrivals. The search-level diagnostics in `searches.csv` include all saved trials. The `unscored_trials` column gives the number from interrupted batches.
+
+### Interrupted search evidence
+
+During [the fifth peg pilot](../experiments/FEASIBILITY.md#fifth-pilot-plan), the simulator stopped during proposal 8 of search 746. The reply was already on disk. The manager retained the first five episode journals and a marker for the next layout. The [archive checker](evidence.py) checks this prefix, the next seed, zero credit and the remaining reservations. The interrupted study has `replayable=false`, no full transcript and a lower bound on active time. The ordinary `experiments verify --audit` and `experiments parents` commands still require complete evidence. The read-only analysis accepts a documented interruption for feasibility estimates.
+
+Run the [individual proposal check](recheck.py) on the same simulator to compare the original five traces and repeat the three additional executions in the [verification record](../experiments/results/discovery/peg-symmetry-recheck.json). The check uses the archived program and its reset frames. It compares actions, state hashes, outcome, feedback and solver counts, excluding elapsed time and the machine-specific raw capture hash. It cannot retroactively give a program search credit. No API calls are made.
+
+```bash
+uv run --locked python -m report.recheck experiments/results/discovery/peg-symmetry.tar.xz \
+  --job PegInsertionSide-v1/746/phase --slot 8 \
+  --reference experiments/results/discovery/peg-symmetry-recheck.json
+```
+
+Use `--scene 0 --video runs/check.mp4` in place of `--reference …` to record a trace from a single previously saved scene. Use a new destination. The replay stays in the isolated worker and never imports the proposed code in the reporting process.
+
 ## Sensitivity to layout choice
 
 The original intervals resample paired search seeds while holding the eight scoring layouts fixed. We asked two additional questions after observing the results. How much does the mean change when we remove each layout in turn? How much does the spread change when we resample both seeds and layouts? All numbers below are differences in percentage points, first method minus second.

@@ -533,6 +533,8 @@ def test_interrupted_request_on_resume_is_charged_once(tmp_path, local, monkeypa
     result = runner.advance(out, live=True)
     assert not result["partial_time"]
     assert result["usage"]["interrupted"] == 1 and result["usage"]["unknown_usage"] == 1
+    counts = audit.audit(out, allow_interrupted=True)
+    assert counts["missing_replies"] == 1 and counts["unfinished_attempts"] == 0
     assert len(calls) == 2 and result["usage"]["live_calls"] == 2
     assert not result["replayable"] and not (out / "replay.json").exists()
 
@@ -561,6 +563,9 @@ def test_interrupted_scoring_never_rebills_and_stays_visible(tmp_path, local, mo
     assert not (out / "replay.json").exists()
     with pytest.raises(ValueError, match="uninterrupted"):
         audit.audit(out)
+    counts = audit.audit(out, allow_interrupted=True)
+    assert counts["unfinished_attempts"] == 1
+    assert counts["episodes"] == 6 and counts["missing_replies"] == 0
     report.render(out)
     rows = list(csv.DictReader((out / "panels.csv").read_text().splitlines()))
     interrupted = [p for p in rows if p["panel_status"] == "interrupted"]
@@ -775,10 +780,59 @@ def test_interrupted_shared_start_does_not_duplicate_model_calls(
     assert result["usage"]["live_calls"] == len(calls) == 3
     assert result["usage"]["shared"] == 1
     report.render(dest)
+    with pytest.raises(ValueError, match="uninterrupted"):
+        parents.collect(dest)
+    partial = audit.audit(dest, allow_interrupted=True)
+    assert partial["unfinished_attempts"] == 1
+    assert partial["missing_replies"] == 0
     rows = list(csv.DictReader((dest / "search.csv").read_text().splitlines()))
     missing = [r for r in rows if r["status"] == "interrupted"]
     assert [r["attempted"] for r in missing] == ["1", "0"]
     assert not any(r["outcome"] or r["actions_hash"] for r in missing)
+
+
+def test_partial_archive_preserves_prefix_without_credit_or_rebilling(tmp_path, local, monkeypatch):
+    from report import evidence, recheck
+
+    calls, responses = local
+    responses.extend([source(), change("place")])
+    original = evaluation.evaluate
+    seen = []
+
+    def interrupt(env, source, seed, **kw):
+        seen.append(seed)
+        if len(seen) == 4:
+            raise RuntimeError("interruption")
+        return original(env, source, seed, **kw)
+
+    monkeypatch.setattr(evaluation, "evaluate", interrupt)
+    dest = tmp_path / "interrupted-search"
+    with pytest.raises(RuntimeError, match="interruption"):
+        runner.start(save(tmp_path, spec()), dest, live=True)
+    result = runner.advance(dest, live=True)
+    assert result["jobs"][0]["statuses"][-1] == "interrupted"
+    assert not result["replayable"]
+    assert result["usage"]["search_calls"] == 4
+    assert len(calls) == 2
+    archive = tmp_path / "partial.tar.xz"
+    checked = evidence.pack(dest, archive)
+    assert not checked["replayable"]
+    assert checked["verified"]["unfinished_attempts"] == 1
+    assert checked["verified"]["episodes"] == 6
+    assert not (dest / "replay.json").exists()
+    totals = evidence.index([archive])
+    assert totals["assigned"] == totals["attempted"] == 7
+    assert totals["executed"] == 6 and totals["interrupted_batches"] == 1
+    repeat = recheck.repeat(dest, result["jobs"][0]["key"], 2)
+    assert repeat["status"] == "interrupted" and repeat["credited_successes"] == 0
+    assert [t["matched_original"] for t in repeat["trials"]] == [True, None]
+    assert len(calls) == 2 and records.results(dest)[1] == result
+    assert len(calls) == 2
+    folder = next((dest / "searches").glob("*/*/*/slots/0002"))
+    assert (folder / "0.json").exists() and not (folder / "1.json").exists()
+    logs.write(folder / "attempt.json", {"seed": 0})
+    with pytest.raises(ValueError, match="interrupted scene"):
+        audit._trials(folder, TASK, None, [0, 1], {}, {}, allow_partial=True)
 
 
 def test_missing_previous_search_never_triggers_new_requests(tmp_path, local):

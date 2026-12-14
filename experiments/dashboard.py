@@ -4,6 +4,7 @@ import json
 import tempfile
 from pathlib import Path
 
+from evaluator import simulator as sim
 from search import logs
 
 from . import records
@@ -14,6 +15,22 @@ MARKER = "<!-- planner-experiment-snapshot v1 -->"
 
 def _fields(row, names):
     return {name: row[name] for name in names.split()}
+
+
+def _progress(root, job):
+    """Include public stage counts only. Unfinished batches receive zero credit."""
+    history = logs.read(root / "searches" / job["key"] / "checkpoint.json")["history"]
+    return [
+        {
+            **_fields(row, "slot parent operation status successes"),
+            "reached": sum(
+                "place" in trial["feedback"]["diagnosis"]["reached"] for trial in row["trials"]
+            )
+            if row["status"] == "evaluated"
+            else None,
+        }
+        for row in history
+    ]
 
 
 def _job(job, layouts, programs):
@@ -93,6 +110,12 @@ def snapshot(parent):
             # Use local program numbers to identify repeated selections without publishing code.
             programs = {}
             row["jobs"] = [_job(j, row["layouts"][j["task"]], programs) for j in result["jobs"]]
+            if spec["mode"] == "live" and spec["methods"] == ["phase"]:
+                for data, job in zip(row["jobs"], result["jobs"], strict=True):
+                    data["progress"] = _progress(path, job)
+                    data["has_clearance"] = job["task"] != sim.ASSEMBLY
+                    for edit, decision in zip(data["edits"], job["decisions"], strict=True):
+                        edit["failures"] = decision["failures"]["place"]
             row["intervals"] = {
                 task: {
                     method: {
