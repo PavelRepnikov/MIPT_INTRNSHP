@@ -138,6 +138,55 @@ def test_shared_runner_seals_trials_checks_copies_and_never_reruns(tmp_path, mon
         run(resume=True)
 
 
+def test_fixed_panel_pause_counts_absolute_slots_and_never_repeats(tmp_path, monkeypatch):
+    mock_search(monkeypatch)
+    root = tmp_path / "panel"
+    raw = program.validate(source()).source
+    programs = {"first": raw, "second": raw}
+    spec = {
+        "development_scenes": [0, 1, 2],
+        "task": sim.WARMUPS[0],
+        "episode_cap": 6,
+        "model_calls": 0,
+    }
+    evaluated = []
+    evaluate = evaluation.evaluate
+
+    def observe(env, candidate, seed, **kwargs):
+        evaluated.append(seed)
+        return evaluate(env, candidate, seed, **kwargs)
+
+    monkeypatch.setattr(evaluation, "evaluate", observe)
+
+    def run(limit=None):
+        return fixed_panel.run(
+            root,
+            spec,
+            programs,
+            lambda rows: {"complete": len(rows)},
+            implementation=__file__,
+            resume=root.exists(),
+            stop_after=limit,
+        )
+
+    for bad in [0, -1, True, 1.5, 7]:
+        with pytest.raises(ValueError, match="stop-after"):
+            run(bad)
+        assert not root.exists()
+    for limit in [1, 3, 4, 4]:
+        assert run(limit) == {"paused": True, "charged": limit, "episode_cap": 6}
+        assert evaluated == (spec["development_scenes"] * 2)[:limit]
+        assert not (root / "results.json").exists()
+        timing = logs.read(root / "timing.json")
+        assert not timing["running"] and not timing["partial"]
+    with pytest.raises(ValueError, match="already charged"):
+        run(2)
+    assert run()["contrasts"] == {"complete": 2}
+    assert run(6) == logs.read(root / "results.json")["results"]
+    assert evaluated == spec["development_scenes"] * 2
+    assert not logs.read(root / "results.json")["partial_time"]
+
+
 @pytest.mark.parametrize("interruptions", [{1}, {0, 1, 2}])
 def test_resume_charge_missing_and_finish_all_remaining(tmp_path, monkeypatch, interruptions):
     mock_search(monkeypatch)

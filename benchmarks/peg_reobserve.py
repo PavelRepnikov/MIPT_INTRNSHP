@@ -170,7 +170,7 @@ def audit(root, result, *, square=False):
     }
 
 
-def run(root, *, resume=False, keep_missing=False, square=False):
+def run(root, *, resume=False, keep_missing=False, square=False, stop_after=None):
     spec = json.loads((SQUARE_DESIGN if square else DESIGN).read_text())
     result = fixed_panel.run(
         root,
@@ -180,8 +180,9 @@ def run(root, *, resume=False, keep_missing=False, square=False):
         implementation=__file__,
         resume=resume,
         keep_missing=keep_missing,
+        stop_after=stop_after,
     )
-    if "incomplete" in result:
+    if "incomplete" in result or result.get("paused"):
         return result
     return {**result, **audit(root, result, square=square)}
 
@@ -197,6 +198,9 @@ def main():
         help="fit the visible lower edge at reset instead of waiting for pickup",
     )
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--stop-after", type=int, help="pause after this many total charged episodes"
+    )
     parser.add_argument("--keep-missing", action="store_true")
     parser.add_argument("--summary", type=Path)
     parser.add_argument("--reference", type=Path)
@@ -207,6 +211,7 @@ def main():
             or args.keep_missing
             or args.summary
             or args.reference
+            or args.stop_after is not None
             or args.export.suffix != ".py"
         ):
             parser.error("Use --export alone with a new Python file")
@@ -220,8 +225,15 @@ def main():
     if args.summary and args.summary.exists():
         raise FileExistsError(args.summary)
     result = run(
-        args.output, resume=args.resume, keep_missing=args.keep_missing, square=args.square
+        args.output,
+        resume=args.resume,
+        keep_missing=args.keep_missing,
+        square=args.square,
+        stop_after=args.stop_after,
     )
+    if result.get("paused"):
+        print(json.dumps(result))
+        return
     if args.reference and logs.read(args.reference) != result:
         parser.error("Matched results differ from the published comparison")
     if args.summary:

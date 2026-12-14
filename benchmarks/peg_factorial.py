@@ -77,7 +77,7 @@ def contrasts(cells):
     }
 
 
-def run(root, *, resume=False, keep_missing=False):
+def run(root, *, resume=False, keep_missing=False, stop_after=None):
     spec = json.loads(DESIGN.read_text())
     programs = {f"{method}/{slot}": raw for (method, slot), raw in prepare(spec).items()}
     return fixed_panel.run(
@@ -88,6 +88,7 @@ def run(root, *, resume=False, keep_missing=False):
         implementation=__file__,
         resume=resume,
         keep_missing=keep_missing,
+        stop_after=stop_after,
     )
 
 
@@ -96,12 +97,20 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument(
+        "--stop-after", type=int, help="pause after this many total charged episodes"
+    )
+    parser.add_argument(
         "--keep-missing", action="store_true", help="skip and charge interrupted episodes on resume"
     )
     parser.add_argument("--summary", type=Path, help="write a local, timing-independent summary")
     parser.add_argument("--reference", type=Path)
     args = parser.parse_args()
-    result = run(args.output, resume=args.resume, keep_missing=args.keep_missing)
+    result = run(
+        args.output, resume=args.resume, keep_missing=args.keep_missing, stop_after=args.stop_after
+    )
+    if result.get("paused"):
+        print(json.dumps(result))
+        return
     if args.reference and logs.read(args.reference) != result:
         parser.error("The recorded contrasts or behavior hashes changed")
     if args.summary:

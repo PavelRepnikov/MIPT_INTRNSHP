@@ -29,7 +29,7 @@ uv run --locked python -m experiments run experiments/configs/peg-replay.json
 
 ## Interactive dashboard
 
-[Download the nine-run snapshot](results/development.html) and open it locally, or generate a snapshot of your own runs. The example contains two recorded pilots, three local grids, two [initial numerical runs](NUMERIC.md#paired-results) and two [adaptive runs](EXPLORATION.md#paired-results). The [interrupted forward record](EXPLORATION.md#original-forward-record) is separate. The fixed panels cover [grip and wrist refitting](HOUSING.md), [individual edits](EDITS.md) and [a second opening measurement](REOBSERVATION.md).
+[Download the nine-run snapshot](results/development.html) and open it locally, or generate a snapshot of your own runs. The example contains two recorded pilots, three local grids, two [initial numerical runs](NUMERIC.md#paired-results) and two [adaptive runs](EXPLORATION.md#paired-results). The [interrupted forward record](EXPLORATION.md#original-forward-record) is separate. The fixed panels cover [grip and wrist refitting](HOUSING.md), [individual edits](EDITS.md), [a second opening measurement](REOBSERVATION.md) and [partly visible openings](SQUARE.md).
 
 ```bash
 uv run --locked python -m experiments dashboard
@@ -217,7 +217,9 @@ uv run --locked python -m experiments resume runs/experiments/peg-quick --live
 
 If the process lost a live reply, resume charges the attempt with unknown usage and skips resending it. Interrupted simulator attempts consume budget. Incomplete panels receive zero credit and the report labels the evidence incomplete. An interrupted or divergent recorded search can fail its exact decision check. Start a new recorded run in a fresh directory for an independent attempt at exact reproduction.
 
-Active time sums measured sessions and excludes pauses and report rendering. The manager checkpoints it after each proposal and validation or research panel. After a sudden stop the next session preserves the last checkpoint and marks elapsed time as a lower bound in the report and dashboard. Runs made before this feature measured only sessions that ended cleanly.
+Active time sums measured sessions and excludes pauses and report rendering. The manager checkpoints it between newly completed episodes and after each proposal or scoring panel. After a sudden stop the next session preserves the last checkpoint and marks elapsed time as a lower bound in the report and dashboard. Earlier versions measured complete sessions or batches only.
+
+The fixed comparisons also support `--stop-after N`. Here `N` counts **charged simulator episodes** from the beginning of the comparison. The main manager counts proposals and the paired-edit runner counts requests. A planned stop writes the raw records, closes the clock and defers the final summary and reference check until completion. Resume in the same checkout with the same arguments and `--resume`, omitting `--stop-after` or increasing it. The [square comparison](SQUARE.md#reproduce-the-comparison) gives an example. A forced interruption during an episode still consumes that assignment under the [missing observation rules](EDITS.md#reproduction).
 
 ## Use the research record
 

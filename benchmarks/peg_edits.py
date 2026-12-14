@@ -187,7 +187,7 @@ def contrasts(plan, cells):
     return results
 
 
-def run(plan, output, *, resume=False, keep_missing=False):
+def run(plan, output, *, resume=False, keep_missing=False, stop_after=None):
     locked = logs.read(plan)
     frozen, programs = _prepare(design(), locked["observations"])
     if frozen != locked["plan"]:
@@ -200,6 +200,7 @@ def run(plan, output, *, resume=False, keep_missing=False):
         implementation=__file__,
         resume=resume,
         keep_missing=keep_missing,
+        stop_after=stop_after,
     )
 
 
@@ -215,6 +216,9 @@ def main():
     execute.add_argument("--plan", type=Path, required=True)
     execute.add_argument("--resume", action="store_true")
     execute.add_argument(
+        "--stop-after", type=int, help="pause after this many total charged episodes"
+    )
+    execute.add_argument(
         "--keep-missing", action="store_true", help="skip and charge interrupted episodes on resume"
     )
     execute.add_argument("--summary", type=Path)
@@ -226,7 +230,16 @@ def main():
         return
     if args.summary and args.summary.exists():
         raise FileExistsError(args.summary)
-    result = run(args.plan, args.output, resume=args.resume, keep_missing=args.keep_missing)
+    result = run(
+        args.plan,
+        args.output,
+        resume=args.resume,
+        keep_missing=args.keep_missing,
+        stop_after=args.stop_after,
+    )
+    if result.get("paused"):
+        print(json.dumps(result))
+        return
     if args.reference and logs.read(args.reference) != result:
         parser.error("The recorded behavior or scores changed")
     if args.summary:

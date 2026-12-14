@@ -123,7 +123,7 @@ def _searches(root, plan, tapes, stop, checkpoint):
     return states
 
 
-def _panel(env, path, search, candidate, scenes):
+def _panel(env, path, search, candidate, scenes, checkpoint):
     """Use the search's durable attempt markers, without returning data to the model."""
     result = {
         "slot": candidate["slot"] if candidate else None,
@@ -141,7 +141,13 @@ def _panel(env, path, search, candidate, scenes):
             raise ValueError("Selected program changed")
         path.mkdir(exist_ok=True, parents=True)
         evaluation.run_trials(
-            path, env, SimpleNamespace(scenes=scenes, condition=None), source, [], result
+            path,
+            env,
+            SimpleNamespace(scenes=scenes, condition=None),
+            source,
+            [],
+            result,
+            checkpoint=checkpoint,
         )
         events = Counter()
         for trial in result["trials"]:
@@ -162,7 +168,7 @@ def _score(root, env, job, state, checkpoints, checkpoint):
         prefix = rows[:slot]
         elites = population.archive(prefix, cfg.elite_size)
         best = rows[elites[0] - 1] if elites else None
-        validation = _panel(env, path / str(slot), search, best, job.validation)
+        validation = _panel(env, path / str(slot), search, best, job.validation, checkpoint)
         checkpoint()
         cumulative = population.summary(cfg, prefix)
         curve.append(
@@ -180,7 +186,7 @@ def _score(root, env, job, state, checkpoints, checkpoint):
     available = [p for p in curve if p["validation"]["slot"] is not None]
     chosen = max(available, key=lambda p: p["validation"]["successes"], default=None)
     candidate = rows[chosen["validation"]["slot"] - 1] if chosen else None
-    research = _panel(env, path / "research", search, candidate, job.research)
+    research = _panel(env, path / "research", search, candidate, job.research, checkpoint)
     checkpoint()
     return {
         "key": job.key,

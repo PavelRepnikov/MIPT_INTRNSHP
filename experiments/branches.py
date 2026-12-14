@@ -210,7 +210,13 @@ def _score(root, task, scenes, groups, timer):
                     "successes": 0,
                 }
                 evaluation.run_trials(
-                    path, env, SimpleNamespace(scenes=scenes, condition=None), source, [], row
+                    path,
+                    env,
+                    SimpleNamespace(scenes=scenes, condition=None),
+                    source,
+                    [],
+                    row,
+                    checkpoint=timer.checkpoint,
                 )
                 timer.checkpoint()
     finally:

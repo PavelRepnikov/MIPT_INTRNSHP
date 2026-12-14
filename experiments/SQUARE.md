@@ -32,7 +32,9 @@ The [design](../benchmarks/peg_square.json) records both controller hashes. The 
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
-uv run --locked python -m benchmarks.peg_reobserve --square --output runs/peg-square
+uv run --locked python -m benchmarks.peg_reobserve --square --output runs/peg-square --stop-after 112
 uv run --locked python -m benchmarks.peg_reobserve --square --output runs/peg-square --resume
 uv run --locked python -m benchmarks.peg_reobserve --square --export runs/peg-square.py
 ```
+
+The first command pauses after the original controller. The second completes the remaining 112 episodes. The final command exports the modified controller without running the simulator. The episode limit is absolute. A later stop inside the second controller would therefore use a value between 113 and 223.

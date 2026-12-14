@@ -38,22 +38,41 @@ def _missing(path, scenes, keep_missing):
     return missing
 
 
-def _collect(root, task, scenes, programs, *, keep_missing=False, checkpoint=None):
+def _schedule(root, programs, scenes, keep_missing, limit):
+    """Validate the entire journal before executing a prefix of the frozen order."""
+    schedule = []
+    charged = 0
+    for i, (key, source) in enumerate(programs.items()):
+        path = root / key
+        missing = _missing(path, scenes, keep_missing)
+        used = len(missing) + sum((path / f"{s}.json").exists() for s in scenes)
+        offset = i * len(scenes)
+        if used and offset != charged:
+            raise ValueError("A charged program preceding a later result is missing")
+        charged += used
+        if offset < limit:
+            batch = scenes[: limit - offset]
+            schedule.append((key, source, [s for s in batch if s not in missing], missing))
+    if charged > limit:
+        raise ValueError("The requested stop precedes already charged episodes")
+    return schedule, charged
+
+
+def _collect(root, task, schedule, checkpoint):
     cells, resets, duplicates = {}, {}, {}
     env = MatchedStarts(sim.make_env(task, False), root)
     try:
-        for key, source in programs.items():
+        for key, source, scenes, missing in schedule:
             path = root / key
             path.mkdir(parents=True, exist_ok=True)
-            missing = _missing(path, scenes, keep_missing)
-            cfg = SimpleNamespace(scenes=[s for s in scenes if s not in missing], condition=None)
+            cfg = SimpleNamespace(scenes=scenes, condition=None)
             row = {
                 "policy": sandbox.identifier(source),
                 "trials": [],
                 "simulator_calls": 0,
                 "successes": 0,
             }
-            evaluation.run_trials(path, env, cfg, source, [], row)
+            evaluation.run_trials(path, env, cfg, source, [], row, checkpoint=checkpoint)
             if row["status"] == "interrupted":
                 raise ValueError(
                     f"Interrupted attempt in {key}. An automatic retry would exceed the design."
@@ -125,9 +144,24 @@ def _summarize(spec, cells, contrasts):
     return {**result, "contrasts": None, "incomplete": partial}
 
 
-def run(root, spec, programs, contrasts, *, implementation, resume=False, keep_missing=False):
+def run(
+    root,
+    spec,
+    programs,
+    contrasts,
+    *,
+    implementation,
+    resume=False,
+    keep_missing=False,
+    stop_after=None,
+):
     if keep_missing and not resume:
         raise ValueError("--keep-missing requires --resume")
+    if stop_after is not None and (
+        type(stop_after) is not int or not 1 <= stop_after <= spec["episode_cap"]
+    ):
+        raise ValueError("Choose --stop-after within the charged episode budget")
+    limit = spec["episode_cap"] if stop_after is None else stop_after
     scenes = spec["development_scenes"]
     if (
         not scenes
@@ -158,17 +192,16 @@ def run(root, spec, programs, contrasts, *, implementation, resume=False, keep_m
             if saved["evidence"] != _evidence(root):
                 raise ValueError("Saved trials changed")
             return saved["results"]
+        schedule, charged = _schedule(root, programs, scenes, keep_missing, limit)
+        paused = {"paused": True, "charged": limit, "episode_cap": spec["episode_cap"]}
+        if charged == limit < spec["episode_cap"]:
+            return paused
         with records.ActiveTimer(root) as timer:
-            cells = _collect(
-                root,
-                spec["task"],
-                scenes,
-                programs,
-                keep_missing=keep_missing,
-                checkpoint=timer.checkpoint,
-            )
-            if sum(c["episodes"] for c in cells.values()) != spec["episode_cap"]:
+            cells = _collect(root, spec["task"], schedule, timer.checkpoint)
+            if sum(c["episodes"] for c in cells.values()) != limit:
                 raise ValueError("Incomplete panel")
+            if limit < spec["episode_cap"]:
+                return paused
             result = _summarize(spec, cells, contrasts)
         logs.write(
             path,

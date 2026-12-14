@@ -249,7 +249,9 @@ def advance(root, *, stop_after=None, on_checkpoint=None):
                 if source is not None:
                     if env is None:
                         env = MatchedStarts(sim.make_env(config.task, False), root)
-                    evaluation.run_trials(path, env, config, source, history, row)
+                    evaluation.run_trials(
+                        path, env, config, source, history, row, checkpoint=on_checkpoint
+                    )
                 if (
                     shared
                     and "expected" in recorded

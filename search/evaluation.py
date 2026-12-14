@@ -77,7 +77,7 @@ def summarize(record):
     }
 
 
-def run_trials(path, env, config, source, history, row):
+def run_trials(path, env, config, source, history, row, *, checkpoint=None):
     """Reuse completed trials after a restart. Never score a partial batch."""
     previous = {t["seed"]: t["reset"] for r in history for t in r["trials"]}
     started = path / "attempt.json"
@@ -113,6 +113,10 @@ def run_trials(path, env, config, source, history, row):
                 logs.write(started, {"seed": None})
                 raise
             logs.write(saved, data)
+            # Callers checkpoint the complete batch after scoring it. Bound the
+            # unrecorded active time inside long batches to the current trial.
+            if checkpoint is not None and seed != config.scenes[-1]:
+                checkpoint()
         trial = summarize(data)
         if seed in previous and previous[seed] != trial["reset"]:
             raise ValueError(f"Unmatched simulator or sensor reset for scene {seed}")

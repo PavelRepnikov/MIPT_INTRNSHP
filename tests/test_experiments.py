@@ -468,19 +468,23 @@ def test_random_retry_keeps_first_edit_when_next_draw_would_differ(tmp_path, loc
     assert inputs.jobs[0].config.redirect_probability == 0.5
 
 
+@pytest.mark.parametrize("phase", ["place", "grasp"])
 def test_timing_survives_abrupt_session_loss_without_charging_downtime(
-    tmp_path, local, monkeypatch
+    tmp_path, local, monkeypatch, phase
 ):
     from types import SimpleNamespace
 
     from experiments import dashboard
 
     calls, responses = local
-    responses.extend([source(), change("grasp")])
+    responses.extend([source(), change(phase)])
     out = tmp_path / "interrupted-timer"
     # One proposal before stopping. Simulate losing the session close write.
     # Resume much later, finishing a proposal, two validations and one research panel.
-    times = iter([0, 0, 3, 5, 800, 800, 801, 802, 803, 804, 805])
+    # The second slot only allows placement. An invalid edit consumes its
+    # budget without simulating and has no checkpoint between episodes.
+    inner = [800.5] if phase == "place" else []
+    times = iter([0, 0, 2, 3, 5, 800, 800, *inner, 801, 802, 803, 804, 805])
     monkeypatch.setattr(records, "time", SimpleNamespace(perf_counter=lambda: next(times)))
     timing = out / "timing.json"
     checkpoints = []
@@ -496,7 +500,8 @@ def test_timing_survives_abrupt_session_loss_without_charging_downtime(
     assert logs.read(timing) == {"active_s": 5, "running": False, "partial": False}
     write(timing, checkpoints[-2])
     result = runner.advance(out, live=True)
-    assert [c["active_s"] for c in checkpoints] == [0, 3, 5, 3, 4, 5, 6, 7, 8]
+    saved = [3.5] if phase == "place" else []
+    assert [c["active_s"] for c in checkpoints] == [0, 2, 3, 5, 3, *saved, 4, 5, 6, 7, 8]
     assert logs.read(timing) == {"active_s": 8, "running": False, "partial": True}
     assert result["active_s"] == 8 and result["partial_time"]
     assert result["replayable"] and len(calls) == 2
