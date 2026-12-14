@@ -1,0 +1,285 @@
+{
+  "seed": 2026121410,
+  "studies": 20000,
+  "bootstrap_studies": 2000,
+  "bootstrap_draws_per_study": 2000,
+  "divergence_peg_kit_and_size": {
+    "rare_peg": [
+      0.16666666666666666,
+      0,
+      0.6
+    ],
+    "variable": [
+      0.3333333333333333,
+      0.16666666666666666,
+      0.5
+    ],
+    "moderate": [
+      0.5,
+      0.25,
+      0.2
+    ],
+    "frequent": [
+      0.8,
+      0.8,
+      0.1
+    ]
+  },
+  "useful_pp": 5,
+  "development": {
+    "opportunities": {
+      "peg-symmetry/PegInsertionSide-v1": {
+        "searches": 12,
+        "ever_redirect": 2,
+        "fresh": 67,
+        "eligible": 35,
+        "flags": 10
+      },
+      "peg-mechanism/PegInsertionSide-v1": {
+        "searches": 24,
+        "ever_redirect": 4,
+        "fresh": 149,
+        "eligible": 104,
+        "flags": 25
+      },
+      "object-discovery/ProceduralKits-v1": {
+        "searches": 3,
+        "ever_redirect": 0,
+        "fresh": 12,
+        "eligible": 0,
+        "flags": 0
+      },
+      "object-discovery/ToolHang": {
+        "searches": 3,
+        "ever_redirect": 0,
+        "fresh": 11,
+        "eligible": 0,
+        "flags": 0
+      }
+    },
+    "controlled_clearance_minus_phase": {
+      "short": {
+        "n": 5,
+        "zero": 5,
+        "mean_pp": 0.0,
+        "sd_pp": 0.0,
+        "differences_pp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "forward": {
+        "n": 5,
+        "zero": 0,
+        "mean_pp": 67.5,
+        "sd_pp": 16.77050983124842,
+        "differences_pp": [
+          50.0,
+          75.0,
+          75.0,
+          87.5,
+          50.0
+        ]
+      }
+    },
+    "sibling_grasp_minus_place": {
+      "n": 18,
+      "zero": 17,
+      "mean_pp": 0.6944444444444444,
+      "sd_pp": 2.9462782549439477,
+      "differences_pp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        12.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "final_minus_five": {
+      "n": 24,
+      "zero": 21,
+      "mean_pp": 2.5641025641025643,
+      "sd_pp": 11.558186410434905,
+      "differences_pp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.8846153846153846,
+        0.0,
+        0.0,
+        0.0,
+        56.73076923076923,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.9230769230769231,
+        0.0
+      ]
+    },
+    "changed": {
+      "1104": {
+        "gains": 0,
+        "tie_4": 1.0,
+        "tie_20": 1.0
+      },
+      "1108": {
+        "gains": 0,
+        "tie_4": 1.0,
+        "tie_20": 1.0
+      },
+      "1112": {
+        "gains": 3,
+        "tie_4": 0.8879541360980538,
+        "tie_20": 0.5232394675570003
+      },
+      "1115": {
+        "gains": 0,
+        "tie_4": 1.0,
+        "tie_20": 1.0
+      },
+      "1116": {
+        "gains": 59,
+        "tie_4": 0.03240341826213549,
+        "tie_20": 2.4817291976012743e-09
+      },
+      "1117": {
+        "gains": 0,
+        "tie_4": 1.0,
+        "tie_20": 1.0
+      },
+      "1118": {
+        "gains": 0,
+        "tie_4": 1.0,
+        "tie_20": 1.0
+      },
+      "1122": {
+        "gains": 2,
+        "tie_4": 0.9241971620612397,
+        "tie_20": 0.6508588498879762
+      },
+      "1123": {
+        "gains": 0,
+        "tie_4": 1.0,
+        "tie_20": 1.0
+      }
+    }
+  },
+  "timings": {
+    "PegInsertionSide-v1": {
+      "proposals": 240,
+      "executed": 1792,
+      "scored": 288,
+      "seconds_per_request": 5.933,
+      "seconds_per_search_episode": 1.18,
+      "seconds_per_score": 1.0039,
+      "pilot_random_s": 1.2307,
+      "input_per_request": 5081.6,
+      "output_per_request": 1422.7
+    },
+    "ProceduralKits-v1": {
+      "proposals": 18,
+      "executed": 68,
+      "scored": 18,
+      "seconds_per_request": 4.6414,
+      "seconds_per_search_episode": 2.3289,
+      "seconds_per_score": 2.0431,
+      "pilot_random_s": 1.9581,
+      "input_per_request": 3452.3,
+      "output_per_request": 1152.2
+    },
+    "ToolHang": {
+      "proposals": 18,
+      "executed": 68,
+      "scored": 18,
+      "seconds_per_request": 5.2922,
+      "seconds_per_search_episode": 10.7232,
+      "seconds_per_score": 10.7684,
+      "pilot_random_s": 7.912,
+      "input_per_request": 3604.6,
+      "output_per_request": 1558.9
+    }
+  },
+  "budget": {
+    "10": {
+      "repetitions": {
+        "PegInsertionSide-v1": 30,
+        "ProceduralKits-v1": 30,
+        "ToolHang": 5
+      },
+      "limits": {
+        "groups": 65,
+        "searches": 325,
+        "proposal_slots": 3250,
+        "live_call_cap": 2470,
+        "search": 26000,
+        "episodes": 71500,
+        "actions": 15400000,
+        "validation": 13000,
+        "test": 32500,
+        "completion_token_cap": 10117120,
+        "request_byte_cap": 161873920,
+        "attributed_token_cap": 13312000
+      },
+      "planning_hours": {
+        "search": 17.65,
+        "scoring": 29.57,
+        "model": 3.63,
+        "combined": 50.85
+      }
+    },
+    "50": {
+      "repetitions": {
+        "PegInsertionSide-v1": 9,
+        "ProceduralKits-v1": 9,
+        "ToolHang": 5
+      },
+      "limits": {
+        "groups": 23,
+        "searches": 115,
+        "proposal_slots": 5750,
+        "live_call_cap": 5474,
+        "search": 46000,
+        "episodes": 69000,
+        "actions": 23100000,
+        "validation": 11500,
+        "test": 11500,
+        "completion_token_cap": 22421504,
+        "request_byte_cap": 358744064,
+        "attributed_token_cap": 23552000
+      },
+      "planning_hours": {
+        "search": 47.33,
+        "scoring": 23.14,
+        "model": 8.04,
+        "combined": 78.51
+      }
+    }
+  }
+}
