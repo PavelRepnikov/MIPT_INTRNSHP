@@ -156,3 +156,19 @@ uv run --locked python -m report.repeatability verify report/results/serial --re
 ```
 
 To execute the serial sample on the GPU, use `uv run --locked python -m report.repeatability serial runs/serial-copy --registered report/results/registered`. Check the classification and native outcomes in `summary.csv`. Elapsed times and worker cutoffs can differ from the published verification.
+
+## How much could missing work matter?
+
+We added a [sensitivity analysis](interruptions.py) during search, after four graphics interruptions and before validation. Keep the primary results and all denominators unchanged. The supplementary table shows extreme values of each comparison under four nested assumptions. It is an accounting check on these samples. None of the ranges is a confidence interval or a prediction of what a retry would achieve.
+
+1. **Test only** lets a lost test trial be either a win or a loss with the original selected code.
+2. **Panels** also allows each lost validation trial to vary. Apply the registered tie rule at the extreme win counts for both checkpoints, including the original availability decision. If the source might change, its unknown test rate can lie anywhere in [0, 1]. Keep validation area between its all-lost-as-zero and all-lost-as-wins values.
+3. **Direct search** additionally allows the full range of test rate and area for each search with an interrupted proposal because its subsequent history could change.
+4. **Matched group** extends that freedom to all methods on the same task and repetition. Common requests can link their histories. Assume all other groups stay fixed, so the range does not account for broader provider drift or dependence on execution order.
+
+The highest possible area here is 0.75 because of the fixed zero origin. We subtract the most favorable right-arm score from the least favorable left-arm score for a lower extreme and reverse this calculation for the upper extreme. Even the widest check leaves ordinary controller faults and time limits scored as observed outside the specified groups. Do not mix the effects of timing variation with missing hardware records.
+
+```bash
+uv run --locked python -m report.interruptions runs/interruptions-copy --registered report/results/registered
+diff -qr report/results/interruptions runs/interruptions-copy
+```
