@@ -82,4 +82,6 @@ These observations concern programs selected after an adaptive search. [The sepa
 
 The [supplemental journal](results/transfer/trials.tar.xz) contains all 4,264 executions, including 104 successes, 4,160 trials that reached the horizon, 424,569 commands and 428,833 state hashes. The 104 public reset observations matched without rounding differences. The run took 5,146.9 active seconds while other verification work used the same machine. Its cost is separate from the [original live studies](results/discovery/costs.csv). It consumed no requests or tokens.
 
+We independently [reran all 41 programs](results/transfer/checks.json) from a clean checkout. All 4,264 executions matched, including every command and physical state hash. A verification process stopped partway through. We checked the completed program records on resume and reran unfinished work. The original data collection ran uninterrupted. Replay time covers completed checks only.
+
 [Reproduce the schedule](TRANSFER_PLAN.md#reproduce-the-schedule) · [Audit and replay the recorded programs](../report/README.md#transfer-to-the-other-development-layouts) · [Inspect all numbers](results/transfer/summary.json)

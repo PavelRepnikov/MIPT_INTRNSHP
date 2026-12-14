@@ -32,6 +32,8 @@ With the full local Git history, add `--history`. The [provenance check](provena
 
 For Step 8 the audit also checks the rotation of the three founder instructions, matches their request hashes to the fifth pilot and counts identical response texts and program syntax trees. It checks all new founders against every accepted program in Step 7. A match would stay in the reported sample. Audit output gives both the number of usable replies and distinct programs.
 
+The audit separately reconstructs the [transfer schedule](../experiments/TRANSFER_PLAN.md) and its 4,264 original executions. It checks the movement table, the viewer and the replay records against those executions. These offline checks compare recorded traces. The [live study replay](#checking-every-saved-execution) and [transfer replay](#transfer-to-the-other-development-layouts) run the programs again inside the simulator.
+
 The `search_progress` counts in the output compare each fresh mutation with its direct parent on the same search scenes. A repeated action sequence with the same outcomes on every scene has the same behavior hash. The `cohort_founders.by_instruction` counts group initial programs by the actual instruction, then follow parent links to attribute later requests to their first ancestor. Later requests include retries. Counts of lifts and entries here refer only to the initial programs. Both analyses were chosen after seeing search outcomes.
 
 The [offline checker](evidence.py) validates a fresh extraction against the manager's evidence digest and recomputes scores, selection, decisions, timing and costs. Verification does not call DeepSeek or start a simulator. It cannot confirm that a physics trace is genuine. For an independent check, repeat the recorded study on the pinned simulator. The second command leaves the verified files in a new directory.
@@ -226,6 +228,17 @@ uv run --locked python -m report.transfer_motion runs/transfer-motion.csv
 cmp experiments/results/transfer/motion.csv runs/transfer-motion.csv
 uv run --locked python -m report.transfer_view runs/transfer.html
 cmp experiments/results/transfer/index.html runs/transfer.html
+```
+
+**Independent replay.** All 41 programs ran again in an isolated worker from a clean checkout without credentials. The [verification record](../experiments/results/transfer/checks.json) covers all 4,264 executions, including every timeout. Each one matched its commands, physical states, public reset input and outcome. This adds 424,569 matched commands and 428,833 state hashes. The combined checks for the [original studies](#checking-every-saved-execution) and this panel cover **9,791 recorded executions, 1,118,587 commands and 1,128,378 state hashes**. Replays and repeated uses of one program in the table add no independent observations.
+
+To run the programs against the published journal and compare to the verification record, use a fresh work directory. The second command renders the six prespecified videos from saved actions. It can also run on its own.
+
+```bash
+mkdir -p runs
+uv run --locked python -m report.transfer_replay \
+  --reference experiments/results/transfer/checks.json --work runs/transfer-replays-verify
+uv run --locked python -m report.transfer_replay --videos runs/transfer-replays-clips
 ```
 
 The [supplementary plan](../experiments/TRANSFER_PLAN.md) specifies how we selected programs from the Step 8 journal. The [frozen list](../experiments/designs/transfer.json) includes the 24 original searches, even those where all three snapshots correspond to the same program. All source comes from the original proposals. Program verification, measurement and replay require no provider token.
