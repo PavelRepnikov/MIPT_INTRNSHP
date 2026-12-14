@@ -1,6 +1,6 @@
 # Collect independent scenes in parallel
 
-For [Step 10](../docs/PROTOCOL.md#step-10-autonomous-search) we added a scheduling layer after [registration](../study/registration.json) and before starting any official work. See the [preflight review](../docs/PREFLIGHT.md) and [deviation log](../study/DEVIATIONS.md). All conclusions are exploratory.
+For [Step 10](../docs/PROTOCOL.md#step-10-autonomous-search) we added a scheduling layer after [registration](../study/registration.json) and before starting any official work. See the [preflight review](../docs/PREFLIGHT.md) and [deviation log](../study/DEVIATIONS.md). All conclusions are exploratory. The [first interruption](../study/DEVIATIONS.md) required [Amendment 1](amendment.py) to handle different runtime failure lengths. The original strict shared-decision check still rejects these records. The amended audit retains the registered serial simulator journal, reconstructs all decisions and verifies each permitted difference against both complete trajectories.
 
 The registered runner processes one method, proposal and episode at a time. The [entry point](__main__.py) substitutes a [Trials subclass](pool.py) for this invocation. The host still processes one proposal at a time. At most eight different scenes of the current immutable policy can execute together. Each worker uses a separate environment, starts a new isolated candidate per scene and calls the existing evaluator. The parent records results in the original panel order. A pool is retired at each Vulkan/EGL change. No look-ahead across proposals, checkpoints, methods, stages or API calls is possible.
 
@@ -41,28 +41,28 @@ The 14 December preflight matched all of the above, including 75 decisions, 67 p
 
 ## Original collection commands
 
-These are the commands for the **single** registered cohort, including paid requests and a one-time test. For a completed study use the recorded evidence with `study audit` and `study analyze`. The [registered requirements](../study/README.md#collect-the-main-study) and selection gate still apply. Keep the same checkout and `runs/autonomous-v1`. A single coordinator holds its lock.
+These are the commands for the **single** registered cohort, including paid requests and a one-time test. For a completed study use the recorded evidence with `collection.amendment audit` and `collection.amendment analyze`. The [registered requirements](../study/README.md#collect-the-main-study) and selection gate still apply. Keep the same checkout and `runs/autonomous-v1`. A single coordinator holds its lock.
 
 ```bash
 uv run --locked python -m study verify --history --runtime
-uv run --locked python -m collection search --live
-uv run --locked python -m study audit --stage search
+uv run --locked python -m collection.amendment search --live
+uv run --locked python -m collection.amendment audit --stage search
 uv run --locked python -m collection.verify --stage search
-uv run --locked python -m collection validate
-uv run --locked python -m study audit --stage validation
+uv run --locked python -m collection.amendment validate
+uv run --locked python -m collection.amendment audit --stage validation
 uv run --locked python -m collection.verify --stage validation
 cmp study/selection.json runs/autonomous-v1/selection.json
 git add -- study/selection.json
 git commit -m "Freeze all 325 selections before held-out evaluation"
 uv run --locked python -m study verify --history --runtime
-uv run --locked python -m collection test
-uv run --locked python -m study audit
+uv run --locked python -m collection.amendment test
+uv run --locked python -m collection.amendment audit
 uv run --locked python -m collection.verify --stage test
-uv run --locked python -m study analyze runs/main-report
+uv run --locked python -m collection.amendment analyze runs/main-report
 ```
 
 ### Interruption accounting
 
-The registered journal reserves the first trial before dispatch. A checksummed batch intent binds the stage, job, folder, schedule slice, policy and current journal head before submitting **any** scene. Each worker writes a result with its intent digest. A completion receipt contains all result digests. The coordinator consumes them in schedule order. The original auditor reads only the resulting serial journal. The [second check](verify.py) reconciles scheduler files against the sealed records. The [tests](../tests/test_collection.py) cover interruption before and after the batch reservation, pending bindings, repeated opens, changed files and missing completed results.
+The registered journal reserves the first trial before dispatch. A checksummed batch intent binds the stage, job, folder, schedule slice, policy and current journal head before submitting **any** scene. Each worker writes a result with its intent digest. A completion receipt contains all result digests. The coordinator consumes them in schedule order. The serial auditor reads only the resulting serial journal. The [second check](verify.py) reconciles scheduler files against the sealed records. The [tests](../tests/test_collection.py) cover interruption before and after the batch reservation, pending bindings, repeated opens, changed files and missing completed results.
 
-On interruption, stop any surviving workers and preserve the directory. Resume with the same `collection` command. Reuse durable results under the outstanding intent. An uncertain attempt receives the existing lost-attempt treatment. Missing results from a completed batch stop the run. Search stops accepting a proposal's results at the first missing trial. Any other reserved scenes that finished later are reported separately as discarded compute, with no credit. Validation and test consume the remaining results individually. Never substitute `study` for `collection` to resume an interrupted batch. Report interruptions, including any extra compute, in the deviation log.
+On interruption, stop any surviving workers and preserve the directory. Resume on this journal with the `collection.amendment` command for that stage. Reuse durable results under the outstanding intent. An uncertain attempt receives the existing lost-attempt treatment. Missing results from a completed batch stop the run. Search stops accepting a proposal's results at the first missing trial. Any other reserved scenes that finished later are reported separately as discarded compute, with no credit. Validation and test consume the remaining results individually. Never substitute `study` for `collection` to resume an interrupted batch. Report interruptions, including any extra compute, in the deviation log.
