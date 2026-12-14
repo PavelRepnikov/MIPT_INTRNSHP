@@ -4,14 +4,15 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 **Development status.** Autonomous DeepSeek search solved StackCube on 6/6 warm-up layouts and lifted the peg on 8/8 layouts. A [controlled comparison](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16.
 
-In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guided edits averaged **77.5%** insertion success, phase-only edits **43.75%** and random redirection **90%**. The searches started from two modified versions of one generated program. The results show why revisiting the grip can help and why a strict rule can miss useful edits. Independent model searches and final evaluation remain open.
+In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guided edits averaged **77.5%** insertion success, phase-only edits **43.75%** and random redirection **90%**. A [follow-up with 48 searches](experiments/EXPLORATION.md#paired-results) tested whether to vary grip more often after a first success. The revision tied random at **75.8%**. Strict clearance reached **79.7%**, with its entire advantage on one layout. Both studies use modified versions of one generated program. Their seeds and scoring panels differ. Independent model searches and final evaluation remain open.
 
 | Start here | What it covers |
 |---|---|
-| [Development paper (PDF)](report/development.pdf) | Seven-page draft with the method, figures, paired results, ablation, costs and limitations. [Rebuild the PDF](report/README.md) |
+| [Development paper (PDF)](report/development.pdf) | Method, figures, paired results, ablations, costs and limitations. [Rebuild the PDF](report/README.md) |
+| [Verify the evidence](report/README.md#verify-the-numbers-without-simulation) | Reconstruct the 78 numerical searches offline or [replay the distinct trajectories](report/README.md#replay-distinct-trajectories) in simulation |
 | [Single edits](experiments/EDITS.md#results-of-the-original-assignments) | Why the better first move differs from the better search strategy |
 | [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |
-| [Offline dashboard](experiments/results/development.html) | Download and open locally to filter seven development runs, inspect decisions and export CSV |
+| [Offline dashboard](experiments/results/development.html) | Download and open locally to filter nine development runs, inspect decisions and export CSV |
 | [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |
 | [Results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
 | [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |

@@ -1,6 +1,6 @@
 # Development report
 
-[Read the paper](development.pdf) · [Inspect all 30 numerical searches](../experiments/NUMERIC.md) · [See the underlying videos and tables](../experiments/results/)
+[Read the paper](development.pdf) · [First 30 searches](../experiments/NUMERIC.md) · [Next 48 searches](../experiments/EXPLORATION.md#paired-results) · [Videos and tables](../experiments/results/)
 
 This is a draft research report for the [MIPT assignment](../test_task_evolve%20%283%29.pdf). It separates [autonomous DeepSeek search](../docs/RESULTS.md) from [controlled changes to one generated controller](../experiments/HOUSING.md), [numerical evolution](../experiments/NUMERIC.md) and [single edits](../experiments/EDITS.md). All experiments used development layouts. The [study protocol](../docs/PROTOCOL.md) describes the remaining independent searches and final evaluation.
 
@@ -25,7 +25,7 @@ uv run --locked python -m report.replay --output runs/numeric-check --stop-after
 uv run --locked python -m report.replay --output runs/numeric-check --resume
 ```
 
-Each distinct pair of controller and scene runs once. During the original searches and scoring, every allocation ran separately. We collapsed repeats for this verification only after checking that the recorded trajectories agreed. The initial comparison has 504 distinct pairs across 2,040 assignments.
+Each distinct pair of controller and scene runs once. During the original searches and scoring, every allocation ran separately. We collapsed repeats for this verification only after checking that the recorded trajectories agreed. Across both numerical comparisons **5,304 assignments reduce to 896 distinct pairs**, covering 71 programs and 87,047 actions. The [interrupted forward run](../experiments/EXPLORATION.md#technical-interruption-before-any-scoring) is checked separately.
 
 The [reference digests](../experiments/results/peg-trajectories.json) cover every command and physical state hash, reset observations delivered to the controller, native outcomes, phase traces, diagnoses and IK counts. They exclude timing and the raw capture fields used to check sparse RGB rounding. A different GPU or simulator stack can change a digest. A mismatch stops the check and leaves the episode in the output directory. Resuming verifies completed episodes before starting the simulator.
 

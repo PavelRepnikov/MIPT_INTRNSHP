@@ -6,6 +6,8 @@ Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–6 ar
 
 The [two-start numerical comparison](experiments/NUMERIC.md#paired-results) averaged 77.5% success for clearance, 43.75% for phase only and 90% for random. The [single-edit comparison](experiments/EDITS.md) separates immediate repair from the effect of later mutations. These controlled studies do not count as independent model searches.
 
+The [adaptive revision](experiments/EXPLORATION.md#paired-results) tied random at 75.8% on a new development panel. Clearance reached 79.7%. All five additional successes came from a single layout. The [second opening measurement](experiments/REOBSERVATION.md) investigates a separate perception failure that affected all 16 selected programs on another layout. Live search retains the original four conditions.
+
 ## Research question
 
 When a robot repeatedly fails at placement, can measurements from its cameras and joints tell a coding agent when to change the grasp? A stable grip can put the fingers in the way of the fixture. The same apparent failure can arise from aiming at the wrong opening. Rewriting the grasp in that case risks losing a working pickup.

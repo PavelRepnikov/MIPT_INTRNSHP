@@ -29,7 +29,7 @@ uv run --locked python -m experiments run experiments/configs/peg-replay.json
 
 ## Interactive dashboard
 
-[Download the seven-run snapshot](results/development.html) and open it locally, or generate a snapshot of your own runs. The example contains two recorded pilots, three local comparisons and the two [numerical experiments](NUMERIC.md#paired-results). The separate fixed-panel checks are documented in [the grip study](HOUSING.md) and [the single-edit comparison](EDITS.md).
+[Download the nine-run snapshot](results/development.html) and open it locally, or generate a snapshot of your own runs. The example contains two recorded pilots, three local grids, two [initial numerical runs](NUMERIC.md#paired-results) and two [adaptive runs](EXPLORATION.md#paired-results). The [interrupted forward record](EXPLORATION.md#original-forward-record) is separate. The fixed panels cover [grip and wrist refitting](HOUSING.md), [individual edits](EDITS.md) and [a second opening measurement](REOBSERVATION.md).
 
 ```bash
 uv run --locked python -m experiments dashboard
@@ -126,7 +126,7 @@ do
 done
 ```
 
-The [next comparison](EXPLORATION.md) adds `adaptive` only to local numerical experiments and their replays. With zero successful search scenes for the selected parent it follows clearance. Once that parent solves at least one scene, it uses the random control's `redirect_probability` on eligible placement edits. A blank draw in `decisions.csv` means this decision did not use the coin. The archived parent and the current search slot determine which rule applies. Live searches retain their original four conditions.
+The [adaptive comparison](EXPLORATION.md#paired-results) adds `adaptive` only to local numerical experiments and their replays. With zero successful search scenes for the selected parent it follows clearance. Once that parent solves at least one scene, it uses the random control's `redirect_probability` on eligible placement edits. A blank draw in `decisions.csv` means this decision did not use the coin. The archived parent and the current search slot determine which rule applies. Live searches retain their original four conditions.
 
 ## Inspect the first eligible parent
 
