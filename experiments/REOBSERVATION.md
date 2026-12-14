@@ -2,7 +2,7 @@
 
 ## Development finding and prediction
 
-On the second [numerical study](EXPLORATION.md) scoring panel, no selected program inserted the peg on layout 20. Sixteen distinct selected programs all grasped and lifted it. The reset RGB-D estimate returned a peg and a fixture face but no opening center. Without a target, the controller has no pre-placement waypoint. We inspected the public reset observations from the five local grids and numerical designs, including their common layouts. We saw 15 missing opening estimates among 88 distinct layouts. All 15 had usable peg and fixture face estimates.
+On the second [numerical study](EXPLORATION.md) scoring panel, no selected program inserted the peg on layout 20. Sixteen distinct selected programs all grasped and lifted it. The reset RGB-D estimate returned a peg and a fixture face but no opening center. Without a target, the controller has no pre-placement waypoint. We inspected the public reset observations from the three local grids and four numerical experiments, including their common layouts. We saw 15 missing opening estimates among 88 distinct layouts. All 15 had usable peg and fixture face estimates.
 
 The hypothesis is that some of those views improve when the robot has moved from its initial pose. A second observation might recover a missing target. The robot might still occlude the fixture, and a new fit could be inaccurate. Estimating a target is only an intermediate step toward insertion.
 
@@ -15,3 +15,16 @@ The hypothesis is that some of those views improve when the robot has moved from
 5. Freeze both program hashes and the code before simulation. Do not select variants by the new results. This is a human-proposed, post-hoc repair on reused development data. It cannot provide an independent generalization estimate or change the earlier comparisons.
 
 The 15 inspected layouts with missing opening estimates were 20, 29, 31, 37, 66, 70, 75, 80, 81, 88, 92, 93, 95, 103 and 111.
+
+## Reproduce the comparison
+
+The [design](../benchmarks/peg_reobserve.json) records both policy hashes. The [runner](../benchmarks/peg_reobserve.py) reconstructs the baseline, checks that only transport changed and measures each initial target from the public observation. The [sensor helper](../evaluator/vision/peg.py) uses the same depth and edge checks at both times. It receives no task seed, object state or scoring data. The earlier prompt templates stay unchanged.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m benchmarks.peg_reobserve --output runs/peg-reobserve
+uv run --locked python -m benchmarks.peg_reobserve --output runs/peg-reobserve --resume
+uv run --locked python -m benchmarks.peg_reobserve --export runs/peg-retry.py
+```
+
+The export works without simulation. The first run requires the normal isolated evaluator and uses no API key. The resume command checks a completed run or continues any untouched work. The [interrupted-panel rules](EDITS.md#reproduction) apply. The branch labeled `retry` retries a camera measurement inside one policy call. Each assigned episode executes at most once.

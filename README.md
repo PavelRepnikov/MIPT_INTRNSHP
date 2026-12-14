@@ -150,6 +150,7 @@ Supply one UTF-8 Python file up to 64 KiB defining `act(obs)`. NumPy is availabl
 | `robot.point_cloud(camera, mask=None)` | N × 3 table coordinates from positive optical depth, optionally filtered by a boolean pixel mask |
 | `robot.box_pose(camera, mask, size, support_z=0)` | 4 × 4 center pose of an upright box of known dimensions on a horizontal support, or `None` if the visible top is insufficient |
 | `robot.landmarks(obs, name)` | [Measured geometry](evaluator/vision/) of a `peg`, `piece`, `frame` or `wrench` on its support. Returns a dictionary with `pose`, `half`, optional `target` and task-specific fields, or `None` if unseen. |
+| `robot.peg_opening(obs, face, half)` | [Measure the fixed opening again](experiments/REOBSERVATION.md) from current base-camera depth, using the earlier face pose and peg dimensions. Returns a 4 × 4 target pose or `None` for insufficient edge support. |
 | `robot.track_peg(obs, expected, half)`, `robot.track_piece(obs, expected, grid)` | Refit a raised object near a predicted 4 × 4 pose using the measured dimensions or outline. Weak evidence returns `None`. |
 | `robot.hook(obs, rim_position)` | Two 3D endpoints of a visible arm over the measured stand, or `None` |
 | `robot.fk(qpos)` | 4 × 4 tool pose from joint positions and fixed Panda geometry |

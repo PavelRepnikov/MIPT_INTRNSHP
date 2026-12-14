@@ -108,6 +108,27 @@ def _opening(camera, center, rotation, length, radius):
     return mid
 
 
+def opening(obs, face, half):
+    """Measure the opening in this view using an earlier estimate of the fixed face."""
+    if face is None or half is None:
+        return None
+    face = np.asarray(face, dtype=float)
+    half = np.asarray(half, dtype=float)
+    if (
+        face.shape != (4, 4)
+        or half.shape != (3,)
+        or not np.isfinite(face).all()
+        or not np.isfinite(half).all()
+        or min(half) <= 0
+    ):
+        raise ValueError("Expected a finite 4x4 face pose and three positive peg half sizes")
+    center, rotation = face[:3, 3], face[:3, :3]
+    offset = _opening(obs.cameras["base_camera"], center, rotation, half[0], half[1])
+    if offset is None:
+        return None
+    return pose(center + rotation[:, 1:] @ offset, rotation)
+
+
 def measure(obs):
     camera = obs.cameras["base_camera"]
     fit = pickup(camera)
@@ -124,9 +145,7 @@ def measure(obs):
     if face is not None:
         center, rotation = face
         result["face"] = pose(center, rotation)
-        opening = _opening(camera, center, rotation, length, radius)
-        if opening is not None:
-            result["target"] = pose(center + rotation[:, 1:] @ opening, rotation)
+        result["target"] = opening(obs, result["face"], result["half"])
     return result
 
 

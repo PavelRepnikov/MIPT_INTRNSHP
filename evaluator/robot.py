@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .vision import hook, landmarks, point_cloud, track_peg, track_piece
+from .vision import hook, landmarks, peg_opening, point_cloud, track_peg, track_piece
 
 OPEN, CLOSE = 1.0, -1.0
 
@@ -129,6 +129,7 @@ class Panda:
     OPEN, CLOSE = OPEN, CLOSE
     point_cloud = staticmethod(point_cloud)
     landmarks = staticmethod(landmarks)
+    peg_opening = staticmethod(peg_opening)
     track_peg = staticmethod(track_peg)
     track_piece = staticmethod(track_piece)
     hook = staticmethod(hook)

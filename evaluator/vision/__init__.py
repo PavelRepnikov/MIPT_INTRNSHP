@@ -8,6 +8,7 @@ from . import kits, peg, tools
 from .geometry import point_cloud as point_cloud
 
 hook = tools.hook
+peg_opening = peg.opening
 track_peg = peg.held
 track_piece = kits.track
 

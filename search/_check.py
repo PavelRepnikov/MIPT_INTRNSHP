@@ -45,6 +45,7 @@ _FIELDS = {
         "OPEN",
         "CLOSE",
         "landmarks",
+        "peg_opening",
         "track_peg",
         "track_piece",
         "hook",
