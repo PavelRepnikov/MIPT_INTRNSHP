@@ -6,9 +6,9 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 **Transfer across all 24 searches.** The [frozen final leaders](experiments/TRANSFER.md) kept all 20 founder wins and gained 64, moving from 20/2,496 to **84/2,496**. One search contributed 59 gains. These programs had seven more requests per search than the founding population. This comparison cannot determine whether seven more fresh proposals would have done as well.
 
-**Step 9 is registered.** The [main study](study/README.md) compares evolution with ten fresh samples at the same budget, alongside the primary comparison of geometry-guided and phase-only repair. We fixed 30 matched repetitions for each ManiSkill task and five for ToolHang. The [power analysis](study/POWER.md) shows that even 30 repetitions can miss a five-point gain concentrated in a few searches. The study is exploratory. Collection has yet to start.
+**Step 10 is running.** The [main study](study/README.md) compares evolution with ten fresh samples at the same budget, alongside the primary comparison of geometry-guided and phase-only repair. We fixed 30 matched repetitions for each ManiSkill task and five for ToolHang. The [power analysis](study/POWER.md) shows that even 30 repetitions can miss a five-point gain concentrated in a few searches. The [preflight review](docs/PREFLIGHT.md), [amended procedure](collection/README.md) and [incident log](study/DEVIATIONS.md) describe this exploratory study. A [supplementary development comparison](report/ranking/README.md) tests a way to select leaders using public sensors and the already generated programs.
 
-**Original selection.** All validation checkpoints tied at zero on four layouts. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11. The official panels remain unused.
+**Step 8 selection.** All validation checkpoints tied at zero on four layouts. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11.
 
 **Does the clearance rule choose a better edit?** We [compared two grasp edits and two placement edits](experiments/MECHANISM.md#did-a-grasp-edit-help-when-recommended) from each of 18 independently selected programs. Neither edit type solved a layout for the four flagged parents. Every success in the other group repeated a parent’s success on layout 60. The estimated interaction was **−0.89 percentage points**, driven by one parent.
 
@@ -75,7 +75,7 @@ uv run --locked python -m pytest -q tests/test_sandbox.py
 
 ## Inspect the registered study
 
-These commands verify the dated plan, print the resource limits and reproduce the planning calculations with no model or simulator. The history check needs a full clone. See the [runbook](study/README.md) for the development rehearsal and the separate Step 10 procedure.
+These commands verify the dated plan, print the resource limits and reproduce the planning calculations with no model or simulator. The history check needs a full clone. See the [runbook](study/README.md) for the development rehearsal, the [collection notes](collection/README.md) for Step 10 and the [verification guide](report/REPRODUCTION.md) for Step 11.
 
 ```bash
 uv run --locked python -m study verify --history
@@ -85,7 +85,7 @@ uv run --locked python -m study.power
 
 ## Run a development experiment
 
-The [experiment manager](experiments/README.md) runs a matrix of tasks, methods and search seeds. It checks budget ceilings and separates search, checkpoint validation and research scenes. All three panels use development seeds. The official evaluation scenes stay reserved.
+The [experiment manager](experiments/README.md) runs a matrix of tasks, methods and search seeds. It checks budget ceilings and separates search, checkpoint validation and research scenes. All three panels use development seeds. Only the separate study runner can use the official evaluation scenes.
 
 Try a [recorded warm-up](experiments/configs/stack-replay.json) with no API key. The first command only prints the plan. The second runs the simulator, selects a program by validation success and writes a report with plots at `runs/experiments/stack-replay/report.md`. Use a fresh output directory for a new run.
 
