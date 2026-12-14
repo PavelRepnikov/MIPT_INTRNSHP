@@ -2,9 +2,11 @@
 
 This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). We study whether a robot that repeatedly misses a placement should change how it grasps the object.
 
-**Autonomous peg insertion.** After [five feasibility pilots](experiments/FEASIBILITY.md), DeepSeek produced successful policies in **3 of 24 fresh searches**. In [one lineage](experiments/MECHANISM.md#how-one-success-grew-to-four), three successive placement edits took a generated founder from 1/8 to 4/8 on the layouts used for evolution. Watch [the parent](experiments/results/discovery/insertions/1116-9-17.mp4) and [the successful edit](experiments/results/discovery/insertions/1116-10-17.mp4) or read the [generated program](experiments/results/discovery/insertions/1116-10.py.txt).
+**Autonomous peg insertion.** DeepSeek generated successful programs in **3 of 24 fresh searches**. In [one lineage](experiments/MECHANISM.md#how-one-success-grew-to-four) three placement edits took a founder from 1/8 to 4/8 on the layouts used for evolution. On 104 other development layouts the same programs went from **6 to 65 wins**. [Compare their motions](experiments/results/transfer/index.html#1116-16), [read the generated source](experiments/results/discovery/insertions/1116-10.py.txt) or [run it locally](#run-an-autonomously-discovered-program).
 
-**Selection and transfer.** All validation checkpoints tied at zero. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11. The official panels remain unused.
+**Transfer across all 24 searches.** The [frozen final leaders](experiments/TRANSFER.md) kept all 20 founder wins and gained 64, moving from 20/2,496 to **84/2,496**. One search contributed 59 gains. These programs had seven more requests per search than the founding population. This comparison cannot determine whether seven more fresh proposals would have done as well.
+
+**Original selection.** All validation checkpoints tied at zero on four layouts. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11. The official panels remain unused.
 
 **Does the clearance rule choose a better edit?** We [compared two grasp edits and two placement edits](experiments/MECHANISM.md#did-a-grasp-edit-help-when-recommended) from each of 18 independently selected programs. Neither edit type solved a layout for the four flagged parents. Every success in the other group repeated a parent’s success on layout 60. The estimated interaction was **−0.89 percentage points**, driven by one parent.
 
@@ -22,6 +24,7 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 |---|---|
 | [Autonomous search dashboard](experiments/results/discovery/searches.html) | Open locally to inspect every proposal and the first eligible parent from each search. [Verify the journals offline](report/README.md#autonomous-discovery-journals). |
 | [Insertion viewer](experiments/results/discovery/insertions/index.html) | Open from a checkout to step through matched recordings, compare sources and inspect each trajectory. [Reproduce a win without an API key](report/README.md#successful-peg-programs). |
+| [Transfer viewer](experiments/results/transfer/index.html#1116-16) | Compare founders, validation selections and final leaders across 104 layouts. Follow the first change in each recorded pair. |
 | [Three Piece Assembly D2 replays](experiments/results/discovery/assembly.html) | Step through the four first placements and compare the camera views, check and actual height. |
 | [Paired study](experiments/MECHANISM.md) | [Compare grasp and placement edits](experiments/results/discovery/paired/index.html) on 18 independent parents. [Read the prospective plan](experiments/MECHANISM_PLAN.md). |
 | [Development paper (PDF)](report/development.pdf) | Method, figures, paired results, ablations, costs and limitations. [Rebuild the PDF](report/README.md) |
@@ -87,6 +90,22 @@ Open `runs/experiments/index.html` in a browser to explore the results. See the 
 ## Check the published numerical results
 
 Run `uv run --locked python -m report.verify` to regenerate proposal hashes and recompute selection, paired scores and intervals from the published evidence. This [offline check](report/README.md#verify-the-numbers-without-simulation) needs no GPU, model key or local experiment journals.
+
+## Run an autonomously discovered program
+
+The [final leader in search 1116](experiments/results/discovery/insertions/1116-10.py.txt) combines DeepSeek’s original generated functions with the fixed phase driver. It needs no API key. The checkout stores it as text. Use a new directory and run the copy inside the isolated evaluator.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+mkdir -p runs
+mkdir runs/peg-demo
+cp experiments/results/discovery/insertions/1116-10.py.txt runs/peg-demo/leader.py
+uv run --locked python -m evaluator run --candidate runs/peg-demo/leader.py \
+  --tasks PegInsertionSide-v1 --seeds 16 20 --video --output runs/peg-demo/evaluation
+uv run --locked python -m evaluator replay runs/peg-demo/evaluation
+```
+
+On this stack, layout 16 succeeds at action 98. Layout 20 runs to the 100-command limit. These examples come from the [supplementary transfer check](experiments/TRANSFER.md). [Compare the founder with the final program](experiments/results/transfer/index.html#1116-16) or [rebuild the entire comparison](report/README.md#transfer-to-the-other-development-layouts).
 
 ## Try a selected peg controller
 

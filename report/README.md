@@ -105,6 +105,22 @@ uv run --locked python -m report.replay_searches \
 
 Pass one or more original search archives. For paired edits use the separate [matched replay](mechanism.py). The optional `--work` path preserves completed checks per search and ties them to the code, original evidence and trajectory hashes. Reuse it to resume after a stop. A fresh directory reexecutes all trials. Use the optional `--reference` instead of `--output` to require agreement with an earlier receipt. Verification consumes simulator time and makes no requests to the model.
 
+The [full replay receipt](../experiments/results/discovery/search-replays.json) covers all eight original search journals. It records counts and a digest over the checks for each search. The offline `report.autonomous` check recomputes these digests from the original journals. To repeat the physical executions on the GPU, run
+
+```bash
+data=experiments/results/discovery
+uv run --locked python -m report.replay_searches \
+  "$data/assembly-probe.tar.xz" "$data/peg-entry.tar.xz" "$data/peg-patch.tar.xz" \
+  "$data/peg-frames.tar.xz" "$data/peg-arrivals.tar.xz" "$data/peg-symmetry.tar.xz" \
+  "$data/object-discovery.tar.xz" "$data/peg-mechanism.tar.xz" \
+  --work runs/verified-live --reference "$data/search-replays.json"
+```
+
+
+**Full reexecution.** In a separate checkout with no provider credentials, the 64 searches in the [replay receipt](../experiments/results/discovery/search-replays.json) reproduced 4,879 recorded episodes, 629,340 commands and 634,219 physical state hashes. The 18 successful executions include repeated wins. The [paired replay](#matched-peg-edits) added 648 episodes, 64,678 commands and 65,326 state hashes. Together these checks cover every one of the original **5,527 stored episodes**, including failures, and match **694,018 commands and 699,545 state hashes**. They do not reconstruct an unrecorded attempt. Neither the transfer panel nor the unscored recheck of the interrupted proposal enters these totals.
+
+Several verification processes stopped before the end. The reexecution tool checked each completed checkpoint against its source and reran any unfinished search. The 8,173.2 seconds in the search receipts sum completed search checks only. They exclude incomplete checks, offline reconstruction and the separate paired replay. Verification shared the machine with other jobs and incurred no provider charges.
+
 ### Successful peg programs
 
 Open the [insertion viewer](../experiments/results/discovery/insertions/index.html) from a checkout. Keep the adjacent MP4 and `.py.txt` files beside it. The menu lists every successful proposal and scene in the Step 8 collection. A repeated validation appearance of the same trajectory uses one clip and preserves both checkpoint labels. For successful search mutations a second video shows the actual parent on that layout. `First change` jumps to the first different command. The timeline includes reset, then one frame per action at 20 Hz. Both programs keep their own stopping times.
@@ -199,6 +215,18 @@ Use `--videos runs/assembly-replays` to render all four recordings in a new dire
 
 
 ## Transfer to the other development layouts
+
+The [104-layout check](../experiments/TRANSFER.md) is a separate development measurement of frozen programs. [Compare layouts, recordings and source](../experiments/results/transfer/index.html#1116-16) from a checkout. The menu switches between the founder or selected program and the final leader. The plus sign marks a newly solved layout, the check mark a retained success. **First change** jumps both recordings to the first different command. When one program finishes earlier, its last frame stays visible.
+
+To verify the [execution journal](../experiments/results/transfer/trials.tar.xz) and tables alone without a GPU, run `uv run --locked python -m report.transfer_audit verify`. Append `--history` in a full Git checkout to check that the design predates publication. The [movement comparison](transfer_motion.py) adds the first different command, exact action and state agreement through lift, entry times and the availability of an opening estimate on the public reset frame. These measurements were added after seeing the results. Reconstruct them with
+
+```bash
+mkdir -p runs
+uv run --locked python -m report.transfer_motion runs/transfer-motion.csv
+cmp experiments/results/transfer/motion.csv runs/transfer-motion.csv
+uv run --locked python -m report.transfer_view runs/transfer.html
+cmp experiments/results/transfer/index.html runs/transfer.html
+```
 
 The [supplementary plan](../experiments/TRANSFER_PLAN.md) specifies how we selected programs from the Step 8 journal. The [frozen list](../experiments/designs/transfer.json) includes the 24 original searches, even those where all three snapshots correspond to the same program. All source comes from the original proposals. Program verification, measurement and replay require no provider token.
 
