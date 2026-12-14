@@ -56,6 +56,7 @@ class Config:
     placement_entry: bool = False
     peg_start: str | None = None
     prompt_profile: str | None = None
+    rank_arrivals: bool = False
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
@@ -87,6 +88,10 @@ class Config:
             self.prompt_profile not in PEG_PROFILES or not self.placement_entry or self.peg_start
         ):
             raise ValueError("The peg discovery prompt requires placement entry and model search")
+        if type(self.rank_arrivals) is not bool or (
+            self.rank_arrivals and (not self.placement_entry or self.peg_start)
+        ):
+            raise ValueError("Arrival ranking requires placement entry and model search")
         if self.peg_start is not None and (
             self.peg_start not in numeric.STARTS
             or not self.placement_entry
@@ -139,14 +144,26 @@ class Config:
         return {
             k: v
             for k, v in asdict(self).items()
-            if v is not None and (k not in ("camera_clearance", "placement_entry") or v)
+            if v is not None
+            and (k not in ("camera_clearance", "placement_entry", "rank_arrivals") or v)
         }
 
 
-def archive(history, capacity):
+def archive(history, capacity, *, rank_arrivals=False):
     """Retain the best representative of each observed action stream."""
+
+    def rank(row):
+        # A long carry can saturate progress before the peg reaches the opening.
+        # Count public, observer-confirmed arrivals, never clearance votes.
+        arrivals = 0
+        if rank_arrivals:
+            arrivals = sum(
+                "place" in trial["feedback"]["diagnosis"]["reached"] for trial in row["trials"]
+            )
+        return -row["successes"], -arrivals, -row["progress"], row["slot"]
+
     eligible = (row for row in history if row["status"] == "evaluated")
-    ranked = sorted(eligible, key=lambda x: (-x["successes"], -x["progress"], x["slot"]))
+    ranked = sorted(eligible, key=rank)
     best = {}
     for row in ranked:
         best.setdefault(row["behavior"], row["slot"])
@@ -163,7 +180,7 @@ def select(config, history):
     independent = config.condition and slot <= config.founders
     if history and not independent and history[-1]["status"] in ("invalid", "duplicate", "failed"):
         return "repair", history[-1], ""
-    elites = archive(history, config.elite_size)
+    elites = archive(history, config.elite_size, rank_arrivals=config.rank_arrivals)
     if slot <= config.founders or not elites:
         ideas = PEG_IDEAS if config.prompt_profile in PEG_PROFILES else IDEAS
         return "initialize", None, ideas[(config.seed + slot - 1) % len(ideas)]
@@ -174,7 +191,7 @@ def select(config, history):
 
 
 def summary(config, history):
-    elites = archive(history, config.elite_size)
+    elites = archive(history, config.elite_size, rank_arrivals=config.rank_arrivals)
     result = {
         "completed": len(history),
         "charged_scenes": len(history) * len(config.scenes),

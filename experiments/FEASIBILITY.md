@@ -65,3 +65,26 @@ The first two pilots exposed a repeated inconsistency between object and hand ob
 The [third pilot](configs/peg-frames.json) changes the prompt to ask the model to check the observation times, transform direction, jaw symmetry, rotation budget and difference between the tip and center. It asks for an explanation of the attachment in a code comment. It supplies no motion plan, numerical grip offsets, action timing or example program.
 
 Use seeds 719, 720 and 721 with fresh model replies. The version is `peg-frames-v3`. Keep the same founder rotation, single-function edits, ten slots per search, sensor helpers, search panels, ranking, eligibility and voting thresholds. The cap remains 30 requests, 122,880 output tokens and 276 assigned episodes. Check physical progress and the first eligible parent in each search under the [same gate](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling). Analyze this version separately.
+
+### Third pilot result
+
+The [third journal](results/discovery/peg-frames.tar.xz) at `bd56b84` contains **3 eligible decisions out of 20 fresh mutations**. All three flagged. They concerned two sources in one search. The point estimate for D is 3/3 for this pilot. It gives no variation in the random choice. There was one first eligible parent in three searches, at a cost of 30 requests and 276 assigned episodes per first parent. There was no unflagged first parent.
+
+| Seed | Search trials executed / assigned | Lifted | Called `place` | Reached target region | Fresh | Eligible | Flagged | IK calls |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 719 | 72/80 | 72 | 48 | 45 | 8 | 3 | 3 | 455 |
+| 720 | 48/80 | 18 | 48 | 0 | 5 | 0 | 0 | 0 |
+| 721 | 64/80 | 33 | 64 | 0 | 7 | 0 | 0 | 0 |
+| Total | 184/240 | 123 | 160 | 45 | 20 | 3 | 3 | 455 |
+
+In search 719 a transport edit in slot 3 reached the target on all eight layouts. Five votes warranted a grasp edit. B selected that source for placement edits at slots 5 and 9 and its descendant for the edit at slot 8. Across all six candidates with repeated placement failures there were 29 votes, four inconclusive IK checks and 12 trials outside the approach region. Candidate 7 had only three votes in eight failures. It never became a selected parent. Counting it as an independent comparison would also use the same search twice.
+
+The searches made twelve grasp, five transport and three placement decisions. Of 30 replies, seven were rejected. Native successes were zero across 184 search, 24 validation and 12 research episodes. The earlier checkpoint selected slots 2, 3 and 2, respectively. There were 22,000 actions, 137,614 input tokens and 26,337 output tokens in 365.8 s, including 14.1 s in the observer.
+
+## Fourth pilot plan
+
+The first-parent criterion still fails. In search 719 both slot 2 and slot 3 earned 7,200 progress units, the maximum for eight unsuccessful carries. Slot 2 used all 100 actions before calling `place` on every scene. It won both checkpoints by age. There was a similar tie between zero and six observed arrivals in search 701. Retrospective ranking can identify these ties, but cannot predict how a changed search would evolve.
+
+In [peg-arrivals](configs/peg-arrivals.json) start nine new ten-slot searches at seeds 728–736, with a different order of the same three founder prompts in each rotation. Every search now receives all three prompts. The archive retains two distinct behaviors. After native successes, [rank](../search/population.py) by the number of trials where the public observer reached `place`, then progress and earlier slot. A call to `place` by itself earns no credit. Ranking ignores votes and private milestones. The original weighting gives the higher ranked of two parents twice the selection probability of the second. This tests the combined sampling procedure. It cannot isolate the effect of archive size, founder count or ranking alone.
+
+Keep the third pilot prompt, single-function format, B decisions, eligibility, clearance thresholds, panel assignments, checkpoints and [gate](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling). The larger sample gives three replications per rotation. Keep all searches even if both kinds of parents appear early. Limit this separate pilot to 90 requests, 368,640 output tokens and 828 assigned episodes. Estimate the intervention rate only from this pilot if it qualifies.

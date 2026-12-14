@@ -144,11 +144,20 @@ def _rebuild(root, job, state, checkpoints, resets, counts):
     folder = root / "panels" / job.key
     curve = []
     selected, selected_at, best_score = None, None, -1
+
+    def rank(row):
+        arrivals = 0
+        if cfg.rank_arrivals:
+            arrivals = sum(
+                "place" in trial["feedback"]["diagnosis"]["reached"] for trial in row["trials"]
+            )
+        return row["successes"], arrivals, row["progress"], -row["slot"]
+
     for checkpoint in checkpoints:
         prefix = history[:checkpoint]
         leader = max(
             (r for r in prefix if r["status"] == "evaluated"),
-            key=lambda r: (r["successes"], r["progress"], -r["slot"]),
+            key=rank,
             default=None,
         )
         panel = _panel(folder / str(checkpoint), cfg.task, leader, job.validation, resets, counts)

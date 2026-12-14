@@ -204,6 +204,45 @@ def test_native_success_then_progress_and_distinct_ranked_elites():
     assert 3 not in picks
 
 
+def test_arrival_ranking_is_opt_in_and_independent_of_flags():
+    legacy = population.Config(sim.PEG, 5)
+    assert "rank_arrivals" not in legacy.settings()
+    with pytest.raises(ValueError, match="Arrival ranking"):
+        population.Config(sim.PEG, 5, rank_arrivals=True)
+    cfg = population.Config(
+        sim.PEG,
+        5,
+        founders=2,
+        elite_size=1,
+        condition="phase",
+        camera_clearance=True,
+        placement_entry=True,
+        rank_arrivals=True,
+    )
+    assert cfg.settings()["rank_arrivals"] is True
+
+    def row(slot, progress, arrived, wins=0, flag=False):
+        diag = {
+            "reached": ["transport", "place"] if arrived else ["transport"],
+            "clearance": {"result": "redirect" if flag else "unknown"},
+            "driver_steps": {"place": 10},
+        }
+        return {
+            "status": "evaluated",
+            "slot": slot,
+            "successes": wins,
+            "progress": progress,
+            "trials": [{"feedback": {"diagnosis": diag}}],
+            "behavior": str(slot),
+        }
+
+    rows = [row(1, 900, False), row(2, 800, True), row(3, 800, True, flag=True)]
+    assert population.archive(rows, 3) == [1, 2, 3]
+    assert population.select(cfg, rows)[1]["slot"] == 2
+    rows += [row(4, 0, False, wins=1)]
+    assert population.archive(rows, 4, rank_arrivals=True) == [4, 2, 3, 1]
+
+
 def test_progress_rejects_empty_closures_slip_and_occlusion(monkeypatch):
     monkeypatch.setattr(monitor, "pickup_points", lambda *_: np.array([[0, 0, 0.02]]))
     visible = False

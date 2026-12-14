@@ -166,11 +166,11 @@ def _score(root, env, job, state, checkpoints, checkpoint):
     curve = []
     for slot in checkpoints:
         prefix = rows[:slot]
-        elites = population.archive(prefix, cfg.elite_size)
+        cumulative = population.summary(cfg, prefix)
+        elites = cumulative["elites"]
         best = rows[elites[0] - 1] if elites else None
         validation = _panel(env, path / str(slot), search, best, job.validation, checkpoint)
         checkpoint()
-        cumulative = population.summary(cfg, prefix)
         curve.append(
             {
                 "checkpoint": slot,

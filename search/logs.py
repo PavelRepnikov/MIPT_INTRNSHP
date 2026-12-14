@@ -91,6 +91,7 @@ def _founders(config, source):
         "camera_clearance",
         "placement_entry",
         "prompt_profile",
+        "rank_arrivals",
         "peg_start",
     )
     if any(getattr(config, k) != getattr(original, k) for k in fields):
