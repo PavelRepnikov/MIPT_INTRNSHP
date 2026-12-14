@@ -287,7 +287,7 @@ def test_interaction_keeps_parent_as_unit_and_empty_strata_undefined():
 
 
 @pytest.mark.sim
-@pytest.mark.parametrize("profile", ["peg-discovery-v1", "peg-patch-v2"])
+@pytest.mark.parametrize("profile", ["peg-discovery-v1", "peg-patch-v2", "peg-frames-v3"])
 def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, monkeypatch, profile):
     """Re-use previously studied layouts. These synthetic replies carry no research weight."""
     from search import model, numeric, program
@@ -308,7 +308,7 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
     initial = numeric.STARTS["forward"]
     place = numeric.proposal({**initial, "place": 0.1})
     grasp = numeric.proposal({**initial, "grasp": 0.55})
-    if profile == "peg-patch-v2":
+    if profile in ("peg-patch-v2", "peg-frames-v3"):
         for reply, phase in ((place, "place"), (grasp, "grasp")):
             span = program.validate(reply["source"]).phases[phase]
             lines = reply["source"].splitlines()
@@ -342,7 +342,7 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
         responses.append(place if turn["phase"] == "place" else grasp)
     r = branches.advance(root, live=True)
     assert len(calls) == 4 and not responses and not r["interrupted"]
-    if profile == "peg-patch-v2":
+    if profile in ("peg-patch-v2", "peg-frames-v3"):
         assert all(
             "Return exactly one full function" in x["messages"][1]["content"] for x in calls[1:]
         )

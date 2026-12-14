@@ -7,7 +7,7 @@ from benchmarks import deepseek
 from evaluator.prompts import policy_prompt
 
 from . import _check, program
-from .population import PATCH_PROFILE, PEG_PROFILES
+from .population import FRAME_PROFILE, PATCH_PROFILES, PEG_PROFILES
 
 MODEL = "deepseek-flash"
 SYSTEM = """You design sensor-based robot controllers. Return only Python source, no fences.
@@ -96,6 +96,23 @@ def request(
             "Account for the fact that tick starts over at zero in each function. "
             "Keep the program compact, under 3000 tokens, with minimal commentary."
         )
+    if prompt_profile == FRAME_PROFILE:
+        contract += (
+            "\nAudit the geometry of your proposed code before returning it. "
+            "Check the observation time of every pose. A reset peg pose is valid "
+            "only until the peg moves. Never combine the raised hand with the "
+            "peg still on the table to infer a rigid attachment. Use measurements "
+            "from the same instant, for example during closure before any lift, "
+            "or a simultaneous wrist fit and hand pose. A commanded pose may "
+            "differ from the measured pose. Verify your transform convention by "
+            "reconstructing the object in table coordinates. robot.track_peg "
+            "needs a prediction of the current held pose for its local crop. "
+            "Check jaw symmetry against the current wrist orientation and the "
+            "available rotation time. Distinguish the center from the leading tip "
+            "when testing alignment, approach distance and insertion depth. "
+            "State the time and direction of the attachment transform in a brief "
+            "code comment where you set it. Choose all movements and timings yourself."
+        )
     parts = [contract]
     if parent is None:
         parts.append("Design an initial policy. " + instruction)
@@ -161,7 +178,7 @@ def request(
                 else "You may change any of the four function bodies."
             )
     system = SYSTEM
-    if prompt_profile == PATCH_PROFILE and edit and edit["allowed"]:
+    if prompt_profile in PATCH_PROFILES and edit and edit["allowed"]:
         # Preserve the same complete evidence, including the parent. The two
         # branch requests still differ only in the final function name.
         system = SYSTEM.replace(

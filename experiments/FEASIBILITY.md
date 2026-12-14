@@ -1,5 +1,7 @@
 # Step 7 · Can autonomous searches supply parents for paired edits?
 
+[Per-search counts](results/discovery/searches.csv) · [Offline analysis](../report/discovery.py) · [Sampling and stopping](FEASIBILITY_PLAN.md)
+
 The [sampling plan](FEASIBILITY_PLAN.md) defines an opportunity as a fresh mutation where the phase-only rule B selects `place`. A flagged opportunity is one for which geometry-aware rule C would choose `grasp` instead. B controls the experiments. C is observed on the same evidence. A failed trial with a vote is only one part of a decision.
 
 ## First pilot
@@ -40,3 +42,26 @@ The last command regenerates the per-decision, run, checkpoint and episode CSVs.
 The first pilot identified a cost of requiring the model to copy locked phases. In [peg-patch](configs/peg-patch.json) change only the response format for restricted edits. Request a single function, assemble it with the original parent, then [validate the whole program](../search/program.py). The semantic edit must change exactly the permitted phase. The system preserves the locked code byte for byte. The same format applies to both paired branches if this version qualifies.
 
 Use new independent seeds 710, 711 and 712. The six founder requests are identical in content and order to those in the first pilot, with fresh responses. Use the same three panels, eligibility test, voting thresholds, selection, costs and stopping rule. Reserve at most 30 requests, 122,880 output tokens and 276 assigned episodes. Compare rejected replies, fresh mutations and eligible groups descriptively. A change in the realized founder programs can also affect the outcome. Keep the two sets of decisions separate. The [original gate](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling) still applies.
+
+### Second pilot result
+
+At `16858de` all **23/23 restricted replies** passed, compared with 16/24 in the first pilot. One founder added a forbidden top-level statement and needed an unrestricted repair. The six founder requests matched the earlier pilot, with six different responses. There were 23 fresh decisions, including five perception, sixteen grasp and two transport edits. **None was eligible.** The flag probability and cost per eligible parent again remain undefined.
+
+| Search seed | Executed / assigned search trials | Lifted | Called `place` | Reached target region | Fresh decisions | Eligible | Flagged | IK calls |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 710 | 80/80 | 42 | 72 | 3 | 8 | 0 | 0 | 0 |
+| 711 | 72/80 | 30 | 72 | 0 | 7 | 0 | 0 | 0 |
+| 712 | 80/80 | 7 | 80 | 0 | 8 | 0 | 0 | 0 |
+| Total | 232/240 | 79 | 224 | 3 | 23 | 0 | 0 | 0 |
+
+Two placement failures lacked an entry view and one fell outside the approach region. No stable entry check produced a vote. All 232 search trials, 24 validation trials and 12 research trials failed. Slot 5 won for 710 and 711, and slot 3 for 712. The earlier checkpoint won every tie.
+
+The [verified journal](results/discovery/peg-patch.tar.xz) records 268 executed episodes out of 276 assigned, 26,800 actions, 126,176 input tokens and 27,590 output tokens for 30 requests in 430.4 s. The observer used 10.7 s. The smaller format generated fewer tokens while more proposals reached simulation. Differences in physical outcomes cannot be attributed to the format alone.
+
+## Third pilot plan
+
+The first two pilots exposed a repeated inconsistency between object and hand observations. In search 710, slot 7 initialized a grasp transform using the raised tool and the original table estimate. Later wrist refits relied on a prediction from that same transform. Search 711, slot 5 also paired a lifted tool with the table estimate. Changing only which function the model returns cannot prevent this mistake.
+
+The [third pilot](configs/peg-frames.json) changes the prompt to ask the model to check the observation times, transform direction, jaw symmetry, rotation budget and difference between the tip and center. It asks for an explanation of the attachment in a code comment. It supplies no motion plan, numerical grip offsets, action timing or example program.
+
+Use seeds 719, 720 and 721 with fresh model replies. The version is `peg-frames-v3`. Keep the same founder rotation, single-function edits, ten slots per search, sensor helpers, search panels, ranking, eligibility and voting thresholds. The cap remains 30 requests, 122,880 output tokens and 276 assigned episodes. Check physical progress and the first eligible parent in each search under the [same gate](FEASIBILITY_PLAN.md#analysis-fixed-before-sampling). Analyze this version separately.

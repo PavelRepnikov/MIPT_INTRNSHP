@@ -43,9 +43,16 @@ def test_fresh_peg_profiles_are_balanced_and_versioned(tmp_path):
                 sim.PEG, 10, seed=seed, **opts, prompt_profile=population.PATCH_PROFILE
             )
             assert body == engine._request(tmp_path, revised, history)["body"]
+            checked = population.Config(
+                sim.PEG, 10, seed=seed, **opts, prompt_profile=population.FRAME_PROFILE
+            )
+            frame_body = engine._request(tmp_path, checked, history)["body"]
+            assert "same instant" in frame_body["messages"][1]["content"]
+            assert frame_body["messages"][0] == body["messages"][0]
             user = body["messages"][-1]["content"]
             legacy = engine._request(tmp_path, default, history)["body"]
             assert "peg_opening(" in user and "square=True" in user
+            assert "same instant" not in user
             assert "peg_opening(" not in legacy["messages"][-1]["content"]
             assert "Previous proposal" not in user
             seen.append(next(p for p in population.PEG_IDEAS if user.endswith(p)))
