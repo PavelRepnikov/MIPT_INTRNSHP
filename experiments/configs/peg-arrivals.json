@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "peg-arrivals",
+  "mode": "live",
+  "hypothesis": "Giving every independent search all three founder prompts and favoring observed arrivals after native success yields both flagged and unflagged first placement decisions.",
+  "motivation": "Carrying the peg maximized secondary progress even when the program ran out of actions before placement. Preserve fresh founders, public evidence, single-function mutation and the original eligibility and voting rules.",
+  "methods": ["phase"],
+  "baseline": "phase",
+  "seeds": [728, 729, 730, 731, 732, 733, 734, 735, 736],
+  "tasks": {
+    "PegInsertionSide-v1": {
+      "search": [0, 1, 2, 3, 17, 23, 42, 43],
+      "validation": [4, 5, 6, 7],
+      "research": [8, 9, 10, 11],
+      "camera_clearance": true,
+      "placement_entry": true,
+      "prompt_profile": "peg-frames-v3",
+      "rank_arrivals": true
+    }
+  },
+  "slots": 10,
+  "checkpoints": [5, 10],
+  "max_prompt_bytes": 65536,
+  "budget": {
+    "episodes": 828,
+    "live_calls": 90,
+    "completion_tokens": 368640
+  },
+  "founders": 3,
+  "elite_size": 2
+}

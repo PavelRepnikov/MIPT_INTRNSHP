@@ -45,6 +45,11 @@ def parser():
         help="measure clearance before the first placement command (requires --camera-clearance)",
     )
     run.add_argument("--prompt-profile", choices=PEG_PROFILES)
+    run.add_argument(
+        "--rank-arrivals",
+        action="store_true",
+        help="Break native score ties by observed peg arrivals before progress",
+    )
     offline = commands.add_parser("reproduce", help="repeat a transcript without any model calls")
     offline.add_argument("transcript", type=Path)
     resume = commands.add_parser("resume", help="continue up to the original budget")
@@ -87,6 +92,7 @@ def dispatch(args):
                 camera_clearance=args.camera_clearance,
                 placement_entry=args.placement_entry,
                 prompt_profile=args.prompt_profile,
+                rank_arrivals=args.rank_arrivals,
             )
             turns = None
         else:

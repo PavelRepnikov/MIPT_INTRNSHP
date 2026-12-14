@@ -321,6 +321,7 @@ def test_branch_integration_on_real_peg_with_fixed_offline_replies(tmp_path, mon
         "camera_clearance": True,
         "placement_entry": True,
         "prompt_profile": profile,
+        "rank_arrivals": profile == "peg-frames-v3",
     }
     collection = spec(
         tasks={sim.PEG: task},
