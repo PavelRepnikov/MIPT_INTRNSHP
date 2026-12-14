@@ -34,6 +34,7 @@ def _evidence(folder, cfg, decision):
             repair=True,
             camera_clearance=cfg.camera_clearance,
             placement_entry=cfg.placement_entry,
+            prompt_profile=cfg.prompt_profile,
         )
     if not cfg.peg_start:
         original = logs.read(logs.folder(folder, decision["slot"]) / "request.json")

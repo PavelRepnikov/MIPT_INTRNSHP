@@ -16,6 +16,22 @@ IDEAS = (
     "Use feedback to guard transitions and handle occasional missing observations.",
     "Consider alternative grasp orientations and a fallback camera view.",
 )
+PEG_PROFILE = "peg-discovery-v1"
+PEG_IDEAS = (
+    (
+        "Explore a balanced grip near the center. Consider the smallest wrist turn "
+        "at pickup and plan a compact schedule with a fixed budget for insertion."
+    ),
+    (
+        "Explore gripping toward the white end. Compare equivalent jaw orientations "
+        "for reach and allocate time for rotation and settling before insertion."
+    ),
+    (
+        "Choose the grip point independently using the observed dimensions. Consider "
+        "the wrist orientation at both ends of transport. Try feedback transitions "
+        "with explicit time limits for every stage, retaining time for insertion."
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -35,6 +51,7 @@ class Config:
     camera_clearance: bool = False
     placement_entry: bool = False
     peg_start: str | None = None
+    prompt_profile: str | None = None
 
     def __post_init__(self):
         if self.task not in TASKS or self.split not in ("development", "search"):
@@ -62,6 +79,10 @@ class Config:
             raise ValueError(
                 "Placement entry requires camera clearance for the development peg task"
             )
+        if self.prompt_profile is not None and (
+            self.prompt_profile != PEG_PROFILE or not self.placement_entry or self.peg_start
+        ):
+            raise ValueError("The peg discovery prompt requires placement entry and model search")
         if self.peg_start is not None and (
             self.peg_start not in numeric.STARTS
             or not self.placement_entry
@@ -140,7 +161,8 @@ def select(config, history):
         return "repair", history[-1], ""
     elites = archive(history, config.elite_size)
     if slot <= config.founders or not elites:
-        return "initialize", None, IDEAS[(config.seed + slot - 1) % len(IDEAS)]
+        ideas = PEG_IDEAS if config.prompt_profile == PEG_PROFILE else IDEAS
+        return "initialize", None, ideas[(config.seed + slot - 1) % len(ideas)]
     rng = random.Random(f"{config.seed}/{slot}")
     weights = range(len(elites), 0, -1)
     parent = rng.choices(elites, weights=weights, k=1)[0]

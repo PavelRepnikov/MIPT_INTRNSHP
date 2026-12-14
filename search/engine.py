@@ -66,6 +66,7 @@ def _request(root, config, history):
             repair=bool(config.condition),
             camera_clearance=config.camera_clearance,
             placement_entry=config.placement_entry,
+            prompt_profile=config.prompt_profile,
         )
     request = {"slot": len(history) + 1, "operation": operation, "parent": parent_id, "body": body}
     if edit:

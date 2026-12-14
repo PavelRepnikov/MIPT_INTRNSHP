@@ -7,7 +7,7 @@ from pathlib import Path
 from evaluator.sandbox import SandboxUnavailable
 
 from . import engine, evaluation, logs
-from .population import TASKS, Config
+from .population import PEG_PROFILE, TASKS, Config
 from .repair.rules import METHODS
 
 
@@ -44,6 +44,7 @@ def parser():
         action="store_true",
         help="measure clearance before the first placement command (requires --camera-clearance)",
     )
+    run.add_argument("--prompt-profile", choices=[PEG_PROFILE])
     offline = commands.add_parser("reproduce", help="repeat a transcript without any model calls")
     offline.add_argument("transcript", type=Path)
     resume = commands.add_parser("resume", help="continue up to the original budget")
@@ -85,6 +86,7 @@ def dispatch(args):
                 args.redirect_probability,
                 camera_clearance=args.camera_clearance,
                 placement_entry=args.placement_entry,
+                prompt_profile=args.prompt_profile,
             )
             turns = None
         else:

@@ -26,6 +26,32 @@ def source(first=HOLD):
     )
 
 
+def test_fresh_peg_profiles_are_balanced_and_versioned(tmp_path):
+    seen = []
+    for seed in range(701, 704):
+        opts = {"condition": "phase", "camera_clearance": True, "placement_entry": True}
+        default = population.Config(sim.PEG, 10, seed=seed, **opts)
+        assert "prompt_profile" not in default.settings()
+        cfg = population.Config(
+            sim.PEG, 10, seed=seed, **opts, prompt_profile=population.PEG_PROFILE
+        )
+        for i in range(2):
+            # Founders are independent even if the previous source was invalid.
+            history = [{"status": "invalid", "slot": 1}] * i
+            body = engine._request(tmp_path, cfg, history)["body"]
+            user = body["messages"][-1]["content"]
+            legacy = engine._request(tmp_path, default, history)["body"]
+            assert "peg_opening(" in user and "square=True" in user
+            assert "peg_opening(" not in legacy["messages"][-1]["content"]
+            assert "Previous proposal" not in user
+            seen.append(next(p for p in population.PEG_IDEAS if user.endswith(p)))
+    assert all(seen.count(p) == 2 for p in population.PEG_IDEAS)
+    with pytest.raises(ValueError, match="discovery prompt"):
+        population.Config(sim.PEG, 2, prompt_profile=population.PEG_PROFILE)
+    with pytest.raises(ValueError, match="discovery prompt"):
+        population.Config(sim.PEG, 2, prompt_profile="arbitrary", **opts)
+
+
 @pytest.mark.parametrize(
     ("bad", "why"),
     [

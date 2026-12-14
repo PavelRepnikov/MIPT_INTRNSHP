@@ -89,7 +89,7 @@ def _scenes(name, task, random_method):
     _fields(
         task,
         (*fields, "redirect_probability") if random_method else fields,
-        ("camera_clearance", "placement_entry"),
+        ("camera_clearance", "placement_entry", "prompt_profile"),
     )
     panels = [tuple(_list(task[key], key)) for key in fields]
     if name not in population.TASKS or len(panels[0]) > 8:
@@ -198,6 +198,7 @@ def build(spec):
                     variation=method if sweep else None,
                     camera_clearance=panels.get("camera_clearance", False),
                     placement_entry=panels.get("placement_entry", False),
+                    prompt_profile=panels.get("prompt_profile"),
                     peg_start=spec.get("peg_start"),
                     redirect_probability=panels.get("redirect_probability")
                     if method in rules.RANDOMIZED

@@ -58,7 +58,7 @@ Copy a configuration and set a new `id`, hypothesis and motivation. Change one f
 | [Adaptive rule, short stroke](configs/peg-adaptive-short.json) | 1 × 3 × 8 × 6 | 1,152 + 288 + 192 | 0 |
 | [Quick peg pilot](configs/peg-quick.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [Camera-aware peg pilot](configs/peg-camera.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
-| [Peg pilot with pre-placement measurements](configs/peg-entry.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
+| [Step 7 sampling plan](FEASIBILITY_PLAN.md) with [pre-placement measurements](configs/peg-entry.json) | 1 × 1 × 3 × 10 | 240 + 24 + 12 | 30 |
 | [MimicGen assembly probe](../benchmarks/ASSEMBLY.md#autonomous-integration-trial) | 1 × 1 × 1 × 3 | 6 + 2 + 2 | 3 |
 | [Small peg comparison](configs/peg-small.json) | 1 × 2 × 3 × 20 | 960 + 96 + 24 | 114 |
 | [Medium peg comparison](configs/peg-medium.json) | 1 × 4 × 3 × 30 | 2,880 + 144 + 48 | 342 |

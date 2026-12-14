@@ -16,6 +16,8 @@ Two experiments answer different questions. First, given the **same failed contr
 
 ## Step 7. Feasibility
 
+The [first sampling plan](../experiments/FEASIBILITY_PLAN.md) specifies the independent founders, scenes, decision counts and stopping rule for the live peg study.
+
 Each iteration uses three disjoint development panels. Search outcomes guide evolution. Validation ranks checkpoints. The research panel scores the selected program and informs the next iteration. Treat all these outcomes as exploratory. The [manager](../experiments/README.md#scene-boundaries) reserves the official search, validation and test configurations for the main study.
 
 The [pilot](../search/REPAIR.md#matched-deepseek-pilot) exposed the immediate risk. The selected parent never ran `place`. B and C both requested a transport edit. A larger run with the same failure pattern could spend its entire budget without testing the proposed decision.

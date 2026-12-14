@@ -7,6 +7,7 @@ from benchmarks import deepseek
 from evaluator.prompts import policy_prompt
 
 from . import _check, program
+from .population import PEG_PROFILE
 
 MODEL = "deepseek-flash"
 SYSTEM = """You design sensor-based robot controllers. Return only Python source, no fences.
@@ -51,6 +52,7 @@ def request(
     repair=False,
     camera_clearance=False,
     placement_entry=False,
+    prompt_profile=None,
 ):
     """Build from public goals, model source and allowlisted scalar feedback only."""
     contract = policy_prompt(task, phase_driver=True, vision=repair)
@@ -79,6 +81,20 @@ def request(
             "immediately before the first place action. stable means two wrist fits agree "
             "there. terminal_hold reports later slippage or occlusion separately. A missing "
             "entry fit gives no vote. The closest target_delta_mm can occur later."
+        )
+    if prompt_profile == PEG_PROFILE:
+        contract += (
+            "\nUse any of these public measurements as needed. robot.peg_opening("
+            "obs, face, half, square=True) uses the known square cross section "
+            "and visible lower edge to refit the opening. It returns the same kind "
+            "of 4x4 target or None. face and half come from the reset landmarks. "
+            "Landmark values are arrays or None, so check is None explicitly. "
+            "The maximum change requested by robot.move is roughly 0.075 radians "
+            "per action. Measured motion can lag. Fingers start open. "
+            "Design the whole 100-action episode so place gets enough calls to "
+            "perform the insertion even when earlier targets are imperfect. "
+            "Account for the fact that tick starts over at zero in each function. "
+            "Keep the program compact, under 3000 tokens, with minimal commentary."
         )
     parts = [contract]
     if parent is None:
