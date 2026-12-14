@@ -1,6 +1,6 @@
 # Evolutionary discovery of robot motion planners
 
-Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–7 cover development scenes.** The [early results](docs/RESULTS.md) and [independent feasibility pilots](experiments/FEASIBILITY.md) provide the evidence for the [Step 8 sampling plan](experiments/MECHANISM_PLAN.md). Steps 9–11 remain a [draft](docs/PROTOCOL.md). All official search, validation and test panels remain unused.
+Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–8 are complete on development scenes.** The [first autonomous peg insertions](experiments/MECHANISM.md#what-the-model-discovered) came from three independent searches. [Inspect their programs and replays](experiments/results/discovery/insertions/index.html). Steps 9–11 remain a [draft](docs/PROTOCOL.md). All official search, validation and test panels remain unused.
 
 **Between Steps 6 and 7.** The [fixed-parent experiments](experiments/HOUSING.md#matched-results) found a successful peg insertion strategy. A grip that leaves room for the wrist camera and a fresh estimate of the held object solved 14/16 new development scenes. The terminal check [redirected no parents](experiments/HOUSING.md#what-the-clearance-rule-could-detect). [Pre-placement measurements](experiments/ENTRY.md#results) changed the recommendation on all eight fixed-grip programs in replay. The fifth [independent pilot](experiments/FEASIBILITY.md#fifth-pilot-result) measured 10 possible redirections among 35 eligible mutation decisions.
 
@@ -33,7 +33,7 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 5. Close the search loop | Complete | [Autonomous search, selection, mutation and replay](search/README.md) |
 | 6. Implement and pilot repair | Complete | [Three edit permissions and controlled failures](search/REPAIR.md). The search never triggered grasp redirection. |
 | 7. Check feasibility | Complete | [Five peg pilots](experiments/FEASIBILITY.md) and [separate searches on the other three tasks](experiments/OBJECTS.md). [Explore proposals](experiments/results/discovery/searches.html) or [verify the journals](report/README.md#autonomous-discovery-journals). |
-| 8. Test the mechanism | [Design frozen](experiments/MECHANISM_PLAN.md) | Collect first eligible parents in 24 new peg searches. Pair two grasp and two placement edits from each on eight reserved layouts. |
+| 8. Test the mechanism | Complete | [24 independent searches and 18 paired parents](experiments/MECHANISM.md) under a [prospective plan](experiments/MECHANISM_PLAN.md). Neither permission recovered a failed layout. [Compare every edit](experiments/results/discovery/paired/index.html). |
 | 9. Preregister the main study | Planned | [Freeze the design, budgets, code and analysis](docs/PROTOCOL.md#step-9-preregistration) before main searches or evaluation. |
 | 10. Run the main study | Planned | [Compare four methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search) and score one selected program per run on unseen scenes. |
 | 11. Analyze and report | [Development draft](report/development.pdf) | The [final analysis](docs/PROTOCOL.md#step-11-analysis-and-report) still needs whole-search comparisons and held-out evaluation. |
@@ -93,7 +93,7 @@ The [implementation and development checks](search/REPAIR.md#failure-attribution
 
 Use the [development designs](experiments/README.md#design-an-iteration) to iterate on the algorithms. Freeze a configuration and hypotheses for each version, reserve separate development scenes for validation and comparison, and record failure analysis and the next hypothesis. The manager keeps the official scene allocation outside these iterations.
 
-All methods use the same public observations, diagnostic fields, initial programs within a matched group, model settings and budget limits. Count rejected proposals, retries, actual simulator calls, tokens, wall time and geometry overhead. Steps 7 and 8 stay inside development seeds 0–127. Commit the Step 8 sampling and scoring rules before collecting its outcomes.
+All methods use the same public observations, diagnostic fields, initial programs within a matched group, model settings and budget limits. Count rejected proposals, retries, actual simulator calls, tokens, wall time and geometry overhead. Steps 7 and 8 stay inside development seeds 0–127. We committed the [sampling and scoring rules](experiments/MECHANISM_PLAN.md) before the Step 8 collection and [parent predictions](experiments/results/discovery/peg-paired-predictions.json) before requesting the paired edits.
 
 The [scene manifest](benchmarks/splits.json) reserves 8 search, 20 validation and 100 test scenes per hard task. Its three search RNG seeds belong to the initial plan. The [revised budget](docs/PROTOCOL.md#budget-scenarios) considers 5–10 repetitions per task and method, subject to a power and cost assessment. Freeze the final run list separately so the scene allocation and prior replay records stay intact.
 

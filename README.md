@@ -2,7 +2,13 @@
 
 This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). We study whether a robot that repeatedly misses a placement should change how it grasps the object.
 
-**Autonomous discovery.** One fresh DeepSeek search solved StackCube on 6/6 warm-up layouts. The [five peg pilots](experiments/FEASIBILITY.md) tested 300 proposals from 30 independent searches. In the last version, eight of twelve searches reached a decision where placement was the first repeated failure. The rule recommended a new grasp on two of those eight first parents. The selected programs scored **0/48** on the research layouts. In [separate pilots](experiments/OBJECTS.md) on the other three hard tasks, a generated program [released the insert over the ring and lifted the cap](experiments/results/discovery/assembly-801-5-23.mp4) on one Three Piece Assembly D2 layout. The cap tipped over and the assembly remained incomplete.
+**Autonomous peg insertion.** After [five feasibility pilots](experiments/FEASIBILITY.md), DeepSeek produced successful policies in **3 of 24 fresh searches**. In [one lineage](experiments/MECHANISM.md#how-one-success-grew-to-four), three successive placement edits took a generated founder from 1/8 to 4/8 on the layouts used for evolution. Watch [the parent](experiments/results/discovery/insertions/1116-9-17.mp4) and [the successful edit](experiments/results/discovery/insertions/1116-10-17.mp4) or read the [generated program](experiments/results/discovery/insertions/1116-10.py.txt).
+
+**Selection and transfer.** All validation checkpoints tied at zero. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11. The official panels remain unused.
+
+**Does the clearance rule choose a better edit?** We [compared two grasp edits and two placement edits](experiments/MECHANISM.md#did-a-grasp-edit-help-when-recommended) from each of 18 independently selected programs. Neither edit type solved a layout for the four flagged parents. Every success in the other group repeated a parent’s success on layout 60. The estimated interaction was **−0.89 percentage points**, driven by one parent.
+
+**Three Piece Assembly D2.** On the [MimicGen port](benchmarks/ASSEMBLY.md), a generated program [released the insert over the ring and lifted the cap](experiments/results/discovery/assembly-801-5-23.mp4). The cap tipped over and the assembly remained incomplete. The [other benchmark pilots](experiments/OBJECTS.md) also cover ProceduralKits and ToolHang.
 
 **Controlled studies.** A [controlled comparison](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16.
 
@@ -13,9 +19,10 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 | Start here | What it covers |
 |---|---|
 | [Autonomous search dashboard](experiments/results/discovery/searches.html) | Open locally to inspect every proposal and the first eligible parent from each search. [Verify the journals offline](report/README.md#autonomous-discovery-journals). |
-| [Paired study plan](experiments/MECHANISM_PLAN.md) | Compare grasp and placement edits from the same autonomously discovered parent. |
+| [Insertion viewer](experiments/results/discovery/insertions/index.html) | Open from a checkout to step through matched recordings, compare sources and inspect each trajectory. [Reproduce a win without an API key](report/README.md#successful-peg-programs). |
+| [Paired study](experiments/MECHANISM.md) | [Compare grasp and placement edits](experiments/results/discovery/paired/index.html) on 18 independent parents. [Read the prospective plan](experiments/MECHANISM_PLAN.md). |
 | [Development paper (PDF)](report/development.pdf) | Method, figures, paired results, ablations, costs and limitations. [Rebuild the PDF](report/README.md) |
-| [Verify the evidence](report/README.md#verify-the-numbers-without-simulation) | Reconstruct the 78 numerical searches offline or [replay the distinct trajectories](report/README.md#replay-distinct-trajectories) in simulation |
+| [Verify the evidence](report/README.md#autonomous-discovery-journals) | Rebuild requests and scores without a key, [replay the paired programs](report/README.md#matched-peg-edits) or [check the earlier 78 numerical searches](report/README.md#verify-the-numbers-without-simulation). |
 | [Partly hidden openings](experiments/SQUARE.md) | [Camera measurements](experiments/SQUARE.md#check-the-measurements-offline), [paired results](experiments/results/peg-square.json) and [what happened in each trial](experiments/results/peg-square-events.csv) |
 | [Single edits](experiments/EDITS.md#results-of-the-original-assignments) | Why the better first move differs from the better search strategy |
 | [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |

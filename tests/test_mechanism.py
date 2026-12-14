@@ -131,7 +131,12 @@ def test_binding_before_generation_and_offline_verification(tmp_path, local):  #
     assert summary["combined"]["live_calls"] == 6
     assert sum(t["executed"] for t in trials) == 6
     assert sum(t["status"] == "duplicate" for t in trials) == 4
-    mechanism._export(tmp_path / "view", summary, parents, trials)
+    mechanism._export(tmp_path / "view", summary, parents, trials, root=restored)
+    edits = list(mechanism.request_rows(restored, trials))
+    assert len(edits) == 4 and len((tmp_path / "view/requests.csv").read_text().splitlines()) == 5
+    assert sum(r["repeat_of"] is not None for r in edits) == 2
+    assert all(r["status"] == "duplicate" for r in edits if r["repeat_of"])
+    assert [r["phase"] for r in edits] == receipt["searches"][0]["order"]
     assert len((tmp_path / "view/trials.csv").read_text().splitlines()) == 11
     programs = tmp_path / "programs"
     saved = mechanism.export_programs(restored, programs)

@@ -1,8 +1,8 @@
 # Development report
 
-[Read the paper](development.pdf) · [First 30 searches](../experiments/NUMERIC.md) · [Next 48 searches](../experiments/EXPLORATION.md#paired-results) · [Videos and tables](../experiments/results/)
+[Read the paper](development.pdf) · [Watch the autonomous insertions](../experiments/results/discovery/insertions/index.html) · [Inspect paired edits](../experiments/results/discovery/paired/index.html) · [Videos and tables](../experiments/results/)
 
-This is a draft research report for the [MIPT assignment](../test_task_evolve%20%283%29.pdf). It separates [autonomous DeepSeek search](../docs/RESULTS.md) from [controlled changes to one generated controller](../experiments/HOUSING.md), [numerical evolution](../experiments/NUMERIC.md), [single edits](../experiments/EDITS.md) and a [second look at the opening](../experiments/REOBSERVATION.md). All experiments used development layouts. The [study protocol](../docs/PROTOCOL.md) describes the remaining independent searches and final evaluation.
+This is a draft research report for the [MIPT assignment](../test_task_evolve%20%283%29.pdf). It separates [autonomous DeepSeek search](../experiments/MECHANISM.md) from [controlled changes to one generated controller](../experiments/HOUSING.md), [numerical evolution](../experiments/NUMERIC.md), [single edits](../experiments/EDITS.md) and a [second look at the opening](../experiments/REOBSERVATION.md). All experiments used development layouts. The [study protocol](../docs/PROTOCOL.md) describes the proposed comparison of entire searches and final evaluation.
 
 ## Verify the numbers without simulation
 
@@ -28,7 +28,11 @@ uv run --locked python -m report.autonomous
 
 The [verification script](autonomous.py) checks the released configurations, journals and outcomes. It rebuilds each model request from the history available then, applies the response to a temporary copy of the original parent, checks the edit and matches the stored source or reason for rejection. It compares all [search rows](../experiments/results/discovery/searches.csv), [progress curves](../experiments/results/discovery/curves.csv), the [cost ledger](../experiments/results/discovery/costs.csv) and the [interactive dashboard](../experiments/results/discovery/searches.html) against the journals. Keep model-generated actions separate from post-study measurements.
 
-With the full local Git history, add `--history`. The [provenance check](provenance.py) recomputes the original source, dependency and scene split hashes directly from each recorded commit. It never imports an earlier implementation. These checks can establish consistency with a versioned design and saved replies. They cannot establish server-side randomness or the time at which a model actually received a request.
+With the full local Git history, add `--history`. The [provenance check](provenance.py) recomputes the original source, dependency and scene split hashes directly from each recorded commit. It also checks the study plans against their starting versions, the prediction file against the parent of the first paired publication and the paired journal against that publication. It never imports an earlier implementation. These checks can establish consistency with a versioned design and saved replies. They cannot establish server-side randomness or the time at which a model actually received a request.
+
+For Step 8 the audit also checks the rotation of the three founder instructions, matches their request hashes to the fifth pilot and counts identical response texts and program syntax trees. It checks all new founders against every accepted program in Step 7. A match would stay in the reported sample. Audit output gives both the number of usable replies and distinct programs.
+
+The `search_progress` counts in the output compare each fresh mutation with its direct parent on the same search scenes. A repeated action sequence with the same outcomes on every scene has the same behavior hash. The `cohort_founders.by_instruction` counts group initial programs by the actual instruction, then follow parent links to attribute later requests to their first ancestor. Later requests include retries. Counts of lifts and entries here refer only to the initial programs. Both analyses were chosen after seeing search outcomes.
 
 The [offline checker](evidence.py) validates a fresh extraction against the manager's evidence digest and recomputes scores, selection, decisions, timing and costs. Verification does not call DeepSeek or start a simulator. It cannot confirm that a physics trace is genuine. For an independent check, repeat the recorded study on the pinned simulator. The second command leaves the verified files in a new directory.
 
@@ -60,7 +64,9 @@ The [cost ledger](../experiments/results/discovery/costs.csv) distinguishes assi
 
 The [phase-only episode table](../experiments/results/discovery/episodes.csv) gives every assignment in search, validation and research scoring. Match a row by study, task, search seed, panel, checkpoint if applicable, proposal number and scene. `driver_place_steps` counts commands attributed to placement. `observer_place` indicates that the public observer detected arrival for the object in the diagnosis. Validation and research omit the observer. The private milestone columns give the first action at which the evaluator recorded the event. An empty field can indicate an absent event, unavailable measurement or unexecuted trial. Check the task, status and execution columns first. Only the `success` column gives native credit.
 
-Compare program hashes in `policy` when checking what the manager used on each panel. The `exception` field reports a worker fault where available. Heights in `lowest_tool_mm` come from forward kinematics. Nearest tool offsets use the axes and center of the sensor estimate at pickup. The [observer](../search/repair/tracking.py) reports them during approach failures and adds jaw angle for the peg. Where the peg observer attempted an entry check, `entry_tick` records its time. A stable hold by itself is insufficient to vote. The `clearance` field gives the outcome of that check.
+Compare program hashes in `policy` when checking what the manager used on each panel. Use `exception` and `error_line` for the worker failure type and source line where available. Heights in `lowest_tool_mm` come from forward kinematics. Nearest tool offsets use the axes and center of the sensor estimate at pickup. The [observer](../search/repair/tracking.py) reports them during approach failures and adds jaw angle for the peg. Where the peg observer attempted an entry check, `entry_tick` records its time. A stable hold by itself is insufficient to vote. The `clearance` field gives the outcome of that check.
+
+The [retry table](../experiments/results/discovery/repairs.csv) is an exploratory check prompted by repeated errors in search 1107. A row is a maximal run of consecutive `repair` requests. The origin is the slot immediately before the first retry. A repeated error requires two consecutive proposals that failed on every layout, with matching outcome, exception type and number of executed actions on each corresponding layout. Line numbers may change. These matches identify similar observed failures, without proving identical causes. Zero-action repeats are a subset. A final `evaluated` status means the repair produced at least one ordinary execution, which can still fail the task.
 
 For example, rebuild one pilot with the optional forecast using
 
@@ -68,7 +74,7 @@ For example, rebuild one pilot with the optional forecast using
 mkdir -p runs/checked
 uv run --locked python -m report.discovery experiments/results/discovery/peg-symmetry.tar.xz \
   --csv runs/checked/searches.csv --curves runs/checked/curves.csv \
-  --episodes runs/checked/episodes.csv --project 24
+  --episodes runs/checked/episodes.csv --repairs runs/checked/retries.csv --project 24
 ```
 
 ### Interrupted search evidence
@@ -98,6 +104,62 @@ uv run --locked python -m report.replay_searches \
 ```
 
 Pass one or more original search archives. For paired edits use the separate [matched replay](mechanism.py). The optional `--work` path preserves completed checks per search and ties them to the code, original evidence and trajectory hashes. Reuse it to resume after a stop. A fresh directory reexecutes all trials. Use the optional `--reference` instead of `--output` to require agreement with an earlier receipt. Verification consumes simulator time and makes no requests to the model.
+
+### Successful peg programs
+
+Open the [insertion viewer](../experiments/results/discovery/insertions/index.html) from a checkout. Keep the adjacent MP4 and `.py.txt` files beside it. The menu lists every successful proposal and scene in the Step 8 collection. A repeated validation appearance of the same trajectory uses one clip and preserves both checkpoint labels. For successful search mutations a second video shows the actual parent on that layout. `First change` jumps to the first different command. The timeline includes reset, then one frame per action at 20 Hz. Both programs keep their own stopping times.
+
+The [index](../experiments/results/discovery/insertions/index.json) records the panel, policy and state digests, native events and file checksums. The [trace](../experiments/results/discovery/insertions/trajectory.csv) gives millimeter coordinates of the peg head in the hole frame and its Euclidean distance to success after each command, measured by the evaluator in replay. Selection and prompts never used those coordinates. Source links are inert copies of archived proposals. The generator and evaluation environment are the same ones used for unsuccessful proposals.
+
+To reproduce the first success by running its saved source in the isolated worker, use
+
+```bash
+data=experiments/results/discovery
+uv run --locked python -m report.recheck "$data/peg-mechanism.tar.xz" \
+  --job PegInsertionSide-v1/1112/phase --slot 6 --scene 43 --video runs/first-insertion.mp4
+```
+
+To regenerate the position trace in the simulator, run
+
+```bash
+data=experiments/results/discovery
+uv run --locked python -m report.insertions "$data/peg-mechanism.tar.xz" \
+  --reference "$data/insertions"
+```
+
+The second command replays archived actions, checking every state hash, reset and termination. Pass `--output runs/insertions` in place of `--reference` to render new videos and export the source, measurements and comparison page. The full-program replay above separately checks that the original programs reproduce the actions. A visual replay adds no new evidence about performance on other layouts.
+
+
+### Matched peg edits
+
+[Study results](../experiments/MECHANISM.md) · [Predictions made before editing](../experiments/results/discovery/peg-paired-predictions.json) · [Interactive comparison](../experiments/results/discovery/paired/index.html)
+
+Download the HTML file and open it locally. Select a search seed, then select an original or edited program on a specific layout. The page opens on the first search with a native success. Compare gains, retained successes and losses on each layout. Switch the table to minimum distance, change from the original, task stage or contacts. Expand the case to read the generated program or a diff of the edit, and to get the exact video command. Candidate source is for inspection only.
+
+For a separate copy of the results, run this from the repository root in Bash. Choose new output names. The [verifier](mechanism.py) reconstructs the first qualifying parent in each of 24 searches, the votes, prompts, randomized edit order, source hashes and every trial assignment. It rejects a prediction that differs from the original receipt. No model or simulator is needed.
+
+```bash
+mkdir -p runs
+data=experiments/results/discovery
+study=("$data/peg-mechanism.tar.xz" "$data/peg-paired.tar.xz" \
+       experiments/designs/paired-mechanism.json "$data/peg-paired-predictions.json")
+uv run --locked python -m report.mechanism verify "${study[@]}" \
+  --output runs/paired-tables --programs runs/paired-sources \
+  --diagnostics "$data/paired/approach.json" --view runs/paired-tables.html
+```
+
+- [Parents](../experiments/results/discovery/paired/parents.csv) includes searches with no eligible decision. The unchanged parent is the source of every edit in that search. Use the job key and candidate index to join [trials](../experiments/results/discovery/paired/trials.csv) to `programs.csv` from the command above. Index zero is the parent. Indices 1–4 follow the recorded random order within each parent. Grasp 1 in the viewer means the first grasp edit for that parent.
+- The [request table](../experiments/results/discovery/paired/requests.csv) keeps one row per model call in generation order. Matched siblings share a job and prompt digest for each permission. `reply_sha256` hashes the returned source text. `repeat_of` points to the earliest identical reply. A function with the same syntax tree as its parent is rejected as `unchanged` even when its comments differ. Each child has eight assignments, so count its tokens only once.
+- [Native estimates](../experiments/results/discovery/paired/summary.json) include every assigned trial. The [independent calculation from CSV](../tests/test_discovery_report.py) verifies group assignment, recoveries, losses, the interaction and its parent bootstrap. An unexecuted child is a zero for native success. A zero in `identical_actions` means that the recorded commands changed, with the first differing action numbered from one. A blank comparison means the row has no complete parent–child pair.
+- The [distance and contact record](../experiments/results/discovery/paired/approach.json) comes from an isolated rerun after scoring. It stays outside the parent prompts and evaluation. Measurements in the interactive table apply to a single complete trajectory. Changes and aggregate physical comparisons require both original and child to have finished without a policy error. A hatched cell or missing value gives no physical evidence.
+- [Programs and changes](mechanism.py) are extracted as plain text and unified diffs. The viewer shows the verified changes inline as text with only the fixed viewer script enabled. The original replies for invalid and duplicate edits remain in `inputs.json` in the paired journal.
+
+To verify every executed original and child in the simulator, use the same `study` array from the previous block in the same shell. The [measurement code](approach.py) must reproduce all saved action and state hashes, native outcomes, closest approaches, and contacts. To measure a separate fresh copy, use `--measure runs/approach.json` in place of `--reference` and its path. No API key is needed.
+
+```bash
+uv run --locked python -m report.mechanism replay "${study[@]}" \
+  --reference "$data/paired/approach.json"
+```
 
 ## Sensitivity to layout choice
 
@@ -145,7 +207,9 @@ The build downloads the [ICML 2025 style archive](https://media.icml.cc/Conferen
 
 The [article](study.tex) contains the text and interpretations. The [builder](build.py) checks the per-seed research counts against the [initial](../experiments/results/peg-paired.json) and [adaptive](../experiments/results/peg-adaptive-paired.json) paired comparisons and writes the numerical tables. It extracts the final frames from three grip videos and two opening videos. The [figure code](figures.py) reads checkpoint records, the frozen single-edit design and results, the per-seed adaptive differences and the public camera measurements on layout 20. These steps require no simulator, GPU or model key.
 
-## Reconstruct the costs
+[The autonomous tables](live.py) use the separate [discovery ledger](../experiments/results/discovery/costs.csv), search records and paired measurements. The published D2 camera sequence comes from the [video](../experiments/results/discovery/assembly-801-5-23.mp4) indexed by [private milestone times](../experiments/results/discovery/episodes.csv). The paired figure counts closer, unchanged and farther approaches on the same scenes. It also shows incomplete pairs. Build the report from the saved evidence, then use `python -m report.autonomous --history` to check provenance independently.
+
+## Reconstruct the earlier controlled costs
 
 The [cost table](../experiments/results/peg-costs.json) records the original machine's timings. The figure and table inputs in Git suffice to render the paper. To extract costs from a fresh reproduction, complete all seven local [manager experiments](../experiments/README.md) using the same output names. These are the three initial grids and four numerical runs. Also run the [four-program comparison](../experiments/HOUSING.md), [single edits](../experiments/EDITS.md), [second measurement](../experiments/REOBSERVATION.md#reproduce-the-comparison) and [lower-edge estimate](../experiments/SQUARE.md#reproduce-the-comparison). Then run
 

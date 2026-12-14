@@ -108,3 +108,51 @@ def test_initial_prompts_have_equal_counts_and_unequal_follow_up(tmp_path):
         "white_end": 29,
         "independent": 31,
     }
+
+
+@pytest.mark.parametrize("missing", ["peg-paired", "peg-mechanism", "object-discovery"])
+def test_discovery_audit_requires_the_published_studies(tmp_path, monkeypatch, missing):
+    for name in ("assembly-probe", *autonomous.PILOTS, autonomous.COHORT, autonomous.BRANCHES):
+        if name != missing:
+            (tmp_path / f"{name}.tar.xz").touch()
+    monkeypatch.setattr(autonomous, "DATA", tmp_path)
+    with pytest.raises(ValueError, match=f"Missing discovery journals .*{missing}"):
+        autonomous.verify()
+
+
+def test_branch_publication_requires_prior_prediction_and_original_journal(tmp_path, monkeypatch):
+    revision = "a" * 40
+    publication = "b" * 40
+    monkeypatch.setattr(provenance, "PROJECT", tmp_path)
+    design = tmp_path / "design.json"
+    receipt = tmp_path / "prediction.json"
+    journal = tmp_path / "archive.tar.xz"
+    receipt.write_text(json.dumps({"collection_revision": revision}))
+    design.write_text("first design")
+    journal.write_bytes(b"first archive")
+    versions = {
+        f"{revision}:design.json": design.read_bytes(),
+        f"{publication}^:prediction.json": receipt.read_bytes(),
+        f"{publication}:archive.tar.xz": journal.read_bytes(),
+    }
+
+    def git(cmd, *args):
+        if cmd == "log":
+            return publication.encode()
+        if cmd == "merge-base":
+            assert args == ("--is-ancestor", revision, publication + "^")
+            return b""
+        assert cmd == "show"
+        return versions[args[0]]
+
+    monkeypatch.setattr(provenance, "_git", git)
+    assert provenance.check_order(design, receipt, journal) == publication
+    journal.write_bytes(b"second archive")
+    with pytest.raises(ValueError, match="first publication"):
+        provenance.check_order(design, receipt, journal)
+    receipt.write_text(json.dumps({"collection_revision": revision, "changed": True}))
+    with pytest.raises(ValueError, match="Predictions differ"):
+        provenance.check_order(design, receipt, journal)
+    design.write_text("second design")
+    with pytest.raises(ValueError, match="design differs"):
+        provenance.check_order(design, receipt, journal)

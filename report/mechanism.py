@@ -3,6 +3,7 @@
 import argparse
 import csv
 import difflib
+import hashlib
 import json
 import tempfile
 from collections import Counter
@@ -13,7 +14,7 @@ from pathlib import Path
 from evaluator import recording, sandbox
 from evaluator import simulator as sim
 from experiments import branches, parents, records
-from search import evaluation, logs
+from search import evaluation, logs, population, program
 from search.resets import MatchedStarts
 
 from . import evidence
@@ -213,10 +214,70 @@ def _outcomes(trials):
     return by_phase
 
 
-def _export(folder, summary, searches, trials):
+def request_rows(root, trials):
+    """One row per billed call, including unchanged functions and lost replies."""
+    frozen, state = branches._inputs(root)
+    (task,) = frozen["design"]["collection"]["tasks"].values()
+    single = task.get("prompt_profile") in population.PATCH_PROFILES
+    index = Counter()
+    seen = {}
+    scheduled = {(t["job"], t["index"]): t for t in trials if t["index"]}
+    replies = zip(frozen["order"], state["responses"], strict=True)
+    for position, (turn, reply) in enumerate(replies, 1):
+        job, phase = turn["job"], turn["phase"]
+        index[job] += 1
+        trial = scheduled.pop((job, index[job]))
+        if trial["phase"] != phase:
+            raise ValueError("Mismatched paired request and candidate")
+        block = frozen["cohort"]["evidence"][turn["evidence"]]
+        response = hashlib.sha256(reply["source"].encode()).hexdigest() if reply else None
+        reason = None
+        if trial["status"] == "invalid":
+            if reply["finish_reason"] != "stop":
+                reason = "truncated"
+            else:
+                try:
+                    program.validate(
+                        reply["source"],
+                        anchor=block["source"].encode(),
+                        allowed=phase,
+                        single=single,
+                    )
+                except ValueError as exc:
+                    unchanged = str(exc) == f"Change only {phase}. Changed phases: none."
+                    reason = "unchanged" if unchanged else "rejected"
+                else:
+                    raise ValueError("Unable to reproduce rejected edit")
+        yield {
+            "request": position,
+            "job": job,
+            "index": index[job],
+            "phase": phase,
+            "flagged": trial["flagged"],
+            "status": trial["status"],
+            "rejection": reason,
+            "prompt_sha256": logs.digest(block["prompts"][phase]),
+            "reply_sha256": response,
+            "repeat_of": seen.get(response),
+            "input_tokens": reply["input_tokens"] if reply else None,
+            "output_tokens": reply["output_tokens"] if reply else None,
+        }
+        if response:
+            seen.setdefault(response, position)
+    if scheduled:
+        raise ValueError("A paired candidate has no matching request")
+
+
+def _export(folder, summary, searches, trials, *, root):
+    edits = list(request_rows(root, trials))
+    if len(edits) != summary["paired"]["live_calls"]:
+        raise ValueError("Request count differs from the paired search")
+    for metric in ("input_tokens", "output_tokens"):
+        if sum(r[metric] or 0 for r in edits) != summary["paired"][metric]:
+            raise ValueError(f"{metric} differs from paired request ledger")
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
-    for name, rows in (("parents", searches), ("trials", trials)):
+    for name, rows in (("parents", searches), ("trials", trials), ("requests", edits)):
         if not rows:
             continue
         with (folder / f"{name}.csv").open("x", newline="") as stream:
@@ -401,7 +462,7 @@ def main():
                 if args.view:
                     paired_view.render(args.view, summary, searches, trials, metrics, review(root))
             if args.output:
-                _export(args.output, summary, searches, trials)
+                _export(args.output, summary, searches, trials, root=root)
             if args.programs:
                 export_programs(root, args.programs)
             print(json.dumps(summary, indent=2, allow_nan=False))

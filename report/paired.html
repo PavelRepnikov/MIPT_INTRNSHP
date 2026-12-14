@@ -32,13 +32,15 @@ select {padding:7px 10px;font-size:13px}
 button:focus-visible,select:focus-visible,[tabindex]:focus-visible,summary:focus-visible {outline:3px solid #0699ab;outline-offset:2px}
 button:hover,button[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--ink)}
 .scroll {overflow:auto;padding:3px 3px 6px;margin:6px -3px 4px}
+#results .scroll {padding-left:0;margin-left:0}
 table {border-collapse:collapse;text-align:right;width:100%;font-size:13px;white-space:nowrap}
 th,td {padding:6px 13px;border-bottom:1px solid #e6ecef}
 th:first-child,td:first-child {text-align:left;padding-left:1px}
 th:last-child,td:last-child {padding-right:1px}
 thead th {font-size:12px;font-weight:550;color:var(--muted)}
 #effect {font-size:14px;font-weight:600}
-#meaning {font-size:13px;color:var(--ink)}
+#meaning,#retention {font-size:13px;color:var(--ink)}
+#retention {font-weight:600;margin:6px 0}
 #seeds {margin:12px 0 2px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
 #seeds button {background:#f1f4f6;color:var(--muted);font:13px var(--mono);padding:9px 0;border:none}
 #seeds .grasp {background:#f9e3ce;color:#753509}
@@ -84,7 +86,8 @@ footer {padding:14px 2px}
   #groups td:last-child {font-weight:600}
   #seeds {grid-template-columns:repeat(6,minmax(0,1fr))}
   #seeds button {font-size:12px}
-  #matrix th:first-child {min-width:88px;font-size:12px}
+  #matrix th:first-child {min-width:74px;font-size:12px}
+  #matrix button {font-size:11px;min-width:65px}
 }
 </style>
 </head>
@@ -107,7 +110,7 @@ Planner experiments
 <tbody id="groups"></tbody>
 </table>
 </div>
-<p id="meaning"></p>
+<p id="retention"></p><p id="meaning"></p>
 <details><summary>How to read this comparison</summary>
 <p>Each parent received two new edits per permission, with the same feedback. Each fraction counts native successes over assigned trials. An unusable edit costs all its assignments. The interaction subtracts the unflagged grasp advantage from the flagged grasp advantage, weighting each parent equally. Differences are in percentage points (pp). Positive values favor grasp edits more in the flagged group. The result is exploratory.</p></details>
 </section>
@@ -120,6 +123,7 @@ Planner experiments
 <div class="row">
 <div id="who"><h2 id="parent"></h2><p id="why"></p></div>
 <select id="metric" aria-label="Replay measurement">
+<option value="wins">Native success vs. parent</option>
 <option value="gap">Closest distance (mm)</option>
 <option value="change">Change from original (mm)</option>
 <option value="stage">Milestones and outcome</option>
@@ -162,7 +166,18 @@ const nParents=nStay+nFlag;
 const phaseNames={parent:"Original",grasp:"Grasp",place:"Place"};
 const ratio=r=>r.assigned?r.successes+" / "+r.assigned:"—";
 const signed=(value,n=1)=>(value>0?"+":value<0?"−":"")+Math.abs(value).toFixed(n);
-const delta=value=>value==null?"—":signed(value*100)+" pp";
+const delta=value=>value==null?"—":signed(value*100,2)+" pp";
+function retention(){
+  const counts={grasp:{gains:0,losses:0},place:{gains:0,losses:0}};
+  for(const p of parents)for(const t of p.trials){
+    if(!t.index)continue;
+    const base=p.trials.find(v=>!v.index&&v.scene===t.scene);
+    if(t.success&&!base.success)counts[t.phase].gains++;
+    if(!t.success&&base.success)counts[t.phase].losses++;
+  }
+  const row=({gains,losses})=>gains+" recovered, "+losses+" lost";
+  show("retention","Grasp edits · "+row(counts.grasp)+"    /    Placement edits · "+row(counts.place));
+}
 function header(){
   show("meta",parents.length+" independent "+(parents.length===1?"search":"searches")+"  ·  "+
     nParents+" "+(nParents===1?"parent":"parents")+"  ·  "+
@@ -176,6 +191,7 @@ function header(){
       delta(estimates?.[k]?.difference.mean)].forEach((text,i)=>add(row,"td",text).dataset.label=labels[i]);
   }
   const floor=parents.every(p=>p.trials.every(t=>!t.success));
+  if(estimates)retention();
   show("meaning",!estimates?"The interaction is unavailable because scoring was interrupted.":
     floor?"No program completed insertion. Identical zero scores cannot establish equivalent edits.":
     estimates.ci95?"The parent bootstrap interval for the interaction runs from "+delta(estimates.ci95[0])+" to "+delta(estimates.ci95[1])+".":
@@ -186,6 +202,7 @@ function header(){
   show("digest",data.design);
 }
 const guide={
+  wins:"Each child is compared with the original on that layout. A gain recovers an original failure. A loss gives up an original success. A rejected edit counts as a failure.",
   gap:"Distance to the native success region for the peg head. Teal is closer than the original and amber is farther. A dash means no complete measurement.",
   change:"Each edited program minus the original on that layout. Negative values are closer. A dash means a complete pair was unavailable.",
   stage:"Furthest recorded milestone during a trial. Entry alone is insufficient for a native success. A dash indicates missing or unusable evidence.",
@@ -202,6 +219,12 @@ function compare(t,anchor){
   return available(t)&&available(anchor)?Math.round(100*t.mm)/100-Math.round(100*anchor.mm)/100:null;
 }
 function cell(t,anchor){
+  if($("metric").value==="wins"){
+    if(!t.index)return [t.success?"Win":"Fail",""];
+    if(t.success)return [anchor.success?"Retained":"Gained","better"];
+    if(anchor.success)return ["Lost","worse"];
+    return t.executed?["Fail",""]:["Skipped","skipped"];
+  }
   if(!available(t))return ["—","skipped"];
   const diff=compare(t,anchor);
   const tone=diff<0?"better":diff>0?"worse":"";
@@ -287,7 +310,13 @@ function table(p){
     }
   }
   show("guide",guide[$("metric").value]);
-  (selected||table.querySelector("button")).click();
+  const first=selected||table.querySelector("button");
+  first.click();
+  const scroller=table.parentElement;
+  const space=scroller.clientWidth-top.firstChild.offsetWidth;
+  const count=Math.max(1,Math.floor(space/first.parentElement.offsetWidth));
+  const index=Math.max(1,first.parentElement.cellIndex-Math.floor(count/2));
+  scroller.scrollLeft=top.cells[index].getBoundingClientRect().left-top.cells[1].getBoundingClientRect().left;
 }
 function choose(p,b){
   active=p;
@@ -301,7 +330,8 @@ function choose(p,b){
   }
   show("why","Proposal "+p.decision+"  ·  "+p.votes+" grasp votes in "+p.failures+
     " placement failures  ·  "+(p.flagged?"Flagged":p.inconclusive_only?"Unflagged, inconclusive checks":"Unflagged"));
-  focusCase=[0,p.trials[0].scene];
+  const example=p.trials.find(t=>t.success)||p.trials[0];
+  focusCase=[example.index,example.scene];
   $("video").open=false;
   $("review").open=false;
   table(p);
@@ -315,10 +345,11 @@ for(const p of parents){
   b.setAttribute("aria-label",b.title);
   b.setAttribute("aria-pressed","false");
   b.onclick=()=>choose(p,b);
-  if(!initial&&p.parent)initial=b;
+  if(!initial&&p.trials.some(t=>t.success))initial=b;
 }
 $("metric").onchange=()=>table(active);
-(initial||$("seeds").firstChild).click();
+initial=initial||$("seeds").querySelector("button:not(.empty)")||$("seeds").firstChild;
+initial.click();
 </script>
 </body>
 </html>

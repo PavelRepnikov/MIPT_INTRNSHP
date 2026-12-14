@@ -190,6 +190,11 @@ def verify_version(manifest):
     design = json.loads(_file(commit, f"experiments/configs/{name}.json"))
     if design != manifest["spec"]:
         raise ValueError(f"Different planned settings for {name}")
+    if name in {"peg-entry", "peg-mechanism"}:
+        plan = "FEASIBILITY_PLAN.md" if name == "peg-entry" else "MECHANISM_PLAN.md"
+        path = Path("experiments") / plan
+        if _file(commit, path) != (PROJECT / path).read_bytes():
+            raise ValueError(f"{plan} differs from the original study plan")
     files = _git("ls-tree", "-r", "--name-only", commit).decode().splitlines()
     extra = {"benchmarks/deepseek.py", "benchmarks/splits.py", "benchmarks/splits.json", "uv.lock"}
     search, manager = {}, {}
@@ -223,6 +228,9 @@ def check_order(design, receipt, journal):
     )
     if not history:
         raise ValueError("Missing publication commit for the paired results")
+    _git("merge-base", "--is-ancestor", revision, history + "^")
     if _file(history + "^", receipt.relative_to(PROJECT)) != receipt.read_bytes():
         raise ValueError("Predictions differ from the parent of the publication commit")
+    if _file(history, journal.relative_to(PROJECT)) != journal.read_bytes():
+        raise ValueError("Paired journal differs from its first publication")
     return history

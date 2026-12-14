@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Peg insertion · Discovery replay</title>
+<style>
+:root {--ink:#132e3e;--muted:#526773;--line:#d3dfe4;--sea:#006b64;--rust:#974b23;--mono:"Adwaita Mono","Liberation Mono",monospace}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:#f4f7f8;color:var(--ink);font:14px/1.48 "Adwaita Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,nav {max-width:1076px;padding:0 20px;margin:auto}
+header {background:white;border-bottom:1px solid var(--line)}
+nav,.row,.controls,.meter,article div {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav {min-height:54px;font-size:13px;font-weight:600}
+a {color:var(--sea);text-underline-offset:3px}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(27px,3vw,34px);line-height:1.13;letter-spacing:-.7px}
+h2,h3 {font-size:16px;letter-spacing:-.15px}
+p,small,footer {color:var(--muted)}
+main {margin:24px auto 40px}
+.row {margin-bottom:13px;gap:8px}
+label,button,select {font:inherit}
+select,button {border:1px solid #bdcdd5;border-radius:7px;background:white;color:var(--ink);padding:8px 12px;cursor:pointer;font-weight:600}
+select {max-width:100%}
+button:disabled {color:var(--muted);opacity:.54;cursor:default}
+button:not(:disabled):hover {border-color:var(--sea)}
+:focus-visible {outline:3px solid #e3a165;outline-offset:3px}
+#play {background:var(--sea);color:white;border-color:var(--sea);min-width:72px}
+.panel,article {background:white;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.panel {margin-top:12px;padding:15px 19px}
+#match {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#match.solo {grid-template-columns:minmax(0,520px)}
+video {width:100%;aspect-ratio:3/2;display:block;background:#182533}
+article div {padding:10px 14px;gap:6px}
+article a {font-size:13px}
+article strong {font-size:15px;color:var(--sea)}
+#anchor strong {color:var(--rust)}
+.controls {justify-content:flex-start;gap:8px}
+output {margin-left:auto;font:600 14px var(--mono)}
+input {width:100%;margin:0;accent-color:var(--sea);cursor:pointer}
+#chart {display:block;width:100%;height:90px;overflow:visible}
+.meter {color:var(--muted);font-size:12px;margin:9px 0 3px}
+#cursor {stroke:#172e3c;stroke-width:1.1}
+svg line,svg polyline {vector-effect:non-scaling-stroke;fill:none}
+svg polyline {stroke-width:2}
+#original {stroke:var(--rust);stroke-dasharray:6,3}
+#child {stroke:var(--sea)}
+#headline {margin-top:5px}
+#status {margin-top:6px;font-size:13px}
+#run {display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:12px 0}
+#run div {padding:8px 3px;text-align:center;border-radius:7px;background:#eff3f5;border:1px solid transparent;font-size:12px}
+#run b {display:block;font:600 15px var(--mono);margin:5px 0}
+#run div.win {background:#dff0ec;color:#035b56}
+#run div.current {border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+#run div.origin {border-color:var(--rust);border-style:dashed}
+footer {margin-top:13px;font-size:13px}
+@media (max-width:795px) {
+    #run {grid-template-columns:repeat(5,1fr)}
+    #match {gap:8px}
+    article div {padding:7px 10px}
+    article h2,article strong {font-size:14px}
+    article a {font-size:12px}
+}
+@media (max-width:575px) {
+    nav,main {padding:0 12px}
+    nav {font-size:12px;gap:5px}
+    main {margin-top:17px}
+    #match {grid-template-columns:1fr}
+    .panel {padding:12px}
+    #run {gap:4px}
+    #run div {font-size:11px}
+    .controls {gap:5px}
+    button,select {padding:7px 10px;font-size:13px}
+    #play {min-width:62px}
+    output {font-size:12px}
+    #jump {order:4}
+    #chart {height:72px}
+}
+</style>
+</head>
+<body>
+<header><nav><span>Motion planners &nbsp; / &nbsp; Development</span><a href="../searches.html">All searches ↗</a></nav></header>
+<main>
+<div class="row"><h1>Peg insertion replays</h1><select id="choice" aria-label="Successful proposal and layout"></select></div>
+<p id="headline"></p>
+<div id="match">
+<article id="solution">
+<div><h2></h2><a>View source</a></div>
+<video muted playsinline preload="auto" aria-label="Successful proposal"></video>
+<div><strong></strong><span></span></div>
+</article>
+<article id="anchor">
+<div><h2></h2><a>View source</a></div>
+<video muted playsinline preload="auto" aria-label="Parent on the same layout"></video>
+<div><strong></strong><span></span></div>
+</article>
+</div>
+<section class="panel" aria-label="Compare the two trajectories">
+<div class="controls">
+<button id="play" disabled>Play</button>
+<button id="prev" aria-label="Previous action">−1</button>
+<button id="next" aria-label="Next action">+1</button>
+<button id="jump">First change</button>
+<output for="scrub" id="step"></output>
+</div>
+<div class="meter"><span>Distance to native success (mm)</span><span id="key">Solid line for the proposal · dashed for the parent</span><span id="scale"></span></div>
+<svg id="chart" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-label="Distance by action. The solid teal line shows the successful program. Dashes show its parent." role="img">
+<line x1="0" x2="1000" y1="100" y2="100" stroke="#bcccd3"/>
+<line x1="0" x2="1000" y1="50" y2="50" stroke="#dce4e8"/>
+<polyline id="child"/><polyline id="original"/><line id="cursor" y1="0" y2="100"/>
+</svg>
+<input type="range" min="0" value="0" id="scrub" aria-label="Action number">
+<p id="status" role="status"></p>
+</section>
+<section class="panel">
+<h3 id="ledger"></h3>
+<div id="run"></div>
+<p id="validation"></p>
+</section>
+<footer>These clips show successful development episodes and available search parents. The replay holds each final frame when the other program runs longer. Distance is the shortest displacement of the peg head into the native acceptance region after each action. Only the evaluator sees this measurement. The cameras at right are the public views. The larger view is for replay only. <a href="trajectory.csv">Read the measurements</a>.</footer>
+<noscript>Open the adjacent MP4 and CSV files or enable JavaScript to compare recordings.</noscript>
+</main>
+<script type="application/json" id="data">__INSERTIONS__</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const {runs, total, sizes, clips, gap} = JSON.parse(get("data").textContent);
+const winners = Object.keys(clips).filter(k => clips[k].panels.length);
+const hz = 20;
+let displayed = [], frame = 0, last = 0, raf = null;
+const videoOf = side => side.card.querySelector("video");
+
+function still() {
+    cancelAnimationFrame(raf);
+    raf = null;
+    get("play").textContent = "Play";
+    for (const side of displayed) videoOf(side).pause();
+}
+function update(value, seek) {
+    frame = Math.min(last, Math.max(0, value));
+    get("scrub").value = frame;
+    get("step").textContent = "Action " + frame + " / " + last;
+    get("prev").disabled = frame === 0;
+    get("next").disabled = frame === last;
+    for (const field of ["x1", "x2"]) get("cursor").setAttribute(field, frame * 1000 / last);
+    for (const {key, card} of displayed) {
+        const video = card.querySelector("video");
+        const i = Math.min(frame, clips[key].actions);
+        if (seek && video.readyState >= 1) video.currentTime = (i + 0.25) / hz;
+        card.querySelector("span").textContent = i ? gap[key][i-1].toFixed(2) + " mm" : "Reset";
+    }
+}
+function go(value) {
+    still();
+    update(value, true);
+}
+function tick() {
+    const time = Math.max(...displayed.map(side => videoOf(side).currentTime));
+    update(Math.floor(time * hz + 0.001), false);
+    if (frame === last) still();
+    else raf = requestAnimationFrame(tick);
+}
+function play() {
+    if (get("play").disabled) return;
+    if (raf !== null) return go(frame);
+    if (frame === last) go(0);
+    get("play").textContent = "Pause";
+    for (const side of displayed) {
+        if (frame >= clips[side.key].actions) continue;
+        videoOf(side).play().catch(error => {
+            if (error.name !== "AbortError") {
+                still();
+                get("status").textContent = "Playback blocked. Open the MP4 files beside this page.";
+            }
+        });
+    }
+    raf = requestAnimationFrame(tick);
+}
+
+function show(key, card, title) {
+    const record = clips[key];
+    const [seed, slot] = key.split("-");
+    card.querySelector("h2").textContent = title + " " + slot;
+    card.querySelector("a").href = seed + "-" + slot + ".py.txt";
+    const won = record.outcome === "success";
+    const outcome = record.outcome === "truncated" ? "Horizon reached" : record.outcome;
+    card.querySelector("strong").textContent =
+        (won ? "Success" : outcome) + " · " + record.actions + " actions";
+    const side = {key, card};
+    displayed.push(side);
+    const video = videoOf(side);
+    video.onloadedmetadata = () => {
+        if (displayed.every(s => videoOf(s).readyState >= 1)) {
+            get("play").disabled = false;
+            update(frame, true);
+        }
+    };
+    video.onerror = () => {
+        still();
+        get("play").disabled = true;
+        get("status").textContent = "Video unavailable. Keep this page next to its MP4 files.";
+    };
+    video.src = key + ".mp4";
+}
+function ledger(seed, slot, parent) {
+    const run = runs[seed];
+    get("ledger").textContent = "Search " + seed + " · native successes on " + sizes.search + " layouts";
+    get("run").replaceChildren();
+    for (const proposal of run.proposals) {
+        const cell = document.createElement("div");
+        const first = document.createElement("span");
+        const value = document.createElement("b");
+        const description = document.createElement("span");
+        first.textContent = proposal.id + (proposal.parent ? " ← " + proposal.parent : "");
+        value.textContent = proposal.status === "evaluated" ? proposal.wins + "/" + sizes.search : "—";
+        description.textContent = proposal.status !== "evaluated" ? proposal.status :
+            (proposal.change === "initialize" ? "founder" : proposal.change);
+        cell.classList.toggle("win", proposal.wins > 0);
+        cell.classList.toggle("current", proposal.id === +slot);
+        cell.classList.toggle("origin", proposal.id === +parent);
+        cell.append(first, value, description);
+        get("run").append(cell);
+    }
+    const checks = run.validation.map(([at, id, n]) =>
+        "At " + at + ", proposal " + id + " scored " + n + "/" + sizes.validation + " on validation.");
+    get("validation").textContent = checks.join(" ") + " The selected proposal (" + run.selected +
+        ") scored " + run.research + "/" + sizes.research + " on research layouts. Arrows point to parents.";
+}
+function choose(key) {
+    still();
+    get("choice").value = key;
+    get("play").disabled = true;
+    displayed = [];
+    const {parent, first_changed_action: first, panels, milestones} = clips[key];
+    const [seed, slot, scene] = key.split("-");
+    const label = panels.join(" and ").replaceAll("validation-", "validation at checkpoint ");
+    get("headline").textContent = "Layout " + scene + " on the " + label + " panel. " +
+        Object.keys(runs).length + " of " + total + " searches had a native success on a development panel.";
+    show(key, get("solution"), "Proposal");
+    if (parent) show(parent, get("anchor"), "Parent");
+    get("anchor").hidden = !parent;
+    get("key").hidden = !parent;
+    get("match").classList.toggle("solo", !parent);
+    last = Math.max(...displayed.map(s => clips[s.key].actions));
+    const top = 100 * Math.ceil(Math.max(1, ...displayed.flatMap(s => gap[s.key])) / 100);
+    const points = k => k ? gap[k].map((d,i) => [(i+1)*1000/last, 100*(1-d/top)].join(",")).join(" ") : "";
+    get("child").setAttribute("points", points(key));
+    get("original").setAttribute("points", points(parent));
+    get("scale").textContent = "0 – " + top + " mm";
+    get("scrub").max = last;
+    get("jump").hidden = !first;
+    get("jump").onclick = () => go(first);
+    const prefix = clips[key].identical_actions ? "The edit left every command unchanged. " :
+        first ? "First different command at action " + first + ". " :
+        (clips[key].operation === "initialize" ? "Initial program. " : "No matched edit on this panel. ");
+    get("status").textContent = prefix +
+        (milestones.entered ? "The evaluator detected entry at action " + milestones.entered + ". " : "") +
+        "Recorded at " + hz + " Hz.";
+    ledger(seed, slot, parent?.split("-")[1]);
+    update(0, false);
+}
+for (const key of winners) {
+    const [seed, slot, scene] = key.split("-");
+    const label = clips[key].panels[0].split("-")[0];
+    get("choice").add(new Option("Search " + seed + " · proposal " + slot + " · " + label + " " + scene, key));
+}
+get("choice").onchange = e => {
+    location.hash = e.target.value;
+};
+get("scrub").oninput = e => go(Number(e.target.value));
+get("play").onclick = play;
+get("prev").onclick = () => go(frame-1);
+get("next").onclick = () => go(frame+1);
+window.addEventListener("keydown", e => {
+    if (/^(SELECT|BUTTON|INPUT|A)$/.test(e.target.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === " ") play();
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") go(frame + (e.key === "ArrowLeft" ? -1 : 1));
+    else return;
+    e.preventDefault();
+});
+function loadClip() {
+    const hash = location.hash.slice(1);
+    choose(winners.includes(hash) ? hash : winners[0]);
+}
+window.addEventListener("hashchange", loadClip);
+loadClip();
+</script>
+</body>
+</html>
