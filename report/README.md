@@ -196,6 +196,23 @@ uv run --locked python -m report.assembly "$data/object-discovery.tar.xz" \
 Use `--videos runs/assembly-replays` to render all four recordings in a new directory. Use `--output runs/assembly-fit.csv` in place of `--reference` and its path for a fresh table. Offline verification checks case coverage, first-event and loss times, and the identity of each state. Only physics replay can check the measurements against those states.
 
 
+## Transfer to the other development layouts
+
+The [supplementary plan](../experiments/TRANSFER_PLAN.md) specifies how we selected programs from the Step 8 journal. The [frozen list](../experiments/designs/transfer.json) includes the 24 original searches, even those where all three snapshots correspond to the same program. All source comes from the original proposals. Program verification, measurement and replay require no provider token.
+
+Follow [the schedule instructions](../experiments/TRANSFER_PLAN.md#reproduce-the-schedule) to reconstruct the schedule or start the development panel with the simulator. The following commands take the resulting journal as input. They verify the original assignments, reset frames, program hashes, measurements and costs, write a portable copy into a new directory and then execute all recorded programs again. The last line renders the first gain and loss, when present, for each of the three lineages with an original search win.
+
+```bash
+uv run --locked python -m report.transfer_audit publish runs/transfer runs/portable
+uv run --locked python -m report.transfer_replay --source runs/portable \
+  --output runs/transfer-checks.json --work runs/transfer-replays
+uv run --locked python -m report.transfer_replay --source runs/portable \
+  --videos runs/transfer-clips
+```
+
+The [audit](transfer_audit.py) recomputes role scores from episode files, including repeated use of one program and assignments with no saved result. The [analysis](transfer_stats.py) treats search seeds and layouts as paired across roles. The [replay](transfer_replay.py) skips a program on resume only after verifying its completed checkpoint against its source, code version and the expected trajectories. The resume directory is for checks you run yourself. Use an empty one for independent verification.
+
+
 ## Sensitivity to layout choice
 
 The original intervals resample paired search seeds while holding the eight scoring layouts fixed. We asked two additional questions after observing the results. How much does the mean change when we remove each layout in turn? How much does the spread change when we resample both seeds and layouts? All numbers below are differences in percentage points, first method minus second.
