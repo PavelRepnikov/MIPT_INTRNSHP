@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Peg insertion · Transfer across layouts</title>
+<style>
+:root {--ink:#172e3c;--mute:#4d6370;--rule:#d3dfe4;--sea:#006b64;--blue:#3058ad;--rust:#99430b;--bg:#f4f7f8}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {font:14px/1.48 "Adwaita Sans",Arial,sans-serif;font-variant-numeric:tabular-nums;margin:0;color:var(--ink);background:var(--bg)}
+nav,main {max-width:1170px;margin:auto;padding:0 20px}
+header {background:white;border-bottom:1px solid var(--rule)}
+nav,section,.row,.links,.compare,.legend {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav {min-height:54px;font-size:13px;font-weight:600;gap:4px 16px}
+.links {gap:16px}
+a {color:var(--sea);text-underline-offset:3px}
+h1,h2,h3,p {margin:0}
+main {padding-top:23px;padding-bottom:38px}
+h1 {letter-spacing:-.7px;font-size:clamp(26px,3vw,34px);line-height:1.16}
+h2 {font-size:18px}
+h3 {font-size:15px}
+p,small,footer {color:var(--mute)}
+main>p {font-size:14.5px;max-width:895px;margin:6px 0 16px}
+select,button {border:1px solid #bacbd4;border-radius:6px;background:white;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:7px 10px}
+button:disabled {opacity:.48;cursor:default}
+button:hover:enabled,select:hover {border-color:var(--sea);color:var(--sea)}
+:focus-visible {outline:3px solid #3176c9;outline-offset:3px;z-index:3}
+#basis button[aria-pressed=true] {border-color:var(--sea);background:var(--sea);color:white}
+.compare {gap:5px;font-size:13px}
+.overview,aside,article,.trial {border:1px solid var(--rule);border-radius:11px;background:white;min-width:0}
+.overview {margin:16px 0;padding:16px 19px}
+.numbers {display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 12px}
+.numbers strong {line-height:1.18;font-size:25px;letter-spacing:-.5px;display:block;margin:4px 0}
+.numbers label,.numbers p {font-size:13px}
+.numbers label {font-weight:600;display:block}
+.numbers>div {padding:0 15px;border-left:1px solid var(--rule)}
+.numbers>div:first-child {padding-left:0;border-left:0}
+.numbers>div:last-child {padding-right:0}
+#explanation {font-size:13px;border-top:1px solid var(--rule);padding-top:10px}
+.panes {display:grid;grid-template-columns:265px 1fr;gap:16px;align-items:start}
+aside {padding:11px 9px 10px;overflow:hidden}
+.titles,aside button {display:grid;grid-template-columns:1fr 1fr .85fr 1fr;width:100%;text-align:right;padding:6px 7px;line-height:1.4;border:1px solid transparent;font-size:13px}
+.titles {font-size:12px;color:var(--mute);font-weight:bold;padding-bottom:10px}
+.titles span:first-child,aside button span:first-child {text-align:left}
+aside button span:first-child {font-weight:bold}
+aside button {font-weight:500;cursor:pointer;border-radius:5px}
+aside button:nth-child(odd) {background:#f5f8fa}
+aside button[aria-pressed=true] {background:#e2f5ee;border-color:var(--sea);color:var(--sea)}
+aside button span:last-child {font-weight:bold}
+.increase {color:var(--sea)}
+.decrease {color:var(--rust)}
+.equal {color:var(--mute)}
+article {padding:16px 19px}
+.chooser {display:none}
+#description,article .legend {font-size:13px}
+#description {margin:3px 0 10px}
+.legend {justify-content:flex-start;gap:5px}
+.legend span {border-radius:4px;padding:3px 7px;font-weight:600}
+#matrix {display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin-top:12px}
+#matrix button {font-size:13px;font-weight:600;line-height:1.25;padding:7px 0;border-radius:5px;border:1px solid transparent}
+#matrix [aria-pressed=true] {box-shadow:0 0 0 2px var(--ink)}
+#matrix button:hover {border-color:var(--ink)}
+#matrix .gain,.gain {background:#c9f0e2;color:#005143}
+#matrix .loss,.loss {background:#ffe5cf;color:#883707}
+#matrix .retained,.retained {background:#dce7ff;color:#203e8d}
+#matrix .neither,.neither {background:#eff3f6;color:#415c6b}
+#matrix .unknown,.unknown {background:repeating-linear-gradient(45deg,#f3f4f5,#f3f4f5 4px,#e6eaef 4px,#e6eaef 6px);color:var(--mute)}
+#matrix button b {font-weight:700}
+.matrixhint {font-size:12.5px;margin:8px 0}
+#example {font-size:13px;max-width:100%}
+#episode {margin:16px 0 11px;padding-top:14px;border-top:1px solid var(--rule)}
+#match {font-size:13px;color:var(--mute);font-weight:600}
+#motion {font-size:13px;margin:-4px 0 13px}
+#sync {margin-bottom:13px;color:var(--mute);font-size:13px}
+#sync button {padding:5px 9px}
+#play {background:var(--sea);color:white;min-width:76px;border-color:var(--sea)}
+#seek {flex:1;min-width:100px;accent-color:var(--sea);cursor:pointer}
+#step {font-size:12px;min-width:118px;text-align:right}
+.cards {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.trial {border-radius:8px}
+.trial h3,.trial>p,.trial details {padding:10px 12px}
+.trial h3 {border-bottom:1px solid var(--rule);background:#f7f9fa;border-radius:8px 8px 0 0}
+.trial>p {font-size:13px;line-height:1.65}
+.win {color:#006458;font-weight:bold}
+video {width:100%;display:block;aspect-ratio:3/2;background:#112e3d}
+summary {cursor:pointer;font-size:13px;color:var(--sea);font-weight:600}
+.trial details {border-top:1px solid var(--rule)}
+code,pre {font-family:"Adwaita Mono","Liberation Mono",monospace;font-size:12px}
+code {font-size:11px;overflow-wrap:anywhere;display:block}
+pre {padding:12px;background:#f4f7f8;line-height:1.55;border-radius:4px;color:#0f3040;max-height:380px;overflow:auto;tab-size:4}
+#source {margin-top:11px}
+#source summary {font-size:14px}
+#source select {margin-top:8px;font-size:13px;max-width:100%}
+footer {padding:17px 0 0;font-size:13px}
+@media(max-width:1000px){
+  .panes {grid-template-columns:221px minmax(0,1fr);gap:10px}
+  article {padding:14px 12px}
+  .titles,aside button {padding:5px 2px;font-size:12px}
+  #matrix button {font-size:12px}
+  .numbers strong {font-size:22px}
+}
+@media(max-width:840px){
+  nav,main {max-width:750px}
+  .panes {grid-template-columns:1fr}
+  aside {display:none}
+  .chooser {display:block}
+  #picker {max-width:100%;font-size:13px}
+  .numbers {grid-template-columns:1fr 1fr;row-gap:14px}
+  .numbers>div:nth-child(3){padding-left:0;border-left:0}
+  .numbers>div:nth-child(2){padding-right:0}
+  .overview {padding:13px 15px}
+}
+@media(max-width:580px){
+  nav,main {padding-left:12px;padding-right:12px}
+  nav {padding-top:8px;padding-bottom:9px}
+  .links {gap:12px}
+  #matrix {grid-template-columns:repeat(8,minmax(0,1fr))}
+  #matrix button b {font-size:10px}
+  .numbers>div {padding:0 10px}
+  .numbers strong {font-size:19px}
+  .numbers label,.numbers p,#explanation,#description,.legend span {font-size:12px}
+  .overview {padding:12px}
+  .cards {grid-template-columns:1fr}
+  #basis {justify-content:flex-start}
+  #example {font-size:12px}
+}
+@media(max-width:380px){
+  #matrix {gap:3px}
+  #matrix button {font-size:11px}
+  #matrix button b {font-size:9px}
+  .numbers strong {font-size:17px}
+}
+</style>
+</head>
+<body>
+<header><nav><b>Robot motion planners &nbsp; / &nbsp; Peg insertion</b><div class="links"><a href="../discovery/insertions/index.html">Search wins</a><a href="../discovery/paired/index.html">Paired edits</a><a href="../../../report/development.pdf">Paper</a><a href="episodes.csv" download>Data CSV</a></div></nav></header>
+<main>
+<div class="row"><h1>Did the search gains transfer?</h1>
+<div id="basis" class="compare" role="group" aria-label="Compare the final leader with">
+<button id="founder" aria-pressed="true">Final vs founder</button>
+<button id="selected" aria-pressed="false">Final vs selected</button>
+</div></div>
+<p>DeepSeek wrote all the programs in 24 independent searches. We tested the frozen leaders on 104 other development layouts. Each program ran once per layout, even when it filled several roles.</p>
+<div class="overview">
+<div class="numbers">
+<div><label id="baseName"></label><strong id="baseWins"></strong><p id="baseRate"></p></div>
+<div><label>Final leader</label><strong id="finalWins"></strong><p id="finalRate"></p></div>
+<div><label>Change in success</label><strong id="effect"></strong><p id="effectNote"></p></div>
+<div><label>Gained / lost</label><strong id="counts"></strong><p id="retained"></p></div>
+</div>
+<p id="explanation"></p>
+</div>
+<div class="panes">
+<aside><div class="titles"><span>Search</span><span id="head"></span><span>Final</span><span>Net</span></div>
+<div id="list" aria-label="Success counts by search"></div></aside>
+<article>
+<div class="row"><h2 id="title"></h2>
+<div class="chooser"><select id="picker" aria-label="Choose search"></select></div>
+<select id="example" aria-label="Watch matched examples"></select></div>
+<p id="description"></p>
+<div class="legend" id="legend"></div>
+<div id="matrix" role="group" aria-label="Layouts from low to high seed"></div>
+<p class="matrixhint">Select a layout to inspect both executions. A number identifies its development seed. Videos are available for the examples in the menu.</p>
+<div class="row" id="episode"><h2 id="which"></h2><span id="match"></span></div>
+<p id="motion"></p>
+<div class="row" id="sync" hidden>
+<button id="play" disabled>Play both</button>
+<button id="prev" aria-label="Previous command">−1</button>
+<button id="next" aria-label="Next command">+1</button>
+<button id="change">First change</button>
+<input type="range" min="0" max="100" step="1" value="0" id="seek" aria-label="Command number">
+<output id="step" for="seek"></output>
+</div>
+<div class="cards" id="records"></div>
+<details id="source"><summary>Read generated programs</summary>
+<select id="version" aria-label="Program version"></select>
+<pre id="code" tabindex="0"></pre></details>
+</article>
+</div>
+<footer>Founder means the archive leader after three initial replies. Selected means the leader advanced by validation. All ties went to the earlier checkpoint at five replies. Final means the highest ranked program after ten replies. The later leader had more search budget. This development comparison cannot determine whether edits beat the same number of fresh samples. <span id="footer"></span></footer>
+</main>
+<script type="application/json" id="results">__TRANSFER_DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {scenes,jobs,stats,programs,videos,motion}=JSON.parse($("results").textContent);
+const names={founder:"Founder",selected:"Selected",final:"Final"};
+const tags={gain:["+","Gained"],loss:["−","Lost"],retained:["✓","Both"],neither:["","Neither"],unknown:["?","Missing"]};
+const labels={policy_error:"Program error",policy_timeout:"Timed out",truncated:"Horizon reached",success:"Success",missing:"No record",invalid_action:"Invalid action"};
+const signed=(n,d=0)=>(n>0?"+":"")+n.toFixed(d).replace("-","−");
+const count=n=>n.toLocaleString("en-US");
+const pp=v=>signed(v,2)+" pp";
+function make(parent,tag,text="",className=""){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  if(className)node.className=className;
+  parent.append(node);
+  return node;
+}
+function option(parent,value,text){
+  make(parent,"option",text).value=value;
+}
+function classification(before,after){
+  if(before==="missing"||after==="missing")return "unknown";
+  if(before==="success")return after==="success"?"retained":"loss";
+  return after==="success"?"gain":"neither";
+}
+let basis="founder",job,layout;
+function rollup(key){
+  const trials=programs[key].samples;
+  const n=trials.filter(t=>t[0]==="success").length;
+  return {n,text:n+(trials.some(t=>t[0]==="missing")?"*":"")};
+}
+function overview(){
+  const cmp=stats.comparisons["final_minus_"+basis];
+  $("baseName").textContent=names[basis]+" leader";
+  $("head").textContent=names[basis];
+  for(const name of ["founder","selected"])$(name).setAttribute("aria-pressed",name===basis);
+  for(const [key,role] of [["base",basis],["final","final"]]){
+    const r=stats.roles[role];
+    $(key+"Wins").textContent=r.successes+" / "+count(r.executed);
+    $(key+"Rate").textContent=(r.executed?(100*r.successes/r.executed).toFixed(2)+"%":"No executions")+
+      " · "+r.win_searches.length+(r.win_searches.length===1?" search":" searches")+" with a win";
+  }
+  $("effect").textContent=cmp.incomplete?"Bounded":pp(cmp.difference_pp);
+  $("effectNote").textContent=cmp.changed_program+" searches changed leader";
+  $("counts").textContent=cmp.recovered+" / "+cmp.lost;
+  $("retained").textContent=cmp.retained+" wins retained";
+  const expl=cmp.incomplete?
+    "Rates use recorded trials. "+cmp.incomplete+" pairs have missing data. Full difference bounds run from "+
+    pp(cmp.difference_bounds_pp[0])+" to "+pp(cmp.difference_bounds_pp[1])+". An asterisk marks an incomplete count.":
+    "The 95% resampling interval for the difference runs from "+pp(cmp.crossed_interval_pp[0])+
+    " to "+pp(cmp.crossed_interval_pp[1])+" when both searches and layouts vary. Differences are in percentage points.";
+  $("explanation").textContent=expl;
+  $("list").replaceChildren();
+  $("picker").replaceChildren();
+  for(const current of jobs){
+    const a=rollup(current[basis]), b=rollup(current.final), delta=b.n-a.n;
+    const label=current.seed+" · "+a.text+" → "+b.text+" wins";
+    const button=make($("list"),"button");
+    button.setAttribute("aria-label","Search "+label);
+    button.dataset.seed=current.seed;
+    make(button,"span",current.seed);
+    make(button,"span",a.text);
+    make(button,"span",b.text);
+    make(button,"span",a.text.includes("*")||b.text.includes("*")?"—":signed(delta),
+        delta>0?"increase":delta<0?"decrease":"equal");
+    button.onclick=()=>choose(current);
+    option($("picker"),current.seed,label);
+  }
+  $("footer").textContent=count(stats.executions.executed)+" executions of "+stats.policy_count+
+     " programs. See the data file for the full ledger.";
+}
+let current=[],last=0,frame=0,animation=null;
+function pause(){
+  cancelAnimationFrame(animation);
+  animation=null;
+  for(const v of current)v.pause();
+  $("play").textContent="Play both";
+}
+function setFrame(n){
+  frame=Math.max(0,Math.min(last,n));
+  $("seek").value=frame;
+  $("step").textContent="Command "+frame+" / "+last;
+  $("prev").disabled=frame===0;
+  $("next").disabled=frame===last;
+}
+function seek(n){
+  pause();
+  setFrame(n);
+  for(const v of current){
+    if(v.readyState>=1)v.currentTime=(Math.min(frame,Number(v.dataset.last))+0.12)/20;
+  }
+}
+function tick(){
+  const slowest=Math.min(...current.map(v=>(v.ended || (v.paused && frame>=Number(v.dataset.last)))?last:Math.floor(v.currentTime*20+0.001)));
+  setFrame(slowest);
+  if(frame===last)seek(last);
+  else animation=requestAnimationFrame(tick);
+}
+function mediaError(){
+  pause();
+  $("play").disabled=true;
+  $("step").textContent="Open the clips beside this file.";
+  for(const v of current)v.controls=true;
+}
+$("play").onclick=()=>{
+  if(animation!==null)return seek(frame);
+  if(frame===last)seek(0);
+  $("play").textContent="Pause";
+  for(const v of current){
+    if(Number(v.dataset.last)<=frame)continue;
+    v.playbackRate=0.5;
+    v.play().catch(e=>{if(e.name!=="AbortError" && current.includes(v))mediaError();});
+  }
+  animation=requestAnimationFrame(tick);
+};
+$("prev").onclick=()=>seek(frame-1);
+$("next").onclick=()=>seek(frame+1);
+$("seek").oninput=()=>seek(Number($("seek").value));
+function setup(data){
+  current=Array.from($("records").querySelectorAll("video"));
+  $("sync").hidden=current.length!==2;
+  if(!current.length)return;
+  if(current.length===1){current[0].controls=true;return;}
+  $("play").disabled=true;
+  last=Math.max(...current.map(v=>Number(v.dataset.last)));
+  $("seek").max=last;
+  $("change").hidden=!data?.[8];
+  if(data?.[8])$("change").onclick=()=>seek(data[8]);
+  setFrame(0);
+  for(const v of current){
+    v.onloadedmetadata=()=>{
+      if(current.includes(v) && current.every(t=>t.readyState>=1 && !t.error)){
+        $("play").disabled=false;
+        seek(frame);
+      }
+    };
+    v.onerror=()=>{if(current.includes(v))mediaError();};
+  }
+}
+function card(role,i,data){
+  const key=job[role], prog=programs[key];
+  const [outcome,steps,lifted,entered,trace]=prog.samples[i];
+  const panel=make($("records"),"div","","trial");
+  make(panel,"h3",names[role]+" · Proposal "+key.split("-")[1]);
+  const clip=key+"-"+layout+".mp4";
+  if(Object.hasOwn(videos,clip)){
+    const video=make(panel,"video");
+    video.setAttribute("aria-label",names[role]+" on layout "+layout);
+    video.dataset.last=steps;
+    video.preload="auto";
+    video.muted=true;
+    video.playsInline=true;
+    video.src="clips/"+clip;
+  }
+  const p=make(panel,"p");
+  make(p,"strong",labels[outcome]||outcome,outcome==="success"?"win":"");
+  if(steps!==null){
+    p.append(" · "+steps+" commands");
+    make(p,"br");
+    const pos=role==="final"?1:0;
+    const lift=data?.[2+pos],entry=data?.[4+pos];
+    p.append((lift?"Lift at "+lift:lifted?"Lifted":"No lift")+" · "+
+      (entry?"Entry at "+entry:entered?"Entered opening":"No entry"));
+  }
+  const d=make(panel,"details");
+  make(d,"summary","Program and trace hashes");
+  for(const [name,value] of [["Program",prog.policy],["Execution",trace],["Video",videos[clip]]]){
+    if(value){
+      make(d,"small",name);
+      make(d,"code",value);
+    }
+  }
+}
+function inspect(scene){
+  pause();
+  layout=scene;
+  const index=scenes.indexOf(scene);
+  for(const [j,btn] of Array.from($("matrix").children).entries())btn.setAttribute("aria-pressed",j===index);
+  const a=programs[job[basis]].samples[index],b=programs[job.final].samples[index];
+  $("which").textContent="Layout "+scene;
+  $("match").textContent=job[basis]===job.final?"Same program in both roles":
+    ({gain:"Final leader gained this layout",loss:"Final leader lost this layout",retained:"Both solved",neither:"Neither solved",unknown:"Incomplete pair"})[classification(a[0],b[0])];
+  const info=motion[[job.seed,basis,scene].join("-")];
+  $("motion").hidden=!info;
+  if(info){
+    const [changed,fit,,,,,prefix,same,first]=info;
+    const opening={initial:"Opening estimated at reset.",square_only:"Only the square fit returned a target at reset.",no_opening:"No opening found at reset.",missing_peg:"No peg found at reset."};
+    const notes=[opening[fit]];
+    if(changed)notes.push(changed.includes(" ")?"The functions differ in "+changed.split(" ").join(", ")+".":"Only "+changed+" changed.");
+    if(same)notes.push("All commands matched.");
+    else if(first)notes.push("First different command at "+first+".");
+    if(!same && prefix===1)notes.push("Motion matched through lift.");
+    $("motion").textContent=notes.join(" ");
+  }
+  $("records").replaceChildren();
+  card(basis,index,info);
+  card("final",index,info);
+  setup(info);
+  const e=stats.examples.findIndex(x=>x[1]===job[basis]&&x[2]===job.final&&x[3]===layout);
+  $("example").value=e<0?"":String(e);
+}
+function displayCode(){
+  const item=programs[$("version").value];
+  $("code").textContent=item.code;
+  $("code").scrollTop=0;
+}
+function choose(next,scene=null){
+  job=next;
+  $("picker").value=String(job.seed);
+  for(const b of $("list").children)b.setAttribute("aria-pressed",Number(b.dataset.seed)===job.seed);
+  $("title").textContent="Search "+job.seed;
+  const u=job[basis],v=job.final;
+  const score=k=>rollup(k).text+(rollup(k).text==="1"?" win":" wins");
+  $("description").textContent=names[basis]+" "+score(u)+" · Final "+score(v)+" · "+
+    (u===v?"The same program fills both roles.":"Proposal "+u.split("-")[1]+" compared with proposal "+v.split("-")[1]+".");
+  $("version").replaceChildren();
+  for(const k of new Set([u,v,job.selected,job.founder])){
+    const carried=Object.keys(names).filter(r=>job[r]===k).map(r=>names[r]).join(" / ");
+    option($("version"),k,carried+" · Proposal "+k.split("-")[1]);
+  }
+  displayCode();
+  $("matrix").replaceChildren();
+  const states=scenes.map((s,i)=>classification(programs[u].samples[i][0],programs[v].samples[i][0]));
+  for(const [i,state] of states.entries()){
+    const btn=make($("matrix"),"button","",state);
+    btn.title="Layout "+scenes[i]+" · "+tags[state][1];
+    btn.setAttribute("aria-label",btn.title);
+    make(btn,"b",tags[state][0]);
+    btn.append(String(scenes[i]));
+    btn.onclick=()=>inspect(scenes[i]);
+  }
+  $("legend").replaceChildren();
+  for(const [kind,[symbol,label]] of Object.entries(tags)){
+    const n=states.filter(t=>t===kind).length;
+    if(n || kind!=="unknown")make($("legend"),"span",symbol+" "+label+" "+n,kind);
+  }
+  const first=["gain","loss","retained","unknown"].map(k=>states.indexOf(k)).find(i=>i>=0);
+  inspect(scene??scenes[first??0]);
+}
+function swap(key){
+  basis=key;
+  overview();
+  choose(job,layout);
+}
+function example(i){
+  const [,before,,scene]=stats.examples[i];
+  basis="founder";
+  overview();
+  choose(jobs.find(j=>j.founder===before),scene);
+}
+option($("example"),"","Matched videos");
+for(const [i,[kind,before,,scene]] of stats.examples.entries()){
+  option($("example"),i,before.split("-")[0]+" · "+(kind==="recovered"?"Gain":"Loss")+" on "+scene);
+}
+$("example").hidden=!stats.examples.length;
+if(!stats.examples.length) document.querySelector(".matrixhint").textContent="Select a layout to inspect both executions. A number identifies its development seed.";
+$("example").onchange=()=>{
+  if($("example").value!=="")example(Number($("example").value));
+};
+$("version").onchange=displayCode;
+$("picker").onchange=()=>choose(jobs.find(j=>j.seed===Number($("picker").value)));
+$("founder").onclick=()=>swap("founder");
+$("selected").onclick=()=>swap("selected");
+function start(){
+  const [seed,scene,initial]=location.hash.slice(1).split("-");
+  const group=jobs.find(j=>String(j.seed)===seed);
+  if(group && scenes.includes(Number(scene))){
+    basis=initial==="selected"?"selected":"founder";
+    overview();
+    choose(group,Number(scene));
+    return;
+  }
+  const high=stats.comparisons.final_minus_founder.by_search.reduce((a,b)=>
+      b.recovered.length>a.recovered.length?b:a);
+  const target=stats.examples.findIndex(c=>c[1]===high.before);
+  if(stats.examples.length)example(Math.max(0,target));
+  else {overview();choose(jobs[0]);}
+}
+window.addEventListener("hashchange",start);
+start();
+</script>
+</body>
+</html>

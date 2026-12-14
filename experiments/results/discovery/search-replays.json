@@ -1,0 +1,621 @@
+{
+  "studies": {
+    "assembly-probe": {
+      "id": "assembly-probe",
+      "original": "68d679b4d3ce93eb13a45d87273eb6724c0c22956bff4528a1967bafc4150a9d",
+      "jobs": [
+        {
+          "job": "ThreePieceAssembly_D2/601/unrestricted",
+          "episodes": 8,
+          "actions": 8000,
+          "state_hashes": 8008,
+          "successes": 0,
+          "trace_sha256": "590883760fd036024324c98ad768ec438091d75bf932bd13f902046314c5b662"
+        }
+      ],
+      "totals": {
+        "episodes": 8,
+        "actions": 8000,
+        "state_hashes": 8008,
+        "successes": 0
+      },
+      "simulation_s": 124.451
+    },
+    "peg-entry": {
+      "id": "peg-entry",
+      "original": "2a2b11bbb7648df2b4c39f607e77c332634be1950e77cb95eff764d01b51ae7e",
+      "jobs": [
+        {
+          "job": "PegInsertionSide-v1/701/phase",
+          "episodes": 76,
+          "actions": 7600,
+          "state_hashes": 7676,
+          "successes": 0,
+          "trace_sha256": "204c7822b109a9258c3eb6b19d643b6b44f5766240841ef28ac35e1002c86a84"
+        },
+        {
+          "job": "PegInsertionSide-v1/702/phase",
+          "episodes": 60,
+          "actions": 6000,
+          "state_hashes": 6060,
+          "successes": 0,
+          "trace_sha256": "bfb97d36bec66b2a52b33dbbc7e088f0f80eec19e36b184e373068d95d9aced5"
+        },
+        {
+          "job": "PegInsertionSide-v1/703/phase",
+          "episodes": 76,
+          "actions": 7600,
+          "state_hashes": 7676,
+          "successes": 0,
+          "trace_sha256": "12d5beb65dd4a27aa5467013a1cc9d8d29951ea2c4d8bd0d8fbc073ec1559706"
+        }
+      ],
+      "totals": {
+        "episodes": 212,
+        "actions": 21200,
+        "state_hashes": 21412,
+        "successes": 0
+      },
+      "simulation_s": 254.257
+    },
+    "peg-patch": {
+      "id": "peg-patch",
+      "original": "641b44235fd6840b18b2c3a08add14f938aa891bb6196efece1836127f3af361",
+      "jobs": [
+        {
+          "job": "PegInsertionSide-v1/710/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "bfd1d2554a946f4fdebf55466d1588ed90e49ce4574f26d5c7ad8a5065e50595"
+        },
+        {
+          "job": "PegInsertionSide-v1/711/phase",
+          "episodes": 84,
+          "actions": 8400,
+          "state_hashes": 8484,
+          "successes": 0,
+          "trace_sha256": "84eaefef304f8cdd575a08266a070c8dda2ef67c6d9bae498704003ba7beba1d"
+        },
+        {
+          "job": "PegInsertionSide-v1/712/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "6dcf6af98c62fe0b48220e5a5ecc1cdaf7309e62ee3c226286ed72004aab9caa"
+        }
+      ],
+      "totals": {
+        "episodes": 268,
+        "actions": 26800,
+        "state_hashes": 27068,
+        "successes": 0
+      },
+      "simulation_s": 330.658
+    },
+    "peg-frames": {
+      "id": "peg-frames",
+      "original": "b32067c042aa742a8f212f3fd8da47c098a0014b854644d14f83c6608e6661b4",
+      "jobs": [
+        {
+          "job": "PegInsertionSide-v1/719/phase",
+          "episodes": 84,
+          "actions": 8400,
+          "state_hashes": 8484,
+          "successes": 0,
+          "trace_sha256": "76284d3cb426619953e41b876ae5a6ad32963dbeafd36c27cfb322be71c4f39f"
+        },
+        {
+          "job": "PegInsertionSide-v1/720/phase",
+          "episodes": 60,
+          "actions": 6000,
+          "state_hashes": 6060,
+          "successes": 0,
+          "trace_sha256": "70804627a508ad659a5426003835615337bbdebac21c5a1af77cfc02a1cf7ab8"
+        },
+        {
+          "job": "PegInsertionSide-v1/721/phase",
+          "episodes": 76,
+          "actions": 7600,
+          "state_hashes": 7676,
+          "successes": 0,
+          "trace_sha256": "ac7f10e37d4e69578b7d39a9e9987e1cf58da5d7c22eb29646894b66fc0a6792"
+        }
+      ],
+      "totals": {
+        "episodes": 220,
+        "actions": 22000,
+        "state_hashes": 22220,
+        "successes": 0
+      },
+      "simulation_s": 283.095
+    },
+    "peg-arrivals": {
+      "id": "peg-arrivals",
+      "original": "34bcba4cf4c61cba413220ea0cb845ac0fc4e8eadd716f21357fda646d6aa200",
+      "jobs": [
+        {
+          "job": "PegInsertionSide-v1/728/phase",
+          "episodes": 92,
+          "actions": 8560,
+          "state_hashes": 8652,
+          "successes": 0,
+          "trace_sha256": "8d47a69b75cb2d85faa2d84abca7668b6e637d93b874eb980c3893532649de47"
+        },
+        {
+          "job": "PegInsertionSide-v1/729/phase",
+          "episodes": 76,
+          "actions": 7588,
+          "state_hashes": 7664,
+          "successes": 0,
+          "trace_sha256": "c16800be972674c8973bf463817a71b12bad6b7a1ccc1282bf3f30800b3f7ff3"
+        },
+        {
+          "job": "PegInsertionSide-v1/730/phase",
+          "episodes": 76,
+          "actions": 7600,
+          "state_hashes": 7676,
+          "successes": 0,
+          "trace_sha256": "ff5feb10aeb4fcf8c5d094e8a285cb35bb855ae599d829e3f3b957ca3bb5cd3d"
+        },
+        {
+          "job": "PegInsertionSide-v1/731/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "2bb35c6926fab1cd519f7a9ff9e031532ccb9e926f49f182b546c866761d6dd0"
+        },
+        {
+          "job": "PegInsertionSide-v1/732/phase",
+          "episodes": 68,
+          "actions": 6024,
+          "state_hashes": 6092,
+          "successes": 0,
+          "trace_sha256": "204e0134829b8d12593f895f309d9a3d038e8b4f0be71033558fb80dca8e05db"
+        },
+        {
+          "job": "PegInsertionSide-v1/733/phase",
+          "episodes": 92,
+          "actions": 7616,
+          "state_hashes": 7708,
+          "successes": 0,
+          "trace_sha256": "213bc919e7ffa93886e9548fef9d655ea999efc0da546b84836deea4a67f9eb4"
+        },
+        {
+          "job": "PegInsertionSide-v1/734/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "4961ac6a8a90a84900782d893fd093be53173e3464e84ef4a0916535b90dc0bf"
+        },
+        {
+          "job": "PegInsertionSide-v1/735/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "d5f148d688aeaaf52e6bd6e38c796f21fa710587660b6be8c8c26dbdc739fc9e"
+        },
+        {
+          "job": "PegInsertionSide-v1/736/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "943d453fec0d13e4287201720116c9b7ead5352c35ffe544255f3b8857ccbf97"
+        }
+      ],
+      "totals": {
+        "episodes": 772,
+        "actions": 74188,
+        "state_hashes": 74960,
+        "successes": 0
+      },
+      "simulation_s": 984.211
+    },
+    "peg-symmetry": {
+      "id": "peg-symmetry",
+      "original": "108855ed816ae98fffe2a9a13df950f78c64f91aa5258f34cb60c71658809866",
+      "jobs": [
+        {
+          "job": "PegInsertionSide-v1/746/phase",
+          "episodes": 89,
+          "actions": 8900,
+          "state_hashes": 8989,
+          "successes": 0,
+          "trace_sha256": "03aac02dea22ac03741d10ee8812d435271bbfea8de9971683d20c4cbb6dc58c"
+        },
+        {
+          "job": "PegInsertionSide-v1/747/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "e4bb23b6ee389326b9254e0c2d3b4724e4283b45bd41d4e0be184e2fb1ffed22"
+        },
+        {
+          "job": "PegInsertionSide-v1/748/phase",
+          "episodes": 92,
+          "actions": 2864,
+          "state_hashes": 2956,
+          "successes": 0,
+          "trace_sha256": "94756fc1f93cfe8bd605d2df3af9e34e42abca3c7fa683b45f3d29a575911dd4"
+        },
+        {
+          "job": "PegInsertionSide-v1/749/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "bf9a85bf62b58261058b6e1e99eb79c17aa9799768bb48b78b9951e05669b8dd"
+        },
+        {
+          "job": "PegInsertionSide-v1/750/phase",
+          "episodes": 92,
+          "actions": 2864,
+          "state_hashes": 2956,
+          "successes": 0,
+          "trace_sha256": "bdf7e60ff4db0f25986a097053fd3aa46ac5a9fe5c90e6c798346e722ce4d3ba"
+        },
+        {
+          "job": "PegInsertionSide-v1/751/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "b032ad76822d5676e4e7dbc8281a04d8f21aa7024808f374ccab4087bbcf6b89"
+        },
+        {
+          "job": "PegInsertionSide-v1/752/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "6ca76a9619aa265c347b160641eb98ac1e0631892b76bf97c7460169e7be1c3a"
+        },
+        {
+          "job": "PegInsertionSide-v1/753/phase",
+          "episodes": 84,
+          "actions": 8400,
+          "state_hashes": 8484,
+          "successes": 0,
+          "trace_sha256": "43d556ba39babfcdf628e865988f2cf2c58abeb090e1fc633f3042b8041cc0d9"
+        },
+        {
+          "job": "PegInsertionSide-v1/754/phase",
+          "episodes": 92,
+          "actions": 8999,
+          "state_hashes": 9091,
+          "successes": 0,
+          "trace_sha256": "573fb7f45b1970cec8de0a856c666c1502de5c7a560828130322122120d5662f"
+        },
+        {
+          "job": "PegInsertionSide-v1/755/phase",
+          "episodes": 84,
+          "actions": 8400,
+          "state_hashes": 8484,
+          "successes": 0,
+          "trace_sha256": "c96a0ad04272b641027accf18066e28cbc232c2d6ea93b4cad7a46d74cf85a06"
+        },
+        {
+          "job": "PegInsertionSide-v1/756/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "13528bf3c7d03c68ac387fe4d3461e724d885663db4c086da345bdddd6f79a48"
+        },
+        {
+          "job": "PegInsertionSide-v1/757/phase",
+          "episodes": 68,
+          "actions": 6800,
+          "state_hashes": 6868,
+          "successes": 0,
+          "trace_sha256": "188841b2d150dcff269b2adcf6f02169be785e15367d8d728a4f8b0830419b58"
+        }
+      ],
+      "totals": {
+        "episodes": 1061,
+        "actions": 93227,
+        "state_hashes": 94288,
+        "successes": 0
+      },
+      "simulation_s": 1230.216
+    },
+    "object-discovery": {
+      "id": "object-discovery",
+      "original": "885c13de58a59cf267ec90073e2eb82b0062de7b4611825863e0172a028050b7",
+      "jobs": [
+        {
+          "job": "ProceduralKits-v1/801/phase",
+          "episodes": 26,
+          "actions": 5200,
+          "state_hashes": 5226,
+          "successes": 0,
+          "trace_sha256": "9be77082af10bb6c633ae5bc7c781728749bf55496f8c3b5e9131659945162b6"
+        },
+        {
+          "job": "ProceduralKits-v1/802/phase",
+          "episodes": 30,
+          "actions": 6000,
+          "state_hashes": 6030,
+          "successes": 0,
+          "trace_sha256": "759e058ca1bc0dce8fdb5ef3d69b93a5daa79131a7e479e4f44ab41052d669e6"
+        },
+        {
+          "job": "ProceduralKits-v1/803/phase",
+          "episodes": 30,
+          "actions": 6000,
+          "state_hashes": 6030,
+          "successes": 0,
+          "trace_sha256": "01dd44db7be240d2f69bbdd96bc51c96e3c74f6151dec5e2b142e25ddbc304c5"
+        },
+        {
+          "job": "ThreePieceAssembly_D2/801/phase",
+          "episodes": 26,
+          "actions": 26000,
+          "state_hashes": 26026,
+          "successes": 0,
+          "trace_sha256": "56791baeca58d82f6c034ef24eae64df8b7312ceca7d2720e06093faa0ca2f56"
+        },
+        {
+          "job": "ThreePieceAssembly_D2/802/phase",
+          "episodes": 30,
+          "actions": 30000,
+          "state_hashes": 30030,
+          "successes": 0,
+          "trace_sha256": "28e7cb78998cb43ce48013fbdf9ce7558fda8b105a5d967c3c89e048c0e5e82c"
+        },
+        {
+          "job": "ThreePieceAssembly_D2/803/phase",
+          "episodes": 30,
+          "actions": 30000,
+          "state_hashes": 30030,
+          "successes": 0,
+          "trace_sha256": "b17b1f0be8c9537325da27df2bbbafa9d7bce441b7a99d8e7083d660be3ebd8e"
+        },
+        {
+          "job": "ToolHang/801/phase",
+          "episodes": 26,
+          "actions": 26000,
+          "state_hashes": 26026,
+          "successes": 0,
+          "trace_sha256": "40230af34ca67d6bdcfab938e728484ef70064ddd1027a42047a52a50eb243ac"
+        },
+        {
+          "job": "ToolHang/802/phase",
+          "episodes": 30,
+          "actions": 30000,
+          "state_hashes": 30030,
+          "successes": 0,
+          "trace_sha256": "2bb1f2be6fad0559dee2e9a27643815ff7c1203e8df4db21ce7814924b9783de"
+        },
+        {
+          "job": "ToolHang/803/phase",
+          "episodes": 30,
+          "actions": 26372,
+          "state_hashes": 26402,
+          "successes": 0,
+          "trace_sha256": "6c460c832148f390623fbad20a84e8b76d3e032c44aecf4bea6e15f90b9ff0d6"
+        }
+      ],
+      "totals": {
+        "episodes": 258,
+        "actions": 185572,
+        "state_hashes": 185830,
+        "successes": 0
+      },
+      "simulation_s": 2277.579
+    },
+    "peg-mechanism": {
+      "id": "peg-mechanism",
+      "original": "a6fd4113b683f791e79df0b3438e8c2a2ec2709142ee8944b632b99332328131",
+      "jobs": [
+        {
+          "job": "PegInsertionSide-v1/1100/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "ec0590c39f85f6ddda6e8d608f772d359d2750c94ebe51d5587cf8aba8b18579"
+        },
+        {
+          "job": "PegInsertionSide-v1/1101/phase",
+          "episodes": 92,
+          "actions": 8568,
+          "state_hashes": 8660,
+          "successes": 0,
+          "trace_sha256": "788941e275ba17c4f52899038c980e9e429ba99ebfa495037b771d89209c85fc"
+        },
+        {
+          "job": "PegInsertionSide-v1/1102/phase",
+          "episodes": 92,
+          "actions": 8424,
+          "state_hashes": 8516,
+          "successes": 0,
+          "trace_sha256": "5f92d3e973bd3e97c182b0b897110cd8ac9cb27edd424eeb79007a4863325b25"
+        },
+        {
+          "job": "PegInsertionSide-v1/1103/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "938943f5e28ef4599434373ef9b8744a397a7e743836693a4a4ea480eabbbfc6"
+        },
+        {
+          "job": "PegInsertionSide-v1/1104/phase",
+          "episodes": 92,
+          "actions": 8408,
+          "state_hashes": 8500,
+          "successes": 0,
+          "trace_sha256": "69a2aefe831bd39fa156adefd8911fbad363c7930c15493015ba9809ce727156"
+        },
+        {
+          "job": "PegInsertionSide-v1/1105/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "67e49474eecb714af15b00da218866bc72d9c485d5197c64ea4b6616b748d766"
+        },
+        {
+          "job": "PegInsertionSide-v1/1106/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "57473aec927ac7863aef08a4942c9e629a793c2e5c38a7b48ed86cf0183c9da8"
+        },
+        {
+          "job": "PegInsertionSide-v1/1107/phase",
+          "episodes": 92,
+          "actions": 4400,
+          "state_hashes": 4492,
+          "successes": 0,
+          "trace_sha256": "170f0560135d0404823b793d7fbc890e0251e5faf8343f029c2eeee7aafe6b0f"
+        },
+        {
+          "job": "PegInsertionSide-v1/1108/phase",
+          "episodes": 84,
+          "actions": 6816,
+          "state_hashes": 6900,
+          "successes": 0,
+          "trace_sha256": "08b498da0ebd0600c342f7950c32c497bfd8d0a0fc6ab6f9365d699be0eb3edd"
+        },
+        {
+          "job": "PegInsertionSide-v1/1109/phase",
+          "episodes": 92,
+          "actions": 8400,
+          "state_hashes": 8492,
+          "successes": 0,
+          "trace_sha256": "afc50d64337048bcf2c6e7d30078bede8131cd8eb757759a888b51266dbcbc05"
+        },
+        {
+          "job": "PegInsertionSide-v1/1110/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "99819e67ed67c2e6efe28e06f52e8e4f1ed16c4924822f4b80b460e008dc98ff"
+        },
+        {
+          "job": "PegInsertionSide-v1/1111/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "26d56209169c3d896176710a7f2e1a954b7b81b686b13ad8a60df828161c5943"
+        },
+        {
+          "job": "PegInsertionSide-v1/1112/phase",
+          "episodes": 76,
+          "actions": 7599,
+          "state_hashes": 7675,
+          "successes": 1,
+          "trace_sha256": "aadcf6dbbcdf4481f562b8b2617d05f026e2a6bf30f69fbbc5d765aeddf8b275"
+        },
+        {
+          "job": "PegInsertionSide-v1/1113/phase",
+          "episodes": 68,
+          "actions": 6800,
+          "state_hashes": 6868,
+          "successes": 0,
+          "trace_sha256": "8d26f95d5c699abe9b721c75123b81e0dbe05ab4c25c847f618f43ea98ef54ba"
+        },
+        {
+          "job": "PegInsertionSide-v1/1114/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "c264814f86a5657de3233d398c3cd1ae3c816b92f5585c2a95c0bca39a189079"
+        },
+        {
+          "job": "PegInsertionSide-v1/1115/phase",
+          "episodes": 84,
+          "actions": 8400,
+          "state_hashes": 8484,
+          "successes": 0,
+          "trace_sha256": "19c83272c5a4ad9f5b542ffd6e5c75c2e9715d3986d84e4ef48ea9013dfa8f71"
+        },
+        {
+          "job": "PegInsertionSide-v1/1116/phase",
+          "episodes": 92,
+          "actions": 8960,
+          "state_hashes": 9052,
+          "successes": 9,
+          "trace_sha256": "67a3ff7ed6abe43123579e2eada1905cc1134e693859f5dcf1dda859746a4171"
+        },
+        {
+          "job": "PegInsertionSide-v1/1117/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "db1625cc7809f5432f5dc2798a36a8dff2e675f6159aea9f06c0fd2089524139"
+        },
+        {
+          "job": "PegInsertionSide-v1/1118/phase",
+          "episodes": 76,
+          "actions": 7600,
+          "state_hashes": 7676,
+          "successes": 0,
+          "trace_sha256": "bafd90029777bf5181c71242581da231055d1d92f4862a08a0ffbeb89b54627d"
+        },
+        {
+          "job": "PegInsertionSide-v1/1119/phase",
+          "episodes": 76,
+          "actions": 7600,
+          "state_hashes": 7676,
+          "successes": 0,
+          "trace_sha256": "a35e4da469b08a4438487c75b7956f24baaa6775455789ed78ab007f09d660dc"
+        },
+        {
+          "job": "PegInsertionSide-v1/1120/phase",
+          "episodes": 84,
+          "actions": 8400,
+          "state_hashes": 8484,
+          "successes": 0,
+          "trace_sha256": "81e2e58a08899705152b3c0c943c27d4e8bba7b47314a627a85a3a516488a683"
+        },
+        {
+          "job": "PegInsertionSide-v1/1121/phase",
+          "episodes": 92,
+          "actions": 9200,
+          "state_hashes": 9292,
+          "successes": 0,
+          "trace_sha256": "db7d50f87b975a623f898adab71b416495d4771c29e0d43ea75ddb42bb37dae2"
+        },
+        {
+          "job": "PegInsertionSide-v1/1122/phase",
+          "episodes": 84,
+          "actions": 8378,
+          "state_hashes": 8462,
+          "successes": 8,
+          "trace_sha256": "ef35565435ec096408ca0473255b1337edfe36ba389be5da7253ad2fe4dbbd76"
+        },
+        {
+          "job": "PegInsertionSide-v1/1123/phase",
+          "episodes": 68,
+          "actions": 6800,
+          "state_hashes": 6868,
+          "successes": 0,
+          "trace_sha256": "8fc55c89e6ec7cbb12567d8789692cc16cacc8c24256c4cf2d501e6a760857b4"
+        }
+      ],
+      "totals": {
+        "episodes": 2080,
+        "actions": 198353,
+        "state_hashes": 200433,
+        "successes": 18
+      },
+      "simulation_s": 2688.744
+    }
+  },
+  "checksum": "f4f3b916471061a5085c47514d1f0a896c3dfd86db76c038f3cece9a1a178199"
+}

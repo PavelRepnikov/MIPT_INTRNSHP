@@ -1,0 +1,972 @@
+{
+  "executions": {
+    "assigned": 4264,
+    "executed": 4264,
+    "lifted": 3860,
+    "entered": 886,
+    "successes": 104,
+    "win_layouts": [
+      16,
+      18,
+      19,
+      21,
+      22,
+      24,
+      25,
+      26,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      38,
+      39,
+      40,
+      41,
+      44,
+      45,
+      46,
+      49,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      64,
+      65,
+      66,
+      67,
+      68,
+      73,
+      76,
+      77,
+      79,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      89,
+      90,
+      91,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      108,
+      109,
+      112,
+      113,
+      115,
+      116,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127
+    ],
+    "win_searches": [
+      1112,
+      1116,
+      1122
+    ],
+    "outcomes": {
+      "truncated": 4160,
+      "success": 104
+    }
+  },
+  "roles": {
+    "founder": {
+      "assigned": 2496,
+      "executed": 2496,
+      "lifted": 2214,
+      "entered": 603,
+      "successes": 20,
+      "win_layouts": [
+        21,
+        26,
+        34,
+        41,
+        57,
+        65,
+        66,
+        81,
+        90,
+        103,
+        104,
+        108,
+        126,
+        127
+      ],
+      "win_searches": [
+        1112,
+        1116,
+        1122
+      ],
+      "outcomes": {
+        "truncated": 2476,
+        "success": 20
+      }
+    },
+    "selected": {
+      "assigned": 2496,
+      "executed": 2496,
+      "lifted": 2371,
+      "entered": 606,
+      "successes": 20,
+      "win_layouts": [
+        21,
+        26,
+        34,
+        41,
+        57,
+        65,
+        66,
+        81,
+        90,
+        103,
+        104,
+        108,
+        126,
+        127
+      ],
+      "win_searches": [
+        1112,
+        1116,
+        1122
+      ],
+      "outcomes": {
+        "truncated": 2476,
+        "success": 20
+      }
+    },
+    "final": {
+      "assigned": 2496,
+      "executed": 2496,
+      "lifted": 2373,
+      "entered": 661,
+      "successes": 84,
+      "win_layouts": [
+        16,
+        18,
+        19,
+        21,
+        22,
+        24,
+        25,
+        26,
+        30,
+        32,
+        33,
+        34,
+        35,
+        36,
+        38,
+        39,
+        40,
+        41,
+        44,
+        45,
+        46,
+        49,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        64,
+        65,
+        66,
+        67,
+        68,
+        73,
+        76,
+        77,
+        79,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        89,
+        90,
+        91,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        108,
+        109,
+        112,
+        113,
+        115,
+        116,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "win_searches": [
+        1112,
+        1116,
+        1122
+      ],
+      "outcomes": {
+        "truncated": 2412,
+        "success": 84
+      }
+    }
+  },
+  "comparisons": {
+    "final_minus_founder": {
+      "assigned": 2496,
+      "complete": 2496,
+      "recovered": 64,
+      "lost": 0,
+      "retained": 20,
+      "neither": 2412,
+      "incomplete": 0,
+      "changed_program": 14,
+      "observed_net_wins": 64,
+      "difference_bounds_pp": [
+        2.5641025641025643,
+        2.5641025641025643
+      ],
+      "by_search": [
+        {
+          "seed": 1100,
+          "before": "1100-3",
+          "after": "1100-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1101,
+          "before": "1101-2",
+          "after": "1101-2",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1102,
+          "before": "1102-2",
+          "after": "1102-2",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1103,
+          "before": "1103-1",
+          "after": "1103-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1104,
+          "before": "1104-3",
+          "after": "1104-8",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1105,
+          "before": "1105-2",
+          "after": "1105-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1106,
+          "before": "1106-2",
+          "after": "1106-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1107,
+          "before": "1107-1",
+          "after": "1107-1",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1108,
+          "before": "1108-2",
+          "after": "1108-10",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1109,
+          "before": "1109-3",
+          "after": "1109-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1110,
+          "before": "1110-1",
+          "after": "1110-1",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1111,
+          "before": "1111-3",
+          "after": "1111-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1112,
+          "before": "1112-3",
+          "after": "1112-6",
+          "recovered": [
+            41,
+            86,
+            127
+          ],
+          "lost": [],
+          "retained": [
+            21
+          ],
+          "incomplete": []
+        },
+        {
+          "seed": 1113,
+          "before": "1113-1",
+          "after": "1113-1",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1114,
+          "before": "1114-3",
+          "after": "1114-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1115,
+          "before": "1115-1",
+          "after": "1115-9",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1116,
+          "before": "1116-2",
+          "after": "1116-10",
+          "recovered": [
+            16,
+            18,
+            22,
+            24,
+            25,
+            30,
+            32,
+            33,
+            35,
+            36,
+            38,
+            39,
+            40,
+            41,
+            44,
+            45,
+            46,
+            49,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            58,
+            59,
+            64,
+            67,
+            68,
+            73,
+            76,
+            77,
+            79,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            89,
+            90,
+            91,
+            98,
+            99,
+            100,
+            101,
+            102,
+            109,
+            112,
+            113,
+            115,
+            116,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125
+          ],
+          "lost": [],
+          "retained": [
+            21,
+            26,
+            57,
+            65,
+            104,
+            126
+          ],
+          "incomplete": []
+        },
+        {
+          "seed": 1117,
+          "before": "1117-1",
+          "after": "1117-6",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1118,
+          "before": "1118-2",
+          "after": "1118-9",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1119,
+          "before": "1119-3",
+          "after": "1119-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1120,
+          "before": "1120-1",
+          "after": "1120-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1121,
+          "before": "1121-2",
+          "after": "1121-2",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1122,
+          "before": "1122-2",
+          "after": "1122-10",
+          "recovered": [
+            19,
+            82
+          ],
+          "lost": [],
+          "retained": [
+            21,
+            34,
+            41,
+            57,
+            65,
+            66,
+            81,
+            90,
+            103,
+            104,
+            108,
+            126,
+            127
+          ],
+          "incomplete": []
+        },
+        {
+          "seed": 1123,
+          "before": "1123-1",
+          "after": "1123-9",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        }
+      ],
+      "difference_pp": 2.5641025641025643,
+      "searches_better": 3,
+      "searches_worse": 0,
+      "searches_tied": 21,
+      "search_interval_pp": [
+        0.0,
+        7.451923076923077
+      ],
+      "crossed_interval_pp": [
+        0.0,
+        8.052884615384615
+      ],
+      "omit_search_pp": [
+        0.20903010033444816,
+        2.6755852842809364
+      ],
+      "omit_layout_pp": [
+        2.5080906148867315,
+        2.588996763754045
+      ]
+    },
+    "final_minus_selected": {
+      "assigned": 2496,
+      "complete": 2496,
+      "recovered": 64,
+      "lost": 0,
+      "retained": 20,
+      "neither": 2412,
+      "incomplete": 0,
+      "changed_program": 9,
+      "observed_net_wins": 64,
+      "difference_bounds_pp": [
+        2.5641025641025643,
+        2.5641025641025643
+      ],
+      "by_search": [
+        {
+          "seed": 1100,
+          "before": "1100-3",
+          "after": "1100-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1101,
+          "before": "1101-2",
+          "after": "1101-2",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1102,
+          "before": "1102-2",
+          "after": "1102-2",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1103,
+          "before": "1103-4",
+          "after": "1103-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1104,
+          "before": "1104-3",
+          "after": "1104-8",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1105,
+          "before": "1105-4",
+          "after": "1105-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1106,
+          "before": "1106-4",
+          "after": "1106-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1107,
+          "before": "1107-1",
+          "after": "1107-1",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1108,
+          "before": "1108-2",
+          "after": "1108-10",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1109,
+          "before": "1109-4",
+          "after": "1109-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1110,
+          "before": "1110-1",
+          "after": "1110-1",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1111,
+          "before": "1111-3",
+          "after": "1111-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1112,
+          "before": "1112-3",
+          "after": "1112-6",
+          "recovered": [
+            41,
+            86,
+            127
+          ],
+          "lost": [],
+          "retained": [
+            21
+          ],
+          "incomplete": []
+        },
+        {
+          "seed": 1113,
+          "before": "1113-1",
+          "after": "1113-1",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1114,
+          "before": "1114-3",
+          "after": "1114-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1115,
+          "before": "1115-5",
+          "after": "1115-9",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1116,
+          "before": "1116-2",
+          "after": "1116-10",
+          "recovered": [
+            16,
+            18,
+            22,
+            24,
+            25,
+            30,
+            32,
+            33,
+            35,
+            36,
+            38,
+            39,
+            40,
+            41,
+            44,
+            45,
+            46,
+            49,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            58,
+            59,
+            64,
+            67,
+            68,
+            73,
+            76,
+            77,
+            79,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            89,
+            90,
+            91,
+            98,
+            99,
+            100,
+            101,
+            102,
+            109,
+            112,
+            113,
+            115,
+            116,
+            119,
+            120,
+            121,
+            122,
+            123,
+            124,
+            125
+          ],
+          "lost": [],
+          "retained": [
+            21,
+            26,
+            57,
+            65,
+            104,
+            126
+          ],
+          "incomplete": []
+        },
+        {
+          "seed": 1117,
+          "before": "1117-4",
+          "after": "1117-6",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1118,
+          "before": "1118-2",
+          "after": "1118-9",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1119,
+          "before": "1119-3",
+          "after": "1119-3",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1120,
+          "before": "1120-4",
+          "after": "1120-4",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1121,
+          "before": "1121-2",
+          "after": "1121-2",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        },
+        {
+          "seed": 1122,
+          "before": "1122-2",
+          "after": "1122-10",
+          "recovered": [
+            19,
+            82
+          ],
+          "lost": [],
+          "retained": [
+            21,
+            34,
+            41,
+            57,
+            65,
+            66,
+            81,
+            90,
+            103,
+            104,
+            108,
+            126,
+            127
+          ],
+          "incomplete": []
+        },
+        {
+          "seed": 1123,
+          "before": "1123-5",
+          "after": "1123-9",
+          "recovered": [],
+          "lost": [],
+          "retained": [],
+          "incomplete": []
+        }
+      ],
+      "difference_pp": 2.5641025641025643,
+      "searches_better": 3,
+      "searches_worse": 0,
+      "searches_tied": 21,
+      "search_interval_pp": [
+        0.0,
+        7.451923076923077
+      ],
+      "crossed_interval_pp": [
+        0.0,
+        8.052884615384615
+      ],
+      "omit_search_pp": [
+        0.20903010033444816,
+        2.6755852842809364
+      ],
+      "omit_layout_pp": [
+        2.5080906148867315,
+        2.588996763754045
+      ]
+    }
+  },
+  "counts": {
+    "episodes": 4264,
+    "actions": 424569,
+    "state_hashes": 428833,
+    "successes": 104
+  },
+  "timing": {
+    "active_s": 5146.942531895998,
+    "running": false,
+    "partial": false
+  },
+  "evidence": "364d18dbb17620a3abc27356ca440c8e40fd18f7865886adc27fef3feee1abdd",
+  "roundoff_cases": 0,
+  "archive_design": "ce03442e18677b1ed436ccf23b93ce1713b869b2ba1cd4c56455a305f34a6f96",
+  "policy_count": 41,
+  "model_calls": 0,
+  "examples": [
+    [
+      "recovered",
+      "1112-3",
+      "1112-6",
+      41
+    ],
+    [
+      "recovered",
+      "1116-2",
+      "1116-10",
+      16
+    ],
+    [
+      "recovered",
+      "1122-2",
+      "1122-10",
+      19
+    ]
+  ]
+}

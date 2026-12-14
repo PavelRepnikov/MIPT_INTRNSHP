@@ -23,6 +23,10 @@ from . import (
     provenance,
     recheck,
     replay_searches,
+    transfer,
+    transfer_audit,
+    transfer_motion,
+    transfer_view,
 )
 
 EXPERIMENTS = provenance.PROJECT / "experiments"
@@ -119,8 +123,8 @@ def verify(*, history=False):
             raise ValueError(f"Unexpected discovery journals {sorted(extra)}")
         output = {"studies": {}}
         receipt = DATA / "search-replays.json"
-        replays = logs.read(receipt)["studies"] if receipt.is_file() else None
-        if replays is not None and set(replays) != archives.keys() - {BRANCHES}:
+        replays = logs.read(receipt)["studies"]
+        if set(replays) != archives.keys() - {BRANCHES}:
             raise ValueError("Search replay receipts and journals cover different studies")
         costs, curves, rows, episodes = [], [], [], []
         origins = Counter()
@@ -141,10 +145,9 @@ def verify(*, history=False):
                 raise ValueError(f"Model usage differs for {name}")
             if history:
                 provenance.verify_version(manifest)
-            if replays is not None:
-                verified = replay_searches.verify(root, replays[name])
-                if any(checked["verified"][k] != v for k, v in verified.items()):
-                    raise ValueError(f"Replay coverage differs for {name}")
+            verified = replay_searches.verify(root, replays[name])
+            if any(checked["verified"][k] != v for k, v in verified.items()):
+                raise ValueError(f"Replay coverage differs for {name}")
             origins.update(counts)
             output["studies"][name] = {
                 "revision": manifest["git"]["commit"],
@@ -180,14 +183,23 @@ def verify(*, history=False):
             k: round(sum(row[k] for row in costs), 3) for k in costs[0] if k != "study"
         }
         output["search_origins"] = dict(origins)
-        if replays is not None:
-            output["replays"] = replay_searches._totals([r["totals"] for r in replays.values()])
+        output["replays"] = replay_searches._totals([r["totals"] for r in replays.values()])
         output["forecast"] = _cohort_check(folders, by_name["peg-symmetry"], by_name[COHORT])
         output["cohort_founders"] = provenance.cohort_origins(
             [folders[n] for n in PILOTS], folders["peg-symmetry"], folders[COHORT]
         )
         output["insertions"] = insertions.verify(folders[COHORT], DATA / "insertions")
         output["paired"] = _paired(folders, work / "paired", history)
+        design, programs = transfer.prepare(folders[COHORT])
+        extra = transfer_audit.PUBLISHED
+        summary = transfer_audit.verify(design, extra, history=history)
+        _csv(extra / "motion.csv", transfer_motion.table(extra, design, programs))
+        if transfer_view.page(extra, design, programs) != (extra / "index.html").read_text():
+            raise ValueError("Transfer viewer differs from the original leaders or records")
+        output["supplement"] = {
+            "roles": summary["roles"],
+            "executions": summary["executions"],
+        }
         return output
 
 

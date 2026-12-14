@@ -2,6 +2,8 @@
 
 **Step 8 on development scenes.** DeepSeek produced working peg policies in [three of 24 independent searches](#did-the-search-improve-on-its-founders). The best reached [4/8 search layouts](results/discovery/insertions/1116-10.py.txt). The selected programs scored [2/96 on the research panel](#what-transferred-to-different-layouts), both from original founders on the same layout.
 
+**A separate [check on 104 other development layouts](TRANSFER.md) found that the later leaders kept all 20 founder wins and gained 64.** Search 1116 contributed 59 gains. [Compare the first gain](results/transfer/index.html#1116-16). This check used frozen programs and no model calls. All original scores below are unchanged.
+
 **The clearance flag did not identify a benefit from editing the grasp.** All four flagged parents scored zero under both permissions. No edit in the [paired comparison](#did-a-grasp-edit-help-when-recommended) recovered a failed layout. One unflagged parent accounted for the entire interaction of −0.89 percentage points.
 
 [Insertion viewer](results/discovery/insertions/index.html) · [Paired viewer](results/discovery/paired/index.html) · [Frozen design](MECHANISM_PLAN.md) · [Reproduction](#reproduce-the-study)
@@ -55,7 +57,7 @@ The [episode ledger](results/discovery/episodes.csv) separates three panels. Eac
 
 All 24 validation decisions tied at zero. The [fixed rule](MECHANISM_PLAN.md#size-and-stopping) selected the earlier checkpoint in every case. In 1112 it advanced founder 3. In 1116 and 1122 it advanced founder 2. Both of the latter programs completed **layout 11**, [one in 57 commands](results/discovery/insertions/1116-2-11.mp4) and [the other in 99](results/discovery/insertions/1122-2-11.mp4). Layouts 8, 9 and 10 had no successes.
 
-The selected programs averaged 2.08% success on the four research layouts. Both successes came from original founders. The three mutations that produced the best search programs never ran on these four layouts. The results show how a search can improve while the checkpoint rule discards the gain. They leave the transfer of that gain unresolved. We kept the original selection and scoring budget.
+The selected programs averaged 2.08% success on the four research layouts. Both successes came from original founders. The three mutations that produced the best search programs never ran on these four layouts. The results show how a search can improve while the checkpoint rule discards the gain. We kept the original selection and scoring budget. A [supplementary comparison](TRANSFER.md#all-searches-and-all-remaining-development-layouts) then tested the leaders after three, five and ten requests on the remaining layouts.
 
 ## What the model discovered
 
@@ -227,9 +229,11 @@ All 2,728 simulator attempts have episode records. We counted all 16 rejected co
 
 The [cost ledger](results/discovery/costs.csv) includes the integration trial and all development pilots as well. Across these stages the model received 669 requests (3,266,149 input and 855,835 output tokens). Of 5,968 assignments, 5,528 were attempted and 5,527 have complete episode records with 694,018 actions. Active time was at least 12,088.5 seconds owing to the [interrupted pilot](FEASIBILITY.md#fifth-pilot-result). Video recording, verification and simulator replays are excluded. The ledger contains token counts, with no cache billing breakdown.
 
+[Independent simulator verification](../report/README.md#checking-every-saved-execution) matched all 5,527 recorded episodes from the live studies, including 694,018 commands and 699,545 state hashes. The [transfer check](TRANSFER.md#cost-and-reproducibility) has its own assignments and ledger.
+
 ## What to test next
 
-The search produced new successes and the chosen checkpoints missed them. An informative next comparison would give fresh searches the **same total request and simulation budgets**, with either mutation after three founders or fresh proposals throughout. Score the best founder and the final leader on a separate development panel in both conditions. Specify ties, rejection costs and the panel before generating replies. This would test whether editing adds value beyond extra samples and whether the improvement transfers. Preserve the current outcomes and keep the official panels untouched.
+The [supplementary panel](TRANSFER.md) measures gains over the best founders within the observed searches. A matched comparison with fresh samples remains open. An informative next comparison would give fresh searches the **same total request and simulation budgets**, with either mutation after three founders or fresh proposals throughout. Score the best founder and the final leader on a separate development panel in both conditions. Specify ties, rejection costs and the panel before generating replies. This would test whether editing adds value beyond extra samples and whether the improvement transfers. Preserve the current outcomes and keep the official panels untouched.
 
 The paired test changes one permission at one decision. It does not measure the effect of the rule on an evolving population. Selecting the first eligible parent keeps lineages separate, but the result is specific to parents that reach placement early enough. Other tasks still need a supply of such programs. The [Step 7 pilots](OBJECTS.md) found none for kits or ToolHang. We have no calibrated clearance rule for D2.
 

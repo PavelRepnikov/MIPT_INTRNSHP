@@ -32,7 +32,7 @@
 ]
 
 \begin{abstract}
-A robot can hold a peg steadily and still strike a fixture with its wrist camera. Can sensor evidence tell a coding agent when to revise the grasp? We tested a rule that redirects a placement edit when the measured grip obstructs the desired pose and a reachable alternative exists. In 30 numerical searches derived from one working pickup, clearance-guided repair averaged 77.5\% success, phase-only repair 43.75\% and random redirection 90\%. We then asked a language model to generate programs from scratch. Three of 24 independent searches found a successful insertion. From 18 distinct parents we requested 72 new edits. No edit recovered a failed layout. All four parents flagged for a grasp change scored zero under both permissions. The controlled result has yet to transfer to fresh programs.
+A robot can hold a peg steadily and still strike a fixture with its wrist camera. Can sensor evidence tell a coding agent when to revise the grasp? We tested a rule that redirects a placement edit when the measured grip obstructs the desired pose and a reachable alternative exists. In 30 numerical searches starting from one working pickup, clearance-guided repair averaged 77.5\% success, phase-only repair 43.75\% and random redirection 90\%. We then asked a language model to generate programs from scratch. Three of 24 searches found a successful insertion. On 104 other development layouts, one lineage improved from 6 to 65 wins through placement edits. In a separate comparison of 72 fresh edits from 18 parents, no edit recovered a failed layout. All four parents flagged for a grasp change scored zero under both permissions.
 \end{abstract}
 
 \section{Introduction}
@@ -309,6 +309,8 @@ All three lineages began with the same instruction to explore a grip toward the 
 
 All 48 checkpoint evaluations scored zero across 192 validation trials. The tie rule always selected the earlier checkpoint. The selected policies lifted in 92 of 96 research trials and reached entry in 28, with two native successes (2.08\%). Both came from founders, on the same layout, 11. The programs from 1116 and 1122 succeeded at actions 57 and 99 respectively. Their head positions crossed the axial threshold by just 0.34 and $0.82\mm$ when execution ended. We have no evidence of stability after release. Appendix~\ref{app:motion} compares trajectories and separates repeated successes from recoveries.
 
+Three searches solved new cases on a supplementary panel of 104 other development layouts. The final leaders kept all 20 founder successes and gained 64, moving from 20/2,496 to 84/2,496. Search 1116 improved from 6 to 65 wins, accounting for 59 gains. The official panels remain unused (Appendix~\ref{app:transfer}).
+
 \subsection{Paired edits from independent searches}
 
 We used the fifth pilot's frequencies for planning. A new search was assumed to supply a flagged parent with probability $2/12$, an unflagged parent with $6/12$ and neither with $4/12$. Under independent draws, 24 searches give a 92.7\% chance of at least two of each. Removing one flagged search before projecting reduces this to 65.5\%. We fixed 24 searches before collecting the new cohort. This calculation addresses yield only.
@@ -380,11 +382,11 @@ Camera and finger contacts count episodes with any contact impulse above $10^{-6
 \paragraph{What remains uncertain.}
 We engineered both numerical starts from a controller with working perception, timing and wrist refitting. Familiar layouts motivated the new measurements. The independent language model searches reveal how easily a failure before placement can keep both rules on the same path. A placement call alone can be misleading. In the fifth pilot the driver ran placement code in 662 trials. The observer registered arrival in 371 and the simulator recorded entry in 72.
 
-The paired comparison tested an immediate edit of a fixed program. The new cohort also exposed a problem for longer searches. Every checkpoint tied at zero on validation. The selected policies scored two successes on 96 further trials, both from initial proposals. A comparison with equally many independent proposals, scoring both the best founder and the final leader on new layouts, would help separate the value of mutation from the advantage of extra attempts. The official evaluation panels remain unused.
+The paired comparison tested an immediate edit of a fixed program. The later leaders in the longer searches improved on the best founders on other layouts, even though validation never distinguished the checkpoints. These leaders benefited from seven additional requests. Spending those requests on independent proposals would provide a matched control for the value of mutation.
 
 \section{Conclusion}
 
-Clearance helped repair a deliberately obstructed grip. Random redirection achieved higher average success in the first numerical study and tied the adaptive rule in the second. In fresh searches a generated program improved from one insertion to four on eight familiar layouts. Across 18 independent parents the clearance flag gave no evidence of an advantage for grasp edits. More reliable selection on new layouts remains an open problem.
+Clearance helped repair a deliberately obstructed grip. Random redirection achieved higher average success in the first numerical study and tied the adaptive rule in the second. In autonomous search, three generated lineages improved on other development layouts. Most of the gain came from one sequence of placement edits. In the separate test with 18 parents, the clearance flag gave no evidence of an advantage for grasp edits.
 
 \begin{thebibliography}{9}
 \small
@@ -547,7 +549,7 @@ Study & Calls & Input & Output & Assigned & Done & Actions & IK & Seconds \\
 In the symmetry pilot, search 746, proposal eight, a process stopped after five completed search episodes. The marker for layout 23 had been written. The manager charged the entire proposal, reused the saved response and kept the partial score out of selection. Both the first eligible parent at proposal six and the permission at proposal eight were determined before the interruption.
 
 \smallskip\noindent\textbf{Reconstruction.}
-The command \fn{python -m report.autonomous} checks the published journals, reconstructs the requests and static programs, and verifies the reported tables without the model or simulator. Complete search journals include a replay configuration. A separate simulator run of the interrupted proposal matched all five stored trajectories. All eight executions, including three additional ones, reached the horizon without success. The extra 800 actions are excluded from Table~\ref{tab:livecost}.
+The command \fn{python -m report.autonomous} checks the published journals, reconstructs the requests and static programs, and verifies the reported tables without the model or simulator. Complete search journals include a replay configuration. A separate simulator run of the interrupted proposal matched all five stored trajectories. All eight executions, including three additional ones, reached the horizon without success. The extra 800 actions are excluded from Table~\ref{tab:livecost}. Independent execution of all 5,527 recorded episodes, including paired trials, reproduced 694,018 commands and 699,545 state hashes. We resumed interrupted verification sessions from checked jobs. No missing trial received credit.
 
 \clearpage
 \section{How placement edits changed the motion}
@@ -667,5 +669,27 @@ On validation layout 4, proposal five passed the check at command 236. From comm
 
 \smallskip\noindent\textbf{Sensitivity to simulated contact.}
 On layout 4 the lowest point dipped $8.17\mm$ below the bottom plane of the ring on impact. The residual overlap was about $0.011\mm$ by command 260. If we also require that no point pass below this plane, with zero tolerance, no command meets all the conditions. The observed fit below the rim provides limited evidence about real contact or stability.
+
+\clearpage
+\section{Transfer of the frozen search leaders}
+\label{app:transfer}
+
+The four validation layouts never distinguished the programs leading after five and ten requests. After seeing those ties, we fixed an extra comparison in Git before running it. We used the best of the three founders, the actual selection and the final leader of every search. We tested on all 104 development layouts outside the live searches, validation, research scoring and paired edits. Earlier engineering experiments used these layouts. No new program, selection or model request was allowed.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{transfer.pdf}
+\caption{Native successes out of 104 by search and snapshot. Net is final minus founder. The grid pairs each layout with its outcome in the same search. We ordered the layouts by seed, omitting 17, 23, 42, 43 and 60--63 from 16--127. Ten searches kept the same leader throughout. Eleven more changed their leader without recording a success.}
+\label{fig:transfer}
+\end{figure}
+
+\noindent\textbf{What changed.}
+The final leaders retained all 20 wins and gained 64 (Figure~\ref{fig:transfer}). Together they solved 72 distinct layouts, up from 14. The founder and selected leader differed in eight searches but solved the same cases. Both comparisons give $+2.56$ percentage points. Removing one search at a time gives $+0.21$ to $+2.68$ points. Removing one layout gives $+2.51$ to $+2.59$. We resampled 24 whole searches with replacement 10,000 times. The middle 95\% of the differences ranged from 0 to $+7.45$ points with layouts fixed and 0 to $+8.05$ with a second draw of 104 layouts shared across all sampled searches. Three searches improved. One accounted for 59 of the 64 gains.
+
+\smallskip\noindent\textbf{Motion after pickup.}
+In a post hoc comparison, five final leaders differed from their founders only in \fn{place}. In 500 of their 520 comparisons both programs lifted and the actions and state hashes matched through lift. In the other 20 neither lifted. All 64 gains came from this subset. The founder had already reached the opening in 20 of those cases. In 44 the final leader also reached an opening that its founder had missed.
+
+\smallskip\noindent\textbf{Cost.}
+The 72 roles shared 41 programs. All 4,264 executions produced records. They used 424,569 commands and 5,146.9 active seconds on a machine also running verification. We counted each execution once per role. This panel is separate from Table~\ref{tab:livecost}.
 
 \end{document}

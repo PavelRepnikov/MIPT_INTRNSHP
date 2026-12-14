@@ -930,6 +930,91 @@ def grip_positions(data, path):
     fig.savefig(path)
 
 
+def transfer_results(data, path):
+    """Show every frozen source choice and its paired gain or loss per layout."""
+    with (data / "leaders.csv").open() as stream:
+        leaders = {(int(r["seed"]), r["role"]): r for r in csv.DictReader(stream)}
+    with (data / "episodes.csv").open() as stream:
+        trials = {(r["program"], int(r["scene"])): r["success"] for r in csv.DictReader(stream)}
+    scenes = sorted({scene for _, scene in trials})
+    seeds = sorted({s for s, _ in leaders})
+    if len(scenes) != 104 or len(seeds) != 24 or len(leaders) != 72:
+        raise ValueError("Check transfer design")
+    fig = Figure(figsize=(WIDTH, 5.25))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(-68, 106), ylim=(-2, 27))
+    ax.set_axis_off()
+
+    def label(x, y, t, *, color=INK, bold=False, size=8.2):
+        ax.text(
+            x,
+            y,
+            t,
+            color=color,
+            fontsize=size,
+            ha="center",
+            va="center",
+            weight="bold" if bold else "normal",
+        )
+
+    colors = {
+        "Gained": TEAL,
+        "Lost": RUST,
+        "Retained": BLUE,
+        "Neither": "#e7edf1",
+        "Missing": "#7d7589",
+    }
+    for x, name in zip(
+        (-60, -46, -31, -18, -6), ("Search", "Founder", "Selected", "Final", "Net"), strict=True
+    ):
+        label(x, 24.4, name, bold=True, size=7.8)
+    label(51, 26.24, "Layout outcomes for final versus founder", bold=True)
+    legend = list(colors)
+    if all(t for t in trials.values()):
+        legend.remove("Missing")
+    dx = 104 / len(legend)
+    for i, name in enumerate(legend):
+        x = (i + 0.5) * dx
+        ax.add_patch(
+            Rectangle((x - 9.4, 24.67), 2.6, 0.57, facecolor=colors[name], edgecolor="none")
+        )
+        label(x + 1.6, 24.95, name, size=7.65)
+    for i, seed in enumerate(seeds):
+        y = 23 - i
+        if not i % 2:
+            ax.add_patch(Rectangle((-66, y - 0.47), 65, 0.94, fc="#f1f5f7", ec="none"))
+        label(-60, y, seed, bold=True)
+        a, b, c = (leaders[seed, r] for r in ("founder", "selected", "final"))
+        for x, r in zip((-46, -31, -18), (a, b, c), strict=True):
+            n = int(r["successes"])
+            suffix = "*" if r["assigned"] != r["executed"] else ""
+            label(x, y, f"{n}{suffix}", bold=n != 0, color=INK if n else SLATE)
+        net = int(c["successes"]) - int(a["successes"])
+        label(
+            -6,
+            y,
+            f"{net:+}".replace("-", "−") if net else "0",
+            color=TEAL if net > 0 else RUST if net < 0 else SLATE,
+            bold=net != 0,
+        )
+        for j, s in enumerate(scenes):
+            pair = trials[a["program"], s], trials[c["program"], s]
+            name = {
+                ("0", "0"): "Neither",
+                ("1", "0"): "Lost",
+                ("0", "1"): "Gained",
+                ("1", "1"): "Retained",
+            }.get(pair, "Missing")
+            ax.add_patch(
+                Rectangle((j, y - 0.405), 0.954, 0.81, facecolor=colors[name], edgecolor="none")
+            )
+    for s in (16, 32, 48, 64, 80, 96, 112, 127):
+        x = scenes.index(s) + 0.45
+        ax.plot([x, x], [-0.65, -0.45], color=SLATE, lw=0.6)
+        label(x, -1.23, s, size=7.6, color=SLATE)
+    fig.savefig(path)
+
+
 def draw(data, output):
     with mpl.rc_context({"pdf.fonttype": 42, "font.family": "DejaVu Sans"}):
         pipeline(output / "pipeline.pdf")
@@ -943,6 +1028,7 @@ def draw(data, output):
         assembly_fit(data / "discovery", output / "assembly-fit.pdf")
         paired_progress(data / "discovery" / "paired", output / "paired-progress.pdf")
         grip_positions(data / "discovery" / "grips", output / "grips.pdf")
+        transfer_results(data / "transfer", output / "transfer.pdf")
         comparison = json.loads((data / "peg-adaptive-paired.json").read_text())
         differences(
             comparison,
