@@ -12,6 +12,8 @@ from matplotlib.figure import Figure
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 from matplotlib.ticker import PercentFormatter
 
+from .live import LABELS, distances
+
 INK = "#162e3e"
 SLATE = "#455e6c"
 TEAL = "#006e74"
@@ -364,12 +366,382 @@ def opening(data, output):
     fig.savefig(output / "opening.pdf")
 
 
+def autonomous(data, path):
+    """Best public arrival per independent search and the first actual edit opportunity."""
+    searches, curves = defaultdict(dict), defaultdict(list)
+    with (data / "searches.csv").open() as stream:
+        for r in csv.DictReader(stream):
+            if r["task"] == "PegInsertionSide-v1":
+                searches[r["study"]][r["seed"]] = r["first_flag"]
+    with (data / "curves.csv").open() as stream:
+        for r in csv.DictReader(stream):
+            if r["task"] == "PegInsertionSide-v1":
+                curves[r["study"], int(r["slot"])].append(float(r["best_place"]))
+    size = len(searches)
+    fig = Figure(figsize=(WIDTH, 0.63 + 0.243 * size))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(0, 100), ylim=(-0.1, size + 2.35))
+    ax.set_axis_off()
+
+    def label(x, y, t, *, color=INK, align="center", bold=False, points=8):
+        ax.text(
+            x,
+            y,
+            t,
+            color=color,
+            ha=align,
+            va="center",
+            fontsize=points,
+            weight="bold" if bold else "normal",
+        )
+
+    label(0, size + 1.85, "Peg search", align="left", bold=True)
+    label(49.5, size + 1.85, "Best arrival rate (%) by proposal", bold=True)
+    label(87.95, size + 1.85, "First parent (counts)", bold=True)
+    label(0, size + 0.93, "Version", align="left", color=SLATE)
+    label(20, size + 0.93, "Runs", color=SLATE)
+    for k in range(10):
+        label(27 + 5 * k, size + 0.93, str(k + 1), color=SLATE)
+    for k, t in enumerate(("None", "Place", "Grasp")):
+        label(80 + 8 * k, size + 0.93, t, color=SLATE, points=7.6)
+    cmap = mpl.colors.LinearSegmentedColormap.from_list(
+        "arrival", ["#f1f5f8", "#8fcfc7", TEAL, "#043f48"]
+    )
+    for i, (name, entries) in enumerate(searches.items()):
+        y = size - i - 0.42
+        if name == "peg-mechanism":
+            ax.plot([0, 100], [y + 0.50] * 2, color=SLATE, lw=0.7)
+        label(0, y, LABELS[name], align="left", bold=name == "peg-mechanism")
+        label(20, y, str(len(entries)), color=SLATE)
+        for k in range(10):
+            group = curves[name, k + 1]
+            if len(group) != len(entries):
+                raise ValueError(f"Incomplete search curve for {name} at slot {k + 1}")
+            value = mean(group)
+            x = 27 + 5 * k
+            ax.add_patch(Rectangle((x - 2.436, y - 0.452), 4.872, 0.904, facecolor=cmap(value)))
+            label(
+                x, y, str(round(100 * value)), color="white" if value >= 0.58 else INK, points=7.8
+            )
+        counted = Counter(entries.values())
+        for k, key in enumerate(("", "0", "1")):
+            label(80 + 8 * k, y, str(counted[key]), color=(SLATE, TEAL, RUST)[k], bold=True)
+    fig.savefig(path)
+
+
+def discoveries(data, path):
+    """Show every search in the mean, including searches with no admissible success."""
+    traces = defaultdict(list)
+    with (data / "curves.csv").open() as stream:
+        for r in csv.DictReader(stream):
+            if r["study"] == "peg-mechanism":
+                traces[int(r["seed"])].append((int(r["assigned"]), float(r["best_success"])))
+    budget = list(range(8, 81, 8))
+    if sorted(traces) != list(range(1100, 1124)) or any(
+        [x for x, _ in items] != budget for items in traces.values()
+    ):
+        raise ValueError("Missing or repeated proposal in the peg collection")
+    fig = Figure(figsize=(WIDTH, 2.26))
+    left = fig.add_axes((0.068, 0.205, 0.392, 0.59))
+    left.set_title(
+        "Native success over 24 searches", fontsize=9, weight="bold", color=INK, pad=5, loc="left"
+    )
+    samples = [[items[i][1] for items in traces.values()] for i in range(len(budget))]
+    solved = [mean(y > 0 for y in group) for group in samples]
+    averages = [mean(group) for group in samples]
+    ticks = [i / 20 for i in range(ceil(20 * max(solved)) + 1)]
+    left.set(xlim=(6, 82), ylim=(-0.007, ticks[-1] + 0.007), xticks=budget, yticks=ticks)
+    left.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    left.set_axisbelow(True)
+    left.spines[:].set_visible(False)
+    left.grid(axis="y", color="#d5e0e5", linewidth=0.55)
+    left.tick_params(length=0, pad=3, labelsize=7.6, labelcolor=SLATE)
+    left.set_xlabel("Assigned search episodes", fontsize=8.2, color=INK)
+    for label, values, color, marker in (
+        ("Runs with a win", solved, BLUE, "s"),
+        ("Mean best rate", averages, TEAL, "o"),
+    ):
+        left.plot(
+            budget,
+            values,
+            color=color,
+            marker=marker,
+            markersize=4.5,
+            markeredgecolor="white",
+            markeredgewidth=0.35,
+            linewidth=1.35,
+            drawstyle="steps-post",
+            label=label,
+        )
+    left.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.16),
+        frameon=False,
+        labelcolor=INK,
+        fontsize=7.5,
+        ncol=2,
+        borderaxespad=0,
+        handlelength=1,
+        columnspacing=1.0,
+        handletextpad=0.35,
+    )
+    right = fig.add_axes((0.555, 0.205, 0.437, 0.59))
+    right.set_title(
+        "Search 1116 by layout", fontsize=9, weight="bold", color=INK, pad=5, loc="left"
+    )
+    scenes = [0, 1, 2, 3, 17, 23, 42, 43]
+    right.set(xlim=(0.5, 10.5), ylim=(7.5, -0.5), xticks=range(1, 11), yticks=range(8))
+    right.set_yticklabels([str(s) for s in scenes])
+    right.tick_params(length=0, pad=3, labelsize=7.6, labelcolor=SLATE)
+    right.spines[:].set_visible(False)
+    right.set_xlabel("DeepSeek proposal", fontsize=8.2, color=INK)
+    seen = set()
+    with (data / "episodes.csv").open() as stream:
+        for r in csv.DictReader(stream):
+            if (r["study"], r["seed"], r["panel"]) != ("peg-mechanism", "1116", "search"):
+                continue
+            x, y = int(r["slot"]), scenes.index(int(r["scene"]))
+            if (x, y) in seen or int(r["executed"]) != 1:
+                raise ValueError("Invalid 1116 trace")
+            seen.add((x, y))
+            win = r["success"] == "1"
+            right.add_patch(
+                Rectangle((x - 0.48, y - 0.47), 0.96, 0.94, fc=TEAL if win else "#e8eef2")
+            )
+            if not win and r["entered_step"]:
+                right.plot(x, y, marker="o", markersize=4.5, color=RUST)
+    if len(seen) != 80:
+        raise ValueError("Search 1116 is incomplete")
+    for marker, color, text in [
+        ("s", TEAL, "Success"),
+        ("o", RUST, "Entry only"),
+        ("s", "#e8eef2", "No entry"),
+    ]:
+        right.plot([], [], marker=marker, color=color, markersize=6, linestyle="", label=text)
+    right.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.16),
+        frameon=False,
+        labelcolor=INK,
+        fontsize=7.5,
+        ncol=3,
+        borderaxespad=0,
+        handlelength=1,
+        columnspacing=1,
+        handletextpad=0.3,
+    )
+    fig.savefig(path)
+
+
+def assembly(data, path):
+    """Choose public RGB frames by the first time each private milestone occurred."""
+    import imageio_ffmpeg
+    import numpy as np
+
+    identity = ["object-discovery", "ThreePieceAssembly_D2", "801", "search", "5", "23"]
+    keys = ("study", "task", "seed", "panel", "slot", "scene")
+    with (data / "episodes.csv").open() as stream:
+        (row,) = [r for r in csv.DictReader(stream) if [r[k] for k in keys] == identity]
+    steps = [
+        int(row[k])
+        for k in (
+            "piece_1_lifted_step",
+            "first_piece_assembled_step",
+            "piece_2_lifted_step",
+            "steps",
+        )
+    ]
+    if sorted(set(steps)) != steps or row["success"] != "0":
+        raise ValueError("Check the recorded D2 episode")
+    frames = imageio_ffmpeg.read_frames(str(data / "assembly-801-5-23.mp4"))
+    meta = next(frames)
+    if meta["size"] != (768, 512) or meta["fps"] != 20:
+        raise ValueError("Expected the two standard 256-pixel camera views at 20 Hz")
+    fig = Figure(figsize=(WIDTH, 3.30))
+    labels = ["Insert lifted", "First check", "Cap lifted", "Time limit"]
+    n = 0
+    for step, raw in enumerate(frames):
+        n += 1
+        if step not in steps:
+            continue
+        col = steps.index(step)
+        views = np.frombuffer(raw, dtype=np.uint8).reshape((512, 768, 3))[:, 512:]
+        ax = fig.add_axes((0.245 * col + 0.02, 0.001, 0.229, 0.91))
+        ax.imshow(views)
+        ax.set_axis_off()
+        ax.set_title(f"{labels[col]} · {step}", fontsize=8.4, weight="bold", color=INK, pad=5)
+        ax.axhline(255.5, color="white", lw=1.5)
+    if n != steps[-1] + 1:
+        raise ValueError("Expected a reset frame and one frame per command")
+    fig.savefig(path)
+
+
+def same_layout(data, path):
+    """For each placement recovery, compare the two wrists at the child's stopping time."""
+    import imageio_ffmpeg
+    import numpy as np
+
+    index = json.loads((data / "index.json").read_text())["clips"]
+    gaps = defaultdict(dict)
+    with (data / "trajectory.csv").open() as stream:
+        for row in csv.DictReader(stream):
+            gaps[row["clip"]][int(row["action"])] = float(row["gap_mm"])
+    examples = ("1112-6-43", "1116-9-43", "1122-10-43")
+    fig = Figure(figsize=(WIDTH, 3.24))
+    for i, key in enumerate(examples):
+        child = index[key]
+        parent = child["parent"]
+        step = child["actions"]
+        if (
+            index[parent]["outcome"] != "truncated"
+            or child["outcome"] != "success"
+            or gaps[key][step] != 0
+            or min(gaps[parent].values()) <= 0
+        ):
+            raise ValueError(f"Expected recovery on layout 43 for {key}")
+        x = i * 0.317 + 0.052
+        fig.text(
+            x + 0.148,
+            0.956,
+            f"Search {key.split('-')[0]} · action {step}",
+            fontsize=9,
+            weight="bold",
+            color=INK,
+            ha="center",
+        )
+        plot = fig.add_axes((x + 0.009, 0.147, 0.277, 0.35))
+        for j, (name, label, style, color) in enumerate(
+            ((parent, "Parent", (0, (3, 2)), RUST), (key, "Child", "solid", TEAL))
+        ):
+            frames = imageio_ffmpeg.read_frames(str(data / f"{name}.mp4"))
+            try:
+                meta = next(frames)
+                if meta["size"] != (768, 512) or meta["fps"] != 20:
+                    raise ValueError("Unexpected peg recording format")
+                raw = next(frame for t, frame in enumerate(frames) if t == step)
+            finally:
+                frames.close()
+            wrist = np.frombuffer(raw, dtype=np.uint8).reshape((512, 768, 3))[256:, 512:]
+            camera = fig.add_axes((x + 0.15 * j, 0.582, 0.146, 0.303))
+            camera.set_axis_off()
+            camera.imshow(wrist)
+            camera.set_title(
+                f"{label} {name.split('-')[1]}",
+                loc="center",
+                color=color,
+                fontsize=8.1,
+                weight="bold",
+                pad=3,
+            )
+            shown = {t: d for t, d in gaps[name].items() if t >= 60}
+            if max(shown.values()) > 215:
+                raise ValueError("Trajectory outside the distance axis")
+            plot.plot(
+                list(shown), list(shown.values()), lw=1.6, color=color, ls=style, zorder=3 - j
+            )
+        plot.scatter([step], [0], s=17, edgecolors="white", linewidths=0.4, color=TEAL, zorder=4)
+        plot.axvline(child["first_changed_action"], color=SLATE, ls=":", lw=1, zorder=1)
+        plot.set(
+            xlim=(59, 101),
+            ylim=(-10, 215),
+            xticks=[60, 70, 80, 90, 100],
+            yticks=[0, 50, 100, 150, 200],
+        )
+        plot.tick_params(length=0, pad=3, labelsize=7.6, labelcolor=SLATE, labelleft=not i)
+        plot.spines[:].set_visible(False)
+        plot.set_axisbelow(True)
+        plot.grid(axis="y", lw=0.55, color="#d5e0e5")
+    fig.text(0.52, 0.02, "Action number", fontsize=8.2, ha="center", color=INK)
+    fig.text(0.015, 0.522, "Distance to native success (mm)", fontsize=8.2, color=INK)
+    fig.savefig(path)
+
+
+def paired_progress(data, path):
+    """Display every assignment, including unscored and faulted comparisons."""
+    groups = distances(data)
+    colors = {
+        "closer": TEAL,
+        "unchanged": "#dae4eb",
+        "farther": RUST,
+        "unavailable": "#fafbfc",
+    }
+    units = len(groups) + 3.25
+    fig = Figure(figsize=(WIDTH, 0.192 * units))
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set(xlim=(0, 100), ylim=(-0.5, units - 0.5))
+    ax.set_axis_off()
+
+    def label(x, y, t, *, left=False, color=INK, bold=False):
+        ax.text(
+            x,
+            y,
+            t,
+            fontsize=8.2,
+            weight="bold" if bold else "normal",
+            color=color,
+            ha="left" if left else "center",
+            va="center",
+        )
+
+    def bar(x, y, w, kind):
+        ax.add_patch(
+            Rectangle(
+                (x, y - 0.37),
+                w,
+                0.74,
+                facecolor=colors[kind],
+                edgecolor="#c5cfd7" if kind == "unavailable" else "white",
+                linewidth=0.5,
+                hatch="////" if kind == "unavailable" else None,
+            )
+        )
+
+    for x, name in [
+        (7, "Prediction"),
+        (18, "Seed"),
+        (26, "Votes"),
+        (47, "Grasp edit"),
+        (83, "Placement edit"),
+    ]:
+        label(x, units - 2.44, name, bold=True)
+    for x, kind in zip((3, 21, 48, 69), colors, strict=True):
+        bar(x, units - 1.05, 2.75, kind)
+        name = "No complete pair" if kind == "unavailable" else kind.capitalize()
+        label(x + 4, units - 1.05, name, left=True)
+    previous = None
+    for i, row in enumerate(groups):
+        y = len(groups) - i - 0.6
+        if row["group"] != previous:
+            if previous:
+                ax.plot((0, 100), (y + 0.5,) * 2, lw=0.6, color=SLATE)
+            label(0, y, row["group"].capitalize(), left=True, bold=True)
+            previous = row["group"]
+        label(18, y, row["seed"])
+        label(26, y, row["votes"], color=SLATE)
+        for x, phase in [(30, "grasp"), (66, "place")]:
+            counts = row[phase]
+            for kind in colors:
+                n = counts[kind]
+                if not n:
+                    continue
+                w = 34 * n / sum(counts.values())
+                bar(x, y, w, kind)
+                label(x + w / 2, y, str(n), color="white" if kind in ("closer", "farther") else INK)
+                x += w
+    fig.savefig(path)
+
+
 def draw(data, output):
     with mpl.rc_context({"pdf.fonttype": 42, "font.family": "DejaVu Sans"}):
         pipeline(output / "pipeline.pdf")
         curves(data, output / "curves.pdf")
         edits(data, output / "edits.pdf")
         opening(data, output)
+        autonomous(data / "discovery", output / "autonomous.pdf")
+        discoveries(data / "discovery", output / "discoveries.pdf")
+        same_layout(data / "discovery" / "insertions", output / "recoveries.pdf")
+        assembly(data / "discovery", output / "assembly.pdf")
+        paired_progress(data / "discovery" / "paired", output / "paired-progress.pdf")
         comparison = json.loads((data / "peg-adaptive-paired.json").read_text())
         differences(
             comparison,

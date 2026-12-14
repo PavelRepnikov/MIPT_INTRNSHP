@@ -1,0 +1,490 @@
+{
+  "clips": {
+    "1112-6-43": {
+      "policy": "candidate:8d5e110def04cfa6046a0332dbe9f58d1a7dc8a9544ce5caa4b0a5037524f98e",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 27,
+        "grasped": 36,
+        "lifted": 43,
+        "entered": 97
+      },
+      "actions": 99,
+      "state_sha256": "e24beca71cd0f2223357423b55b58cb9ad5d9e12f8f44e785e6a415b521c4d8c",
+      "panels": [
+        "search"
+      ],
+      "parent": "1112-4-43",
+      "identical_actions": 0,
+      "first_changed_action": 80
+    },
+    "1112-4-43": {
+      "policy": "candidate:beb37451bf312b2029f902de275ec52f7e321805eebf53769941806f36194854",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "truncated",
+      "milestones": {
+        "near": 27,
+        "grasped": 36,
+        "lifted": 43
+      },
+      "actions": 100,
+      "state_sha256": "4f12c2159859b1d759f3f5bb0804be352456d8c39cad2573ff67ca0e4c65d9de",
+      "panels": []
+    },
+    "1116-2-2": {
+      "policy": "candidate:5e266bb04cea1962ee4c865ffc78eaa39d54ea32f93a4083c1e3cd9efa66d867",
+      "operation": "initialize",
+      "changed": [],
+      "outcome": "success",
+      "milestones": {
+        "near": 17,
+        "grasped": 20,
+        "lifted": 24,
+        "entered": 63
+      },
+      "actions": 73,
+      "state_sha256": "22baf4e9bd7a92f0c753566c3dfd8d853228ea39f6316418f21ed4cecd7d6ee6",
+      "panels": [
+        "search"
+      ]
+    },
+    "1116-8-2": {
+      "policy": "candidate:6e2103e66ab48e027b8036b502575b4e362b380b021774958a3a111b7acf18e3",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 17,
+        "grasped": 20,
+        "lifted": 24,
+        "entered": 61
+      },
+      "actions": 67,
+      "state_sha256": "1a774dfda0d1848ff476a3c5b45f7fdc3e8419f23fdb00a5260e07bb85f6e1b4",
+      "panels": [
+        "search"
+      ],
+      "parent": "1116-2-2",
+      "identical_actions": 0,
+      "first_changed_action": 56
+    },
+    "1116-9-2": {
+      "policy": "candidate:734f6cf8d1826b015c6b90e9176643316c520253a643a6537512ce831948fa2c",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 17,
+        "grasped": 20,
+        "lifted": 24,
+        "entered": 60
+      },
+      "actions": 66,
+      "state_sha256": "72425aaf753243a9eddc937dc1bb77faa846ff6cda824866f99a79162b493278",
+      "panels": [
+        "search"
+      ],
+      "parent": "1116-8-2",
+      "identical_actions": 0,
+      "first_changed_action": 56
+    },
+    "1116-9-43": {
+      "policy": "candidate:734f6cf8d1826b015c6b90e9176643316c520253a643a6537512ce831948fa2c",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 21,
+        "grasped": 25,
+        "lifted": 30,
+        "entered": 70
+      },
+      "actions": 75,
+      "state_sha256": "5c7bd781aaa23ad94dc7762d5039ff3118c2cc3ac85b10a519b29c1a3e34670f",
+      "panels": [
+        "search"
+      ],
+      "parent": "1116-8-43",
+      "identical_actions": 0,
+      "first_changed_action": 65
+    },
+    "1116-8-43": {
+      "policy": "candidate:6e2103e66ab48e027b8036b502575b4e362b380b021774958a3a111b7acf18e3",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "truncated",
+      "milestones": {
+        "near": 21,
+        "grasped": 25,
+        "lifted": 30
+      },
+      "actions": 100,
+      "state_sha256": "4737e7985513636fe1070116b11010e4660206f26c38e69a88d62c251bc576b7",
+      "panels": []
+    },
+    "1116-10-0": {
+      "policy": "candidate:16194b3455e3d0b20bcd604009d6f0eec6f6dc1f6b930c8e5c7d8122b38fd394",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 17,
+        "grasped": 20,
+        "lifted": 25,
+        "entered": 63
+      },
+      "actions": 71,
+      "state_sha256": "1cc245a021b1ae2147c448799e927595dd51c6c177ce38f17c9e2d0dffe8a035",
+      "panels": [
+        "search"
+      ],
+      "parent": "1116-9-0",
+      "identical_actions": 0,
+      "first_changed_action": 52
+    },
+    "1116-9-0": {
+      "policy": "candidate:734f6cf8d1826b015c6b90e9176643316c520253a643a6537512ce831948fa2c",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "truncated",
+      "milestones": {
+        "near": 17,
+        "grasped": 20,
+        "lifted": 25,
+        "entered": 58
+      },
+      "actions": 100,
+      "state_sha256": "effc2ca98058fdb912fb87c3d88c84efe3214e2899da5223c01a4a2229def317",
+      "panels": []
+    },
+    "1116-10-2": {
+      "policy": "candidate:16194b3455e3d0b20bcd604009d6f0eec6f6dc1f6b930c8e5c7d8122b38fd394",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 17,
+        "grasped": 20,
+        "lifted": 24,
+        "entered": 68
+      },
+      "actions": 76,
+      "state_sha256": "34ef7dd2c8e9ec03fa538001b6cd3ca65c26e38a4a37872cd75258d5989838b9",
+      "panels": [
+        "search"
+      ],
+      "parent": "1116-9-2",
+      "identical_actions": 0,
+      "first_changed_action": 56
+    },
+    "1116-10-17": {
+      "policy": "candidate:16194b3455e3d0b20bcd604009d6f0eec6f6dc1f6b930c8e5c7d8122b38fd394",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 26,
+        "grasped": 30,
+        "lifted": 35,
+        "entered": 81
+      },
+      "actions": 89,
+      "state_sha256": "f4cb36a1b2bac6cc28371dfeefbba48ab3a7709049469f11843960490bb0dd51",
+      "panels": [
+        "search"
+      ],
+      "parent": "1116-9-17",
+      "identical_actions": 0,
+      "first_changed_action": 68
+    },
+    "1116-9-17": {
+      "policy": "candidate:734f6cf8d1826b015c6b90e9176643316c520253a643a6537512ce831948fa2c",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "truncated",
+      "milestones": {
+        "near": 26,
+        "grasped": 30,
+        "lifted": 35,
+        "entered": 73
+      },
+      "actions": 100,
+      "state_sha256": "bc5091d27d3619452962973bcaa0169b6a6a32f8811801ca510edf4a57bc888d",
+      "panels": []
+    },
+    "1116-10-43": {
+      "policy": "candidate:16194b3455e3d0b20bcd604009d6f0eec6f6dc1f6b930c8e5c7d8122b38fd394",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 21,
+        "grasped": 25,
+        "lifted": 30,
+        "entered": 78
+      },
+      "actions": 86,
+      "state_sha256": "10a5c867cc510e4da07bba4dc44cd729b9f8f0b7d70046d5989d235bef61c624",
+      "panels": [
+        "search"
+      ],
+      "parent": "1116-9-43",
+      "identical_actions": 0,
+      "first_changed_action": 65
+    },
+    "1116-2-11": {
+      "policy": "candidate:5e266bb04cea1962ee4c865ffc78eaa39d54ea32f93a4083c1e3cd9efa66d867",
+      "operation": "initialize",
+      "changed": [],
+      "outcome": "success",
+      "milestones": {
+        "near": 13,
+        "grasped": 17,
+        "lifted": 21,
+        "entered": 48
+      },
+      "actions": 57,
+      "state_sha256": "720784def49d565ac37855166445dd862d1a747ac7897b0d0aba440044e03391",
+      "panels": [
+        "research"
+      ]
+    },
+    "1122-2-2": {
+      "policy": "candidate:3414e9033a38afccd46f99e74717736ebab79f3dc4757eadbbb5dd4ceb9e8c49",
+      "operation": "initialize",
+      "changed": [],
+      "outcome": "success",
+      "milestones": {
+        "near": 20,
+        "grasped": 29,
+        "lifted": 39,
+        "entered": 87
+      },
+      "actions": 100,
+      "state_sha256": "0ee11b6d1fe3a3e10c89cfde567e1d127aacd2082ef117aab44f9aa047fb6d0b",
+      "panels": [
+        "search"
+      ]
+    },
+    "1122-5-2": {
+      "policy": "candidate:44fbef36614e52cb87516280517463eff2849dd507b8cf3a1e074c05b1f30cf4",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 20,
+        "grasped": 29,
+        "lifted": 39,
+        "entered": 87
+      },
+      "actions": 97,
+      "state_sha256": "fe719c72625f293612be58207a94f8b40143fe12fa07d82ffdec50d7728b07c6",
+      "panels": [
+        "search"
+      ],
+      "parent": "1122-2-2",
+      "identical_actions": 0,
+      "first_changed_action": 76
+    },
+    "1122-6-2": {
+      "policy": "candidate:6687af5897ee011992870356876cbbe621905bfc30b840a0355e190858723f56",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 20,
+        "grasped": 29,
+        "lifted": 39,
+        "entered": 87
+      },
+      "actions": 96,
+      "state_sha256": "05e8b6c482f425fa00b295a0cbd6d546c0fe5d81262ea6f40213f27eec4260ea",
+      "panels": [
+        "search"
+      ],
+      "parent": "1122-2-2",
+      "identical_actions": 0,
+      "first_changed_action": 74
+    },
+    "1122-7-2": {
+      "policy": "candidate:641a1d7d72f85a199577fc7ed2620fc72d51aa84cb78ffcdaf2ccb96501e3d7c",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 20,
+        "grasped": 29,
+        "lifted": 39,
+        "entered": 87
+      },
+      "actions": 100,
+      "state_sha256": "0ee11b6d1fe3a3e10c89cfde567e1d127aacd2082ef117aab44f9aa047fb6d0b",
+      "panels": [
+        "search"
+      ],
+      "parent": "1122-2-2",
+      "identical_actions": 1,
+      "first_changed_action": null
+    },
+    "1122-8-2": {
+      "policy": "candidate:658599c7f7f7eea0f1714107cf537373fae64d332de4694a68f6f72ea4846e82",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 20,
+        "grasped": 29,
+        "lifted": 39,
+        "entered": 84
+      },
+      "actions": 94,
+      "state_sha256": "82cebc76456e08b50d6d23304ba70e5875901954d877cd13ad2fee0469ac9c86",
+      "panels": [
+        "search"
+      ],
+      "parent": "1122-5-2",
+      "identical_actions": 0,
+      "first_changed_action": 74
+    },
+    "1122-10-2": {
+      "policy": "candidate:5e18158aad5a7427e2aadc2585147eec1452e4fdbeb181e2352213fbbec24905",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 20,
+        "grasped": 29,
+        "lifted": 39,
+        "entered": 86
+      },
+      "actions": 96,
+      "state_sha256": "4ef256ffd6cf61581e81816ce8fefdd673c4dceb23ae9391c8b5d47f5ab8a71d",
+      "panels": [
+        "search"
+      ],
+      "parent": "1122-5-2",
+      "identical_actions": 0,
+      "first_changed_action": 77
+    },
+    "1122-10-43": {
+      "policy": "candidate:5e18158aad5a7427e2aadc2585147eec1452e4fdbeb181e2352213fbbec24905",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "success",
+      "milestones": {
+        "near": 19,
+        "grasped": 28,
+        "lifted": 39,
+        "entered": 86
+      },
+      "actions": 96,
+      "state_sha256": "90deddee40155cc34246c5b555cb2d41f142151c544431cf72bfd2f5d61cf87d",
+      "panels": [
+        "search"
+      ],
+      "parent": "1122-5-43",
+      "identical_actions": 0,
+      "first_changed_action": 77
+    },
+    "1122-5-43": {
+      "policy": "candidate:44fbef36614e52cb87516280517463eff2849dd507b8cf3a1e074c05b1f30cf4",
+      "operation": "mutate",
+      "changed": [
+        "place"
+      ],
+      "outcome": "truncated",
+      "milestones": {
+        "near": 19,
+        "grasped": 28,
+        "lifted": 39,
+        "entered": 92
+      },
+      "actions": 100,
+      "state_sha256": "279f52572d01b03f500cab89bf700a73d97ad4e84862d29450824bd52b3b009d",
+      "panels": []
+    },
+    "1122-2-11": {
+      "policy": "candidate:3414e9033a38afccd46f99e74717736ebab79f3dc4757eadbbb5dd4ceb9e8c49",
+      "operation": "initialize",
+      "changed": [],
+      "outcome": "success",
+      "milestones": {
+        "near": 19,
+        "grasped": 29,
+        "lifted": 39,
+        "entered": 88
+      },
+      "actions": 99,
+      "state_sha256": "2acd76893d54b279ff961e9183d9abda404f57233d6acb6d92227debb06f1085",
+      "panels": [
+        "research"
+      ]
+    }
+  },
+  "video_sha256": {
+    "1112-6-43": "66892306d838c6174e3f616a0a36af1d3674f9d27077956d431fc27b84d096a4",
+    "1112-4-43": "f0f25c9031270763d3c27555f4956e966043476c705b9eefd7748c28ee10a510",
+    "1116-2-2": "27caabaa70152454147051d65ee21e8fcf7abf23a3931456721ad39a1129b364",
+    "1116-8-2": "f0e078cdc032fd235a34fa65675c04116b2c04669ae930ff385e0eeaca9ce765",
+    "1116-9-2": "623c27ac40e861bbd24222ca75f0efe19df0c5ce997d105c14add18571c7b8c4",
+    "1116-9-43": "84a7a0f4f918177e99a970d4ae7f624a9da23a0d8a96e985da83e6fad52245a0",
+    "1116-8-43": "b4e21a9d49a74f06b4f0ee52fbfea8f35514a12e2488101a1bc8b53800d2bfc9",
+    "1116-10-0": "3e761126ce18235844225477247eed30f3dbc432ab7f03bf8d12693ea74d1c03",
+    "1116-9-0": "d7d8ad491496c38e56379824374b78f4c220be00cbdca60c96f65de99fcd1283",
+    "1116-10-2": "8caa1cb3af30de478a224214fab72e9369b06e90f6f9d8d44afed8c4cdfdbe84",
+    "1116-10-17": "b4dc56446fe5f8a938c0f913890225b632ea8f8eaf64028b91ae161b1fdde84d",
+    "1116-9-17": "b8fcdd6aaedf043f37b4303acf8a38004736310d52d35d63a6df23da0652a0f0",
+    "1116-10-43": "b48bf84b979324783ebb54081ec5d53fa5e057c982de3f0b6bb7e9d4520e8885",
+    "1116-2-11": "4f28ea39b88bab05ad100826a420403192ade4a5a79b62660a59e7c22e94d725",
+    "1122-2-2": "60ba7453d2ae02e76fe6cf49f5bc5c5e34456ae97c24d6911c32eec800a5a240",
+    "1122-5-2": "4506ddd8d1dcd995ee0b5a542f5bd4d3506eac39d2499ce1d418e511503aee1c",
+    "1122-6-2": "e6a67ae201cda6903823561474856f87c206d96d34b6b70122d1c26cefe77d0d",
+    "1122-7-2": "60ba7453d2ae02e76fe6cf49f5bc5c5e34456ae97c24d6911c32eec800a5a240",
+    "1122-8-2": "aa5322072557d39d0ef2b95e13595d423d6a95abc6d34c80b83013f7e4436698",
+    "1122-10-2": "20ea2df55cf62fe1dca725debde51034245f53b26f113f061480027f0699470b",
+    "1122-10-43": "21c9db2f6df28cfd59220a615b83a4edc1e776e233e6477c3ad973c95821d543",
+    "1122-5-43": "c2a911952637fb86f051a0531aec1efb331a0bec3abfd71ac64f7254b37a1d81",
+    "1122-2-11": "33e111ed7ae9819a29d516a9ec2e4857a88639f2a284feef2fb0208ddd2d893b"
+  },
+  "trace_sha256": "e3ebcf3d9e17a5d729be0794ac0d762ea27870daf7e3a6eb54c8587a571420b6",
+  "checksum": "2f6498fbd40da541347f7f5e4b3c3d01b56573bf09717825d7f5502885d992fe"
+}

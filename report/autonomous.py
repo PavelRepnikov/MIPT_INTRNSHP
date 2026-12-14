@@ -14,6 +14,7 @@ from . import (
     approach,
     discovery,
     evidence,
+    insertions,
     mechanism,
     paired_view,
     provenance,
@@ -77,7 +78,7 @@ def _paired(folders, output, history):
     )
     if history:
         provenance.check_order(spec, receipt, DATA / "peg-paired.tar.xz")
-    mechanism._export(output, summary, parents, trials)
+    mechanism._export(output, summary, parents, trials, root=folders[BRANCHES])
     metrics = approach.verify(publication / "approach.json", summary, trials)
     paired_view.render(
         output / "index.html",
@@ -97,15 +98,16 @@ def _paired(folders, output, history):
     }
 
 
-def verify(*, history=False, required=PILOTS):
+def verify(*, history=False):
     """Read each archive into a new directory. No stored program is imported or run."""
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         roots = work / "journals"
         archives = {p.name.removesuffix(".tar.xz"): p for p in sorted(DATA.glob("*.tar.xz"))}
-        if missing := {"assembly-probe", *required} - archives.keys():
+        expected = {"assembly-probe", *PILOTS, COHORT, BRANCHES}
+        if missing := expected - archives.keys():
             raise ValueError(f"Missing discovery journals {sorted(missing)}")
-        if extra := archives.keys() - {"assembly-probe", *PILOTS, COHORT, BRANCHES}:
+        if extra := archives.keys() - expected:
             raise ValueError(f"Unexpected discovery journals {sorted(extra)}")
         output = {"studies": {}}
         receipt = DATA / "search-replays.json"
@@ -147,9 +149,7 @@ def verify(*, history=False, required=PILOTS):
         dashboard.render(roots, page)
         _same(page, DATA / page.name)
         by_name = {}
-        for name in (*required, COHORT):
-            if name not in folders:
-                continue
+        for name in (*PILOTS, COHORT):
             result = by_name[name] = discovery.study(
                 folders[name], curves=curves, episodes=episodes
             )
@@ -171,15 +171,12 @@ def verify(*, history=False, required=PILOTS):
         output["search_origins"] = dict(origins)
         if replays is not None:
             output["replays"] = replay_searches._totals([r["totals"] for r in replays.values()])
-        if COHORT in folders:
-            output["forecast"] = _cohort_check(folders, by_name["peg-symmetry"], by_name[COHORT])
-            output["cohort_founders"] = provenance.cohort_origins(
-                [folders[n] for n in required], folders["peg-symmetry"], folders[COHORT]
-            )
-        if BRANCHES in folders:
-            output["paired"] = _paired(folders, work / "paired", history)
-        elif (DATA / "paired").exists():
-            raise ValueError("Results without a paired journal")
+        output["forecast"] = _cohort_check(folders, by_name["peg-symmetry"], by_name[COHORT])
+        output["cohort_founders"] = provenance.cohort_origins(
+            [folders[n] for n in PILOTS], folders["peg-symmetry"], folders[COHORT]
+        )
+        output["insertions"] = insertions.verify(folders[COHORT], DATA / "insertions")
+        output["paired"] = _paired(folders, work / "paired", history)
         return output
 
 

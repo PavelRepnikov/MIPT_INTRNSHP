@@ -32,7 +32,7 @@
 ]
 
 \begin{abstract}
-A robot can hold a peg steadily and still strike a fixture with its wrist camera. We study when this risk should prompt a coding agent to revise the grasp. A rear grip and a fresh estimate of the held peg solved 14 of 16 development layouts together. Each remaining combination solved none. In 30 numerical searches, geometry-guided edits averaged 77.5\% success, phase-only edits 43.75\% and random redirection 90\%. In 48 further searches, an adaptive revision tied random at 75.8\%. Strict clearance reached 79.7\%, with the entire advantage coming from one layout. A separate human-designed perception change raised one controller's score from 83 to 93 of 112 reused layouts. These experiments share one model-generated ancestor. The effect on independent language model searches remains open.
+A robot can hold a peg steadily and still strike a fixture with its wrist camera. Can sensor evidence tell a coding agent when to revise the grasp? We tested a rule that redirects a placement edit when the measured grip obstructs the desired pose and a reachable alternative exists. In 30 numerical searches derived from one working pickup, clearance-guided repair averaged 77.5\% success, phase-only repair 43.75\% and random redirection 90\%. We then asked a language model to generate programs from scratch. Three of 24 independent searches found a successful insertion. From 18 distinct parents we requested 72 new edits. No edit recovered a failed layout. All four parents flagged for a grasp change scored zero under both permissions. The controlled result has yet to transfer to fresh programs.
 \end{abstract}
 
 \section{Introduction}
@@ -41,7 +41,7 @@ A placement error rarely identifies the line of code responsible for it. Changin
 
 We ask whether robot measurements help a coding agent choose which function to edit. Our rule compares the measured grasp with reachable alternatives under small pose perturbations. It can redirect an edit from placement to grasp when several layouts support that change.
 
-We distinguish three questions. Can a language model reach the relevant failure at all? Can a different grip solve it? Does a search benefit from obeying the geometric recommendation? The autonomous search discovered a working cube stacker and a peg controller that could lift the peg. Its peg repair pilot never triggered the redirection rule. We therefore studied the physical mechanism using controlled variants and then automated a narrower search over their parameters.
+We distinguish three questions. Can a coding agent reach the failure that calls for a grasp edit? Can a different grip solve it? Does the proposed rule help the search? We first studied the mechanics with controlled variants of a generated program. We then returned to independent searches, asking the model to invent all four functions from scratch. These experiments have different units of analysis. A large number of edits to one ancestor says little about how readily a fresh search will find such a program.
 
 \section{Related work}
 
@@ -53,7 +53,9 @@ Robotics systems already revisit earlier decisions. RAX structures exploration a
 
 We use a Panda arm and RGB-D observations in ManiSkill3 \citep{maniskill}. StackCube and StackPyramid serve as implementation checks. The main development task, PegInsertionSide, requires pickup, alignment and insertion into a horizontal opening with $3\mm$ clearance on each side. The horizon is 100 commands. We use the simulator's native success predicate and stop at the first success. The fixed camera was moved during development so that both ends of the peg were visible at reset.
 
-Two additional tasks test different failure modes. ProceduralKits requires choosing the correct opening among three vacant recesses on a board. We generated 512 boards and 20 shapes when the original asset archive was unavailable. The variant preserves the original placement predicate and 200-command horizon. In robosuite's ToolHang, the arm has 1,000 commands to assemble a supporting frame and hang a wrench. Only the joint task counts as successful.
+ProceduralKits requires choosing among three vacant recesses. We generated 512 boards and 20 shapes when the original assets were unavailable. The variant preserves the original placement predicate and 200-command horizon. In robosuite's ToolHang the arm has 1,000 commands to assemble a frame and hang a wrench. Only the joint task counts.
+
+We ported MimicGen's Three Piece Assembly D2 to the same robosuite stack \citep{mimicgen}. A movable ring, a finned insert and a slotted cap vary in position and yaw. A single arm must assemble both pieces in 1,000 commands. The slot leaves $3\mm$ on either side of the fin. The original predicate checks horizontal proximity, cap height and release. It can accept an unstable assembly because it omits insert height, yaw and sustained seating. This task tests discovery only. We have no validated clearance model for the second fit.
 
 \begin{figure*}[t]
 \centering
@@ -62,7 +64,7 @@ Two additional tasks test different failure modes. ProceduralKits requires choos
 \label{fig:loop}
 \end{figure*}
 
-A one-proposal DeepSeek pilot scored zero of eight on each challenging task. On the kit task the program mixed robot points with piece geometry. The ToolHang program raised a callback error. Random actions also failed all 24 trials. The kit and ToolHang results establish the starting difficulty. We have yet to test the repair rule on independent searches for these tasks.
+A one-proposal DeepSeek pilot scored zero of eight on each of the original three challenging tasks. The kit program mixed robot points with piece geometry. The ToolHang program raised a callback error. Random actions also failed all 24 trials.
 
 On StackCube, neither founder solved a layout. After three successive mutations, proposal five solved all six. On peg insertion an initial six-proposal search produced no lifts in 48 attempts. After adding public geometry helpers, a new founder lifted the peg on all eight layouts. It spent two commands on perception, 58 on grasp and 40 on transport. The placement function never ran.
 
@@ -74,7 +76,7 @@ We compared unrestricted editing, phase-only editing and geometry-guided editing
 
 Each policy supplies four functions, \fn{perceive}, \fn{grasp}, \fn{transport} and \fn{place}. A fixed driver calls them in order. The worker receives images, camera calibration and joint positions and velocities. It can use the robot kinematics and visual geometry helpers. It cannot query simulator state. An evaluator-side monitor computes sensor progress, independently of any policy memory.
 
-Figure~\ref{fig:loop} shows the update. A search ranks programs by native successes, summed progress on valid failures and then earlier proposal. Its archive retains up to five distinct action histories. Sampling weights decrease linearly with rank. When a function is restricted, the validator compares syntax trees and reconstructs the child from the unchanged parent and the permitted replacement. Invalid or repeated programs consume proposal slots.
+Figure~\ref{fig:loop} shows the update. By default a search ranks programs by native successes, summed progress on valid failures and then earlier proposal. Its archive retains up to five distinct action histories. Sampling weights decrease linearly with rank. When a function is restricted, the validator compares syntax trees and reconstructs the child from the unchanged parent and the permitted replacement. Invalid or repeated programs consume proposal slots.
 
 \begin{figure*}[t]
 \centering
@@ -263,6 +265,105 @@ The second remedy used only the original view (Figure~\ref{fig:opening}). Let $s
 
 The fit returned 12 new centers. Success rose from 83 to 93 of 112, including layout 20, with no losses. Commands and physical state hashes matched on the other 100 layouts.
 
+\section{Autonomous discovery}
+\label{sec:live}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{autonomous.pdf}
+\caption{Development searches starting from fresh model responses. In each search we take the largest fraction of eight layouts on which a single program reached placement so far, then average across searches. Each column costs another request and eight trial assignments. The last three columns count searches without an eligible parent, with a first parent left at placement, or with a first parent flagged for a grasp edit. Reaching the opening is an intermediate sensor estimate.}
+\label{fig:autonomous}
+\end{figure*}
+
+\subsection{Can fresh searches supply a comparison?}
+
+Each peg search had ten DeepSeek Flash requests and eight development configurations. Two or three independent founders explored balanced, rear or freely chosen grips in a fixed rotation. We supplied no demonstration, ancestral program or numerical search result. Only the phase rule acted on the evidence. In parallel we recorded what clearance would have done. We tested the leader at proposals five and ten on four additional layouts and scored the selection once on four more. All were development data.
+
+We distinguish three denominators. A placement failure can supply a \emph{vote}. A fresh mutation selecting a parent with repeated placement failure and no earlier repeated failure is an \emph{opportunity}. A retry keeps the original permission. Repeated parent selections count toward the probability of redirection. Only the first eligible selection per independent search counts toward the paired experiment.
+
+Figure~\ref{fig:autonomous} shows why this distinction matters. In the first two pilots we found zero opportunities in 17 and 23 decisions. Requiring only the permitted function improved acceptance from 16 of 24 restricted replies to 23 of 23. Prompting a check of observation times and coordinate frames then produced three flags in 20 decisions. All three arose in a single search.
+
+Long carries sometimes saturated the secondary score before placement began. One program that exhausted its budget in transport tied a later program that reached placement on all eight layouts. We therefore tried three founders, two retained behaviors and an additional tie breaker after native success. It counts layouts where the sensor diagnosis reached placement, regardless of the clearance verdict. This fourth pilot produced 26 opportunities in 56 decisions. Across the 255 placement failures, 42 trials supported a change, yet no selected parent had a strict majority. Five searches supplied a first eligible parent. All five were unflagged. We kept each sampling version separate.
+
+The fifth pilot asked the model to check equivalent jaw orientations and its interpretation of object dimensions at runtime. Of 67 fresh decisions, 35 permitted a placement edit. The rule flagged ten, split equally between two searches. This gives a candidate random redirection probability of $10/35$, ranging from $5/30$ to $10/28$ when omitting one search at a time. The eight distinct first parents included two flagged cases, with four votes in seven failures and six in eight. None of the selected programs solved a research layout. All five pilot versions used fresh replies and different seeds. Their differences cannot isolate a prompt effect.
+
+\subsection{Can fresh searches complete insertion?}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{discoveries.pdf}
+\caption{Left, the fraction of all 24 searches with at least one native success and the mean of their best success rates so far. The first three requests generated founders. Each request cost eight assigned trials. Right, all 80 trials of search 1116. A dot marks entry without native success. A green square marks success. The founder at proposal three reached entry on seven layouts without completing insertion on any.}
+\label{fig:discovered}
+\end{figure*}
+
+Three of 24 independent searches completed insertion on at least one of the eight ranking layouts. The mean best-so-far success rose from $2/192$ (1.04\%) at the end of initialization to $7/192$ (3.65\%) after ten proposals per search (Figure~\ref{fig:discovered}). The denominator counts eight trials for the best program of each search on the same layouts. Among 149 fresh mutations, four improved their parent's native score, four reduced it and 141 tied. We cannot tell whether seven more founders would have done as well.
+
+Our first search success came from a placement edit. In search 1112, proposal six and its parent four took identical actions through command 79 on all eight layouts. They had 21 commands left. The parent budgeted 18 commands for approach and four for settling, so its insertion command could never run. The child budgeted 14 and two. It entered on action 97 of layout 43 and passed the native predicate on action 99. The edit also reduced the planned standoff from 15 to $12\mm$ and changed when the wrist fit could run. The comparison cannot isolate timing.
+
+In search 1116 the second founder already inserted on layout 2. Two placement edits lost that success. Another (proposal eight) retained it, and two successive placement edits (nine and ten) raised the count to two and four. Proposal nine requested a new attachment estimate from a simultaneous hand and peg observation. Proposal ten separated a second approach from insertion and computed a time allowance for each. It added layouts 0 and 17 and retained 2 and 43.
+
+The third lineage (search 1122) went from one success to two. The last proposal estimated the difference between the desired peg position and its position from forward kinematics and the stored attachment. It added this difference to the commanded location, limiting the correction to $20\mm$. It also changed the fallback for an infeasible pose. The parent timed out on layout 43. The new proposal completed insertion there on action 96 and retained layout 2.
+
+All three lineages began with the same instruction to explore a grip toward the white end. All three founders chose $-0.55$ times the peg half length along its axis, an offset absent from the prompt. Of 16 successful search trials, ten were on layout 2. This exploratory observation bundles multiple differences in the instructions, generated code and later selection. We supplied camera routines and inverse kinematics. DeepSeek generated the policy functions and all subsequent edits.
+
+
+All 48 checkpoint evaluations scored zero across 192 validation trials. The tie rule always selected the earlier checkpoint. The selected policies lifted in 92 of 96 research trials and reached entry in 28, with two native successes (2.08\%). Both came from founders, on the same layout, 11. The programs from 1116 and 1122 succeeded at actions 57 and 99 respectively. Their head positions crossed the axial threshold by just 0.34 and $0.82\mm$ when execution ended. We have no evidence of stability after release. Appendix~\ref{app:motion} compares trajectories and separates repeated successes from recoveries.
+
+\subsection{Paired edits from independent searches}
+
+We used the fifth pilot's frequencies for planning. A new search was assumed to supply a flagged parent with probability $2/12$, an unflagged parent with $6/12$ and neither with $4/12$. Under independent draws, 24 searches give a 92.7\% chance of at least two of each. Removing one flagged search before projecting reduces this to 65.5\%. We fixed 24 searches before collecting the new cohort. This calculation addresses yield only.
+
+For each first eligible parent we requested two new grasp edits and two new placement edits. Each request started from the unchanged parent. Both branches received the same sensor evidence including the flag. Only the permission differed. We froze predictions and randomized request order before generating edits. Parents and children faced the same eight development layouts outside the search and selection panels. A rejected or repeated child received zero on all eight assignments.
+
+Let $G_i$ and $P_i$ be native success fractions out of 16 assignments per permission for parent $i$. We compare the mean of $G_i-P_i$ among flagged parents with its mean among unflagged parents, including abstentions. A positive contrast alone would be insufficient to recommend a grasp edit. It must help flagged parents themselves.
+
+Of 149 fresh mutations, 104 selected placement and 25 would have been redirected. These 104 decisions involved 38 distinct programs. The first eligible decisions gave us four flagged and fourteen unflagged parents from 24 independent searches. The other six searches contributed their full costs. All 18 parent sources were different. In search 1103 there was neither a vote for redirection nor a clear check. This was the only parent with exclusively inconclusive checks.
+
+\begin{table}[t]
+\caption{Native successes over assigned trials on eight matched layouts. $n$ counts parents. Each contributes two edits per permission. $\Delta$ is the mean grasp advantage in percentage points within each group.}
+\label{tab:paired-native}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Prediction & $n$ & Original & Grasp & Place & $\Delta$ \\
+\midrule
+\nativeRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{No recoveries.}
+No edited program solved a layout that its parent failed (Table~\ref{tab:paired-native}). The grasp advantage in the flagged group was zero (95\% interval 0 to 0). In the unflagged group it was $+0.89$ points (0 to $+2.68$). The interaction was $-0.89$ points ($-2.68$ to 0). We resampled parents 10,000 times within groups while holding layouts fixed. Four all-zero parents provide little information about a grasp advantage. The collapsed interval cannot support an equivalence claim. Parent 1103 scored zero in every trial.
+
+All six successes came on layout 60. Both successful parents already solved it. When paired with each of their two children, these successes gave each permission four chances to retain a win. Grasp edits lost one and placement edits lost three. The entire contrast came from search 1116, whose two grasp edits reproduced every command of the successful parent on this layout. A post hoc check dropping that parent or this layout made the contrast zero.
+
+Seven grasp replies and two placement replies left the permitted function unchanged. The other 63 edited programs ran. Two executions failed with a programming error. Of 502 complete comparisons, 89 had identical commands. Every grasp edit for the flagged parents changed the motion on every layout. Appendix~\ref{app:mechanism} examines how close the robot came to insertion.
+
+\subsection{How far did the other searches get?}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{assembly.pdf}
+\caption{A grasp edit in Three Piece Assembly D2. The external camera (top) and wrist camera (bottom) show the same instants. Labels give action counts at 20 Hz. In search 801, proposal five on layout 23 released the insert above the ring and lifted the cap. The first check requires horizontal proximity and release. The cap later tipped over, leaving the assembly incomplete. We chose this case after scoring to show how the failure unfolded.}
+\label{fig:d2}
+\end{figure*}
+
+We ran three fresh searches per task with six proposals each. Each task had 72 assignments, of which 68 produced episode records. We measured the first operation separately because an error here can prevent every later operation.
+
+On ProceduralKits the evaluator recorded 41 lifts. The piece reached the right horizontal position in 30 trials and also matched yaw in 13. It never met the height criterion at the same time. The observer attributed ten of these 13 trials to earlier grasp or transport failures. The two diagnostics ask different questions. A piece can pass through the right planar pose after a hold is lost.
+
+ToolHang produced no two-pad frame grasp. Drivers issued placement commands in 56 trials, but the observer never saw arrival with the frame. On the 34 diagnosed grasp failures the tool was still $26$--$49\mm$ above the estimated handle at closest approach. Neither kits nor ToolHang yielded a fresh placement decision for the paired comparison.
+
+In D2, search 801 produced all eight insert grasps and four lifts. A generated grasp edit and its placement edit descendant each passed the first placement check on the same search layout (Figure~\ref{fig:d2}). The grasp edit passed that check again on both validation layouts, losing it after five commands on one of them. Neither checkpoint achieved joint success. The earlier checkpoint therefore won the tie, and its founder never lifted the insert on the two research layouts. The decision was made without access to the evaluator's intermediate checks.
+
+\subsection{Computational cost}
+
+The 24 new searches used 240 model calls and 2,208 assigned episodes. They required 3,863 active seconds, including 172 seconds for geometry checks. The cost per first eligible parent was 13.3 calls including the six unsuccessful searches for parents. Only four searches yielded a flagged first parent. At that rate a study of these cases alone would require 60 collection calls per parent on average.
+
+The paired comparison used another 72 calls and 720 assignments over 1,008 active seconds. Across both stages DeepSeek received 1,698,151 input tokens and generated 405,063 output tokens. Rerunning the programs and rendering videos added no new model requests or independent samples. Appendix~\ref{app:live} gives the costs and interruptions for the pilots as well.
+
 \section{Discussion}
 
 The best edit depends on search history. At the short start, only a placement edit could solve a layout immediately. After correcting the stroke, random redirection could improve the grip even when the camera cleared the opening. The strict rule kept editing placement.
@@ -271,17 +372,21 @@ Contact can hide the cause of failure from a terminal measurement. Earlier measu
 
 The 19 remaining failures after the perception change span several stages. Every trial reached a lift. Five still lacked a target. Six had a target but missed entry, including two new estimates. Eight entered the opening without completing insertion. We cannot attribute all these failures to perception.
 
+\paragraph{What changed physically?}
+We reexecuted all 648 trials, matching 64,678 commands and 65,326 state hashes. The median first changed action, among pairs that changed, was 2.5 for grasp and 78 for placement in flagged parents, and 4 and 79 respectively in unflagged ones. All programs lifted. Two placement trials errored later. Grasp edits reduced the minimum gap in 25 of 64 flagged pairs. Placement edits did so in 22 of 56 (Figure~\ref{fig:paired}). No flagged program came within $5\mm$ of success.
+
+Camera and finger contacts count episodes with any contact impulse above $10^{-6}$ against the fixture. A post hoc comparison in the flagged group found that grasp edits added 28 camera contacts and removed one across 64 pairs. Placement edits added one and removed four across 56 pairs. In search 1102 grasp edits moved farther from the goal in all 16 comparisons. In 1113 they came closer in 14 of 16. The two searches contributed eight and ten new contacts respectively. Allowing a grip change did not guarantee that the model executed a particular alternative. Measured contact alone cannot explain a failure.
+
 \paragraph{What remains uncertain.}
-We engineered both starts from a controller with working perception, timing and wrist refitting. Familiar layouts motivated the new measurements. The paired intervals cover local search variability on fixed layouts. How often a model invents a suitable controller or reaches the edit decision remains unknown.
+We engineered both numerical starts from a controller with working perception, timing and wrist refitting. Familiar layouts motivated the new measurements. The independent language model searches reveal how easily a failure before placement can keep both rules on the same path. A placement call alone can be misleading. In the fifth pilot the driver ran placement code in 662 trials. The observer registered arrival in 371 and the simulator recorded entry in 72.
 
-Our paired-edit runner can freeze the first eligible parent from each independent phase-only search and test both edits. The next study needs these parents, an equal-budget comparison across the two ManiSkill tasks and a separate ToolHang replication. Official evaluation layouts remain unused.
+The paired comparison tested an immediate edit of a fixed program. The new cohort also exposed a problem for longer searches. Every checkpoint tied at zero on validation. The selected policies scored two successes on 96 further trials, both from initial proposals. A comparison with equally many independent proposals, scoring both the best founder and the final leader on new layouts, would help separate the value of mutation from the advantage of extra attempts. The official evaluation panels remain unused.
 
-\newpage
 \section{Conclusion}
 
-Clearance helped repair a forward grip. Random redirection achieved higher average success in the first study and tied the adaptive rule in the second. Method rankings depended on individual layouts. When every selected controller failed on one layout, estimating the partially hidden opening allowed insertion without changing the grasp.
+Clearance helped repair a deliberately obstructed grip. Random redirection achieved higher average success in the first numerical study and tied the adaptive rule in the second. In fresh searches a generated program improved from one insertion to four on eight familiar layouts. Across 18 independent parents the clearance flag gave no evidence of an advantage for grasp edits. More reliable selection on new layouts remains an open problem.
 
-\begin{thebibliography}{8}
+\begin{thebibliography}{9}
 \small
 \bibitem[Cherepanov et~al.(2026)]{giga}
 Cherepanov, E., Kachaev, N., Ermakov, A., et~al.
@@ -302,6 +407,11 @@ In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
 Lu, R., Wu, Y., Kou, E., et~al.
 ASPIRE: Agentic /Skills discovery for robotics.
 \src{2607.00272}{2026}
+
+\bibitem[Mandlekar et~al.(2023)]{mimicgen}
+Mandlekar, A., Nasiriany, S., Wen, B., et~al.
+MimicGen: A data generation system for scalable robot learning using human demonstrations.
+\href{https://proceedings.mlr.press/v229/mandlekar23a.html}{\emph{CoRL}, 2023}.
 
 \bibitem[Romera-Paredes et~al.(2024)]{funsearch}
 Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
@@ -390,5 +500,123 @@ One single edit ($0.05h$ shortfall on layout 52) stopped early. A separate verif
 
 \smallskip\noindent\textbf{Artifacts.}
 Run \fn{python -m report.verify} to reconstruct the numerical comparisons offline. A clean checkout replayed all 896 distinct controller and layout pairs from 5,304 assignments in 1,046.80 seconds. It matched 87,047 commands and 87,943 physical state hashes.
+
+\clearpage
+\section{Autonomous searches and paired edits}
+\label{app:live}
+\label{app:autonomous}
+
+\noindent\textbf{Sampling.}
+Each search used new DeepSeek Flash responses with thinking disabled, temperature 0.5 and a 4,096-token completion limit. Search seeds rotate the instructions and choose parents within a search. They cannot force the provider to repeat an answer. We published requests, responses, programs and reset observations for offline checking. Every proposal consumed its assigned budget even when a response was rejected or a program failed.
+
+\begin{table}[h]
+\centering
+\caption{Phase-only searches by sampling version or task. Trials count completed search episodes over assignments. Lift is a simulator diagnostic for the first object. Arrival counts trials where the observer reached placement. Eligible counts opportunities over fresh mutations. Flags count opportunities that would redirect toward grasp. The last three columns count native successes during search, validation and research scoring. A dash denotes an unavailable clearance rule.}
+\label{tab:live}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Version & Runs & Trials & Lift & Arrival & Eligible & Flags & Wins & Validation & Research \\
+\midrule
+\autonomousRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Panels.}
+Peg searches used layouts 0, 1, 2, 3, 17, 23, 42 and 43, validation on 4--7, research scoring on 8--11. The earliest checkpoint with the largest validation success count won. The first three pilot versions used seeds 701--703, 710--712 and 719--721. With two founders per search every pair of founder instructions appeared once per version. Arrival ranking used seeds 728--736 and all three instructions in every search. The symmetry check used 746--757. We reserved 12--15 and 60--63 for the paired edits. Earlier engineering work used some of these development configurations. All official panels remain reserved.
+
+\smallskip\noindent\textbf{Other tasks.}
+We ran three searches per task (801--803), two founders and six proposals per search. Four configurations (0, 1, 17, 23) guided evolution. Checkpoints at proposals three and six competed on 4 and 5. We scored the selection on 8 and 9. Board identities for the kit task were disjoint across panels. The D2 integration probe used a separate unrestricted search with three requests.
+
+\begin{table}[h]
+\centering
+\caption{Live discovery cost. Counts include search and scoring. Calls count billed attempts. Input and output count tokens. Assigned and done refer to trial assignments and completed episodes. Actions include only durable records. IK counts diagnostic inverse kinematics calls. Time is active wall time in seconds. A lower bound indicates a gap between a checkpoint and a stop. Extra verifications are excluded.}
+\label{tab:livecost}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Study & Calls & Input & Output & Assigned & Done & Actions & IK & Seconds \\
+\midrule
+\autonomousCosts
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\smallskip\noindent\textbf{Interruption.}
+In the symmetry pilot, search 746, proposal eight, a process stopped after five completed search episodes. The marker for layout 23 had been written. The manager charged the entire proposal, reused the saved response and kept the partial score out of selection. Both the first eligible parent at proposal six and the permission at proposal eight were determined before the interruption.
+
+\smallskip\noindent\textbf{Reconstruction.}
+The command \fn{python -m report.autonomous} checks the published journals, reconstructs the requests and static programs, and verifies the reported tables without the model or simulator. Complete search journals include a replay configuration. A separate simulator run of the interrupted proposal matched all five stored trajectories. All eight executions, including three additional ones, reached the horizon without success. The extra 800 actions are excluded from Table~\ref{tab:livecost}.
+
+\clearpage
+\section{How placement edits changed the motion}
+\label{app:motion}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{recoveries.pdf}
+\caption{Three successful placement edits on the same development search layout, 43. The paired wrist images show each program at the action when the child succeeded. Each dashed line shows the parent's distance to the native success region. Solid lines show children. The dotted vertical marks the first different command. We chose the first recovery of this layout in each lineage after observing the results. The traces come from replay of the search programs, separate from the new branch requests in Appendix~\ref{app:mechanism}.}
+\label{fig:recoveries}
+\end{figure}
+
+\noindent\textbf{Three paths to the same goal.}
+Each comparison started from a matched physical reset and byte-identical initial observation. All three parents lifted their peg. None completed insertion on this layout. Their smallest distances to the native region were 84.04, 74.74 and $73.26\mm$ respectively. The child in search 1112 changed the approach budget and standoff. The child in 1116 measured the held object before committing to a pose. The last proposal in 1122 compensated for estimated tracking error. Shortening an approach, re-estimating the attachment and closing a feedback loop are different responses to an apparent placement failure. Several code changes accompanied each of these decisions.
+
+\smallskip\noindent\textbf{Selection limits.}
+The final search leaders from these three lineages completed one, four and two search layouts respectively. All scored zero on the four validation layouts. All tied the earlier checkpoint, which took precedence for the separate research evaluation. The later leaders never ran on the research panel. The paired experiment drew its parents at the first qualifying decision, before these successful edits.
+
+\begin{table}[h]
+\centering
+\caption{Post hoc analysis of the three starting instructions. Each appeared eight times in each starting position. Lift and entry counts refer only to the initial 192 assignments per instruction. Follow-up requests include retries of rejected proposals. Wins in the last column count episodes in the entire lineage on the search layouts, including founders.}
+\label{tab:prompts}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Initial suggestion & Executed & Lifts & Entries & Initial wins & Follow-up requests & All wins \\
+\midrule
+\founderRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Origin of the 16 wins.}
+Two initial programs succeeded once each. Fresh mutations recovered five previously failed trials and retained nine successes from their parents. They also lost four parent successes. Nine fresh edits preserved every command and outcome on every search layout, including one success from 1122. We counted all requests, including 16 rejections. None of the 19 retries contributed a success. The 72 initial replies were distinct. Seven were rejected. None of the 65 accepted programs shared a syntax tree with any of the 323 programs that executed in the previous six pilot studies.
+
+\clearpage
+
+
+\section{Matched edits and physical execution}
+\label{app:mechanism}
+
+The collection used search seeds 1100--1123. We retained only the first eligible mutation from each search. We committed the parent predictions, evidence and request digests before obtaining new replies. For each search with a parent, we randomly permuted two requests per permission using the job identifier and seed 20261214. Each request contained exactly the same parent and observations. Only the name of the permitted function differed. We collected the replies before scoring any child.
+
+\begin{table}[h]
+\centering
+\caption{Paired edits on the same eight scoring layouts per parent. Trials are executed over assigned. Wins count native successes. Lift and entry are evaluator milestones counted at most once per episode. Complete counts error-free trajectories of the unchanged parent or complete parent--child pairs. Same counts pairs with identical recorded commands. Gap is the median minimum distance to success in millimeters. The last two columns count camera and finger contacts with the fixture. The three physical diagnostics use complete cases.}
+\label{tab:mechanics}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Prediction & Edit & Trials & Wins & Lift & Entry & Complete & Same & Gap & Camera & Fingers \\
+\midrule
+\pairedRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Distance to insertion.}
+Only the evaluator can measure the peg head in the hole frame. Let $(x,y,z)$ be these coordinates in millimeters, $r$ the native hole radius and $[a]_+=\max(0,a)$. At every executed action in a replay we measured the distance to the simulator's success region,
+\[
+ d_t=\sqrt{[-15-x]_+^2+[|y|-r]_+^2+[|z|-r]_+^2}.
+\]
+We checked that $d_t=0$ agreed with the native result before rounding. We compared episode minima to $0.01\mm$ on the same layout. A trajectory that passes close to the region can still fail to complete insertion. No distance or contact measurement was provided to the search.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.88\textwidth]{paired-progress.pdf}
+\caption{Each row represents one parent. Votes count grasp recommendations over placement failures in the original search. In each column of bars, two new programs each received eight assigned trials. Colors count how many came closer, reached the same minimum distance, moved farther away or lacked a complete comparison to the original.}
+\label{fig:paired}
+\end{figure}
 
 \end{document}

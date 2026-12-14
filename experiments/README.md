@@ -157,7 +157,7 @@ In the recorded peg repair pilot, the one phase-only search supplied **no eligib
 
 ## Compare edits from one parent
 
-The [Step 8 study](MECHANISM_PLAN.md) uses [24 independent searches](configs/peg-mechanism.json) and a [paired design](designs/paired-mechanism.json) with two edits per permission, eight scoring scenes and at most 960 branch assignments. The forecast comes from [twelve pilot searches](FEASIBILITY.md#fifth-pilot-result). The study plans are fixed before collecting the new parents.
+The [Step 8 study](MECHANISM.md) used [24 independent searches](configs/peg-mechanism.json) under a [prospective plan](MECHANISM_PLAN.md). Its [paired design](designs/paired-mechanism.json) assigned two edits per permission on eight layouts for each of the 18 eligible parents. Open the [paired comparison](results/discovery/paired/index.html) locally to review the code, diffs, failures and physical measurements. The [insertion viewer](results/discovery/insertions/index.html) shows successes from the parent collection. The [reproduction guide](../report/README.md#matched-peg-edits) uses the committed journals without contacting DeepSeek.
 
 The [Step 8 protocol](../docs/PROTOCOL.md#step-8-paired-edits) asks whether geometry predicts when a grasp edit beats a placement edit. The [paired-edit template](designs/paired-peg.json) references a separate [phase-only collection](configs/peg-collection.json) with four seeds. Both files illustrate the workflow below.
 

@@ -1,0 +1,297 @@
+{
+  "design_sha256": "9f3f51209a75ec7f185d05c6626e81725b509c0e1ee92b516f177d97e77ae25f",
+  "collection": {
+    "experiment": "peg-mechanism",
+    "task": "PegInsertionSide-v1",
+    "mode": "live",
+    "generator": "deepseek-flash",
+    "searches": 24,
+    "without_eligible_parent": 6,
+    "all_decisions": {
+      "mutations": 149,
+      "eligible": 104,
+      "flagged": 25,
+      "redirected": 0,
+      "eligible_searches": 18,
+      "flagged_searches": 4,
+      "unique_eligible": 38,
+      "unique_flagged": 8,
+      "unique_unflagged": 30,
+      "flag_rate": 0.2403846153846154,
+      "redirect_rate": 0.0,
+      "proposals_per_eligible_parent": 6.315789473684211,
+      "search_slots_per_eligible_parent": 50.526315789473685
+    },
+    "first_eligible": {
+      "flagged": 4,
+      "unflagged": 14,
+      "unique_sources": 18,
+      "unique_flagged": 4,
+      "unique_unflagged": 14
+    }
+  },
+  "paired": {
+    "charged": 720,
+    "attempted": 648,
+    "episodes": 648,
+    "actions": 64678,
+    "state_hashes": 65326,
+    "successes": 6,
+    "statuses": {
+      "evaluated": 81,
+      "invalid": 9
+    },
+    "live_calls": 72,
+    "unknown_usage": 0,
+    "input_tokens": 478572,
+    "output_tokens": 63616
+  },
+  "paired_time": {
+    "active_s": 1007.5923768359935,
+    "running": false,
+    "partial": false
+  },
+  "combined": {
+    "assigned": 2928,
+    "executed": 2728,
+    "actions": 263031,
+    "live_calls": 312,
+    "unknown_usage": 0,
+    "input_tokens": 1698151,
+    "output_tokens": 405063,
+    "active_s": 4870.207463725994
+  },
+  "phase": {
+    "parent": {
+      "assigned": 144,
+      "executed": 144,
+      "outcomes": {
+        "truncated": 142,
+        "success": 2
+      },
+      "milestones": {
+        "grasped": 144,
+        "lifted": 144,
+        "near": 134,
+        "entered": 51
+      },
+      "successes": 2
+    },
+    "grasp": {
+      "assigned": 288,
+      "executed": 232,
+      "outcomes": {
+        "truncated": 229,
+        "invalid": 56,
+        "success": 3
+      },
+      "milestones": {
+        "grasped": 232,
+        "lifted": 232,
+        "near": 203,
+        "entered": 72
+      },
+      "successes": 3,
+      "comparable": 232,
+      "identical_actions": 56
+    },
+    "place": {
+      "assigned": 288,
+      "executed": 272,
+      "outcomes": {
+        "truncated": 269,
+        "policy_error": 2,
+        "invalid": 16,
+        "success": 1
+      },
+      "milestones": {
+        "entered": 85,
+        "grasped": 272,
+        "lifted": 272,
+        "near": 243
+      },
+      "successes": 1,
+      "comparable": 270,
+      "identical_actions": 33
+    }
+  },
+  "by_prediction": {
+    "flagged": {
+      "parent": {
+        "assigned": 32,
+        "executed": 32,
+        "outcomes": {
+          "truncated": 32
+        },
+        "milestones": {
+          "entered": 16,
+          "grasped": 32,
+          "lifted": 32,
+          "near": 32
+        },
+        "successes": 0
+      },
+      "grasp": {
+        "assigned": 64,
+        "executed": 64,
+        "outcomes": {
+          "truncated": 64
+        },
+        "milestones": {
+          "grasped": 64,
+          "lifted": 64,
+          "near": 54,
+          "entered": 15
+        },
+        "successes": 0,
+        "comparable": 64,
+        "identical_actions": 0
+      },
+      "place": {
+        "assigned": 64,
+        "executed": 56,
+        "outcomes": {
+          "truncated": 56,
+          "invalid": 8
+        },
+        "milestones": {
+          "entered": 26,
+          "grasped": 56,
+          "lifted": 56,
+          "near": 56
+        },
+        "successes": 0,
+        "comparable": 56,
+        "identical_actions": 8
+      }
+    },
+    "unflagged": {
+      "parent": {
+        "assigned": 112,
+        "executed": 112,
+        "outcomes": {
+          "truncated": 110,
+          "success": 2
+        },
+        "milestones": {
+          "grasped": 112,
+          "lifted": 112,
+          "near": 102,
+          "entered": 35
+        },
+        "successes": 2
+      },
+      "grasp": {
+        "assigned": 224,
+        "executed": 168,
+        "outcomes": {
+          "truncated": 165,
+          "invalid": 56,
+          "success": 3
+        },
+        "milestones": {
+          "grasped": 168,
+          "lifted": 168,
+          "near": 149,
+          "entered": 57
+        },
+        "successes": 3,
+        "comparable": 168,
+        "identical_actions": 56
+      },
+      "place": {
+        "assigned": 224,
+        "executed": 216,
+        "outcomes": {
+          "truncated": 213,
+          "policy_error": 2,
+          "invalid": 8,
+          "success": 1
+        },
+        "milestones": {
+          "entered": 59,
+          "grasped": 216,
+          "lifted": 216,
+          "near": 187
+        },
+        "successes": 1,
+        "comparable": 214,
+        "identical_actions": 25
+      }
+    }
+  },
+  "estimates": {
+    "flagged": {
+      "n": 4,
+      "unique_sources": 4,
+      "parent": 0.0,
+      "grasp": 0.0,
+      "place": 0.0,
+      "difference": {
+        "mean": 0.0,
+        "n": 4,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "unflagged": {
+      "n": 14,
+      "unique_sources": 14,
+      "parent": 0.017857142857142856,
+      "grasp": 0.013392857142857142,
+      "place": 0.004464285714285714,
+      "difference": {
+        "mean": 0.008928571428571428,
+        "n": 14,
+        "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.125,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ci95": [
+          0.0,
+          0.026785714285714284
+        ]
+      }
+    },
+    "inconclusive_only": {
+      "n": 1,
+      "unique_sources": 1,
+      "parent": 0.0,
+      "grasp": 0.0,
+      "place": 0.0,
+      "difference": {
+        "mean": 0.0,
+        "n": 1,
+        "values": [
+          0.0
+        ],
+        "ci95": null
+      }
+    },
+    "interaction": -0.008928571428571428,
+    "ci95": [
+      -0.026785714285714284,
+      0.0
+    ]
+  }
+}

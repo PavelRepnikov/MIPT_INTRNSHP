@@ -14,6 +14,8 @@ import zipfile
 from pathlib import Path
 from statistics import mean
 
+from . import live
+
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "experiments" / "results"
 STYLE = "https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip"
@@ -133,7 +135,12 @@ def tables(data):
                 "---" if items[0]["ik_calls"] is None else f"{solves:,}",
             ]
         )
-    return output + _command("costRows", cost_rows)
+    output += _command("costRows", cost_rows)
+    output += _command("pairedRows", live.paired(data / "discovery" / "paired"))
+    output += _command("nativeRows", live.native(data / "discovery" / "paired"))
+    output += _command("autonomousRows", live.searches(data / "discovery"))
+    output += _command("founderRows", live.founders(data / "discovery"))
+    return output + _command("autonomousCosts", live.costs(data / "discovery"))
 
 
 def build(folder, style):
