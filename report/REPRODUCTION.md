@@ -98,3 +98,30 @@ uv run --locked python -m report.bundle pack development report/ranking/evidence
 ```
 
 The registration requires a clean checkout before live work. Keep unpublished archives in a separate checkout or ignored working directory until publication. Never let a regenerated figure, video or analysis overwrite the original journals.
+
+## Inspect the original programs
+
+The [reader](explorer.py) uses the [template](explorer.html), registered tables, diagnostic tables, replays, supplementary development results and restored journal. Its local HTML file contains the program text for every retained executable source. It can be opened without a server or a network connection. Keep the videos and linked files beside it. In the paired search view, choose a slot and expand its evidence to see the action outcomes, changes, diagnoses, body and driver. Executable text in the page is displayed as data. Use the existing isolated worker for execution.
+
+Verify the published page after restoring the journal. Drop `--verify` to build a copy in a new results directory.
+
+```bash
+uv run --locked python -m report.explorer report/results --ranking report/ranking/results --verify
+```
+
+## Did a change to the grasp move the robot's hand?
+
+This [diagnostic replay](peg_edits.py) was specified during search, after the [two initial interruptions](../study/DEVIATIONS.md) and before validation. It uses no test or validation data. Run it after collection on the restored search archive. It cannot change a choice or rescue a failed action.
+
+- Include every eligible peg decision in A, B, C and D. Count a decision once, and use the result of its final consecutive repair attempt if there was one. Preserve repeated parents and rejected proposals. For each scene read the actual reachable offset shown in the parent feedback when that layout voted for a switch.
+- Replay distinct recorded action streams for parents and children from complete batches, checking the reset, all state digests, milestones and outcome. No policy or model is queried. Episodes with runtime errors can supply a prior lift but cannot supply a complete distance or contact comparison. Incomplete batches and absent children cannot receive credit for approaching the target.
+- Use the [earlier lift measurement](../experiments/GRIP_AUDIT.md) to project the tool center along the peg toward the orange tip at the first simulator-confirmed lift. Divide by the actual half length. For each edit take the median signed change on layouts where both programs lifted. Changes of at least 0.40 half lengths count toward white (negative) or orange (positive). Keep smaller changes and missing paired lifts separate. The direction is descriptive. It cannot show intent, and a directional change can overshoot the proposed location.
+- Compare the [minimum distance to native success](approach.py) and [fixture contacts](../benchmarks/repair_pilot.py) on pairs of complete trials. A smaller gap can still be a failure. A lack of contact can mean the robot never got close. Count repeated uses of a parent explicitly. These measurements do not identify a causal effect of permission because histories and eligibility can diverge.
+
+The offline check reconstructs the tables from the saved private measurements. A new measurement requires the original simulation setup. Neither route generates code.
+
+```bash
+uv run --locked python -m report.peg_edits report/results/mechanics --verify
+uv run --locked python -m report.peg_edits runs/mechanics-copy
+diff -qr report/results/mechanics runs/mechanics-copy
+```

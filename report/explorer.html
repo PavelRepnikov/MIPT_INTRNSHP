@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>Which robot programs transfer? · Paired search results</title>
+<style>
+:root{--ink:#172e3b;--muted:#526878;--paper:#fbfcfa;--rule:#d8e0de;--left:#007465;--right:#ac4728;--both:#33447a;--empty:#e5ebe8;--scale:32px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1136px,94%);margin:auto}
+nav,header,.row,.keys,.slotbar,.toggle,.fields,.cell>div{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{min-height:53px;font-weight:650;font-size:13px;border-bottom:1px solid var(--rule)}
+nav span,.keys,.toggle,.slotbar{display:flex;gap:17px;align-items:center;flex-wrap:wrap}
+main{padding:27px 0 42px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font:normal clamp(32px,3.8vw,48px)/1.08 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:23px;letter-spacing:-.033em;line-height:1.24}
+h3{font-size:17px;letter-spacing:-.02em}
+p,small,dt,footer{color:var(--muted)}
+p{max-width:84ch}
+small,.small{font-size:13px}
+a{color:var(--left);text-underline-offset:3px}
+a:hover{color:var(--right)}
+button,select{cursor:pointer;color:inherit;background:white;font:inherit;border:1px solid #b1c2c2;border-radius:5px}
+select{max-width:100%;padding:7px 25px 7px 10px}
+button{padding:5px 10px}
+button:hover,select:hover{border-color:var(--ink)}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+:focus-visible{outline:3px solid #427bb6;outline-offset:3px}
+header{margin-bottom:20px;align-items:end}
+header p{margin-top:8px;font-size:14px}
+.tag,dt,label>span,.kicker{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.085em;text-transform:uppercase}
+.tag{background:#e8f1ec;color:#215c50;padding:7px 10px;border-radius:4px}
+.tag.demo{background:#f9e3cf;color:#914527}
+.fields{justify-content:flex-start;background:#eff3ef;border:1px solid var(--rule);border-radius:8px 8px 0 0;padding:14px 20px;align-items:end}
+.fields label{flex:1}
+.fields label>span{display:block;margin-bottom:4px}
+.fields select{font-weight:550;font-size:14px;width:100%}
+.hero{display:grid;grid-template-columns:31% minmax(0,1fr);background:#fff;border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px}
+.hero>div{min-width:0;padding:20px}
+.hero>div+div{border-left:1px solid var(--rule)}
+#effect{display:block;font:normal 48px/1.12 Georgia,serif;letter-spacing:-1.6px;margin:9px 0 3px}
+#interval{font-weight:600;font-size:14px}
+#meaning{font-size:13px;margin:11px 0}
+details{margin-top:8px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--left);font-weight:600}
+.keys{font-size:12px;gap:14px;justify-content:flex-start}
+.keys span:before{display:inline-block;content:"";height:9px;width:9px;background:var(--mark);border-radius:2px;margin-right:5px}
+.a{color:var(--left);--mark:var(--left)}
+.b{color:var(--right);--mark:var(--right)}
+.both{color:var(--both);--mark:var(--both)}
+.neither{color:var(--muted);--mark:var(--empty)}
+.blockchart{display:flex;gap:2px;margin-top:8px;height:138px;align-items:stretch;position:relative}
+.blockchart:before{content:"";position:absolute;top:calc(50% - 10px);width:100%;border-top:1px solid #9faeae}
+.bar{position:relative;flex:1;min-width:0;background:none!important;border:0;border-radius:3px;font-size:10px;padding:0;color:var(--muted)!important}
+.bar:hover,.bar[aria-pressed=true]{background:#e6eeed!important;box-shadow:inset 0 0 0 1px #98abaa}
+.bar i{position:absolute;background:var(--mark);width:min(66%,34px);left:50%;transform:translateX(-50%);border-radius:2px}
+.bar em{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-style:normal}
+#choice{min-height:25px;padding-top:7px}
+section,footer{border-top:1px solid var(--rule);padding-top:20px;margin-top:27px;scroll-margin-top:12px}
+section>p,.explain{margin-top:7px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}
+.cell{min-width:0;padding:14px 16px;border:1px solid var(--rule);background:#fff;border-radius:7px;border-top:3px solid var(--mark)}
+.cell p{font-size:13px;margin:8px 0}
+.cell strong{color:var(--mark)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;margin-top:8px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px 12px}
+th{font-size:12px;font-weight:550;color:var(--muted)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+tr.pick{font-weight:650}
+tr.pick td:first-child{color:var(--mark)}
+.toggle{gap:6px;justify-content:flex-start;font-size:13px}
+#runlabel{font-weight:600}
+.slotbar{flex-wrap:nowrap;gap:4px;margin:10px 0}
+.slotbar button{font-size:12px;min-width:0;flex:1;padding:5px 0;border:1px solid var(--rule);background:#eef3f1;border-radius:3px;font-weight:500;line-height:1.4;color:var(--ink)}
+.slotbar button i{display:block;font-style:normal;font-size:10px;color:var(--muted)}
+.slotbar button.selected{box-shadow:inset 0 0 0 1.5px currentColor}
+.slotbar button[aria-pressed=true]{background:var(--mark);color:white}
+.slotbar button[aria-pressed=true] i{color:#fff}
+.slotinfo{display:block;min-height:42px}
+.slotDetails summary{font-size:13px;color:var(--mark);padding:4px 0}
+.slotDetails .scroll{max-width:100%;margin:8px 0}
+.slotDetails pre{max-height:400px;max-width:100%;overflow:auto;tab-size:4;padding:10px;background:#172e3b;color:#eff7ef;font:12px/1.53 ui-monospace,monospace}
+.slotDetails small{overflow-wrap:anywhere;display:block;font:11px/1.4 ui-monospace,monospace}
+.slotDetails td,.slotDetails th{padding:5px 7px;font-size:12px;text-align:left}
+.slotDetails th{color:#536b72;background:var(--paper)}
+.slotDetails .toggle{margin-top:7px}
+.scenePanel{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px;padding-top:16px;margin-top:16px;border-top:1px dashed var(--rule)}
+#board{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:12px 0}
+#board button{border:0;border-radius:3px;aspect-ratio:1/1;padding:0;min-width:0;background:var(--mark);color:white;font-size:10px}
+#board button[aria-pressed=true],#board button:hover{outline:2px solid var(--ink);outline-offset:1px}
+#scene p{margin:6px 0;font-size:13px}
+#scene{border-left:1px solid var(--rule);padding-left:24px;min-width:0}
+figure{margin-top:14px}
+video{width:100%;background:#10232b;display:block;max-height:405px;border-radius:5px}
+#clips{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:20px}
+#clips .fields{padding:0;background:none;border:0;align-items:start;gap:8px}
+#cliptext{margin-top:14px}
+#cliptext p{margin-top:8px;font-size:14px}
+#cliptext a{display:inline-block;margin:12px 18px 0 0;font-size:14px}
+footer{font-size:13px}
+footer .row{justify-content:flex-start;gap:14px;margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:850px){.hero,.grid,#clips{grid-template-columns:1fr}.hero>div+div{border:0;border-top:1px solid var(--rule)}.hero>div{padding:16px}.fields label{flex-basis:160px}.scenePanel{grid-template-columns:1fr}#scene{padding-left:0;border:0}.bar:nth-child(even) em{visibility:hidden}.grid{gap:12px}nav{padding:9px 0}main{padding-top:18px}}
+@media(max-width:540px){.fields{gap:10px;padding:12px}.fields label{flex-basis:100%}.cell{padding:12px}.keys{gap:10px}.bar{font-size:9px}.bar em{font-size:8px}#board{grid-template-columns:repeat(10,1fr)}h2{font-size:20px}.row{gap:8px}#effect{font-size:41px}nav span{gap:12px}.slotbar{gap:2px}th,td{padding:8px}section{margin-top:20px}.hero>div{padding:13px}}
+</style>
+</head>
+<body>
+<nav><strong>Robot program discovery</strong><span><a href="#study">Estimates</a><a href="#trace">Matched runs</a><a href="#examples" id="watch">Replays</a><a href="#files">Evidence</a></span></nav>
+<main>
+<header><div><h1>Which programs transfer?</h1><p id="subtitle"></p></div><div class="tag" id="tag">Exploratory study</div></header>
+<div id="study" class="fields">
+<label><span>Task</span><select id="task"></select></label>
+<label><span>Paired contrast</span><select id="contrast"></select></label>
+<label><span>Measurement</span><select id="metric"><option value="test">Held-out success</option><option value="auc">Validation area</option></select></label>
+</div>
+<div class="hero">
+<div aria-live="polite">
+<span class="kicker" id="diff"></span><strong id="effect"></strong>
+<div id="interval"></div><p id="meaning"></p>
+<details><summary>Uncertainty and sensitivity</summary><p id="robust"></p></details>
+</div>
+<div>
+<div class="row"><h3>Paired differences</h3><span class="keys" id="signs"></span></div>
+<div id="chart" class="blockchart" role="group" aria-label="Select a matched repetition"></div>
+<p class="small" id="choice"></p>
+<small>Choose a repetition to inspect its programs below. Each bar is a paired estimate in percentage points.</small>
+</div>
+</div>
+<section>
+<div class="row"><h2>All five methods</h2><a href="registered/curves.svg" class="small">Validation curves by episodes and tokens ↗</a></div>
+<div class="scroll"><table>
+<thead><tr><th>Method</th><th>Test wins</th><th>Success</th><th>Val. area</th><th>Edits</th><th>Eligible</th><th>Redirects</th><th>Test faults</th><th>Tokens per search</th></tr></thead>
+<tbody id="methods"></tbody></table></div>
+<p id="methodsNote"></p>
+</section>
+<section id="trace">
+<div class="row"><h2>Inside a matched search</h2>
+<div class="toggle" id="which"></div><label class="small">Repetition <select id="repeat"></select></label></div>
+<p id="line"></p>
+<div class="grid" id="programs"></div>
+<div class="scenePanel">
+<div><h3>Same test layouts</h3>
+<div id="board" aria-label="Test scenes in registered order"></div>
+<div class="keys" id="legend"></div>
+</div>
+<div id="scene" aria-live="polite"></div>
+</div>
+</section>
+<section id="examples">
+<div class="row"><h2>Prespecified replays</h2><small>First recorded case in repetition and layout order</small></div>
+<figure id="clips"><video controls preload="metadata" playsinline></video>
+<figcaption><div class="fields">
+<label><span>Task</span><select id="cliptask"></select></label>
+<label><span>Method</span><select id="clipmethod"></select></label>
+<label><span>Outcome</span><select id="clipkind"><option value="success">Success</option><option value="failure">Failure</option></select></label>
+</div><div id="cliptext"></div>
+</figcaption></figure>
+</section>
+<section id="follow">
+<div class="row"><h2>Can another ranking pick a better leader?</h2><span class="tag">Separate development check</span></div>
+<p>Keep the ten proposal slots fixed. Break native ties using repeated sensor evidence of progress. Compare the resulting code with the original search leader on development layouts only.</p>
+<div class="scroll"><table><thead><tr><th>Panel</th><th>Changed choices</th><th>Native Δ</th><th>First lift Δ</th><th>Milestone Δ</th><th>Fault Δ</th></tr></thead><tbody id="followrows"></tbody></table></div>
+<p>Differences include unchanged choices as zero. Each matched group averages B and E. A lower fault rate is favorable. This does not measure changes to the earlier search path.</p>
+</section>
+<footer id="files"><h3>Download the evidence</h3>
+<div class="row"><a href="../final.pdf">Report</a><a href="registered/summary.json">All intervals</a>
+<a href="registered/searches.csv">Searches</a><a href="registered/proposals.csv">Proposals</a><a href="registered/curves.csv">Checkpoints</a>
+<a href="registered/panels.csv">Scored trials</a><a href="diagnostics/search_trials.csv">Search trials</a><a href="diagnostics/lineages.csv">Lineages</a>
+<a href="diagnostics/pairs.csv">Pairs</a><a href="diagnostics/diagnostics.json">Diagnostics</a><a href="../REPRODUCTION.md">Verification</a></div>
+<p id="budget"></p>
+<p>The study used an amendment for runtime differences on physically identical shared prefixes. Read the <a href="../../study/DEVIATIONS.md">incident log</a> before interpreting any contrast. The ToolHang replication stands alone.</p>
+</footer></main>
+<script type="application/json" id="data">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), D=JSON.parse($("data").textContent);
+const names={unrestricted:"Unrestricted",phase:"Phase",clearance:"Clearance",random:"Random",fresh:"Fresh"};
+const tasks={ManiSkill:"ManiSkill mean","PegInsertionSide-v1":"Peg insertion","ProceduralKits-v1":"Procedural kits",ToolHang:"ToolHang"};
+const primary=Object.keys(tasks).slice(1,3);
+const short={"PegInsertionSide-v1":"peg","ProceduralKits-v1":"kits",ToolHang:"toolhang"};
+const arms=Object.keys(D.methods), label=k=>D.methods[k]+" · "+names[k];
+const fmt=v=>Math.round(v).toLocaleString("en-US"), rate=v=>(100*v).toFixed(2)+"%";
+const point=v=>(v>1e-8?"+":"")+(Math.abs(v)<1e-8?0:v).toFixed(2);
+const range=(values)=>"["+values.map(point).join(", ")+"]";
+const node=(tag,text,cls)=>{let item=document.createElement(tag);if(text!=null)item.textContent=text;if(cls)item.className=cls;return item};
+function options(id,items){$(id).replaceChildren(...items.map(([v,t])=>new Option(t,v)))}
+function button(text,pressed,action,cls){
+ const b=node("button",text,cls);b.type="button";b.setAttribute("aria-pressed",String(pressed));b.onclick=action;return b
+}
+function row(values,cls){
+ const tr=node("tr",null,cls);for(const v of values)tr.append(node("td",v));return tr
+}
+const keys=(tag,items)=>$(tag).replaceChildren(...items.map(([t,c])=>node("span",t,c)));
+let rep=1,current=primary[0],layout=0;
+function panels(){return $("task").value==="ManiSkill"?primary:[$("task").value]}
+function pair(){return $("contrast").value.split("_minus_")}
+function stats(){return D.contrasts[$("task").value][$("contrast").value][$("metric").value]}
+function show(){
+ const [l,r]=pair(), v=stats(), chosen=panels(), metric=$("metric").value;
+ if(!chosen.includes(current))current=chosen[0];
+ rep=Math.min(rep,v.n);
+ $("diff").textContent=names[l]+" minus "+names[r];
+ $("effect").textContent=point(v.effect_pp)+" pp";
+ $("interval").textContent="Nominal 95% "+range(v.paired_95_pp);
+ const [lo,hi]=v.paired_95_pp;
+ $("meaning").textContent=v.constant?"All repetition differences are the same. The interval spans the full range because the data give no estimate of dispersion.":
+   (lo<=0&&hi>=0?"The interval includes zero. ":lo>0?"The interval favors "+names[l]+". ":"The interval favors "+names[r]+". ")+
+   (metric==="test"&&l==="clearance"&&r==="phase"&&chosen.length===2?
+   (v.effect_pp>=5?"The estimate reaches the +5 pp target.":"The estimate is below the +5 pp target."):"These comparisons are exploratory.");
+ $("robust").textContent="Blocks "+range(v.bootstrap_95_pp)+". Blocks and layouts "+range(v.crossed_95_pp)+". Bounded sensitivity "+range(v.hoeffding_95_pp)+"."+
+   (v.leave_one_out_pp.length?" Leave-one-out means "+range([Math.min(...v.leave_one_out_pp),Math.max(...v.leave_one_out_pp)])+".":"");
+ keys("signs",[[names[l]+" higher "+v.wins,"a"],[v.ties+" tied","neither"],[names[r]+" higher "+v.losses,"b"]]);
+ const max=Math.max(1,...v.blocks_pp.map(Math.abs));
+ $("chart").replaceChildren(...v.blocks_pp.map((y,i)=>{
+  const b=button(null,i+1===rep,()=>choose(i+1,true),"bar "+(y>1e-12?"a":y< -1e-12?"b":"neither"));
+  b.title="Repetition "+(i+1)+" · "+point(y)+" pp";b.setAttribute("aria-label",b.title);
+  const marker=node("i");marker.style.height=Math.max(2,Math.abs(y)*54/max)+"px";
+  if(y>=0)marker.style.bottom="calc(50% + 10px)";else marker.style.top="calc(50% - 10px)";
+  if(Math.abs(y)<1e-12)marker.style.background="#829397";
+  b.append(marker,node("em",i+1));return b
+ }));
+ $("methods").replaceChildren(...arms.map(m=>{
+  const panels=chosen.map(t=>D.counts[t][m]);
+  const sum=f=>panels.reduce((s,p)=>s+f(p),0), n=sum(p=>p.n), test=sum(p=>p.progress.assigned);
+  const wins=sum(p=>p.progress.outcomes.success||0), calls=sum(p=>p.counts.mutations);
+  const faults=chosen.reduce((acc,t)=>acc+(D.health[t][m].test.runtime_faults||0),0);
+  return row([label(m),fmt(wins)+" / "+fmt(test),rate(wins/test),rate(sum(p=>p.mean_auc*p.n)/n),fmt(calls),
+             fmt(sum(p=>p.counts.eligible)),fmt(sum(p=>p.counts.redirects)),fmt(faults),
+             fmt(sum(p=>p.counts.input_tokens+p.counts.output_tokens)/n)],
+             m===l?"pick a":m===r?"pick b":"")
+ }));
+ $("methodsNote").textContent=(chosen.length===2?"Each matched repetition weights peg and kits equally. ":chosen[0]==="ToolHang"?"External replication with only "+v.n+" groups. ":"")+
+ "Edits count new mutation decisions. Eligible decisions targeted placement before any override. Token counts include shared replies. Validation area integrates the best score at the two checkpoints, starting at zero.";
+ options("repeat",v.blocks_pp.map((_,k)=>[String(k+1),String(k+1)]));
+ choose(rep,false);
+}
+function choose(n,fromBar){
+ rep=n;layout=0;
+ $("repeat").value=String(n);
+ [...$("chart").children].forEach((el,i)=>el.setAttribute("aria-pressed",String(i+1===n)));
+ const v=stats();
+ $("choice").textContent="Repetition "+n+" of "+v.n+" · "+point(v.blocks_pp[n-1])+" pp · largest absolute difference "+Math.max(...v.blocks_pp.map(Math.abs)).toFixed(2)+" pp";
+ trace();
+ if(fromBar)$("trace").scrollIntoView({block:"start"});
+}
+function selectedJobs(){
+ const group=D.panels[current][String(rep)];
+ return pair().map(m=>D.jobs[group[m]])
+}
+function inspection(details,r){
+ const heading=node("summary","Inspect slot "+r.slot+" · evidence and source");
+ details.replaceChildren(heading);
+ if(r.rejection)details.append(node("p",r.rejection));
+ if(r.anchor)details.append(node("p","Original edit target · slot "+r.anchor+(r.changed.length?"  /  Changed "+r.changed.join(", "):"")+
+  (r.recovered!==""?"  /  "+r.recovered+" recovered, "+r.lost+" lost":"")));
+ const scroll=node("div",null,"scroll"),table=node("table"),tr=node("tr");
+ for(const v of ["Search scene","Result","Diagnosis","Lift at","Arrival","Clearance"])tr.append(node("th",v));
+ table.append(tr);
+ for(const [scene,out,steps,first,reason,lift,arrival,clearance,err] of r.trials){
+  const show=out.replaceAll("_"," ")+(steps?" · "+steps:"");
+  const trial=row([scene,show,err||first||"–",lift||"–",{"True":"yes","False":"no"}[arrival]||"–",clearance||"–"]);
+  trial.children[2].title=reason.replaceAll("_"," ");
+  table.append(trial)
+ }
+ scroll.append(table);
+ details.append(scroll,node("p","Lift is a private evaluator milestone. Arrival and diagnosis use public sensors. Dashes mark missing events or measurements."));
+ const code=D.sources[r.policy];
+ if(code){
+  const pre=node("pre",code);pre.tabIndex=0;
+  details.append(node("small",r.policy),pre)
+ }else details.append(node("p","No executable source was recorded for this slot."))
+}
+function program(job,side){
+ const cell=node("div",null,"cell "+side), top=node("div");
+ top.append(node("h3",label(job.method)),node("strong",job.wins+" / "+job.assigned+" test"));
+ const path=job.path, cv=job.curves, selected=Number(job.slot);
+ const ancestry=path.lineage.split(" ").join(" → ");
+ const origin={founder:"Founder",new_sample:"Later fresh draw",mutate:"Mutation",repair:"Repair",empty:"Empty selection"}[path.origin];
+ const subtitle=origin+(ancestry?" · "+ancestry:"")+" · seed "+job.seed;
+ cell.append(top,node("p",subtitle));
+ const checkpoints=node("p",cv.map(r=>"After "+r.checkpoint+" · "+rate(Number(r.validation_rate))+(r.selected==="1"?" ✓":"")).join("    /    ")+" validation");
+ checkpoints.title=path.comparison.replaceAll("_"," ");
+ cell.append(checkpoints);
+ const bar=node("div",null,"slotbar"), info=node("small",null,"slotinfo");
+ const details=node("details",null,"slotDetails");
+ const fill=r=>{
+  if(D.sources)inspection(details,r);
+  [...bar.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k+1===Number(r.slot))));
+  const how=r.operation==="initialize"?"sample":r.operation+(r.parent?" from "+r.parent:"")+(r.allowed?" · "+r.allowed:"");
+  const extra=r.redirected==="True"?" · redirected":r.eligible==="True"?" · eligible":"";
+  const solved=r.status==="evaluated"?r.successes+" search win"+(String(r.successes)==="1"?"":"s"):r.status;
+  info.textContent="Slot "+r.slot+" · "+how+extra+" · "+solved+" · "+r.origin+" reply"+(selected===Number(r.slot)?" · selected":"");
+ };
+ for(const r of job.slots){
+   const b=button(r.slot,false,()=>fill(r),Number(r.slot)===selected?"selected":"");
+   b.setAttribute("aria-label","Slot "+r.slot+", "+r.operation+", "+r.status);
+   b.append(node("i",r.status==="evaluated"?r.successes:"×"));
+   bar.append(b)
+ }
+ cell.append(bar,info);if(D.sources)cell.append(details);fill(job.slots[(selected||1)-1]);
+ return cell
+}
+function trace(){
+ const [l,r]=pair(),[a,b]=selectedJobs(),p=D.pairs[[current,rep,l,r].join("/")];
+ $("which").replaceChildren(...panels().map(t=>button(tasks[t],current===t,()=>{current=t;layout=0;trace()})));
+ const why={permission:"edit permission",request:"request",execution:"execution",interruption:"interruption",reply:"reply"};
+ $("line").textContent=(p.first_difference?"First difference in slot "+p.first_difference+" · "+why[p.reason]+". ":"Identical search decisions. ")+
+ (a.policy===b.policy?(a.policy?"Same selected source. ":"Both selections were empty. "):"Different selected programs. ")+
+ "Choose a slot to inspect its evidence and source. The outlined slot is the selection.";
+ $("programs").replaceChildren(program(a,"a"),program(b,"b"));
+ keys("legend",[[D.methods[l]+" only "+p.left_only,"a"],[D.methods[r]+" only "+p.right_only,"b"],["Both "+p.both,"both"],["Neither "+p.neither,"neither"]]);
+ $("board").replaceChildren(...a.test.map((u,i)=>{
+   const v=b.test[i];if(u[0]!==v[0])throw Error("Layout order changed");
+   const x=u[1]==="success",y=v[1]==="success",mark=x?(y?"both":"a"):(y?"b":"neither");
+   const text=x&&y?"✓":x?D.methods[l]:y?D.methods[r]:"";
+   const el=button(text,layout===i,()=>scene(i),mark);
+   el.title="Layout "+(i+1)+" · "+u[0]+" · "+u[1]+" / "+v[1];el.setAttribute("aria-label",el.title);
+   return el
+ }));
+ scene(layout);
+}
+function scene(i){
+ layout=i;
+ [...$("board").children].forEach((el,k)=>el.setAttribute("aria-pressed",String(k===i)));
+ const [a,b]=selectedJobs(),t=a.test[i];
+ $("scene").replaceChildren(node("h3","Layout "+(i+1)+" · "+t[0]+(t[4]?" · shape "+t[4]:"")));
+ for(const [j,color] of [[a,"a"],[b,"b"]]){
+   const [,out,steps,marks]=j.test[i],p=node("p");
+   const sequence=Object.entries(marks).sort((a,b)=>a[1]-b[1]).map(([k,v])=>k.replaceAll("_"," ")+" "+v).join(" · ");
+   p.append(node("strong",D.methods[j.method]+"   "+out.replaceAll("_"," ")+" at "+steps,color),node("br"),
+            document.createTextNode(sequence||"No milestone recorded"));
+   $("scene").append(p)
+ }
+ $("scene").append(node("small","Milestones are evaluator checks at the listed action numbers."))
+}
+function clip(){
+ const name=[short[$("cliptask").value],D.methods[$("clipmethod").value],$("clipkind").value].join("-");
+ const record=D.clips[name],text=$("cliptext"),video=document.querySelector("video");
+ video.pause();video.removeAttribute("src");video.load();
+ text.replaceChildren();
+ if(!record){
+  text.append(node("h3","No recorded "+$("clipkind").value),node("p","This method has no executed example of that outcome on this task. Empty and interrupted assignments are excluded from video selection."));
+  return
+ }
+ video.src="videos/"+record.video;
+ text.append(node("h3","Scene "+record.scene+" · slot "+record.slot),node("p",record.job+" · "+record.outcome.replaceAll("_"," ")+" · "+fmt(record.actions)+" actions"),
+      node("p","The spectator view is on the left. The two policy cameras are on the right. "+(record.exact_policy_replay?"The isolated program and the saved action stream both reproduced the trajectory.":"Replaying the saved actions matched every state. The independent program run reached a different runtime cutoff.")));
+ for(const [t,file] of [["Open video",record.video],["Program source",record.source]]){
+  const a=node("a",t);a.href="videos/"+file;text.append(a)
+ }
+}
+options("task",Object.entries(tasks));
+options("contrast",Object.keys(D.contrasts.ManiSkill).map(k=>[k,k.split("_minus_").map(a=>names[a]).join(" − ")]));
+for(const id of ["task","metric","contrast"])$(id).onchange=show;
+$("repeat").onchange=()=>choose(Number($("repeat").value),false);
+const u=D.usage;
+$("subtitle").textContent=fmt(Object.keys(D.jobs).length)+" searches · "+u.proposal_slots/Object.keys(D.jobs).length+" proposals each · "+fmt(u.test)+" test assignments";
+$("budget").textContent=fmt(u.live_requests)+" provider calls · "+fmt(u.episodes)+" recorded episodes · "+fmt(u.assigned)+" assigned · "+fmt(u.actions)+" commands · "+(u.active_s/3600).toFixed(2)+" active hours.";
+if(D.study==="rehearsal"){$("tag").textContent="Development rehearsal · software check only";$("tag").classList.add("demo")}
+$("examples").hidden=$("watch").hidden=!D.clips;
+if(D.clips){
+ options("cliptask",Object.keys(short).map(t=>[t,tasks[t]]));
+ options("clipmethod",["phase","clearance","fresh"].map(m=>[m,label(m)]));
+ if(!D.clips["peg-B-success"])$("clipkind").value="failure";
+ for(const id of ["cliptask","clipmethod","clipkind"])$(id).onchange=clip;
+ clip()
+}
+$("follow").hidden=!D.followup;
+if(D.followup){
+ $("followrows").replaceChildren(...Object.entries(D.followup).map(([k,v])=>row([tasks[k],v.different+" / "+v.n_jobs,...["native","lift","milestone","fault"].map(m=>point(v[m].effect_pp)+" pp")])))
+}
+show();
+</script>
+</body>
+</html>
