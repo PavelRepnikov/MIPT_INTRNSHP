@@ -26,6 +26,7 @@ from . import (
     transfer,
     transfer_audit,
     transfer_motion,
+    transfer_replay,
     transfer_view,
 )
 
@@ -192,13 +193,22 @@ def verify(*, history=False):
         output["paired"] = _paired(folders, work / "paired", history)
         design, programs = transfer.prepare(folders[COHORT])
         extra = transfer_audit.PUBLISHED
-        summary = transfer_audit.verify(design, extra, history=history)
-        _csv(extra / "motion.csv", transfer_motion.table(extra, design, programs))
+        with transfer_audit.verified_journal(design, extra, history=history) as (
+            root,
+            summary,
+            _,
+            transfer_rows,
+        ):
+            _csv(extra / "motion.csv", list(transfer_motion.pairs(root, design, programs)))
+            replay_counts = transfer_replay.verify(
+                summary, transfer_rows, logs.read(extra / "checks.json")
+            )
         if transfer_view.page(extra, design, programs) != (extra / "index.html").read_text():
             raise ValueError("Transfer viewer differs from the original leaders or records")
         output["supplement"] = {
             "roles": summary["roles"],
             "executions": summary["executions"],
+            "replay": replay_counts,
         }
         return output
 

@@ -6,6 +6,7 @@ import hashlib
 import json
 import tempfile
 from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
 
 from benchmarks import fixed_panel
@@ -183,11 +184,13 @@ def _tables(folder, summary, leaders, rows):
 def _history(archive):
     """Ensure the transfer protocol and program list preceded release of the outcomes."""
     base = provenance.PROJECT
-    name = archive.relative_to(base)
+    name = archive.resolve().relative_to(base)
     commit = (
         provenance._git("log", "-1", "--diff-filter=A", "--format=%H", "--", name).decode().strip()
     )
-    if not commit or provenance._file(commit, name) != archive.read_bytes():
+    if not commit:
+        raise ValueError(f"No publication commit in local history for {name}")
+    if provenance._file(commit, name) != archive.read_bytes():
         raise ValueError("Transfer journal changed after publication")
     for path in (
         transfer.DESIGN,
@@ -199,21 +202,28 @@ def _history(archive):
     return commit
 
 
-def verify(design, source=PUBLISHED, *, history=False):
-    """Unpack only enumerated files. Recreate tables and check exact bytes."""
+@contextmanager
+def verified_journal(design, source=PUBLISHED, *, history=False):
+    """Provide one checked copy of the raw trials and their reconstructed tables."""
     _check_design(design)
     archive = source / JOURNAL
     with tempfile.TemporaryDirectory() as work:
         temp = Path(work)
-        evidence.extract_archive(archive, temp / "journal", _allowed(design))
-        result = check(temp / "journal", design)
+        root = temp / "journal"
+        evidence.extract_archive(archive, root, _allowed(design))
+        result = check(root, design)
         _tables(temp, *result)
         for name in ("episodes.csv", "leaders.csv", "summary.json"):
             if (temp / name).read_bytes() != (source / name).read_bytes():
                 raise ValueError(f"Transfer summary differs at {name}")
-    if history:
-        _history(archive)
-    return result[0]
+        if history:
+            _history(archive)
+        yield root, *result
+
+
+def verify(design, source=PUBLISHED, *, history=False):
+    with verified_journal(design, source, history=history) as (_, summary, _, _):
+        return summary
 
 
 def main():

@@ -83,7 +83,7 @@ def fixture(tmp_path, monkeypatch):
 
 
 def test_transfer_archive_recomputes_counts_and_csv(fixture, tmp_path):
-    root, design, _ = fixture
+    root, design, programs = fixture
     summary, leaders, rows = audit.check(root, design)
     assert summary["counts"] == {"successes": 1, "episodes": 6, "actions": 6, "state_hashes": 12}
     assert summary["comparisons"]["final_minus_founder"]["difference_pp"] == 25
@@ -97,10 +97,37 @@ def test_transfer_archive_recomputes_counts_and_csv(fixture, tmp_path):
     evidence.write_archive(root, archive, audit._allowed(design))
     # The allowlist rejects the unrelated files even with valid-looking extensions.
     assert audit.verify(design, published) == summary
+    receipt = replay.replay(None, programs, summary, rows)
+    with audit.verified_journal(design, published) as (copy, actual, roles, trials):
+        assert copy != root and copy.is_dir()
+        assert (actual, roles, trials) == (summary, leaders, rows)
+        assert replay.verify(actual, trials, receipt) == summary["counts"]
+        forged = [{**trials[0], "trace_sha256": "wrong"}, *trials[1:]]
+        with pytest.raises(ValueError, match="differs"):
+            replay.verify(actual, forged, receipt)
+    assert not copy.exists()
     with (published / "leaders.csv").open("a") as out:
         out.write("changed")
     with pytest.raises(ValueError, match="leaders.csv"):
         audit.verify(design, published)
+
+
+def test_history_resolves_relative_archive_from_the_callers_directory(tmp_path, monkeypatch):
+    source = tmp_path / "results"
+    source.mkdir()
+    monkeypatch.chdir(source)
+    monkeypatch.setattr(audit.provenance, "PROJECT", tmp_path)
+    queries = []
+
+    def no_history(*args):
+        queries.append(args[-1])
+        return b""
+
+    monkeypatch.setattr(audit.provenance, "_git", no_history)
+    for path in (Path(audit.JOURNAL), source / audit.JOURNAL):
+        with pytest.raises(ValueError, match="No publication commit"):
+            audit._history(path)
+    assert queries == [Path("results") / audit.JOURNAL] * 2
 
 
 def test_transfer_replay_reuses_complete_checks_only(fixture, tmp_path, monkeypatch):

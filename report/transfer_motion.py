@@ -2,14 +2,13 @@
 
 import argparse
 import csv
-import tempfile
 from pathlib import Path
 
 from evaluator import protocol, sandbox, vision
 from evaluator.vision import peg
 from search import logs, program
 
-from . import evidence, mechanism, transfer, transfer_audit
+from . import mechanism, transfer, transfer_audit
 
 
 def changes(before, after):
@@ -103,12 +102,7 @@ def pairs(root, design, programs):
 
 
 def table(source, design, programs):
-    with tempfile.TemporaryDirectory() as work:
-        root = Path(work) / "journal"
-        evidence.extract_archive(
-            source / transfer_audit.JOURNAL, root, transfer_audit._allowed(design)
-        )
-        transfer_audit.check(root, design)
+    with transfer_audit.verified_journal(design, source) as (root, _, _, _):
         return list(pairs(root, design, programs))
 
 
