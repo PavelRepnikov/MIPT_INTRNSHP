@@ -22,6 +22,7 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 |---|---|
 | [Autonomous search dashboard](experiments/results/discovery/searches.html) | Open locally to inspect every proposal and the first eligible parent from each search. [Verify the journals offline](report/README.md#autonomous-discovery-journals). |
 | [Insertion viewer](experiments/results/discovery/insertions/index.html) | Open from a checkout to step through matched recordings, compare sources and inspect each trajectory. [Reproduce a win without an API key](report/README.md#successful-peg-programs). |
+| [Three Piece Assembly D2 replays](experiments/results/discovery/assembly.html) | Step through the four first placements and compare the camera views, check and actual height. |
 | [Paired study](experiments/MECHANISM.md) | [Compare grasp and placement edits](experiments/results/discovery/paired/index.html) on 18 independent parents. [Read the prospective plan](experiments/MECHANISM_PLAN.md). |
 | [Development paper (PDF)](report/development.pdf) | Method, figures, paired results, ablations, costs and limitations. [Rebuild the PDF](report/README.md) |
 | [Verify the evidence](report/README.md#autonomous-discovery-journals) | Rebuild requests and scores without a key, [replay the paired programs](report/README.md#matched-peg-edits) or [check the earlier 78 numerical searches](report/README.md#verify-the-numbers-without-simulation). |

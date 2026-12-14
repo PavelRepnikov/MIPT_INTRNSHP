@@ -185,6 +185,8 @@ The [measurement code](grips.py) projects the tool center onto the axis from the
 
 ## Checking first placements in Three Piece Assembly D2
 
+The [interactive replay](../experiments/results/discovery/assembly.html) uses the four neighboring recordings. Select a layout and step through the first passing check. To regenerate this file, run `uv run --locked python -m report.assembly_view runs/assembly.html`. Place it next to the four videos to enable playback. The offline `report.autonomous` check compares the embedded data and movie fingerprints with the released files.
+
 The [D2 audit](assembly.py) selects every episode whose first placement passed the original predicate in the [three-task archive](../experiments/results/discovery/object-discovery.tar.xz). The evaluator replays the commands, checks the robot and object states at every step and reconstructs the eight corners of the insert foot in the ring frame. The [time series](../experiments/results/discovery/assembly-fit.csv) includes both the original check and continuous measurements relative to the ring. It never changes the benchmark score.
 
 ```bash

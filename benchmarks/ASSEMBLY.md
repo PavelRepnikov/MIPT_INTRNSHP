@@ -88,6 +88,8 @@ uv run --locked python -m report.recheck experiments/results/discovery/object-di
 
 ## Did the insert fit inside the ring?
 
+[Step through the four recordings and compare measurements at each command](../experiments/results/discovery/assembly.html). Open the HTML page beside the movies in a checkout.
+
 **Once in four recorded cases.** This is a follow-up on every Step 7 episode that passed the first-piece check. All came from one search. The difference matters because the native check tests release and horizontal position alone. When the check first passed, even the lowest corner of the insert foot was **24.9–52.5 mm above** the rim. Only on validation layout 4 did the foot subsequently fit laterally and remain below the rim. No program completed the assembly.
 
 Each link opens the entire episode, with one reset frame and one frame per command. Positive heights are above the rim. The last column counts commands where the first-piece check passed, the foot fit laterally and its highest point lay between the ring's bottom and its rim.
