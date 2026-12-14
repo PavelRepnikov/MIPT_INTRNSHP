@@ -121,6 +121,8 @@ We checked the same simulator and sensor reset fingerprints on all 20 layouts ac
 | Phase only | +33.75 pp | [+27.5, +40.0] | 5 / 0 / 0 |
 | Random | −12.50 pp | [−23.75, +1.25] | 1 / 0 / 4 |
 
+In a [post-hoc sensitivity check](../report/README.md#sensitivity-to-layout-choice), omitting each scoring layout in turn preserved both rankings. Clearance led phase only by 31.43 to 38.57 percentage points and trailed random by 10.00 to 14.29 points across those eight panels. Resampling layouts alongside seeds gave a wider spread.
+
 The [paired summary](results/peg-paired.json) averages the two starts within each seed and resamples the five seeds 10,000 times. Intervals describe sensitivity to those search seeds with layouts and programs fixed. The all-tie short comparison has a zero-width interval. That does not imply certainty on new controllers or layouts.
 
 **Interpretation.** Revisiting grasp helped a search that otherwise kept a forward grip. Random redirection achieved higher average success and validation area than clearance across these two starts. The geometry rule does not establish a benefit over that control here. Five seeds all drew placement first under random, with each seed's draw shared across starts. The [single-edit comparison](EDITS.md) integrates over the entire menu to separate that first decision from later exploration.

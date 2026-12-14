@@ -16,6 +16,21 @@ The same command checks the [interrupted second measurement](../experiments/REOB
 
 These checks establish consistency of the published records. Recomputing diagnoses for entire trajectories requires the original observation sequences. The full [journal audit and physics replay](../experiments/README.md#use-the-research-record) cover different levels of evidence.
 
+## Sensitivity to layout choice
+
+The original intervals resample paired search seeds while holding the eight scoring layouts fixed. We asked two additional questions after observing the results. How much does the mean change when we remove each layout in turn? How much does the spread change when we resample both seeds and layouts? All numbers below are differences in percentage points, first method minus second.
+
+| Study and comparison | All layouts | Range after omitting one layout | Seed-only 95% interval | Joint 2.5th to 97.5th percentiles |
+|---|---:|---:|---:|---:|
+| Initial, clearance minus phase only | +33.75 | +31.43 to +38.57 | +27.50 to +40.00 | +18.75 to +46.25 |
+| Initial, clearance minus random | −12.50 | −14.29 to −10.00 | −23.75 to +1.25 | −31.25 to +3.75 |
+| Follow-up, adaptive minus random | 0.00 | −1.79 to +1.79 | −3.91 to +3.13 | −7.81 to +6.25 |
+| Follow-up, adaptive minus clearance | −3.91 | −4.46 to 0.00 | −7.03 to −0.78 | −14.06 to 0.00 |
+
+Omitting any single layout preserves both rankings in the initial comparison. The adaptive tie with random conceals opposite effects on layouts 16 and 18. Removing layout 16 shifts the adaptive result to +1.79 points against random and exactly zero against clearance. Removing layout 18 changes the adaptive result to −1.79 points against random.
+
+The `sensitivity` section of `python -m report.verify` includes the layout IDs and every leave-one-out value in that order. The [calculation](verify.py) averages the two fixed starts in each seed and layout pair. Each of 10,000 replicates draws a list of search seeds and a separate list of layouts with replacement, both of their original lengths. Every method and start sees the same draws. The calculation uses NumPy's default generator with seed 20261214, restarting for each study. This post-hoc check quantifies sensitivity within a small set of observed layouts and controllers. It leaves the original comparisons and selection decisions unchanged.
+
 ## Replay distinct trajectories
 
 The [replay tool](replay.py) rebuilds the numerical controllers and evaluates them in the [isolated simulator](../README.md#install). The first command checks the published tables and prints the required episode count without loading the simulator. The next two run a short check and then finish the remaining episodes.

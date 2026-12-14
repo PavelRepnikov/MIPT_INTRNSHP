@@ -6,6 +6,8 @@ from collections import Counter, defaultdict
 from functools import cache
 from statistics import mean
 
+import numpy as np
+
 from evaluator import sandbox
 from evaluator import simulator as sim
 from experiments import analysis, config, paired
@@ -332,10 +334,54 @@ def recovery(data=DATA):
     }
 
 
-def verify(prefix="peg", focal="clearance", data=DATA):
+def _sensitivity(panels, methods, seeds, focal):
+    """Keep the two starts fixed and paired. Share each draw across methods and starts."""
+    layouts = sorted(next(iter(panels.values())))
+    if len(layouts) < 2 or any(sorted(row) != layouts for row in panels.values()):
+        raise ValueError("Layout sensitivity needs identical scoring panels")
+    values = {}
+    for method in methods:
+        values[method] = np.mean(
+            [
+                [[panels[start, seed, method][s] for s in layouts] for seed in seeds]
+                for start in STARTS
+            ],
+            axis=0,
+        )
+    draws, random_seed = 10_000, 20261214
+    rng = np.random.default_rng(random_seed)
+    seed_ids = rng.integers(len(seeds), size=(draws, len(seeds)))
+    scene_ids = rng.integers(len(layouts), size=(draws, len(layouts)))
+    results = {}
+    for method in methods:
+        if method == focal:
+            continue
+        delta = values[focal] - values[method]
+        # Each replicate samples a row list and a column list independently.
+        # All rows in the replicate see the very same list of layouts.
+        joint = delta[seed_ids[:, :, None], scene_ids[:, None, :]].mean(axis=(1, 2))
+        results[method] = {
+            "mean": float(delta.mean()),
+            "by_layout": delta.mean(axis=0).tolist(),
+            "leave_one_out": [
+                float(np.delete(delta, i, axis=1).mean()) for i in range(len(layouts))
+            ],
+            "joint_percentiles": np.percentile(joint, [2.5, 97.5]).tolist(),
+        }
+    return {
+        "layouts": layouts,
+        "method": focal,
+        "replicates": draws,
+        "random_seed": random_seed,
+        "differences": results,
+    }
+
+
+def verify(prefix="peg", focal="clearance", data=DATA, *, sensitivity=False):
     """Independently recover the per-seed scores, then repeat the declared bootstrap."""
     published = json.loads((data / f"{prefix}-paired.json").read_text())
     seen, resets, designs = {}, {}, {}
+    panels = {}
     total = proposals = assignments = search_trials = 0
     for start in STARTS:
         name = f"{prefix}-{start}"
@@ -347,6 +393,12 @@ def verify(prefix="peg", focal="clearance", data=DATA):
             scores[job.config.seed, job.method] = _scores(
                 job, spec["checkpoints"], group, resets, seen
             )
+            if sensitivity:
+                panels[start, job.config.seed, job.method] = {
+                    int(r["scene"]): int(r["score"])
+                    for r in group["panels"]
+                    if r["panel"] == "research"
+                }
             total += 1
             proposals += len(group["lineage"])
             assignments += len(group["panels"])
@@ -374,7 +426,7 @@ def verify(prefix="peg", focal="clearance", data=DATA):
     check(expected == published, "paired estimates")
     unique_search = sum(split == "search" for split, _, _ in seen)
     unique_panels = len(seen) - unique_search
-    return {
+    result = {
         "searches": total,
         "proposals": proposals,
         "search_trials": search_trials,
@@ -384,12 +436,21 @@ def verify(prefix="peg", focal="clearance", data=DATA):
         "repeat_panel_assignments": assignments - unique_panels,
         "selected_programs": len({p for split, p, _ in seen if split == "research"}),
     }
+    if sensitivity:
+        detail = _sensitivity(panels, methods, seeds, focal)
+        for control, estimate in detail["differences"].items():
+            rate = expected["overall"]["differences"][control]["research_rate"]
+            check(estimate["mean"] == rate["mean"], "layout contrast")
+        result["sensitivity"] = detail
+    return result
 
 
 if __name__ == "__main__":
     from . import occlusions, opening
 
-    results = {prefix: verify(prefix, focal) for prefix, focal in COMPARISONS.items()}
+    results = {
+        prefix: verify(prefix, focal, sensitivity=True) for prefix, focal in COMPARISONS.items()
+    }
     results["forward_recovery"] = recovery()
     results["second_measurement"] = opening.observed(
         logs.read(DATA / "peg-reobserve-observed.json"), logs.read(DATA / "peg-reobserve.json")

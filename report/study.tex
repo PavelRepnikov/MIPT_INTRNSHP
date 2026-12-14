@@ -249,17 +249,19 @@ Clearance solved 102 of 128 assignments. The adaptive difference was $-3.91$ poi
 \label{fig:opening}
 \end{figure*}
 
+Omitting layout 16 erased the clearance lead. Adaptive beat random by 1.79 points without layout 16 and trailed by 1.79 without layout 18.
+
 \subsection{When the camera hides the opening}
 
 On layout 20, all 16 distinct selected controllers lifted the peg and none inserted it. The wrist hid the top edge of the opening. Without all four edges the controller could not compute a placement waypoint.
 
-We tested two human-designed remedies on 112 reused development layouts. We kept the grip and motion of our published example from clearance seed 804, forward start. This controller solved 83 of 112 and failed on all 17 layouts missing an initial target.
+We tested two human-designed remedies on 112 reused layouts. Our example controller (forward start, clearance seed 804) solved 83, failing on all 17 without an initial target. Both remedies kept its grip and motion fixed.
 
-Repeating the measurement at the start of transport gained one insertion among 111 complete pairs. The interrupted trial bounds the gain at one or two of 112. A separate verification produced one gain. Layout 20 still failed.
+Measuring again at transport onset gained one insertion in 111 pairs. The interrupted trial bounds the gain at one or two of 112. Layout 20 still failed.
 
 The second remedy used only the original view (Figure~\ref{fig:opening}). Let $s$ be half the measured peg thickness plus $3\mm$. The estimated center is $s$ above the lower lip. The lateral extremes of the passing rays and adjacent face measurements constrain its horizontal position. We abstain if these constraints conflict or the interval exceeds $4\mm$.
 
-The fit returned 12 new centers and gained ten insertions, including layout 20. The score rose from 83 to 93 of 112, up 8.93 percentage points with no losses. The other 100 trajectories retained identical commands and physical state hashes.
+The fit returned 12 new centers. Success rose from 83 to 93 of 112, including layout 20, with no losses. Commands and physical state hashes matched on the other 100 layouts.
 
 \section{Discussion}
 

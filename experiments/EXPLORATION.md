@@ -77,7 +77,9 @@ We examined layout differences after scoring. Each cell below counts successes a
 
 **One layout accounts for all five losses against clearance.** On layout 16 the adaptive selections lost one insertion from the forward start and four from the short start. In all five cases, adaptive preferred a program scoring 3/4 on validation over the clearance selection scoring 1/4. The other seven layouts gave identical outcomes for every matched adaptive and clearance pair. This concentration is invisible in an interval over seeds alone. Comparing percentages across the two studies also mixes changes in seeds and scoring layouts.
 
-Layout 20 defeated every selected controller. All 16 distinct programs lifted the peg, but none reached the opening. The initial RGB-D observation produced a fixture face estimate without an opening center. This finding motivated a separate [measurement after pickup](REOBSERVATION.md).
+The [layout sensitivity check](../report/README.md#sensitivity-to-layout-choice) also explains the tie with random. Adaptive trailed random by 12.5 percentage points on layout 16 and led by 12.5 on layout 18. Their mean differences on each of the other six layouts were zero. Across the eight panels formed by dropping one layout, the adaptive difference ranged from −1.79 to +1.79 points.
+
+Layout 20 defeated every selected controller. All 16 distinct programs lifted the peg, but none reached the opening. The initial RGB-D observation produced a fixture face estimate without an opening center. This finding motivated a separate [measurement after pickup](REOBSERVATION.md) and a [lower-edge estimate at reset](SQUARE.md#matched-results).
 
 ### Records and costs
 

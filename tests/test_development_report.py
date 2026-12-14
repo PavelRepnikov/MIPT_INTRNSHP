@@ -87,7 +87,15 @@ def test_build_rejects_an_unrecognized_archive(tmp_path):
 
 
 def test_published_numerical_evidence():
-    assert verify.verify() == {
+    original = verify.verify(sensitivity=True)
+    first = original.pop("sensitivity")
+    assert first["layouts"] == list(range(44, 52))
+    phase = first["differences"]["phase"]
+    assert phase["joint_percentiles"] == [0.1875, 0.4625]
+    assert min(phase["leave_one_out"]) == 22 / 70
+    assert max(phase["leave_one_out"]) == 27 / 70
+    assert max(first["differences"]["random"]["leave_one_out"]) == -0.10
+    assert original == {
         "searches": 30,
         "proposals": 180,
         "search_trials": 1440,
@@ -97,7 +105,16 @@ def test_published_numerical_evidence():
         "repeat_panel_assignments": 448,
         "selected_programs": 12,
     }
-    assert verify.verify("peg-adaptive", "adaptive") == {
+    adaptive = verify.verify("peg-adaptive", "adaptive", sensitivity=True)
+    second = adaptive.pop("sensitivity")
+    assert second["layouts"] == [16, 18, 19, 20, 21, 22, 40, 41]
+    random = second["differences"]["random"]
+    assert random["by_layout"] == [-0.125, 0.125] + [0.0] * 6
+    assert random["leave_one_out"] == [2 / 112, -2 / 112] + [0.0] * 6
+    clearance = second["differences"]["clearance"]
+    assert clearance["joint_percentiles"] == [-18 / 128, 0.0]
+    assert clearance["leave_one_out"] == [0.0] + [-5 / 112] * 7
+    assert adaptive == {
         "searches": 48,
         "proposals": 288,
         "search_trials": 2304,
@@ -107,6 +124,23 @@ def test_published_numerical_evidence():
         "repeat_panel_assignments": 752,
         "selected_programs": 16,
     }
+
+
+def test_sensitivity_preserves_paired_starts_and_layouts():
+    # Opposite differences on the two starts cancel for every paired draw.
+    methods = ["a", "b"]
+    seeds = [1, 2]
+    panels = {
+        (start, seed, method): {1: int(i == j), 2: int(i != j)}
+        for i, start in enumerate(build.STARTS)
+        for seed in seeds
+        for j, method in enumerate(methods)
+    }
+    data = verify._sensitivity(panels, methods, seeds, "a")
+    assert data["differences"]["b"]["joint_percentiles"] == [0, 0]
+    panels[("short", 2, "b")] = {1: 0, 3: 1}
+    with pytest.raises(ValueError, match="identical scoring panels"):
+        verify._sensitivity(panels, methods, seeds, "a")
 
 
 def test_original_forward_run_keeps_one_attempt_unobserved(tmp_path):
