@@ -301,11 +301,75 @@ def differences(data, path, *, focal, controls):
     fig.savefig(path)
 
 
+def show_opening(ax1, ax2, camera):
+    """Show calibrated public evidence for layout 20, including points behind the face."""
+    from .occlusions import projection
+
+    inside, face, center, half = projection(camera)
+    if center is None:
+        raise ValueError("No inferred center for layout 20")
+    ax1.imshow(camera.rgb)
+    ax1.set(xlim=(44, 211), ylim=(172, 5))
+    ax1.set_axis_off()
+    ax1.set_title("Base camera", fontsize=8.6, weight="bold", color=INK, pad=5)
+    ax2.set_facecolor("#f4f7f8")
+    ax2.set(xlim=(-46, 46), ylim=(-46, 46), aspect="equal")
+    ax2.set_xticks([])
+    ax2.set_yticks([])
+    for spine in ax2.spines.values():
+        spine.set_visible(False)
+    for points, color, size in ((face, "#8296a0", 3.2), (inside, TEAL, 4.8)):
+        points = (points - center) * 1000
+        points = points[(abs(points) < 46).all(axis=1)]
+        ax2.scatter(*points.T, s=size, color=color, linewidths=0)
+    half *= 1000
+    ax2.add_patch(
+        Rectangle(
+            (-half, -half),
+            2 * half,
+            2 * half,
+            edgecolor=RUST,
+            linewidth=1.1,
+            fill=False,
+            linestyle=(0, (3, 1.5)),
+        )
+    )
+    ax2.plot(0, 0, marker="+", color=RUST, ms=7.6, mew=1.3)
+    ax2.plot([-40, -20], [39, 39], color=INK, lw=1.4, solid_capstyle="butt")
+    ax2.text(-16, 39, "20 mm", color=INK, fontsize=7.0, va="center")
+    ax2.set_title("Projected rays", fontsize=8.6, weight="bold", color=INK, pad=5)
+
+
+def opening(data, output):
+    """Pair the measurement with the final spectator frames from two verified replays."""
+    from matplotlib.image import imread
+
+    from .occlusions import read
+
+    camera = read(data / "peg-occlusions.npz")[20]
+    fig = Figure(figsize=(WIDTH, 1.88))
+    axes = fig.subplots(1, 4)
+    fig.subplots_adjust(left=0, right=1, top=0.88, bottom=0, wspace=0.04)
+    show_opening(axes[0], axes[1], camera)
+    for ax, name, title in zip(
+        axes[2:], ("original", "retry"), ("Original controller", "Lower-edge estimate"), strict=True
+    ):
+        frame = imread(output / f"square-{name}-20.png")
+        height, width = frame.shape[:2]
+        if width * 2 != height * 3:
+            raise ValueError("Expected overview with two stacked public camera feeds")
+        ax.imshow(frame[:, :height])
+        ax.set_axis_off()
+        ax.set_title(title, fontsize=8.6, weight="bold", color=INK, pad=5)
+    fig.savefig(output / "opening.pdf")
+
+
 def draw(data, output):
     with mpl.rc_context({"pdf.fonttype": 42, "font.family": "DejaVu Sans"}):
         pipeline(output / "pipeline.pdf")
         curves(data, output / "curves.pdf")
         edits(data, output / "edits.pdf")
+        opening(data, output)
         comparison = json.loads((data / "peg-adaptive-paired.json").read_text())
         differences(
             comparison,

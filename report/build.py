@@ -117,6 +117,7 @@ def tables(data):
         "Adaptive, short stroke": ["adaptive-short"],
         "Opening measurement": ["reobserve"],
         "Verification of measurement": ["reobserve-verification"],
+        "Lower-edge estimate": ["square"],
     }
     cost_rows = []
     for title, names in groups.items():
@@ -144,10 +145,16 @@ def build(folder, style):
     install_style(folder, style)
     shutil.copyfile(HERE / "study.tex", folder / "study.tex")
     (folder / "numbers.tex").write_text(tables(DATA))
-    draw(DATA, folder)
-    for label in ("fixed-96", "housing-96", "housing-97"):
+    videos = {
+        "fixed-96": "peg-housing-fixed-96",
+        "housing-96": "peg-housing-housing-96",
+        "housing-97": "peg-housing-housing-97",
+        "square-original-20": "peg-square-original-20",
+        "square-retry-20": "peg-square-retry-20",
+    }
+    for label, name in videos.items():
         # These are the last recorded frames from the verified replays.
-        video = DATA / f"peg-housing-{label}.mp4"
+        video = DATA / f"{name}.mp4"
         subprocess.run(
             [
                 get_ffmpeg_exe(),
@@ -163,6 +170,7 @@ def build(folder, style):
             ],
             check=True,
         )
+    draw(DATA, folder)
     subprocess.run(["tectonic", "--untrusted", "--keep-logs", "study.tex"], cwd=folder, check=True)
     for line in (folder / "study.log").read_text(errors="replace").splitlines():
         if any(s in line for s in ("Overfull", "Missing character:", "undefined references")):

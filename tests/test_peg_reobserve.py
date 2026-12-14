@@ -9,6 +9,7 @@ import pytest
 from benchmarks import peg_reobserve as panel
 from evaluator import robot, sandbox
 from evaluator.vision import peg
+from report import opening
 from search import logs, program
 
 
@@ -97,3 +98,15 @@ def test_published_camera_comparison():
             assert row["first_changed_tick"] is None
             assert row["actions"][0] == row["actions"][1]
             assert row["states"][0] == row["states"][1]
+
+
+def test_opening_audit_rejects_replaced_or_recounted_observations():
+    full = logs.read(panel.RESULTS / "peg-reobserve.json")
+    primary = logs.read(panel.RESULTS / "peg-reobserve-observed.json")
+    primary["incomplete"]["as_failure"]["wins"].append(92)
+    with pytest.raises(ValueError, match="bounds"):
+        opening.observed(primary, full)
+    primary = logs.read(panel.RESULTS / "peg-reobserve-observed.json")
+    primary["cells"]["retry"]["solved"].append(92)
+    with pytest.raises(ValueError, match="score"):
+        opening.observed(primary, full)

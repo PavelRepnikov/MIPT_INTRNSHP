@@ -14,7 +14,7 @@ from search import logs
 def test_published_fixed_panel_scores_and_costs():
     data = build.DATA
     costs = json.loads((data / "peg-costs.json").read_text())
-    for name in ("factorial", "edits", "reobserve"):
+    for name in ("factorial", "edits", "reobserve", "square"):
         measured = logs.read(data / f"peg-{name}.json")
         cells = measured["cells"]
         if name == "edits":
@@ -44,17 +44,19 @@ def test_published_fixed_panel_scores_and_costs():
             assert sum(c["actions"] for c in primary["cells"].values()) == costs[name]["commands"]
             scores = peg_reobserve.contrasts(cells)
             name = "reobserve-verification"
+        elif name == "square":
+            scores = peg_reobserve.contrasts(cells)
         else:
             scores = peg_factorial.contrasts(cells)
         assert scores == measured["contrasts"]
         assert sum(c["actions"] for c in cells.values()) == costs[name]["commands"]
         assert sum(c["episodes"] for c in cells.values()) == costs[name]["episodes"]
-    assert sum(x["commands"] for x in costs.values()) == 834833
-    assert sum(x["episodes"] for x in costs.values()) == 8544
+    assert sum(x["commands"] for x in costs.values()) == 856179
+    assert sum(x["episodes"] for x in costs.values()) == 8768
     assert costs.pop("edits-verification")["episodes"] == 272
     assert costs.pop("adaptive-interrupted")["episodes"] == 1632
     assert costs.pop("reobserve-verification")["episodes"] == 224
-    assert sum(x["episodes"] for x in costs.values()) == 6416
+    assert sum(x["episodes"] for x in costs.values()) == 6640
 
 
 def test_report_tables_match_research_success_and_validation_selection():

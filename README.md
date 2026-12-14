@@ -4,12 +4,15 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 **Development status.** Autonomous DeepSeek search solved StackCube on 6/6 warm-up layouts and lifted the peg on 8/8 layouts. A [controlled comparison](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16.
 
+A [human-designed perception change](experiments/SQUARE.md#matched-results) raised one selected controller from **83/112 to 93/112** on reused peg layouts. Inferring the opening from its visible lower edge recovered ten insertions with no losses. [Run the controller](#try-a-selected-peg-controller) or watch [the original failure](experiments/results/peg-square-original-20.mp4) and [the successful repair](experiments/results/peg-square-retry-20.mp4).
+
 In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guided edits averaged **77.5%** insertion success, phase-only edits **43.75%** and random redirection **90%**. A [follow-up with 48 searches](experiments/EXPLORATION.md#paired-results) tested whether to vary grip more often after a first success. The revision tied random at **75.8%**. Strict clearance reached **79.7%**, with its entire advantage on one layout. Both studies use modified versions of one generated program. Their seeds and scoring panels differ. Independent model searches and final evaluation remain open.
 
 | Start here | What it covers |
 |---|---|
 | [Development paper (PDF)](report/development.pdf) | Method, figures, paired results, ablations, costs and limitations. [Rebuild the PDF](report/README.md) |
 | [Verify the evidence](report/README.md#verify-the-numbers-without-simulation) | Reconstruct the 78 numerical searches offline or [replay the distinct trajectories](report/README.md#replay-distinct-trajectories) in simulation |
+| [Partly hidden openings](experiments/SQUARE.md) | [Camera measurements](experiments/SQUARE.md#check-the-measurements-offline), [paired results](experiments/results/peg-square.json) and [what happened in each trial](experiments/results/peg-square-events.csv) |
 | [Single edits](experiments/EDITS.md#results-of-the-original-assignments) | Why the better first move differs from the better search strategy |
 | [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |
 | [Offline dashboard](experiments/results/development.html) | Download and open locally to filter nine development runs, inspect decisions and export CSV |
@@ -84,6 +87,18 @@ uv run --locked python -m evaluator replay runs/peg-example
 ```
 
 The controller scored 8/8 on those layouts. The mean over the five clearance seeds was 80%. These numbers come from local numerical evolution of one modified controller.
+
+For the [lower-edge estimate](experiments/SQUARE.md), export the modified program and try layout 20 alongside three other development cases. The new estimate only runs when the standard measurement cannot locate the opening. The last command shows the estimates on all 17 difficult camera frames and works without simulation.
+
+```bash
+uv run --locked python -m benchmarks.peg_reobserve --square --export runs/peg-square.py
+uv run --locked python -m evaluator run --candidate runs/peg-square.py \
+  --tasks PegInsertionSide-v1 --seeds 20 44 81 111 --output runs/example-square
+uv run --locked python -m evaluator replay runs/example-square
+uv run --locked python -m report.occlusions
+```
+
+On the recorded machine this example solved layouts 20, 44 and 81. On layout 111 the camera provided too little information for the estimate and the controller timed out. The [full matched comparison](experiments/SQUARE.md#reproduce-the-comparison) checks both controllers on the same 112 layouts.
 
 ## Reproduce a search
 

@@ -72,6 +72,8 @@ def costs(runs):
     else:
         opening.check_full(runs / "peg-reobserve")
         fixed.append("reobserve")
+    opening.check_full(runs / "peg-square", square=True)
+    fixed.append("square")
     for name in fixed:
         root = runs / f"peg-{name}"
         measured = logs.read(root / "results.json")

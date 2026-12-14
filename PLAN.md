@@ -6,7 +6,9 @@ Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–6 ar
 
 The [two-start numerical comparison](experiments/NUMERIC.md#paired-results) averaged 77.5% success for clearance, 43.75% for phase only and 90% for random. The [single-edit comparison](experiments/EDITS.md) separates immediate repair from the effect of later mutations. These controlled studies do not count as independent model searches.
 
-The [adaptive revision](experiments/EXPLORATION.md#paired-results) tied random at 75.8% on a new development panel. Clearance reached 79.7%. All five additional successes came from a single layout. The [second opening measurement](experiments/REOBSERVATION.md) investigates a separate perception failure that affected all 16 selected programs on another layout. Live search retains the original four conditions.
+The [adaptive revision](experiments/EXPLORATION.md#paired-results) tied random at 75.8% on a new development panel. Clearance reached 79.7%. All five additional successes came from a single layout. Live search retains the original four conditions.
+
+All 16 distinct selected controllers failed when the wrist obscured the opening on layout 20. A [second measurement after pickup](experiments/REOBSERVATION.md#results) yielded one observed gain elsewhere. A [lower-edge estimate at reset](experiments/SQUARE.md#matched-results) recovered ten insertions, including layout 20, raising the same controller from 83 to 93 of 112. Both changes were human proposals on reused development layouts. The independent language model comparison remains the next scientific step.
 
 ## Research question
 

@@ -1,4 +1,4 @@
-"""Recompute the published numerical comparisons from their CSVs, without a GPU or API."""
+"""Recompute the published searches and opening comparisons without a GPU or API."""
 
 import csv
 import json
@@ -387,6 +387,12 @@ def verify(prefix="peg", focal="clearance", data=DATA):
 
 
 if __name__ == "__main__":
+    from . import occlusions, opening
+
     results = {prefix: verify(prefix, focal) for prefix, focal in COMPARISONS.items()}
     results["forward_recovery"] = recovery()
+    results["second_measurement"] = opening.observed(
+        logs.read(DATA / "peg-reobserve-observed.json"), logs.read(DATA / "peg-reobserve.json")
+    )
+    results["lower_edge"] = occlusions.verify()
     print(json.dumps(results, indent=2))

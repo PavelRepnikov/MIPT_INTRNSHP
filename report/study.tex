@@ -32,7 +32,7 @@
 ]
 
 \begin{abstract}
-A robot can hold a peg steadily and still be unable to insert it. The wrist camera may strike the fixture before the peg reaches its target. We study a program repair rule that checks the available space before deciding whether to revise the grasp or the placement. In a four-program comparison, moving the grip back and measuring the held peg again solved 14 of 16 development layouts. Each remaining combination solved none. In 30 numerical searches from two starts, geometry-guided search averaged 77.5\% success, phase-only search 43.75\% and random redirection 90\%. The rule helped escape an obstructed grip. Once placement improved, its strict threshold could prevent further useful grip changes. All local searches share one modified, model-generated ancestor. The effect on independent language model searches remains open.
+A robot can hold a peg steadily and still strike a fixture with its wrist camera. We study when this risk should prompt a coding agent to revise the grasp. A rear grip and a fresh estimate of the held peg solved 14 of 16 development layouts together. Each remaining combination solved none. In 30 numerical searches, geometry-guided edits averaged 77.5\% success, phase-only edits 43.75\% and random redirection 90\%. In 48 further searches, an adaptive revision tied random at 75.8\%. Strict clearance reached 79.7\%, with the entire advantage coming from one layout. A separate human-designed perception change raised one controller's score from 83 to 93 of 112 reused layouts. These experiments share one model-generated ancestor. The effect on independent language model searches remains open.
 \end{abstract}
 
 \section{Introduction}
@@ -210,20 +210,74 @@ Both parents scored zero. From the forward grip, grasp edits solved 45/64 trials
 
 The rule chose the better function in both cases. Its expected first-child success was 67.97\%. A fair coin gave 33.98--34.38\%. Always editing placement gave 32.81--33.59\%, and always editing grasp gave 35.16\%. Both preselected values solved six of eight layouts. The first reachable rear grip, $0.75h$, left room for improvement. Two smaller offsets each solved all eight.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{differences.pdf}
+\caption{Adaptive search compared with the two controls. Each dot is one paired search seed. Ties are separated vertically. Diamonds show means and bars show descriptive 95\% intervals from resampling the eight seeds. The bottom row averages both starts within each seed. Positive differences favor the adaptive rule.}
+\label{fig:adaptive}
+\end{figure*}
+
+\subsection{When should search explore another grip?}
+
+The single edits suggested using geometry for the first repair. The longer searches suggested that a later grip change could help even when the camera cleared the opening. We specified one revision after seeing the earlier results. On an eligible placement decision, the adaptive rule follows clearance if the selected parent solved no search layouts. After at least one success by that parent, it uses the random control's draw for that seed and slot. Revisiting an unsuccessful parent restores the geometric rule.
+
+We compared adaptive search with clearance and random redirection over eight new seeds. The six proposals, parameter menu, archive and validation procedure stayed fixed. We scored the selected controllers on eight further development layouts. The primary comparison was adaptive minus random. Both starts received equal weight.
+
+\begin{table}[t]
+\caption{Native success (\%) on the second research panel. This comparison uses different search seeds and scoring layouts from Table~\ref{tab:scores}.}
+\label{tab:adaptive}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Start & Clearance & Random & Adaptive \\
+\midrule
+\adaptiveRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adaptive search and random redirection each solved 97 of 128 research assignments (Table~\ref{tab:adaptive}). Adaptive won on two seeds, tied on five and lost on one. Its mean paired difference was zero percentage points, with a descriptive 95\% interval of $-3.91$ to $3.13$. It achieved higher normalized validation area, 0.310 versus 0.225.
+
+The adaptive rule first chose grasp on every forward start and placement on every short start. It used the coin on 48 of 79 eligible edits, choosing grasp on 21 of those draws. Random chose grasp first on three seeds and placement on five, with the draw shared across starts. Three of the 16 matched adaptive and random searches generated identical program sequences.
+
+Clearance solved 102 of 128 assignments. The adaptive difference was $-3.91$ points (interval $-7.03$ to $-0.78$). In a post-hoc check, \emph{all five losses came from layout 16}. In every such pair, adaptive selected a program scoring 3/4 on validation while the clearance selection scored 1/4. The outcomes of every pair agreed on the other seven layouts. The intervals in Figure~\ref{fig:adaptive} measure sensitivity to search seeds alone.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{opening.pdf}
+\caption{Layout 20. The wrist obscures the top of the opening in the cropped public reset image. Gray points end on the fixture face. Teal rays pass through it. The dashed square and cross show the inferred opening and center. The last two images are final overview frames from verified replays. Only the evaluator sees this overview.}
+\label{fig:opening}
+\end{figure*}
+
+\subsection{When the camera hides the opening}
+
+On layout 20, all 16 distinct selected controllers lifted the peg and none inserted it. The wrist hid the top edge of the opening. Without all four edges the controller could not compute a placement waypoint.
+
+We tested two human-designed remedies on 112 reused development layouts. We kept the grip and motion of our published example from clearance seed 804, forward start. This controller solved 83 of 112 and failed on all 17 layouts missing an initial target.
+
+Repeating the measurement at the start of transport gained one insertion among 111 complete pairs. The interrupted trial bounds the gain at one or two of 112. A separate verification produced one gain. Layout 20 still failed.
+
+The second remedy used only the original view (Figure~\ref{fig:opening}). Let $s$ be half the measured peg thickness plus $3\mm$. The estimated center is $s$ above the lower lip. The lateral extremes of the passing rays and adjacent face measurements constrain its horizontal position. We abstain if these constraints conflict or the interval exceeds $4\mm$.
+
+The fit returned 12 new centers and gained ten insertions, including layout 20. The score rose from 83 to 93 of 112, up 8.93 percentage points with no losses. The other 100 trajectories retained identical commands and physical state hashes.
+
 \section{Discussion}
 
-Choosing the right first edit and finding a good final program are different objectives. At the short start, placement was the only useful first edit in the measured menu. After correcting the stroke, a grip change could help even without strong evidence of camera blockage. In the numerical comparison, the strict rule continued to change placement. Random redirection could reach a different part of the same menu.
+The best edit depends on search history. At the short start, only a placement edit could solve a layout immediately. After correcting the stroke, random redirection could improve the grip even when the camera cleared the opening. The strict rule kept editing placement.
 
-The comparison also exposes a measurement problem. Contact can change what the camera sees, so terminal measurements can miss a cause of failure. Moving the measurement earlier recovered votes. However, the entry rule predicted interference on 40 forward trials, of which 29 had a camera contact. The geometric test describes a desired endpoint. Actual motion can fall short or deviate. Geometry alone cannot identify every source of failure.
+Contact can hide the cause of failure from a terminal measurement. Earlier measurements recovered votes but predicted interference in 40 trials with only 29 camera contacts. The test describes a desired endpoint. Actual motion can fall short or deviate.
+
+The 19 remaining failures after the perception change span several stages. Every trial reached a lift. Five still lacked a target. Six had a target but missed entry, including two new estimates. Eight entered the opening without completing insertion. We cannot attribute all these failures to perception.
 
 \paragraph{What remains uncertain.}
-The starts and parameter ranges were engineered after earlier experiments. Their shared ancestor already provides perception, timing and a wrist refit. The known search layouts helped motivate the new observer. The five seeds probe local search variability with fixed layouts. They do not measure how often a model would invent the controller, choose a useful parameterization or reach the decision. The two controlled parents also cannot establish an interaction across independently generated parents.
+We engineered both starts from a controller with working perception, timing and wrist refitting. Familiar layouts motivated the new measurements. The paired intervals cover local search variability on fixed layouts. How often a model invents a suitable controller or reaches the edit decision remains unknown.
 
-A stronger test would freeze the rule, generate fresh controllers under phase-only search, record the first eligible parent from every independent search and generate both kinds of edit from each parent. A second study would compare unrestricted, phase-only, clearance and calibrated random search under equal budgets on both ManiSkill tasks. ToolHang would provide a separate replication. The official evaluation layouts remain unused.
+Our paired-edit runner can freeze the first eligible parent from each independent phase-only search and test both edits. The next study needs these parents, an equal-budget comparison across the two ManiSkill tasks and a separate ToolHang replication. Official evaluation layouts remain unused.
 
+\newpage
 \section{Conclusion}
 
-Measuring the held peg before placement recovered evidence of interference that was often unavailable after contact. A rear grip and a wrist refit worked together in a matched ablation. The rule helped the search escape a forward grip. Random redirection achieved higher average success over both starts. A useful next test is whether the rule can guide early repairs while leaving room for later exploration.
+Clearance helped repair a forward grip. Random redirection achieved higher average success in the first study and tied the adaptive rule in the second. Method rankings depended on individual layouts. When every selected controller failed on one layout, estimating the partially hidden opening allowed insertion without changing the grasp.
 
 \begin{thebibliography}{8}
 \small
@@ -269,16 +323,22 @@ In \emph{Robotics: Science and Systems}, 2025.
 \appendix
 \section{Reproducing the development comparisons}
 \label{app:reproduce}
+\small
+\setlength{\parskip}{1pt}
+\renewcommand{\arraystretch}{0.96}
 
-\paragraph{Environment.}
-Revision \fn{f02df81} used Python 3.12.13, ManiSkill 3.0.1, PyTorch 2.13.0 and NumPy 1.26.4. One environment ran on CPU with rendering on an RTX 3060 Ti. Physical states, depth, camera calibration and joints matched at reset. We restored the reference RGB bytes after allowing a one-level difference in up to eight channels.
+\noindent\textbf{Environment.}
+Numerical studies used \fn{f02df81} and \fn{4668ac0}. The two camera comparisons used \fn{733b2ab} and \fn{e7cba40}. We ran Python 3.12.13, ManiSkill 3.0.1, PyTorch 2.13.0 and NumPy 1.26.4 on CPU with RTX 3060 Ti rendering. Physical states, depth, calibration and joints matched at reset. We restored reference RGB bytes after allowing a one-level difference in up to eight channels.
 
-\paragraph{Layout allocation.}
-All numerical searches used seeds 0, 1, 2, 3, 17, 23, 42 and 43 for search. Validation used 36--39 and the research panel used 44--51. The single-edit comparison used 52--59. Earlier development sweeps used the same search scenes and distinct validation and research panels. The four-program comparison used 112--127. No controller receives the seed.
+\smallskip\noindent\textbf{Layout allocation.}
+Numerical searches used layouts 0, 1, 2, 3, 17, 23, 42 and 43. Validation used 36--39. The first research panel used 44--51, and the second used 16, 18, 19, 20, 21, 22, 40 and 41. Single edits used 52--59 and the four-program comparison used 112--127. The opening measurement comparison reused 0--3, 16--59 and 64--127. No controller receives the seed.
 
 \begin{table}[h]
 \centering
-\caption{Successful insertions out of eight research layouts per selected controller. B, C and D denote phase only, clearance and random. Rows pair the same search seed across the two starting points. Repeated programs can recur.}
+\caption{Insertions out of eight research layouts per selected controller. B, C, D and E denote phase only, clearance, random and adaptive. Each row pairs the same seed across both starts. E is a local numerical variant.}
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\textbf{Initial comparison}\par\smallskip
 \begin{tabular}{crrrcrrr}
 \toprule
 & \multicolumn{3}{c}{Forward grip} && \multicolumn{3}{c}{Short stroke} \\
@@ -288,17 +348,32 @@ Seed & B & C & D && B & C & D \\
 \seedRows
 \bottomrule
 \end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\textbf{Adaptive comparison}\par\smallskip
+\begin{tabular}{crrrcrrr}
+\toprule
+& \multicolumn{3}{c}{Forward grip} && \multicolumn{3}{c}{Short stroke} \\
+\cmidrule(lr){2-4}\cmidrule(lr){6-8}
+Seed & C & D & E && C & D & E \\
+\midrule
+\adaptiveSeeds
+\bottomrule
+\end{tabular}
+\end{minipage}
 \end{table}
 
-\paragraph{Parameter menu.}
+\noindent\textbf{Parameter menu.}
 The last perception hold tick ranges from 1 through 9 and the last transport settling tick from 16 through 24. The possible rear fractions are $0.20,0.30,0.40,0.50,0.55,0.60,0.65,0.70,0.75$. The final shortfall fractions are $-0.15,-0.10,-0.05,0,0.05,0.10,0.15,0.20,0.30$. A negative value aims deeper. Both starts use ticks 1 and 20.
 
-\paragraph{Compute.}
-Earlier pilots, searches, debugging and random controls used 31 DeepSeek requests, 146,751 input and output tokens and 263 episodes. The local work used no further model calls. Active time includes setup and bookkeeping. Counts exclude diagnostic replays, video capture and software tests.
+\smallskip\noindent\textbf{Compute.}
+Earlier work used 31 DeepSeek requests, 146,751 input and output tokens and 263 episodes. Local comparisons used 6,640 planned slots and 2,128 verification slots without further model calls. Active time includes setup and bookkeeping. Counts exclude diagnostic replays, video capture and software tests.
 
 \begin{table}[h]
 \centering
-\caption{Local development cost. Episodes count charged slots. Commands count recorded actions. The last column counts alternative inverse kinematics solves during search. The two fixed comparisons have no such search.}
+\caption{Local development cost. Episodes count charged slots. Commands count recorded actions. The last column counts alternative inverse kinematics solves during search. A dash indicates a fixed comparison without search.}
 \begin{tabular}{lrrrr}
 \toprule
 Comparison & Episodes & Commands & Active seconds & Diagnostic solves \\
@@ -308,10 +383,10 @@ Comparison & Episodes & Commands & Active seconds & Diagnostic solves \\
 \end{tabular}
 \end{table}
 
-\paragraph{One interrupted episode.}
-We retained the first 80 episodes, left the interrupted forward placement edit ($0.05h$ shortfall on layout 52) unscored and completed the remaining 191 in order. Time includes the interval to the last marker and the continuation. The separate verification matched 26,591 actions and 26,862 state hashes across all 271 available episodes. It adds no independent samples.
+\noindent\textbf{Technical interruptions.}
+One single edit ($0.05h$ shortfall on layout 52) stopped early. A separate verification matched all 271 observations. Another stop occurred on layout 43, adaptive forward proposal three, seed 907. We charged the proposal and excluded it from selection. Before scoring we specified a full forward verification for the paired comparison. The second camera reading lost one trial on layout 92. A full verification matched all 223 observations and failed on 92. Interrupted times include the interval to the last marker and the continuation. Verifications add no independent samples.
 
-\paragraph{Artifacts.}
-The repository includes configurations, per-scene ledgers, videos and a dashboard. The manager's \fn{verify --audit} checks journals, scores and selected programs. The \fn{replay} command checks physical state after each action.
+\smallskip\noindent\textbf{Artifacts.}
+Run \fn{python -m report.verify} to reconstruct the numerical comparisons offline. A clean checkout replayed all 896 distinct controller and layout pairs from 5,304 assignments in 1,046.80 seconds. It matched 87,047 commands and 87,943 physical state hashes.
 
 \end{document}

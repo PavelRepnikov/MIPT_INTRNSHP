@@ -1,6 +1,7 @@
 """Audit the interrupted opening comparison against its separately charged verification."""
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -107,22 +108,79 @@ def compare(runs, full):
     }
 
 
-def check_full(root):
+def check_full(root, *, square=False):
     """Reconstruct the strata and every command and state digest from the full panel."""
     saved = logs.read(root / "results.json")
     result = saved["results"]
-    full = {**result, **peg_reobserve.audit(root, result)}
-    if saved["evidence"] != fixed_panel._evidence(root) or full != logs.read(
-        DATA / "peg-reobserve.json"
-    ):
+    full = {**result, **peg_reobserve.audit(root, result, square=square)}
+    reference = "peg-square.json" if square else "peg-reobserve.json"
+    if saved["evidence"] != fixed_panel._evidence(root) or full != logs.read(DATA / reference):
         raise ValueError("The opening measurement comparison changed")
     return full
+
+
+def events(root, path):
+    """Publish evaluator milestones only after the paired outcomes have been checked."""
+    scores = check_full(root, square=True)
+    with path.open("x", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        milestones = ("grasped", "lifted", "entered")
+        writer.writerow(["scene", "controller", "target", *milestones, "steps", "outcome"])
+        for pair in scores["pairs"]:
+            scene = pair["scene"]
+            for name in ("original", "retry"):
+                episode = logs.read(root / name / f"{scene}.json")["episode"]
+                target = "initial" if pair["group"] == "initial_target" else "missing"
+                if name == "retry" and pair["inferred"]:
+                    target = "inferred"
+                writer.writerow(
+                    [
+                        scene,
+                        name,
+                        target,
+                        *(episode["milestones"].get(m) for m in milestones),
+                        len(episode["actions"]),
+                        episode["outcome"],
+                    ]
+                )
+
+
+def videos(root, dest):
+    """Render the prespecified layout after matching the full panel to its publication."""
+    from evaluator import recording
+    from evaluator import simulator as sim
+    from search.resets import MatchedStarts
+
+    scores = check_full(root, square=True)
+    dest.mkdir(exist_ok=True, parents=True)
+    env = MatchedStarts(sim.make_env(sim.PEG, False), root, replay=True)
+    try:
+        for key in ("original", "retry"):
+            record = root / key / "20.json"
+            policy = scores["cells"][key]["policy"]
+            saved, metadata = recording.read(record, expected_policy=policy)
+            path = dest / f"peg-square-{key}-20.mp4"
+            recording.replay(env, saved, metadata, path)
+            print(f"{path.name} verified {len(saved.actions)} commands, outcome {saved.outcome}")
+    finally:
+        env.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, default=Path("runs"))
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--events", type=Path, help="export square-panel milestone times to CSV")
+    action.add_argument(
+        "--videos", type=Path, help="replay both square-panel controllers on layout 20"
+    )
     args = parser.parse_args()
+    if args.events:
+        events(args.runs / "peg-square", args.events)
+        raise SystemExit(0)
+    if args.videos:
+        videos(args.runs / "peg-square", args.videos)
+        raise SystemExit(0)
     full = check_full(args.runs / "peg-reobserve-verification")
     stats = compare(args.runs, full)
     count = stats["episodes"] - 1
