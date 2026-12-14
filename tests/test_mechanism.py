@@ -157,6 +157,22 @@ def test_binding_before_generation_and_offline_verification(tmp_path, local):  #
     assert digest in page and "__PAIRED_RESULTS__" not in page
     assert "private-token" not in page and "def grasp(" not in page
     assert "layout_hash" not in page and '"mm":1' in page
+    sources = mechanism.review(restored)
+    assert len(sources) == 3
+    for (job, index), item in sources.items():
+        assert job == parents[0]["job"]
+        which = "source" if not index else "change"
+        assert item["text"] == (programs / saved[index][which]).read_text()
+    extra = html.with_name("review.html")
+    job = parents[0]["job"]
+    sources[job, 0]["text"] += "</script><img src=x>"
+    paired_view.render(extra, summary, parents, trials, diagnostics, sources)
+    included = extra.read_text()
+    assert "</script><img" not in included and r"\u003c/script\u003e" in included
+    assert "def grasp(" in included and "__SCRIPT_HASH__" not in included
+    sources[job, 0]["policy"] = "unexpected"
+    with pytest.raises(ValueError, match="Source review"):
+        paired_view.render(extra, summary, parents, trials, diagnostics, sources)
     with pytest.raises(FileExistsError):
         paired_view.render(html, summary, parents, trials, diagnostics)
     assert mechanism.replay(restored)["episodes"] == 6

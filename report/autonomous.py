@@ -79,7 +79,14 @@ def _paired(folders, output, history):
         provenance.check_order(spec, receipt, DATA / "peg-paired.tar.xz")
     mechanism._export(output, summary, parents, trials)
     metrics = approach.verify(publication / "approach.json", summary, trials)
-    paired_view.render(output / "index.html", summary, parents, trials, metrics)
+    paired_view.render(
+        output / "index.html",
+        summary,
+        parents,
+        trials,
+        metrics,
+        mechanism.review(folders[BRANCHES]),
+    )
     for path in output.iterdir():
         _same(path, publication / path.name)
     return {
@@ -148,12 +155,13 @@ def verify(*, history=False, required=PILOTS):
             )
             rows.extend(result["rows"])
             output["studies"][name]["opportunities"] = {
-                task: {k: group[k] for k in ("decisions", "first")}
+                task: {k: group[k] for k in ("decisions", "first", "search_progress")}
                 for task, group in result.get("tasks", {result.get("task"): result}).items()
             }
         _csv(DATA / "searches.csv", rows)
         _csv(DATA / "curves.csv", curves)
         _csv(DATA / "episodes.csv", episodes)
+        _csv(DATA / "repairs.csv", discovery.repair_chains(curves, episodes))
         output["recheck"] = recheck.check_prefix(
             folders["peg-symmetry"], DATA / "peg-symmetry-recheck.json"
         )
@@ -165,6 +173,9 @@ def verify(*, history=False, required=PILOTS):
             output["replays"] = replay_searches._totals([r["totals"] for r in replays.values()])
         if COHORT in folders:
             output["forecast"] = _cohort_check(folders, by_name["peg-symmetry"], by_name[COHORT])
+            output["cohort_founders"] = provenance.cohort_origins(
+                [folders[n] for n in required], folders["peg-symmetry"], folders[COHORT]
+            )
         if BRANCHES in folders:
             output["paired"] = _paired(folders, work / "paired", history)
         elif (DATA / "paired").exists():

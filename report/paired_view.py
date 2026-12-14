@@ -1,5 +1,7 @@
 """An offline, read-only view of the paired assignments and their verified replay."""
 
+import base64
+import hashlib
 import json
 from pathlib import Path
 
@@ -35,13 +37,22 @@ def _trial(row, measurement):
     }
 
 
-def render(output, summary, searches, trials, diagnostics):
+def render(output, summary, searches, trials, diagnostics, programs=None):
     if output.suffix != ".html":
         raise ValueError("Choose a new HTML file")
     observations = {(r["job"], r["index"], r["scene"]): r for r in diagnostics["observations"]}
     parents = []
     for row in searches:
         seed = int(row["job"].split("/")[1])
+        sources = {
+            index: item for (job, index), item in (programs or {}).items() if job == row["job"]
+        }
+        if programs is not None:
+            for trial in trials:
+                if trial["job"] == row["job"] and trial["policy"] != sources.get(
+                    trial["index"], {}
+                ).get("policy"):
+                    raise ValueError("Source review differs from the scored program")
         parents.append(
             {
                 **{
@@ -58,6 +69,7 @@ def render(output, summary, searches, trials, diagnostics):
                     )
                 },
                 "seed": seed,
+                "programs": sources,
                 "trials": [
                     _trial(t, observations.get((t["job"], t["index"], t["scene"])))
                     for t in trials
@@ -72,9 +84,20 @@ def render(output, summary, searches, trials, diagnostics):
         "paired": {k: summary["paired"][k] for k in ("episodes", "charged", "live_calls")},
         "design": summary["design_sha256"],
     }
+    page = static_page(TEMPLATE, "__PAIRED_RESULTS__", data)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x") as stream:
+        stream.write(page)
+
+
+def static_page(path, marker, data):
+    """Keep archived text in a data block and allow only the fixed viewer script."""
     text = json.dumps(data, allow_nan=False, separators=(",", ":"))
     for mark in "<>&":
         text = text.replace(mark, f"\\u{ord(mark):04x}")
-    page = TEMPLATE.read_text().replace("__PAIRED_RESULTS__", text)
-    with output.open("x") as stream:
-        stream.write(page)
+    template = path.read_text()
+    if template.count(marker) != 1 or template.count("<script>") != 1:
+        raise ValueError("Expected one data block and one executable script")
+    script = template.split("<script>")[1].split("</script>")[0]
+    allowed = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    return template.replace("__SCRIPT_HASH__", allowed).replace(marker, text)

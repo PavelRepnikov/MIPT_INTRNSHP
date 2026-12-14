@@ -55,6 +55,9 @@ def test_reset_rotation_audit_uses_only_saved_frames():
     curves, episodes = [], []
     result = discovery.read(PUBLISHED / "peg-frames.tar.xz", curves=curves, episodes=episodes)
     assert len(episodes) == 276 and sum(r["executed"] for r in episodes) == 220
+    attempts = discovery.repair_chains(curves, episodes)
+    assert len(attempts) == 3 and sum(a["retries"] for a in attempts) == 4
+    assert sum(a["repeated_errors"] for a in attempts) == 0
     assert sum(r["attempted"] for r in episodes) == 220
     assert sum(r["steps"] for r in episodes) == result["usage"]["steps"]
     search = [r for r in episodes if r["panel"] == "search"]
@@ -103,6 +106,47 @@ def test_parent_yield_forecast_includes_empty_searches():
         discovery.project([{**rows[0], "flags": None}], 8)
 
 
+def test_identical_errors_need_same_layout_outcome_exception_and_action_count():
+    base = {"study": "peg", "task": "test", "seed": 1}
+    curves = [
+        {**base, "slot": i, "operation": op, "status": status}
+        for i, (op, status) in enumerate(
+            [
+                ("initialize", "failed"),
+                ("repair", "failed"),
+                ("repair", "failed"),
+                ("repair", "evaluated"),
+            ],
+            1,
+        )
+    ]
+    episodes = [
+        {
+            **base,
+            "panel": "search",
+            "slot": i,
+            "scene": j,
+            "steps": int(i == 3 and j == 1),
+            "outcome": "policy_error" if i < 4 else "truncated",
+            "exception": "ValueError" if i < 4 else None,
+        }
+        for i in range(1, 5)
+        for j in (0, 1)
+    ]
+    (chain,) = discovery.repair_chains(curves, episodes[::-1])
+    assert chain["origin"] == 1 and chain["end"] == 4
+    assert chain["retries"] == 3 and chain["assigned"] == 6
+    assert chain["final_status"] == "evaluated"
+    assert chain["repeated_errors"] == chain["zero_action_repeats"] == 1
+    assert chain["repeat_assignments"] == 2
+    episodes[2]["exception"] = "KeyError"
+    assert discovery.repair_chains(curves, episodes)[0]["repeated_errors"] == 0
+    with pytest.raises(ValueError, match="origin"):
+        discovery.repair_chains(curves[1:], episodes)
+    with pytest.raises(ValueError, match="Repeated"):
+        discovery.repair_chains(curves, [*episodes, episodes[0]])
+
+
 def test_attributed_costs_exclude_verification_and_reject_duplicate_runs(tmp_path):
     examples = [PUBLISHED / f"{name}.tar.xz" for name in ("assembly-probe", "peg-frames")]
     html, costs = tmp_path / "study.html", tmp_path / "study.csv"
@@ -128,3 +172,47 @@ def test_unpack_rejects_nonjournal_files(tmp_path, name):
     with pytest.raises(ValueError, match="Unexpected file"):
         evidence.unpack(payload, tmp_path / "result")
     assert not (tmp_path / "outside.json").exists()
+
+
+def test_descriptive_gains_count_each_fresh_mutation_and_exclude_retries():
+    def row(slot, op, solved, parent=None, status="evaluated"):
+        return {
+            "slot": slot,
+            "parent": parent,
+            "operation": op,
+            "status": status,
+            "successes": len(solved),
+            "trials": [{"seed": s, "feedback": {"outcome": "success"}} for s in solved],
+        }
+
+    sample = [
+        row(1, "initialize", [42]),
+        row(2, "initialize", []),
+        row(3, "mutate", [43], 1),
+        row(4, "mutate", [], 1, "invalid"),
+        row(5, "repair", [42, 43], 4),
+        row(6, "mutate", [0, 42, 43], 5),
+    ]
+    assert discovery._progress(sample) == {
+        "same_behavior": 0,
+        "kept": 2,
+        "kept_same_behavior": 0,
+        "searches": 1,
+        "founder_wins": 1,
+        "best_wins": 3,
+        "with_founder_win": 1,
+        "with_win": 1,
+        "beat_founders": 1,
+        "mutations": 3,
+        "improved": 1,
+        "worse": 1,
+        "tied": 1,
+        "recovered": 2,
+        "lost": 2,
+    }
+    sample[4]["behavior"] = "same"
+    sample.append({**row(7, "mutate", [42, 43], 5), "behavior": "same"})
+    assert discovery._progress(sample)["kept_same_behavior"] == 2
+    sample[0]["successes"] = 0
+    with pytest.raises(ValueError, match="Credited"):
+        discovery._progress(sample)

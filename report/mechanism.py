@@ -225,12 +225,10 @@ def _export(folder, summary, searches, trials):
             out.writerows(rows)
 
 
-def export_programs(root, folder):
-    """Write inert source and diffs for program review, after journal verification."""
+def _sources(root):
+    """Reconstruct inert source text and changes from a verified paired journal."""
     frozen, state = branches._inputs(root)
     decisions = {(r["job"], r["index"]): r for r in branches._verified(root)["candidates"]}
-    folder.mkdir(parents=True, exist_ok=False)
-    rows = []
     for selected, candidates in branches._programs(frozen, state):
         job = selected["job"]
         seed = int(job.split("/")[1])
@@ -238,23 +236,44 @@ def export_programs(root, folder):
         for index, (phase, _, source) in enumerate(candidates):
             decision = decisions[job, index]
             row = {k: decision[k] for k in ("job", "index", "phase", "policy", "status")}
-            row.update(source="", change="")
+            change = ""
             if source is not None:
                 if sandbox.identifier(source) != row["policy"]:
                     raise ValueError(f"{job}/{index} source differs from the scored program")
-                stem = f"{seed}-{index}-{phase}"
-                row["source"] = f"{stem}.py.txt"
-                (folder / row["source"]).write_bytes(source)
                 if index:
                     diff = difflib.unified_diff(
                         parent.decode().splitlines(keepends=True),
                         source.decode().splitlines(keepends=True),
                         fromfile=f"{seed}-0-parent.py.txt",
-                        tofile=row["source"],
+                        tofile=f"{seed}-{index}-{phase}.py.txt",
                     )
-                    row["change"] = f"{stem}.diff"
-                    (folder / row["change"]).write_text("".join(diff))
-            rows.append(row)
+                    change = "".join(diff)
+            yield row, f"{seed}-{index}-{phase}", source, change
+
+
+def review(root):
+    """Include just the parent and each scored change in the offline case viewer."""
+    return {
+        (row["job"], row["index"]): {"policy": row["policy"], "text": change or source.decode()}
+        for row, _, source, change in _sources(root)
+        if source is not None
+    }
+
+
+def export_programs(root, folder):
+    """Write verified program text and child diffs to separate files."""
+    items = list(_sources(root))
+    folder.mkdir(parents=True, exist_ok=False)
+    rows = []
+    for row, stem, source, change in items:
+        row.update(source="", change="")
+        if source is not None:
+            row["source"] = f"{stem}.py.txt"
+            (folder / row["source"]).write_bytes(source)
+            if change:
+                row["change"] = f"{stem}.diff"
+                (folder / row["change"]).write_text(change)
+        rows.append(row)
     with (folder / "programs.csv").open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
@@ -380,7 +399,7 @@ def main():
 
                 metrics = approach.verify(args.diagnostics, summary, trials)
                 if args.view:
-                    paired_view.render(args.view, summary, searches, trials, metrics)
+                    paired_view.render(args.view, summary, searches, trials, metrics, review(root))
             if args.output:
                 _export(args.output, summary, searches, trials)
             if args.programs:

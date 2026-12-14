@@ -65,6 +65,114 @@ def proposals(root, manifest):
     return dict(counts)
 
 
+def _founders(root):
+    """Collect identities after proposals() has checked all requests and raw replies."""
+    for path in sorted((root / "searches").glob("*/*/*/checkpoint.json")):
+        rows = logs.read(path)["history"]
+        for row in rows:
+            if row["operation"] != "initialize":
+                continue
+            f = logs.folder(path.parent, row["slot"])
+            request = logs.read(f / "request.json")
+            reply = logs.read(f / "response.json")["generation"]
+            yield {
+                "job": path.parent.relative_to(root / "searches").as_posix(),
+                "slot": row["slot"],
+                "prompt": logs.digest(request["body"]),
+                "reply": hashlib.sha256(reply["source"].encode()).hexdigest(),
+                "program": row.get("identity"),
+                "status": row["status"],
+            }
+
+
+def _rotation(rows):
+    """Require each search to contain three different prompts, balanced over slots."""
+    jobs = {row["job"] for row in rows}
+    prompts = {row["prompt"] for row in rows}
+    positions = Counter((row["prompt"], row["slot"]) for row in rows)
+    if not jobs or len(prompts) != 3 or len(rows) != 3 * len(jobs):
+        raise ValueError("Unexpected number of founders")
+    for job in jobs:
+        selected = [r for r in rows if r["job"] == job]
+        if {r["prompt"] for r in selected} != prompts or {r["slot"] for r in selected} != {1, 2, 3}:
+            raise ValueError(f"{job} is missing a founder instruction or position")
+    if any(positions[p, s] * 3 != len(jobs) for p in prompts for s in (1, 2, 3)):
+        raise ValueError("Unequal rotation of founder instructions")
+    return prompts
+
+
+def _lineages(root):
+    """Describe initial prompts and unequal follow-up budgets. Never pool pilot versions."""
+    labels = ("center", "white_end", "independent")
+    groups = {name: Counter() for name in labels}
+    for path in sorted((root / "searches").glob("*/*/*/checkpoint.json")):
+        history = logs.read(path)["history"]
+        ancestry, solved = {}, set()
+        for row in history:
+            slot = row["slot"]
+            folder = logs.folder(path.parent, slot)
+            if row["operation"] == "initialize":
+                prompt = logs.read(folder / "request.json")["body"]["messages"][-1]["content"]
+                (name,) = [
+                    k
+                    for k, s in zip(labels, population.PEG_IDEAS, strict=True)
+                    if prompt.endswith(s)
+                ]
+                entered = lifts = 0
+                for t in row["trials"]:
+                    episode = logs.read(folder / f"{t['seed']}.json")["episode"]
+                    lifts += int("lifted" in episode["milestones"])
+                    entered += int("entered" in episode["milestones"])
+                groups[name].update(
+                    founders=1,
+                    evaluated=int(row["status"] == "evaluated"),
+                    executed=len(row["trials"]),
+                    lifted=lifts,
+                    entered=entered,
+                    founder_wins=row["successes"],
+                )
+            else:
+                name = ancestry[row["parent"]]
+                groups[name]["later_requests"] += 1
+            ancestry[slot] = name
+            groups[name]["all_search_wins"] += row["successes"]
+            if row["successes"]:
+                solved.add(name)
+        for group in labels:
+            groups[group]["winning_lineages"] += int(group in solved)
+    return {name: dict(totals) for name, totals in groups.items()}
+
+
+def cohort_origins(earlier, pilot, cohort):
+    """Count collisions without discarding repeats or inferring provider randomness."""
+    before = list(_founders(pilot))
+    after = list(_founders(cohort))
+    templates = _rotation(before)
+    if templates != _rotation(after):
+        raise ValueError("The new cohort received different founder prompts")
+    previous_programs = {
+        r["identity"]
+        for root in earlier
+        for path in (root / "searches").glob("*/*/*/checkpoint.json")
+        for r in logs.read(path)["history"]
+        if r.get("identity")
+    }
+    valid = [r["program"] for r in after if r["program"]]
+    return {
+        "matches_pilot_prompts": True,
+        "per_prompt_and_slot": len(after) // 9,
+        "template_hashes": sorted(templates),
+        "requests": len(after),
+        "status": dict(Counter(r["status"] for r in after)),
+        "distinct_replies": len({r["reply"] for r in after}),
+        "valid_sources": len(valid),
+        "distinct_syntax_trees": len(set(valid)),
+        "distinct_earlier_programs": len(previous_programs),
+        "matching_earlier_trees": len(previous_programs.intersection(valid)),
+        "by_instruction": _lineages(cohort),
+    }
+
+
 def _git(*args):
     return subprocess.check_output(["git", "-C", PROJECT, *args])
 

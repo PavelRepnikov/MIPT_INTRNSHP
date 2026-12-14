@@ -82,6 +82,7 @@ def _episodes(root, spec, job):
                 "success": int(batch["status"] == "evaluated" and data.get("success", False)),
                 "steps": len(episode.get("actions", ())),
                 "exception": data.get("fault", {}).get("exception"),
+                "error_line": data.get("fault", {}).get("line"),
                 "lowest_tool_mm": data.get("monitor", {}).get("lowest_tool_mm"),
                 "object": d.get("object"),
                 "first_failure": d.get("first"),
@@ -95,6 +96,58 @@ def _episodes(root, spec, job):
                 "clearance": d.get("clearance", {}).get("result"),
                 **{f"{name}_step": stages.get(name) for name in _MILESTONES},
             }
+
+
+def repair_chains(curves, episodes):
+    """Describe consecutive retries. Never label an initial rejection itself as a retry."""
+    identifiers = ("study", "task", "seed")
+
+    def job(r):
+        return tuple(r[k] for k in identifiers)
+
+    records = {}
+    for r in episodes:
+        if r["panel"] == "search":
+            key = job(r), r["slot"]
+            signature = records.setdefault(key, {})
+            if r["scene"] in signature:
+                raise ValueError("Repeated scene in a search proposal")
+            signature[r["scene"]] = r["outcome"], r["exception"], r["steps"]
+    chains = []
+    for i, row in enumerate(curves):
+        key, slot = job(row), row["slot"]
+        if row["operation"] == "repair":
+            previous = curves[i - 1]
+            if (
+                i == 0
+                or previous["slot"] != slot - 1
+                or job(previous) != key
+                or previous["status"] not in ("invalid", "duplicate", "failed")
+            ):
+                raise ValueError("Missing origin of a recorded repair")
+            if previous["operation"] != "repair":
+                chains.append(
+                    {
+                        **{k: row[k] for k in identifiers},
+                        "origin": slot - 1,
+                        "initial_status": previous["status"],
+                        "retries": 0,
+                        "assigned": 0,
+                        "repeated_errors": 0,
+                        "repeat_assignments": 0,
+                        "zero_action_repeats": 0,
+                    }
+                )
+            chain = chains[-1]
+            events = records[key, slot]
+            chain["retries"] += 1
+            chain["assigned"] += len(events)
+            if row["status"] == previous["status"] == "failed" and events == records[key, slot - 1]:
+                chain["repeated_errors"] += 1
+                chain["repeat_assignments"] += len(events)
+                chain["zero_action_repeats"] += int(all(v[2] == 0 for v in events.values()))
+            chain.update(end=slot, final_status=row["status"])
+    return chains
 
 
 def _peg_rotations(folder):
@@ -269,16 +322,60 @@ def project(rows, searches):
     }
 
 
+def _progress(history):
+    """Descriptive gains on the search scenes. Exclude retries from paired edit counts."""
+    winners = {}
+    totals = Counter()
+    best_founder = 0
+    for row in history:
+        slot, op = row["slot"], row["operation"]
+        solved = (
+            {t["seed"] for t in row["trials"] if t["feedback"]["outcome"] == "success"}
+            if row["status"] == "evaluated"
+            else set()
+        )
+        if len(solved) != row["successes"]:
+            raise ValueError("Credited search wins differ from the stored trials")
+        if op == "initialize":
+            best_founder = max(best_founder, len(solved))
+        elif op == "mutate":
+            prior = winners[row["parent"]]
+            parent = history[row["parent"] - 1]
+            unchanged = row.get("behavior") and row["behavior"] == parent.get("behavior")
+            totals["same_behavior"] += int(bool(unchanged) and row["status"] == "evaluated")
+            totals["kept"] += len(solved & prior)
+            totals["kept_same_behavior"] += len(solved & prior) if unchanged else 0
+            delta = len(solved) - len(prior)
+            totals["mutations"] += 1
+            totals["improved"] += int(delta > 0)
+            totals["worse"] += int(delta < 0)
+            totals["tied"] += int(delta == 0)
+            totals["recovered"] += len(solved - prior)
+            totals["lost"] += len(prior - solved)
+        winners[slot] = solved
+    best = max(map(len, winners.values()))
+    totals.update(
+        searches=1,
+        founder_wins=best_founder,
+        best_wins=best,
+        with_founder_win=int(best_founder > 0),
+        with_win=int(best > 0),
+        beat_founders=int(best > best_founder),
+    )
+    return totals
+
+
 def _task(root, name, task, jobs, curves):
     cohort = parents.collect(root, task, allow_interrupted=True)
     first = {s["job"]: s["first"] for s in cohort["searches"]}
     rows = [_row(root, name, j, first[j["key"]]) for j in jobs]
     edits, checks = Counter(), Counter()
-    events = Counter()
+    events, progress = Counter(), Counter()
     for job in jobs:
         events.update(job["milestones"])
         edits.update(d["phase"] or "unrestricted" for d in job["decisions"])
         history = logs.read(root / "searches" / job["key"] / "checkpoint.json")["history"]
+        progress.update(_progress(history))
         if curves is not None:
             curves.extend(_curve(name, job, history))
         for row in history:
@@ -295,6 +392,7 @@ def _task(root, name, task, jobs, curves):
             else {}
         ),
         "search_milestones": dict(events),
+        "search_progress": dict(progress),
         "fresh_phases": dict(edits),
         "search_trial_checks": dict(checks) if clearance else None,
         "decisions": cohort["summary"]["all_decisions"] if clearance else None,
@@ -351,6 +449,7 @@ def main():
     parser.add_argument("archives", type=Path, nargs="+")
     parser.add_argument("--csv", type=Path, help="write one row per search, keeping zero yields")
     parser.add_argument("--curves", type=Path, help="write outcomes and cumulative maxima by slot")
+    parser.add_argument("--repairs", type=Path, help="write consecutive repair attempts")
     parser.add_argument(
         "--episodes", type=Path, help="write phase diagnoses and private milestones"
     )
@@ -360,7 +459,7 @@ def main():
         help="project first-parent counts in N new searches for each task separately",
     )
     args = parser.parse_args()
-    curves, episodes = [], [] if args.episodes else None
+    curves, episodes = [], [] if args.episodes or args.repairs else None
     studies = [read(archive, curves=curves, episodes=episodes) for archive in args.archives]
     if args.project is not None:
         for s in studies:
@@ -375,8 +474,12 @@ def main():
         (args.csv, [r for s in studies for r in s["rows"]]),
         (args.curves, curves),
         (args.episodes, episodes),
+        (args.repairs, repair_chains(curves, episodes) if args.repairs else []),
     ):
         if not output:
+            continue
+        if not rows:
+            output.write_text("")
             continue
         with output.open("w", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
