@@ -1,0 +1,1648 @@
+{
+  "schema": 1,
+  "id": "autonomous-v1",
+  "date_utc": "2026-12-14",
+  "code_revision": "07f1e31661f7058b5657012e0dcc0104c4e656f0",
+  "planning_revision": "41815d5cd6fcede50fbdcc8307c0d8a9027c9575",
+  "scope": "exploratory",
+  "plan": {
+    "id": "autonomous-v1",
+    "slots": 10,
+    "founders": 3,
+    "elite_size": 2,
+    "checkpoints": [
+      5,
+      10
+    ],
+    "panels": {
+      "PegInsertionSide-v1": {
+        "search": [
+          124330708,
+          452961405,
+          421328441,
+          878832333,
+          954091763,
+          498685922,
+          2095632500,
+          1719340781
+        ],
+        "validation": [
+          983241539,
+          1887027487,
+          2095918634,
+          625148956,
+          880669207,
+          882243508,
+          916353796,
+          640070607,
+          1857715772,
+          1790194083,
+          1045538737,
+          1423888231,
+          1529618457,
+          2029153353,
+          591599903,
+          1172303051,
+          262654423,
+          1759653941,
+          1954808739,
+          1737292705
+        ],
+        "test": [
+          808765022,
+          2016961166,
+          1396477375,
+          1524802586,
+          1654211184,
+          538538869,
+          978257995,
+          661776744,
+          269642554,
+          2111621753,
+          1602144200,
+          778781789,
+          443149737,
+          1755531375,
+          1875899667,
+          235496324,
+          547219105,
+          766127566,
+          214497625,
+          337725199,
+          954013162,
+          593718906,
+          594088489,
+          1774343657,
+          1684243719,
+          1364222859,
+          220546125,
+          1934107117,
+          1713121302,
+          1044013589,
+          878242383,
+          1633140445,
+          2087783822,
+          585144916,
+          1839599410,
+          608038688,
+          347130630,
+          1283857197,
+          357633204,
+          1199209363,
+          1124421486,
+          1057239992,
+          1529512980,
+          1733753452,
+          668072802,
+          269268596,
+          1401937859,
+          439177383,
+          617824214,
+          1967625311,
+          1850605438,
+          1771129470,
+          84201904,
+          921938549,
+          1733251669,
+          900029764,
+          359134800,
+          868625711,
+          192796263,
+          1090558880,
+          869828283,
+          552860718,
+          66327112,
+          1064739166,
+          632312298,
+          1301186747,
+          1917548456,
+          1564585104,
+          1358749999,
+          661273311,
+          1537669321,
+          1685889695,
+          79583352,
+          1718404757,
+          1390956822,
+          1656310644,
+          240925508,
+          1684769364,
+          1355937351,
+          311565028,
+          1512312412,
+          372815981,
+          2091235337,
+          443417624,
+          220786144,
+          1358893728,
+          2081693033,
+          683300805,
+          51591504,
+          266415941,
+          894558378,
+          1481285436,
+          223994872,
+          129702554,
+          1489568193,
+          1971688226,
+          536047101,
+          1216757436,
+          1812467697,
+          114419707
+        ]
+      },
+      "ProceduralKits-v1": {
+        "search": [
+          663190054,
+          1987716149,
+          438312732,
+          2076031182,
+          1328379510,
+          254112316,
+          180014256,
+          262055505
+        ],
+        "validation": [
+          1588963768,
+          928551924,
+          1269860886,
+          1202927255,
+          197576179,
+          1716333237,
+          629833300,
+          793144115,
+          1318772151,
+          45377308,
+          1621141889,
+          1311981379,
+          1742758894,
+          1316953166,
+          595900361,
+          65889520,
+          1056318212,
+          1769975974,
+          586557602,
+          1813866734
+        ],
+        "test": [
+          776330105,
+          457805306,
+          1102690788,
+          2040843338,
+          1097187838,
+          1728628745,
+          299488202,
+          2029105622,
+          874965463,
+          1788320687,
+          232542484,
+          1334945081,
+          506251405,
+          157040028,
+          380087006,
+          1822150089,
+          1580702469,
+          1349297431,
+          806562320,
+          1018009813,
+          1020380872,
+          1190175751,
+          1735029873,
+          1615006911,
+          1723288498,
+          582541223,
+          1169170892,
+          954783774,
+          911894532,
+          437908215,
+          1578223969,
+          63086749,
+          195330114,
+          1202248295,
+          171236196,
+          1357138418,
+          1717205166,
+          725937619,
+          1578993840,
+          872300143,
+          690722345,
+          1558089466,
+          1658514631,
+          912415959,
+          1530496030,
+          236470856,
+          1359488543,
+          86378011,
+          758773848,
+          1775076389,
+          384759037,
+          1010268115,
+          1756912241,
+          2112546945,
+          1654732396,
+          689903167,
+          550571685,
+          1150139917,
+          1107092677,
+          637233662,
+          1532741827,
+          810082371,
+          621914318,
+          1583579721,
+          902727525,
+          924156942,
+          1600005739,
+          817326133,
+          1042339723,
+          1012244189,
+          512434254,
+          482452012,
+          93845068,
+          1206945369,
+          885728133,
+          1171347092,
+          1865576044,
+          958009389,
+          977775362,
+          69182128,
+          79490035,
+          2087278567,
+          238116188,
+          1862800867,
+          666017103,
+          1772149763,
+          1183827007,
+          623723366,
+          974351457,
+          290452052,
+          897756414,
+          2013093889,
+          209009915,
+          390685983,
+          2065289057,
+          61433308,
+          1368606905,
+          482410991,
+          1077596223,
+          1200954036
+        ]
+      },
+      "ToolHang": {
+        "search": [
+          629369606,
+          848300129,
+          1074322977,
+          1635453869,
+          247986011,
+          1350247027,
+          1443863802,
+          1816217689
+        ],
+        "validation": [
+          1466577951,
+          1145920164,
+          329576724,
+          263834890,
+          2039300872,
+          1009913189,
+          1902172277,
+          522887223,
+          2010012696,
+          821755023,
+          819982355,
+          2035461394,
+          140109438,
+          1206697224,
+          510024488,
+          1540024879,
+          1929530889,
+          415575275,
+          839494072,
+          1837006334
+        ],
+        "test": [
+          354395777,
+          700852583,
+          1758660665,
+          686589057,
+          584743861,
+          1654238449,
+          328692680,
+          230301574,
+          1334928583,
+          1303684943,
+          1095391772,
+          1020864421,
+          1087224736,
+          454677051,
+          456602038,
+          1052666688,
+          1482426046,
+          431087304,
+          613995745,
+          904676820,
+          964996801,
+          191446500,
+          1664504236,
+          1790307807,
+          1312364495,
+          35711297,
+          677195790,
+          344786215,
+          1967307081,
+          471193948,
+          726017585,
+          412828285,
+          1167429879,
+          1038513895,
+          2081343121,
+          2093939112,
+          472488800,
+          1360519430,
+          848179567,
+          580743958,
+          1802932149,
+          413973083,
+          123236139,
+          1633252123,
+          479687212,
+          1950152108,
+          1246299759,
+          1413008380,
+          2049431687,
+          1636931047,
+          1396056263,
+          858077019,
+          1540164945,
+          1888867169,
+          276541905,
+          2098097392,
+          627210078,
+          1057346626,
+          418902021,
+          620689396,
+          1624587251,
+          1918703410,
+          1032417162,
+          90580067,
+          263539263,
+          1941258570,
+          610733663,
+          2098410587,
+          1744779519,
+          424370141,
+          1712300024,
+          1473674797,
+          319915934,
+          278264273,
+          611187143,
+          336237935,
+          322985493,
+          1059101416,
+          114068032,
+          1018065671,
+          728815250,
+          718581637,
+          1992601014,
+          802548488,
+          299337606,
+          1695750925,
+          426002361,
+          746628728,
+          1635585218,
+          1611538740,
+          708145080,
+          533703815,
+          1498748490,
+          1792635352,
+          1357924465,
+          1779147545,
+          458329002,
+          2119471444,
+          706945927,
+          1077076531
+        ]
+      }
+    },
+    "groups": [
+      {
+        "block": 1,
+        "task": "ProceduralKits-v1",
+        "repetition": 1,
+        "seed": 203701,
+        "order": [
+          "fresh",
+          "phase",
+          "unrestricted",
+          "clearance",
+          "random"
+        ]
+      },
+      {
+        "block": 1,
+        "task": "PegInsertionSide-v1",
+        "repetition": 1,
+        "seed": 202701,
+        "order": [
+          "random",
+          "fresh",
+          "unrestricted",
+          "clearance",
+          "phase"
+        ]
+      },
+      {
+        "block": 1,
+        "task": "ToolHang",
+        "repetition": 1,
+        "seed": 204701,
+        "order": [
+          "phase",
+          "clearance",
+          "random",
+          "unrestricted",
+          "fresh"
+        ]
+      },
+      {
+        "block": 2,
+        "task": "PegInsertionSide-v1",
+        "repetition": 2,
+        "seed": 202702,
+        "order": [
+          "clearance",
+          "unrestricted",
+          "fresh",
+          "random",
+          "phase"
+        ]
+      },
+      {
+        "block": 2,
+        "task": "ProceduralKits-v1",
+        "repetition": 2,
+        "seed": 203702,
+        "order": [
+          "random",
+          "phase",
+          "clearance",
+          "unrestricted",
+          "fresh"
+        ]
+      },
+      {
+        "block": 3,
+        "task": "PegInsertionSide-v1",
+        "repetition": 3,
+        "seed": 202703,
+        "order": [
+          "clearance",
+          "fresh",
+          "phase",
+          "unrestricted",
+          "random"
+        ]
+      },
+      {
+        "block": 3,
+        "task": "ProceduralKits-v1",
+        "repetition": 3,
+        "seed": 203703,
+        "order": [
+          "fresh",
+          "random",
+          "clearance",
+          "unrestricted",
+          "phase"
+        ]
+      },
+      {
+        "block": 4,
+        "task": "PegInsertionSide-v1",
+        "repetition": 4,
+        "seed": 202704,
+        "order": [
+          "unrestricted",
+          "random",
+          "fresh",
+          "clearance",
+          "phase"
+        ]
+      },
+      {
+        "block": 4,
+        "task": "ProceduralKits-v1",
+        "repetition": 4,
+        "seed": 203704,
+        "order": [
+          "fresh",
+          "phase",
+          "clearance",
+          "random",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 5,
+        "task": "ProceduralKits-v1",
+        "repetition": 5,
+        "seed": 203705,
+        "order": [
+          "fresh",
+          "random",
+          "unrestricted",
+          "phase",
+          "clearance"
+        ]
+      },
+      {
+        "block": 5,
+        "task": "PegInsertionSide-v1",
+        "repetition": 5,
+        "seed": 202705,
+        "order": [
+          "unrestricted",
+          "random",
+          "fresh",
+          "clearance",
+          "phase"
+        ]
+      },
+      {
+        "block": 6,
+        "task": "ProceduralKits-v1",
+        "repetition": 6,
+        "seed": 203706,
+        "order": [
+          "fresh",
+          "clearance",
+          "unrestricted",
+          "random",
+          "phase"
+        ]
+      },
+      {
+        "block": 6,
+        "task": "PegInsertionSide-v1",
+        "repetition": 6,
+        "seed": 202706,
+        "order": [
+          "fresh",
+          "clearance",
+          "unrestricted",
+          "phase",
+          "random"
+        ]
+      },
+      {
+        "block": 7,
+        "task": "ProceduralKits-v1",
+        "repetition": 7,
+        "seed": 203707,
+        "order": [
+          "random",
+          "phase",
+          "clearance",
+          "fresh",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 7,
+        "task": "ToolHang",
+        "repetition": 2,
+        "seed": 204702,
+        "order": [
+          "phase",
+          "random",
+          "fresh",
+          "unrestricted",
+          "clearance"
+        ]
+      },
+      {
+        "block": 7,
+        "task": "PegInsertionSide-v1",
+        "repetition": 7,
+        "seed": 202707,
+        "order": [
+          "fresh",
+          "random",
+          "unrestricted",
+          "clearance",
+          "phase"
+        ]
+      },
+      {
+        "block": 8,
+        "task": "ProceduralKits-v1",
+        "repetition": 8,
+        "seed": 203708,
+        "order": [
+          "fresh",
+          "clearance",
+          "random",
+          "unrestricted",
+          "phase"
+        ]
+      },
+      {
+        "block": 8,
+        "task": "PegInsertionSide-v1",
+        "repetition": 8,
+        "seed": 202708,
+        "order": [
+          "random",
+          "unrestricted",
+          "clearance",
+          "phase",
+          "fresh"
+        ]
+      },
+      {
+        "block": 9,
+        "task": "ProceduralKits-v1",
+        "repetition": 9,
+        "seed": 203709,
+        "order": [
+          "unrestricted",
+          "clearance",
+          "random",
+          "fresh",
+          "phase"
+        ]
+      },
+      {
+        "block": 9,
+        "task": "PegInsertionSide-v1",
+        "repetition": 9,
+        "seed": 202709,
+        "order": [
+          "random",
+          "fresh",
+          "unrestricted",
+          "clearance",
+          "phase"
+        ]
+      },
+      {
+        "block": 10,
+        "task": "PegInsertionSide-v1",
+        "repetition": 10,
+        "seed": 202710,
+        "order": [
+          "unrestricted",
+          "clearance",
+          "random",
+          "fresh",
+          "phase"
+        ]
+      },
+      {
+        "block": 10,
+        "task": "ProceduralKits-v1",
+        "repetition": 10,
+        "seed": 203710,
+        "order": [
+          "random",
+          "unrestricted",
+          "fresh",
+          "clearance",
+          "phase"
+        ]
+      },
+      {
+        "block": 11,
+        "task": "PegInsertionSide-v1",
+        "repetition": 11,
+        "seed": 202711,
+        "order": [
+          "unrestricted",
+          "phase",
+          "random",
+          "fresh",
+          "clearance"
+        ]
+      },
+      {
+        "block": 11,
+        "task": "ProceduralKits-v1",
+        "repetition": 11,
+        "seed": 203711,
+        "order": [
+          "random",
+          "clearance",
+          "fresh",
+          "phase",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 12,
+        "task": "ProceduralKits-v1",
+        "repetition": 12,
+        "seed": 203712,
+        "order": [
+          "phase",
+          "random",
+          "fresh",
+          "unrestricted",
+          "clearance"
+        ]
+      },
+      {
+        "block": 12,
+        "task": "PegInsertionSide-v1",
+        "repetition": 12,
+        "seed": 202712,
+        "order": [
+          "clearance",
+          "phase",
+          "fresh",
+          "unrestricted",
+          "random"
+        ]
+      },
+      {
+        "block": 13,
+        "task": "PegInsertionSide-v1",
+        "repetition": 13,
+        "seed": 202713,
+        "order": [
+          "fresh",
+          "random",
+          "phase",
+          "unrestricted",
+          "clearance"
+        ]
+      },
+      {
+        "block": 13,
+        "task": "ToolHang",
+        "repetition": 3,
+        "seed": 204703,
+        "order": [
+          "phase",
+          "unrestricted",
+          "clearance",
+          "random",
+          "fresh"
+        ]
+      },
+      {
+        "block": 13,
+        "task": "ProceduralKits-v1",
+        "repetition": 13,
+        "seed": 203713,
+        "order": [
+          "clearance",
+          "fresh",
+          "unrestricted",
+          "random",
+          "phase"
+        ]
+      },
+      {
+        "block": 14,
+        "task": "PegInsertionSide-v1",
+        "repetition": 14,
+        "seed": 202714,
+        "order": [
+          "fresh",
+          "phase",
+          "clearance",
+          "random",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 14,
+        "task": "ProceduralKits-v1",
+        "repetition": 14,
+        "seed": 203714,
+        "order": [
+          "fresh",
+          "phase",
+          "random",
+          "unrestricted",
+          "clearance"
+        ]
+      },
+      {
+        "block": 15,
+        "task": "PegInsertionSide-v1",
+        "repetition": 15,
+        "seed": 202715,
+        "order": [
+          "clearance",
+          "unrestricted",
+          "fresh",
+          "phase",
+          "random"
+        ]
+      },
+      {
+        "block": 15,
+        "task": "ProceduralKits-v1",
+        "repetition": 15,
+        "seed": 203715,
+        "order": [
+          "phase",
+          "unrestricted",
+          "clearance",
+          "random",
+          "fresh"
+        ]
+      },
+      {
+        "block": 16,
+        "task": "ProceduralKits-v1",
+        "repetition": 16,
+        "seed": 203716,
+        "order": [
+          "phase",
+          "unrestricted",
+          "clearance",
+          "random",
+          "fresh"
+        ]
+      },
+      {
+        "block": 16,
+        "task": "PegInsertionSide-v1",
+        "repetition": 16,
+        "seed": 202716,
+        "order": [
+          "fresh",
+          "random",
+          "phase",
+          "clearance",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 17,
+        "task": "ProceduralKits-v1",
+        "repetition": 17,
+        "seed": 203717,
+        "order": [
+          "random",
+          "phase",
+          "fresh",
+          "unrestricted",
+          "clearance"
+        ]
+      },
+      {
+        "block": 17,
+        "task": "PegInsertionSide-v1",
+        "repetition": 17,
+        "seed": 202717,
+        "order": [
+          "fresh",
+          "unrestricted",
+          "clearance",
+          "random",
+          "phase"
+        ]
+      },
+      {
+        "block": 18,
+        "task": "ProceduralKits-v1",
+        "repetition": 18,
+        "seed": 203718,
+        "order": [
+          "clearance",
+          "unrestricted",
+          "random",
+          "phase",
+          "fresh"
+        ]
+      },
+      {
+        "block": 18,
+        "task": "PegInsertionSide-v1",
+        "repetition": 18,
+        "seed": 202718,
+        "order": [
+          "phase",
+          "fresh",
+          "clearance",
+          "unrestricted",
+          "random"
+        ]
+      },
+      {
+        "block": 19,
+        "task": "PegInsertionSide-v1",
+        "repetition": 19,
+        "seed": 202719,
+        "order": [
+          "phase",
+          "random",
+          "fresh",
+          "unrestricted",
+          "clearance"
+        ]
+      },
+      {
+        "block": 19,
+        "task": "ToolHang",
+        "repetition": 4,
+        "seed": 204704,
+        "order": [
+          "unrestricted",
+          "clearance",
+          "phase",
+          "random",
+          "fresh"
+        ]
+      },
+      {
+        "block": 19,
+        "task": "ProceduralKits-v1",
+        "repetition": 19,
+        "seed": 203719,
+        "order": [
+          "clearance",
+          "random",
+          "unrestricted",
+          "phase",
+          "fresh"
+        ]
+      },
+      {
+        "block": 20,
+        "task": "PegInsertionSide-v1",
+        "repetition": 20,
+        "seed": 202720,
+        "order": [
+          "fresh",
+          "phase",
+          "clearance",
+          "random",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 20,
+        "task": "ProceduralKits-v1",
+        "repetition": 20,
+        "seed": 203720,
+        "order": [
+          "fresh",
+          "clearance",
+          "phase",
+          "unrestricted",
+          "random"
+        ]
+      },
+      {
+        "block": 21,
+        "task": "PegInsertionSide-v1",
+        "repetition": 21,
+        "seed": 202721,
+        "order": [
+          "phase",
+          "clearance",
+          "fresh",
+          "unrestricted",
+          "random"
+        ]
+      },
+      {
+        "block": 21,
+        "task": "ProceduralKits-v1",
+        "repetition": 21,
+        "seed": 203721,
+        "order": [
+          "phase",
+          "random",
+          "clearance",
+          "unrestricted",
+          "fresh"
+        ]
+      },
+      {
+        "block": 22,
+        "task": "PegInsertionSide-v1",
+        "repetition": 22,
+        "seed": 202722,
+        "order": [
+          "clearance",
+          "unrestricted",
+          "phase",
+          "fresh",
+          "random"
+        ]
+      },
+      {
+        "block": 22,
+        "task": "ProceduralKits-v1",
+        "repetition": 22,
+        "seed": 203722,
+        "order": [
+          "unrestricted",
+          "phase",
+          "clearance",
+          "fresh",
+          "random"
+        ]
+      },
+      {
+        "block": 23,
+        "task": "PegInsertionSide-v1",
+        "repetition": 23,
+        "seed": 202723,
+        "order": [
+          "random",
+          "fresh",
+          "clearance",
+          "unrestricted",
+          "phase"
+        ]
+      },
+      {
+        "block": 23,
+        "task": "ProceduralKits-v1",
+        "repetition": 23,
+        "seed": 203723,
+        "order": [
+          "clearance",
+          "unrestricted",
+          "fresh",
+          "phase",
+          "random"
+        ]
+      },
+      {
+        "block": 24,
+        "task": "PegInsertionSide-v1",
+        "repetition": 24,
+        "seed": 202724,
+        "order": [
+          "clearance",
+          "unrestricted",
+          "random",
+          "phase",
+          "fresh"
+        ]
+      },
+      {
+        "block": 24,
+        "task": "ProceduralKits-v1",
+        "repetition": 24,
+        "seed": 203724,
+        "order": [
+          "random",
+          "fresh",
+          "clearance",
+          "unrestricted",
+          "phase"
+        ]
+      },
+      {
+        "block": 25,
+        "task": "PegInsertionSide-v1",
+        "repetition": 25,
+        "seed": 202725,
+        "order": [
+          "clearance",
+          "fresh",
+          "unrestricted",
+          "random",
+          "phase"
+        ]
+      },
+      {
+        "block": 25,
+        "task": "ProceduralKits-v1",
+        "repetition": 25,
+        "seed": 203725,
+        "order": [
+          "fresh",
+          "random",
+          "unrestricted",
+          "phase",
+          "clearance"
+        ]
+      },
+      {
+        "block": 25,
+        "task": "ToolHang",
+        "repetition": 5,
+        "seed": 204705,
+        "order": [
+          "unrestricted",
+          "random",
+          "clearance",
+          "fresh",
+          "phase"
+        ]
+      },
+      {
+        "block": 26,
+        "task": "ProceduralKits-v1",
+        "repetition": 26,
+        "seed": 203726,
+        "order": [
+          "phase",
+          "fresh",
+          "unrestricted",
+          "clearance",
+          "random"
+        ]
+      },
+      {
+        "block": 26,
+        "task": "PegInsertionSide-v1",
+        "repetition": 26,
+        "seed": 202726,
+        "order": [
+          "random",
+          "clearance",
+          "unrestricted",
+          "fresh",
+          "phase"
+        ]
+      },
+      {
+        "block": 27,
+        "task": "ProceduralKits-v1",
+        "repetition": 27,
+        "seed": 203727,
+        "order": [
+          "phase",
+          "fresh",
+          "random",
+          "unrestricted",
+          "clearance"
+        ]
+      },
+      {
+        "block": 27,
+        "task": "PegInsertionSide-v1",
+        "repetition": 27,
+        "seed": 202727,
+        "order": [
+          "clearance",
+          "fresh",
+          "unrestricted",
+          "random",
+          "phase"
+        ]
+      },
+      {
+        "block": 28,
+        "task": "ProceduralKits-v1",
+        "repetition": 28,
+        "seed": 203728,
+        "order": [
+          "clearance",
+          "random",
+          "phase",
+          "fresh",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 28,
+        "task": "PegInsertionSide-v1",
+        "repetition": 28,
+        "seed": 202728,
+        "order": [
+          "clearance",
+          "fresh",
+          "phase",
+          "random",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 29,
+        "task": "PegInsertionSide-v1",
+        "repetition": 29,
+        "seed": 202729,
+        "order": [
+          "clearance",
+          "phase",
+          "random",
+          "fresh",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 29,
+        "task": "ProceduralKits-v1",
+        "repetition": 29,
+        "seed": 203729,
+        "order": [
+          "clearance",
+          "fresh",
+          "phase",
+          "random",
+          "unrestricted"
+        ]
+      },
+      {
+        "block": 30,
+        "task": "ProceduralKits-v1",
+        "repetition": 30,
+        "seed": 203730,
+        "order": [
+          "fresh",
+          "unrestricted",
+          "random",
+          "clearance",
+          "phase"
+        ]
+      },
+      {
+        "block": 30,
+        "task": "PegInsertionSide-v1",
+        "repetition": 30,
+        "seed": 202730,
+        "order": [
+          "phase",
+          "clearance",
+          "unrestricted",
+          "fresh",
+          "random"
+        ]
+      }
+    ],
+    "budget": {
+      "groups": 65,
+      "searches": 325,
+      "proposal_slots": 3250,
+      "live_call_cap": 2470,
+      "search": 26000,
+      "episodes": 71500,
+      "actions": 15400000,
+      "validation": 13000,
+      "test": 32500,
+      "completion_token_cap": 10117120,
+      "request_byte_cap": 161873920,
+      "attributed_token_cap": 13312000
+    },
+    "order_seed": 2026121409,
+    "redirect_probability": {
+      "PegInsertionSide-v1": 0.2857142857142857,
+      "ProceduralKits-v1": 0.5,
+      "ToolHang": 0.5
+    }
+  },
+  "sources": {
+    "benchmarks/audit.py": "6d252a8fc20b70384d1d152facd0383e71f9b2a88c0c6c139cb2feb6f998fbf9",
+    "benchmarks/deepseek.py": "9ebed337672f1902a2d39e8b9a9fc71a0e1235b97900ca37677b702a61a04938",
+    "benchmarks/pilot.json": "ad1f6156e064a824ab8d202ad078f2b1acff07600cfe3407ad34e1671c5de239",
+    "benchmarks/splits.json": "2fd54b91aae6b350b05cb5ab95e6f65d54cb07d41e95d58ce74d716af993572e",
+    "benchmarks/splits.py": "f2e3a9ecd51b12b6749f8327501fc7eb1f031b3b7bf26d5e722ff4fa56c32477",
+    "docs/PROTOCOL.md": "0be993ac91b66952e4f3f637255b6d584fca842a2ee9b4e2f44b6ae3832698cf",
+    "evaluator/__init__.py": "7e4a792d665cb8db044c8f1b1125c8463a7f8e8cee6b1779263667770af7c372",
+    "evaluator/__main__.py": "e1eaeb724b4c1efb3957d529020bfeb5b5aaf3ea202d10a20338f9be8219b0a5",
+    "evaluator/_isolation.py": "4d9a0230b2b73897a26df55833f8e9e07ffb844046ab199c106728dbc8ff092f",
+    "evaluator/_worker.py": "b3842f03e7a4df27a007853088a27248fd069d713eb591df6ac6085e88592fdd",
+    "evaluator/assembly.py": "6f8990860babc9f8bac0103cbf9485aa696176d39b4b636799d3b1892cf0ae36",
+    "evaluator/diagnostic.py": "f50ed10ba38757a2b55bc86672dc182d742598c4adf0d98654534cb55e4b871a",
+    "evaluator/kits.py": "b138dacbed944651c3f0e05e6d2ba1263faa5eefbee418206a19d2dda23ef42a",
+    "evaluator/mimicgen/__init__.py": "3d7fa1fd6ab5681788e77d5e1f97ef470d431ec7362b2e62fd8246205c34c590",
+    "evaluator/mimicgen/d2.py": "203e8a622dd18f53977015323f19115d616bf0647c22ec1172b6eb66e3548595",
+    "evaluator/osc.py": "5f14c89f30a419f570646d6b7ace3870437c7efa5c0c0d4062a836054c8efec4",
+    "evaluator/policy.py": "e64f6fcc419f17992df101ce42f02e691af8132f4545bc1eb04102d46d150e3e",
+    "evaluator/prompts.py": "201bac7c085d70bc5aea1b501b97d4af3892937cc430645238281a40f1d754e0",
+    "evaluator/protocol.py": "ef9529189ed6da438cfd792da860621abdd3dee58b66b3fca28fcc69b31744f6",
+    "evaluator/recording.py": "de3ef1db90149f621624b14874e920d19d27157a7277394b8c80a89c61386193",
+    "evaluator/robot.py": "0ad778fc7f99490c5cf111343cfef6a37a9cdf94c1f344d2cedfff3cc61f0c64",
+    "evaluator/rollout.py": "56da55bbc19d9ddc016f343dfed70f45f643f59eef8030fc1a821a11931240cf",
+    "evaluator/sandbox.py": "164ed8002f08363df889a9f0c86d94772fb164744f95fba6d52a24bb1b05f48f",
+    "evaluator/simulator.py": "0d0a999efeac86f0056eaeb9169f1cad91830061d612d6228dd2213202610394",
+    "evaluator/toolhang.py": "814d51c4fbfbf9f4563087535248577031b19b894213c633d3ffa8154f01a7a7",
+    "evaluator/vision/__init__.py": "f48243803d55d78b19f913af61f318948ee9bf7c23f4be7ea98eb6cce70723b8",
+    "evaluator/vision/assembly.py": "268c3ae2d9c09ba816b601d506d265cf528c6851a68307a6b56b949960cb90db",
+    "evaluator/vision/geometry.py": "e791d19a50ac2c8bf28d80b031ad4ccc845283ee181606cb8f2e34a4bd4fe1f1",
+    "evaluator/vision/kits.py": "8a12517d0500ac8c5b5a905f93514d4f5bdcbf07104b88f32afd02a64ade32e7",
+    "evaluator/vision/peg.py": "53f5065e999e995a1584e92befcb6eb17baa89899edc6d808a1c7493224d2221",
+    "evaluator/vision/tools.py": "c7215c5721a06b0e687445b4f09cdd21e83d320c3aa12cc21e557980480167c1",
+    "experiments/__init__.py": "523c48f67dce01cc36bb8ee88a32a2ac56d2c7d3844f0314e55080540fcdef78",
+    "experiments/__main__.py": "8a2fb08f289bf8510290fc6d74c03fe3e71a0fd45bceaaed958bb51fc70120a8",
+    "experiments/analysis.py": "6a0945f6d245e0c4e29569d54982bdda47056a2d809c3ea0821c975420d166a6",
+    "experiments/audit.py": "ced2a71e12e2ce82d91fa993711244550c86e00d7d991ff2005004aa05b02d38",
+    "experiments/branch_stats.py": "b56cbfc1f58eeaaab1d3a988852985b92556b01588353afcfe4ac7881bed788d",
+    "experiments/branches.py": "16aa4310ca6a7e9c8d36a0652c406708dc44356f80a92f9cb55ce61b7f2d002d",
+    "experiments/charts.py": "8e2157d9dd4ee5c230895eded575c5f8eca5cadf7b5f6f48788ffeeb1cc6f4aa",
+    "experiments/comparison.py": "3b34127afa2181fc66ee469d26dbb676e80d128258be2c17149d273e07c0145d",
+    "experiments/config.py": "a30b904c725a7652d74eef2a2316c7cb99b658412c1a477fbca35d11098847f6",
+    "experiments/dashboard.py": "8f2ab440ab7a3d197cbd73dcb115e615c44692c004d2ae96c5d07a3f681bc82d",
+    "experiments/paired.py": "4e626c5ae927768f31ba142b43bad4ae3cf9cd1fb5f70f55694ad1f76db552cc",
+    "experiments/parents.py": "790fd273e512f1a073236ec1f1459dc73a3df2496efb46dd1731dca27e622eb4",
+    "experiments/records.py": "e5af6f9ff137bac7f8edbd7fd3da45b06e390bdf3301162515706a0d80452864",
+    "experiments/report.py": "7a7684e1b66db221c4d06c05b524ec53211971eb86987a90f894bd967d6276ee",
+    "experiments/results/discovery/object-discovery.tar.xz": "aa0da169cd1d7166a412602c4a3a2b6389ae5fa7452c8ab3094d4d796cfceffc",
+    "experiments/results/discovery/paired/parents.csv": "01eff2c8b5455a8d2f6131f74bcbe6c6a4ad011d08346f5ba212a94ed74cdebd",
+    "experiments/results/discovery/peg-mechanism.tar.xz": "0a85cb8815e14379857dea5db97013e4b39a2923c02e23ebb5a370b5b561e62c",
+    "experiments/results/discovery/searches.csv": "1202dc56849971138f4b835fa7ad17d3c16f3a17136d8fbb80c3e64b4c9d8730",
+    "experiments/results/peg-forward-runs.csv": "975a0ff10475dceaeaeb381c4031cd4bd76393ff0043d60e6d7fe87d3895cc54",
+    "experiments/results/peg-short-runs.csv": "c4906c804bc2cb0ee22d6d87fb4a571f6e8142a11a45654716ed9a064ae6872a",
+    "experiments/results/transfer/episodes.csv": "c0c7e4963605658bf55bc521eb9e7bd6f31f274f85684887ef5c3ece905782a6",
+    "experiments/results/transfer/leaders.csv": "7be0c1c007f37e78e34f15cdf5563b36e78aef6299dd911ff088f7ce018f544f",
+    "experiments/runner.py": "b66049ea3f18f0b0e003391ecb8703bab471036be9c5f5a2e0efb13ad1eb87d5",
+    "experiments/selection.py": "2e2b0cf427d7a3f04f4bfffb715f779d32b45329c3dc6bb8678c0ac1f6042090",
+    "pyproject.toml": "6ea89943859a27a2e503bf1425205a418cc7d9619867fe535ac2c5f2045c19fd",
+    "report/replay.py": "556a77ed17df773ccda4b111392a3c4c1e3d8b98222f7c2d5ad6f79ffc254f26",
+    "search/REPAIR.md": "aa617f60e2bb2e86abacf14d69db9c4940c24dc6e5fcf91d3cd6be595e8acd69",
+    "search/__init__.py": "58d2142949697a53e405bb75b0ee32d197afa24ea1270044212b42f9e00b80cc",
+    "search/__main__.py": "95ce4895684f1e8c3f729f9ca00e54ead5639f346a3c674aea55dd18caba4df4",
+    "search/_check.py": "827c4bc1c2d2bb2fc1d36751af6f06adebd92d8c8b5b3d54bb30e1b2f1842827",
+    "search/engine.py": "494f9493b7e98d8a47b4b87e4cba78aa5c87728712e59ea0160c250a6f2bb506",
+    "search/evaluation.py": "8b3827b6eaf589a936dc7f5072a9fd1fea6a2241aebbbfceed182cc0aef08d63",
+    "search/logs.py": "001a12ffdb4150111f7fcada8bc9953d9147d755a345acf9ec40f5c8ed1e77c7",
+    "search/model.py": "0f828ed0a2079676804dd0afb12e9631427408142dc8f33550bf439555c18114",
+    "search/monitor.py": "72c30c68221c96d0b347b85041d887a126bc0d52425b7791ac68181122c9ff6c",
+    "search/numeric.py": "4c1db9b73a85842c6e87d990717de6bcbbaa7dbb9d95779575f8157b358fec51",
+    "search/population.py": "cd256f2b3c26d0f21e3c3ef31e27639a3ec63c4e5ab2037ddfbf356f339f6e28",
+    "search/program.py": "07257fefd25dedad9935c71f07aa6db2096ddc8b252342cca590d31b7c9dd685",
+    "search/repair/__init__.py": "fbea6dee7160a3f1f3197fc38afa0fce1a6114f3b53451717e6bfcdd33a9f122",
+    "search/repair/clearance.py": "71d941563da4f89f16347201d586ef4ef672c4702d4d7f40f45608ccc77ab2a9",
+    "search/repair/geometry.py": "94c299a5bdf712dc6cd5df0544d1b3135970071128e3cef4179984ed829e89e3",
+    "search/repair/kits.py": "b347c648d879e74e7738c06fe0aad93c26e67dc8eb8dd3405386535cb47cce1a",
+    "search/repair/peg.py": "284d19f0c3b8c40066d1d25b942f815203208737134b7dca4c7a97c68cb011ea",
+    "search/repair/rules.py": "8a0878a837d98ffb465a98fea1170041e9f5aab04de5da5aea269126b8b1d8b4",
+    "search/repair/tools.py": "8bc10567f3f81791dbc0a367becdb4a73ca35eb319400cc24b619ac0bfe0d80e",
+    "search/repair/tracking.py": "0818dec77cbb4cc87d939491efb765013b30ba957170cc25b8e4e998c038c93a",
+    "search/resets.py": "4928b82502d5aaf68b211eb0570e1d8d1f9b589d64f0e76f0b0ae4a7c5ed60bb",
+    "search/variation.py": "a0e42dea0ddc42fe9942793743030f1aa25162f6576176bb4b1b6fc8afdaf34d",
+    "study/PLANNING.md": "28f8e7f33a110332399aad2d152d1b2bd0d4e0d960ad63f27cbc7cb427427ca1",
+    "study/POWER.md": "670bd3503be144ca3227f983d8400a17652d3dc3f374f7475c492b0b63a566cf",
+    "study/README.md": "cdb8d405d1750ba147653a79a5a5fcdb376189eff61492cb82ddb14726894632",
+    "study/__init__.py": "77e0d6537abacfaa7576a248171aee444bb030e33282f411f63fdeaf7e5b45ea",
+    "study/__main__.py": "bdc5ff298d9c7d127b926c91431b9fc0e6bda01830533ddb994b5ec62a510eef",
+    "study/analysis.py": "45e405ccac496df370b8b9277c2c40e856cf0724b0b3abe2c476de970d35568b",
+    "study/design.py": "58c1c63559415f4d947b155ff2e842f8d788be6325246a8cff1e3c622708931a",
+    "study/estimates.py": "ff23c174bdd22b9e81fb0384d9f1015aeeaed42a39d29549a52fa90acab15591",
+    "study/ledger.py": "a1f919cf0acae7d0c228892e4939ad388838dc0ad1020b237eed046abaf89792",
+    "study/pilots.py": "7360156e4a6274c9385668595de7934f4752e7504e5cf540e0d928fad9da87f0",
+    "study/planning/planning.json": "bfe911cf17ad510232af0e6c777288c053d4239aead000cab41b773966728710",
+    "study/planning/power.csv": "2e624df2012ffcc6840433b38f504c4ab74529e435f9633fb64fa0f3ec384fbd",
+    "study/planning/sensitivity.svg": "5384b5aadfd8694bfd43754dcf62e9fb0e6808dd68499c1de2dd40076e38857d",
+    "study/plots.py": "4f6ee61c1c234c8026c3e79a2ffbca36c631a72a2c5c3110763edb5399dc1ef2",
+    "study/power.py": "fcad469dd9fdd59fde9b7a39ddcd064d18f4e5e8929b09d152497227393b380b",
+    "study/register.py": "b6f044c981fd981fcbbc342d87e061862de4677509d8f01630cbce7664091ef0",
+    "study/rehearsal.py": "4296c08aad747244ab3c86899c9b7a8bcd05a126cdf96c1aaf22af2225c7a6ae",
+    "study/replay.py": "8e79c1bb3a2aee9bebbad386bbdda9f73b62ac11c3c2c0a3d0aa932493f3e77b",
+    "study/rollouts.py": "1a3777176d9faea8039c7c35be3b4ec0a2153ba5c5c6e4d7b35d48b5fff91da6",
+    "study/searches.py": "f6d26b4aa654c20a15e32395e021d4a82f03681787b85e411aa90f4a19567b9f",
+    "study/tables.py": "c3c6b02e98bfe12203ffbf2ff3c6e5f0a5a8fb90f0344ca68895338b2eafd0af",
+    "study/workflow.py": "261a9a270a384e1e9adb003216c2d4a5cbd79f70a85daafdd602e0ef01303490",
+    "tests/test_study_analysis.py": "f64e81dc90b27550598152c37cf495d59ee2e3ff6d974017c2683bdfb1bdc62f",
+    "tests/test_study_budget.py": "5b568128d66e59d12dbc19098901269e201007a513be7c0e2df96399c98188ed",
+    "tests/test_study_design.py": "0e224623351d807ac20f0947e796e562ff9b5768e60ecf6208497c52571293a4",
+    "tests/test_study_ledger.py": "8164527a268c7a8f19cddad00353df727d7329ed959d04a354282bec958917fb",
+    "tests/test_study_registration.py": "51e21c44d6454caed85a67f114b6b68e7bddf200140134e87427df185d239b7c",
+    "tests/test_study_workflow.py": "3ffd27236dfa212d6e0b4decc9c12d441049d9023d2c801a78bbeee1b4b322f2",
+    "uv.lock": "83beeeaa16ad8adcb241439e5c8e21cd6f79082bb4e599429779f68e71d386aa"
+  },
+  "hashes": {
+    "search": "c28ce7579e5fae567e2f55aa50e7b7cd86895b9fa61af973d6256d5a038ff376",
+    "manager": "eccc1dda61f6f71f0a8482aead2b69db31166894c33dc6f9430242c0ed148504",
+    "splits": "2fd54b91aae6b350b05cb5ab95e6f65d54cb07d41e95d58ce74d716af993572e",
+    "dependencies": "83beeeaa16ad8adcb241439e5c8e21cd6f79082bb4e599429779f68e71d386aa"
+  },
+  "hardware": {
+    "platform": "Linux-7.3.8-arch1-1-x86_64-with-glibc2.44",
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12900KF",
+    "python": "3.12.13",
+    "gpu_driver": [
+      "NVIDIA GeForce RTX 3060 Ti, 620.85.02"
+    ],
+    "packages": {
+      "torch": "2.13.0",
+      "mani-skill": "3.0.1",
+      "sapien": "3.0.3",
+      "gymnasium": "1.1.1",
+      "robosuite": "1.5.2",
+      "mujoco": "3.3.7",
+      "numpy": "1.26.4",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "numba": "0.68.1"
+    }
+  },
+  "simulators": {
+    "PegInsertionSide-v1": {
+      "settings": {
+        "num_envs": 1,
+        "robot_uids": "panda_wristcam",
+        "control_mode": "pd_ee_delta_pose",
+        "sim_backend": "physx_cpu",
+        "sim_config": {
+          "sim_freq": 100,
+          "control_freq": 20
+        },
+        "render_backend": "gpu",
+        "obs_mode": "rgb+depth",
+        "reward_mode": "sparse",
+        "reconfiguration_freq": 1,
+        "enhanced_determinism": true,
+        "sensor_configs": {
+          "width": 256,
+          "height": 256,
+          "shader_pack": "minimal",
+          "base_camera": {
+            "pose": [
+              0.0,
+              -0.6700000166893005,
+              0.33000001311302185,
+              0.6904548406600952,
+              -0.1525520235300064,
+              0.1525520235300064,
+              0.6904548406600952
+            ],
+            "fov": 0.82
+          }
+        },
+        "human_render_camera_configs": {
+          "width": 512,
+          "height": 512,
+          "shader_pack": "minimal"
+        }
+      },
+      "robot_asset": "panda_v3.urdf",
+      "robot_sha256": "d040277352476639950e2ddce1dff8a1c0e95df470e5e9ed186cd01c468fa412",
+      "control_hz": 20,
+      "sim_hz": 100,
+      "versions": {
+        "mani-skill": "3.0.1",
+        "sapien": "3.0.3",
+        "torch": "2.13.0",
+        "numpy": "1.26.4",
+        "gymnasium": "1.1.1"
+      }
+    },
+    "ProceduralKits-v1": {
+      "settings": {
+        "num_envs": 1,
+        "robot_uids": "panda_wristcam",
+        "control_mode": "pd_ee_delta_pose",
+        "sim_backend": "physx_cpu",
+        "sim_config": {
+          "sim_freq": 100,
+          "control_freq": 20
+        },
+        "render_backend": "gpu",
+        "obs_mode": "rgb+depth",
+        "reward_mode": "sparse",
+        "reconfiguration_freq": 1,
+        "enhanced_determinism": true,
+        "sensor_configs": {
+          "width": 256,
+          "height": 256,
+          "shader_pack": "minimal"
+        },
+        "human_render_camera_configs": {
+          "width": 512,
+          "height": 512,
+          "shader_pack": "minimal"
+        }
+      },
+      "robot_asset": "panda_v3.urdf",
+      "robot_sha256": "d040277352476639950e2ddce1dff8a1c0e95df470e5e9ed186cd01c468fa412",
+      "control_hz": 20,
+      "sim_hz": 100,
+      "versions": {
+        "mani-skill": "3.0.1",
+        "sapien": "3.0.3",
+        "torch": "2.13.0",
+        "numpy": "1.26.4",
+        "gymnasium": "1.1.1"
+      },
+      "kit_generator_sha256": "b138dacbed944651c3f0e05e6d2ba1263faa5eefbee418206a19d2dda23ef42a"
+    },
+    "ToolHang": {
+      "settings": {
+        "robots": "Panda",
+        "control_freq": 20,
+        "horizon": 1000,
+        "has_renderer": false,
+        "has_offscreen_renderer": true,
+        "hard_reset": false,
+        "use_object_obs": false,
+        "use_camera_obs": true,
+        "camera_names": [
+          "agentview",
+          "robot0_eye_in_hand"
+        ],
+        "camera_heights": 256,
+        "camera_widths": 256,
+        "camera_depths": true,
+        "camera_segmentations": null,
+        "render_backend": "egl",
+        "offsamples": 0,
+        "image_convention": "opencv",
+        "control_mode": "OSC_POSE"
+      },
+      "asset_sha256": {
+        "models/assets/robots/panda/robot.xml": "67f62e98681d2ae0d5c50352105492b0041bcc9b9502e83fed02823195338c90",
+        "models/assets/grippers/panda_gripper.xml": "066fd7ae45afb11e1844869360e587646e9768210ba5389aa3cd35292cde29c1",
+        "controllers/config/robots/default_panda.json": "796e66a9318b199676fd1602c5ecfa4372c296c5898776cabf3f9f50c53d48d8",
+        "environments/manipulation/tool_hang.py": "df2f74499e2882fd10089ddb8ea4eddd6d52f66e5c91e643f7876cb90ca91365"
+      },
+      "control_hz": 20,
+      "sim_hz": 500,
+      "versions": {
+        "robosuite": "1.5.2",
+        "mujoco": "3.3.7",
+        "numpy": "1.26.4",
+        "numba": "0.68.1"
+      }
+    }
+  },
+  "worker_limits": {
+    "cpu_seconds": 10,
+    "policy_seconds": 30,
+    "address_bytes": 536870912,
+    "files": 16
+  },
+  "action_timeout_s": 5.0,
+  "provider": "https://api.deepseek.com/chat/completions",
+  "max_body_bytes": 65536,
+  "prompts": {
+    "ProceduralKits-v1": {
+      "profile": "object-frames-v1",
+      "camera_clearance": false,
+      "entry": false,
+      "rank_arrivals": false,
+      "initial_request_sha256": [
+        "899eb4e6dd88148a45481b16196ebb52c30ed9ed0942893d703a0552dc85fd9f",
+        "6a5eb6de5b05e5a1c44aa598c04bcb5447174d674a7fc369634c4b20eac60df0",
+        "a4ffa9bd54b5bf0a9ea11c454340d64e57e1ed360829cbad752f33e326a0d65b"
+      ],
+      "settings": {
+        "model": "deepseek-flash",
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 0.5,
+        "max_tokens": 4096,
+        "stream": false
+      }
+    },
+    "PegInsertionSide-v1": {
+      "profile": "peg-symmetry-v4",
+      "camera_clearance": true,
+      "entry": true,
+      "rank_arrivals": true,
+      "initial_request_sha256": [
+        "c721266e86ac9a9afb47c056041482a06e56713ea23425908d8fd72af4d9c965",
+        "67c2fef53c79ab89089c6a3ef2465985c359f45916896db0b50cb57c3a58537b",
+        "618961f41b55b4315c0980bfa9253d8a735f115f0893ef3bf9c0eea11a5f9030"
+      ],
+      "settings": {
+        "model": "deepseek-flash",
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 0.5,
+        "max_tokens": 4096,
+        "stream": false
+      }
+    },
+    "ToolHang": {
+      "profile": "object-frames-v1",
+      "camera_clearance": false,
+      "entry": false,
+      "rank_arrivals": false,
+      "initial_request_sha256": [
+        "0505bed7bdea3a3dd2b80baab33c445c3758f899086b75eb19a6a8efe9770fac",
+        "382047b6c655d9abb568b5851cfc5c7b09732beb4b4d2ac88e91b829266a7da3",
+        "9ad168f5450f6e9cfe1b3a4bad149f4b89f96b4b90847ec20f5bf81748b072a5"
+      ],
+      "settings": {
+        "model": "deepseek-flash",
+        "thinking": {
+          "type": "disabled"
+        },
+        "temperature": 0.5,
+        "max_tokens": 4096,
+        "stream": false
+      }
+    }
+  },
+  "decisions": {
+    "selection": "native validation wins, latest available checkpoint on exact ties",
+    "primary": "clearance - phase",
+    "discovery": "phase - fresh",
+    "tasks": [
+      "PegInsertionSide-v1",
+      "ProceduralKits-v1"
+    ],
+    "weights": [
+      0.5,
+      0.5
+    ],
+    "useful_pp": 5,
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 2026121411
+  },
+  "checksum": "769d77ced019fb030d6ebc1325733146ce6a86ef360bf51c06d8f7279b4d5164"
+}
