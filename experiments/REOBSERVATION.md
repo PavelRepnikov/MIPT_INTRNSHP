@@ -20,7 +20,24 @@ The 15 inspected layouts with missing opening estimates were 20, 29, 31, 37, 66,
 
 The [first attempt](results/peg-reobserve-interruption.json) stopped with exit code 143 during the second controller on layout 92. The cause is unknown. The journal contains 112 baseline and 76 modified episodes. We saw partial results including the baseline total and a new success on layout 81. We copied the 188 records and the attempt marker before resuming.
 
-We will charge the missing assignment and run only the 35 untouched slots with `--resume --keep-missing`. The primary report will bound the 112-layout contrast under both possible outcomes of layout 92. We will also verify the entire frozen design separately, checking all 223 available histories against the 224 verification episodes. The verification will neither replace the missing observation nor increase the sample size. We will count its compute separately. The interrupted run's timing estimate uses the checkpoint, the time from the checkpoint to the attempt marker, and the continuation.
+We charged the missing assignment and ran only the 35 untouched slots with `--resume --keep-missing`. We recorded that decision in `49b2146` before continuing and committed the [original results](results/peg-reobserve-observed.json) before starting a separate verification. The interrupted run's timing estimate uses the checkpoint, the time from the checkpoint to the attempt marker, and the continuation.
+
+## Results
+
+The original program solved **83 of 112**. The second look solved **84 of 111 observed trials**. It gained layout 81 and lost none among the 111 complete pairs. The baseline failed on the missing layout. Across all 112 assignments the gain is bounded by **one to two insertions**, or **0.89 to 1.79 percentage points**. The extra reading did not recover layout 20.
+
+The separate [224-episode verification](results/peg-reobserve.json) matched all 223 observations, including 21,300 commands and 21,523 physical state hashes. Its additional trial on layout 92 failed. The table shows the complete verification. The original observation remains missing.
+
+| Initial measurement | Layouts | Original successes | Second look successes | Changed action histories |
+|---|---:|---:|---:|---:|
+| Opening found | 95 | 83 | 83 | 0 |
+| Known missing opening | 15 | 0 | 1 | 1 |
+| Other missing opening | 2 | 0 | 0 | 1 |
+| Total | 112 | 83 | 84 | 2 |
+
+Commands first differed at tick 46 on layouts 81 and 118. Only layout 81 succeeded. On all 95 layouts where the original estimate was available, commands and physical state hashes matched exactly. An additional view at this point in the trajectory rarely helped. In particular, the reset view of layout 20 showed the lower part of the opening. This motivated a separate [test of a square fit](SQUARE.md).
+
+The original 224 slots cost about 241.41 active seconds, including the missing attempt. The verification used 21,400 commands and 238.96 seconds. It adds no independent samples. Both runs used revision `733b2ab` with zero model calls. On the original machine, `uv run --locked python -m report.opening` checks the snapshot, continuation and verification journals.
 
 ## Reproduce the comparison
 
@@ -28,7 +45,8 @@ The [design](../benchmarks/peg_reobserve.json) records both policy hashes. The [
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
-uv run --locked python -m benchmarks.peg_reobserve --output runs/peg-reobserve
+uv run --locked python -m benchmarks.peg_reobserve --output runs/peg-reobserve \
+  --reference experiments/results/peg-reobserve.json
 uv run --locked python -m benchmarks.peg_reobserve --output runs/peg-reobserve --resume
 uv run --locked python -m benchmarks.peg_reobserve --export runs/peg-retry.py
 ```

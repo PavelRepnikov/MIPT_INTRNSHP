@@ -7,6 +7,7 @@ from pathlib import Path
 from experiments import records
 from search import logs
 
+from . import opening
 from .build import DATA
 from .edits import audit
 from .repeat import compare
@@ -64,8 +65,16 @@ def costs(runs):
             "ik_calls": None,
         }
         fixed = ["factorial", "edits-verification"]
+    if (runs / "peg-reobserve-verification").is_dir():
+        full = opening.check_full(runs / "peg-reobserve-verification")
+        rows["reobserve"] = opening.compare(runs, full)
+        fixed.append("reobserve-verification")
+    else:
+        opening.check_full(runs / "peg-reobserve")
+        fixed.append("reobserve")
     for name in fixed:
-        measured = logs.read(runs / f"peg-{name}" / "results.json")
+        root = runs / f"peg-{name}"
+        measured = logs.read(root / "results.json")
         cells = list(measured["results"]["cells"].values())
         rows[name] = {
             "episodes": sum(c["episodes"] for c in cells),

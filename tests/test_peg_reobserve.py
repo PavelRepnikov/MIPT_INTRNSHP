@@ -9,7 +9,7 @@ import pytest
 from benchmarks import peg_reobserve as panel
 from evaluator import robot, sandbox
 from evaluator.vision import peg
-from search import program
+from search import logs, program
 
 
 def test_measures_current_depth_with_original_pose(monkeypatch):
@@ -75,3 +75,25 @@ def test_gain_loss_contrasts_include_unchanged_failures():
         "neither": 108,
         "difference": 1 / 112,
     }
+
+
+def test_published_camera_comparison():
+    complete = logs.read(panel.RESULTS / "peg-reobserve.json")
+    primary = logs.read(panel.RESULTS / "peg-reobserve-observed.json")
+    assert complete["contrasts"]["wins"] == [81]
+    assert complete["contrasts"]["losses"] == []
+    assert primary["incomplete"]["as_failure"]["wins"] == [81]
+    assert primary["incomplete"]["as_success"]["wins"] == [81, 92]
+    pairs = {row["scene"]: row for row in complete["pairs"]}
+    assert list(pairs) == panel.SCENES
+    assert [s for s, r in pairs.items() if r["group"] == "inspected_missing"] == panel.MISSING
+    assert [s for s, r in pairs.items() if r["group"] == "other_missing"] == [117, 118]
+    assert not pairs[20]["original"] and not pairs[20]["retry"]
+    for scene, row in pairs.items():
+        if scene in (81, 118):
+            assert row["first_changed_tick"] == 46
+            assert row["actions"][0] != row["actions"][1]
+        else:
+            assert row["first_changed_tick"] is None
+            assert row["actions"][0] == row["actions"][1]
+            assert row["states"][0] == row["states"][1]

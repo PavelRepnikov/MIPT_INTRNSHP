@@ -115,6 +115,8 @@ def tables(data):
         "Adaptive, first forward run": ["adaptive-interrupted"],
         "Adaptive, forward verification": ["adaptive-forward"],
         "Adaptive, short stroke": ["adaptive-short"],
+        "Opening measurement": ["reobserve"],
+        "Verification of measurement": ["reobserve-verification"],
     }
     cost_rows = []
     for title, names in groups.items():

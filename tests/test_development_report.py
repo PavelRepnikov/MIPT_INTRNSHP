@@ -6,15 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from benchmarks import peg_edits, peg_factorial
-from report import build, edits, verify
+from benchmarks import peg_edits, peg_factorial, peg_reobserve
+from report import build, edits, opening, verify
 from search import logs
 
 
 def test_published_fixed_panel_scores_and_costs():
     data = build.DATA
     costs = json.loads((data / "peg-costs.json").read_text())
-    for name in ("factorial", "edits"):
+    for name in ("factorial", "edits", "reobserve"):
         measured = logs.read(data / f"peg-{name}.json")
         cells = measured["cells"]
         if name == "edits":
@@ -37,16 +37,24 @@ def test_published_fixed_panel_scores_and_costs():
                 assert row["solved"] == solved
             scores = peg_edits.contrasts(plan, cells)
             name = "edits-verification"
+        elif name == "reobserve":
+            primary = logs.read(data / "peg-reobserve-observed.json")
+            bounds = opening.observed(primary, measured)
+            assert bounds["completed"] + 1 == bounds["charged"] == 224
+            assert sum(c["actions"] for c in primary["cells"].values()) == costs[name]["commands"]
+            scores = peg_reobserve.contrasts(cells)
+            name = "reobserve-verification"
         else:
             scores = peg_factorial.contrasts(cells)
         assert scores == measured["contrasts"]
         assert sum(c["actions"] for c in cells.values()) == costs[name]["commands"]
         assert sum(c["episodes"] for c in cells.values()) == costs[name]["episodes"]
-    assert sum(x["commands"] for x in costs.values()) == 792133
-    assert sum(x["episodes"] for x in costs.values()) == 8096
+    assert sum(x["commands"] for x in costs.values()) == 834833
+    assert sum(x["episodes"] for x in costs.values()) == 8544
     assert costs.pop("edits-verification")["episodes"] == 272
     assert costs.pop("adaptive-interrupted")["episodes"] == 1632
-    assert sum(x["episodes"] for x in costs.values()) == 6192
+    assert costs.pop("reobserve-verification")["episodes"] == 224
+    assert sum(x["episodes"] for x in costs.values()) == 6416
 
 
 def test_report_tables_match_research_success_and_validation_selection():
