@@ -16,6 +16,12 @@ The hypothesis is that some of those views improve when the robot has moved from
 
 The 15 inspected layouts with missing opening estimates were 20, 29, 31, 37, 66, 70, 75, 80, 81, 88, 92, 93, 95, 103 and 111.
 
+## Interruption and treatment
+
+The [first attempt](results/peg-reobserve-interruption.json) stopped with exit code 143 during the second controller on layout 92. The cause is unknown. The journal contains 112 baseline and 76 modified episodes. We saw partial results including the baseline total and a new success on layout 81. We copied the 188 records and the attempt marker before resuming.
+
+We will charge the missing assignment and run only the 35 untouched slots with `--resume --keep-missing`. The primary report will bound the 112-layout contrast under both possible outcomes of layout 92. We will also verify the entire frozen design separately, checking all 223 available histories against the 224 verification episodes. The verification will neither replace the missing observation nor increase the sample size. We will count its compute separately. The interrupted run's timing estimate uses the checkpoint, the time from the checkpoint to the attempt marker, and the continuation.
+
 ## Reproduce the comparison
 
 The [design](../benchmarks/peg_reobserve.json) records both policy hashes. The [runner](../benchmarks/peg_reobserve.py) reconstructs the baseline, checks that only transport changed and measures each initial target from the public observation. The [sensor helper](../evaluator/vision/peg.py) uses the same depth and edge checks at both times. It receives no task seed, object state or scoring data. The earlier prompt templates stay unchanged.
