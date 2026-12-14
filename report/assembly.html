@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Did the insert fit? · Three Piece Assembly D2</title>
+<style>
+:root {--ink:#172e3c;--mute:#4c6571;--rule:#d3dfe4;--sea:#006b64;--blue:#3058b6;--rust:#a64908;--bg:#f4f7f8}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {font:14px/1.48 "Adwaita Sans",Arial,sans-serif;font-variant-numeric:tabular-nums;margin:0;color:var(--ink);background:var(--bg)}
+nav,main {max-width:1130px;margin:auto;padding:0 20px}
+header {background:white;border-bottom:1px solid var(--rule)}
+nav,section,.row,.links,.controls,#landmarks {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav {min-height:54px;font-size:13px;font-weight:600;gap:4px 16px}
+.links {gap:16px}
+a {color:var(--sea);text-underline-offset:3px}
+h1,h2,p {margin:0}
+main {padding-top:23px;padding-bottom:38px}
+h1 {letter-spacing:-.7px;font-size:clamp(26px,3vw,34px);line-height:1.16}
+h2 {font-size:17px}
+p,small,footer {color:var(--mute)}
+main>p {font-size:14.5px;max-width:910px;margin:6px 0 17px}
+select,button {border:1px solid #b9c9d1;border-radius:7px;background:white;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:7px 10px}
+button:disabled {opacity:.48;cursor:default}
+button:hover:enabled,select:hover {border-color:var(--sea);color:var(--sea)}
+:focus-visible {outline:3px solid #3176c9;outline-offset:3px}
+#cases {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+#cases button {text-align:left;padding:10px 13px;border:1px solid var(--rule);line-height:1.3}
+#cases span {display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:3px}
+#cases [aria-pressed=true] {border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea);background:#e8f6f2;color:#005952}
+.panes {display:grid;grid-template-columns:1.29fr 1fr;gap:15px;align-items:start}
+article,aside {border:1px solid var(--rule);background:white;border-radius:12px;min-width:0;overflow:hidden}
+article .row,article p {padding:10px 14px}
+article .row {font-weight:600;font-size:13px}
+article p {font-size:12px;border-top:1px solid var(--rule)}
+video {width:100%;display:block;aspect-ratio:3/2;background:#102633}
+#problem {background:#fff2e3;color:#823d08;padding:10px}
+#seek {display:block;width:calc(100% - 24px);margin:7px 12px 4px;accent-color:var(--sea);cursor:pointer}
+.controls,#landmarks {padding:4px 12px 10px;justify-content:flex-start;gap:6px}
+.controls :last-child {margin-left:auto}
+.controls button,#landmarks button,.controls select {font-size:13px;padding:6px 10px}
+#play {background:var(--sea);border-color:var(--sea);color:white;min-width:65px}
+#landmarks button {font-size:12px;padding:5px 8px;border-radius:5px;background:#f3f7fa;border-color:#e1e9ed}
+#landmarks button[aria-pressed=true] {color:white;background:#324e60}
+aside {padding:16px 18px}
+aside .row {margin-bottom:5px}
+#stamp {font-weight:600;color:var(--mute);font-size:13px}
+.reading {margin:12px 0;padding:10px 12px;border-radius:7px;background:#f2f5f7}
+#flag {color:var(--mute);font-weight:700;font-size:14px}
+#flag.on {color:var(--sea)}
+#physical {margin-top:2px;color:var(--ink);min-height:1.5em}
+table {border-collapse:collapse;width:100%;font-size:13px}
+td,th {border-bottom:1px solid #e6ecef;padding:6px 0}
+th {text-align:left;font-weight:500}
+td {text-align:right;font-weight:650;white-space:nowrap}
+tr:first-child th {padding-top:1px}
+.charthead {font-size:13px;margin:13px 0 4px}
+#plot {width:100%;display:block;overflow:visible;font-size:11px;font-family:inherit}
+#plot text {fill:var(--mute)}
+.hint,.method {font-size:12.5px}
+.hint {margin-top:6px}
+.method {margin-top:10px;border-top:1px solid var(--rule);padding-top:9px}
+section {padding:14px 0 8px;align-items:flex-start}
+section p {max-width:820px}
+summary {cursor:pointer;font-size:13px;color:var(--sea);font-weight:600}
+code {font-size:12px;overflow-wrap:anywhere}
+@media(max-width:920px) {
+  .panes {grid-template-columns:1fr}
+  main,nav {max-width:710px}
+  #cases {gap:6px}
+  .links {gap:9px}
+  aside #plot {max-height:210px}
+}
+@media(max-width:620px) {
+  main,nav {padding-left:12px;padding-right:12px}
+  nav b span {display:none}
+  nav {padding-top:8px;padding-bottom:9px}
+  #cases {grid-template-columns:1fr 1fr}
+  #cases button {padding:9px}
+  .controls button,#landmarks button,.controls select {padding:6px 8px}
+  .controls :last-child {margin-left:0}
+  aside {padding:13px}
+}
+</style>
+</head>
+<body>
+<header><nav><b><span>Robot motion planners &nbsp; / &nbsp; </span>Three Piece Assembly D2</b><div class="links"><a href="searches.html">All searches</a><a href="../../../report/development.pdf">Paper</a><a href="assembly-fit.csv" download>Data CSV</a></div></nav></header>
+<main>
+<h1>Did the insert fit?</h1>
+<p>Search 801 passed the first placement check in four episodes. The insert was still above the ring each time the check first passed. Follow the same program across layouts, or compare proposals on layout 23.</p>
+<div id="cases" role="group" aria-label="Recorded episodes"></div>
+<div class="panes">
+<article>
+<div class="row"><span id="case"></span><a id="raw" download>Video</a></div>
+<video id="film" playsinline muted preload="auto" aria-label="Three synchronized views of the manipulation"></video>
+<p id="problem" hidden>Open this file from a checkout alongside the four recordings. Measurements are available without video.</p>
+<input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Command number">
+<div class="controls">
+<button id="play">Play</button>
+<button id="prev" aria-label="Previous command">−1</button>
+<button id="next" aria-label="Next command">+1</button>
+<select id="speed" aria-label="Playback speed"><option value="0.1">0.1×</option><option value="0.25" selected>0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
+<output id="time" for="seek"></output>
+</div>
+<div id="landmarks" role="group" aria-label="Jump to event"></div>
+<p>Left shows the evaluator view. Right shows the robot’s external and wrist cameras. The controller also received depth, calibration and joint readings. Playback starts at the first positive check.</p>
+</article>
+<aside>
+<div class="row"><h2>First placement</h2><span id="stamp"></span></div>
+<div class="reading"><div id="flag"></div><p id="physical"></p></div>
+<table aria-label="Millimeters relative to ring">
+<tbody>
+<tr><th scope="row">Horizontal center distance</th><td id="center"></td></tr>
+<tr><th scope="row">Side clearance</th><td id="side"></td></tr>
+<tr><th scope="row" style="color:var(--rust)">Highest corner above rim</th><td id="top"></td></tr>
+<tr><th scope="row" style="color:var(--blue)">Lowest corner above rim</th><td id="bottom"></td></tr>
+</tbody>
+</table>
+<div class="row charthead"><strong>Height above rim (mm)</strong><span id="window"></span></div>
+<svg id="plot" viewBox="0 0 404 152" role="img" aria-label="Foot height and native first-piece check around release"></svg>
+<p class="hint">Squares mark passing checks. Lines show the highest and lowest corners of the foot. The green band runs from the rim down to the ring’s bottom.</p>
+<p class="method">The native check requires release within 20 mm horizontally. Only on layout 4 did the foot fit laterally and stay below the rim. It dipped 8.17 mm below the bottom plane on impact. A 0.011 mm overlap remained. All four full assembly scores were zero.</p>
+</aside>
+</div>
+<section><p>Private measurements were made after scoring. Negative side clearance means part of the foot projects outside the opening. The foot can still be above the ring.</p><details><summary>Video SHA-256</summary><code id="digest"></code></details></section>
+</main>
+<script type="application/json" id="data">__ASSEMBLY_CASES__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cases=JSON.parse($("data").textContent);
+const video=$("film"), seek=$("seek");
+let episode, first, frame=0, generation=0, animation, chartStart, pointer;
+const fmt=(x,sign=true)=>(sign && x>0?"+":"")+x.toFixed(2).replace("-","−")+" mm";
+
+function label(parent,name,handler,sub=null){
+  const button=document.createElement("button");
+  button.textContent=name;
+  if(sub){
+    const span=document.createElement("span");
+    span.textContent=sub;
+    button.append(span);
+  }
+  button.addEventListener("click",handler);
+  parent.append(button);
+  return button;
+}
+function plot(){
+  const target=$("plot");
+  target.replaceChildren();
+  const x=i=>36+(i-chartStart)*14.9;
+  const y=v=>24+(116-v)*0.61;
+  function item(tag,attrs,text){
+    const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+    if(text!==undefined) node.textContent=text;
+    target.append(node);
+    return node;
+  }
+  item("rect",{x:36,y:y(0),width:358,height:y(-38)-y(0),fill:"#ddf2ef"});
+  for(const height of [-38,0,50,100]){
+    item("text",{x:29,y:y(height)+4,"text-anchor":"end"},height);
+    item("line",{x1:36,x2:394,y1:y(height),y2:y(height),stroke:height<=0?"#489b95":"#dde6e8","stroke-width":0.8});
+  }
+  const span=episode.rows.slice(chartStart-1,chartStart+24);
+  span.forEach((v,j)=>{
+    if(v[0])item("rect",{x:x(chartStart+j)-3,y:7,width:6,height:6,fill:"#162e3e"});
+    if(j%6===0)item("text",{x:x(chartStart+j),y:146,"text-anchor":"middle"},chartStart+j);
+  });
+  for(const [index,color,dash] of [[4,"#a64908","none"],[3,"#3058b6","4 2"]]){
+    const points=span.map((v,j)=>x(chartStart+j)+","+y(v[index])).join(" ");
+    item("polyline",{points,stroke:color,"stroke-width":2,"stroke-dasharray":dash,fill:"none"});
+  }
+  pointer=item("line",{y1:1,y2:130,stroke:"#122e3e","stroke-width":1,"stroke-dasharray":"2 2"});
+  $("window").textContent="Commands "+chartStart+"–"+(chartStart+24);
+}
+
+function show(i){
+  frame=Math.max(0,Math.min(episode.rows.length,Math.round(i)));
+  seek.value=String(frame);
+  $("time").textContent=(frame/20).toFixed(2)+" / 50 s";
+  $("prev").disabled=frame===0;
+  $("next").disabled=frame===episode.rows.length;
+  $("stamp").textContent="Command "+frame+" / "+episode.rows.length;
+  for(const b of $("landmarks").children)b.setAttribute("aria-pressed",Number(b.dataset.step)===frame);
+  const position=36+(frame-chartStart)*14.9;
+  pointer.style.display=frame>=chartStart && frame<=chartStart+24?"":"none";
+  for(const k of ["x1","x2"])pointer.setAttribute(k,position);
+  const [yes,center,side,lo,hi]=episode.rows[frame-1] || [];
+  $("flag").textContent=frame?(yes?"First-piece check passes":"First-piece check fails"):"Reset";
+  $("flag").classList.toggle("on",!!yes);
+  let physical="Measurements begin after the first command.";
+  if(frame){
+    if(lo>0) physical="The entire foot is above the rim.";
+    else if(side<0) physical="The foot extends outside the opening.";
+    else if(hi>0) physical="Part of the foot still rises above the rim.";
+    else if(hi < -38) physical="The foot is below the ring.";
+    else physical="The foot fits laterally and is below the rim.";
+  }
+  $("physical").textContent=physical;
+  for(const [id,value] of [["center",center],["side",side],["top",hi],["bottom",lo]]){
+    $(id).textContent=frame?fmt(value,id!=="center"):"—";
+  }
+}
+function stop(){
+  cancelAnimationFrame(animation);
+  video.pause();
+  $("play").textContent="Play";
+}
+function jump(i){
+  stop();
+  show(i);
+  if(video.readyState>=1 && !video.error)video.currentTime=(frame+0.15)/20;
+}
+function tick(){
+  if(video.paused)return;
+  const i=Math.floor(video.currentTime*20);
+  if(i!==frame)show(i);
+  animation=requestAnimationFrame(tick);
+}
+function failed(){
+  stop();
+  $("problem").hidden=false;
+  $("play").disabled=true;
+}
+function choose(index){
+  stop();
+  const serial=++generation;
+  episode=cases[index];
+  const rows=episode.rows;
+  first=rows.findIndex(v=>v[0])+1;
+  chartStart=first-4;
+  for(const [i,b] of Array.from($("cases").children).entries())b.setAttribute("aria-pressed",index===i);
+  $("case").textContent=episode.name+" · Proposal "+episode.slot;
+  $("raw").href=episode.file;
+  $("digest").textContent=episode.sha256;
+  $("landmarks").replaceChildren();
+  function add(text,i){
+    label($("landmarks"),text,()=>jump(i)).dataset.step=i;
+  }
+  add("Reset",0);
+  add("First check",first);
+  add("+3 steps",first+3);
+  for(let i=first;i<rows.length;i++){
+    if(rows[i][0]!==rows[i-1][0])add(rows[i][0]?"Pass again":"Loss",i+1);
+  }
+  add("End",rows.length);
+  plot();
+  show(first);
+  $("play").disabled=true;
+  $("problem").hidden=true;
+  video.onloadedmetadata=()=>{
+    if(serial!==generation)return;
+    video.playbackRate=Number($("speed").value);
+    $("play").disabled=false;
+    jump(frame);
+  };
+  video.src=episode.file;
+  video.load();
+}
+$("play").onclick=async()=>{
+  if(!video.paused){stop();return;}
+  if(frame===episode.rows.length)jump(0);
+  try{
+    await video.play();
+  }catch(e){if(e.name!=="AbortError")failed();}
+};
+video.onplaying=()=>{
+  $("play").textContent="Pause";
+  cancelAnimationFrame(animation);
+  tick();
+};
+video.onpause=()=>{$("play").textContent="Play";};
+video.onended=()=>{stop();show(episode.rows.length);};
+video.onerror=failed;
+$("speed").onchange=()=>{video.playbackRate=Number($("speed").value);};
+seek.oninput=()=>jump(Number(seek.value));
+$("prev").onclick=()=>jump(frame-1);
+$("next").onclick=()=>jump(frame+1);
+cases.forEach((c,i)=>{
+  const t=c.rows.findIndex(v=>v[0])+1;
+  label($("cases"),c.name,()=>choose(i),"Proposal "+c.slot+" · First at "+t);
+});
+choose(0);
+</script>
+</body>
+</html>

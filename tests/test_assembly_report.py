@@ -121,3 +121,23 @@ def test_all_published_partial_assemblies_start_above_the_rim():
             # At reset it can be below rim height elsewhere on the table.
             after_release = trace[ok.index(True) :]
             assert not below and min(float(t["top_above_rim_mm"]) for t in after_release) > 0
+
+
+def test_assembly_viewer_matches_all_frames_and_clips():
+    import json
+
+    from report import assembly_view
+
+    page = assembly_view.page()
+    assert page == (assembly_view.DATA / "assembly.html").read_text()
+    cases = json.loads(page.split('id="data">', 1)[1].split("</script>", 1)[0])
+    assert [r["file"] for r in cases] == [
+        "assembly-801-5-4.mp4",
+        "assembly-801-5-5.mp4",
+        "assembly-801-5-23.mp4",
+        "assembly-801-6-23.mp4",
+    ]
+    assert [sum(t[0] for t in r["rows"]) for r in cases] == [765, 764, 765, 755]
+    assert [cases[1]["rows"][k - 1][0] for k in (240, 241, 242)] == [1, 0, 1]
+    assert cases[0]["rows"][238][-1] < 0
+    assert "__SCRIPT_HASH__" not in page and "__ASSEMBLY_CASES__" not in page

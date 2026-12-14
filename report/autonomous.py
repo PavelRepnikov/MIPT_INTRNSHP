@@ -13,6 +13,7 @@ from search import logs
 from . import (
     approach,
     assembly,
+    assembly_view,
     discovery,
     evidence,
     grips,
@@ -170,6 +171,8 @@ def verify(*, history=False):
         _csv(DATA / "episodes.csv", episodes)
         _csv(DATA / "repairs.csv", discovery.repair_chains(curves, episodes))
         output["assembly"] = assembly.verify(folders["object-discovery"], DATA / "assembly-fit.csv")
+        if assembly_view.page(DATA) != (DATA / "assembly.html").read_text():
+            raise ValueError("D2 viewer differs from the measurements or recordings")
         output["recheck"] = recheck.check_prefix(
             folders["peg-symmetry"], DATA / "peg-symmetry-recheck.json"
         )
