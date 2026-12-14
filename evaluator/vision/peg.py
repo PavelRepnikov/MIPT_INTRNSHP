@@ -80,7 +80,7 @@ def _face(camera):
     return center, np.column_stack((axis, sideways, [0, 0, 1]))
 
 
-def _opening(camera, center, rotation, length, radius):
+def _opening_points(camera, center, rotation, length):
     # Intersect valid camera rays with the fitted front plane. A ray that
     # passes through it has positive depth residual along the insertion axis.
     ext = camera.extrinsic_cv
@@ -93,13 +93,18 @@ def _opening(camera, center, rotation, length, radius):
     cross = eye[1:] + (pts[:, 1:] - eye[1:]) * (eye[0] / (eye[0] - pts[:, :1]))
     crop = (abs(cross[:, 0]) < length * 0.82) & (abs(cross[:, 1] - length) < length * 0.82)
     hole = cross[crop & (pts[:, 0] > 0.005)]
+    return hole, cross[abs(pts[:, 0]) < 0.002]
+
+
+def _opening(camera, center, rotation, length, radius):
+    hole, face = _opening_points(camera, center, rotation, length)
     if len(hole) < 32:
         return None
     mid = (hole.min(0) + hole.max(0)) / 2
     side = radius + 0.003
     if np.max(abs(np.ptp(hole, axis=0) - 2 * side)) > 0.007:
         return None
-    surface = cross[abs(pts[:, 0]) < 0.002] - mid
+    surface = face - mid
     for d in (0, 1):
         for sign in (-1, 1):
             support = (abs(surface[:, d] * sign - side) < 0.006) & (abs(surface[:, 1 - d]) < side)
@@ -108,7 +113,45 @@ def _opening(camera, center, rotation, length, radius):
     return mid
 
 
-def opening(obs, face, half):
+def _square(hole, surface, radius):
+    """Bound a square from rays through it and rays ending on its lower lip and sides."""
+    side = radius + 0.003
+    band = 0.006
+    if len(hole) < 32 or side <= band:
+        return None
+    width, height = np.ptp(hole, axis=0)
+    if not (2 * side - 0.007 <= width <= 2 * side and band <= height <= 2 * side):
+        return None
+    # All through-rays must lie within the estimated square. Stay inside the
+    # visible width so rays landing on a side cannot be mistaken for the lip.
+    x0, bottom = hole.min(0)
+    x1, top = hole.max(0)
+    x, z = surface.T
+    middle = (x > x0 + band / 2) & (x < x1 - band / 2)
+    lip = middle & (z < bottom) & (z >= bottom - band)
+    if lip.sum() < 3 or np.ptp(x[lip]) < side:
+        return None
+    floor = (z[lip].max() + bottom) / 2
+    if top > floor + 2 * side or (middle & (z > floor) & (z < floor + 2 * side)).any():
+        return None
+    # A left face hit gives a lower bound on the center. A right hit gives
+    # an upper bound. One upright can be hidden along with the top edge.
+    low, high = x1 - side, x0 + side
+    upright = (z > floor + band) & (z < floor + 2 * side - band)
+    left = x[upright & (x <= x0) & (x > x0 - band)]
+    right = x[upright & (x >= x1) & (x < x1 + band)]
+    if max(len(left), len(right)) < 3 or (upright & (x > x0) & (x < x1)).any():
+        return None
+    if len(left):
+        low = max(low, left.max() + side)
+    if len(right):
+        high = min(high, right.min() - side)
+    if not 0 <= high - low <= 0.004:
+        return None
+    return np.array([(low + high) / 2, floor + side])
+
+
+def opening(obs, face, half, *, square=False):
     """Measure the opening in this view using an earlier estimate of the fixed face."""
     if face is None or half is None:
         return None
@@ -123,7 +166,11 @@ def opening(obs, face, half):
     ):
         raise ValueError("Expected a finite 4x4 face pose and three positive peg half sizes")
     center, rotation = face[:3, 3], face[:3, :3]
-    offset = _opening(obs.cameras["base_camera"], center, rotation, half[0], half[1])
+    camera = obs.cameras["base_camera"]
+    if square:
+        offset = _square(*_opening_points(camera, center, rotation, half[0]), half[1])
+    else:
+        offset = _opening(camera, center, rotation, half[0], half[1])
     if offset is None:
         return None
     return pose(center + rotation[:, 1:] @ offset, rotation)
