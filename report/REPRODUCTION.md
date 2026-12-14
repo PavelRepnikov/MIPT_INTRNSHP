@@ -139,3 +139,20 @@ uv run --locked python -m report.bottlenecks runs/bottlenecks-copy \
   --registered report/results/registered --diagnostics report/results/diagnostics
 diff -qr report/results/bottlenecks runs/bottlenecks-copy
 ```
+
+## How often does the same code do the same thing twice?
+
+We specified the [repeatability checks](repeatability.py) during search, after the second graphics incident, with no validation or test results. Neither check issues model requests or changes an outcome, program or selection. The checks examine different sources of variation.
+
+1. With the scored journal restored, group **all** recorded executions by stage, task, policy hash and scene. Within each group compare every pair. This includes shared proposals, repeated checkpoint leaders and identical selected programs across methods. Count groups as well as pairs because a policy used by several arms can appear many times. A group is mixed if its native outcomes disagree. Search includes recorded prefixes from interrupted batches. Exclude discarded and missing executions.
+2. In a separate serial verification after scoring, replay **one** held-out case per selected program slot, at most 325 runs. Before any validation, fix Python `Random(2026121501)` and shuffle the test layouts once per task in peg, kits, ToolHang order. For repetition `r` use element `r − 1` of that task's shuffled list for all five methods. Never fill in a lost or empty assignment. Run every available selected source separately in the isolated worker, retaining the new traces in `traces.json.xz`. These new measurements are for repeatability only. Never spend the study budget again or replace an earlier score.
+
+Use the [full trajectory comparison](replay.py) excluding recorded times and pre-normalization sensor rounding. Report exact matches, differences that pass [Amendment 1](../collection/amendment.py) and unexplained differences separately. For any disagreement, check whether success changed. The repeated-program comparison sees only programs that recur. The serial check samples one layout from each job. Neither guarantees exact regeneration of hosted replies or reproducibility on different hardware.
+
+```bash
+uv run --locked python -m report.repeatability overlap runs/overlap-copy --registered report/results/registered
+diff -qr report/results/overlap runs/overlap-copy
+uv run --locked python -m report.repeatability verify report/results/serial --registered report/results/registered
+```
+
+To execute the serial sample on the GPU, use `uv run --locked python -m report.repeatability serial runs/serial-copy --registered report/results/registered`. Check the classification and native outcomes in `summary.csv`. Elapsed times and worker cutoffs can differ from the published verification.
