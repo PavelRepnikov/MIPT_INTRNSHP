@@ -1,0 +1,580 @@
+{
+  "schema": 1,
+  "created": "2026-12-14T09:03:22+00:00",
+  "collection_revision": "7d10f271f8eae8469aa8439e7e54745d7f032383",
+  "branch_revision": "7d10f271f8eae8469aa8439e7e54745d7f032383",
+  "design_sha256": "9f3f51209a75ec7f185d05c6626e81725b509c0e1ee92b516f177d97e77ae25f",
+  "sample_sha256": "5db153ddcf53e36f0783b4951cb92c1df1b007a9a2792324f82cbfc61eb109a1",
+  "scenes": [
+    12,
+    13,
+    14,
+    15,
+    60,
+    61,
+    62,
+    63
+  ],
+  "budget": {
+    "episodes": 720,
+    "live_calls": 72,
+    "completion_tokens": 294912
+  },
+  "searches": [
+    {
+      "job": "PegInsertionSide-v1/1100/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 3,
+        "policy": "candidate:a740329146802b8571979af3d3224891b382c92426b2e5a4904f4191d9312569",
+        "flagged": false,
+        "votes": 0,
+        "checks": {
+          "not_blocked": 5,
+          "outside_approach": 1
+        },
+        "evidence": "c0fbc402ba1f9185673f761df4cde21f454cc1899f1e03e4dd862a7f9a15c25d"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 6,
+      "prompt_sha256": {
+        "grasp": "a4179449c7cf11fc52faf649671c78c5ed8e050d84b0bf8063150b262d709977",
+        "place": "82de0ee938f4f25ce43e6a204075017f7aa2079a2bd209ee1b1c833324e597af"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1101/phase",
+      "fresh_mutations": 6,
+      "eligible": 0,
+      "first": null,
+      "order": []
+    },
+    {
+      "job": "PegInsertionSide-v1/1102/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 2,
+        "policy": "candidate:90a94661a5e8b67cececcc6fa7cc278e61ba0ae458429929b23a0e771a789fb5",
+        "flagged": true,
+        "votes": 4,
+        "checks": {
+          "redirect": 4,
+          "ik_inconclusive": 2,
+          "no_clear_alternative": 1
+        },
+        "evidence": "5317055ff79fb74f1441e94179dad1082db7131d53d59dc0285a325b7774d052"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 7,
+      "prompt_sha256": {
+        "grasp": "66cfcf0d8f16bf2d088c11097493bb6525a9fb2d3484833bd38849bb82cb638c",
+        "place": "b90d8c574d5000413ee6d99f6091eb1233e2f5a8c02e6895383061afcbc93d25"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1103/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 1,
+        "policy": "candidate:e570259db57c718c5e49eac63799407d3311d3a742c078fd394f4585179a3fd9",
+        "flagged": false,
+        "votes": 0,
+        "checks": {
+          "entry_occluded": 2,
+          "outside_approach": 1,
+          "no_clear_alternative": 2
+        },
+        "evidence": "e995b05b28de2a8c0d5ea5979eb445ca8e75c79d677044f21d28f6b97fd778b7"
+      },
+      "order": [
+        "place",
+        "place",
+        "grasp",
+        "grasp"
+      ],
+      "placement_failures": 5,
+      "prompt_sha256": {
+        "grasp": "c8fdac38d07b128969b9ecd5ecee8a2a660eb8fa5161d67a2a052651c7012c92",
+        "place": "892496254547c0b453e0caf0e5fdf88e7b7366fde4d80da25678c632daf211e8"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1104/phase",
+      "fresh_mutations": 7,
+      "eligible": 0,
+      "first": null,
+      "order": []
+    },
+    {
+      "job": "PegInsertionSide-v1/1105/phase",
+      "fresh_mutations": 7,
+      "eligible": 4,
+      "first": {
+        "slot": 7,
+        "parent": 4,
+        "policy": "candidate:2c3d31bbb3fe8ed0f4a23899da7c45dad2899ce29c42bc42ad1a6a22730b2206",
+        "flagged": false,
+        "votes": 1,
+        "checks": {
+          "outside_approach": 4,
+          "redirect": 1
+        },
+        "evidence": "c2c1f15588243bd2c9633b77de4387e7ee5d8a6525453888ab9651e3b9958c7c"
+      },
+      "order": [
+        "place",
+        "grasp",
+        "grasp",
+        "place"
+      ],
+      "placement_failures": 5,
+      "prompt_sha256": {
+        "grasp": "f017bb24e5489e9b30094d3e94a43083c6a2dc13057dd73c3d4f03d5a2ae5616",
+        "place": "5fe5537b7b32678f425fc6bf9caa71c0456a802b8e23ad3b32dbbcfef7be888c"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1106/phase",
+      "fresh_mutations": 7,
+      "eligible": 4,
+      "first": {
+        "slot": 6,
+        "parent": 4,
+        "policy": "candidate:46fffdf4eca69011d61170c67e4dc53de17aff386efc24bacab26d4ba0b2bef7",
+        "flagged": false,
+        "votes": 1,
+        "checks": {
+          "redirect": 1,
+          "not_blocked": 1,
+          "ik_inconclusive": 1
+        },
+        "evidence": "8c99d4e1b7da65299d43c30118737410ec7a765f67d91dda8750d57d1c406cca"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "grasp",
+        "place"
+      ],
+      "placement_failures": 3,
+      "prompt_sha256": {
+        "grasp": "6910ec6630f7353a88aeb22d14d7b234956c794e7416424c1f66f152e2e195dd",
+        "place": "b54302147d0a345335358f221315fba5969a7132e780240c5f2619e9ffa124f8"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1107/phase",
+      "fresh_mutations": 1,
+      "eligible": 1,
+      "first": {
+        "slot": 10,
+        "parent": 1,
+        "policy": "candidate:1d77ec41c41a5fec967ea273a778df669e12d1532f50f437a9ec8d810b4e3548",
+        "flagged": false,
+        "votes": 3,
+        "checks": {
+          "redirect": 3,
+          "no_clear_alternative": 3,
+          "entry_occluded": 1
+        },
+        "evidence": "80de3a274bd34f5b3a1f735803c5f51dd7a253668b0b48e19df0fa29f43abbd3"
+      },
+      "order": [
+        "place",
+        "place",
+        "grasp",
+        "grasp"
+      ],
+      "placement_failures": 7,
+      "prompt_sha256": {
+        "grasp": "7d295e63d91c769aa2273f923644fc44a8c4ccb2406dff83246b33ea078cf811",
+        "place": "6c3e9c0c3aa4825e5d99af8df94d8174bc4a41ecbba8ee28afa6b0bfbffcd217"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1108/phase",
+      "fresh_mutations": 4,
+      "eligible": 0,
+      "first": null,
+      "order": []
+    },
+    {
+      "job": "PegInsertionSide-v1/1109/phase",
+      "fresh_mutations": 7,
+      "eligible": 6,
+      "first": {
+        "slot": 5,
+        "parent": 4,
+        "policy": "candidate:fbb2991792fc913a69cc85ae5d0f48dc5991012a807307205864d7dd747ba3f7",
+        "flagged": false,
+        "votes": 1,
+        "checks": {
+          "not_blocked": 6,
+          "outside_approach": 1,
+          "redirect": 1
+        },
+        "evidence": "2542001ca6352a1ac9128319c45a44f40355875d3310f6f2e3bb28e0a880fb3f"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "grasp",
+        "place"
+      ],
+      "placement_failures": 8,
+      "prompt_sha256": {
+        "grasp": "6c78fb4e597a5c011e56ac7f005494a72f1b3aaf0f724d980427d23f6aeaef02",
+        "place": "b01397cf0f33c4f94ac24e2d95669b614b7d74cb596ad86184d7064ce46c17db"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1110/phase",
+      "fresh_mutations": 7,
+      "eligible": 6,
+      "first": {
+        "slot": 5,
+        "parent": 1,
+        "policy": "candidate:54ac282bd95bccc1bcaa3ed7506c7725cb922cf657e5374bc132e8f82d387fcd",
+        "flagged": true,
+        "votes": 5,
+        "checks": {
+          "redirect": 5,
+          "ik_inconclusive": 2,
+          "no_clear_alternative": 1
+        },
+        "evidence": "a422337a8e9daa32328b03bc28a759d27467771a12f4c70ba722d2b607ce0325"
+      },
+      "order": [
+        "place",
+        "grasp",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 8,
+      "prompt_sha256": {
+        "grasp": "dff2493c80d9c46a09075ec877e23a123d2bd468c043e79b88f7b55e6db6ae6e",
+        "place": "e085846fc27fae4c9724661a51305a6ab0bb83f81f482ca687eed44c11dffb41"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1111/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 3,
+        "policy": "candidate:e5da911b173d2dce47a3d122d3af33b2d15e25942fb138ac21ac36eb49e28ebf",
+        "flagged": false,
+        "votes": 2,
+        "checks": {
+          "outside_approach": 2,
+          "redirect": 2,
+          "ik_inconclusive": 1
+        },
+        "evidence": "f7a5271c1d0a2b6f6264317e93ea626e482e9ae085513a67f04dc022e5776318"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "grasp",
+        "place"
+      ],
+      "placement_failures": 5,
+      "prompt_sha256": {
+        "grasp": "8dec38cc2bc31b4e628d2677ab4531a70c3acce52dbcaa7601e1bcf8c6c65803",
+        "place": "f3620f3f70d2b611fbcbc5af9366c7d86c2b9b8714dfa27a090a59ed1b249503"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1112/phase",
+      "fresh_mutations": 5,
+      "eligible": 5,
+      "first": {
+        "slot": 4,
+        "parent": 3,
+        "policy": "candidate:ee2941e3645d66a109c9f2378ed1086182d38a6d6e8e579382977e756006805b",
+        "flagged": false,
+        "votes": 0,
+        "checks": {
+          "not_blocked": 7,
+          "outside_approach": 1
+        },
+        "evidence": "439d8511a849cf44896dd13c7489f3eae7f7c732ce9e8a85eb3e72b7f3ba0a2b"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "grasp",
+        "place"
+      ],
+      "placement_failures": 8,
+      "prompt_sha256": {
+        "grasp": "37d6441ba38873567885df622e3084fe1f5372b1197659d39f388c578c740ffa",
+        "place": "6fd14fe918e7c2ca7499f061c68a586acb5ec44f741ca0d374871d0414d4fcf5"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1113/phase",
+      "fresh_mutations": 5,
+      "eligible": 5,
+      "first": {
+        "slot": 4,
+        "parent": 1,
+        "policy": "candidate:2b1d680f536237f1b117ff25ee8c94883e50a30ba2b45ae36202d4aa6874de4a",
+        "flagged": true,
+        "votes": 5,
+        "checks": {
+          "redirect": 5,
+          "ik_inconclusive": 3
+        },
+        "evidence": "1d6ddeb352fbd920b38c7e7b270be6ecdd60ba8818ad90d77b64c74edf341575"
+      },
+      "order": [
+        "grasp",
+        "grasp",
+        "place",
+        "place"
+      ],
+      "placement_failures": 8,
+      "prompt_sha256": {
+        "grasp": "80523f7a1f79be9940d20a92d08f39edb16dd68917cce06d1dbd661ee40952f3",
+        "place": "93b6a738ad0c238d358d19de08bb0f38432bfc5a622682c754da540e12bb3bba"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1114/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 3,
+        "policy": "candidate:6249c838a60b061eeb8b929f18ae8638c16e36f691b34bb1a724fc3e70f26643",
+        "flagged": false,
+        "votes": 1,
+        "checks": {
+          "outside_approach": 2,
+          "redirect": 1,
+          "ik_inconclusive": 2
+        },
+        "evidence": "1a9b53cf3169f506465b49995ef969304f79cab51f9f7a7d8ebe584f47138e9c"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 5,
+      "prompt_sha256": {
+        "grasp": "8199e5c6c693733a170884790958054e32878c41ab0c79e33bb5600f9c5cf267",
+        "place": "cf43b474c200dbe7806c56b67a77048f85bc95c59749d509a26fccee74ed316f"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1115/phase",
+      "fresh_mutations": 7,
+      "eligible": 0,
+      "first": null,
+      "order": []
+    },
+    {
+      "job": "PegInsertionSide-v1/1116/phase",
+      "fresh_mutations": 7,
+      "eligible": 6,
+      "first": {
+        "slot": 5,
+        "parent": 2,
+        "policy": "candidate:5e266bb04cea1962ee4c865ffc78eaa39d54ea32f93a4083c1e3cd9efa66d867",
+        "flagged": false,
+        "votes": 0,
+        "checks": {
+          "not_blocked": 3,
+          "unverified_transport": 2,
+          "outside_approach": 2
+        },
+        "evidence": "34bad55be6b76cb2cc1f5071f669147273aa29ef88cd5cf7d2783e68d96377fd"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 7,
+      "prompt_sha256": {
+        "grasp": "20ac0f959b6aba8aeb67706ff302cbbdd495be12a768135aa9ffa0cc25fc1357",
+        "place": "81ee870060390c7f6c242467d2c29fd7ddf588716022aff96b23867a0956d756"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1117/phase",
+      "fresh_mutations": 7,
+      "eligible": 5,
+      "first": {
+        "slot": 6,
+        "parent": 4,
+        "policy": "candidate:ac839e507e927bd625fbee3dc9225c4b431a1de94f0d005995ca468f12e1ce75",
+        "flagged": false,
+        "votes": 0,
+        "checks": {
+          "not_blocked": 7
+        },
+        "evidence": "974aa3fc24df196cda8e3864e7052cec4f1b94cc37de506d3cc25aa2e56df818"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 7,
+      "prompt_sha256": {
+        "grasp": "5faca6a6a2b962a165c7aff99aae69c034f66427efa445c0c0961e9ff767473f",
+        "place": "fc91e2ba871d4dea6fdc9339179eb2ff9dd2fb7389208a4ac9b1fc15b917015e"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1118/phase",
+      "fresh_mutations": 6,
+      "eligible": 0,
+      "first": null,
+      "order": []
+    },
+    {
+      "job": "PegInsertionSide-v1/1119/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 3,
+        "policy": "candidate:2b05783f7fd6b46ad12cc5c1bf3252489f51286269e8b489a68b1cd4628b3a15",
+        "flagged": true,
+        "votes": 6,
+        "checks": {
+          "redirect": 6,
+          "ik_inconclusive": 2
+        },
+        "evidence": "6f2b2bb3bec0d58d6699c4e4624f0fc980b71049facd94766c18441262f7cec0"
+      },
+      "order": [
+        "place",
+        "grasp",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 8,
+      "prompt_sha256": {
+        "grasp": "46ac14df0ffaa7430ef74bca2882e80aa833c60751d0ebfab0590d83dacb6f2a",
+        "place": "cb99676b9f62a5ac7a899cef6187c4117e6ee2f3b3aaa5a7119ba5408f8a740d"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1120/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 1,
+        "policy": "candidate:40926b840f28b2c98cbcbeb0644d8d92183625f2f0149899cc0963b85983cef7",
+        "flagged": false,
+        "votes": 0,
+        "checks": {
+          "entry_occluded": 3,
+          "not_blocked": 3
+        },
+        "evidence": "241715520c180832c21e48d744261756fb19a0b04219854a8826de5a6fd1f46e"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "grasp",
+        "place"
+      ],
+      "placement_failures": 6,
+      "prompt_sha256": {
+        "grasp": "dc6d27b757d815fa170d32e266df569900a0961735de84a1e8956bf56e4364a9",
+        "place": "bba29514d1c15885a2eb6e05d5efd99b95352afccace4e038b96d4d24acb78ce"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1121/phase",
+      "fresh_mutations": 7,
+      "eligible": 7,
+      "first": {
+        "slot": 4,
+        "parent": 2,
+        "policy": "candidate:9b141963ce2699ca38dc2021860134c943b7dcf2c01de7630cdf2d42c66ea2d1",
+        "flagged": false,
+        "votes": 2,
+        "checks": {
+          "ik_inconclusive": 2,
+          "redirect": 2,
+          "no_clear_alternative": 1
+        },
+        "evidence": "01c4607e5f675028c284933478d6633f21fbafe7a633eb7160db9bbad21e547d"
+      },
+      "order": [
+        "place",
+        "grasp",
+        "place",
+        "grasp"
+      ],
+      "placement_failures": 5,
+      "prompt_sha256": {
+        "grasp": "5217d38f2e2d0f315e5cf38dfe3b6cfa8859234e22db7e7825f0d0db1e40508e",
+        "place": "118ab99613088f3b65d685652fad59ea1aba45c471f48255e0b8f7830475d6bc"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1122/phase",
+      "fresh_mutations": 6,
+      "eligible": 6,
+      "first": {
+        "slot": 5,
+        "parent": 2,
+        "policy": "candidate:3414e9033a38afccd46f99e74717736ebab79f3dc4757eadbbb5dd4ceb9e8c49",
+        "flagged": false,
+        "votes": 0,
+        "checks": {
+          "not_blocked": 6,
+          "outside_approach": 1
+        },
+        "evidence": "0c224e4ab0fd5ca91c1e28a58b04fe6b5fad61c2b9a15aa6f90932882280b419"
+      },
+      "order": [
+        "grasp",
+        "place",
+        "grasp",
+        "place"
+      ],
+      "placement_failures": 7,
+      "prompt_sha256": {
+        "grasp": "067144234eaccb4788f66bd4fb8a2ed89020e9b53d2334addc3ef6a68ae77e9a",
+        "place": "bdf768487d2b90be903f1efeaf0cfd8f3707b39e5cf5e2ea481eb541dabe759c"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/1123/phase",
+      "fresh_mutations": 4,
+      "eligible": 0,
+      "first": null,
+      "order": []
+    }
+  ]
+}

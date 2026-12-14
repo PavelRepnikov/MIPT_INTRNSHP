@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Grasp or placement? · Paired peg edits</title>
 <style>
 :root {--ink:#172e3c;--muted:#526773;--line:#d6e0e4;--sea:#006b64;--rust:#88421e;--mono:"Adwaita Mono","Liberation Mono",monospace}
@@ -57,6 +57,12 @@ thead th {font-size:12px;font-weight:550;color:var(--muted)}
 #detail {margin-top:12px;padding:14px 16px;background:#f6f9fa;border-radius:6px;border-left:3px solid var(--sea)}
 #detail p {margin-top:4px;font-size:13px;color:#395360}
 #case,footer span {font:12px var(--mono);overflow-wrap:anywhere}
+#policy {font:11px var(--mono);overflow-wrap:anywhere}
+#source {overflow:auto;max-height:380px;color:var(--ink);border:1px solid var(--line);border-radius:5px;background:white;font:12px/1.6 var(--mono);margin:7px 0}
+#source span {display:block;min-width:100%;width:max-content;padding:0 10px}
+#source .insert {color:#065545;background:#e6f7ef}
+#source .remove {color:#863a1d;background:#fff0e7}
+#source .context {color:var(--muted);background:#eff4f7}
 details {margin-top:8px;font-size:13px;color:var(--muted)}
 summary {cursor:pointer;color:var(--sea);font-weight:600}
 code {display:block;white-space:normal;overflow-wrap:anywhere;user-select:all;line-height:1.5;margin:6px 0}
@@ -127,6 +133,11 @@ Planner experiments
 <small id="guide"></small>
 <div id="detail" aria-live="polite">
 <strong id="cell"></strong><p id="description"></p>
+<details id="review"><summary id="reviewTitle"></summary>
+<p>Generated Python shown as plain text. Use only the isolated evaluator for execution.</p>
+<pre id="source" tabindex="0" aria-label="Program or changes from the original"></pre>
+<span id="policy"></span>
+</details>
 <details id="video"><summary>Replay this case</summary>
 <p>From the project root, use a fresh video path. The command needs the pinned simulator and no model key.</p>
 <code id="case"></code></details>
@@ -149,11 +160,12 @@ const nFlag=parents.filter(p=>p.flagged).length;
 const nStay=parents.filter(p=>p.flagged===false).length;
 const nParents=nStay+nFlag;
 const phaseNames={parent:"Original",grasp:"Grasp",place:"Place"};
-const ratio=r=>r.successes+" / "+r.assigned;
+const ratio=r=>r.assigned?r.successes+" / "+r.assigned:"—";
 const signed=(value,n=1)=>(value>0?"+":value<0?"−":"")+Math.abs(value).toFixed(n);
 const delta=value=>value==null?"—":signed(value*100)+" pp";
 function header(){
-  show("meta",parents.length+" independent searches  ·  "+nParents+" parents  ·  "+
+  show("meta",parents.length+" independent "+(parents.length===1?"search":"searches")+"  ·  "+
+    nParents+" "+(nParents===1?"parent":"parents")+"  ·  "+
     paired.live_calls+" edits  ·  "+paired.episodes+" of "+paired.charged+" assigned trials executed");
   show("effect","Interaction  "+delta(estimates?.interaction));
   for (const [k,name] of [["flagged","Flagged"],["unflagged","Unflagged"]]){
@@ -207,6 +219,24 @@ function selectButton(button){
   button.setAttribute("aria-pressed","true");
 }
 let active,focusCase;
+function review(parent,t){
+  const entry=parent.programs[t.index], source=$("source");
+  $("review").hidden=!entry;
+  const key=parent.seed+"/"+t.index;
+  if(source.dataset.key===key)return;
+  source.dataset.key=key;
+  source.replaceChildren();
+  show("policy",entry?.policy||"");
+  if(!entry)return;
+  show("reviewTitle",t.index?"Inspect the "+phaseNames[t.phase].toLowerCase()+" edit":"Inspect the original program");
+  for (const line of entry.text.split("\n")){
+    const node=add(source,"span",line||" ");
+    if(!t.index)continue;
+    node.className=/^(@@|--- |\+\+\+ )/.test(line)?"context":
+      line[0]==="+"?"insert":line[0]==="-"?"remove":"";
+  }
+  source.scrollTop=0;source.scrollLeft=0;
+}
 function detail(parent,t,anchor,label,button){
   selectButton(button);
   focusCase=[t.index,t.scene];
@@ -225,6 +255,7 @@ function detail(parent,t,anchor,label,button){
       "No camera or finger contact with the fixture.";
   }else description+="No complete replay measurement.";
   show("description",description);
+  review(parent,t);
   $("video").hidden=!t.executed;
   show("case",t.executed?"uv run --locked python -m report.mechanism replay experiments/results/discovery/peg-mechanism.tar.xz experiments/results/discovery/peg-paired.tar.xz experiments/designs/paired-mechanism.json experiments/results/discovery/peg-paired-predictions.json --case "+parent.seed+" "+t.index+" "+t.scene+
     " --video runs/peg-"+parent.seed+"-"+t.index+"-"+t.scene+".mp4":"");
@@ -272,6 +303,7 @@ function choose(p,b){
     " placement failures  ·  "+(p.flagged?"Flagged":p.inconclusive_only?"Unflagged, inconclusive checks":"Unflagged"));
   focusCase=[0,p.trials[0].scene];
   $("video").open=false;
+  $("review").open=false;
   table(p);
 }
 header();
