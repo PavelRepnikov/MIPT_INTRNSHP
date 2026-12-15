@@ -183,3 +183,19 @@ Report validation and test separately. The tasks, episode durations, resets and 
 uv run --locked python -m report.dispatch runs/dispatch-copy
 diff -qr report/results/dispatch runs/dispatch-copy
 ```
+
+## Can two development frames warn about an execution failure?
+
+This [follow-up](frame_check.py) was designed while validation ran. It arose from inspecting the sealed search failures. We saw failures on lines that read the kit yaw symmetry or passed an output field as an input to a ToolHang helper. The comparison is exploratory and retrospective. It uses no official validation or test data, evaluates no physical episode, calls no model and cannot change the measured outcomes.
+
+* Take the first complete eight-layout search batch in scheduled order for each task and distinct executable source hash, including wholly faulty programs. Ignore invalid text, repeated executions of the same source and partial batches. Fix the reference outcomes before probing. Different programs may share most of their code.
+* Supply exactly one RGB-D and joint observation from the published development panels in [object discovery](../experiments/OBJECTS.md) and [peg mechanism](../experiments/MECHANISM.md). A fresh isolated worker attempts one command per source and frame. No state transition, reward, layout number or privileged field reaches it. The CLI replaces only the host's episode loop in its own process. It saves the worker status, sanitized exception class and line, source and sensor hashes and elapsed time.
+* Compare development layouts 0 and 1 against 0 and the first available layout with an object but **no** fitted target (4 on peg, 5 on kits). The former pair has two visible targets on both tasks. For ToolHang all archived panel frames have a fitted stand, so use only layouts 0 and 1. Run each distinct source-frame pair once. Charge each two-frame rule for its two commands when comparing cost.
+* Warn if either command fails. Count programs that failed before their first action on at least one of the eight original search layouts, those with any runtime failure, those with all eight executions faulty and those with a native win. Show how many in each group were flagged. A site match requires the same exception class and source line before the first action. Count warnings without an observed search error and wins that a hard rejection would put at risk. The test only identifies possible runtime problems. It cannot infer whether feedback will repair a program or improve its transfer.
+
+Verify the published records offline with the first command. To execute the probe on the CPU in a fresh directory, use the second. Elapsed times can vary. Neither command starts an environment or reads the selected programs from validation or test.
+
+```bash
+uv run --locked python -m report.frame_check report/results/frames --verify
+uv run --locked python -m report.frame_check runs/frames-copy
+```
