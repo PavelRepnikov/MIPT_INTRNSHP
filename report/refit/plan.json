@@ -1,0 +1,1643 @@
+{
+  "study": "peg-refit-v1",
+  "scope": "post hoc development experiment",
+  "selection_sha256": "8a85c5ea5fe8d9cb9317362a67f256d9e19c39fcf2798584a832fda6105821be",
+  "test_seal": {
+    "head": "d9564f9a333e62b831e18364467cf5f6e4084b1601e5031bc9d1bfec76752c4e",
+    "count": 32825,
+    "pending": null,
+    "summary": "84e56aa5ae17e1dd9fb37d5f80352f614ee74da1909837ac6aa6776011c47384"
+  },
+  "plan_sha256": "accf17026547462bd110d9a0ceab4d6e098dcb77713115e043a9c4e0085138f0",
+  "code_sha256": "49ed1695d79175f731b0c841b70630af4c406b63da27248bc4c3fcfaba25955d",
+  "seed": 2026121503,
+  "panels": {
+    "PegInsertionSide-v1": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      19,
+      20,
+      21,
+      22,
+      24,
+      25,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      60,
+      63,
+      64,
+      65,
+      66,
+      67,
+      69,
+      70,
+      71,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      86,
+      88,
+      89,
+      91,
+      92,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127
+    ]
+  },
+  "programs": [
+    {
+      "job": "PegInsertionSide-v1/202701/fresh",
+      "repetition": 1,
+      "role": "selected",
+      "slot": 5,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936",
+        "hide_peg": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936",
+        "hide_opening": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936",
+        "hide_both": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202701/phase",
+      "repetition": 1,
+      "role": "selected",
+      "slot": 3,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:e3cddc50210ca0723f1bc03e876425997135cd5d41b1cce8786106585d46f661",
+        "hide_peg": "candidate:e3cddc50210ca0723f1bc03e876425997135cd5d41b1cce8786106585d46f661",
+        "hide_opening": "candidate:e3cddc50210ca0723f1bc03e876425997135cd5d41b1cce8786106585d46f661",
+        "hide_both": "candidate:e3cddc50210ca0723f1bc03e876425997135cd5d41b1cce8786106585d46f661"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202702/fresh",
+      "repetition": 2,
+      "role": "selected",
+      "slot": 10,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:532035d3a7069510fe1afa595dbfdc0b6a055b85f2c6f77504e4f2da1d416a6b",
+        "hide_peg": "candidate:532035d3a7069510fe1afa595dbfdc0b6a055b85f2c6f77504e4f2da1d416a6b",
+        "hide_opening": "candidate:532035d3a7069510fe1afa595dbfdc0b6a055b85f2c6f77504e4f2da1d416a6b",
+        "hide_both": "candidate:532035d3a7069510fe1afa595dbfdc0b6a055b85f2c6f77504e4f2da1d416a6b"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202702/phase",
+      "repetition": 2,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:be0e88a1e89f852339b6d6d091bce1d18c3da3cda75a4aa46b2fd9e997827f9e",
+        "hide_peg": "candidate:be0e88a1e89f852339b6d6d091bce1d18c3da3cda75a4aa46b2fd9e997827f9e",
+        "hide_opening": "candidate:be0e88a1e89f852339b6d6d091bce1d18c3da3cda75a4aa46b2fd9e997827f9e",
+        "hide_both": "candidate:be0e88a1e89f852339b6d6d091bce1d18c3da3cda75a4aa46b2fd9e997827f9e"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202703/fresh",
+      "repetition": 3,
+      "role": "selected",
+      "slot": 3,
+      "calls": [
+        "peg_opening",
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:f2e808eb473b25d6ff0cd0add92c0fd8ef5bd6ef86402d33936e28fe418b4715",
+        "hide_peg": "candidate:f232bba43f3cdcd7af7c702f4a8425561293e9073dad9f10ed1b2f97dddacb80",
+        "hide_opening": "candidate:07cbeebc9c8c3d77ee03d1705c16dbd650f4687a1123559a09eb28a79fe67111",
+        "hide_both": "candidate:840f28c387ebdef57dc734275ef8086dc605b71b84e8291152b17d753153fd20"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202703/phase",
+      "repetition": 3,
+      "role": "selected",
+      "slot": 3,
+      "calls": [
+        "peg_opening",
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:f2e808eb473b25d6ff0cd0add92c0fd8ef5bd6ef86402d33936e28fe418b4715",
+        "hide_peg": "candidate:f232bba43f3cdcd7af7c702f4a8425561293e9073dad9f10ed1b2f97dddacb80",
+        "hide_opening": "candidate:07cbeebc9c8c3d77ee03d1705c16dbd650f4687a1123559a09eb28a79fe67111",
+        "hide_both": "candidate:840f28c387ebdef57dc734275ef8086dc605b71b84e8291152b17d753153fd20"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202704/fresh",
+      "repetition": 4,
+      "role": "selected",
+      "slot": 5,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+        "hide_peg": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+        "hide_opening": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+        "hide_both": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202704/phase",
+      "repetition": 4,
+      "role": "selected",
+      "slot": 7,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:613eefa2fdb5481d2f1c83b16c368b011603386cb189005ef7e7b8e339327c4c",
+        "hide_peg": "candidate:613eefa2fdb5481d2f1c83b16c368b011603386cb189005ef7e7b8e339327c4c",
+        "hide_opening": "candidate:613eefa2fdb5481d2f1c83b16c368b011603386cb189005ef7e7b8e339327c4c",
+        "hide_both": "candidate:613eefa2fdb5481d2f1c83b16c368b011603386cb189005ef7e7b8e339327c4c"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202705/fresh",
+      "repetition": 5,
+      "role": "selected",
+      "slot": 7,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:d46f24c3d96894b09ac69a24e537f11a04cb14fac19cc5b7e384fa2949eb2519",
+        "hide_peg": "candidate:58a5ea0dea3aa1e4751c57b8dc956e2ccbd5b3f0eb8a5e09976711cfdbc244ff",
+        "hide_opening": "candidate:d46f24c3d96894b09ac69a24e537f11a04cb14fac19cc5b7e384fa2949eb2519",
+        "hide_both": "candidate:58a5ea0dea3aa1e4751c57b8dc956e2ccbd5b3f0eb8a5e09976711cfdbc244ff"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202705/phase",
+      "repetition": 5,
+      "role": "selected",
+      "slot": 5,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:1e9b8649493f47f96c98fbe4163e28ddfa28f4221f2fce7abb87c57d9094521d",
+        "hide_peg": "candidate:1e9b8649493f47f96c98fbe4163e28ddfa28f4221f2fce7abb87c57d9094521d",
+        "hide_opening": "candidate:1e9b8649493f47f96c98fbe4163e28ddfa28f4221f2fce7abb87c57d9094521d",
+        "hide_both": "candidate:1e9b8649493f47f96c98fbe4163e28ddfa28f4221f2fce7abb87c57d9094521d"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202706/fresh",
+      "repetition": 6,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+        "hide_peg": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+        "hide_opening": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+        "hide_both": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202706/phase",
+      "repetition": 6,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+        "hide_peg": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+        "hide_opening": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+        "hide_both": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/fresh",
+      "repetition": 7,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+        "hide_peg": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+        "hide_opening": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+        "hide_both": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/phase",
+      "repetition": 7,
+      "role": "selected",
+      "slot": 7,
+      "calls": [
+        "peg_opening",
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+        "hide_peg": "candidate:149d04ad0fcfd6d783cecff520e9038f7770911dfdae446035dc29795a8a1e98",
+        "hide_opening": "candidate:f62c818f4f9c77fae2f6a4f315f2b4038bf0fd329838d26c133bf8fe595f8159",
+        "hide_both": "candidate:74d735ba8970885a365b446f08bc7e5ccd1818af393d11b3287e565a721d98c2"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/phase",
+      "repetition": 7,
+      "role": "parent",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+        "hide_peg": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+        "hide_opening": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+        "hide_both": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202708/phase",
+      "repetition": 8,
+      "role": "selected",
+      "slot": 3,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:d5aa8c72b52031aa0a44d1620f8044e67204e9858b11b0c7e3eea638028670a3",
+        "hide_peg": "candidate:36e0237e1833da31a19ace3432c021d86b3ed30dd218186896d118ac1874acd3",
+        "hide_opening": "candidate:d5aa8c72b52031aa0a44d1620f8044e67204e9858b11b0c7e3eea638028670a3",
+        "hide_both": "candidate:36e0237e1833da31a19ace3432c021d86b3ed30dd218186896d118ac1874acd3"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202708/fresh",
+      "repetition": 8,
+      "role": "selected",
+      "slot": 3,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:d5aa8c72b52031aa0a44d1620f8044e67204e9858b11b0c7e3eea638028670a3",
+        "hide_peg": "candidate:36e0237e1833da31a19ace3432c021d86b3ed30dd218186896d118ac1874acd3",
+        "hide_opening": "candidate:d5aa8c72b52031aa0a44d1620f8044e67204e9858b11b0c7e3eea638028670a3",
+        "hide_both": "candidate:36e0237e1833da31a19ace3432c021d86b3ed30dd218186896d118ac1874acd3"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202709/fresh",
+      "repetition": 9,
+      "role": "selected",
+      "slot": 4,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:51905cff94ff7bf42b834d776804c8c79f80dc52a87812a54a6a39c99c0e3e49",
+        "hide_peg": "candidate:51905cff94ff7bf42b834d776804c8c79f80dc52a87812a54a6a39c99c0e3e49",
+        "hide_opening": "candidate:51905cff94ff7bf42b834d776804c8c79f80dc52a87812a54a6a39c99c0e3e49",
+        "hide_both": "candidate:51905cff94ff7bf42b834d776804c8c79f80dc52a87812a54a6a39c99c0e3e49"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202709/phase",
+      "repetition": 9,
+      "role": "selected",
+      "slot": 10,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:ba654ce0689383bbd14b8340ae3c0b4ca81eeda59013e2bbd8e2c371584b8303",
+        "hide_peg": "candidate:ba654ce0689383bbd14b8340ae3c0b4ca81eeda59013e2bbd8e2c371584b8303",
+        "hide_opening": "candidate:ba654ce0689383bbd14b8340ae3c0b4ca81eeda59013e2bbd8e2c371584b8303",
+        "hide_both": "candidate:ba654ce0689383bbd14b8340ae3c0b4ca81eeda59013e2bbd8e2c371584b8303"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/fresh",
+      "repetition": 10,
+      "role": "selected",
+      "slot": 6,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:81cae0311d894948d044bb6ee93311cc480e1e04dac46f4c7d86d2d71c0175f7",
+        "hide_peg": "candidate:81cae0311d894948d044bb6ee93311cc480e1e04dac46f4c7d86d2d71c0175f7",
+        "hide_opening": "candidate:81cae0311d894948d044bb6ee93311cc480e1e04dac46f4c7d86d2d71c0175f7",
+        "hide_both": "candidate:81cae0311d894948d044bb6ee93311cc480e1e04dac46f4c7d86d2d71c0175f7"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/phase",
+      "repetition": 10,
+      "role": "selected",
+      "slot": 5,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+        "hide_peg": "candidate:e4e647954c85ceae042e15b037695b6b11f84d944b5ac9322b6d5f8c0cead70b",
+        "hide_opening": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+        "hide_both": "candidate:e4e647954c85ceae042e15b037695b6b11f84d944b5ac9322b6d5f8c0cead70b"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/phase",
+      "repetition": 10,
+      "role": "parent",
+      "slot": 4,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:7aa86860d0a9fc19712b538db817ee21f98a5a6488eeee6ce8a82af748b9ab94",
+        "hide_peg": "candidate:e43d21f5ded38b923240a77cf27e51329515236e09a81ae3c70971740a8c598b",
+        "hide_opening": "candidate:7aa86860d0a9fc19712b538db817ee21f98a5a6488eeee6ce8a82af748b9ab94",
+        "hide_both": "candidate:e43d21f5ded38b923240a77cf27e51329515236e09a81ae3c70971740a8c598b"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202711/phase",
+      "repetition": 11,
+      "role": "selected",
+      "slot": 5,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:17e2bcc9fe5478c5935da8f3a8e5e1e6ad99bbe8385dcb30d7333e7d297f2eed",
+        "hide_peg": "candidate:be3615a8d92b5a5ca06b5996116da2e89e9b1ecd84e3ad1f1046af24435c3d53",
+        "hide_opening": "candidate:17e2bcc9fe5478c5935da8f3a8e5e1e6ad99bbe8385dcb30d7333e7d297f2eed",
+        "hide_both": "candidate:be3615a8d92b5a5ca06b5996116da2e89e9b1ecd84e3ad1f1046af24435c3d53"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202711/fresh",
+      "repetition": 11,
+      "role": "selected",
+      "slot": 6,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:a3ff0115a95b8973723f1a07dbac9354f6aa0c895e8e23ac1a0c23e40d11e838",
+        "hide_peg": "candidate:a3ff0115a95b8973723f1a07dbac9354f6aa0c895e8e23ac1a0c23e40d11e838",
+        "hide_opening": "candidate:a3ff0115a95b8973723f1a07dbac9354f6aa0c895e8e23ac1a0c23e40d11e838",
+        "hide_both": "candidate:a3ff0115a95b8973723f1a07dbac9354f6aa0c895e8e23ac1a0c23e40d11e838"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202712/phase",
+      "repetition": 12,
+      "role": "selected",
+      "slot": 8,
+      "calls": [
+        "peg_opening"
+      ],
+      "conditions": {
+        "full": "candidate:47e70eeedd00d7a9b86d6ed649f6803a17bdfe84de12923af1ffde81acbf4e33",
+        "hide_peg": "candidate:47e70eeedd00d7a9b86d6ed649f6803a17bdfe84de12923af1ffde81acbf4e33",
+        "hide_opening": "candidate:ee825ebaa18f49ac85f17a301a826168273a756e2161e0c3af3db7d5ab61c9de",
+        "hide_both": "candidate:ee825ebaa18f49ac85f17a301a826168273a756e2161e0c3af3db7d5ab61c9de"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202712/fresh",
+      "repetition": 12,
+      "role": "selected",
+      "slot": 9,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:3740539c39327b364f39267015fe75d9a40ceb19e8dbf4a3a7310ada75cfe69d",
+        "hide_peg": "candidate:06863044e866e1ec05d6a5bd96e51a99936e6d02c26e06ab7f715b9352380899",
+        "hide_opening": "candidate:3740539c39327b364f39267015fe75d9a40ceb19e8dbf4a3a7310ada75cfe69d",
+        "hide_both": "candidate:06863044e866e1ec05d6a5bd96e51a99936e6d02c26e06ab7f715b9352380899"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202713/fresh",
+      "repetition": 13,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+        "hide_peg": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+        "hide_opening": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+        "hide_both": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202713/phase",
+      "repetition": 13,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+        "hide_peg": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+        "hide_opening": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+        "hide_both": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202714/fresh",
+      "repetition": 14,
+      "role": "selected",
+      "slot": 1,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+        "hide_peg": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+        "hide_opening": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+        "hide_both": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202714/phase",
+      "repetition": 14,
+      "role": "selected",
+      "slot": 1,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+        "hide_peg": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+        "hide_opening": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+        "hide_both": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202715/fresh",
+      "repetition": 15,
+      "role": "selected",
+      "slot": 7,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:aeaeef2372e4b22e6e5fde69b01f1dedac05335a1a4967f847d840bf342e2052",
+        "hide_peg": "candidate:aeaeef2372e4b22e6e5fde69b01f1dedac05335a1a4967f847d840bf342e2052",
+        "hide_opening": "candidate:aeaeef2372e4b22e6e5fde69b01f1dedac05335a1a4967f847d840bf342e2052",
+        "hide_both": "candidate:aeaeef2372e4b22e6e5fde69b01f1dedac05335a1a4967f847d840bf342e2052"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202715/phase",
+      "repetition": 15,
+      "role": "selected",
+      "slot": 3,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:8bf94de2b79f1d909eaf0ba4be4d17c417eb0e190ab83e10ba728349dba12115",
+        "hide_peg": "candidate:8bf94de2b79f1d909eaf0ba4be4d17c417eb0e190ab83e10ba728349dba12115",
+        "hide_opening": "candidate:8bf94de2b79f1d909eaf0ba4be4d17c417eb0e190ab83e10ba728349dba12115",
+        "hide_both": "candidate:8bf94de2b79f1d909eaf0ba4be4d17c417eb0e190ab83e10ba728349dba12115"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202716/fresh",
+      "repetition": 16,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+        "hide_peg": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+        "hide_opening": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+        "hide_both": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202716/phase",
+      "repetition": 16,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+        "hide_peg": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+        "hide_opening": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+        "hide_both": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/fresh",
+      "repetition": 17,
+      "role": "selected",
+      "slot": 6,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:6844590025c8de89f707c520f5b06e0e984327bcbc47e407909610457a3f6d1f",
+        "hide_peg": "candidate:47639d8ddba11edf75710d4e0d8fa4a3a911bfcadf7e0badd9ff529a8c3bdb6c",
+        "hide_opening": "candidate:6844590025c8de89f707c520f5b06e0e984327bcbc47e407909610457a3f6d1f",
+        "hide_both": "candidate:47639d8ddba11edf75710d4e0d8fa4a3a911bfcadf7e0badd9ff529a8c3bdb6c"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/phase",
+      "repetition": 17,
+      "role": "selected",
+      "slot": 5,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+        "hide_peg": "candidate:ba18ec4910e96923193522bb60b95e0b4308a04d1f2690a9750a94c42b190769",
+        "hide_opening": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+        "hide_both": "candidate:ba18ec4910e96923193522bb60b95e0b4308a04d1f2690a9750a94c42b190769"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/phase",
+      "repetition": 17,
+      "role": "parent",
+      "slot": 1,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+        "hide_peg": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+        "hide_opening": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+        "hide_both": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202718/phase",
+      "repetition": 18,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+        "hide_peg": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+        "hide_opening": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+        "hide_both": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202718/fresh",
+      "repetition": 18,
+      "role": "selected",
+      "slot": 2,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+        "hide_peg": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+        "hide_opening": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+        "hide_both": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202719/phase",
+      "repetition": 19,
+      "role": "selected",
+      "slot": 5,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:fb3e4726afe956d307b676fd23d7f61558af31e32fac1e577cb15050ada85108",
+        "hide_peg": "candidate:fb3e4726afe956d307b676fd23d7f61558af31e32fac1e577cb15050ada85108",
+        "hide_opening": "candidate:fb3e4726afe956d307b676fd23d7f61558af31e32fac1e577cb15050ada85108",
+        "hide_both": "candidate:fb3e4726afe956d307b676fd23d7f61558af31e32fac1e577cb15050ada85108"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202719/fresh",
+      "repetition": 19,
+      "role": "selected",
+      "slot": 7,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:457c5ff5d59b47dc937b59bf7deb50412c998f70fb29a00a83dedd462e3c0ce0",
+        "hide_peg": "candidate:457c5ff5d59b47dc937b59bf7deb50412c998f70fb29a00a83dedd462e3c0ce0",
+        "hide_opening": "candidate:457c5ff5d59b47dc937b59bf7deb50412c998f70fb29a00a83dedd462e3c0ce0",
+        "hide_both": "candidate:457c5ff5d59b47dc937b59bf7deb50412c998f70fb29a00a83dedd462e3c0ce0"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202720/fresh",
+      "repetition": 20,
+      "role": "selected",
+      "slot": 6,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:441a987269c3af84cc5c3f1a43f0c6814b5bfcca153a97d2882179f31498ecea",
+        "hide_peg": "candidate:441a987269c3af84cc5c3f1a43f0c6814b5bfcca153a97d2882179f31498ecea",
+        "hide_opening": "candidate:441a987269c3af84cc5c3f1a43f0c6814b5bfcca153a97d2882179f31498ecea",
+        "hide_both": "candidate:441a987269c3af84cc5c3f1a43f0c6814b5bfcca153a97d2882179f31498ecea"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202720/phase",
+      "repetition": 20,
+      "role": "selected",
+      "slot": 3,
+      "calls": [
+        "peg_opening"
+      ],
+      "conditions": {
+        "full": "candidate:54eb559af482be30a70bc56dab78159055d0539ead5c9ea1d456cb91277a4be7",
+        "hide_peg": "candidate:54eb559af482be30a70bc56dab78159055d0539ead5c9ea1d456cb91277a4be7",
+        "hide_opening": "candidate:673e7ec35ecc6e53c13e7dfbb053da908947f5b990d86d134b0bb6e9ad0e9fed",
+        "hide_both": "candidate:673e7ec35ecc6e53c13e7dfbb053da908947f5b990d86d134b0bb6e9ad0e9fed"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "repetition": 21,
+      "role": "selected",
+      "slot": 9,
+      "calls": [
+        "peg_opening",
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+        "hide_peg": "candidate:353df22586c763747bdf42cd0b44591e8ccacf5f456e46b027c625a0d48e4859",
+        "hide_opening": "candidate:a80fb6314f9ee11ad0b3d662a6b413df105af8a1fb2fb7ed9bfc115f8031cd34",
+        "hide_both": "candidate:ec6e384b4c6092bd866403bc9bf321999261248d5e1ec62235612253f3c58e4e"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "repetition": 21,
+      "role": "parent",
+      "slot": 8,
+      "calls": [
+        "peg_opening"
+      ],
+      "conditions": {
+        "full": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+        "hide_peg": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+        "hide_opening": "candidate:f7b2c00a34a0563940ee2240112e25022ae0f948a26ceaf47fe25e262c30b3ce",
+        "hide_both": "candidate:f7b2c00a34a0563940ee2240112e25022ae0f948a26ceaf47fe25e262c30b3ce"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/fresh",
+      "repetition": 21,
+      "role": "selected",
+      "slot": 4,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:5c8e1f23aa00d5148e5001292a15d9e9da5ea6be64cc5a444f40a946cd851da4",
+        "hide_peg": "candidate:5c8e1f23aa00d5148e5001292a15d9e9da5ea6be64cc5a444f40a946cd851da4",
+        "hide_opening": "candidate:5c8e1f23aa00d5148e5001292a15d9e9da5ea6be64cc5a444f40a946cd851da4",
+        "hide_both": "candidate:5c8e1f23aa00d5148e5001292a15d9e9da5ea6be64cc5a444f40a946cd851da4"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202722/phase",
+      "repetition": 22,
+      "role": "selected",
+      "slot": 10,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:1c7e9b5c87d4f426ef13e3c4085e98ed8bf64b0a53f469afaa393dd5bb5bdfa3",
+        "hide_peg": "candidate:1c7e9b5c87d4f426ef13e3c4085e98ed8bf64b0a53f469afaa393dd5bb5bdfa3",
+        "hide_opening": "candidate:1c7e9b5c87d4f426ef13e3c4085e98ed8bf64b0a53f469afaa393dd5bb5bdfa3",
+        "hide_both": "candidate:1c7e9b5c87d4f426ef13e3c4085e98ed8bf64b0a53f469afaa393dd5bb5bdfa3"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202722/fresh",
+      "repetition": 22,
+      "role": "selected",
+      "slot": 5,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:b93d628de0f4c11a2e4ff7ad8a02cd95d592e78ae5781d9b74790d4df4088efc",
+        "hide_peg": "candidate:b93d628de0f4c11a2e4ff7ad8a02cd95d592e78ae5781d9b74790d4df4088efc",
+        "hide_opening": "candidate:b93d628de0f4c11a2e4ff7ad8a02cd95d592e78ae5781d9b74790d4df4088efc",
+        "hide_both": "candidate:b93d628de0f4c11a2e4ff7ad8a02cd95d592e78ae5781d9b74790d4df4088efc"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202723/fresh",
+      "repetition": 23,
+      "role": "selected",
+      "slot": 9,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:8d150b17aca453565a767b571d8ba606fd4e6c570c58d1494e1203b0f14a5919",
+        "hide_peg": "candidate:8d150b17aca453565a767b571d8ba606fd4e6c570c58d1494e1203b0f14a5919",
+        "hide_opening": "candidate:8d150b17aca453565a767b571d8ba606fd4e6c570c58d1494e1203b0f14a5919",
+        "hide_both": "candidate:8d150b17aca453565a767b571d8ba606fd4e6c570c58d1494e1203b0f14a5919"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202723/phase",
+      "repetition": 23,
+      "role": "selected",
+      "slot": 6,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:eb4fcafb609dad4ab3a79a1345e65f6d34e5e9369e1ee9c0de18aa83b28a5e94",
+        "hide_peg": "candidate:eb4fcafb609dad4ab3a79a1345e65f6d34e5e9369e1ee9c0de18aa83b28a5e94",
+        "hide_opening": "candidate:eb4fcafb609dad4ab3a79a1345e65f6d34e5e9369e1ee9c0de18aa83b28a5e94",
+        "hide_both": "candidate:eb4fcafb609dad4ab3a79a1345e65f6d34e5e9369e1ee9c0de18aa83b28a5e94"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/phase",
+      "repetition": 24,
+      "role": "selected",
+      "slot": 7,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+        "hide_peg": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b",
+        "hide_opening": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+        "hide_both": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/phase",
+      "repetition": 24,
+      "role": "parent",
+      "slot": 6,
+      "calls": [
+        "track_peg"
+      ],
+      "conditions": {
+        "full": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+        "hide_peg": "candidate:6773a6f9458a90e2d15bfa477ee5f5fb03f8fec981c9535775f2f84cad918677",
+        "hide_opening": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+        "hide_both": "candidate:6773a6f9458a90e2d15bfa477ee5f5fb03f8fec981c9535775f2f84cad918677"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/fresh",
+      "repetition": 24,
+      "role": "selected",
+      "slot": 3,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:676b61895a95a4d563e7cf964435cc76eae956a5e526d8f89627cb0ba83fda38",
+        "hide_peg": "candidate:676b61895a95a4d563e7cf964435cc76eae956a5e526d8f89627cb0ba83fda38",
+        "hide_opening": "candidate:676b61895a95a4d563e7cf964435cc76eae956a5e526d8f89627cb0ba83fda38",
+        "hide_both": "candidate:676b61895a95a4d563e7cf964435cc76eae956a5e526d8f89627cb0ba83fda38"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202725/fresh",
+      "repetition": 25,
+      "role": "selected",
+      "slot": 6,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:bd5a5871bdc500bb1ebf83cf64df8e01e2bd024c4f82d5467488fa15bc397f15",
+        "hide_peg": "candidate:bd5a5871bdc500bb1ebf83cf64df8e01e2bd024c4f82d5467488fa15bc397f15",
+        "hide_opening": "candidate:bd5a5871bdc500bb1ebf83cf64df8e01e2bd024c4f82d5467488fa15bc397f15",
+        "hide_both": "candidate:bd5a5871bdc500bb1ebf83cf64df8e01e2bd024c4f82d5467488fa15bc397f15"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202725/phase",
+      "repetition": 25,
+      "role": "selected",
+      "slot": 7,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:cbb3f67021b090288d2467b721bb1efcd5e7477fcde78023b02b979e19ef21c3",
+        "hide_peg": "candidate:cbb3f67021b090288d2467b721bb1efcd5e7477fcde78023b02b979e19ef21c3",
+        "hide_opening": "candidate:cbb3f67021b090288d2467b721bb1efcd5e7477fcde78023b02b979e19ef21c3",
+        "hide_both": "candidate:cbb3f67021b090288d2467b721bb1efcd5e7477fcde78023b02b979e19ef21c3"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202726/fresh",
+      "repetition": 26,
+      "role": "selected",
+      "slot": 1,
+      "calls": [
+        "peg_opening"
+      ],
+      "conditions": {
+        "full": "candidate:60b64c923672cbef2fd45ce58aa6b51329ce74927000033273363f170e379d98",
+        "hide_peg": "candidate:60b64c923672cbef2fd45ce58aa6b51329ce74927000033273363f170e379d98",
+        "hide_opening": "candidate:1c74144a2f29e3fdd0467fc7e02854666dca5660aa4c4afa5b4e1951993cec9e",
+        "hide_both": "candidate:1c74144a2f29e3fdd0467fc7e02854666dca5660aa4c4afa5b4e1951993cec9e"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202726/phase",
+      "repetition": 26,
+      "role": "selected",
+      "slot": 1,
+      "calls": [
+        "peg_opening"
+      ],
+      "conditions": {
+        "full": "candidate:60b64c923672cbef2fd45ce58aa6b51329ce74927000033273363f170e379d98",
+        "hide_peg": "candidate:60b64c923672cbef2fd45ce58aa6b51329ce74927000033273363f170e379d98",
+        "hide_opening": "candidate:1c74144a2f29e3fdd0467fc7e02854666dca5660aa4c4afa5b4e1951993cec9e",
+        "hide_both": "candidate:1c74144a2f29e3fdd0467fc7e02854666dca5660aa4c4afa5b4e1951993cec9e"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202727/fresh",
+      "repetition": 27,
+      "role": "selected",
+      "slot": 1,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+        "hide_peg": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+        "hide_opening": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+        "hide_both": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202727/phase",
+      "repetition": 27,
+      "role": "selected",
+      "slot": 1,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+        "hide_peg": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+        "hide_opening": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+        "hide_both": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202728/fresh",
+      "repetition": 28,
+      "role": "selected",
+      "slot": 1,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+        "hide_peg": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+        "hide_opening": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+        "hide_both": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202728/phase",
+      "repetition": 28,
+      "role": "selected",
+      "slot": 1,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+        "hide_peg": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+        "hide_opening": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+        "hide_both": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202729/phase",
+      "repetition": 29,
+      "role": "selected",
+      "slot": 3,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:fad984548443267dd406f867f9ab98542cdbdb79449bde9fef0137c99d4b4dd7",
+        "hide_peg": "candidate:fad984548443267dd406f867f9ab98542cdbdb79449bde9fef0137c99d4b4dd7",
+        "hide_opening": "candidate:fad984548443267dd406f867f9ab98542cdbdb79449bde9fef0137c99d4b4dd7",
+        "hide_both": "candidate:fad984548443267dd406f867f9ab98542cdbdb79449bde9fef0137c99d4b4dd7"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202729/fresh",
+      "repetition": 29,
+      "role": "selected",
+      "slot": 8,
+      "calls": [],
+      "conditions": {
+        "full": "candidate:4301c7e55dd35c7ea8781c0bd6187e606c45fe80a177ff1616fe7b410144e7c7",
+        "hide_peg": "candidate:4301c7e55dd35c7ea8781c0bd6187e606c45fe80a177ff1616fe7b410144e7c7",
+        "hide_opening": "candidate:4301c7e55dd35c7ea8781c0bd6187e606c45fe80a177ff1616fe7b410144e7c7",
+        "hide_both": "candidate:4301c7e55dd35c7ea8781c0bd6187e606c45fe80a177ff1616fe7b410144e7c7"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202730/phase",
+      "repetition": 30,
+      "role": "selected",
+      "slot": 3,
+      "calls": [
+        "peg_opening"
+      ],
+      "conditions": {
+        "full": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "hide_peg": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "hide_opening": "candidate:afbe45b59c2b13e02f1bc58344886b9721bd8a220b710a1ac49e54c72f99ad3e",
+        "hide_both": "candidate:afbe45b59c2b13e02f1bc58344886b9721bd8a220b710a1ac49e54c72f99ad3e"
+      }
+    },
+    {
+      "job": "PegInsertionSide-v1/202730/fresh",
+      "repetition": 30,
+      "role": "selected",
+      "slot": 3,
+      "calls": [
+        "peg_opening"
+      ],
+      "conditions": {
+        "full": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "hide_peg": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "hide_opening": "candidate:afbe45b59c2b13e02f1bc58344886b9721bd8a220b710a1ac49e54c72f99ad3e",
+        "hide_both": "candidate:afbe45b59c2b13e02f1bc58344886b9721bd8a220b710a1ac49e54c72f99ad3e"
+      }
+    }
+  ],
+  "schedule": [
+    {
+      "job": "PegInsertionSide-v1/202722/fresh",
+      "source_slot": 5,
+      "original": "candidate:b93d628de0f4c11a2e4ff7ad8a02cd95d592e78ae5781d9b74790d4df4088efc",
+      "condition": "full",
+      "policy": "candidate:b93d628de0f4c11a2e4ff7ad8a02cd95d592e78ae5781d9b74790d4df4088efc",
+      "slot": 1
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "source_slot": 8,
+      "original": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+      "condition": "hide_opening",
+      "policy": "candidate:f7b2c00a34a0563940ee2240112e25022ae0f948a26ceaf47fe25e262c30b3ce",
+      "slot": 2
+    },
+    {
+      "job": "PegInsertionSide-v1/202701/phase",
+      "source_slot": 3,
+      "original": "candidate:e3cddc50210ca0723f1bc03e876425997135cd5d41b1cce8786106585d46f661",
+      "condition": "full",
+      "policy": "candidate:e3cddc50210ca0723f1bc03e876425997135cd5d41b1cce8786106585d46f661",
+      "slot": 3
+    },
+    {
+      "job": "PegInsertionSide-v1/202711/fresh",
+      "source_slot": 6,
+      "original": "candidate:a3ff0115a95b8973723f1a07dbac9354f6aa0c895e8e23ac1a0c23e40d11e838",
+      "condition": "full",
+      "policy": "candidate:a3ff0115a95b8973723f1a07dbac9354f6aa0c895e8e23ac1a0c23e40d11e838",
+      "slot": 4
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/phase",
+      "source_slot": 4,
+      "original": "candidate:7aa86860d0a9fc19712b538db817ee21f98a5a6488eeee6ce8a82af748b9ab94",
+      "condition": "full",
+      "policy": "candidate:7aa86860d0a9fc19712b538db817ee21f98a5a6488eeee6ce8a82af748b9ab94",
+      "slot": 5
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/fresh",
+      "source_slot": 6,
+      "original": "candidate:6844590025c8de89f707c520f5b06e0e984327bcbc47e407909610457a3f6d1f",
+      "condition": "hide_peg",
+      "policy": "candidate:47639d8ddba11edf75710d4e0d8fa4a3a911bfcadf7e0badd9ff529a8c3bdb6c",
+      "slot": 6
+    },
+    {
+      "job": "PegInsertionSide-v1/202708/phase",
+      "source_slot": 3,
+      "original": "candidate:d5aa8c72b52031aa0a44d1620f8044e67204e9858b11b0c7e3eea638028670a3",
+      "condition": "full",
+      "policy": "candidate:d5aa8c72b52031aa0a44d1620f8044e67204e9858b11b0c7e3eea638028670a3",
+      "slot": 7
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/phase",
+      "source_slot": 7,
+      "original": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "condition": "hide_both",
+      "policy": "candidate:74d735ba8970885a365b446f08bc7e5ccd1818af393d11b3287e565a721d98c2",
+      "slot": 8
+    },
+    {
+      "job": "PegInsertionSide-v1/202712/fresh",
+      "source_slot": 9,
+      "original": "candidate:3740539c39327b364f39267015fe75d9a40ceb19e8dbf4a3a7310ada75cfe69d",
+      "condition": "hide_peg",
+      "policy": "candidate:06863044e866e1ec05d6a5bd96e51a99936e6d02c26e06ab7f715b9352380899",
+      "slot": 9
+    },
+    {
+      "job": "PegInsertionSide-v1/202715/phase",
+      "source_slot": 3,
+      "original": "candidate:8bf94de2b79f1d909eaf0ba4be4d17c417eb0e190ab83e10ba728349dba12115",
+      "condition": "full",
+      "policy": "candidate:8bf94de2b79f1d909eaf0ba4be4d17c417eb0e190ab83e10ba728349dba12115",
+      "slot": 10
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/phase",
+      "source_slot": 7,
+      "original": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "condition": "hide_opening",
+      "policy": "candidate:f62c818f4f9c77fae2f6a4f315f2b4038bf0fd329838d26c133bf8fe595f8159",
+      "slot": 11
+    },
+    {
+      "job": "PegInsertionSide-v1/202720/fresh",
+      "source_slot": 6,
+      "original": "candidate:441a987269c3af84cc5c3f1a43f0c6814b5bfcca153a97d2882179f31498ecea",
+      "condition": "full",
+      "policy": "candidate:441a987269c3af84cc5c3f1a43f0c6814b5bfcca153a97d2882179f31498ecea",
+      "slot": 12
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/phase",
+      "source_slot": 6,
+      "original": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "condition": "full",
+      "policy": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "slot": 13
+    },
+    {
+      "job": "PegInsertionSide-v1/202723/phase",
+      "source_slot": 6,
+      "original": "candidate:eb4fcafb609dad4ab3a79a1345e65f6d34e5e9369e1ee9c0de18aa83b28a5e94",
+      "condition": "full",
+      "policy": "candidate:eb4fcafb609dad4ab3a79a1345e65f6d34e5e9369e1ee9c0de18aa83b28a5e94",
+      "slot": 14
+    },
+    {
+      "job": "PegInsertionSide-v1/202713/fresh",
+      "source_slot": 2,
+      "original": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+      "condition": "full",
+      "policy": "candidate:a127143931c37aa4902dbf52219f319dad9cbac046166c15e0933914c421f7e2",
+      "slot": 15
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/fresh",
+      "source_slot": 4,
+      "original": "candidate:5c8e1f23aa00d5148e5001292a15d9e9da5ea6be64cc5a444f40a946cd851da4",
+      "condition": "full",
+      "policy": "candidate:5c8e1f23aa00d5148e5001292a15d9e9da5ea6be64cc5a444f40a946cd851da4",
+      "slot": 16
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/phase",
+      "source_slot": 5,
+      "original": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+      "condition": "hide_peg",
+      "policy": "candidate:e4e647954c85ceae042e15b037695b6b11f84d944b5ac9322b6d5f8c0cead70b",
+      "slot": 17
+    },
+    {
+      "job": "PegInsertionSide-v1/202730/phase",
+      "source_slot": 3,
+      "original": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+      "condition": "hide_opening",
+      "policy": "candidate:afbe45b59c2b13e02f1bc58344886b9721bd8a220b710a1ac49e54c72f99ad3e",
+      "slot": 18
+    },
+    {
+      "job": "PegInsertionSide-v1/202701/fresh",
+      "source_slot": 5,
+      "original": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936",
+      "condition": "full",
+      "policy": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936",
+      "slot": 19
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/fresh",
+      "source_slot": 3,
+      "original": "candidate:676b61895a95a4d563e7cf964435cc76eae956a5e526d8f89627cb0ba83fda38",
+      "condition": "full",
+      "policy": "candidate:676b61895a95a4d563e7cf964435cc76eae956a5e526d8f89627cb0ba83fda38",
+      "slot": 20
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/phase",
+      "source_slot": 1,
+      "original": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+      "condition": "full",
+      "policy": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+      "slot": 21
+    },
+    {
+      "job": "PegInsertionSide-v1/202709/phase",
+      "source_slot": 10,
+      "original": "candidate:ba654ce0689383bbd14b8340ae3c0b4ca81eeda59013e2bbd8e2c371584b8303",
+      "condition": "full",
+      "policy": "candidate:ba654ce0689383bbd14b8340ae3c0b4ca81eeda59013e2bbd8e2c371584b8303",
+      "slot": 22
+    },
+    {
+      "job": "PegInsertionSide-v1/202711/phase",
+      "source_slot": 5,
+      "original": "candidate:17e2bcc9fe5478c5935da8f3a8e5e1e6ad99bbe8385dcb30d7333e7d297f2eed",
+      "condition": "hide_peg",
+      "policy": "candidate:be3615a8d92b5a5ca06b5996116da2e89e9b1ecd84e3ad1f1046af24435c3d53",
+      "slot": 23
+    },
+    {
+      "job": "PegInsertionSide-v1/202709/fresh",
+      "source_slot": 4,
+      "original": "candidate:51905cff94ff7bf42b834d776804c8c79f80dc52a87812a54a6a39c99c0e3e49",
+      "condition": "full",
+      "policy": "candidate:51905cff94ff7bf42b834d776804c8c79f80dc52a87812a54a6a39c99c0e3e49",
+      "slot": 24
+    },
+    {
+      "job": "PegInsertionSide-v1/202703/fresh",
+      "source_slot": 3,
+      "original": "candidate:f2e808eb473b25d6ff0cd0add92c0fd8ef5bd6ef86402d33936e28fe418b4715",
+      "condition": "hide_peg",
+      "policy": "candidate:f232bba43f3cdcd7af7c702f4a8425561293e9073dad9f10ed1b2f97dddacb80",
+      "slot": 25
+    },
+    {
+      "job": "PegInsertionSide-v1/202730/phase",
+      "source_slot": 3,
+      "original": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+      "condition": "full",
+      "policy": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+      "slot": 26
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/fresh",
+      "source_slot": 6,
+      "original": "candidate:6844590025c8de89f707c520f5b06e0e984327bcbc47e407909610457a3f6d1f",
+      "condition": "full",
+      "policy": "candidate:6844590025c8de89f707c520f5b06e0e984327bcbc47e407909610457a3f6d1f",
+      "slot": 27
+    },
+    {
+      "job": "PegInsertionSide-v1/202719/phase",
+      "source_slot": 5,
+      "original": "candidate:fb3e4726afe956d307b676fd23d7f61558af31e32fac1e577cb15050ada85108",
+      "condition": "full",
+      "policy": "candidate:fb3e4726afe956d307b676fd23d7f61558af31e32fac1e577cb15050ada85108",
+      "slot": 28
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/phase",
+      "source_slot": 7,
+      "original": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "condition": "hide_peg",
+      "policy": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b",
+      "slot": 29
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "source_slot": 9,
+      "original": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "condition": "hide_both",
+      "policy": "candidate:ec6e384b4c6092bd866403bc9bf321999261248d5e1ec62235612253f3c58e4e",
+      "slot": 30
+    },
+    {
+      "job": "PegInsertionSide-v1/202714/fresh",
+      "source_slot": 1,
+      "original": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+      "condition": "full",
+      "policy": "candidate:28a0c0df684257a327cfa03667dd945c1acbf3ef212a92c0b9ee0472cde1fad6",
+      "slot": 31
+    },
+    {
+      "job": "PegInsertionSide-v1/202712/phase",
+      "source_slot": 8,
+      "original": "candidate:47e70eeedd00d7a9b86d6ed649f6803a17bdfe84de12923af1ffde81acbf4e33",
+      "condition": "full",
+      "policy": "candidate:47e70eeedd00d7a9b86d6ed649f6803a17bdfe84de12923af1ffde81acbf4e33",
+      "slot": 32
+    },
+    {
+      "job": "PegInsertionSide-v1/202705/fresh",
+      "source_slot": 7,
+      "original": "candidate:d46f24c3d96894b09ac69a24e537f11a04cb14fac19cc5b7e384fa2949eb2519",
+      "condition": "hide_peg",
+      "policy": "candidate:58a5ea0dea3aa1e4751c57b8dc956e2ccbd5b3f0eb8a5e09976711cfdbc244ff",
+      "slot": 33
+    },
+    {
+      "job": "PegInsertionSide-v1/202704/fresh",
+      "source_slot": 5,
+      "original": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+      "condition": "full",
+      "policy": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+      "slot": 34
+    },
+    {
+      "job": "PegInsertionSide-v1/202711/phase",
+      "source_slot": 5,
+      "original": "candidate:17e2bcc9fe5478c5935da8f3a8e5e1e6ad99bbe8385dcb30d7333e7d297f2eed",
+      "condition": "full",
+      "policy": "candidate:17e2bcc9fe5478c5935da8f3a8e5e1e6ad99bbe8385dcb30d7333e7d297f2eed",
+      "slot": 35
+    },
+    {
+      "job": "PegInsertionSide-v1/202716/fresh",
+      "source_slot": 2,
+      "original": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+      "condition": "full",
+      "policy": "candidate:8f5d7061fdbf8b29cf947c316ecec8482b3275356450f4813f59594afeedd406",
+      "slot": 36
+    },
+    {
+      "job": "PegInsertionSide-v1/202705/fresh",
+      "source_slot": 7,
+      "original": "candidate:d46f24c3d96894b09ac69a24e537f11a04cb14fac19cc5b7e384fa2949eb2519",
+      "condition": "full",
+      "policy": "candidate:d46f24c3d96894b09ac69a24e537f11a04cb14fac19cc5b7e384fa2949eb2519",
+      "slot": 37
+    },
+    {
+      "job": "PegInsertionSide-v1/202722/phase",
+      "source_slot": 10,
+      "original": "candidate:1c7e9b5c87d4f426ef13e3c4085e98ed8bf64b0a53f469afaa393dd5bb5bdfa3",
+      "condition": "full",
+      "policy": "candidate:1c7e9b5c87d4f426ef13e3c4085e98ed8bf64b0a53f469afaa393dd5bb5bdfa3",
+      "slot": 38
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "source_slot": 9,
+      "original": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "condition": "hide_opening",
+      "policy": "candidate:a80fb6314f9ee11ad0b3d662a6b413df105af8a1fb2fb7ed9bfc115f8031cd34",
+      "slot": 39
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/fresh",
+      "source_slot": 6,
+      "original": "candidate:81cae0311d894948d044bb6ee93311cc480e1e04dac46f4c7d86d2d71c0175f7",
+      "condition": "full",
+      "policy": "candidate:81cae0311d894948d044bb6ee93311cc480e1e04dac46f4c7d86d2d71c0175f7",
+      "slot": 40
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/phase",
+      "source_slot": 6,
+      "original": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "condition": "hide_peg",
+      "policy": "candidate:6773a6f9458a90e2d15bfa477ee5f5fb03f8fec981c9535775f2f84cad918677",
+      "slot": 41
+    },
+    {
+      "job": "PegInsertionSide-v1/202703/fresh",
+      "source_slot": 3,
+      "original": "candidate:f2e808eb473b25d6ff0cd0add92c0fd8ef5bd6ef86402d33936e28fe418b4715",
+      "condition": "hide_opening",
+      "policy": "candidate:07cbeebc9c8c3d77ee03d1705c16dbd650f4687a1123559a09eb28a79fe67111",
+      "slot": 42
+    },
+    {
+      "job": "PegInsertionSide-v1/202704/phase",
+      "source_slot": 7,
+      "original": "candidate:613eefa2fdb5481d2f1c83b16c368b011603386cb189005ef7e7b8e339327c4c",
+      "condition": "full",
+      "policy": "candidate:613eefa2fdb5481d2f1c83b16c368b011603386cb189005ef7e7b8e339327c4c",
+      "slot": 43
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/fresh",
+      "source_slot": 2,
+      "original": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+      "condition": "full",
+      "policy": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+      "slot": 44
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "source_slot": 8,
+      "original": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+      "condition": "full",
+      "policy": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+      "slot": 45
+    },
+    {
+      "job": "PegInsertionSide-v1/202712/fresh",
+      "source_slot": 9,
+      "original": "candidate:3740539c39327b364f39267015fe75d9a40ceb19e8dbf4a3a7310ada75cfe69d",
+      "condition": "full",
+      "policy": "candidate:3740539c39327b364f39267015fe75d9a40ceb19e8dbf4a3a7310ada75cfe69d",
+      "slot": 46
+    },
+    {
+      "job": "PegInsertionSide-v1/202703/fresh",
+      "source_slot": 3,
+      "original": "candidate:f2e808eb473b25d6ff0cd0add92c0fd8ef5bd6ef86402d33936e28fe418b4715",
+      "condition": "full",
+      "policy": "candidate:f2e808eb473b25d6ff0cd0add92c0fd8ef5bd6ef86402d33936e28fe418b4715",
+      "slot": 47
+    },
+    {
+      "job": "PegInsertionSide-v1/202726/fresh",
+      "source_slot": 1,
+      "original": "candidate:60b64c923672cbef2fd45ce58aa6b51329ce74927000033273363f170e379d98",
+      "condition": "hide_opening",
+      "policy": "candidate:1c74144a2f29e3fdd0467fc7e02854666dca5660aa4c4afa5b4e1951993cec9e",
+      "slot": 48
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/phase",
+      "source_slot": 5,
+      "original": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+      "condition": "full",
+      "policy": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+      "slot": 49
+    },
+    {
+      "job": "PegInsertionSide-v1/202712/phase",
+      "source_slot": 8,
+      "original": "candidate:47e70eeedd00d7a9b86d6ed649f6803a17bdfe84de12923af1ffde81acbf4e33",
+      "condition": "hide_opening",
+      "policy": "candidate:ee825ebaa18f49ac85f17a301a826168273a756e2161e0c3af3db7d5ab61c9de",
+      "slot": 50
+    },
+    {
+      "job": "PegInsertionSide-v1/202729/fresh",
+      "source_slot": 8,
+      "original": "candidate:4301c7e55dd35c7ea8781c0bd6187e606c45fe80a177ff1616fe7b410144e7c7",
+      "condition": "full",
+      "policy": "candidate:4301c7e55dd35c7ea8781c0bd6187e606c45fe80a177ff1616fe7b410144e7c7",
+      "slot": 51
+    },
+    {
+      "job": "PegInsertionSide-v1/202720/phase",
+      "source_slot": 3,
+      "original": "candidate:54eb559af482be30a70bc56dab78159055d0539ead5c9ea1d456cb91277a4be7",
+      "condition": "hide_opening",
+      "policy": "candidate:673e7ec35ecc6e53c13e7dfbb053da908947f5b990d86d134b0bb6e9ad0e9fed",
+      "slot": 52
+    },
+    {
+      "job": "PegInsertionSide-v1/202705/phase",
+      "source_slot": 5,
+      "original": "candidate:1e9b8649493f47f96c98fbe4163e28ddfa28f4221f2fce7abb87c57d9094521d",
+      "condition": "full",
+      "policy": "candidate:1e9b8649493f47f96c98fbe4163e28ddfa28f4221f2fce7abb87c57d9094521d",
+      "slot": 53
+    },
+    {
+      "job": "PegInsertionSide-v1/202715/fresh",
+      "source_slot": 7,
+      "original": "candidate:aeaeef2372e4b22e6e5fde69b01f1dedac05335a1a4967f847d840bf342e2052",
+      "condition": "full",
+      "policy": "candidate:aeaeef2372e4b22e6e5fde69b01f1dedac05335a1a4967f847d840bf342e2052",
+      "slot": 54
+    },
+    {
+      "job": "PegInsertionSide-v1/202706/fresh",
+      "source_slot": 2,
+      "original": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+      "condition": "full",
+      "policy": "candidate:330540a8edf7d4962b4797055cdd6811a5906ccc203aa8c51edb57e2280520e1",
+      "slot": 55
+    },
+    {
+      "job": "PegInsertionSide-v1/202727/fresh",
+      "source_slot": 1,
+      "original": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+      "condition": "full",
+      "policy": "candidate:32816ee0eac5c0ccd5e89e5493f4de4fead46cedfab5b3feddd0123ab0e33b83",
+      "slot": 56
+    },
+    {
+      "job": "PegInsertionSide-v1/202703/fresh",
+      "source_slot": 3,
+      "original": "candidate:f2e808eb473b25d6ff0cd0add92c0fd8ef5bd6ef86402d33936e28fe418b4715",
+      "condition": "hide_both",
+      "policy": "candidate:840f28c387ebdef57dc734275ef8086dc605b71b84e8291152b17d753153fd20",
+      "slot": 57
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/phase",
+      "source_slot": 7,
+      "original": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "condition": "full",
+      "policy": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "slot": 58
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "source_slot": 9,
+      "original": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "condition": "hide_peg",
+      "policy": "candidate:353df22586c763747bdf42cd0b44591e8ccacf5f456e46b027c625a0d48e4859",
+      "slot": 59
+    },
+    {
+      "job": "PegInsertionSide-v1/202720/phase",
+      "source_slot": 3,
+      "original": "candidate:54eb559af482be30a70bc56dab78159055d0539ead5c9ea1d456cb91277a4be7",
+      "condition": "full",
+      "policy": "candidate:54eb559af482be30a70bc56dab78159055d0539ead5c9ea1d456cb91277a4be7",
+      "slot": 60
+    },
+    {
+      "job": "PegInsertionSide-v1/202702/phase",
+      "source_slot": 2,
+      "original": "candidate:be0e88a1e89f852339b6d6d091bce1d18c3da3cda75a4aa46b2fd9e997827f9e",
+      "condition": "full",
+      "policy": "candidate:be0e88a1e89f852339b6d6d091bce1d18c3da3cda75a4aa46b2fd9e997827f9e",
+      "slot": 61
+    },
+    {
+      "job": "PegInsertionSide-v1/202719/fresh",
+      "source_slot": 7,
+      "original": "candidate:457c5ff5d59b47dc937b59bf7deb50412c998f70fb29a00a83dedd462e3c0ce0",
+      "condition": "full",
+      "policy": "candidate:457c5ff5d59b47dc937b59bf7deb50412c998f70fb29a00a83dedd462e3c0ce0",
+      "slot": 62
+    },
+    {
+      "job": "PegInsertionSide-v1/202708/phase",
+      "source_slot": 3,
+      "original": "candidate:d5aa8c72b52031aa0a44d1620f8044e67204e9858b11b0c7e3eea638028670a3",
+      "condition": "hide_peg",
+      "policy": "candidate:36e0237e1833da31a19ace3432c021d86b3ed30dd218186896d118ac1874acd3",
+      "slot": 63
+    },
+    {
+      "job": "PegInsertionSide-v1/202718/phase",
+      "source_slot": 2,
+      "original": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+      "condition": "full",
+      "policy": "candidate:7df211067d1cc04490cceed686e3fac7cb8293d5bbcec5b7d216a03f1d359b31",
+      "slot": 64
+    },
+    {
+      "job": "PegInsertionSide-v1/202723/fresh",
+      "source_slot": 9,
+      "original": "candidate:8d150b17aca453565a767b571d8ba606fd4e6c570c58d1494e1203b0f14a5919",
+      "condition": "full",
+      "policy": "candidate:8d150b17aca453565a767b571d8ba606fd4e6c570c58d1494e1203b0f14a5919",
+      "slot": 65
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/phase",
+      "source_slot": 4,
+      "original": "candidate:7aa86860d0a9fc19712b538db817ee21f98a5a6488eeee6ce8a82af748b9ab94",
+      "condition": "hide_peg",
+      "policy": "candidate:e43d21f5ded38b923240a77cf27e51329515236e09a81ae3c70971740a8c598b",
+      "slot": 66
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/phase",
+      "source_slot": 5,
+      "original": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+      "condition": "hide_peg",
+      "policy": "candidate:ba18ec4910e96923193522bb60b95e0b4308a04d1f2690a9750a94c42b190769",
+      "slot": 67
+    },
+    {
+      "job": "PegInsertionSide-v1/202707/phase",
+      "source_slot": 7,
+      "original": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "condition": "hide_peg",
+      "policy": "candidate:149d04ad0fcfd6d783cecff520e9038f7770911dfdae446035dc29795a8a1e98",
+      "slot": 68
+    },
+    {
+      "job": "PegInsertionSide-v1/202725/fresh",
+      "source_slot": 6,
+      "original": "candidate:bd5a5871bdc500bb1ebf83cf64df8e01e2bd024c4f82d5467488fa15bc397f15",
+      "condition": "full",
+      "policy": "candidate:bd5a5871bdc500bb1ebf83cf64df8e01e2bd024c4f82d5467488fa15bc397f15",
+      "slot": 69
+    },
+    {
+      "job": "PegInsertionSide-v1/202728/fresh",
+      "source_slot": 1,
+      "original": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+      "condition": "full",
+      "policy": "candidate:89b514efd572b352100ebf1ef91e3762824c0b4ac1b9822ed55ddaac8972b9e6",
+      "slot": 70
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "source_slot": 9,
+      "original": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "condition": "full",
+      "policy": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "slot": 71
+    },
+    {
+      "job": "PegInsertionSide-v1/202729/phase",
+      "source_slot": 3,
+      "original": "candidate:fad984548443267dd406f867f9ab98542cdbdb79449bde9fef0137c99d4b4dd7",
+      "condition": "full",
+      "policy": "candidate:fad984548443267dd406f867f9ab98542cdbdb79449bde9fef0137c99d4b4dd7",
+      "slot": 72
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/phase",
+      "source_slot": 5,
+      "original": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+      "condition": "full",
+      "policy": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+      "slot": 73
+    },
+    {
+      "job": "PegInsertionSide-v1/202725/phase",
+      "source_slot": 7,
+      "original": "candidate:cbb3f67021b090288d2467b721bb1efcd5e7477fcde78023b02b979e19ef21c3",
+      "condition": "full",
+      "policy": "candidate:cbb3f67021b090288d2467b721bb1efcd5e7477fcde78023b02b979e19ef21c3",
+      "slot": 74
+    },
+    {
+      "job": "PegInsertionSide-v1/202726/fresh",
+      "source_slot": 1,
+      "original": "candidate:60b64c923672cbef2fd45ce58aa6b51329ce74927000033273363f170e379d98",
+      "condition": "full",
+      "policy": "candidate:60b64c923672cbef2fd45ce58aa6b51329ce74927000033273363f170e379d98",
+      "slot": 75
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/phase",
+      "source_slot": 7,
+      "original": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "condition": "full",
+      "policy": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "slot": 76
+    },
+    {
+      "job": "PegInsertionSide-v1/202702/fresh",
+      "source_slot": 10,
+      "original": "candidate:532035d3a7069510fe1afa595dbfdc0b6a055b85f2c6f77504e4f2da1d416a6b",
+      "condition": "full",
+      "policy": "candidate:532035d3a7069510fe1afa595dbfdc0b6a055b85f2c6f77504e4f2da1d416a6b",
+      "slot": 77
+    }
+  ],
+  "max_requests": 0,
+  "max_episodes": 8400,
+  "episodes": 8316,
+  "checksum": "72dcb4968c1a0a6bbfb94bbbd7201c851b7f18c936bff6a51d84229bc95be03f"
+}
