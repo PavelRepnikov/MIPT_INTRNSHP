@@ -59,3 +59,9 @@ At `b67a95a`, NVIDIA Xid 69 affected a worker on `ProceduralKits-v1/203715/phase
 ## 14 December 2026 UTC, 23:08 graphics interruption
 
 At `26dbcf7` the same B search on `ProceduralKits-v1/203715` was interrupted again at slot 8 by Xid 69. The last completed entry was **17259**, head `487e49cf5fd195ea30769c953887bc4fff73df74963bb8d3de98758f6776903e`, with a pending scene reservation. The reply and source were durable. The sixth record (`254112316`) was missing. Retain the first five and count the last two as discarded compute. We preserved a copy and checked kernel, process and journal status and staged digests before stopping the hung worker. No validation or test assignment had run. We resumed with the original settings and no retry credit. The two interruptions reduce opportunities in this single search. The sensitivity analysis counts it as one affected search.
+
+## 15 December 2026 UTC, 00:30 graphics interruption
+
+At `727d424`, Xid 69 affected a worker in `ProceduralKits-v1/203721/phase` slot 4 after 225 complete searches. Entry **24118** had head `66b4c2b9fc5052c8dbc3a19bdd1b0826b70f886cc76ab500e6e2d919adabc063` and a pending reservation. We preserved a copy and inspected kernel messages, the worker state, staged digests and the dispatch order. No validation or test assignment had run. The seventh scene (`180014256`) was missing. The response, source and six earlier scenes are durable. Discard the eighth scene, charge the loss to B and resume the original journal after terminating the stalled process.
+
+Among these first seven graphics errors, six came within the first five kit batches after switching task or restarting the process. This retrospective pattern is a reason to stress-test repeated scene construction and backend changes on development inputs. It does not establish a renderer bug or independence from the programs. No collection setting or score was changed.
