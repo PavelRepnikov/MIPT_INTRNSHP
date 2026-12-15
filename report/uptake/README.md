@@ -1,0 +1,24 @@
+# Which generated programs benefit from measuring the held peg?
+
+**Post hoc extension, 15 December 2026 UTC.** We designed this check after examining the [selected-program intervention](../refit/RESULTS.md), before collecting either half of the new [validation study](../race/README.md). That intervention isolated a dependence on the estimated pose of the held peg in four selected programs. It did not cover proposals discarded by the search. If the behavior was more common, a search could benefit from recognizing it. If even discarded programs rarely benefit, the coding agent may need more informative feedback on what to correct.
+
+## Known evidence and open question
+
+We counted direct `robot.track_peg` calls inside `place` in the generated Python syntax trees. Phase-only evolution (B) produced 84 such proposals out of 260 evaluated. Fresh sampling (E) produced 30 of 242. The counts give a misleading impression of reach. In **both methods** exactly 19 of the 30 archives contain a call. Some edits preserve an existing call. Source text cannot establish that the call ran, returned an estimate or affected a command.
+
+We predict that more B searches than E searches contain at least one program with a positive net change in native success attributable to the availability of this estimate. This is a question about fixed archives. The best observed change among several attempts can be optimistic. No program is selected for deployment from these differences.
+
+## Paired observations
+
+1. Include every evaluated proposal from all 60 B and E peg searches. Preserve every founder, generated revision, eligible repair and selected slot. Use the same immutable program hash and method labels as the [validation archive](../race/plan.json).
+2. Use **all 40 peg layouts** from that development experiment. The unmodified version uses its original execution, including missing attempts and runtime failures. Do not mix in scores from the registered validation or test panels. This analysis shares trajectories with the validation experiment.
+3. For each of the 108 distinct sources with a direct call in placement, evaluate one additional version with the held-peg result hidden. Reuse the [previous mechanical transformation](../refit_plan.py), which evaluates the call but returns `None`. Leave the measured opening, original perception, driver and every other function unchanged. Where the source is unchanged, reuse the original full execution. Shuffle the 108 masked versions with Python `Random(2026121507)`.
+4. Collect **4,320 additional simulator assignments** after the validation archive is sealed, in a separate journal with the original worker restrictions, 100-command horizon and identical public reset bytes. Stop if the initial physical state, common action prefix states or matched reset differ. Use no new language model requests. Neither the controls, results nor rankings of the validation experiment can change. Record missing attempts as losses without retrying. Count action changes on recorded pairs only. Report errors, gains, losses and missing pairs to distinguish a broken fallback from a useful control correction.
+
+## Readouts fixed before collection
+
+For each method, count independent searches containing a direct call, a program with a changed action sequence on any layout, and a program with more full than masked native wins. The main diagnostic is the paired B minus E difference in the last indicator. Show the individual repetitions and signs. As a sensitivity, also require a net advantage of at least four of 40 wins. Compare these counts with programs actually selected by the original job. A search with no direct call has a zero paired change by construction.
+
+Report counts of changed action sequences, full-only and masked-only wins, errors, lifts and entries. Include a separate summary for distinct sources, without counting shared proposals twice. For an equal-weight comparison, average the full-minus-masked difference across **all** evaluated proposals in each search, including those with no syntactic change, then use matched repetitions. Report nominal paired intervals, sign counts and leave-one-out ranges using the [development estimator](../rank_eval.py). The repeated use of the same scenes precludes interpreting individual trials as independent samples.
+
+For every evaluated phase-only placement edit, group by whether it introduced a call, retained one, removed one or had none. Compare the child with the immediate anchor on these same layouts both with and without the measurement, counting the anchor again if it was edited twice. This decomposes a program-level difference. It cannot say which changes another language model invocation would generate. A new search experiment would need new programs and a reserved evaluation panel.
