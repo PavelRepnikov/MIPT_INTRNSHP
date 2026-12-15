@@ -111,3 +111,9 @@ At `6d6e144` a Vulkan device loss and Xid 69 ended the process after 236 complet
 ## 15 December 2026 UTC, 05:10 validation interruption
 
 At `696cb73` a further Vulkan device loss and Xid 69 occurred at `ProceduralKits-v1/203722/clearance` checkpoint 5, batch 0. The process exited after 237 complete validation jobs. We preserved a copy at entry **9717**, head `db92cdc2ec419874e30e66957a1dbd671d0ef4006dec40d0ecba89b7f97518a0`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order and record digests. No validation outcomes were examined and neither selection nor test had started. Keep all seven records and score the missing second (`928551924`) as a loss to C. Resume the original journal without replacing the trial. B and C both lost one trial at this checkpoint on different layouts.
+
+## 15 December 2026 UTC, 05:19 validation interruption
+
+At `7d34cd3` Xid 69 affected a child on `ProceduralKits-v1/203724/random` checkpoint 5, batch 16, after 255 complete validation jobs. We preserved a copy at entry **10471**, head `38062afadae76b3a4997c8e864cfe10712925b6a35182042dad560ec608aacd2`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order and record digests. No validation outcomes were examined. We stopped only the stalled worker after about 45 seconds. Keep all three available records in this four-scene batch and score the missing second (`1769975974`) as a loss to D. Resume the original journal without replacing the trial.
+
+References to pending selection in the validation incident log mean the joint selection receipt for publication. The runner automatically applies the tie rule when each job completes. No joint receipt had been written and no test assignment had run.
