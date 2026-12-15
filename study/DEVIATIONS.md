@@ -143,3 +143,7 @@ At `9a1e089` another Xid 69 caused a Vulkan device loss in `ProceduralKits-v1/20
 ## 15 December 2026 UTC, 09:09 test interruption
 
 At `574b23d` Xid 69 affected a child on `ProceduralKits-v1/203715/phase` batch 16 after 160 completed jobs. We preserved a copy at entry **16176**, head `c88803a30e974d3fd746b528a2178ee9b7b7cdfa89bdc635cb1cae10851c5a68`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order, record digests and the unchanged selection receipt. We did not examine test outcomes. We stopped only the stalled worker after about 45 seconds. Keep seven records, charge the missing fifth (`1020380872`) to B as a loss and resume without replacement. This search had also lost two proposals.
+
+## 15 December 2026 UTC, 09:13 test interruption
+
+At `f71c1fb` Xid 69 affected a child on `ProceduralKits-v1/203715/phase` batch 40 after 160 completed jobs. We preserved a copy at entry **16200**, head `1086c2a471d1a69437a051a3ceef74e5fd68dbc1e99e795d3926fffa00ee86ec`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order, record digests and the unchanged selection receipt. We did not examine test outcomes. We stopped only the stalled worker after about 44 seconds. Keep seven records in the current batch, charge the missing second (`1558089466`) to B as a loss and resume without replacement. This is the second test interruption for this source in this job. Batch 16 was already charged.
