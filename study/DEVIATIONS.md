@@ -89,3 +89,7 @@ At `1fc4bbe`, Vulkan reported device loss with Xid 69 during `ProceduralKits-v1/
 ## 15 December 2026 UTC, 02:26 graphics interruption
 
 At `2d698f3` a second Xid 69 affected `ProceduralKits-v1/203728/clearance` at slot 9. There were 295 complete searches and no validation or test assignments. Entry **31543** had head `60e18bb2935aa4be3cca32454de07e83e95ef1c47152efd6aac224bf58dd8694` and a pending reservation. Inspection covered kernel and process state, dispatch order and record digests. The same scene (`1328379510`) was missing in fifth position. The reply and source were durable. Keep four trials, charge one to C and discard the last three. We saved a copy before terminating the stalled worker after 45 seconds with no progress. Resume from the original journal without replacing the lost attempt.
+
+## 15 December 2026 UTC, 02:31 graphics interruption
+
+The search resumed at `45854e0`. At `6ea5c1d`, NVIDIA Xid 69 affected a child on `ProceduralKits-v1/203728/random` slot 4 after 296 complete searches. We inspected kernel and process state, dispatch order and record digests and saved a copy at entry **31591**, head `8ce4ee94034a497b1a80c4c9bd5fa18d727adeee3c464e2172d03fe83a2db204`, with a pending reservation. The reply and source were durable. Keep five trials, charge the missing sixth (`254112316`) to D and discard the final two. The coordinator stopped when we terminated the stalled worker after about 44 seconds. No validation or test assignment had run. Resume without replacement. This is the second affected method in kit repetition 28.
