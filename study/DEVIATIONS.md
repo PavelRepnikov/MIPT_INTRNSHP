@@ -107,3 +107,7 @@ At `9f1490c` Xid 69 affected a child on `ProceduralKits-v1/203713/clearance` che
 ## 15 December 2026 UTC, 05:06 validation interruption
 
 At `6d6e144` a Vulkan device loss and Xid 69 ended the process after 236 completed validation jobs. The pending reservation at entry **9676**, head `7ecd7937a7bcd24d9a1aae4e2c04844cf084aabc211bb6b7a85574d23b8410d6`, covered `ProceduralKits-v1/203722/phase` checkpoint 5, batch 0. We inspected kernel and process state, timings, dispatch order and record digests and saved a copy. We did not examine validation outcomes. Selection and test were still pending. Keep seven available records, score the missing seventh (`629833300`) as a loss to B and resume the original journal without replacing the lost trial.
+
+## 15 December 2026 UTC, 05:10 validation interruption
+
+At `696cb73` a further Vulkan device loss and Xid 69 occurred at `ProceduralKits-v1/203722/clearance` checkpoint 5, batch 0. The process exited after 237 complete validation jobs. We preserved a copy at entry **9717**, head `db92cdc2ec419874e30e66957a1dbd671d0ef4006dec40d0ecba89b7f97518a0`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order and record digests. No validation outcomes were examined and neither selection nor test had started. Keep all seven records and score the missing second (`928551924`) as a loss to C. Resume the original journal without replacing the trial. B and C both lost one trial at this checkpoint on different layouts.
