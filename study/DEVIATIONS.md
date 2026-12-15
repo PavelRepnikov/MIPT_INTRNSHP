@@ -103,3 +103,7 @@ At `0ba1a15`, the first validation Xid 69 caused a Vulkan device loss on `Proced
 ## 15 December 2026 UTC, 04:27 validation interruption
 
 At `9f1490c` Xid 69 affected a child on `ProceduralKits-v1/203713/clearance` checkpoint 10, batch 0, after 140 complete validation jobs. We preserved a copy at entry **5760**, head `359999837dcf7066d1855f94797baa4866c37cfcabf924b3d021e1851a97e869`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order and record digests. No validation outcomes were examined. No selection receipt or test panel existed. We stopped only the stalled worker after about 45 seconds. Resume on the original journal. Keep the first seven records and score the missing eighth (`793144115`) as a loss to C. This search also lost an earlier proposal. No replacement is allowed for either interruption.
+
+## 15 December 2026 UTC, 05:06 validation interruption
+
+At `6d6e144` a Vulkan device loss and Xid 69 ended the process after 236 completed validation jobs. The pending reservation at entry **9676**, head `7ecd7937a7bcd24d9a1aae4e2c04844cf084aabc211bb6b7a85574d23b8410d6`, covered `ProceduralKits-v1/203722/phase` checkpoint 5, batch 0. We inspected kernel and process state, timings, dispatch order and record digests and saved a copy. We did not examine validation outcomes. Selection and test were still pending. Keep seven available records, score the missing seventh (`629833300`) as a loss to B and resume the original journal without replacing the lost trial.
