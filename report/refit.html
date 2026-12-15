@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>Peg insertion · A measured pose in the hand</title>
+<style>
+:root{--ink:#172e3b;--muted:#526878;--paper:#fbfcfa;--rule:#d8e0de;--left:#007465;--right:#ac4728;--blue:#245ba0}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.49 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1152px,94%);margin:auto}
+nav,nav span,.row,.fields,.motion,.transport,.events,.heading,.label,.stats{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav,.heading,.label{justify-content:space-between}
+nav{padding:16px 0;border-bottom:1px solid var(--rule);font-size:13px;font-weight:650}
+a{color:var(--left);text-underline-offset:3px}
+a:hover{color:#103b36}
+h1,h2,h3,p,figure,pre{margin:0}
+header{margin:25px 0 17px}
+h1{font:normal clamp(31px,3.8vw,47px)/1.07 Georgia,serif;letter-spacing:-.03em}
+header p,.explain,section>p{color:var(--muted);max-width:90ch;margin:9px 0;line-height:1.55;font-size:14px}
+h2{font-size:23px;letter-spacing:-.03em;margin:0 0 9px}
+h3{font-size:17px}
+.tag, label>span,.kicker{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.085em;text-transform:uppercase}
+.tag{background:#e8f1ec;color:#215c50;padding:7px 10px;border-radius:4px}
+button,input,select{font:inherit;accent-color:var(--left);cursor:pointer}
+button,select{color:var(--ink);border:1px solid #afbfbd;background:white;border-radius:5px;padding:7px 12px;font-size:14px}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+button:hover:enabled,select:hover:enabled{border-color:var(--left);background:#eff7f4}
+:is(a,button,select,input,summary,pre):focus-visible{outline:3px solid #2862ae;outline-offset:3px}
+.fields{padding:12px 16px;background:#eff3ef;border:1px solid var(--rule);border-radius:8px;align-items:end}
+.fields label{flex:1;min-width:170px}
+.fields label:nth-child(2){flex:1.6;min-width:240px}
+.fields select{width:100%;margin-top:5px;max-width:100%;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid figure{margin:12px 0 0}
+.label{padding:4px 0 8px;align-items:baseline;gap:5px;font-weight:600}
+.label span{font-size:13px;color:var(--muted)}
+.label span.win{color:var(--left)}
+.label span.fault{color:var(--right)}
+video{background:#132932;width:100%;aspect-ratio:3/2;display:block;border-radius:5px}
+figcaption{padding:8px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+figcaption a{margin-left:10px}
+.events{gap:7px}
+.events span{display:inline-block;font-size:12px;line-height:1.3}
+.events span+span:before{content:"→";padding-right:7px}
+.transport{margin:10px 0 0;gap:10px}
+#play{background:var(--ink);color:white;min-width:76px;border-color:var(--ink);font-weight:600}
+#play:hover{background:#305061}
+#seek{flex:1;min-width:125px}
+#position{min-width:117px;text-align:right;font-size:13px}
+#jump{color:var(--left);font-weight:600}
+.motion{justify-content:space-between;margin:9px 0 4px;gap:10px}
+.motion strong{font-size:14px}
+small,.small{font-size:13px;line-height:1.45;color:var(--muted)}
+.stats{font-size:13px;color:var(--muted);margin:7px 0}
+.stats span{padding:4px 10px 4px 0}
+.stats b{color:var(--ink)}
+section,footer{margin-top:25px;padding-top:20px;border-top:1px solid var(--rule);scroll-margin-top:12px}
+section>div+div{margin-top:10px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{text-align:right;border-bottom:1px solid var(--rule);padding:10px 12px}
+td:first-child,th:first-child{text-align:left;padding-left:4px}
+th{font-size:12px;font-weight:600;color:var(--muted)}
+tr.active{background:#eaf1ed}
+td button{font:inherit;padding:0 0 2px;color:var(--left);background:none;border:none;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.magnitude{font-weight:650;position:relative;isolation:isolate;min-width:85px}
+.magnitude i{position:absolute;background:var(--band,#cde9e2);bottom:7px;top:7px;left:2px;z-index:-1;border-radius:3px}
+details{margin-top:14px}
+summary{font-size:14px;color:var(--left);font-weight:600;cursor:pointer}
+pre{margin-top:9px;background:#182e3b;color:#e3efef;max-height:395px;overflow:auto;tab-size:4;padding:12px 4px;font:12px/1.55 ui-monospace,monospace}
+pre span{display:block;min-width:max-content;padding:0 12px;min-height:1.55em}
+pre .added{background:#134a40;color:#c7f5e1}
+pre .removed{background:#512e2c;color:#ffd9c9}
+pre .context{color:#b4d7f0}
+footer{padding-bottom:32px;font-size:13px;line-height:1.55;color:var(--muted)}
+footer a{margin-right:15px;display:inline-block}
+footer p{margin:6px 0}
+[hidden]{display:none!important}
+@media (max-width:750px){
+ .grid{gap:9px}
+ .grid .label{display:block;min-height:60px}
+ .grid figcaption a{margin:0 10px 0 0}
+ .grid figcaption{font-size:12px}
+ .grid .events{display:block}
+ .grid .events span{line-height:1.55}
+ .grid .events span+span:before{content:" · ";padding-right:0}
+ .grid .label span{font-size:12px}
+ .grid .label h3{font-size:14px}
+ .grid .label,.grid figcaption{align-self:start}
+ .grid figure{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:0;align-items:end}
+ .fields{padding:12px;gap:9px}
+ .fields label,.fields label:nth-child(2){flex:1 1 270px;min-width:0}
+ .fields select{font-size:13px}
+ .transport{gap:8px}
+ #seek{order:-1;flex:0 0 100%;margin:0}
+ #jump{font-size:12px}
+ .label{padding-bottom:5px}h3{font-size:15px}
+ button,select{padding:7px 10px;font-size:13px}
+ .stats{gap:2px}
+ .transport #position{min-width:0}
+ .grid figcaption{align-self:stretch;flex-direction:column;justify-content:space-between}
+ .heading{gap:10px}
+ header{margin:16px 0}
+ nav,nav span{gap:8px 14px}
+ .motion{gap:4px}
+ td,th{padding:9px}
+}
+</style>
+</head>
+<body>
+<nav><strong>Robot program discovery</strong><span><a href="../results/index.html">Main study</a><a href="#edits">Five edits</a><a href="#all">All searches</a><a href="#files">Evidence</a></span></nav>
+<main>
+<header>
+<div class="heading"><h1>Does a new peg estimate matter?</h1><span class="tag">Post hoc · Development</span></div>
+<p id="result"></p>
+<div class="row small" id="examples"></div>
+</header>
+<div id="viewer">
+<div class="fields">
+<label><span>Phase-only search</span><select id="search"></select></label>
+<label><span>Development layout</span><select id="scene"></select></label>
+<label><span>Compare selection with</span><select id="other">
+<option value="parent">Parent program</option><option value="hide_peg">No new peg estimate</option>
+<option value="hide_opening">No new opening estimate</option><option value="hide_both">Neither estimate</option>
+</select></label>
+</div>
+<div class="grid">
+<figure><div class="label"><h3 id="leftTitle"></h3><span id="leftResult"></span></div>
+<video id="left" muted playsinline preload="auto" aria-label="Selected program"></video>
+<figcaption><div class="events" id="leftEvents"></div><span><a id="leftVideo">Video</a><a id="leftCode">Source</a></span></figcaption></figure>
+<figure><div class="label"><h3 id="rightTitle"></h3><span id="rightResult"></span></div>
+<video id="right" muted playsinline preload="auto" aria-label="Comparison program"></video>
+<figcaption><div class="events" id="rightEvents"></div><span><a id="rightVideo">Video</a><a id="rightCode">Source</a></span></figcaption></figure>
+</div>
+<div class="transport">
+<button id="play" type="button" disabled>Play</button>
+<button id="back" type="button" aria-label="Previous command">−1</button>
+<button id="next" type="button" aria-label="Next command">+1</button>
+<input id="seek" aria-label="Command number" type="range" min="0" value="0" step="1">
+<output id="position" for="seek"></output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Full speed</option></select>
+</div>
+<div class="motion"><strong id="difference" aria-live="polite"></strong><button id="jump" type="button">First different action</button></div>
+<p class="small"><a id="permalink">Link to this comparison</a> · The spectator view is on the left of each recording. The two policy cameras are on the right. Command 0 shows reset. Finished videos hold their last frame.</p>
+<p class="small" id="why"></p><div id="counts" class="stats"></div>
+<details id="code"><summary>See the model’s placement edit</summary><p class="explain">The parent and child share the other three functions. Green lines were added, red lines removed. The links above show each exact program, including any mask.</p><pre id="diff" tabindex="0"></pre></details>
+</div>
+<section id="edits">
+<h2>The five selected placement edits</h2>
+<p>Each cell counts native successes on <span class="layouts"></span> development layouts. A comparison can change more than the returned estimate when the whole function is replaced. Select a search to see its recorded cases.</p>
+<div class="scroll"><table>
+<thead><tr><th>Search</th><th>Parent slot</th><th>Child slot</th><th>Parent</th><th>Child</th><th>Child, no peg refit</th><th>Child, no opening refit</th><th>Child, neither</th></tr></thead>
+<tbody id="pairRows"></tbody></table></div>
+<p class="small">The viewer includes the first complete paired layout for each search. It also shows the first win gained or lost against the parent and the first win lost or gained by hiding the peg estimate, where available. Examples can overlap.</p>
+</section>
+<section id="all">
+<h2>All 60 selections, including unchanged programs</h2>
+<p>We kept the earlier phases intact. During placement we computed the requested measurement and replaced its return value with <code>None</code>. This can have no effect when the program never calls the helper or the original estimate was already unavailable.</p>
+<div class="scroll"><table>
+<thead><tr><th>Method and information</th><th>Wins / assigned</th><th>Full minus masked</th><th>Paired 95% interval</th><th>Full only</th><th>Masked only</th><th>Lost to errors</th><th>Action changes</th></tr></thead>
+<tbody id="allRows"></tbody></table></div>
+<p class="small">Rates and intervals use percentage points over 30 matched repetitions for each method. Full only and Masked only count discordant pairs on the same layout. Lost to errors counts full wins that became policy faults. Shared sources run once per layout. Unchanged choices still count in the denominator.</p>
+</section>
+<footer id="files"><h3>Evidence and scope</h3>
+<p id="cost"></p>
+<p>The question arose after inspection of the main results. These development layouts have appeared in earlier work. The measurements describe dependence on an estimate in the selected code. They cannot establish how often a future search will discover it.</p>
+<a href="README.md">Design</a><a href="CASES.md">Example rules</a><a href="results/summary.json">Contrasts</a><a href="results/programs.csv">Programs</a><a href="results/parents.csv">Parent pairs</a><a href="results/trials.csv">Executions</a><a href="videos/index.json">Video index</a><a href="../REPRODUCTION.md">Verification</a>
+</footer></main>
+<script type="application/json" id="data">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const D=JSON.parse(get("data").textContent);
+const names={parent:"Parent program",full:"Selection",hide_peg:"No peg refit",hide_opening:"No opening refit",hide_both:"Neither refit"};
+const rules={first:"First complete pair",gained:"Gained vs parent",lost:"Lost vs parent",depends:"Lost without peg",reversed:"Won without peg"};
+const masks=["full","hide_peg","hide_opening","hide_both"];
+const number=n=>n.toLocaleString("en-US");
+const signed=n=>(Math.abs(n)<.0005?"0.000":(n>0?"+":"−")+Math.abs(n).toFixed(3));
+function add(node,tag,content,cls){
+ const e=document.createElement(tag);
+ if(content!==undefined)e.textContent=content;
+ if(cls)e.className=cls;
+ node.append(e);
+ return e;
+}
+const search=get("search"),scene=get("scene"),other=get("other");
+const clips=[get("left"),get("right")],slider=get("seek");
+const available=D.pairs.filter(p=>p.examples.length);
+const fps=20;
+let clock,playing=false,limit=0,steps=[0,0],epoch=0,jump=null;
+function current(){return available[search.selectedIndex]}
+function position(n){
+ n=Math.min(limit,Math.max(0,n));
+ slider.value=String(n);
+ get("position").textContent="Command "+n+" / "+limit;
+ get("back").disabled=n===0;
+ get("next").disabled=n===limit;
+}
+function stop(){
+ ++epoch;
+ playing=false;
+ clips.forEach(c=>c.pause());
+ get("play").textContent="Play";
+}
+function seek(n){
+ stop();
+ position(n);
+ clips.forEach((v,i)=>{
+  if(v.readyState>=1)v.currentTime=(Math.min(steps[i],+slider.value)+.1)/fps;
+ });
+}
+function ready(){
+ const ok=clips.every(v=>v.readyState>=1 && !v.error);
+ get("play").disabled=!ok || limit===0;
+ if(ok && !playing)seek(+slider.value);
+}
+function failed(){
+ stop();
+ get("play").disabled=true;
+ get("difference").textContent="Video playback failed. Open the MP4 links or try a browser with H.264 support.";
+}
+function sync(){
+ if(!playing)return;
+ const t=clock.currentTime;
+ if(clock.ended || t>=limit/fps){seek(limit);return}
+ position(Math.floor(t*fps+1e-5));
+ for(const [i,v] of clips.entries()){
+  if(v===clock)continue;
+  if(t>=steps[i]/fps){
+   if(!v.paused){v.pause();v.currentTime=(steps[i]+.1)/fps}
+  }else if(!v.seeking && Math.abs(v.currentTime-t)>.9/fps)v.currentTime=t;
+ }
+ requestAnimationFrame(sync);
+}
+function speed(){clips.forEach(v=>v.playbackRate=+get("speed").value)}
+get("play").onclick=async()=>{
+ if(playing){seek(+slider.value);return}
+ if(+slider.value===limit)seek(0);
+ const start=++epoch;
+ playing=true;
+ get("play").textContent="Pause";
+ clock=clips[steps[1]>steps[0]?1:0];
+ speed();
+ try{
+  await Promise.all(clips.map((v,i)=>+slider.value<steps[i]?v.play():undefined));
+  if(epoch===start)requestAnimationFrame(sync);
+ }catch(e){if(epoch===start)failed()}
+};
+for(const c of clips){
+ c.onloadedmetadata=ready;
+ c.onerror=failed;
+}
+get("speed").onchange=speed;
+get("back").onclick=()=>seek(+slider.value-1);
+get("next").onclick=()=>seek(+slider.value+1);
+slider.oninput=()=>seek(+slider.value);
+get("jump").onclick=()=>{if(jump!==null)seek(jump)};
+function load(side,kind,item){
+ get(side+"Title").textContent=names[kind]+" · Slot "+(kind==="parent"?current().parent_slot:current().child_slot);
+ const result=get(side+"Result");
+ const status={success:"Success",truncated:"Horizon reached",policy_timeout:"Time limit",policy_error:"Program error"};
+ result.textContent=(status[item.outcome]||item.outcome.replaceAll("_"," "))+" · "+(item.frames-1)+" commands";
+ result.className=item.outcome==="success"?"win":["policy_error","policy_timeout","invalid_action"].includes(item.outcome)?"fault":"";
+ const events=get(side+"Events");
+ events.replaceChildren();
+ for(const event of ["near","grasped","lifted","entered"]){
+  if(item.events[event]!==undefined)add(events,"span",event+" "+item.events[event]);
+ }
+ if(!events.childElementCount)add(events,"span","No milestone");
+ get(side+"Code").href="videos/"+item.source;
+ get(side+"Video").href="videos/"+item.file;
+ get(side).src="videos/"+item.file;
+}
+function link(p,e,kind){
+ const params=new URLSearchParams({run:p.repetition,layout:e.scene,other:kind});
+ return "?"+params+"#viewer";
+}
+function selectExample(){
+ stop();
+ get("play").disabled=true;
+ const e=current().examples[scene.selectedIndex],kind=other.value;
+ get("permalink").href=link(current(),e,kind);
+ get("why").textContent="Layout "+e.scene+" · "+e.reasons.map(k=>rules[k]).join(" · ");
+ const a=D.videos[e.videos.full],b=D.videos[e.videos[kind]];
+ steps=[a.frames-1,b.frames-1];
+ limit=Math.max(...steps);
+ slider.max=limit;
+ position(0);
+ load("left","full",a);
+ load("right",kind,b);
+ const common=e.common_actions[kind];
+ jump=common<Math.min(...steps)?common+1:null;
+ get("jump").disabled=jump===null;
+ get("difference").textContent=jump!==null?
+  "First different command at "+jump+". Matched through "+common+".":
+  steps[0]===steps[1]?"All "+common+" commands match.":
+  "Commands match until the "+(steps[0]<steps[1]?"selection":"comparison")+" ends at "+common+".";
+}
+function selectSearch(layout){
+ const p=current();
+ scene.replaceChildren();
+ for(const e of p.examples){
+  const n=e.reasons.length-1;
+  scene.add(new Option(e.scene+" · "+rules[e.reasons[0]]+(n?" +"+n:""),e.scene));
+ }
+ if(p.examples.some(e=>String(e.scene)===layout))scene.value=layout;
+ get("counts").replaceChildren();
+ for(const [key,n] of Object.entries(rules)){
+  const mark=add(get("counts"),"span");
+  add(mark,"b",p.counts[key]);
+  mark.append(" "+(key==="first"?"comparable layouts":n.toLowerCase()));
+ }
+ const diff=get("diff");diff.replaceChildren();
+ for(const line of p.patch){
+  const cls=line[0]==="+"?"added":line[0]==="-"?"removed":line[0]==="@"?"context":"";
+  add(diff,"span",line,cls);
+ }
+ diff.scrollTop=0;diff.scrollLeft=0;
+ for(const row of get("pairRows").children)row.classList.toggle("active",row.dataset.job===p.job);
+ selectExample();
+}
+for(const p of D.pairs){
+ const tr=add(get("pairRows"),"tr");
+ tr.dataset.job=p.job;
+ const button=add(add(tr,"td"),"button","B · "+p.repetition);
+ button.disabled=!p.examples.length;
+ if(!button.disabled)search.add(new Option("B · Repetition "+p.repetition,p.repetition));
+ button.onclick=()=>{
+  search.value=p.repetition;
+  other.value="parent";
+  selectSearch();
+  get("viewer").scrollIntoView();
+  search.focus({preventScroll:true});
+ };
+ add(tr,"td",p.parent_slot);add(tr,"td",p.child_slot);
+ const score=c=>D.parents.find(r=>r.job===p.job && r.condition===c);
+ for(const wins of [score("full").parent_wins,...masks.map(c=>score(c).child_wins)]){
+  const td=add(tr,"td",wins,"magnitude");
+  add(td,"i").style.width=(100*wins/D.layouts)+"%";
+ }
+}
+for(const [arm,title] of [["phase","B · Phase"],["fresh","E · Fresh"]]){
+ for(const c of masks){
+  const s=D.summary.contrasts[arm][c],e=s.full_minus_hidden;
+  const tr=add(get("allRows"),"tr",undefined,e?"":"active");
+  add(tr,"td",title+" · "+(e?names[c]:"Full"));
+  add(tr,"td",s.native+" / "+number(s.assigned));
+  add(tr,"td",e?signed(e.effect_pp):"—");
+  add(tr,"td",e?"["+e.paired_95_pp.map(signed).join(", ")+"]":"—");
+  for(const field of ["full_only","masked_only","loss_to_fault","action_change"])add(tr,"td",e?number(s[field]):"—");
+ }
+}
+const u=D.summary.usage;
+get("cost").textContent=number(u.episodes)+" assigned executions across "+u.policies+" distinct programs, "+number(u.counts.actions)+" commands, "+(u.counts.lost_attempts||0)+" missing, "+Math.round(u.timing.active_s/60)+" active minutes. No new model requests.";
+document.querySelectorAll(".layouts").forEach(e=>e.textContent=D.layouts);
+search.onchange=()=>selectSearch();
+scene.onchange=selectExample;other.onchange=selectExample;
+const outcomes=D.summary.contrasts.phase;
+get("result").textContent="Across "+number(outcomes.full.assigned)+" development assignments, phase-only programs solved "+outcomes.full.native+" with the original code and "+outcomes.hide_peg.native+" with the held-peg estimate hidden during placement. Compare both motions from the same reset.";
+const highlight=available.slice().sort((a,b)=>b.counts.depends-a.counts.depends)[0];
+if(highlight){
+ const demo=get("examples");
+ add(demo,"strong","Repetition "+highlight.repetition);
+ for(const [event,text] of [["depends","A win lost without the estimate"],["reversed","A win gained without it"]]){
+  const e=highlight.examples.find(item=>item.reasons.includes(event));
+  if(e)add(demo,"a",text).href=link(highlight,e,"hide_peg");
+ }
+ const params=new URLSearchParams(location.search);
+ const run=params.get("run"),kind=params.get("other");
+ if(available.some(p=>String(p.repetition)===run))search.value=run;
+ if([...other.options].some(o=>o.value===kind))other.value=kind;
+ selectSearch(params.get("layout"));
+}else get("viewer").hidden=true;
+</script>
+</body>
+</html>
