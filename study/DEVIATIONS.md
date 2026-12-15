@@ -151,3 +151,7 @@ At `f71c1fb` Xid 69 affected a child on `ProceduralKits-v1/203715/phase` batch 4
 ## 15 December 2026 UTC, 09:18 test interruption
 
 At `e4177b5` Xid 69 affected a child on `ProceduralKits-v1/203715/phase` batch 72 after 160 completed jobs. We preserved a copy at entry **16232**, head `dfbcf69e62d528430b8392b17ac5ce3abf796a4a6663e55e98014552b5bc07fa`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order, record digests and the unchanged selection receipt. We did not examine test outcomes. We stopped only the stalled worker after about 45 seconds. Keep seven records in the current batch, charge the missing second (`1206945369`) to B as a loss and resume without replacement. This makes three lost assignments for this job, at batch offsets 16, 40 and 72. Its denominator remains 100.
+
+## 15 December 2026 UTC, 09:23 test interruption
+
+At `8e45c43` Xid 69 affected a child on `ProceduralKits-v1/203715/unrestricted` batch 8 after 161 completed jobs. We preserved a copy at entry **16269**, head `94661947403896965d71572eba49aebaba61555eb22c3a28b10ede8a1d254538`, with a pending reservation. Inspection covered kernel and process state, timings, dispatch order, record digests and the unchanged selection receipt. We did not examine test outcomes. We stopped only the stalled worker after about 45 seconds. Keep the first seven records, charge the missing eighth (`1822150089`) to A as a loss and resume without replacement. This interruption affects the same kit repetition as the previous three.
