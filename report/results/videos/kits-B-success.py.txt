@@ -1,0 +1,320 @@
+def perceive(obs, mem, tick, cycle):
+    def cam():
+        return obs.cameras['base_camera']
+
+    def mask_color(rgb, lo, hi):
+        return np.all((rgb >= np.array(lo)) & (rgb <= np.array(hi)), axis=2)
+
+    def cloud_center(mask):
+        pts = robot.point_cloud(cam(), mask)
+        if pts is None or len(pts) < 20:
+            return None
+        return np.median(pts, axis=0)
+
+    if tick == 0:
+        mem.setdefault('attempt', 0)
+        mem['pose'] = None
+        mem['target'] = None
+        mem['grid'] = None
+        mem['period'] = 4
+        mem['lm'] = None
+        mem['ready'] = False
+        mem['perceive_tries'] = 0
+
+    # Try landmarks every few ticks until we have both pose and target
+    if (mem.get('pose') is None or mem.get('target') is None) and tick < 60:
+        if tick % 3 == 0:
+            lm = robot.landmarks(obs, 'piece')
+            if lm is not None:
+                mem['lm'] = lm
+                p = np.array(lm['pose'], dtype=float)
+                mem['pose'] = p
+                t = lm.get('target')
+                if t is not None:
+                    mem['target'] = np.array(t, dtype=float)
+                g = lm.get('grid')
+                if g is not None:
+                    mem['grid'] = np.array(g, dtype=bool)
+                mem['period'] = int(lm.get('period', 4) or 4)
+        return np.zeros(7), False
+
+    # If landmarks failed entirely, fall back to color segmentation of the loose piece
+    if mem.get('pose') is None and tick < 90:
+        rgb = cam().rgb
+        if tick % 4 == 0:
+            # find colored pixels (saturated, not brown/gray)
+            r = rgb[:, :, 0].astype(float)
+            g = rgb[:, :, 1].astype(float)
+            b = rgb[:, :, 2].astype(float)
+            mx = np.maximum(np.maximum(r, g), b)
+            mn = np.minimum(np.minimum(r, g), b)
+            sat = (mx - mn) / (mx + 1.0)
+            mask = (sat > 0.35) & (mx > 60)
+            if mask.sum() > 30:
+                c = cloud_center(mask)
+                if c is not None:
+                    p = np.eye(4)
+                    p[:3, 3] = c
+                    mem['pose'] = p
+        return np.zeros(7), False
+
+    # If target still missing, try one more landmark call
+    if mem.get('target') is None and tick < 120 and tick % 5 == 0:
+        lm = robot.landmarks(obs, 'piece')
+        if lm is not None and lm.get('target') is not None:
+            mem['target'] = np.array(lm['target'], dtype=float)
+            if lm.get('grid') is not None:
+                mem['grid'] = np.array(lm['grid'], dtype=bool)
+            mem['period'] = int(lm.get('period', 4) or 4)
+
+    # Sanity-check piece z against point cloud near its xy
+    if mem.get('pose') is not None and tick % 6 == 0:
+        p = np.array(mem['pose'], dtype=float)
+        pts = robot.point_cloud(cam())
+        if pts is not None and len(pts) > 100:
+            d = np.linalg.norm(pts[:, :2] - p[:2, 3], axis=1)
+            near = pts[d < 0.05]
+            if len(near) > 30:
+                ztop = np.percentile(near[:, 2], 85)
+                if abs(ztop - p[2, 3]) > 0.02 and ztop < 0.2:
+                    p[2, 3] = ztop
+                    mem['pose'] = p
+
+    if mem.get('pose') is None:
+        return np.zeros(7), False
+
+    mem['ready'] = True
+    return np.zeros(7), True
+
+
+def grasp(obs, mem, tick, cycle):
+    def rotz(a):
+        c, s = np.cos(a), np.sin(a)
+        return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+
+    def pose_rot(p):
+        return np.array(p[:3, :3], dtype=float)
+
+    def yaw_of(R):
+        return float(np.arctan2(R[1, 0], R[0, 0]))
+
+    if 'pose' not in mem or mem['pose'] is None:
+        return np.zeros(7), True
+
+    p = np.array(mem['pose'], dtype=float)
+    target = mem.get('target')
+    grid = mem.get('grid')
+    period = int(mem.get('period', 4))
+    qpos = obs.qpos
+
+    # choose off-center grip on available material
+    if 'grip_xy' not in mem:
+        if grid is not None and grid.size > 0:
+            ys, xs = np.nonzero(grid)
+            if len(xs) > 0:
+                # pick cell farthest from centroid but not extreme corner
+                cx, cy = xs.mean(), ys.mean()
+                d = (xs - cx) ** 2 + (ys - cy) ** 2
+                order = np.argsort(d)
+                idx = order[min(len(order) - 1, max(0, len(order) // 3))]
+                gx, gy = xs[idx], ys[idx]
+                # grid axes correspond to object X/Y; cell size 0.016
+                cell = 0.016
+                n = grid.shape
+                off_x = (gx - (n[1] - 1) / 2.0) * cell
+                off_y = (gy - (n[0] - 1) / 2.0) * cell
+                mem['grip_xy'] = np.array([off_x, off_y])
+            else:
+                mem['grip_xy'] = np.array([0.012, 0.0])
+        else:
+            mem['grip_xy'] = np.array([0.012, 0.0])
+
+    # object yaw from pose
+    R_obj = pose_rot(p)
+    yaw_obj = yaw_of(R_obj)
+    # choose finger orientation: fingers close along local Y; align tool Y with object Y
+    # tool +Z points down to fingertips; choose tool Z = -table Z, tool X along object X
+    # build tool rotation with Z down and X along object X
+    x_axis = np.array([np.cos(yaw_obj), np.sin(yaw_obj), 0.0])
+    z_axis = np.array([0.0, 0.0, -1.0])
+    y_axis = np.cross(z_axis, x_axis)
+    y_axis /= np.linalg.norm(y_axis)
+    x_axis = np.cross(y_axis, z_axis)
+    R_tool = np.column_stack([x_axis, y_axis, z_axis])
+
+    # grip point in table frame: object center + rotated offset
+    off = np.array([mem['grip_xy'][0], mem['grip_xy'][1], 0.0])
+    grip_world = p[:3, 3] + R_obj @ off
+    grip_world[2] = p[2, 3] + 0.012  # top of piece
+
+    approach = grip_world + np.array([0.0, 0.0, 0.06])
+    lift = grip_world + np.array([0.0, 0.0, 0.10])
+
+    if tick == 0:
+        mem['grasp_phase'] = 'approach'
+        mem['grasp_t0'] = 0
+
+    phase = mem.get('grasp_phase', 'approach')
+    if phase == 'approach':
+        if tick < 25:
+            act = robot.move(qpos, approach, R_tool, grip=robot.OPEN)
+            return act, False
+        mem['grasp_phase'] = 'descend'
+        return robot.move(qpos, approach, R_tool, grip=robot.OPEN), False
+    if phase == 'descend':
+        if tick < 45:
+            act = robot.move(qpos, grip_world, R_tool, grip=robot.OPEN)
+            return act, False
+        mem['grasp_phase'] = 'close'
+        return robot.gripper(robot.OPEN), False
+    if phase == 'close':
+        if tick < 55:
+            return robot.gripper(robot.CLOSE), False
+        mem['grasp_phase'] = 'lift'
+        return robot.gripper(robot.CLOSE), False
+    if phase == 'lift':
+        if tick < 75:
+            act = robot.move(qpos, lift, R_tool, grip=robot.CLOSE)
+            return act, False
+        # store relative tool/object transform
+        fk = robot.fk(qpos)
+        mem['T_tool_obj'] = np.linalg.inv(fk) @ p
+        mem['grasp_rot'] = R_tool
+        mem['grasp_point'] = grip_world
+        mem['grasp_phase'] = 'done'
+        return robot.gripper(robot.CLOSE), True
+    return robot.gripper(robot.CLOSE), True
+
+
+def transport(obs, mem, tick, cycle):
+    def rotz(a):
+        c, s = np.cos(a), np.sin(a)
+        return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+
+    def yaw_of(R):
+        return float(np.arctan2(R[1, 0], R[0, 0]))
+
+    if 'T_tool_obj' not in mem or mem.get('target') is None:
+        return np.zeros(7), True
+
+    target = np.array(mem['target'], dtype=float)
+    period = int(mem.get('period', 4))
+    T_tool_obj = np.array(mem['T_tool_obj'], dtype=float)
+    qpos = obs.qpos
+
+    # target orientation: align object axes with target axes, up to symmetry
+    R_t = target[:3, :3]
+    yaw_t = yaw_of(R_t)
+    yaw_obj_goal = yaw_t
+    # choose symmetry-equivalent yaw closest to current grasp orientation
+    R_grasp = np.array(mem.get('grasp_rot', np.eye(3)), dtype=float)
+    yaw_g = yaw_of(R_grasp)
+    best = yaw_obj_goal
+    best_d = 1e9
+    for k in range(max(1, period)):
+        a = yaw_obj_goal + k * (2 * np.pi / max(1, period))
+        d = abs(np.arctan2(np.sin(a - yaw_g), np.cos(a - yaw_g)))
+        if d < best_d:
+            best_d = d
+            best = a
+    yaw_obj_goal = best
+
+    # desired tool rotation: tool Z down, tool X along object X
+    x_axis = np.array([np.cos(yaw_obj_goal), np.sin(yaw_obj_goal), 0.0])
+    z_axis = np.array([0.0, 0.0, -1.0])
+    y_axis = np.cross(z_axis, x_axis)
+    y_axis /= np.linalg.norm(y_axis)
+    x_axis = np.cross(y_axis, z_axis)
+    R_tool_goal = np.column_stack([x_axis, y_axis, z_axis])
+
+    # pre-placement pose: object center above target
+    pre = target[:3, 3] + np.array([0.0, 0.0, 0.08])
+    # tool position such that object center at pre: T_tool_obj maps obj->tool
+    # obj_pose = tool_pose @ T_tool_obj => tool_pose = obj_pose @ inv(T_tool_obj)
+    obj_pre = np.eye(4)
+    obj_pre[:3, :3] = rotz(yaw_obj_goal)
+    obj_pre[:3, 3] = pre
+    tool_pre = obj_pre @ np.linalg.inv(T_tool_obj)
+
+    if tick == 0:
+        mem['trans_phase'] = 'move'
+    phase = mem.get('trans_phase', 'move')
+    if phase == 'move':
+        if tick < 40:
+            act = robot.move(qpos, tool_pre[:3, 3], R_tool_goal, grip=robot.CLOSE)
+            return act, False
+        mem['trans_phase'] = 'done'
+        mem['pre_pose'] = tool_pre
+        mem['R_tool_goal'] = R_tool_goal
+        return robot.gripper(robot.CLOSE), True
+    return robot.gripper(robot.CLOSE), True
+
+
+def place(obs, mem, tick, cycle):
+    def rotz(a):
+        c, s = np.cos(a), np.sin(a)
+        return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+
+    if mem.get('target') is None or 'T_tool_obj' not in mem:
+        return np.zeros(7), True
+
+    target = np.array(mem['target'], dtype=float)
+    T_tool_obj = np.array(mem['T_tool_obj'], dtype=float)
+    R_tool_goal = np.array(mem.get('R_tool_goal', np.eye(3)), dtype=float)
+    qpos = obs.qpos
+
+    # final placement: object center at target center, slightly above then seat
+    obj_final = np.eye(4)
+    obj_final[:3, :3] = target[:3, :3]
+    obj_final[:3, 3] = target[:3, 3]
+    tool_final = obj_final @ np.linalg.inv(T_tool_obj)
+
+    # approach height
+    tool_above = tool_final.copy()
+    tool_above[2, 3] += 0.04
+
+    if tick == 0:
+        mem['place_phase'] = 'above'
+    phase = mem.get('place_phase', 'above')
+    if phase == 'above':
+        if tick < 20:
+            act = robot.move(qpos, tool_above[:3, 3], R_tool_goal, grip=robot.CLOSE)
+            return act, False
+        mem['place_phase'] = 'descend'
+        return robot.move(qpos, tool_above[:3, 3], R_tool_goal, grip=robot.CLOSE), False
+    if phase == 'descend':
+        if tick < 40:
+            act = robot.move(qpos, tool_final[:3, 3], R_tool_goal, grip=robot.CLOSE)
+            return act, False
+        mem['place_phase'] = 'release'
+        return robot.gripper(robot.CLOSE), False
+    if phase == 'release':
+        if tick < 50:
+            return robot.gripper(robot.OPEN), False
+        mem['place_phase'] = 'retreat'
+        return robot.gripper(robot.OPEN), False
+    if phase == 'retreat':
+        if tick < 70:
+            act = robot.move(qpos, tool_above[:3, 3], R_tool_goal, grip=robot.OPEN)
+            return act, False
+        mem['place_phase'] = 'done'
+        return robot.gripper(robot.OPEN), True
+    return robot.gripper(robot.OPEN), True
+
+_phases = (perceive, grasp, transport, place)
+_phase = _tick = _cycle = 0
+_memory = {}
+
+
+def act(obs):
+    global _phase, _tick, _cycle
+    action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+    if not isinstance(done, (bool, np.bool_)):
+        raise TypeError("expected a boolean transition")
+    if done:
+        _phase = (_phase + 1) % len(_phases)
+        _cycle += int(_phase == 0)
+        _tick = 0
+    else:
+        _tick += 1
+    return action

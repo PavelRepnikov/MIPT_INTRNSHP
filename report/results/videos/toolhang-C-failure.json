@@ -1,0 +1,25 @@
+{
+  "job": "ToolHang/204701/clearance",
+  "scene": 354395777,
+  "policy": "candidate:1ec0a8871425f149740c0d9b0df9f9121d0ead0e39dbf2aefa84b698fa90cd4f",
+  "outcome": "truncated",
+  "slot": 7,
+  "video": "toolhang-C-failure.mp4",
+  "sha256": "f2ead647e43979bd359bbf5e25b6fd633a1910114507550b1f55229abfee382c",
+  "frames": 1001,
+  "actions": 1000,
+  "state_hashes": 1001,
+  "events": {
+    "frame_grasped": 68,
+    "frame_lifted": 82,
+    "tool_near": 160,
+    "frame_near": 161
+  },
+  "policy_error": null,
+  "fault": {},
+  "source": "toolhang-C-failure.py.txt",
+  "exact_policy_replay": true,
+  "timing_difference": null,
+  "record_fingerprint": "6c77e185c26088f8370e7f4550e2e55da7c8d4c35a5c6e2b9e7e95ef35ae7d12",
+  "checksum": "b1c453bd3355b971f25e54ae2030567dcc320b2dad6da503d451245c4359a951"
+}

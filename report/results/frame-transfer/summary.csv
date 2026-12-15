@@ -1,0 +1,11 @@
+task,rule,unit,n,warn,first_error,warn_with_first_error,warn_without_first_error,same_site,warn_with_wins,assigned_episodes,first_episodes,later_episodes,missing_episodes,wins_episodes,warn_first_episodes,warn_same_site_episodes,warn_later_episodes,warn_wins_episodes
+PegInsertionSide-v1,first_two,job,150,0,0,0,0,0,0,15000,0,287,0,313,0,0,0,0
+PegInsertionSide-v1,first_two,source,73,0,0,0,0,0,0,7300,0,120,0,172,0,0,0,0
+PegInsertionSide-v1,missing_target,job,150,0,0,0,0,0,0,15000,0,287,0,313,0,0,0,0
+PegInsertionSide-v1,missing_target,source,73,0,0,0,0,0,0,7300,0,120,0,172,0,0,0,0
+ProceduralKits-v1,first_two,job,150,0,27,0,0,0,0,15000,540,657,10,218,0,0,0,0
+ProceduralKits-v1,first_two,source,89,0,18,0,0,0,0,8900,360,500,10,137,0,0,0,0
+ProceduralKits-v1,missing_target,job,150,27,27,27,0,27,23,15000,540,657,10,218,540,540,220,47
+ProceduralKits-v1,missing_target,source,89,18,18,18,0,18,14,8900,360,500,10,137,360,360,165,32
+ToolHang,first_two,job,25,0,0,0,0,0,0,2500,0,0,0,0,0,0,0,0
+ToolHang,first_two,source,14,0,0,0,0,0,0,1400,0,0,0,0,0,0,0,0

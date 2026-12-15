@@ -1,0 +1,28 @@
+{
+  "job": "ProceduralKits-v1/203701/phase",
+  "scene": 776330105,
+  "policy": "candidate:f50385fcc9e927d76bf6bba5aa593e22dd8ab249ad5dbca841de14f9cb673cb6",
+  "outcome": "policy_error",
+  "slot": 4,
+  "video": "kits-B-failure.mp4",
+  "sha256": "3b4fa0290896e73ef58119d8e9cf9aa6ff6000895e229457cbd82628ef24105b",
+  "frames": 162,
+  "actions": 161,
+  "state_hashes": 162,
+  "events": {
+    "near": 20,
+    "grasped": 22,
+    "lifted": 33,
+    "at_slot": 52
+  },
+  "policy_error": "CandidateException",
+  "fault": {
+    "exception": "TypeError",
+    "line": 155
+  },
+  "source": "kits-B-failure.py.txt",
+  "exact_policy_replay": true,
+  "timing_difference": null,
+  "record_fingerprint": "b2788c53cedf58cb7c7914a93c93ee7dfea46ce00f071fb29dfd128902e78806",
+  "checksum": "6d01910099c790413bf9bf0988d4298dbe7462d7beaf20f15945082b236f4130"
+}

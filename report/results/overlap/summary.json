@@ -1,0 +1,41 @@
+{
+  "search": {
+    "episodes": 22253,
+    "distinct_program_layouts": 11289,
+    "repeated_groups": 4353,
+    "repeated_executions": 15317,
+    "classification": {
+      "exact": 4334,
+      "runtime": 19
+    },
+    "mixed_native_groups": 0,
+    "within_group_pairs": 21756,
+    "different_pairs": 179
+  },
+  "validation": {
+    "episodes": 12992,
+    "distinct_program_layouts": 4558,
+    "repeated_groups": 2519,
+    "repeated_executions": 10953,
+    "classification": {
+      "exact": 2513,
+      "runtime": 6
+    },
+    "mixed_native_groups": 0,
+    "within_group_pairs": 27114,
+    "different_pairs": 6
+  },
+  "test": {
+    "episodes": 32490,
+    "distinct_program_layouts": 17592,
+    "repeated_groups": 6500,
+    "repeated_executions": 21398,
+    "classification": {
+      "exact": 6493,
+      "runtime": 7
+    },
+    "mixed_native_groups": 0,
+    "within_group_pairs": 27096,
+    "different_pairs": 30
+  }
+}

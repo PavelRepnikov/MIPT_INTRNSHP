@@ -1,0 +1,25 @@
+{
+  "job": "ToolHang/204701/fresh",
+  "scene": 354395777,
+  "policy": "candidate:5ef558e5fe6849d5e6aba71b7caa0487e70dfc6f0530549efd287a91a63d5268",
+  "outcome": "truncated",
+  "slot": 1,
+  "video": "toolhang-E-failure.mp4",
+  "sha256": "8f09b33b71a6e193f62d466e3e874079fd5d90310e94d21ddb2628ab4bec4640",
+  "frames": 1001,
+  "actions": 1000,
+  "state_hashes": 1001,
+  "events": {
+    "frame_grasped": 52,
+    "frame_lifted": 68,
+    "frame_near": 133,
+    "tool_near": 134
+  },
+  "policy_error": null,
+  "fault": {},
+  "source": "toolhang-E-failure.py.txt",
+  "exact_policy_replay": true,
+  "timing_difference": null,
+  "record_fingerprint": "bffd3998ecfffd1adae6194e8cf04fb0d4a627f41ee5d38d563102dd77ab884c",
+  "checksum": "0abe506ad837753afdcac6d4e40c94ebc488d116e488240cccbe76084a78240c"
+}
