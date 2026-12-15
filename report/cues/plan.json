@@ -1,0 +1,1697 @@
+{
+  "study": "frame-cues-v1",
+  "scope": "exploratory ToolHang development comparison",
+  "materials": {
+    "README.md": "e26fb20397e2092a5a48b483895e976674f25e30c652b3cbc63bf6095ee491da",
+    "frame_cues.py": "d703ba945cac8cb21f741172a0d629a71d0bdeed0250f3fabc893f436d41ee0f",
+    "cue_plan.py": "a0f119d3540681a0cb18589c188cfde3acfdcf327a012ed834193c94c7c4e9b7",
+    "cue_replay.py": "91b9cde9b33f3a4c1989336abbb18b8f7d97295cd9d790678c1ec643468bf95c",
+    "cue_eval.py": "2f0e3848a6ef3773ef4b7c6f64928a6c6d59a498b7dd4bcb2ece3282c31503a9"
+  },
+  "seals": {
+    "search": {
+      "head": "ce385cbca8c55fcf802423ba4017471bb0a2347fdcedb0ecad3c7552b98db865",
+      "count": 34805,
+      "pending": null,
+      "summary": "92301928454aab4529daa6b8628a6e4eef54278c3b7502b6b6125a75bede075a"
+    },
+    "validation": {
+      "head": "869d394c3234a3076d2d025bed482d657c61ac96932234a9029050f04fa5a26e",
+      "count": 13325,
+      "pending": null,
+      "summary": "79da8588177ea0d371ace103b3f6ba1b77642bdc799492bde33ba6ccc09f7f2f"
+    },
+    "test": {
+      "head": "d9564f9a333e62b831e18364467cf5f6e4084b1601e5031bc9d1bfec76752c4e",
+      "count": 32825,
+      "pending": null,
+      "summary": "84e56aa5ae17e1dd9fb37d5f80352f614ee74da1909837ac6aa6776011c47384"
+    }
+  },
+  "seed": 2026121506,
+  "panels": {
+    "ToolHang": [
+      630932697,
+      1939263007,
+      989680892,
+      545960079,
+      614275573,
+      262888549,
+      838394017,
+      53425296,
+      1858554572,
+      1496038807,
+      220512966,
+      1161497129,
+      1403128017,
+      2057089390,
+      450886623,
+      441258405,
+      1372756782,
+      1909521256,
+      1314641690,
+      22173563
+    ]
+  },
+  "groups": [
+    {
+      "job": "ToolHang/204701/phase",
+      "method": "phase",
+      "repetition": 1,
+      "original": 7,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:5ef558e5fe6849d5e6aba71b7caa0487e70dfc6f0530549efd287a91a63d5268",
+          "successes": 0,
+          "progress": 2490
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:02eed8cc1febd72ed5347e97142f0d72bd1a9cece68da92f826e1d68bbcd626c",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:11ecdd1c75f54451414c9602d8b84bc9439f9dae91540e5269fd86bc30745dee",
+          "successes": 0,
+          "progress": 1205
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:c00070a5589bda8fdc17ba40ea813f13495115ca8de43462fba0e7b22b6aff89",
+          "successes": 0,
+          "progress": 1334
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:ec96fa50849dfbf59a7af758e89b764d1743030dd314c85a28e85151028d84ce",
+          "successes": 0,
+          "progress": 1587
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:1ec0a8871425f149740c0d9b0df9f9121d0ead0e39dbf2aefa84b698fa90cd4f",
+          "successes": 0,
+          "progress": 5800
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:e025309eef6ee60c2e09e229c7f18573c3c49b1a33f006e0a9d975147ffeb5a0",
+          "successes": 0,
+          "progress": 5600
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:b920fafa33f02f7632b8ff0a62f8ee0d623347c380e0e5e9826912f680f94b98",
+          "successes": 0,
+          "progress": 5800
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:1d677f8581626c577590ea02023c4eeba2a9ef9a3ffc4be1ca70cc6ee69ba197",
+          "successes": 0,
+          "progress": 1588
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204701/clearance",
+      "method": "clearance",
+      "repetition": 1,
+      "original": 7,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:5ef558e5fe6849d5e6aba71b7caa0487e70dfc6f0530549efd287a91a63d5268",
+          "successes": 0,
+          "progress": 2490
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:02eed8cc1febd72ed5347e97142f0d72bd1a9cece68da92f826e1d68bbcd626c",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:11ecdd1c75f54451414c9602d8b84bc9439f9dae91540e5269fd86bc30745dee",
+          "successes": 0,
+          "progress": 1205
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:c00070a5589bda8fdc17ba40ea813f13495115ca8de43462fba0e7b22b6aff89",
+          "successes": 0,
+          "progress": 1334
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:ec96fa50849dfbf59a7af758e89b764d1743030dd314c85a28e85151028d84ce",
+          "successes": 0,
+          "progress": 1587
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:1ec0a8871425f149740c0d9b0df9f9121d0ead0e39dbf2aefa84b698fa90cd4f",
+          "successes": 0,
+          "progress": 5800
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:e025309eef6ee60c2e09e229c7f18573c3c49b1a33f006e0a9d975147ffeb5a0",
+          "successes": 0,
+          "progress": 5600
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:b920fafa33f02f7632b8ff0a62f8ee0d623347c380e0e5e9826912f680f94b98",
+          "successes": 0,
+          "progress": 5800
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:1d677f8581626c577590ea02023c4eeba2a9ef9a3ffc4be1ca70cc6ee69ba197",
+          "successes": 0,
+          "progress": 1588
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204701/random",
+      "method": "random",
+      "repetition": 1,
+      "original": 7,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:5ef558e5fe6849d5e6aba71b7caa0487e70dfc6f0530549efd287a91a63d5268",
+          "successes": 0,
+          "progress": 2490
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:02eed8cc1febd72ed5347e97142f0d72bd1a9cece68da92f826e1d68bbcd626c",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:11ecdd1c75f54451414c9602d8b84bc9439f9dae91540e5269fd86bc30745dee",
+          "successes": 0,
+          "progress": 1205
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:c00070a5589bda8fdc17ba40ea813f13495115ca8de43462fba0e7b22b6aff89",
+          "successes": 0,
+          "progress": 1334
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:ec96fa50849dfbf59a7af758e89b764d1743030dd314c85a28e85151028d84ce",
+          "successes": 0,
+          "progress": 1587
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:1ec0a8871425f149740c0d9b0df9f9121d0ead0e39dbf2aefa84b698fa90cd4f",
+          "successes": 0,
+          "progress": 5800
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:e025309eef6ee60c2e09e229c7f18573c3c49b1a33f006e0a9d975147ffeb5a0",
+          "successes": 0,
+          "progress": 5600
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:b920fafa33f02f7632b8ff0a62f8ee0d623347c380e0e5e9826912f680f94b98",
+          "successes": 0,
+          "progress": 5800
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:1d677f8581626c577590ea02023c4eeba2a9ef9a3ffc4be1ca70cc6ee69ba197",
+          "successes": 0,
+          "progress": 1588
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204701/unrestricted",
+      "method": "unrestricted",
+      "repetition": 1,
+      "original": 8,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:5ef558e5fe6849d5e6aba71b7caa0487e70dfc6f0530549efd287a91a63d5268",
+          "successes": 0,
+          "progress": 2490
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:02eed8cc1febd72ed5347e97142f0d72bd1a9cece68da92f826e1d68bbcd626c",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:11ecdd1c75f54451414c9602d8b84bc9439f9dae91540e5269fd86bc30745dee",
+          "successes": 0,
+          "progress": 1205
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:2ad9ba3b09b184a162ff9e9b873d2c4d822b21e9f8840a0b1cc159500a41732c",
+          "successes": 0,
+          "progress": 1586
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:d5b3a1d0f1aea8547885d9317a62e243db9c7869a782f5eb8140847f6121ea37",
+          "successes": 0,
+          "progress": 1589
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:fc86f8b000bb1a8185052b7baaba8f22d2a0d285f6270894f315b7a243bbd5ca",
+          "successes": 0,
+          "progress": 5800
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:462e0c039b3eccfc6d9631d433c9075907cd0d6ca0fe52f418fb4f6404a9fee9",
+          "successes": 0,
+          "progress": 5600
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:dc54e87b73d4f7843e6a155c718179c003c2288dfd2a696144a91633c0b69e72",
+          "successes": 0,
+          "progress": 5800
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204701/fresh",
+      "method": "fresh",
+      "repetition": 1,
+      "original": 1,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:5ef558e5fe6849d5e6aba71b7caa0487e70dfc6f0530549efd287a91a63d5268",
+          "successes": 0,
+          "progress": 2490
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:02eed8cc1febd72ed5347e97142f0d72bd1a9cece68da92f826e1d68bbcd626c",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:b07282e30d68a9ce9384a6b611775d7984f02b5dd57caf935fc231468952c7f4",
+          "successes": 0,
+          "progress": 1240
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:7abd06d2e82fc40d46414c89e5caf6b9f9ef0ad4d2b1ad96b75c8dafbecd8b32",
+          "successes": 0,
+          "progress": 1590
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:53d0a3ff2bfe2046073da7de3dc9978102a3b7167ba50d3cc70276da4edab612",
+          "successes": 0,
+          "progress": 1583
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204702/phase",
+      "method": "phase",
+      "repetition": 2,
+      "original": 3,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:9c8c37e40b15d780a6c145d315ed5f2d58717b91fb216d292e3e06c27b15aa5c",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 3,
+          "policy": "candidate:46497fe2a27bc7414649b551394784284bb6b23747d565bab5f1f685aa13a96d",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:38941ff8da1785f2d16b461e470cb8331c2262f0356f91b7c0e5c67c2e0ea776",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:28354f3caf9c2445c6078e483080e733493081c5cac5e1a59d32281d39cb1ff7",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:d632597ab519cfc3406f477f873cba5ea8c467bdb86d6da6efb916c9240bf4ef",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:f2d04c9fded4f970b18e0355d7764be575404da0fe08031bdc8d919fa02f913f",
+          "successes": 0,
+          "progress": 1143
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:0955e039520b3e06309a96c61ac4e5274c776f767af366ee26086b7b23d7bbbe",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:a73d0c4339ef73514232ffac7f8bf9ab5c15e3c9c4c6c90d82c2dc1ef8617097",
+          "successes": 0,
+          "progress": 1143
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204702/random",
+      "method": "random",
+      "repetition": 2,
+      "original": 3,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:9c8c37e40b15d780a6c145d315ed5f2d58717b91fb216d292e3e06c27b15aa5c",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 3,
+          "policy": "candidate:46497fe2a27bc7414649b551394784284bb6b23747d565bab5f1f685aa13a96d",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:cd95946ba54733c5498868e2bbb8f8819ca0b4a1ae5d7109338aa9b9f6ac4a6d",
+          "successes": 0,
+          "progress": 1143
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:68b1a7cf037d10970665e96990d940e5c3e2e02dd61593d1297e83065b20c96f",
+          "successes": 0,
+          "progress": 1143
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:3d00acbef6ee3416d196585b63e5b03fe4cea7d03695d14113d9d92b9b9c644e",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:df1bc5c7afed38659c693eb13c679b36d214c57344e4857e1bfea017cff70807",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:4d3454ef29b519013d625395da23f01bdad3a3801e8bb1e02c0a1d5e8f037978",
+          "successes": 0,
+          "progress": 1143
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:ac343cd8202166b9af28c19d3f9ba9233619284679f6b3b6e9710bf6daf50b18",
+          "successes": 0,
+          "progress": 1102
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:da716adb89c0ab8ec355121ef81d6e7d04af7373f45e044c10cf169d34ac9de1",
+          "successes": 0,
+          "progress": 1143
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204702/fresh",
+      "method": "fresh",
+      "repetition": 2,
+      "original": 8,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:9c8c37e40b15d780a6c145d315ed5f2d58717b91fb216d292e3e06c27b15aa5c",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 3,
+          "policy": "candidate:46497fe2a27bc7414649b551394784284bb6b23747d565bab5f1f685aa13a96d",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:f6ff698b297edb96486cb651519c7a892d8a69ca12411595546acc579ed7c6ef",
+          "successes": 0,
+          "progress": 1584
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204702/unrestricted",
+      "method": "unrestricted",
+      "repetition": 2,
+      "original": 8,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:9c8c37e40b15d780a6c145d315ed5f2d58717b91fb216d292e3e06c27b15aa5c",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 3,
+          "policy": "candidate:46497fe2a27bc7414649b551394784284bb6b23747d565bab5f1f685aa13a96d",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:023625e79cc70db6a54d3d93fa587bc156722ec2a8721b01641aa39b69e014b2",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:0eb32521bf79570facbee428d3de088ce999c1badf13496d22943da66e22f1f3",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:d7eb099c0c5fa8fad033523a0d0f07da9f5e4dff31270ac1910decc7fcfa90e9",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:b4b78000429550d8edcf3ff23224b33a85f4b4c70f8d77827ed8adc633881c79",
+          "successes": 0,
+          "progress": 1101
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:83535b40a65a4e82308d93774564242e6b67ac4b16ba0252ac70c48132e36440",
+          "successes": 0,
+          "progress": 1396
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:aede863bee5ac45cacced3c6203da45c73074aa73533403bebd5d14d584ed1fb",
+          "successes": 0,
+          "progress": 1396
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:5e9b1d09a88cf2ce21cba196a6c40af4cfaece523f2a0c4a1c95783a69524d3d",
+          "successes": 0,
+          "progress": 1098
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204702/clearance",
+      "method": "clearance",
+      "repetition": 2,
+      "original": 3,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:9c8c37e40b15d780a6c145d315ed5f2d58717b91fb216d292e3e06c27b15aa5c",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 3,
+          "policy": "candidate:46497fe2a27bc7414649b551394784284bb6b23747d565bab5f1f685aa13a96d",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:e8e4e7de90f43b0179af874463444afe20ddb451ac2292cb718d1f5d13a32b58",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:5e28f6bab03e915ea452dd5519eb11a7e9ecc5a29c72a695cc92da66638d26a5",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:b65eb377fc05b5a6d9f48d6d57203b65fa1e0a7d6e606b9e96ee9d336185b004",
+          "successes": 0,
+          "progress": 1097
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:81e5326f326417418187dfd69cac112078f4ded90afc032581b5f7a51be3ba15",
+          "successes": 0,
+          "progress": 1250
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:cfa3b6c20c1040936cfcd16c66fef276330f9f1325c3dfb8ca3517d491edc515",
+          "successes": 0,
+          "progress": 1123
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:37a66eba6096afcec0d5a23b31163d4e9530bf05851d13323adbcf6b103c3ef8",
+          "successes": 0,
+          "progress": 1102
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:53cbaaa697c40d741b08d7215dbea7573e9b496e88fd83478aad62811ea4b363",
+          "successes": 0,
+          "progress": 1123
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204703/phase",
+      "method": "phase",
+      "repetition": 3,
+      "original": 1,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:2cefd3471815e886074f866f46c76631a0c2412a20d96cd9e8a4160c2558cca7",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:4399b56a5748681c468c03334653e23536da6adaef28d79e935ad11c949a30d2",
+          "successes": 0,
+          "progress": 750
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204703/unrestricted",
+      "method": "unrestricted",
+      "repetition": 3,
+      "original": 1,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:2cefd3471815e886074f866f46c76631a0c2412a20d96cd9e8a4160c2558cca7",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:4399b56a5748681c468c03334653e23536da6adaef28d79e935ad11c949a30d2",
+          "successes": 0,
+          "progress": 750
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204703/clearance",
+      "method": "clearance",
+      "repetition": 3,
+      "original": 1,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:2cefd3471815e886074f866f46c76631a0c2412a20d96cd9e8a4160c2558cca7",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:4399b56a5748681c468c03334653e23536da6adaef28d79e935ad11c949a30d2",
+          "successes": 0,
+          "progress": 750
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204703/random",
+      "method": "random",
+      "repetition": 3,
+      "original": 1,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:2cefd3471815e886074f866f46c76631a0c2412a20d96cd9e8a4160c2558cca7",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:4399b56a5748681c468c03334653e23536da6adaef28d79e935ad11c949a30d2",
+          "successes": 0,
+          "progress": 750
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204703/fresh",
+      "method": "fresh",
+      "repetition": 3,
+      "original": 10,
+      "candidates": [
+        {
+          "slot": 1,
+          "policy": "candidate:2cefd3471815e886074f866f46c76631a0c2412a20d96cd9e8a4160c2558cca7",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 2,
+          "policy": "candidate:4399b56a5748681c468c03334653e23536da6adaef28d79e935ad11c949a30d2",
+          "successes": 0,
+          "progress": 750
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:d0d2d192f3a7a26d98047e5d5b35f0deac6909ee5e4697a1ffec57b44098e185",
+          "successes": 0,
+          "progress": 1581
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:8c837095caa2649863f3d57313eab350e3c048de383a15cb953b2daf42ac5c05",
+          "successes": 0,
+          "progress": 1569
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:9f00f22ec4c576042efb9e6acb7337983baff671e593f8642928cbb5ef229e26",
+          "successes": 0,
+          "progress": 1583
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204704/unrestricted",
+      "method": "unrestricted",
+      "repetition": 4,
+      "original": 9,
+      "candidates": [
+        {
+          "slot": 3,
+          "policy": "candidate:e891c262be6f7c5f12a91c3daceb6c7a847806542cbfb60279b2a088382edc27",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:f541a77e44c4a5dd37c968efb5fef252e6ea2cb3308b34c83c3ddf1583a41616",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:b91dc9a4ec6efae9478f9697b2bc5e49fb562bb78d2f52650e278c99059afe90",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:c9ede8cf36751f163b87d3ff629a15e4c14ccebbd083711721bde6a794572efd",
+          "successes": 0,
+          "progress": 1586
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:0b4d7a2dae5e8477728f4e6476134afb07ea18378dd01e4a06ba5374829b5a48",
+          "successes": 0,
+          "progress": 1586
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:83919a76631df459c876c57ae7a36c1e3d40a963697d6ea8a319341a180666fe",
+          "successes": 0,
+          "progress": 1590
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:ae23120ea0e9f9cd1fa0644f0ce8c1557013cb2e83efaa8c74552ce324f2e6f6",
+          "successes": 0,
+          "progress": 1590
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204704/clearance",
+      "method": "clearance",
+      "repetition": 4,
+      "original": 6,
+      "candidates": [
+        {
+          "slot": 3,
+          "policy": "candidate:e891c262be6f7c5f12a91c3daceb6c7a847806542cbfb60279b2a088382edc27",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:1cabaa894d48b7c89fa3faf0a5c56f1fc3f72176316bfdad40925cbfa2a73228",
+          "successes": 0,
+          "progress": 1585
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:b4d83430a6bc96b808da377fc8d350bb937d39bdc4a21c8ed683f9fce0bedb0a",
+          "successes": 0,
+          "progress": 1585
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:c9f1dc47d48bbf1d06ee8886e12f189819f182d7431b00d9ab476614a59ee9ce",
+          "successes": 0,
+          "progress": 1591
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:5d743f1884c95c79f5fa36b218d5fe6422329f6dedc70191bc89552f5faea828",
+          "successes": 0,
+          "progress": 1535
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:1fb5214c04df055530a2fa1907292fb06b56c7e59f7fd67f29a84d3fc7d0d770",
+          "successes": 0,
+          "progress": 1591
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:46ca9b4d74040f4d9e25be64a7e3a3a4c66ddff767e817632c5db2072c28031d",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:f509abaff0fc5896848695b36e34f0aec84476e1ea83e715240f5e8a5a57caec",
+          "successes": 0,
+          "progress": 1582
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204704/phase",
+      "method": "phase",
+      "repetition": 4,
+      "original": 6,
+      "candidates": [
+        {
+          "slot": 3,
+          "policy": "candidate:e891c262be6f7c5f12a91c3daceb6c7a847806542cbfb60279b2a088382edc27",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:1cabaa894d48b7c89fa3faf0a5c56f1fc3f72176316bfdad40925cbfa2a73228",
+          "successes": 0,
+          "progress": 1585
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:b4d83430a6bc96b808da377fc8d350bb937d39bdc4a21c8ed683f9fce0bedb0a",
+          "successes": 0,
+          "progress": 1585
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:c9f1dc47d48bbf1d06ee8886e12f189819f182d7431b00d9ab476614a59ee9ce",
+          "successes": 0,
+          "progress": 1591
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:5d743f1884c95c79f5fa36b218d5fe6422329f6dedc70191bc89552f5faea828",
+          "successes": 0,
+          "progress": 1535
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:1fb5214c04df055530a2fa1907292fb06b56c7e59f7fd67f29a84d3fc7d0d770",
+          "successes": 0,
+          "progress": 1591
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:46ca9b4d74040f4d9e25be64a7e3a3a4c66ddff767e817632c5db2072c28031d",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:f509abaff0fc5896848695b36e34f0aec84476e1ea83e715240f5e8a5a57caec",
+          "successes": 0,
+          "progress": 1582
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204704/random",
+      "method": "random",
+      "repetition": 4,
+      "original": 6,
+      "candidates": [
+        {
+          "slot": 3,
+          "policy": "candidate:e891c262be6f7c5f12a91c3daceb6c7a847806542cbfb60279b2a088382edc27",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:1cabaa894d48b7c89fa3faf0a5c56f1fc3f72176316bfdad40925cbfa2a73228",
+          "successes": 0,
+          "progress": 1585
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:b4d83430a6bc96b808da377fc8d350bb937d39bdc4a21c8ed683f9fce0bedb0a",
+          "successes": 0,
+          "progress": 1585
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:c9f1dc47d48bbf1d06ee8886e12f189819f182d7431b00d9ab476614a59ee9ce",
+          "successes": 0,
+          "progress": 1591
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:5d743f1884c95c79f5fa36b218d5fe6422329f6dedc70191bc89552f5faea828",
+          "successes": 0,
+          "progress": 1535
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:1fb5214c04df055530a2fa1907292fb06b56c7e59f7fd67f29a84d3fc7d0d770",
+          "successes": 0,
+          "progress": 1591
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:46ca9b4d74040f4d9e25be64a7e3a3a4c66ddff767e817632c5db2072c28031d",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:f509abaff0fc5896848695b36e34f0aec84476e1ea83e715240f5e8a5a57caec",
+          "successes": 0,
+          "progress": 1582
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204704/fresh",
+      "method": "fresh",
+      "repetition": 4,
+      "original": 6,
+      "candidates": [
+        {
+          "slot": 3,
+          "policy": "candidate:e891c262be6f7c5f12a91c3daceb6c7a847806542cbfb60279b2a088382edc27",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:efa360cb59b2398a245744521654ce5ae1c6eb00090116cd21fa10ebab8a82c6",
+          "successes": 0,
+          "progress": 1590
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:804b120b961948e1ea082da15878f719fdc5efe08ca03d6ac36b8a5605f03b8c",
+          "successes": 0,
+          "progress": 1731
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204705/unrestricted",
+      "method": "unrestricted",
+      "repetition": 5,
+      "original": 2,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:8b277d2895e45222e87a03a65306b29484b1100721f07ce9ca800e6ab940311f",
+          "successes": 0,
+          "progress": 3695
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204705/random",
+      "method": "random",
+      "repetition": 5,
+      "original": 2,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:8b277d2895e45222e87a03a65306b29484b1100721f07ce9ca800e6ab940311f",
+          "successes": 0,
+          "progress": 3695
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:df16d89b5d2d1d374d02ec16671b0d96eb3d2b34720ec564b0dedecaed8b46ba",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:ae12afbef8b348da03322b4a706c778291c8282bb1d21fee6bfb3a05987a2df3",
+          "successes": 0,
+          "progress": 1582
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:951059a23c0d2117766a30f5743bc38247c5d9768d12759406951476c7e071b2",
+          "successes": 0,
+          "progress": 1588
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:3252c2e30606f6764627bc495f0b6b6d708b73b8155503a6ca7988ca7527d08e",
+          "successes": 0,
+          "progress": 1588
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204705/clearance",
+      "method": "clearance",
+      "repetition": 5,
+      "original": 5,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:8b277d2895e45222e87a03a65306b29484b1100721f07ce9ca800e6ab940311f",
+          "successes": 0,
+          "progress": 3695
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:65f231880f060510e996d4f7dff1c0c9d1f5ce49dd6727d8b84d0ddaa144d965",
+          "successes": 0,
+          "progress": 1582
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:c53e538d6675533a12049e9e95d6b2cbad9f2f551b19ffb7055f2d61a7d56538",
+          "successes": 0,
+          "progress": 7200
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:7e75c8e812f5f53353afe5e68399957d0425c6af726d9c17a3bb8756992e1f19",
+          "successes": 0,
+          "progress": 1589
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:85928e0630dcaadc7ab6ec69e521db97530cff0818736878a410771af7711bee",
+          "successes": 0,
+          "progress": 7200
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:76605fa405683da2ac6f8d48df93dbc243824f6b5d28d070deea52e4a57155f9",
+          "successes": 0,
+          "progress": 7200
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:200301ff87e8bdcdab578fd8d72200f9a9c9306cc1da992fcfb513078c9a8859",
+          "successes": 0,
+          "progress": 7200
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:0538cd805c4841fb9b44537c9d663dc10ce33bf11e0c8bf73b11a6ab7a6be739",
+          "successes": 0,
+          "progress": 7200
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204705/fresh",
+      "method": "fresh",
+      "repetition": 5,
+      "original": 2,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:8b277d2895e45222e87a03a65306b29484b1100721f07ce9ca800e6ab940311f",
+          "successes": 0,
+          "progress": 3695
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:df54dd93eee48b6ffff3301c3d862f0dea8635812c07af5164588cc1f5588761",
+          "successes": 0,
+          "progress": 1581
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:e3a57e94419d9f6ff17d1840e9bdfaf8e559bd5a8a259dff15fa7a81a69bd424",
+          "successes": 0,
+          "progress": 1585
+        },
+        {
+          "slot": 9,
+          "policy": "candidate:dbe3ae6554e8a1e06b507f8fa0e8c656835672e4db6e3f448035dd41f764860c",
+          "successes": 0,
+          "progress": 1616
+        }
+      ]
+    },
+    {
+      "job": "ToolHang/204705/phase",
+      "method": "phase",
+      "repetition": 5,
+      "original": 6,
+      "candidates": [
+        {
+          "slot": 2,
+          "policy": "candidate:8b277d2895e45222e87a03a65306b29484b1100721f07ce9ca800e6ab940311f",
+          "successes": 0,
+          "progress": 3695
+        },
+        {
+          "slot": 4,
+          "policy": "candidate:fbefc168c00089754b902458c1b71cdeff08f94c43646213bd9fb7a1a925557f",
+          "successes": 0,
+          "progress": 1243
+        },
+        {
+          "slot": 5,
+          "policy": "candidate:9f6d8a60bc0b16392063202433df4d886dbfbf50b006056ffb443c5363f6c226",
+          "successes": 0,
+          "progress": 1581
+        },
+        {
+          "slot": 6,
+          "policy": "candidate:707b11102342653bcbe234062c2da24cf0c3b37903a8eb8f0b0595c4dcdbaf50",
+          "successes": 0,
+          "progress": 7200
+        },
+        {
+          "slot": 7,
+          "policy": "candidate:e6f5074f4d7319bf884f8be650a13d9ba3aa1fe9d107c714a54b1e81366faa1a",
+          "successes": 0,
+          "progress": 1584
+        },
+        {
+          "slot": 8,
+          "policy": "candidate:4a69576248dc5fc253051e1593b6d256d81d70ead5281550c6b1f07275432b9a",
+          "successes": 0,
+          "progress": 5096
+        },
+        {
+          "slot": 10,
+          "policy": "candidate:321694ee9ce91f88bee2a0f86e08b7053bed359ca6b8e91d0b4e0cf6baf70089",
+          "successes": 0,
+          "progress": 5096
+        }
+      ]
+    }
+  ],
+  "schedule": [
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/clearance",
+      "slot": 10,
+      "policy": "candidate:f509abaff0fc5896848695b36e34f0aec84476e1ea83e715240f5e8a5a57caec"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 10,
+      "policy": "candidate:a73d0c4339ef73514232ffac7f8bf9ab5c15e3c9c4c6c90d82c2dc1ef8617097"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/clearance",
+      "slot": 4,
+      "policy": "candidate:e8e4e7de90f43b0179af874463444afe20ddb451ac2292cb718d1f5d13a32b58"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/phase",
+      "slot": 8,
+      "policy": "candidate:4a69576248dc5fc253051e1593b6d256d81d70ead5281550c6b1f07275432b9a"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/clearance",
+      "slot": 8,
+      "policy": "candidate:cfa3b6c20c1040936cfcd16c66fef276330f9f1325c3dfb8ca3517d491edc515"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/unrestricted",
+      "slot": 3,
+      "policy": "candidate:e891c262be6f7c5f12a91c3daceb6c7a847806542cbfb60279b2a088382edc27"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/clearance",
+      "slot": 7,
+      "policy": "candidate:81e5326f326417418187dfd69cac112078f4ded90afc032581b5f7a51be3ba15"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/random",
+      "slot": 8,
+      "policy": "candidate:3252c2e30606f6764627bc495f0b6b6d708b73b8155503a6ca7988ca7527d08e"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/fresh",
+      "slot": 5,
+      "policy": "candidate:e3a57e94419d9f6ff17d1840e9bdfaf8e559bd5a8a259dff15fa7a81a69bd424"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/unrestricted",
+      "slot": 8,
+      "policy": "candidate:0b4d7a2dae5e8477728f4e6476134afb07ea18378dd01e4a06ba5374829b5a48"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/unrestricted",
+      "slot": 10,
+      "policy": "candidate:5e9b1d09a88cf2ce21cba196a6c40af4cfaece523f2a0c4a1c95783a69524d3d"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/fresh",
+      "slot": 9,
+      "policy": "candidate:dbe3ae6554e8a1e06b507f8fa0e8c656835672e4db6e3f448035dd41f764860c"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/clearance",
+      "slot": 9,
+      "policy": "candidate:200301ff87e8bdcdab578fd8d72200f9a9c9306cc1da992fcfb513078c9a8859"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/random",
+      "slot": 5,
+      "policy": "candidate:df16d89b5d2d1d374d02ec16671b0d96eb3d2b34720ec564b0dedecaed8b46ba"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/phase",
+      "slot": 10,
+      "policy": "candidate:321694ee9ce91f88bee2a0f86e08b7053bed359ca6b8e91d0b4e0cf6baf70089"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/clearance",
+      "slot": 8,
+      "policy": "candidate:76605fa405683da2ac6f8d48df93dbc243824f6b5d28d070deea52e4a57155f9"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/clearance",
+      "slot": 10,
+      "policy": "candidate:0538cd805c4841fb9b44537c9d663dc10ce33bf11e0c8bf73b11a6ab7a6be739"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/unrestricted",
+      "slot": 8,
+      "policy": "candidate:83535b40a65a4e82308d93774564242e6b67ac4b16ba0252ac70c48132e36440"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/unrestricted",
+      "slot": 2,
+      "policy": "candidate:8b277d2895e45222e87a03a65306b29484b1100721f07ce9ca800e6ab940311f"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/phase",
+      "slot": 6,
+      "policy": "candidate:707b11102342653bcbe234062c2da24cf0c3b37903a8eb8f0b0595c4dcdbaf50"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/unrestricted",
+      "slot": 10,
+      "policy": "candidate:ae23120ea0e9f9cd1fa0644f0ce8c1557013cb2e83efaa8c74552ce324f2e6f6"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 2,
+      "policy": "candidate:02eed8cc1febd72ed5347e97142f0d72bd1a9cece68da92f826e1d68bbcd626c"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/unrestricted",
+      "slot": 6,
+      "policy": "candidate:d7eb099c0c5fa8fad033523a0d0f07da9f5e4dff31270ac1910decc7fcfa90e9"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/unrestricted",
+      "slot": 9,
+      "policy": "candidate:462e0c039b3eccfc6d9631d433c9075907cd0d6ca0fe52f418fb4f6404a9fee9"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/random",
+      "slot": 7,
+      "policy": "candidate:951059a23c0d2117766a30f5743bc38247c5d9768d12759406951476c7e071b2"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/unrestricted",
+      "slot": 6,
+      "policy": "candidate:d5b3a1d0f1aea8547885d9317a62e243db9c7869a782f5eb8140847f6121ea37"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/random",
+      "slot": 5,
+      "policy": "candidate:68b1a7cf037d10970665e96990d940e5c3e2e02dd61593d1297e83065b20c96f"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 2,
+      "policy": "candidate:9c8c37e40b15d780a6c145d315ed5f2d58717b91fb216d292e3e06c27b15aa5c"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/fresh",
+      "slot": 6,
+      "policy": "candidate:804b120b961948e1ea082da15878f719fdc5efe08ca03d6ac36b8a5605f03b8c"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 6,
+      "policy": "candidate:ec96fa50849dfbf59a7af758e89b764d1743030dd314c85a28e85151028d84ce"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 9,
+      "policy": "candidate:b920fafa33f02f7632b8ff0a62f8ee0d623347c380e0e5e9826912f680f94b98"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204703/fresh",
+      "slot": 10,
+      "policy": "candidate:9f00f22ec4c576042efb9e6acb7337983baff671e593f8642928cbb5ef229e26"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/clearance",
+      "slot": 6,
+      "policy": "candidate:b65eb377fc05b5a6d9f48d6d57203b65fa1e0a7d6e606b9e96ee9d336185b004"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/unrestricted",
+      "slot": 7,
+      "policy": "candidate:c9ede8cf36751f163b87d3ff629a15e4c14ccebbd083711721bde6a794572efd"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/clearance",
+      "slot": 10,
+      "policy": "candidate:53cbaaa697c40d741b08d7215dbea7573e9b496e88fd83478aad62811ea4b363"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 7,
+      "policy": "candidate:1ec0a8871425f149740c0d9b0df9f9121d0ead0e39dbf2aefa84b698fa90cd4f"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/fresh",
+      "slot": 8,
+      "policy": "candidate:7abd06d2e82fc40d46414c89e5caf6b9f9ef0ad4d2b1ad96b75c8dafbecd8b32"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204703/phase",
+      "slot": 1,
+      "policy": "candidate:2cefd3471815e886074f866f46c76631a0c2412a20d96cd9e8a4160c2558cca7"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 10,
+      "policy": "candidate:1d677f8581626c577590ea02023c4eeba2a9ef9a3ffc4be1ca70cc6ee69ba197"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 9,
+      "policy": "candidate:0955e039520b3e06309a96c61ac4e5274c776f767af366ee26086b7b23d7bbbe"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 8,
+      "policy": "candidate:f2d04c9fded4f970b18e0355d7764be575404da0fe08031bdc8d919fa02f913f"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 5,
+      "policy": "candidate:28354f3caf9c2445c6078e483080e733493081c5cac5e1a59d32281d39cb1ff7"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/fresh",
+      "slot": 4,
+      "policy": "candidate:df54dd93eee48b6ffff3301c3d862f0dea8635812c07af5164588cc1f5588761"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/fresh",
+      "slot": 5,
+      "policy": "candidate:b07282e30d68a9ce9384a6b611775d7984f02b5dd57caf935fc231468952c7f4"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/clearance",
+      "slot": 5,
+      "policy": "candidate:c53e538d6675533a12049e9e95d6b2cbad9f2f551b19ffb7055f2d61a7d56538"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/unrestricted",
+      "slot": 5,
+      "policy": "candidate:0eb32521bf79570facbee428d3de088ce999c1badf13496d22943da66e22f1f3"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 4,
+      "policy": "candidate:11ecdd1c75f54451414c9602d8b84bc9439f9dae91540e5269fd86bc30745dee"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/clearance",
+      "slot": 7,
+      "policy": "candidate:5d743f1884c95c79f5fa36b218d5fe6422329f6dedc70191bc89552f5faea828"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/fresh",
+      "slot": 8,
+      "policy": "candidate:f6ff698b297edb96486cb651519c7a892d8a69ca12411595546acc579ed7c6ef"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/unrestricted",
+      "slot": 9,
+      "policy": "candidate:83919a76631df459c876c57ae7a36c1e3d40a963697d6ea8a319341a180666fe"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204703/phase",
+      "slot": 2,
+      "policy": "candidate:4399b56a5748681c468c03334653e23536da6adaef28d79e935ad11c949a30d2"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/clearance",
+      "slot": 5,
+      "policy": "candidate:b4d83430a6bc96b808da377fc8d350bb937d39bdc4a21c8ed683f9fce0bedb0a"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/random",
+      "slot": 6,
+      "policy": "candidate:3d00acbef6ee3416d196585b63e5b03fe4cea7d03695d14113d9d92b9b9c644e"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/unrestricted",
+      "slot": 9,
+      "policy": "candidate:aede863bee5ac45cacced3c6203da45c73074aa73533403bebd5d14d584ed1fb"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204703/fresh",
+      "slot": 6,
+      "policy": "candidate:d0d2d192f3a7a26d98047e5d5b35f0deac6909ee5e4697a1ffec57b44098e185"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/clearance",
+      "slot": 9,
+      "policy": "candidate:37a66eba6096afcec0d5a23b31163d4e9530bf05851d13323adbcf6b103c3ef8"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/clearance",
+      "slot": 9,
+      "policy": "candidate:46ca9b4d74040f4d9e25be64a7e3a3a4c66ddff767e817632c5db2072c28031d"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/unrestricted",
+      "slot": 4,
+      "policy": "candidate:f541a77e44c4a5dd37c968efb5fef252e6ea2cb3308b34c83c3ddf1583a41616"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204703/fresh",
+      "slot": 9,
+      "policy": "candidate:8c837095caa2649863f3d57313eab350e3c048de383a15cb953b2daf42ac5c05"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/clearance",
+      "slot": 8,
+      "policy": "candidate:1fb5214c04df055530a2fa1907292fb06b56c7e59f7fd67f29a84d3fc7d0d770"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/unrestricted",
+      "slot": 8,
+      "policy": "candidate:fc86f8b000bb1a8185052b7baaba8f22d2a0d285f6270894f315b7a243bbd5ca"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/clearance",
+      "slot": 7,
+      "policy": "candidate:85928e0630dcaadc7ab6ec69e521db97530cff0818736878a410771af7711bee"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/clearance",
+      "slot": 4,
+      "policy": "candidate:65f231880f060510e996d4f7dff1c0c9d1f5ce49dd6727d8b84d0ddaa144d965"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/random",
+      "slot": 4,
+      "policy": "candidate:cd95946ba54733c5498868e2bbb8f8819ca0b4a1ae5d7109338aa9b9f6ac4a6d"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/fresh",
+      "slot": 10,
+      "policy": "candidate:53d0a3ff2bfe2046073da7de3dc9978102a3b7167ba50d3cc70276da4edab612"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/random",
+      "slot": 6,
+      "policy": "candidate:ae12afbef8b348da03322b4a706c778291c8282bb1d21fee6bfb3a05987a2df3"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/clearance",
+      "slot": 5,
+      "policy": "candidate:5e28f6bab03e915ea452dd5519eb11a7e9ecc5a29c72a695cc92da66638d26a5"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/unrestricted",
+      "slot": 4,
+      "policy": "candidate:023625e79cc70db6a54d3d93fa587bc156722ec2a8721b01641aa39b69e014b2"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 3,
+      "policy": "candidate:46497fe2a27bc7414649b551394784284bb6b23747d565bab5f1f685aa13a96d"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/unrestricted",
+      "slot": 5,
+      "policy": "candidate:2ad9ba3b09b184a162ff9e9b873d2c4d822b21e9f8840a0b1cc159500a41732c"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/phase",
+      "slot": 7,
+      "policy": "candidate:e6f5074f4d7319bf884f8be650a13d9ba3aa1fe9d107c714a54b1e81366faa1a"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/random",
+      "slot": 8,
+      "policy": "candidate:4d3454ef29b519013d625395da23f01bdad3a3801e8bb1e02c0a1d5e8f037978"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 1,
+      "policy": "candidate:5ef558e5fe6849d5e6aba71b7caa0487e70dfc6f0530549efd287a91a63d5268"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 7,
+      "policy": "candidate:d632597ab519cfc3406f477f873cba5ea8c467bdb86d6da6efb916c9240bf4ef"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/clearance",
+      "slot": 4,
+      "policy": "candidate:1cabaa894d48b7c89fa3faf0a5c56f1fc3f72176316bfdad40925cbfa2a73228"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/clearance",
+      "slot": 6,
+      "policy": "candidate:c9f1dc47d48bbf1d06ee8886e12f189819f182d7431b00d9ab476614a59ee9ce"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/random",
+      "slot": 9,
+      "policy": "candidate:ac343cd8202166b9af28c19d3f9ba9233619284679f6b3b6e9710bf6daf50b18"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/random",
+      "slot": 7,
+      "policy": "candidate:df1bc5c7afed38659c693eb13c679b36d214c57344e4857e1bfea017cff70807"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/unrestricted",
+      "slot": 10,
+      "policy": "candidate:dc54e87b73d4f7843e6a155c718179c003c2288dfd2a696144a91633c0b69e72"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/phase",
+      "slot": 5,
+      "policy": "candidate:9f6d8a60bc0b16392063202433df4d886dbfbf50b006056ffb443c5363f6c226"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/unrestricted",
+      "slot": 5,
+      "policy": "candidate:b91dc9a4ec6efae9478f9697b2bc5e49fb562bb78d2f52650e278c99059afe90"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/unrestricted",
+      "slot": 7,
+      "policy": "candidate:b4b78000429550d8edcf3ff23224b33a85f4b4c70f8d77827ed8adc633881c79"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/random",
+      "slot": 10,
+      "policy": "candidate:da716adb89c0ab8ec355121ef81d6e7d04af7373f45e044c10cf169d34ac9de1"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 8,
+      "policy": "candidate:e025309eef6ee60c2e09e229c7f18573c3c49b1a33f006e0a9d975147ffeb5a0"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204701/phase",
+      "slot": 5,
+      "policy": "candidate:c00070a5589bda8fdc17ba40ea813f13495115ca8de43462fba0e7b22b6aff89"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204704/fresh",
+      "slot": 4,
+      "policy": "candidate:efa360cb59b2398a245744521654ce5ae1c6eb00090116cd21fa10ebab8a82c6"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/clearance",
+      "slot": 6,
+      "policy": "candidate:7e75c8e812f5f53353afe5e68399957d0425c6af726d9c17a3bb8756992e1f19"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204705/phase",
+      "slot": 4,
+      "policy": "candidate:fbefc168c00089754b902458c1b71cdeff08f94c43646213bd9fb7a1a925557f"
+    },
+    {
+      "task": "ToolHang",
+      "job": "ToolHang/204702/phase",
+      "slot": 4,
+      "policy": "candidate:38941ff8da1785f2d16b461e470cb8331c2262f0356f91b7c0e5c67c2e0ea776"
+    }
+  ],
+  "episodes": 1780,
+  "max_requests": 0,
+  "checksum": "1e62c113f192a893d0fe7f5007dfa17dfb178a7956e973ef9a76f934b8ac9a25"
+}
