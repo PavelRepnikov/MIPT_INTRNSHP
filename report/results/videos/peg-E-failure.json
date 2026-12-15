@@ -1,0 +1,25 @@
+{
+  "job": "PegInsertionSide-v1/202701/fresh",
+  "scene": 808765022,
+  "policy": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936",
+  "outcome": "truncated",
+  "slot": 5,
+  "video": "peg-E-failure.mp4",
+  "sha256": "a19373a2b56afa4c114065fc31404939effaf8b32843e64d90b01064a2bf43b2",
+  "frames": 101,
+  "actions": 100,
+  "state_hashes": 101,
+  "events": {
+    "near": 22,
+    "grasped": 33,
+    "lifted": 41,
+    "entered": 56
+  },
+  "policy_error": null,
+  "fault": {},
+  "source": "peg-E-failure.py.txt",
+  "exact_policy_replay": true,
+  "timing_difference": null,
+  "record_fingerprint": "3a602fa1d0cb2c491694d848b043774c08f6bcbd7774046eea585da281b3d473",
+  "checksum": "21fe283cf6b2849950544f0c19b31b735b0c3c694105c950a9ad80d8d74c320f"
+}

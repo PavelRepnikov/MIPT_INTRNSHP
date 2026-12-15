@@ -1,0 +1,28 @@
+{
+  "job": "ProceduralKits-v1/203701/clearance",
+  "scene": 776330105,
+  "policy": "candidate:7edd64d16955589f0117ae27eba9b3b1eaa1119b95190606b0a8b93a97cead15",
+  "outcome": "policy_error",
+  "slot": 4,
+  "video": "kits-C-failure.mp4",
+  "sha256": "04612e0b261ebfbca80eeea7f306c6113b540437edfcc327e0a82300c8b91f71",
+  "frames": 154,
+  "actions": 153,
+  "state_hashes": 154,
+  "events": {
+    "near": 20,
+    "grasped": 24,
+    "lifted": 33,
+    "at_slot": 49
+  },
+  "policy_error": "CandidateException",
+  "fault": {
+    "exception": "TypeError",
+    "line": 153
+  },
+  "source": "kits-C-failure.py.txt",
+  "exact_policy_replay": true,
+  "timing_difference": null,
+  "record_fingerprint": "093af38b20f72b440317d840403697d9253368c7a0836854de6ba9fc879de441",
+  "checksum": "81114c8f813548346bdd98839ee4728252ff21dae237074b91d90fc6842155c3"
+}
