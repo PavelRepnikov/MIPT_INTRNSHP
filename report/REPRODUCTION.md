@@ -199,3 +199,13 @@ Verify the published records offline with the first command. To execute the prob
 uv run --locked python -m report.frame_check report/results/frames --verify
 uv run --locked python -m report.frame_check runs/frames-copy
 ```
+
+### Do the warnings match unseen failures?
+
+The [comparison plan](FRAMES.md) and its command records were frozen before examining test results. The [transfer calculation](frame_transfer.py) only joins tables and looks up the earlier warnings for each source. It reads no image or simulator state. A description by unique source uses the first registered job for that source. The job summary also includes later uses of the same program. Neither view changes the primary denominator.
+
+```bash
+uv run --locked python -m report.frame_transfer runs/frame-transfer-copy \
+  --registered report/results/registered --diagnostics report/results/diagnostics
+diff -qr report/results/frame-transfer runs/frame-transfer-copy
+```
