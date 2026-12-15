@@ -162,6 +162,11 @@ def _identity(root):
 
         if plan != logs.read(refit_plan.PLAN):
             raise ValueError("Unexpected peg ablation plan")
+    elif identity["id"] == "archive-race-v1":
+        from . import race_plan
+
+        if plan != logs.read(race_plan.PLAN):
+            raise ValueError("Unexpected validation comparison plan")
     elif identity["id"] == design.ID:
         lock = register.verify(history=True)
         if plan != lock["plan"] or identity["registration"] != logs.digest(lock):
@@ -174,7 +179,7 @@ def _identity(root):
 def pack(root, stage, directory):
     """Pack a sealed prefix while the next stage runs independently."""
     identity = _identity(root)
-    supplementary = ("leader-check-v1", "kit-routing-v1", "peg-refit-v1")
+    supplementary = ("leader-check-v1", "kit-routing-v1", "peg-refit-v1", "archive-race-v1")
     if (identity["study"] in supplementary) != (stage == "development"):
         raise ValueError("Wrong release stage")
     seal = logs.read(root / stage / "seal.json")
