@@ -125,3 +125,9 @@ At `ec26011` two workers reported Xid 69 one second apart at `ProceduralKits-v1/
 ## 15 December 2026 UTC, 05:47 validation interruption
 
 At `8e11f9f` a Vulkan device loss and Xid 69 ended the process after 295 completed validation jobs. The pending reservation at entry **12115**, head `b6f4b52e54011bedc22d71bbdc03741886e43d83ab054e4ce1ee621b61ff7e33`, covered `ProceduralKits-v1/203728/clearance` checkpoint 10, batch 0. We inspected kernel and process state, timings, dispatch order and record digests and saved a copy. We did not examine validation outcomes. The joint selection receipt and test panel were still pending. Keep seven records, score the missing second (`928551924`) as a loss to C and resume the original journal without replacing the trial.
+
+## 15 December 2026 UTC, 06:46 test interruption
+
+Validation sealed at 06:02 with 12,992 recorded episodes and eight losses across seven incomplete batches. We reconstructed all 325 selections and committed the [receipt](selection.json) at `b15aa01` before launching the test stage. The [development command warnings](../report/FRAMES.md) were saved separately at `23dab72`. The 175 kit detections were observed on search data. No test outcomes informed that check.
+
+At `e1a838a` Xid 69 affected a child on `ProceduralKits-v1/203703/fresh` batch 24 after 30 complete test jobs. The pending reservation was at entry **3054**, head `1d1fb29ae6cf6c6d35b0d47fefe0ed40a2e189d8787e586ca824b3f5be192f94`. We inspected kernel and process state, timings, dispatch order and record digests, checked the selection receipt and saved a copy. We did not examine test outcomes. We stopped only the stalled worker after about 44 seconds. Keep seven records and score the missing third (`1169170892`) as a loss to E. Resume the original journal without replacing the trial. A lost test record can affect only its own assignment.
