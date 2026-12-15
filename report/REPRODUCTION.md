@@ -209,3 +209,20 @@ uv run --locked python -m report.frame_transfer runs/frame-transfer-copy \
   --registered report/results/registered --diagnostics report/results/diagnostics
 diff -qr report/results/frame-transfer runs/frame-transfer-copy
 ```
+
+## Check the choice of a backup for missing kit targets
+
+The [routing plan](routing/README.md) fixes the 150 job pairs and 80 development boards. The [collector](route_eval.py) shares the development panel runner with the leader comparison and writes a separate archive. It requires the main study's sealed estimates and original program sources. The choice of program on each layout uses the stored RGB-D reset and the [public vision helper](../evaluator/vision/kits.py). Neither approach obtains a second action attempt.
+
+Restore into a clean checkout after the main study. Skip the restore command if `runs/kit-routing-v1` is already present.
+
+```bash
+uv run --locked python -m report.route_plan verify
+uv run --locked python -m report.bundle verify report/routing/evidence --stage development
+uv run --locked python -m report.bundle restore report/routing/evidence runs/kit-routing-v1 --development
+uv run --locked python -m report.route_eval export --registered report/results/registered \
+  --output runs/route-results-copy
+diff -qr report/routing/results runs/route-results-copy
+```
+
+For the initial development collection we used `uv run --locked python -m report.route_eval run --registered runs/main-report` followed by the same export command with the original registered and output directories. The publication command is `uv run --locked python -m report.bundle pack development report/routing/evidence --root runs/kit-routing-v1`. No model connection is involved.

@@ -117,24 +117,28 @@ def _validate_dispatch(root, row, scenes):
 
 
 def run(registered, *, audit):
-    identity, jobs, pairs, settings = _identity(registered, audit=audit)
-    if not ROOT.exists():
+    return collect(ROOT, *_identity(registered, audit=audit), audit=audit)
+
+
+def collect(root, identity, jobs, pairs, settings, *, audit):
+    """Run a separate sealed panel of development policies or reconstruct it read-only."""
+    if not root.exists():
         if audit:
-            raise FileNotFoundError(ROOT)
-        ROOT.mkdir(parents=True)
+            raise FileNotFoundError(root)
+        root.mkdir(parents=True)
         logs.write(
-            ROOT / "manifest.json",
+            root / "manifest.json",
             {
                 "identity": identity,
                 "created": records.now(),
                 "revision": register.git("rev-parse", "HEAD").decode().strip(),
             },
         )
-    with logs.locked(ROOT):
-        manifest = logs.read(ROOT / "manifest.json")
+    with logs.locked(root):
+        manifest = logs.read(root / "manifest.json")
         if manifest["identity"] != identity:
             raise ValueError("Different supplementary study")
-        journal = Journal(ROOT / "development", logs.digest(manifest), readonly=audit)
+        journal = Journal(root / "development", logs.digest(manifest), readonly=audit)
         timer = nullcontext() if journal.readonly else records.ActiveTimer(journal.path)
         executor = Trials if journal.readonly else pool.SceneTrials
         cases = []
@@ -151,7 +155,7 @@ def run(registered, *, audit):
                     raise ValueError(f"Different source {key}")
                 path = journal.path / key / str(item["slot"])
                 rows = trials.score(path, jobs[key], scenes, src)
-                _validate_dispatch(ROOT, item, scenes)
+                _validate_dispatch(root, item, scenes)
                 cases.extend({**item, **r} for r in rows)
                 if not journal.readonly:
                     print(
