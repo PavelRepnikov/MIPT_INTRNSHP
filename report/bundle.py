@@ -172,6 +172,11 @@ def _identity(root):
 
         if plan != logs.read(cue_plan.PLAN):
             raise ValueError("Unexpected frame cue comparison plan")
+    elif identity["id"] == "peg-uptake-v1":
+        from . import uptake_plan
+
+        if plan != logs.read(uptake_plan.PLAN):
+            raise ValueError("Unexpected peg archive intervention")
     elif identity["id"] == design.ID:
         lock = register.verify(history=True)
         if plan != lock["plan"] or identity["registration"] != logs.digest(lock):
@@ -190,6 +195,7 @@ def pack(root, stage, directory):
         "peg-refit-v1",
         "archive-race-v1",
         "frame-cues-v1",
+        "peg-uptake-v1",
     )
     if (identity["study"] in supplementary) != (stage == "development"):
         raise ValueError("Wrong release stage")
