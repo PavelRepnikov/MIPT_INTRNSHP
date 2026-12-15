@@ -42,7 +42,10 @@ def target(board, shape):
     """Only for the evaluator. Match the board generator's axes and quarter turns."""
     index, turns = kits.layout(board)[shape]
     center = kits.TILE * np.array([index % 2 - 0.5, index // 2 - 1])
-    return center, np.rot90(kits.footprint(shape), turns)
+    # The generator traverses rows toward -Y and columns toward +X.
+    # The sensor grid instead indexes positive X, then positive Y.
+    socket = np.rot90(kits.footprint(shape), turns)
+    return center, socket[::-1, :].T
 
 
 def classify(count, openings, fit, center, grid):
@@ -154,8 +157,14 @@ def main():
     args = parser.parse_args()
     file, root = PANELS[args.panel]
     plan = logs.read(file)
-    for path in (file, Path(__file__).with_name("KIT_DIAGNOSIS.md"), Path(__file__).resolve()):
+    correction = Path(__file__).with_name("KIT_AXES.md")
+    for path in (file, Path(__file__).with_name("KIT_DIAGNOSIS.md"), correction):
         register.publication(path)
+    if (
+        hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        != correction.read_text().splitlines()[-1]
+    ):
+        raise ValueError("Detector audit differs from its published coordinate correction")
     if logs.read(root / "manifest.json")["identity"]["plan"] != plan:
         raise ValueError("Wrong journal")
     seal = logs.read(root / "development" / "seal.json")

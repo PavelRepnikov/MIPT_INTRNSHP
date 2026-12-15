@@ -36,11 +36,35 @@ def test_reasons_separate_visible_candidate_from_selection():
             check.classify(20, [], fit, xy, truth)
 
 
-def test_quarter_turn_sets_table_axes(monkeypatch):
-    monkeypatch.setattr(kits, "layout", lambda b: {0: (4, 1)})
-    xy, grid = check.target(7, 0)
-    np.testing.assert_array_equal(xy, np.array([-0.5, 1.0]) * kits.TILE)
-    np.testing.assert_array_equal(grid, np.rot90(kits.footprint(0)))
+def test_every_grid_agrees_with_collision_boxes_in_public_table_axes(monkeypatch):
+    """Probe cell centers in the generated solid. Include asymmetric pieces and mirrors."""
+
+    def intercept(boxes, material, x0, x1, y0, y1, z):
+        boxes.append((x0, x1, y0, y1))
+
+    monkeypatch.setattr(kits, "_box", intercept)
+    for shape in range(len(kits.SHAPES)):
+        for turn in range(4):
+            monkeypatch.setattr(kits, "layout", lambda b, s=shape, t=turn: {s: (4, t)})
+            center, grid = check.target(7, shape)
+            np.testing.assert_array_equal(center, [-kits.TILE / 2, kits.TILE])
+            boxes = []
+            mask = np.rot90(kits.footprint(shape), turn)
+            kits._socket(boxes, None, mask, *center)
+            # Sample the simulator collision strips at every aperture cell and every
+            # solid cell in the bounding rectangle. The helper treats x as axis zero.
+            dimensions = mask.shape[::-1]
+            indices = np.indices(dimensions).reshape(2, -1).T
+            locations = center + (indices - (np.array(dimensions) - 1) / 2) * kits.CELL
+            opening = np.array(
+                [
+                    not any(x0 < x < x1 and y0 < y < y1 for x0, x1, y0, y1 in boxes)
+                    for x, y in locations
+                ]
+            ).reshape(dimensions)
+            np.testing.assert_array_equal(grid, opening)
+            measured = check.sensor.cell_centers(grid) + center
+            np.testing.assert_allclose(measured, locations[opening.ravel()], atol=1e-12)
 
 
 def test_missing_and_spoiled_counts_are_paired_on_reset_not_summed_across_views():
