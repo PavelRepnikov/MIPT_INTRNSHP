@@ -172,3 +172,14 @@ The highest possible area here is 0.75 because of the fixed zero origin. We subt
 uv run --locked python -m report.interruptions runs/interruptions-copy --registered report/results/registered
 diff -qr report/results/interruptions runs/interruptions-copy
 ```
+
+## Do interruptions cluster after changing tasks?
+
+The [dispatch check](dispatch.py) uses a five-batch window chosen after observing graphics interruptions during search. The window and code were recorded before validation. Use it after the full dispatch audit. Sort by the registered job, numeric proposal or checkpoint and within-panel order. This also works when extraction has changed file times. Start the count at one on a task or stage change and after each incomplete batch. Count actual batches of up to eight scenes, skipping proposals without a dispatch. Show how many stretches reached each window and how many batches had no completion receipt. Separately count missing worker records. A receipt can be missing even if all its records are present.
+
+Report validation and test separately. The tasks, episode durations, resets and sequence of layouts differ across stages. An interruption itself creates another early window. Batch fractions are descriptions of this particular machine and schedule. They cannot establish a cause, a per-scene error probability or independence from the policies.
+
+```bash
+uv run --locked python -m report.dispatch runs/dispatch-copy
+diff -qr report/results/dispatch runs/dispatch-copy
+```
