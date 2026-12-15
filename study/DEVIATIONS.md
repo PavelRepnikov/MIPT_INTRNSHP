@@ -85,3 +85,7 @@ At `f05e7a4` an Xid 69 affected the third founder of `ProceduralKits-v1/203726/p
 ## 15 December 2026 UTC, 02:21 graphics interruption
 
 At `1fc4bbe`, Vulkan reported device loss with Xid 69 during `ProceduralKits-v1/203728/clearance` slot 5. The coordinator exited after 295 complete searches, before any validation or test assignment. Entry **31498** had head `628a0ca3393c24f2662e20b84045543f26cd7131c6d0464b98ebeaa70706019b` and a pending reservation. We inspected kernel and process state, dispatch order and record digests and saved a copy. The response and source were durable. Keep the four records preceding the missing fifth (`1328379510`), charge it to C and count three later records as discarded. Resume without replacement. This interruption can affect C's first checkpoint as well as later decisions.
+
+## 15 December 2026 UTC, 02:26 graphics interruption
+
+At `2d698f3` a second Xid 69 affected `ProceduralKits-v1/203728/clearance` at slot 9. There were 295 complete searches and no validation or test assignments. Entry **31543** had head `60e18bb2935aa4be3cca32454de07e83e95ef1c47152efd6aac224bf58dd8694` and a pending reservation. Inspection covered kernel and process state, dispatch order and record digests. The same scene (`1328379510`) was missing in fifth position. The reply and source were durable. Keep four trials, charge one to C and discard the last three. We saved a copy before terminating the stalled worker after 45 seconds with no progress. Resume from the original journal without replacing the lost attempt.
