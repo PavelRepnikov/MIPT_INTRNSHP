@@ -226,3 +226,25 @@ diff -qr report/routing/results runs/route-results-copy
 ```
 
 For the initial development collection we used `uv run --locked python -m report.route_eval run --registered runs/main-report` followed by the same export command with the original registered and output directories. The publication command is `uv run --locked python -m report.bundle pack development report/routing/evidence --root runs/kit-routing-v1`. No model connection is involved.
+
+## Check every distinct recorded input
+
+The [independent replication](replica.py) extends the overlap and serial checks. We specified it during test collection after the first lost test scene and before examining test outcomes. It is an engineering check using the recorded programs. It does not create another scored sample, grant credit after a timing limit or reconstruct unpublished provider weights.
+
+Within each stage, group the original executions by task, program hash and scene. Preserve all records, even the accepted prefix of an interrupted proposal. Never fill an assignment without a scored record. For each distinct input use a fresh isolated worker and a matched reset. Use the same observer settings for search. Up to eight verifications of the same task and stage can run at once. Compare the resulting trajectory to **every** original record in its group. The number of re-executions is thus smaller than the number of comparisons.
+
+The [fingerprint](replay.py) includes actions, state digests, public input hash, task events, success, failures, policy identity and diagnostics. It excludes elapsed time and the raw capture fields before public frame matching. For differences, separately count exact common prefixes ending at a resource limit under [Amendment 1](../collection/amendment.py), other mismatches and changed native outcomes. Preserve all such comparisons even if another member of the group is an exact match.
+
+The compressed file holds each new fingerprint, input key and number of rounded reset channels. A matching fingerprint refers to the first archived reference. Otherwise the file includes the entire new trial. After restoring the study, verify the release without a simulator.
+
+```bash
+uv run --locked python -m report.replica verify report/results/replica --registered report/results/registered
+```
+
+To make a new verification on the original machine, use a fresh output directory and keep the registered sources clean. The cache is separate from all scored journals. An interruption can leave an unfinished verification. Resume only missing verification records, retaining all completed differences. Report any infrastructure interruption. The cache timer includes verification overhead and excludes gaps between sessions. Different timing cutoffs can give different comparisons.
+
+```bash
+uv run --locked python -m report.replica collect runs/repeat-cache --registered report/results/registered
+uv run --locked python -m report.replica export runs/repeat-cache --registered report/results/registered --output runs/repeat-copy
+uv run --locked python -m report.replica verify runs/repeat-copy --registered report/results/registered
+```
