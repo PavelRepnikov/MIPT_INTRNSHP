@@ -1,0 +1,1376 @@
+{
+  "question": "d5789fff8c289746f56643f7eac93946cb69f89d",
+  "code": "ac7d6c939116690a2eaa08a06b477747169be654",
+  "pilot": "b86e6c523599768d0992b728e4fdc1f656fa117c",
+  "seal": {
+    "head": "895c5530aeff1c635a441aeaccf3b17061e551cae228810106e871f391b65097",
+    "count": 12564,
+    "pending": null,
+    "summary": "b3d94511721d395c297d2ded2c70e5c50675bb5c36a2521ea52b2cd5e41b827a"
+  },
+  "choices": [
+    {
+      "rep": 1,
+      "arm": "phase",
+      "edit_arrivals": [
+        2,
+        null,
+        6
+      ],
+      "fresh_arrivals": [
+        2,
+        null,
+        6
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 1,
+      "arm": "wrist",
+      "edit_arrivals": [
+        2,
+        null,
+        6
+      ],
+      "fresh_arrivals": [
+        2,
+        null,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 2,
+      "arm": "phase",
+      "edit_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 2,
+      "arm": "wrist",
+      "edit_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 3,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 3,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 4,
+      "arm": "phase",
+      "edit_arrivals": [
+        6,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        6,
+        null,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 4,
+      "arm": "wrist",
+      "edit_arrivals": [
+        6,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        6,
+        null,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 5,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        5,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        5,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 5,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        5,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        5,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 6,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 6,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 7,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 7,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 8,
+      "arm": "phase",
+      "edit_arrivals": [
+        3,
+        2,
+        5
+      ],
+      "fresh_arrivals": [
+        3,
+        2,
+        5
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 8,
+      "arm": "wrist",
+      "edit_arrivals": [
+        3,
+        2,
+        5
+      ],
+      "fresh_arrivals": [
+        3,
+        2,
+        5
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 9,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 9,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 10,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        6,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        6,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 10,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        6,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        6,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 11,
+      "arm": "phase",
+      "edit_arrivals": [
+        6,
+        null,
+        3
+      ],
+      "fresh_arrivals": [
+        6,
+        null,
+        3
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 11,
+      "arm": "wrist",
+      "edit_arrivals": [
+        6,
+        null,
+        3
+      ],
+      "fresh_arrivals": [
+        6,
+        null,
+        3
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 12,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        1,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        1,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 12,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        1,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        1,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 13,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        null,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        6
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 13,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        null,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 14,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 14,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 15,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 15,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 16,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 16,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 17,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        6,
+        4
+      ],
+      "fresh_arrivals": [
+        null,
+        6,
+        4
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 17,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        6,
+        4
+      ],
+      "fresh_arrivals": [
+        null,
+        6,
+        4
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 18,
+      "arm": "phase",
+      "edit_arrivals": [
+        3,
+        6,
+        null
+      ],
+      "fresh_arrivals": [
+        3,
+        6,
+        null
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 18,
+      "arm": "wrist",
+      "edit_arrivals": [
+        3,
+        6,
+        null
+      ],
+      "fresh_arrivals": [
+        3,
+        6,
+        null
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 19,
+      "arm": "phase",
+      "edit_arrivals": [
+        4,
+        1,
+        0
+      ],
+      "fresh_arrivals": [
+        4,
+        1,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 19,
+      "arm": "wrist",
+      "edit_arrivals": [
+        4,
+        1,
+        0
+      ],
+      "fresh_arrivals": [
+        4,
+        1,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 20,
+      "arm": "phase",
+      "edit_arrivals": [
+        1,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        1,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 20,
+      "arm": "wrist",
+      "edit_arrivals": [
+        1,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        1,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 21,
+      "arm": "phase",
+      "edit_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 21,
+      "arm": "wrist",
+      "edit_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        4,
+        0,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 22,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 22,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 23,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        1,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        1,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 23,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        1,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        1,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 24,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 24,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 25,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        6,
+        1
+      ],
+      "fresh_arrivals": [
+        null,
+        6,
+        1
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 25,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        6,
+        1
+      ],
+      "fresh_arrivals": [
+        null,
+        6,
+        1
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 26,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 26,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 27,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 27,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 28,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 28,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 29,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        4,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        4,
+        null
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 29,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        4,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        4,
+        null
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 30,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        1,
+        3
+      ],
+      "fresh_arrivals": [
+        0,
+        1,
+        3
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 30,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        1,
+        3
+      ],
+      "fresh_arrivals": [
+        0,
+        1,
+        3
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 31,
+      "arm": "phase",
+      "edit_arrivals": [
+        1,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        1,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 31,
+      "arm": "wrist",
+      "edit_arrivals": [
+        1,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        1,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 32,
+      "arm": "phase",
+      "edit_arrivals": [
+        4,
+        6,
+        1
+      ],
+      "fresh_arrivals": [
+        4,
+        6,
+        1
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 32,
+      "arm": "wrist",
+      "edit_arrivals": [
+        4,
+        6,
+        1
+      ],
+      "fresh_arrivals": [
+        4,
+        6,
+        1
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 33,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        7,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        7,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 33,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        7,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        7,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 34,
+      "arm": "phase",
+      "edit_arrivals": [
+        2,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        2,
+        null,
+        null
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 34,
+      "arm": "wrist",
+      "edit_arrivals": [
+        2,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        2,
+        null,
+        null
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 35,
+      "arm": "phase",
+      "edit_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 35,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 36,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        3,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        3,
+        0
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 36,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        3,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        3,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 37,
+      "arm": "phase",
+      "edit_arrivals": [
+        5,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        5,
+        null,
+        null
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 37,
+      "arm": "wrist",
+      "edit_arrivals": [
+        5,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        5,
+        null,
+        null
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 38,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 38,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false
+    },
+    {
+      "rep": 39,
+      "arm": "phase",
+      "edit_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 39,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    },
+    {
+      "rep": 40,
+      "arm": "phase",
+      "edit_arrivals": [
+        4,
+        1,
+        4
+      ],
+      "fresh_arrivals": [
+        4,
+        1,
+        4
+      ],
+      "choice": "phase",
+      "other_view": "phase",
+      "mismatch": false
+    },
+    {
+      "rep": 40,
+      "arm": "wrist",
+      "edit_arrivals": [
+        4,
+        1,
+        4
+      ],
+      "fresh_arrivals": [
+        4,
+        1,
+        4
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false
+    }
+  ],
+  "rule": "78403ce8a541e46eb28de499f2f9050d1258a7a15d516a80f0e89b5355d113c7",
+  "reference": "52871de50f06b7082d0f0013ed9275857d938c93d1047c92fd002302b3683364",
+  "checksum": "94355f4fef4c9de217d4938f10a1e32d89d42c2669373d590b500c6d50ee1e84"
+}
