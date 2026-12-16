@@ -47,9 +47,10 @@ def inherit(history, row, phases):
         raise ValueError("Missing immutable anchor")
     parent = history[anchor - 1]
     changed = [p for p in PHASES if phases[p] != parent[p]]
-    if changed != row["changed"] or changed != [row["edit"]["allowed"]]:
+    allowed = row["edit"]["allowed"]
+    if changed != row["changed"] or (allowed is not None and changed != [allowed]):
         raise ValueError("Unreported phase change")
-    writer = slot if changed == ["place"] else parent["writer"]
+    writer = slot if "place" in changed else parent["writer"]
     return [*parent["path"], slot], writer
 
 
@@ -123,7 +124,7 @@ def path_row(job, choice, rows, slots):
             raise ValueError("The chosen placement function changed")
         if source["operation"] == "initialize":
             author = "initial"
-        elif not source["anchor"]:
+        elif not source["allowed"]:
             author = "rewrite"
         else:
             author = "wrist" if source["added"] == "True" else "phase"
