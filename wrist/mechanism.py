@@ -118,6 +118,8 @@ def comparisons(rows):
     for key in (
         "eligible",
         "motion",
+        "motion_with_lift",
+        "net_gain",
         "introduced",
         "retained",
         "selected",

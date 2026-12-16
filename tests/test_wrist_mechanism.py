@@ -80,7 +80,9 @@ def test_rejected_companion_is_not_an_observed_zero():
     assert wrist["lift_preserved_on_changed"] == 1 and wrist["changed_commands"] == 2
     assert wrist["diagnostic"] == 6 and wrist["hidden"] == 1 and wrist["useful"]
     result = mechanism.comparisons([phase, wrist])
-    assert result["pairs"] == 1 and result["comparisons"]["useful"]["wrist_only"] == 1
+    assert result["pairs"] == 1
+    for key in ("useful", "motion_with_lift", "net_gain"):
+        assert result["comparisons"][key]["wrist_only"] == 1
 
 
 def test_first_change_needs_both_arms_even_if_one_proposal_fails():
