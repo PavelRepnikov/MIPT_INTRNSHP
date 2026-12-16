@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>Which robot programs did validation miss?</title>
+<style>
+:root{--ink:#172e3b;--muted:#526878;--paper:#fbfcfa;--rule:#d8e0de;--dark:#006c5f;--soft:#ecf4f0;--rust:#9c4527;--gold:#ffdf91}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.49 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1120px,94%);margin:auto}
+nav,nav span,.row,.fields,.fields span,.tag,.legend,.shortcuts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+nav{padding:16px 0;border-bottom:1px solid var(--rule);font-size:13px;font-weight:650}
+a{color:var(--dark);text-underline-offset:3px}
+a:hover{color:#103b36}
+h1,h2,h3,p{margin:0}
+header{margin:23px 0 17px}
+h1{font:normal clamp(31px,3.8vw,46px)/1.07 Georgia,serif;letter-spacing:-.03em}
+header p,.explain,section>p,footer{color:var(--muted);max-width:96ch;margin:9px 0;line-height:1.55;font-size:14px}
+h2{font-size:22px;letter-spacing:-.03em}
+h3{font-size:16px}
+.tag,label>span,.kicker{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.085em;text-transform:uppercase}
+.tag{background:#e8f1ec;color:#215c50;padding:7px 10px;border-radius:4px}
+button,input,select{font:inherit;accent-color:var(--dark);cursor:pointer}
+button,select{color:var(--ink);border:1px solid #afbfbd;background:white;border-radius:5px;padding:7px 12px;font-size:14px}
+button:disabled,select:disabled{opacity:.5;cursor:default}
+button:hover:enabled,select:hover:enabled{border-color:var(--dark);background:#eff7f4}
+:is(a,button,select,input,summary,.scroll):focus-visible{outline:3px solid #2862ae;outline-offset:3px}
+section,footer{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule);scroll-margin-top:12px}
+.fields{padding:12px 16px;background:#eff3ef;border:1px solid var(--rule);border-radius:8px;align-items:end;gap:10px}
+.fields label{flex:1;min-width:135px}
+.fields select{width:100%;margin-top:5px}
+.fields a{font-size:13px;padding:9px 5px}
+#group{font-size:13px;margin:12px 0;color:var(--muted)}
+#group b{color:var(--ink)}
+#reps{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px}
+#reps button{padding:5px 0;font-size:12px;font-weight:600;position:relative}
+#reps .gain{color:var(--dark);background:#d5ede4;border-color:#95b9a9}
+#reps .loss{color:var(--rust);background:#fae3d9;border-color:#e4b393}
+#reps button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.shortcuts{gap:5px 12px;margin:8px 0 14px}
+.shortcuts button{font-size:13px;border:none;background:none;padding:2px;color:var(--dark);text-decoration:underline;text-underline-offset:3px}
+.shortcuts span{font-size:12px;color:var(--muted)}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:11px 0}
+#cards button{text-align:left;padding:10px 14px;display:grid;gap:4px;line-height:1.36;align-content:space-between}
+#cards button span{display:block;color:var(--muted);font-size:12px}
+#cards button b{font-size:15px}
+#cards button strong{font-size:22px;letter-spacing:-.04em}
+#cards button[aria-pressed=true]{background:var(--soft);border-color:var(--dark);box-shadow:inset 0 0 0 1px var(--dark)}
+#cards button:last-child{border-style:dashed}
+#cards button:last-child b{color:var(--rust)}
+small{font-size:13px;line-height:1.45;color:var(--muted)}
+#allocation{font-size:14px;line-height:1.5;margin:10px 0;min-height:21px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{text-align:right;border-bottom:1px solid var(--rule);padding:9px 9px}
+td:first-child,th:first-child{text-align:left;padding-left:4px}
+th{font-size:12px;font-weight:600;color:var(--muted)}
+tr.active{background:#e4f2eb}
+#matrix{font-size:13px;min-width:860px}
+#matrix td{padding:6px 6px}
+#matrix td:nth-child(2),#matrix th:nth-child(2){text-align:left}
+#matrix th:nth-child(3),#matrix th:nth-child(5){text-align:center}
+#matrix .active td:first-child{box-shadow:inset 3px 0 0 var(--dark)}
+#matrix .out td{color:#617684;font-style:italic}
+td.path{width:31%;padding:0 6px}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;min-width:224px}
+.strip i,.legend i{display:inline-block;background:#d7dfdf;border-radius:2px;font-style:normal;font-size:10px;font-weight:700;text-align:center;line-height:18px;height:18px;min-width:9px}
+.strip i:nth-child(5n+1){margin-left:2px}
+i.pass{background:#007366;color:white}
+i.error{background:#f2bd99;color:#612509}
+i.missing{background:var(--gold);color:#674300}
+i.closed{background:transparent;box-shadow:inset 0 0 0 1px #dce2e2}
+.legend{color:var(--muted);font-size:12px;gap:8px 13px;margin:10px 0}
+.legend span{display:flex;gap:5px;align-items:center}
+.legend i{width:11px;line-height:14px;height:14px}
+.highlight{color:var(--ink);font-weight:600}
+#chances{max-width:760px;margin:12px 0 15px}
+.chance{display:grid;grid-template-columns:58px 1fr 65px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums;gap:12px;padding:4px 0}
+.chance strong{text-align:right;font-size:12px}
+.chance b{height:11px;background:#e8eeed;display:block;border-radius:2px;overflow:hidden}
+.chance i{height:100%;display:block;background:var(--dark)}
+.chance a{text-underline-offset:2px}
+details{margin-top:10px}
+#founders{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}
+#founders a{flex:1;min-width:110px;max-width:205px;border:1px solid var(--rule);padding:10px 12px;border-radius:6px;font-size:13px;text-decoration:none}
+#founders a:hover{text-decoration:underline}
+#founders strong{display:block;color:var(--ink);font-size:18px;line-height:1.75}
+#founders .repeated{background:#e4f2eb}
+#founders .strip{display:flex;gap:3px;min-width:0}
+#founders i{display:block;height:8px;min-width:3px;flex:1;background:#cbd9df}
+#founders .reached{background:var(--dark)}
+#continuations{max-width:680px}
+summary{font-size:14px;color:var(--dark);font-weight:600;cursor:pointer}
+footer{padding-bottom:32px;max-width:none;font-size:13px}
+footer a{margin-right:15px;display:inline-block}
+footer p{margin:6px 0}
+@media (max-width:950px){#reps{grid-template-columns:repeat(15,minmax(0,1fr))}}
+@media (max-width:710px){
+ #reps{grid-template-columns:repeat(10,minmax(0,1fr))}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #cards button{padding:9px}
+ #cards button b{font-size:14px}
+ #cards button strong{font-size:20px}
+ #matrix td:first-child,#matrix th:first-child{position:sticky;left:0;background:#f4f6f3}
+ #matrix .active td:first-child{background:#d4ede2}
+ .fields{padding:10px}
+ nav,nav span{gap:8px 14px}
+ header{margin:15px 0}
+ .row{gap:6px}
+ h2{font-size:19px}
+ button,select{font-size:13px;padding:7px}
+}
+</style>
+</head>
+<body>
+<nav><strong>Robot program discovery</strong><span><a href="../results/index.html">Main study</a><a href="#summary">Overall results</a><a href="#examples">One archive</a><a href="#files">Evidence</a></span></nav>
+<main>
+<header>
+<div class="row"><h1>Which programs did validation miss?</h1><span class="tag">Post hoc · Development</span></div>
+<p>A search gets ten proposals. Would it help to screen every working program briefly, instead of testing two leaders in depth? We kept the generated code fixed and compared both ways of spending 40 validation assignments.</p>
+</header>
+<section id="summary">
+<div class="row"><h2>Across 120 searches</h2><small>30 matched repetitions · Two tasks · Two methods</small></div>
+<div class="scroll" tabindex="0" aria-label="All development choices">
+<table><thead><tr><th>Rule</th><th>Screening per fold</th><th>Wins / 4,800</th><th>Success</th><th>Change vs Two</th><th>Paired 95% interval</th><th>Changed choices</th></tr></thead>
+<tbody id="overall"></tbody></table>
+</div>
+<p>Changes and intervals are in percentage points over 30 matched repetitions. Each program faces different assessment layouts from those used to select it. <b>Maximum</b> looks at the assessment outcomes and reports the best single program on that half. This is an optimistic bound.</p>
+</section>
+<section id="examples">
+<div class="row"><h2>Trace one archive</h2><small>Choose the search, then a validation rule</small></div>
+<p>Use half of the 40 development layouts for screening and the other half to assess the selected program. Swap the halves to see how stable each decision is.</p>
+<div class="fields">
+<label><span>Task</span><select id="task"><option value="PegInsertionSide-v1">Peg insertion</option><option value="ProceduralKits-v1">Procedural kits</option></select></label>
+<label><span>Search method</span><select id="method"><option value="phase">B · Phase</option><option value="fresh">E · Fresh</option></select></label>
+<label><span>Repetition</span><select id="repeat"></select></label>
+<label><span>Screen → Assess</span><select id="screen"><option value="X">X → Y</option><option value="Y">Y → X</option></select></label>
+<a id="trace">Original search ↗</a>
+</div>
+<div id="group"></div>
+<div id="reps" aria-label="Choose a repetition"></div>
+<div class="shortcuts"><button id="first">First change</button><button id="gain">First gain</button><button id="loss">First loss</button><span>+ and − mark higher and lower scores for the current rule versus Two in this fold.</span></div>
+<div id="cards"></div>
+<div id="allocation" aria-live="polite"></div>
+<div class="scroll" tabindex="0" aria-label="One search, with all ten slots and the available layouts">
+<table id="matrix"><thead><tr><th>Slot</th><th>Proposal</th><th id="screenLabel">Screening</th><th>Score</th><th id="assessLabel">Assessment</th><th>Wins</th><th>Tie order</th></tr></thead>
+<tbody id="programs"></tbody></table></div>
+<div class="legend"><span><i class="pass">+</i> Success</span><span><i></i> Failure</span><span><i class="error">!</i> Runtime fault</span><span><i class="missing">?</i> Interrupted</span><span><i class="closed"></i> Outside budget</span><span class="highlight">Tinted row = selected program</span></div>
+<p>Each square represents one reset. Hover to see its ID. Screening reveals only the outcomes available to the rule. Assessment shows every program for diagnosis. Use a slot link to inspect its code in the original matched search.</p>
+<details id="transfer" hidden>
+<summary id="freshTitle">Did these choices transfer?</summary>
+<p class="explain">We froze the three feasible choices in both directions. Each faced the same 200 further starts. Maximum used assessment outcomes, so it was excluded. The highlighted row follows the selected rule. Gains and losses compare each rule with Two on the new starts.</p>
+<div class="scroll" tabindex="0" aria-label="Original choices on 200 fresh starts">
+<table><thead><tr><th>Rule</th><th>Slot</th><th>Original / 20</th><th>New / 200</th><th>Gains</th><th>Losses</th><th>Missing</th><th>Both choices / 400</th></tr></thead><tbody id="fresh"></tbody></table>
+</div>
+<p class="explain" id="freshAll"></p>
+<p class="explain">The final column counts both selections from X and Y, even when they agree. Each program ran just once on each new start. <a href="../portability/RESULTS.md">See the paired estimates and sensitivity</a> or <a href="../portability/results/decisions.csv">open the decisions</a>.</p>
+</details>
+<details id="branch" hidden>
+<summary id="branchTitle">What should the next seven slots buy?</summary>
+<p class="explain">All methods shared the first three model replies. The bars count arrivals at placement across eight search layouts, using public observations in B. A missing score means the proposal was unavailable. If any one reached placement at least twice, spend the remaining seven slots on phase edits and repairs. Otherwise take seven fresh samples. We committed all 60 decisions before the new starts.</p>
+<div id="founders" aria-label="Placement arrivals in each founder, with links to the original code"></div>
+<p class="explain" id="disagreement"></p>
+<div class="scroll" tabindex="0" aria-label="Whole continuations on the same starts"><table id="continuations"><thead><tr><th>Next seven slots</th><th>Decision</th><th>Two / 400</th><th>Race / 400</th></tr></thead><tbody id="branchRows"></tbody></table></div>
+<p class="explain">Each score counts both frozen selections on the same 200 new starts, including duplicate choices. The rule takes the whole continuation originally generated in B or E. This is a retrospective comparison on existing searches.</p>
+<p class="explain" id="branchAll"></p>
+<p class="explain"><a href="../branch/RESULTS.md">Compare the alternatives</a> · <a href="../branch/results/pairs.csv">All 60 pairs</a> · <a href="../next/results/index.html">Explore a future study budget</a></p>
+</details>
+<details id="orders" hidden>
+<summary id="sensitivity">How sensitive was Race to the order of the layouts?</summary>
+<p id="variation" class="explain"></p>
+<div id="chances" aria-label="Probability of selecting each slot in a random screening order"></div>
+<p class="explain">The bars show how often Race would select each program over every ordering of the same 20 screening layouts. Assessment stays fixed. The original slot is marked with a star. Two and All use all 20 layouts for each program they screen, so their choices are unchanged. <a href="ORDER.md">Read the post hoc sensitivity plan</a> or <a href="orders/decisions.csv">open the probabilities</a>.</p>
+</details>
+<details id="measurement" hidden>
+<summary>Did using a held-peg estimate change this program’s results?</summary>
+<p class="explain">This separate experiment covers every evaluated peg program in these searches, including discarded proposals. Both versions use all 40 layouts. Only the return value of direct <code>robot.track_peg</code> calls in placement is hidden. These observations cannot affect selection in the table above.</p>
+<div class="scroll" tabindex="0" aria-label="Placement measurement comparison">
+<table><thead><tr><th>Slot</th><th>Call in placement</th><th>Commands changed</th><th>Full wins</th><th>Hidden wins</th><th>Full only</th><th>Hidden only</th><th>Lost to fault</th></tr></thead><tbody id="paired"></tbody></table>
+</div>
+<p class="explain">Changed counts differing command sequences among recorded pairs. Full only and Hidden only count layouts won uniquely by that version. A star marks the original study’s selected slot. <a href="../uptake/RESULTS.md">View all 60 searches</a> or <a href="../refit/index.html">watch paired trajectories on other layouts</a>.</p>
+</details>
+<details><summary>How the four choices work</summary>
+<p class="explain"><b>Two</b> assigns 20 trials to each leader from checkpoints 5 and 10. When both refer to the same program, its outcomes count twice toward the budget. <b>Race</b> screens all K candidates on four layouts, then tests the top two on 20 − 2K further layouts each. <b>All</b> tests all K candidates on 20 layouts. More wins decide, with priority going to the later leader, then the earlier leader, then the public archive order and remaining slots. <b>Maximum</b> chooses with knowledge of the assessment half. No program receives a second attempt on any layout.</p></details>
+</section>
+<footer id="files"><h3>Evidence and scope</h3>
+<p id="cost"></p>
+<p>The comparison uses development layouts, with some previously seen kit boards and new piece resets. The search budget and proposals stay fixed. All main test results and decisions remain unchanged.</p>
+<a href="README.md">Design</a><a href="RESULTS.md">Findings</a><a href="../portability/RESULTS.md">Fresh starts</a><a href="orders/summary.json">Screening order</a><a href="results/summary.json">Contrasts</a><a href="results/archives.csv">Archives</a><a href="results/programs.csv">Programs</a><a href="results/choices.csv">Allocations</a><a href="results/trials.csv">Executions</a><a href="../REPRODUCTION.md">Verification</a>
+</footer></main>
+<script type="application/json" id="data">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const D=JSON.parse(get("data").textContent);
+const names={two:"Two",race:"Race",all:"All",maximum:"Maximum"};
+const budgets={two:"40",race:"40",all:"20 per program",maximum:"Uses assessment"};
+const symbols={"+":["pass","Success"],"-":["","Failure"],"!":["error","Runtime fault"],"?":["missing","Interrupted"]};
+const methods={phase:"B",fresh:"E"};
+const num=n=>n.toLocaleString("en-US");
+const signed=n=>Math.abs(n)<.0005?"0.000":(n>0?"+":"−")+Math.abs(n).toFixed(3);
+function add(host,tag,text,cls){
+ const e=document.createElement(tag);
+ if(cls)e.className=cls;
+ if(text!==undefined)e.textContent=text;
+ host.append(e);
+ return e;
+}
+const el=id=>get(id).value;
+const wins=seq=>[...seq].filter(z=>z==="+").length;
+const select=(key,action)=>{get(key).onchange=action};
+let rule="race";
+function archiveLink(a,slot){
+ const task=a.task==="ProceduralKits-v1"?"kits":"peg";
+ return "../results/index.html?task="+task+"&pair=BE&run="+a.repetition+"&slot="+slot+"#trace";
+}
+function strip(row,values,offset,shown){
+ const td=add(row,"td",undefined,"path");
+ const span=add(td,"div",undefined,"strip");
+ const part=values.slice(offset,offset+20);
+ let accessible=[];
+ for(let i=0;i<20;i++){
+  const visible=i<shown,v=part[i],scene=D.panels[el("task")][offset+i];
+  const [cls,name]=visible?symbols[v]:["closed","Outside budget"];
+  const cell=add(span,"i",visible&&v!=="-"?v:"",cls);
+  cell.title="Layout "+(i+1)+" · Reset "+scene+" · "+name;
+  if(el("task")==="ProceduralKits-v1"){
+   const board=D.boards[offset+i];
+   cell.title+=" · Board "+board.board+" · Shape "+board.shape;
+  }
+  if(visible)accessible.push(cell.title);
+ }
+ span.setAttribute("role","img");
+ span.setAttribute("aria-label",accessible.join(". ")||"No screening allocation");
+ add(row,"td",shown?wins(part.slice(0,shown))+" / "+shown:"—");
+}
+function measurement(a){
+ const list=get("paired");list.replaceChildren();
+ const labels={founder:"Founder",initialization_repair:"Repair",introduced:"Introduced",retained:"Retained",removed:"Removed",absent:"No",other_edit:"Unchanged",fresh:"Fresh"};
+ for(const slot of a.slots){
+  const v=slot.measurement;if(!v)continue;
+  const row=add(list,"tr");
+  const link=add(add(row,"td"),"a",slot.slot+(v.selected==="True"?" ★":""));
+  link.href=archiveLink(a,slot.slot);
+  const label=v.direct==="True"?labels[v.origin]:v.origin==="removed"?"Removed":"No";
+  add(row,"td",label+(v.anchor&&label!=="No"?" · from "+v.anchor:""));
+  for(const text of [v.action_change+" / "+v.matched, v.full_native,v.masked_native,v.full_only,v.masked_only,v.loss_to_fault])add(row,"td",text);
+ }
+ get("measurement").hidden=!list.children.length
+}
+function branch(a){
+ const data=D.branch;
+ get("branch").hidden=!data.pairs;
+ if(!data.pairs)return;
+ const pair=data.pairs.find(p=>p.task===a.task&&p.repetition===a.repetition);
+ const decision=pair.phase_view;
+ get("branchTitle").textContent="After three founders · "+(decision==="phase"?"Edit the programs":"Keep sampling");
+ const founders=get("founders"),body=get("branchRows");
+ founders.replaceChildren();body.replaceChildren();
+ for(const slot of [1,2,3]){
+  const n=pair["phase_"+slot],item=add(founders,"a","Founder "+slot+" ↗",n>=2?"repeated":"");
+  item.href=archiveLink(a,slot);
+  add(item,"strong",n==="-"?"No score":n+" / 8 arrivals");
+  if(n!=="-"){
+   const bar=add(item,"div",undefined,"strip");
+   bar.setAttribute("aria-hidden","true");
+   for(let i=0;i<8;i++)add(bar,"i",undefined,i<n?"reached":"");
+  }
+ }
+ get("disagreement").textContent=pair.different?"In this pair a kit founder was interrupted in B. Both executions of the starting set led to the same decision.":"";
+ for(const arm of ["phase","fresh"]){
+  const keep=arm===decision;
+  const row=add(body,"tr",undefined,keep?"active":"");
+  for(const z of [arm==="phase"?"B · Phase":"E · Fresh",keep?"Chosen":"Alternative",pair[arm+"_two"],pair[arm+"_race"]])add(row,"td",z);
+ }
+ const v=data.overall.two;
+ get("branchAll").textContent="Across the 60 pairs under Two, the rule won "+num(v.wins)+" of "+num(v.positions)+" positions. Assigning the same number of editing continuations at random within each task would average "+v.expected.toFixed(1)+" wins. The difference was "+signed(v.effect)+" percentage points.";
+}
+function transfer(a,f){
+ const list=get("fresh");list.replaceChildren();
+ const plans=a.decisions[f];
+ get("transfer").hidden=!plans.race.transfer;
+ if(!plans.race.transfer)return;
+ const side=f==="X"?"Y":"X";
+ const score=k=>plans[k].transfer.wins;
+ const diff=score("race")-score("two");
+ const result=diff===0?"Race and Two tie on 200 new starts":(diff>0?"Race":"Two")+" wins "+Math.abs(diff)+" more time"+(Math.abs(diff)===1?"":"s")+" on 200 new starts";
+ get("freshTitle").textContent="Transfer from "+f+" · "+result;
+ for(const k of ["two","race","all"]){
+  const c=plans[k],v=c.transfer;
+  const tr=add(list,"tr",undefined,k===rule?"active":"");
+  add(tr,"td",names[k]);
+  add(add(tr,"td"),"a",c.slot).href=archiveLink(a,c.slot);
+  for(const z of [c.wins,v.wins,v.gain,v.loss,v.missing,v.wins+a.decisions[side][k].transfer.wins])add(tr,"td",z);
+ }
+ const all=D.transfer,d=all.race.minus_two;
+ get("freshAll").textContent="Across all 120 searches, Two won "+num(all.two.wins)+" of "+num(all.two.n)+" positions, Race "+num(all.race.wins)+" and All "+num(all.all.wins)+". The paired difference for Race vs Two was "+signed(d.effect_pp)+" percentage points, with a 95% interval of "+d.paired_95_pp.map(signed).join(" to ")+".";
+}
+function showOrders(a,race){
+ const details=get("orders");
+ details.hidden=!race.shuffle;
+ if(details.hidden)return;
+ const total=D.orders,study=race.shuffle;
+ const p=study.probabilities;
+ const pct=v=>v===0?"0%":v===1?"100%":v<.001?"<0.1%":v>.999?">99.9%":(100*v).toFixed(1)+"%";
+ const n=Object.values(p).filter(x=>x>0).length;
+ get("sensitivity").textContent="Change the screening order · "+(n===1?"Race always chooses slot "+race.slot:"Race can choose "+n+" different programs");
+ get("variation").textContent="For this search and fold, the average over orders is "+study.expected.toFixed(2)+" wins out of 20. The published order yielded "+race.wins+". Across all "+total.decisions+" decisions, "+total.variable+" can change with the order. The overall advantage of Race over Two averages "+signed(total.expected_pp)+" percentage points on these fixed panels.";
+ const body=get("chances");body.replaceChildren();
+ for(const [slot,val] of Object.entries(p)){
+  const row=add(body,"div",undefined,"chance");
+  const link=add(row,"a","Slot "+slot+(+slot===race.slot?" ★":""));
+  link.href=archiveLink(a,slot);
+  const bar=add(add(row,"b"),"i");
+  bar.style.width=(100*val)+"%";
+  add(row,"strong",pct(val));
+ }
+}
+function update(){
+ const task=el("task"),m=el("method"),f=el("screen"),r=+el("repeat");
+ const set=D.archives.filter(a=>a.task===task&&a.method===m).sort((a,b)=>a.repetition-b.repetition);
+ const a=set[r-1],s=D.summary.estimates[task+"/"+m];
+ const plans=a.decisions[f],choice=plans[rule];
+ measurement(a);
+ transfer(a,f);
+ branch(a);
+ showOrders(a,plans.race);
+ const group=get("group"),reps=get("reps");
+ group.replaceChildren();
+ add(group,"b",s.positive+" of 30");
+ group.append(" archives had a program with at least one win on 40 layouts. ");
+ add(group,"b",s.at_least_eight+" of 30");
+ group.append(" had a single program with eight wins or more. "+names[rule]+" scored "+s[rule].assessment+" / 1,200 across both folds.");
+ const swap=n=>{get("repeat").value=String(n);update()};
+ reps.replaceChildren();
+ const changes={first:0,gain:0,loss:0};
+ for(const item of set){
+  const fold=item.decisions[f],delta=fold[rule].wins-fold.two.wins,n=item.repetition;
+  const kind=delta>0?"gain":delta<0?"loss":"";
+  const b=add(reps,"button",n+(delta>0?"+":delta<0?"−":""),kind);
+  b.title="Repetition "+n+" · "+names[rule]+" "+fold[rule].wins+" vs Two "+fold.two.wins;
+  b.setAttribute("aria-label",b.title);
+  b.setAttribute("aria-pressed",String(n===r));
+  b.onclick=()=>{swap(n);get("reps").children[n-1].focus({preventScroll:true})};
+  if(fold[rule].slot!==fold.two.slot && !changes.first)changes.first=n;
+  if(kind && !changes[kind])changes[kind]=n;
+ }
+ for(const [id,n] of Object.entries(changes)){
+  const b=get(id);
+  b.disabled=!n;
+  b.onclick=()=>{if(n)swap(n)};
+ }
+ get("trace").href=archiveLink(a,choice.slot);
+ const cards=get("cards");
+ cards.replaceChildren();
+ for(const [k,title] of Object.entries(names)){
+  const v=plans[k],button=add(cards,"button");
+  button.setAttribute("aria-pressed",String(k===rule));
+  button.id="rule-"+k;
+  add(button,"b",title+" · Slot "+v.slot);
+  add(button,"strong",v.wins+" / 20");
+  add(button,"span",k==="maximum"?"Retrospective bound":v.cost+" screening trials");
+  button.onclick=()=>{rule=k;update();get("rule-"+k).focus({preventScroll:true})};
+ }
+ const size=a.slots.filter(s=>s.result).length;
+ const order=a.checkpoints;
+ const allocation=get("allocation");
+ allocation.replaceChildren();
+ add(allocation,"b",names[rule]+" selected slot "+choice.slot+". ");
+ const note={
+  two:order[0]===order[1]?"Both checkpoints named slot "+order[0]+". It costs 40 assignments even though only 20 distinct outcomes are available.":"Checkpoint leaders "+order.join(" and ")+" each received 20 screening layouts.",
+  race:"All "+size+" programs received four screening layouts. "+(size<10?"Each finalist received "+(20-2*size)+" more.":"That used all 40 assignments."),
+  all:"Each of the "+size+" programs received all 20 screening layouts.",
+  maximum:"This uses the assessment scores directly and cannot be deployed."
+ };
+ allocation.append(note[rule]);
+ get("screenLabel").textContent="Screening · "+f;
+ get("assessLabel").textContent="Assessment · "+(f==="X"?"Y":"X");
+ const body=get("programs");
+ body.replaceChildren();
+ for(const v of a.slots){
+  const row=add(body,"tr",undefined,!v.result?"out":+v.slot===choice.slot?"active":"");
+  const link=add(add(row,"td"),"a",methods[m]+" · "+v.slot);
+  link.href=archiveLink(a,v.slot);
+  link.title="Compare original B and E proposals at slot "+v.slot;
+  const op=v.operation==="initialize"?(+v.slot<4?"Founder":"Fresh draw"):v.operation==="mutate"?"Edit":"Repair";
+  const desc=add(row,"td",op+(v.allowed?" · "+v.allowed:""));
+  if(v.parent)desc.title="Parent slot "+v.parent;
+  if(!v.result){
+   const cell=add(row,"td","Unavailable · "+v.status);
+   cell.colSpan=5;cell.style.textAlign="left";
+   continue;
+  }
+  strip(row,v.result,f==="X"?0:20,choice.prefix[+v.slot-1]);
+  strip(row,v.result,f==="X"?20:0,20);
+  add(row,"td",v.order);
+ }
+ for(const tr of get("overall").children)tr.className=tr.dataset.rule===rule?"active":"";
+}
+const stats=D.summary.estimates.overall;
+for(const [k,name] of Object.entries(names)){
+ const r=stats[k],tr=add(get("overall"),"tr");
+ tr.dataset.rule=k;
+ const d=r.minus_two;
+ for(const v of [name,budgets[k],num(r.assessment),(r.assessment/48).toFixed(2)+"%",
+  d?signed(d.effect_pp):"—",d?"["+d.paired_95_pp.map(signed).join(", ")+"]":"—",d?r.different+" / 240":"—"])add(tr,"td",v);
+}
+for(let n=1;n<=30;n++)get("repeat").add(new Option("Run "+n,n));
+for(const key of ["task","method","repeat","screen"])select(key,update);
+get("repeat").value="24";
+const deep=new URLSearchParams(location.search);
+for(const [field,key] of [["task","task"],["method","method"],["repeat","run"],["screen","screen"]]){
+ const value=deep.get(key);
+ if([...get(field).options].some(o=>o.value===value))get(field).value=value;
+}
+if(deep.get("measurement")==="1")get("measurement").open=true;
+if(deep.get("orders")==="1")get("orders").open=true;
+if(deep.get("transfer")==="1")get("transfer").open=true;
+if(deep.get("branch")==="1")get("branch").open=true;
+if(Object.hasOwn(names,deep.get("rule")))rule=deep.get("rule");
+const u=D.summary.usage;
+get("cost").textContent="This experiment used "+num(stats.programs)+" evaluated proposals, "+num(u.policies)+" distinct programs, "+num(u.episodes)+" assigned executions and "+(u.counts.lost_attempts||0)+" interruption"+(u.counts.lost_attempts===1?"":"s")+". No new model requests.";
+update();
+</script>
+</body>
+</html>

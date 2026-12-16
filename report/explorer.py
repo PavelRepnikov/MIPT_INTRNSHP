@@ -1,17 +1,17 @@
 """Build the standalone paired-search explorer from the two table releases."""
 
 import argparse
-import base64
 import csv
-import hashlib
 import json
+from collections import defaultdict
 from pathlib import Path
 
 from evaluator import sandbox
+from evaluator import simulator as sim
 from search import logs
 from study import design, register, rehearsal
 
-from . import main_videos
+from . import main_videos, standalone
 from .evidence import _PRIVATE
 
 TEMPLATE = Path(__file__).with_name("explorer.html")
@@ -80,6 +80,70 @@ def _attach(result, diag, root):
         for slot in job["slots"]:
             if [int(t[0]) for t in slot["trials"]] != panel:
                 raise ValueError(f"Missing search assignment for {key}")
+
+
+def _motion(jobs, folder):
+    """Attach the verified outcome of the edit, including retries, to its original request."""
+    keys = {
+        (key, slot["slot"])
+        for key, job in jobs.items()
+        for slot in job["slots"]
+        if job["task"] == sim.PEG and slot["eligible"] == "True"
+    }
+    by_edit = defaultdict(list)
+    for r in _rows(folder, "layouts"):
+        by_edit[r["job"], r["slot"]].append(r)
+    if set(by_edit) != keys:
+        raise ValueError("Unexpected physical replay cohort")
+    for edit in _rows(folder, "edits"):
+        k = (edit["job"], edit["slot"])
+        if k not in keys:
+            raise ValueError("Duplicate or unknown physical replay")
+        keys.remove(k)
+        slots = jobs[k[0]]["slots"]
+        i, a, end = (int(edit[f]) - 1 for f in ("slot", "anchor", "last_slot"))
+        if not 0 <= a < i <= end < len(slots):
+            raise ValueError("Invalid physical replay indices")
+        child = slots[i]
+        panel = by_edit[k]
+        if (
+            slots[a]["policy"] != edit["parent_policy"]
+            or child["anchor"] != edit["anchor"]
+            or child["status"] != edit["first_status"]
+            or slots[end]["status"] != edit["last_status"]
+            or any(
+                t["operation"] != "repair" or t["anchor"] != child["anchor"]
+                for t in slots[i + 1 : end + 1]
+            )
+            or [r["scene"] for r in panel] != [t[0] for t in child["trials"]]
+            or any(
+                r["anchor"] != edit["anchor"] or r["last_slot"] != edit["last_slot"] for r in panel
+            )
+            or [r["parent_outcome"] for r in panel] != [t[1] for t in slots[a]["trials"]]
+            or [r["child_outcome"] or "unattempted" for r in panel]
+            != [t[1] for t in slots[end]["trials"]]
+        ):
+            raise ValueError("Physical replay does not match the proposals and search panels")
+        child["motion"] = {
+            "end": edit["last_slot"],
+            "observations": [
+                [
+                    r[v]
+                    for v in (
+                        "scene",
+                        "offered_mm",
+                        "shift",
+                        "parent_gap_mm",
+                        "child_gap_mm",
+                        "parent_camera",
+                        "child_camera",
+                    )
+                ]
+                for r in panel
+            ],
+        }
+    if keys:
+        raise ValueError("Missing physical replay")
 
 
 def assemble(reg, diag, *, videos=None, ranking=None, journal=None):
@@ -189,6 +253,8 @@ def assemble(reg, diag, *, videos=None, ranking=None, journal=None):
         }
     if journal:
         _attach(result, diag, journal)
+        if info["study"] == design.ID:
+            _motion(jobs, reg.parent / "mechanics")
     if videos:
         main_videos.verify(videos, info["examples"])
         result["clips"] = logs.read(videos / "index.json")["examples"]
@@ -200,12 +266,7 @@ def assemble(reg, diag, *, videos=None, ranking=None, journal=None):
 
 
 def page(data):
-    template = TEMPLATE.read_text()
-    script = template.split("<script>")[1].split("</script>")[0]
-    sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
-    payload = json.dumps(data, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
-    payload = payload.replace("&", r"\u0026").replace("<", r"\u003c").replace(">", r"\u003e")
-    return template.replace("__SCRIPT_HASH__", sha).replace("__EVIDENCE_JSON__", payload)
+    return standalone.page(TEMPLATE.read_text(), data)
 
 
 def main():

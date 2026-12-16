@@ -89,6 +89,11 @@ tr.pick td:first-child{color:var(--mark)}
 .slotDetails td,.slotDetails th{padding:5px 7px;font-size:12px;text-align:left}
 .slotDetails th{color:#536b72;background:var(--paper)}
 .slotDetails .toggle{margin-top:7px}
+.slotDetails .vote td{background:#e8f2f0}
+.slotDetails .vote td:nth-child(2){font-weight:700;color:#0f5a50}
+.slotDetails .motion td{font-variant-numeric:tabular-nums}
+.shortcuts{display:flex;flex-wrap:wrap;gap:6px 15px;align-items:center;font-size:13px;margin:12px 0}
+#board button.missing{background:repeating-linear-gradient(45deg,#d9e3df 0 4px,#f9faf9 4px 8px);color:var(--ink);border:1px dashed #7b8b8b}
 .scenePanel{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px;padding-top:16px;margin-top:16px;border-top:1px dashed var(--rule)}
 #board{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:12px 0}
 #board button{border:0;border-radius:3px;aspect-ratio:1/1;padding:0;min-width:0;background:var(--mark);color:white;font-size:10px}
@@ -110,7 +115,7 @@ footer .row{justify-content:flex-start;gap:14px;margin:6px 0}
 </style>
 </head>
 <body>
-<nav><strong>Robot program discovery</strong><span><a href="#study">Estimates</a><a href="#trace">Matched runs</a><a href="#examples" id="watch">Replays</a><a href="#files">Evidence</a></span></nav>
+<nav><strong>Robot program discovery</strong><span><a href="#study">Estimates</a><a href="#trace">Matched runs</a><a href="#examples" id="watch">Replays</a><a href="#follow">Follow-ups</a><a href="#files">Evidence</a></span></nav>
 <main>
 <header><div><h1>Which programs transfer?</h1><p id="subtitle"></p></div><div class="tag" id="tag">Exploratory study</div></header>
 <div id="study" class="fields">
@@ -141,6 +146,12 @@ footer .row{justify-content:flex-start;gap:14px;margin:6px 0}
 <section id="trace">
 <div class="row"><h2>Inside a matched search</h2>
 <div class="toggle" id="which"></div><label class="small">Repetition <select id="repeat"></select></label></div>
+<p id="routes" class="shortcuts" hidden>
+<span>Open an example</span><a href="?task=peg&amp;pair=CB&amp;run=6&amp;slot=5#trace">Only geometry switch</a>
+<a href="?task=peg&amp;pair=BE&amp;run=17#trace">Largest peg gain</a>
+<a href="?task=kits&amp;pair=CB&amp;run=15&amp;loss=1#trace">Interrupted kit trial</a>
+<a href="?task=toolhang&amp;pair=BE&amp;run=1#trace">ToolHang failure</a>
+</p>
 <p id="line"></p>
 <div class="grid" id="programs"></div>
 <div class="scenePanel">
@@ -161,17 +172,31 @@ footer .row{justify-content:flex-start;gap:14px;margin:6px 0}
 </div><div id="cliptext"></div>
 </figcaption></figure>
 </section>
-<section id="follow">
+<section id="follow" hidden>
+<div class="row"><h2>Which measurement did the robot use?</h2><span class="tag">Post hoc development experiment</span></div>
+<p>Four placement edits accounted for 109 of 110 phase-only peg wins. On a separate set of development layouts, hiding the peg estimate during placement reduced the total from 120 to 27 successes. Hiding the aperture measurement alone left all native outcomes unchanged.</p>
+<p><a href="../refit/index.html?run=17&amp;layout=0&amp;other=hide_peg#viewer">Watch a lost win</a> · <a href="../refit/index.html?run=17&amp;layout=57&amp;other=hide_peg#viewer">Watch a reversal</a> · <a href="../refit/index.html">Compare all five edits ↗</a></p>
+<h3>Can an automatic backup rescue a kit placement?</h3>
+<p>When the camera fit failed, switching to another program from the same search prevented 274 runtime errors across 276 paired comparisons. The backups lifted 150 pieces. No piece seated. <a href="../routing/RESULTS.md">Read the analysis</a> or <a href="../routing/results/counts.csv">inspect the paired counts</a>.</p>
+<h3>Did the robot lift the right object?</h3>
+<p>On ToolHang, 55 of 57 distinct lifted search trajectories retained the frame for a second or longer. The strict public observer confirmed none. <a href="../cues/index.html">Inspect the grip estimates, camera checks and actual motion ↗</a></p>
+</section>
+<section id="ranking">
 <div class="row"><h2>Can another ranking pick a better leader?</h2><span class="tag">Separate development check</span></div>
 <p>Keep the ten proposal slots fixed. Break native ties using repeated sensor evidence of progress. Compare the resulting code with the original search leader on development layouts only.</p>
 <div class="scroll"><table><thead><tr><th>Panel</th><th>Changed choices</th><th>Native Δ</th><th>First lift Δ</th><th>Milestone Δ</th><th>Fault Δ</th></tr></thead><tbody id="followrows"></tbody></table></div>
 <p>Differences include unchanged choices as zero. Each matched group averages B and E. A lower fault rate is favorable. This does not measure changes to the earlier search path.</p>
 </section>
+<section id="wider" hidden>
+<div class="row"><h2>Was there better code in the archive?</h2><span class="tag">Post hoc · Separate development layouts</span></div>
+<p>Compare screening every evaluated proposal with testing just two leaders, using the same 40 validation assignments. Trace all 1,000 evaluated proposals from the phase and fresh searches on both ManiSkill tasks.</p>
+<p><a href="../race/index.html">Compare validation choices</a> · <a href="../race/index.html?branch=1#branch">Edit or generate another program?</a> · <a href="../next/results/index.html">Plan a new search budget</a></p>
+</section>
 <footer id="files"><h3>Download the evidence</h3>
-<div class="row"><a href="../final.pdf">Report</a><a href="registered/summary.json">All intervals</a>
+<div class="row"><a href="../final.pdf">Report</a><a href="../IMPROVEMENTS.md">Next experiments</a><a href="registered/summary.json">All intervals</a>
 <a href="registered/searches.csv">Searches</a><a href="registered/proposals.csv">Proposals</a><a href="registered/curves.csv">Checkpoints</a>
 <a href="registered/panels.csv">Scored trials</a><a href="diagnostics/search_trials.csv">Search trials</a><a href="diagnostics/lineages.csv">Lineages</a>
-<a href="diagnostics/pairs.csv">Pairs</a><a href="diagnostics/diagnostics.json">Diagnostics</a><a href="../REPRODUCTION.md">Verification</a></div>
+<a href="diagnostics/pairs.csv">Pairs</a><a href="mechanics/layouts.csv">Measured motions</a><a href="../REPAIRS.md">Repair sequences</a><a href="diagnostics/diagnostics.json">Diagnostics</a><a href="../REPRODUCTION.md">Verification</a></div>
 <p id="budget"></p>
 <p>The study used an amendment for runtime differences on physically identical shared prefixes. Read the <a href="../../study/DEVIATIONS.md">incident log</a> before interpreting any contrast. The ToolHang replication stands alone.</p>
 </footer></main>
@@ -252,6 +277,23 @@ function selectedJobs(){
  const group=D.panels[current][String(rep)];
  return pair().map(m=>D.jobs[group[m]])
 }
+function movement(details,r){
+ const caption="Recorded motion · parent "+r.anchor+" → slot "+r.motion.end;
+ details.append(node("strong",caption));
+ const box=node("div",null,"scroll"),table=node("table",null,"motion"),head=node("tr");
+ for(const v of ["Scene","Offer (mm)","Shift","Gap (mm)","Camera"])head.append(node("th",v));
+ table.append(head);
+ const gap=v=>v===""?"–":(+v).toFixed(1), flag=v=>({"True":"yes","False":"no"}[v]||"–");
+ for(const [scene,offset,delta,x,y,a,b] of r.motion.observations){
+  const shift=delta===""?"–":(+delta>=.0005?"+":"")+(+delta).toFixed(3);
+  const line=row([scene,offset||"–",shift,gap(x)+" → "+gap(y),flag(a)+" → "+flag(b)]);
+  if(offset)line.className="vote";
+  table.append(line);
+ }
+ box.append(table);
+ details.append(box,node("p","Offer is the proposed pinch from the peg center on a vote to change the grip. Shift is the actual change at lift in peg half lengths. Negative points toward white, positive toward orange."));
+ details.append(node("p","Gap is the closest distance to the success region. Camera records any contact with the fixture. Arrows compare the parent with the last attempt at this edit, including retries. Only the evaluator sees these physical checks."));
+}
 function inspection(details,r){
  const heading=node("summary","Inspect slot "+r.slot+" · evidence and source");
  details.replaceChildren(heading);
@@ -269,6 +311,7 @@ function inspection(details,r){
  }
  scroll.append(table);
  details.append(scroll,node("p","Lift is a private evaluator milestone. Arrival and diagnosis use public sensors. Dashes mark missing events or measurements."));
+ if(r.motion)movement(details,r);
  const code=D.sources[r.policy];
  if(code){
   const pre=node("pre",code);pre.tabIndex=0;
@@ -317,11 +360,13 @@ function trace(){
  $("board").replaceChildren(...a.test.map((u,i)=>{
    const v=b.test[i];if(u[0]!==v[0])throw Error("Layout order changed");
    const x=u[1]==="success",y=v[1]==="success",mark=x?(y?"both":"a"):(y?"b":"neither");
-   const text=x&&y?"✓":x?D.methods[l]:y?D.methods[r]:"";
-   const el=button(text,layout===i,()=>scene(i),mark);
+   const missing=u[1]==="interrupted"||v[1]==="interrupted";
+   const text=missing?"!":x&&y?"✓":x?D.methods[l]:y?D.methods[r]:"";
+   const el=button(text,layout===i,()=>scene(i),mark+(missing?" missing":""));
    el.title="Layout "+(i+1)+" · "+u[0]+" · "+u[1]+" / "+v[1];el.setAttribute("aria-label",el.title);
    return el
  }));
+ if([...$("board").children].some(t=>t.classList.contains("missing")))$("legend").append(node("strong","!  Lost attempt scored as zero"));
  scene(layout);
 }
 function scene(i){
@@ -370,11 +415,32 @@ if(D.clips){
  for(const id of ["cliptask","clipmethod","clipkind"])$(id).onchange=clip;
  clip()
 }
-$("follow").hidden=!D.followup;
+$("follow").hidden=$("routes").hidden=D.study!=="autonomous-v1";
+$("ranking").hidden=!D.followup;
+$("wider").hidden=$("follow").hidden;
 if(D.followup){
  $("followrows").replaceChildren(...Object.entries(D.followup).map(([k,v])=>row([tasks[k],v.different+" / "+v.n_jobs,...["native","lift","milestone","fault"].map(m=>point(v[m].effect_pp)+" pp")])))
 }
+const query=new URLSearchParams(location.search);
+const focusTask=Object.keys(short).find(t=>query.get("task")===short[t]);
+const focusPair=[...$("contrast").options].find(o=>o.value.split("_minus_").map(m=>D.methods[m]).join("")===query.get("pair"));
+if(focusTask&&focusPair){
+ $("task").value=focusTask;
+ $("contrast").value=focusPair.value;
+ const run=Number(query.get("run"));
+ if(Number.isInteger(run)&&run>=1&&run<=stats().n)rep=run;
+}
 show();
+if(focusTask&&focusPair){
+ const slot=Number(query.get("slot"));
+ if(Number.isInteger(slot)&&slot>0&&slot<=selectedJobs()[0].slots.length)
+  for(const bar of document.querySelectorAll(".slotbar")){
+   bar.children[slot-1].click();
+   const details=bar.parentElement.querySelector("details");
+   if(details)details.open=true;
+  }
+ if(query.get("loss")==="1")$("board").querySelector(".missing")?.click();
+}
 </script>
 </body>
 </html>

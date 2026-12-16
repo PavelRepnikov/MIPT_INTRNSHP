@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>Can the robot see what it lifted?</title>
+<style>
+:root{--ink:#172e3b;--muted:#526878;--paper:#fbfcfa;--rule:#d8e0de;--dark:#006c5f;--soft:#ecf4f0;--rust:#9c4527;--blue:#245ba0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.49 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1150px,94%);margin:auto}
+nav,nav span,.row,.fields,.tag,.buttons,.actions,.numbers{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}
+nav{padding:16px 0;border-bottom:1px solid var(--rule);font-size:13px;font-weight:650}
+a{color:var(--dark);text-underline-offset:3px}
+a:hover{color:#103b36}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+header{margin:24px 0 17px}
+h1{font:normal clamp(31px,3.8vw,46px)/1.07 Georgia,serif;letter-spacing:-.03em}
+header p,.explain,section>p,footer{color:var(--muted);max-width:98ch;margin:9px 0;line-height:1.55;font-size:14px}
+h2{font-size:22px;letter-spacing:-.03em}
+h3{font-size:16px}
+.tag,.kicker,dt{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.085em;text-transform:uppercase}
+.tag{background:#e8f1ec;color:#215c50;padding:7px 10px;border-radius:4px}
+button,input,select{font:inherit;accent-color:var(--dark);cursor:pointer}
+button,select{color:var(--ink);border:1px solid #afbfbd;background:white;border-radius:5px;padding:7px 12px;font-size:14px}
+button:hover,select:hover{border-color:var(--dark)}
+button[aria-pressed=true]{color:white;background:var(--dark);border-color:var(--dark)}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d88a36;outline-offset:2px}
+select{max-width:100%}
+section{margin-bottom:28px;scroll-margin-top:12px}
+.fields{justify-content:space-between;align-items:center;padding:15px 16px;background:var(--soft);border:1px solid var(--rule);border-radius:8px 8px 0 0}
+.buttons,.actions{gap:7px}
+.buttons button,.actions button{font-size:13px;padding:7px 9px}
+.fields label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650}
+.columns{display:grid;grid-template-columns:48fr 52fr;gap:20px;border:1px solid var(--rule);border-top:0;background:white;border-radius:0 0 8px 8px;padding:18px}
+.columns>*{min-width:0}
+video{background:#162e3e;width:100%;aspect-ratio:3/2;display:block;border-radius:4px}
+#noclip{padding:24px;background:var(--soft);border-radius:6px;max-width:66ch}
+figure p,figcaption,.sm{font-size:13px;color:var(--muted);line-height:1.48}
+figcaption{margin:9px 0}
+.actions{margin:7px 0}
+.actions label,.actions a{font-size:13px;margin-left:auto}
+.actions select{font-size:13px;padding:6px}
+#slider{width:100%;margin:7px 0 5px}
+.numbers{margin:11px 0 12px;gap:10px;justify-content:space-between}
+dd{font:normal 28px/1.3 Georgia,serif;letter-spacing:-.02em}
+dt{letter-spacing:.04em}
+#window{font-size:13px}
+#ticks{margin:12px 0 7px;font-size:13px}
+.strip{display:grid;grid-template-columns:117px minmax(0,1fr);align-items:center;min-height:31px;gap:9px}
+.track{position:relative;display:block;border:0;background:#f0f3f5;border-radius:3px;height:20px;width:100%;padding:0}
+.track>span{position:absolute;top:3px;bottom:3px;min-width:2px;border-radius:2px;pointer-events:none}
+.track:after{content:"";position:absolute;left:var(--line);top:-4px;bottom:-4px;width:2px;background:#1a2934;box-shadow:0 0 0 1px #ffffff90;pointer-events:none}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.guard{color:var(--dark);font-weight:650}
+.truth{color:var(--blue);font-weight:650}
+.risk{color:var(--rust)}
+.readout{background:#f3f6fa;padding:11px 13px;border-left:3px solid var(--blue);font-size:14px}
+.readout p+p{margin-top:5px}
+#meta{overflow-wrap:anywhere}
+.scroll{overflow-x:auto;border-bottom:1px solid var(--rule)}
+table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap;margin-top:6px}
+th,td{text-align:right;border-top:1px solid var(--rule);padding:10px 12px}
+th{font-size:12px;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;padding-left:4px}
+tr[data-emphasis=true]{background:var(--soft);color:var(--dark);font-weight:650}
+.bin{width:109px}
+.bar{margin-left:auto;display:inline-block;width:64px;background:#e3eae9;vertical-align:middle;border-radius:2px;height:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--dark)}
+td small{display:inline-block;text-align:right;width:60px;font-size:13px}
+footer{padding:16px 0 35px;border-top:1px solid var(--rule);max-width:none}
+footer a{margin-right:15px;display:inline-block}
+@media(max-width:980px){
+ .columns{grid-template-columns:minmax(0,1fr);gap:12px}
+ figure{max-width:660px;margin:0 auto;width:100%}
+ .columns aside{max-width:690px;margin:0 auto;width:100%}
+}
+@media(max-width:600px){
+ nav{padding:12px 0}
+ header{margin:17px 0}
+ .fields,.columns{padding:12px}
+ .fields{justify-content:flex-start}
+ .fields label{max-width:100%;flex-wrap:wrap}
+ .buttons{gap:6px}
+ .numbers{gap:8px}
+ dd{font-size:22px}
+ dt{font-size:10px}
+ .strip{grid-template-columns:101px minmax(0,1fr);font-size:12px}
+ .tag{font-size:10px}
+ table{font-size:13px}
+ th,td{padding:8px 10px}
+ th:first-child,td:first-child{position:sticky;left:0;background:var(--paper);box-shadow:1px 0 var(--rule)}
+ tr[data-emphasis=true] td:first-child{background:var(--soft)}
+}
+</style>
+</head>
+<body>
+<nav><strong>Robot program discovery</strong><span><a href="../results/index.html?task=toolhang">Main study</a><a href="#motion">Motion</a><a href="#cues">Detection</a><a href="#choices">Selection</a></span></nav>
+<main>
+<header>
+<div class="row"><h1>Can the robot see what it lifted?</h1><span class="tag">ToolHang · exploratory analysis</span></div>
+<p>The robot must assemble the frame before hanging a wrench on it. In 55 of 57 distinct lifted search trajectories the frame stayed up for at least one second. The strict pose observer confirmed none.</p>
+</header>
+<section id="motion" aria-label="Recorded trajectories">
+<div class="fields">
+<div class="buttons" id="cases"></div>
+<label>All 57 streams <select id="stream"></select></label>
+</div>
+<div class="columns">
+<figure>
+<video id="film" controls muted playsinline preload="auto" aria-label="Recorded motion and two sensor views"></video>
+<p id="noclip" hidden>This stream has tick measurements only. Select one of the five examples above for synchronized video.</p>
+<figcaption id="caption">The spectator view at left was hidden from the program. Its two camera views appear at right. One command lasts 50 ms.</figcaption>
+<div class="row"><strong id="step"></strong><span id="seconds" class="sm"></span></div>
+<input type="range" min="0" max="1000" value="0" step="1" id="slider" aria-label="Recorded command">
+<div class="actions">
+<button id="prev" aria-label="Previous command">−1</button><button id="next" aria-label="Next command">+1</button>
+<button id="toRim">Refresh at 10</button><button id="toLift">First lift</button><button id="toNear">Closest</button>
+<label id="speedlabel">Speed <select id="speed"><option value="0.25">¼×</option><option value="0.5" selected>½×</option><option value="1">1×</option><option value="2">2×</option></select></label>
+</div>
+</figure>
+<aside>
+<div class="row"><h3 id="title"></h3><a id="raw" class="sm" href="#motion">Read the program</a></div>
+<p class="sm" id="meta"></p>
+<dl class="numbers">
+<div><dt>Longest hold</dt><dd id="duration"></dd></div>
+<div><dt>Closest gap</dt><dd id="gap" class="truth"></dd></div>
+<div><dt>Lift checks</dt><dd id="checks"></dd></div>
+</dl>
+<div class="row"><span class="sm">Select a row to inspect that tick</span><label id="window"><input type="checkbox" id="zoom" checked> Near lift</label></div>
+<div id="ticks"></div>
+<div class="readout"><p id="private" class="truth"></p><p id="public" class="guard"></p></div>
+<p class="explain"><b class="guard">Green</b> shows the robot’s estimates. <b class="truth">Blue</b> shows the evaluator’s measurements. The frame tip never came within 70 mm of the opening while lifted. A predicted grip alone cannot establish the orientation of the frame.</p>
+</aside>
+</div>
+<p>These 57 streams represent all 177 search assignments with a native frame lift. The five films show <a href="CASES.md">selected extremes</a>. Tip error refers to the median prediction error at checks during a lift. <a href="../TOOL_RESULTS.md">Read the retention analysis</a> or <a href="../results/tool-lifts/streams.csv">inspect the per-stream data</a>.</p>
+</section>
+<section id="cues">
+<div class="row"><h2>Which signal identifies the frame?</h2>
+<div class="buttons"><label class="sm">Sample <select id="sample"><option value="panel">New layouts</option><option value="search">Search calibration</option></select></label>
+<label class="sm"><input type="checkbox" id="valid"> Valid executions only</label></div></div>
+<p>Lift and Carry reward movement with either object. Strict checks the grip and both bars. Tentative requires two checks of the same grip five ticks apart with at least 25 mm of predicted rise. Shaft also requires image evidence of the long bar at either check.</p>
+<p id="totals"></p>
+<p id="concentration"></p>
+<div class="scroll" tabindex="0" aria-label="Detection accuracy"><table><thead><tr><th>Signal</th><th>Detected</th><th>Missed</th><th>False</th><th>With wrench</th><th>During lift</th><th>Precision</th><th>Recall</th></tr></thead><tbody id="accuracy"></tbody></table></div>
+<p>False counts detections without a frame lift. With wrench counts those false alarms that included a wrench lift. During lift counts first signals coincident with an actual frame lift. Precision is the share of detections with a lift in the same episode. Recall is the share of lifts detected. A dash means the denominator was zero.</p>
+</section>
+<section id="choices">
+<div class="row"><h2>Does a new signal change which program wins?</h2>
+<label class="sm">Search <select id="job"></select></label></div>
+<p>After ranking by native search wins, the alternative prefers more valid episodes with a tentative signal. Both rules then use public progress and the earlier slot. Both choices were fixed before testing all 89 evaluated programs on the same 20 new layouts.</p>
+<p id="impact"></p>
+<div class="scroll" tabindex="0" aria-label="Programs in this search"><table><thead><tr><th>Slot</th><th>Search cues / 8</th><th>Progress</th><th>Original</th><th>Alternative</th><th>Frame lifts</th><th>Detected</th><th>Assemblies</th><th>Native wins</th><th>Faults</th></tr></thead><tbody id="programs"></tbody></table></div>
+<p id="status"></p><p>The last five columns use the 20 new layouts per program. Detected counts frame lifts that also had a Tentative cue. Lifting a frame still leaves assembly and wrench placement. This comparison keeps all generated programs fixed and cannot predict which edits a different parent would inspire.</p>
+</section>
+<footer><a href="README.md">Study design</a><a href="RESULTS.md">Results</a><a href="search/accuracy.csv">Search counts</a><a href="results/episodes.csv">New observations</a><a href="results/leaders.csv">Selections</a><a href="../REPRODUCTION.md">Verification</a><a href="../final.pdf">Paper</a></footer>
+</main>
+<script type="application/json" id="data">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const D=JSON.parse($("data").textContent),query=new URLSearchParams(location.search);
+const names={closest:"Closest approach",longest:"Longest hold",brief:"Briefest hold",small:"Smallest tip error",large:"Largest tip error"};
+const methods={phase:"B · Phase",clearance:"C · Clearance",unrestricted:"A · Unrestricted",random:"D · Random",fresh:"E · Fresh"};
+const colors={public:"#007565",native:"#245ba0"},film=$("film"), slider=$("slider");
+const option=(text,value)=>new Option(text,String(value));
+const clamp=(t,min,max)=>Math.max(min,Math.min(max,t));
+function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
+function show(id,text){$(id).textContent=text}
+function on(segments,t){return segments.some(([a,b])=>a<=t&&t<=b)}
+function at(data,t){return data.find(p=>p[0]===t)?.[1]}
+function closest(data){return data.reduce((a,b)=>a[1]<=b[1]?a:b)[0]}
+let selected=null, tick=0, start=0, finish=1000;
+const fps=20;
+function tracks(){
+ const T=selected.tracks;
+ const lo=T.lift[0][0],hi=T.lift.at(-1)[1];
+ start=$("zoom").checked?Math.max(0,lo-24):0;
+ finish=$("zoom").checked?Math.min(selected.actions,hi+24):selected.actions;
+ const pos=t=>100*(t-start)/(finish-start+1);
+ const fields=[
+ ["Rim stored",T.has_rim,"public"],
+ ["Grip estimate",T.grip,"public"],
+ ["Visual check",selected.samples.tip_error_mm.map(([t])=>[t,t]),"public"],
+ ["Strict lift",T.confirmed,"public"],
+ ["Tentative",selected.cues.tentative===null?[]:[[selected.cues.tentative,selected.cues.tentative]],"public"],
+ ["Actual lift",T.lift,"native"]
+ ];
+ const list=$("ticks");list.replaceChildren();
+ for(const [name,segments,kind] of fields){
+  const row=node("div");row.className="strip";
+  const label=node("span",name);label.className=kind==="public"?"guard":"truth";
+  const strip=node("button");strip.className="track";
+  const description=name+" · "+(segments.map(([a,b])=>a===b?a:a+"–"+b).join(", ")||"no event");
+  strip.title=description;strip.setAttribute("aria-label",description);
+  for(const [a,b] of segments){
+   if(b<start||a>finish)continue;
+   const band=node("span");band.style.background=colors[kind];band.style.left=pos(Math.max(start,a))+"%";
+   band.style.width=pos(Math.min(finish,b)+1)-pos(Math.max(start,a))+"%";
+   strip.append(band)
+  }
+  strip.onclick=e=>{
+   const box=strip.getBoundingClientRect();
+   const target=e.detail?clamp(start+Math.floor((e.clientX-box.left)/box.width*(finish-start+1)),start,finish):segments[0]?.[0]??tick;
+   seek(target)
+  };
+  row.append(label,strip);list.append(row)
+ }
+ const scale=node("div");scale.className="strip";scale.append(node("span","Command"));
+ const axis=node("div");axis.className="scale";
+ axis.append(node("span",start),node("span",Math.floor((start+finish)/2)),node("span",finish));
+ scale.append(axis);list.append(scale)
+}
+function update(value){
+ tick=clamp(Math.round(value),0,selected.actions);
+ if(tick<start||tick>finish){$("zoom").checked=false;tracks()}
+ slider.value=tick;
+ $("ticks").style.setProperty("--line",(100*(tick-start+.5)/(finish-start+1))+"%");
+ show("step","Command "+tick+" / "+selected.actions);
+ show("seconds",(tick/fps).toFixed(2)+" s");
+ const values=selected.samples;
+ const distance=at(values.gap_mm,tick),err=at(values.tip_error_mm,tick),rim=at(values.rim_error_mm,tick);
+ let measured=distance!==undefined?"Frame lifted · "+distance.toFixed(1)+" mm from tip to rim":"No native frame lift at this tick";
+ if(rim!==undefined)measured+=" · rim error "+rim.toFixed(2)+" mm";
+ if(err!==undefined)measured+=" · tip error "+err.toFixed(2)+" mm";
+ show("private",measured);
+ const grip=on(selected.tracks.grip,tick);
+ let text=grip?"Grip estimated":"No active grip estimate";
+ text+=on(selected.tracks.has_rim,tick)?" · rim stored":" · rim missing";
+ if(selected.cues.tentative===tick)text+=" · first tentative cue";
+ show("public",text);
+}
+function seek(t){
+ film.pause();update(t);
+ if(selected.video && film.readyState>=1)film.currentTime=(tick+.1)/fps
+}
+function pick(n,initial){
+ const item=D.traces[n-1]||D.traces.find(x=>x.video?.case==="small");
+ selected=item;film.pause();film.onloadedmetadata=null;
+ $("stream").value=item.number;
+ const has=!!item.video;
+ film.hidden=$("caption").hidden=$("raw").hidden=$("speedlabel").hidden=!has;
+ $("noclip").hidden=has;
+ for(const b of $("cases").children)b.setAttribute("aria-pressed",String(+b.value===item.number));
+ const path=item.job.split("/");
+ show("title","Stream "+String(item.number).padStart(2,"0")+" · "+item.scene);
+ show("meta",methods[path[2]]+" · repetition "+(+path[1]-204700)+" · slot "+item.slot+" · "+item.records+" record"+(item.records===1?"":"s"));
+ show("duration",(item.longest/fps).toFixed(2)+" s");
+ show("gap",item.closest.toFixed(1)+" mm");
+ show("checks",item.samples.tip_error_mm.filter(([t])=>on(item.tracks.lift,t)).length);
+ slider.max=item.actions;
+ $("zoom").checked=true;
+ tracks();
+ update(initial??item.first);
+ if(has){
+  $("raw").href="videos/"+item.video.source;
+  film.onloadedmetadata=()=>{
+   if(item!==selected)return;
+   film.currentTime=(tick+.1)/fps;film.playbackRate=+$("speed").value
+  };
+  film.src="videos/"+item.video.video
+ }else{film.removeAttribute("src");film.load()}
+}
+for(const n of [...D.examples].sort((a,b)=>Number(D.traces[b-1].video.case==="small")-Number(D.traces[a-1].video.case==="small"))){
+ const b=node("button",names[D.traces[n-1].video.case]);
+ b.value=n;b.onclick=()=>pick(n);$("cases").append(b)
+}
+for(const r of D.traces)$("stream").add(option(String(r.number).padStart(2,"0")+" · "+r.scene+(r.video?" · video":""),r.number));
+$("stream").onchange=e=>pick(+e.target.value);
+$("speed").onchange=e=>film.playbackRate=+e.target.value;
+$("zoom").onchange=()=>{
+ tracks();
+ if(tick<start||tick>finish)seek(selected.first);else update(tick)
+};
+$("prev").onclick=()=>seek(tick-1);
+$("next").onclick=()=>seek(tick+1);
+$("toRim").onclick=()=>seek(10);
+$("toLift").onclick=()=>seek(selected.first);
+$("toNear").onclick=()=>seek(closest(selected.samples.gap_mm));
+slider.oninput=()=>seek(+slider.value);
+film.onseeked=()=>{if(selected?.video&&!film.seeking)update(Math.floor(film.currentTime*fps+1e-5))};
+function playback(){
+ if(film.paused||film.ended||!selected.video)return;
+ update(Math.floor(film.currentTime*fps));
+ requestAnimationFrame(playback)
+}
+film.onplay=playback;
+film.onended=()=>update(selected.actions);
+pick(Number(query.get("stream")),query.has("tick")&&Number.isFinite(+query.get("tick"))?+query.get("tick"):undefined);
+function cell(value){return node("td",value)}
+function pct(count,n){
+ const c=cell(),bar=node("span"),level=node("i");
+ c.className="bin";bar.className="bar";level.style.width=(n?100*count/n:0)+"%";
+ bar.append(level);c.append(bar,node("small",n?(100*count/n).toFixed(1)+"%":"—"));return c
+}
+function scores(){
+ const selected=$("sample").value,body=$("accuracy");
+ const wanted=$("valid").checked?"valid":"all";
+ const entries=D.accuracy[selected].filter(r=>r.group==="streams"&&r.subset===wanted);
+ const row=entries[0],active=+row.tp + +row.fn;
+ show("totals",selected==="panel"?row.n+" recorded program and layout pairs · "+active+" frame lifts":row.n+" distinct search streams · "+active+" frame lifts");
+ $("concentration").hidden=selected!=="panel";
+ body.replaceChildren();
+ for(const x of entries){
+  const tr=node("tr");tr.dataset.emphasis=x.cue==="tentative";
+  tr.append(cell(x.cue[0].toUpperCase()+x.cue.slice(1)),cell(x.tp),cell(x.fn),cell(x.fp),cell(x.false_with_wrench),cell(x.during_lift),
+            pct(+x.tp,+x.tp + +x.fp),pct(+x.tp,+x.tp + +x.fn));
+  body.append(tr)
+ }
+}
+const positive=Array.from(new Map(D.programs.filter(p=>+p.lift>0).map(p=>[p.policy,p])).values());
+const detected=positive.filter(p=>p.detected>0);
+const complete=detected.filter(p=>p.detected===20);
+const owners=new Set(D.leaders.filter(v=>D.programs.some(p=>p.job===v.job&&p.detected>0)).map(v=>v.repetition));
+show("concentration",positive.length+" programs lifted the frame. The Tentative signal detected lifts in "+detected.length+" of them. Just "+complete.length+" programs account for "+(20*complete.length)+" of "+detected.reduce((n,p)=>n+p.detected,0)+" detections. "+(owners.size===1?"Every detection came from repetition "+[...owners][0]+".":"Detections came from "+owners.size+" repetitions."));
+$("sample").onchange=$("valid").onchange=scores;scores();
+const totals=D.summary.lift;
+show("impact",D.summary.changed+" of 25 leaders changed. Out of 500 assignments per rule, the original leaders lifted the frame "+totals.original+" times and the alternatives lifted it "+totals.alternative+" times. Methods within each repetition can share programs.");
+const list=D.leaders.slice().sort((a,b)=>a.repetition-b.repetition||methods[a.method].localeCompare(methods[b.method]));
+for(const row of list)$("job").add(option("Run "+row.repetition+" · "+methods[row.method]+(row.changed==="True"?" · changed":""),row.job));
+$("job").value=(list.find(r=>r.changed==="True")||list[0]).job;
+function program(){
+ const job=$("job").value,body=$("programs");
+ body.replaceChildren();
+ const result=list.find(r=>r.job===job);
+ const entries=D.programs.filter(p=>p.job===job);
+ for(const p of entries){
+  const tr=node("tr");tr.dataset.emphasis=p.alternative==="True";
+  const values=[p.slot,p.tentative,p.progress,p.original==="True"?"Yes":"—",p.alternative==="True"?"Yes":"—",p.lift,p.detected,p.milestone,p.native,p.fault];
+  tr.append(...values.map(cell));body.append(tr)
+ }
+ const detail=result.changed==="True"?"The choice moved from slot "+result.original_slot+" to "+result.alternative_slot+".":"Both rules picked slot "+result.original_slot+".";
+ show("status",entries.length+" of ten proposals "+(entries.length===1?"was":"were")+" eligible. "+detail)
+}
+$("job").onchange=program;program();
+</script>
+</body>
+</html>
