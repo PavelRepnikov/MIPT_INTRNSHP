@@ -1,0 +1,104 @@
+# Verify the peg feedback pilot
+
+These instructions cover `peg-feedback-v1`. For the original three-task experiment see the [earlier audit](../report/REPRODUCTION.md). Run commands at the repository root. None of the audit, video, rehearsal or replication commands below need a model key. Treat model responses as data. Use the isolated evaluator for any execution.
+
+## Check the released tables
+
+A compact copy with the `wrist` directory, Python 3.12, NumPy and SciPy suffices to check the main result. Run `python -m wrist.check` in the directory containing `wrist`. The [reader](check.py) reconstructs the native outcome for each selection from the individual episodes, checks both validation checkpoints, and recomputes the paired and crossed estimates. It uses the 40 matched searches as sampling units. It also checks the assignment budget, shared responses and attributed tokens.
+
+With the [locked installation](../README.md#install), run the broader portable checks. These commands do not start a GPU worker.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --offline python -m wrist.check
+uv run --locked --offline python -m wrist.release
+```
+
+The second command checks the [diagnostic tables](audit_tables.py), the [replay tables](audit_replays.py), selected deployment probabilities, source identities in the viewer, and video and program hashes. It recalculates how many founder allocations would reach each result under the same spending mix. It uses the recorded original and repeated fingerprints to count exact matches. Only the deeper verification below can check the trajectories behind those fingerprints.
+
+## Restore and audit every recorded decision
+
+Use a full Git checkout with the original history, including the compressed evidence. The portable viewer and lightweight review copy do not contain the raw simulator journals. Use an empty `runs/` directory for a fresh restoration or leave existing journals in place for comparison. The archive reader refuses conflicting data.
+
+```bash
+uv run --locked --offline python -m wrist.release --full
+```
+
+The [verifier](release.py) checks the source hashes and Git chronology. It restores the three journals into the following ignored locations when absent.
+
+| Archive directory | Journal under `runs/` | Contents |
+|---|---|---|
+| `wrist/evidence` | `peg-feedback-v1` | All model responses, search, validation and assessment |
+| `wrist/probe/evidence` | `peg-feedback-removal-v1` | Paired selected programs with and without the tracker return |
+| `wrist/archive/evidence` | `peg-feedback-archive-v1` | Remaining eligible originals and transformed sources |
+
+The full audit checks every stage seal, recomputes requests and decisions from the responses, and compares regenerated tables and the viewer to the released files. It checks the [replay evidence](replication/PLAN.md) against the original records and reconstructs the [example selection](EXAMPLES.md). It reads recorded commands and camera measurements. It neither samples new completions nor runs new physics. A replay can verify what was recorded. It cannot certify the provider's model weights or recreate the sampling stream from a search seed.
+
+For separate checks after restoration, use any of the following.
+
+```bash
+uv run --locked --offline python -m wrist verify
+uv run --locked --offline python -m wrist audit --stage test
+uv run --locked --offline python -m wrist.tabulate wrist/results --verify
+uv run --locked --offline python -m wrist.allocate check
+uv run --locked --offline python -m wrist.probe check
+uv run --locked --offline python -m wrist.census check
+uv run --locked --offline python -m wrist.pooling check
+uv run --locked --offline python -m wrist.reproduce
+uv run --locked --offline python -m wrist.movies
+uv run --locked --offline python -m wrist.view --check
+```
+
+[Tabulation](tabulate.py) implements the documented [duplicate-source contingency](EXPORT.md). A proposal rejected as a duplicate has no scored execution. Its original text is recovered only for static inspection.
+
+## Rehearse on recorded replies
+
+The following example needs the [simulator and sandbox](../README.md#install). It exercises a pause, recovery, both selection checkpoints, scoring and the audit on a small development panel. Use a new directory for the first command. The fixture bank supplies archived responses regardless of the added text. It cannot measure a prompt effect.
+
+```bash
+uv run --locked --offline python -m wrist rehearse runs/peg-demo --stop-after 2
+uv run --locked --offline python -m wrist rehearse runs/peg-demo
+uv run --locked --offline python -m wrist audit --rehearsal runs/peg-demo
+uv run --locked --offline python -m wrist.recheck runs/peg-demo-check --rehearsal runs/peg-demo
+```
+
+## Re-execute recorded programs
+
+Use the full restored checkout with a clean tree and the registered machine configuration. The new evaluation takes substantial GPU time. Keep a separate cache for each new replication. For a restart use the same cache, which preserves interrupted reservations. Start the results directory only once all stages have finished. The last command renders the deterministic set of illustrative trajectories from the original action records and checks each state.
+
+```bash
+uv run --locked --offline python -m wrist verify --runtime
+uv run --locked --offline python -m wrist.repeat runs/peg-copy
+uv run --locked --offline python -m wrist.recheck runs/peg-copy/observer
+uv run --locked --offline python -m wrist.reproduce --save runs/peg-copy --out runs/peg-copy-results
+uv run --locked --offline python -m wrist.reproduce --out runs/peg-copy-results
+uv run --locked --offline python -m wrist.movies --render --out runs/peg-copy-videos
+```
+
+`wrist.repeat` accepts `--workers 1` through `--workers 8`. The action replay checks the original public observation on the frame before the first placement command. The separate policy rerun executes each distinct stage, source and start once in isolation. The resulting success can differ from an original, including at the runtime limit. Do not feed any rerun back into selection. See the [verification design](replication/PLAN.md) for fingerprints, shared cases and the calibration calculation.
+
+## How collection was ordered
+
+These are the steps that produced the records. The only paid operation was `python -m wrist search --live`. Do not invoke it to restore missing files.
+
+| Before opening | Commitment |
+|---|---|
+| Generation | [Protocol](PROTOCOL.md), [fixed schedule, hardware and model](registration.json), 960-request ceiling |
+| Validation | Audit the search seal, then freeze and commit the [founder choices](allocation/PLAN.md) and [full eligible archive](archive/PLAN.md) |
+| Assessment | Validate both checkpoints, commit the 120 selections and then commit the [deployment probabilities](pooling/PLAN.md) |
+| Selected-program diagnostics | Seal assessment, then commit the full and hidden source pairs for the 32 diagnostic starts |
+| Remaining diagnostics | Seal the previous stage and commit the difference between its source set and the archive |
+| Replays | Finish both diagnostics before the [sensor and program checks](replication/PLAN.md) |
+
+Use `python -m wrist plan` for the allocation and [protocol.py](protocol.py) for the seed exclusion set. The [registration](registration.json) records every actual seed. The [ancestry](detail/PLAN.md), [archive](archive/PLAN.md), [allocation](allocation/PLAN.md), [pooling](pooling/PLAN.md) and [replication](replication/PLAN.md) documents identify extensions specified during generation. The original paper and the new development pilot have different panels and estimands.
+
+## Rebuild the supplement
+
+Use the [paper builder](paper.py) with the locked Matplotlib version, Tectonic 0.17 and a local copy of the [ICML 2025 archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip). The [style installer](../report/build.py) verifies the archive digest before extracting four files. The first TeX run may fetch fonts and packages. A populated TeX cache supports an offline build. The builder fixes the PDF creation time to the registration time for reproducibility.
+
+```bash
+uv run --locked python -m wrist.paper --style /path/to/icml2025.zip --out runs/peg-copy.pdf
+uv run --locked python -m wrist.paper --style /path/to/icml2025.zip --check
+```
+
+The first command requires an unused destination. The second requires byte equality with the released supplement. Different TeX packages, fonts or engine versions can change the bytes even when the data agree.
