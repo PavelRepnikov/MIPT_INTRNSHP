@@ -107,6 +107,7 @@ def full():
         protocol,
         reproduce,
         runner,
+        screening,
         tabulate,
         view,
     )
@@ -118,6 +119,7 @@ def full():
         protocol.LOCK,
         allocate.LOCK,
         census.CATALOGUE,
+        screening.LOCK,
         protocol.SELECTION,
         pooling.LOCK,
         probe.PLAN,
@@ -131,6 +133,7 @@ def full():
         detail.HERE / "PLAN.md",
         HERE / "replication" / "PLAN.md",
         pooling.PLAN,
+        screening.HERE / "PLAN.md",
     ):
         register.git("merge-base", "--is-ancestor", register.publication(spec), revisions[1] + "^")
     print("Verified chronology. Reconstructing the pilot from recorded replies.", flush=True)
@@ -144,8 +147,17 @@ def full():
         probe.export(tmp / "probe")
         census.export(tmp / "archive")
         pooling.export(results / "slots.csv", tmp / "archive" / "programs.csv", tmp / "pooling")
+        screening.export(tmp / "archive" / "trials.csv", tmp / "screening")
         mechanism.export(HERE, tmp / "mechanism")
-        for name in ("detail", "allocation", "probe", "archive", "pooling", "mechanism"):
+        for name in (
+            "detail",
+            "allocation",
+            "probe",
+            "archive",
+            "pooling",
+            "mechanism",
+            "screening",
+        ):
             same_directory(HERE / name / "results", tmp / name)
     plan = data["manifest"]["identity"]["plan"]
     reruns = reproduce.verify(protocol.ROOT, plan, HERE / "replication")
