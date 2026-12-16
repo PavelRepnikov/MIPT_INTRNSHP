@@ -27,7 +27,7 @@ nav,.row,.switch,.list,.legend,.section-head,.transport{display:flex;align-items
 nav,.between,.section-head{justify-content:space-between}
 nav{min-height:56px;border-bottom:1px solid var(--rule);padding:11px 0}
 nav .list a{text-decoration:none;font-size:13px;font-weight:600}
-nav .list{gap:20px}
+nav .list{gap:16px}
 .logo,.overline,.kicker{font:600 11px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase}
 .logo{display:flex;gap:10px;align-items:center}
 .logo svg{color:var(--w);width:29px;height:29px}
@@ -175,7 +175,7 @@ footer a{font-size:13px}
  .track button small{font-size:10px}
  .track .star{font-size:10px;right:3px}
  #screens{flex-direction:column}
- nav .list{gap:13px}
+ nav .list{gap:8px 11px}
  #traceGrid{display:grid;gap:14px}
  .resets{grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin:0}
  .resets .arm{grid-column:1/-1}
@@ -217,7 +217,7 @@ footer a{font-size:13px}
 <body>
 <nav aria-label="On this page">
  <span class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M22 4h7v24h-7zM1 12h16v8H1zM11 5l6 0m-6 22h6"/></svg>Robot code discovery</span>
- <div class="list"><a href="#outcomes">Outcomes</a><a href="#search">Search history</a><a href="#discovery">Selection</a><a href="#replay">Video</a></div>
+ <div class="list"><a href="#outcomes">Outcomes</a><a href="#search">Search history</a><a href="#discovery">Selection</a><a href="#budget">Compute</a><a href="#replay">Video</a></div>
 </nav>
 <main>
 <header>
@@ -327,9 +327,27 @@ footer a{font-size:13px}
   </div>
  </div>
 </section>
+<section id="budget" aria-labelledby="poolTitle">
+ <div class="section-head">
+  <div><div class="overline">03 &nbsp; / &nbsp; Compute</div><h2 id="poolTitle">What does another search buy?</h2></div>
+  <div class="switch" aria-label="Independent searches per group" role="group">
+   <button data-k="1">1 run</button><button data-k="2">2 runs</button><button data-k="4">4 runs</button><button data-k="8">8 runs</button>
+  </div>
+ </div>
+ <div class="two">
+  <div>
+   <p>Run the same method several times. Choose the program with the most validation wins and break ties at random. The table shows the exact average over every group of that size from the 40 searches.</p>
+   <p class="notes minor" id="poolCost" aria-live="polite"></p>
+  </div>
+  <div>
+   <table aria-label="Returns from pooling independent searches"><thead><tr><th>Method</th><th>Win rate</th><th>Δ pp</th><th>Found</th><th>Picked</th></tr></thead><tbody id="poolResults"></tbody></table>
+   <p class="minor notes">Δ compares with one search. Found means a group contains a selection solving at least five of the 32 diagnostic starts. Picked means the validation winner meets that mark. Subsets overlap.</p>
+  </div>
+ </div>
+</section>
 <section id="replay" aria-labelledby="filmTitle">
  <div class="section-head">
-  <div><div class="overline">03 &nbsp; / &nbsp; Original actions</div><h2 id="filmTitle">Watch the robot</h2></div>
+  <div><div class="overline">04 &nbsp; / &nbsp; Original actions</div><h2 id="filmTitle">Watch the robot</h2></div>
   <select id="filmChoice" aria-label="Choose an example"></select>
  </div>
  <p id="filmText"></p>
@@ -347,7 +365,7 @@ footer a{font-size:13px}
  <div class="row"><strong>Inspect the evidence</strong>
   <a href="PROTOCOL.md">Protocol</a><a href="registration.json">Design</a><a href="results/runs.csv">Searches</a>
   <a href="results/trials.csv">Assessment</a><a href="detail/results/validation.csv">Validation</a>
-  <a href="archive/results/programs.csv">Archive</a><a href="EXAMPLES.md">Video rules</a>
+  <a href="archive/results/programs.csv">Archive</a><a href="pooling/results/budgets.csv">Budgets</a><a href="EXAMPLES.md">Video rules</a>
   <a href="replication/results/summary.json">Replay audit</a><a href="../report/final.pdf">Earlier study</a>
  </div>
 </footer>
@@ -395,11 +413,12 @@ let pair=choice("pair",Object.keys(D.primary),"wrist-phase");
 let selected=integer("rep",groups.length,1)-1;
 let arm=choice("arm",arms,"wrist");
 let trial=integer("scene",D.panels.test.length,1)-1;
+let pool=Number(choice("k",["1","2","4","8"],"4"));
 const current=()=>groups[selected];
 function defaultSlot(g){return g.first||g[arm].slot||1}
 let slot=integer("slot",current()[arm].slots.length,defaultSlot(current()));
 function remember(){
- const q=new URLSearchParams({pair,rep:selected+1,arm,slot,scene:trial+1});
+ const q=new URLSearchParams({pair,rep:selected+1,arm,slot,scene:trial+1,k:pool});
  if(get("filmChoice").value)q.set("film",get("filmChoice").value);
  for(const id of ["measure","criterion"])if(get(id).selectedIndex>0)q.set(id,get(id).value);
  try{history.replaceState(null,"","?"+q.toString()+location.hash)}catch{}
@@ -644,6 +663,17 @@ function retention(){
  });
  t("retentionText","Searches with a qualifying proposal but no qualifying selection · "+losses.join("  /  ")+". The maximum over all proposals uses hindsight.");
 }
+function pooling(){
+ const rows=get("poolResults");rows.replaceChildren();
+ const item=k=>D.pooling[k].budgets.find(r=>r.searches===pool);
+ const v=item("phase");
+ document.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.k)===pool));
+ for(const k of arms){
+  const r=item(k);
+  row("poolResults",[pretty(k),r.rate.toFixed(2)+"%",signed(r.vs_one_pp,2),(100*r.available_five).toFixed(1)+"%",(100*r.chosen_five).toFixed(1)+"%"],k);
+ }
+ t("poolCost",num(v.subsets)+" possible groups per method. Choosing one program costs "+v.proposals+" proposal slots and "+num(v.assignments)+" search and validation assignments. The group probabilities were fixed before scoring.");
+}
 function summary(){
  for(const k of arms){
   const v=D.methods[k];
@@ -775,7 +805,8 @@ function start(){
  document.querySelectorAll("[data-pair]").forEach(b=>b.onclick=()=>{
   pair=b.dataset.pair;details();plot();showRep();
  });
- summary();details();plot();showRep();retention();film();
+ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{pool=Number(b.dataset.k);pooling();remember()});
+ summary();details();plot();showRep();retention();pooling();film();
 }
 start();
 </script>

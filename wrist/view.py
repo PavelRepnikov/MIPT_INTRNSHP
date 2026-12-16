@@ -268,6 +268,7 @@ def build(here=protocol.HERE, root=protocol.ROOT):
     data["films"] = movies.portable(here / "videos")
     data["replication"] = summary(here / "replication" / "results")
     data["camera"] = summary(here / "probe" / "results")["methods"]
+    data["pooling"] = summary(here / "pooling" / "results")
     for row in rows(here / "probe" / "results" / "programs.csv"):
         job = data["groups"][int(row["rep"]) - 1][row["arm"]]
         if job["slot"] != integer(row["slot"]):
