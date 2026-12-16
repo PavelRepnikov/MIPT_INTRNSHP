@@ -166,11 +166,30 @@ def run(*, audit):
         "adapter": pool.implementation(),
         "plan_commit": register.publication(PLAN),
     }
-    if not ROOT.exists():
+    return collect(ROOT, identity, study, jobs, audit=audit)
+
+
+def source(item):
+    if item["condition"] == MASK:
+        return refit_eval.intervention(protocol.ROOT, item)
+    if item["condition"] != "full" or item["original"] != item["policy"]:
+        raise ValueError("Unexpected probe condition")
+    decision, program = refit_plan.read(protocol.ROOT, item["job"], item["source_slot"])
+    if decision["policy"] != item["policy"]:
+        raise ValueError("Different original program")
+    return program
+
+
+def collect(root, identity, study, jobs, *, audit, reference=None):
+    """Run a precommitted list of distinct programs and check their dispatch ledger."""
+    plan = identity["plan"]
+    if root.resolve() in (protocol.ROOT.resolve(), register.ROOT.resolve()):
+        raise ValueError("Use a separate development directory")
+    if not root.exists():
         if audit:
-            raise FileNotFoundError(ROOT)
-        ROOT.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=ROOT.parent) as tmp:
+            raise FileNotFoundError(root)
+        root.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root.parent) as tmp:
             directory = Path(tmp) / "new"
             directory.mkdir()
             logs.write(
@@ -181,13 +200,17 @@ def run(*, audit):
                     "revision": register.git("rev-parse", "HEAD").decode().strip(),
                 },
             )
-            directory.rename(ROOT)
-    with logs.locked(ROOT):
-        manifest = logs.read(ROOT / "manifest.json")
+            directory.rename(root)
+    with logs.locked(root):
+        manifest = logs.read(root / "manifest.json")
         if manifest["identity"] != identity:
             raise ValueError("Different diagnostic manifest")
-        stage = ROOT / "development"
+        stage = root / "development"
         journal = Journal(stage, logs.digest(manifest), readonly=audit)
+        if reference is not None:
+            from report.uptake_eval import match_resets
+
+            match_resets(reference, journal, plan["scenes"])
         timer = nullcontext() if journal.readonly else records.ActiveTimer(stage)
         executor = Trials if journal.readonly else pool.SceneTrials
         cases = []
@@ -199,13 +222,13 @@ def run(*, audit):
         ):
             for item in plan["schedule"]:
                 job = jobs[item["job"]]
-                src = refit_eval.intervention(protocol.ROOT, item)
+                src = source(item)
                 path = stage / job.key / str(item["slot"])
                 rows = trials.score(path, job, plan["scenes"], src)
-                rank_eval._validate_dispatch(ROOT, item, plan["scenes"])
+                rank_eval._validate_dispatch(root, item, plan["scenes"])
                 cases.extend(refit_eval.compact(item, r, path) for r in rows)
                 if not journal.readonly:
-                    print("Probe", item["slot"], "of", len(plan["schedule"]), flush=True)
+                    print(identity["id"], item["slot"], "of", len(plan["schedule"]), flush=True)
         timing = logs.read(stage / "timing.json")
         counts = trials.counts
         if (
@@ -234,8 +257,8 @@ def commands(a, b):
     return first, first is None and len(x) != len(y)
 
 
-def read_episode(item, scene):
-    path = ROOT / "development" / item["job"] / str(item["slot"]) / f"{scene}.json"
+def read_episode(item, scene, root=ROOT):
+    path = root / "development" / item["job"] / str(item["slot"]) / f"{scene}.json"
     trace = logs.read(path)
     if trace["policy"] != item["policy"] or trace["episode"]["seed"] != scene:
         raise ValueError("Different command trace")
@@ -268,6 +291,7 @@ def compare(plan, cases, fetch=read_episode):
                         "job": row["job"],
                         "arm": row["arm"],
                         "rep": row["rep"],
+                        "slot": row["slot"],
                         "scene": scene,
                         "full": a["outcome"],
                         "hidden": b["outcome"],
