@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>From camera feedback to code · Peg insertion study</title>
+<style>
+:root{
+ --paper:#f8f8f3;--ink:#172e35;--muted:#51656b;--rule:#ccd5d3;--surface:#fff;
+ --wash:#ecf0ed;--w:#006956;--b:#7844a6;--e:#a14418;--loss:#a03228;
+ --focus:#056ec6;--track:#dce4df;--film:#111e21;--header:#173941;
+ --mono:ui-monospace,"DejaVu Sans Mono",monospace;--serif:Georgia,"Liberation Serif",serif;
+}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#121d20;--ink:#e7f0ec;--muted:#b0c2c1;--rule:#3d5053;--surface:#19272a;
+ --wash:#233639;--w:#57d4ae;--b:#cbadfc;--e:#ffad7f;--loss:#ff998b;
+ --focus:#80bfff;--track:#3e5355;--film:#0b1417;--header:#193939}
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:.2em}
+a:hover,summary:hover{color:var(--w)}
+main,nav,footer{margin:auto;width:min(1140px,93%)}
+nav,.row,.switch,.list,.legend,.section-head,.transport{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.between,.section-head{justify-content:space-between}
+nav{min-height:56px;border-bottom:1px solid var(--rule);padding:11px 0}
+nav .list a{text-decoration:none;font-size:13px;font-weight:600}
+nav .list{gap:20px}
+.logo,.overline,.kicker{font:600 11px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.logo{display:flex;gap:10px;align-items:center}
+.logo svg{color:var(--w);width:29px;height:29px}
+h1,h2,h3,p,dd,figure,pre{margin:0}
+h1,h2{font:normal clamp(34px,4.2vw,55px)/1.07 var(--serif);letter-spacing:-.031em;text-wrap:balance}
+h2{font-size:clamp(27px,3vw,37px)}
+h3{font-size:17px;line-height:1.35;letter-spacing:-.015em}
+p{max-width:78ch}
+.overline{color:var(--w);margin-bottom:9px}
+.kicker,.sub,figcaption,small,.minor{color:var(--muted)}
+.sub{font-size:15px}
+.minor,figcaption,small{font-size:13px;line-height:1.54}
+header{display:grid;grid-template-columns:1.6fr 1fr;gap:40px;align-items:end;padding:37px 0 29px}
+header .sub{margin-top:13px;max-width:61ch}
+section{padding:33px 0;border-top:1px solid var(--rule);scroll-margin-top:12px}
+section:first-of-type{padding-top:0;border:0}
+.section-head{align-items:flex-end;gap:9px 24px;margin:0 0 18px}
+.section-head p{margin-top:7px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--w)}
+button,select{min-height:36px;border:1px solid var(--rule);background:var(--surface);border-radius:5px;font-size:13px;font-weight:600;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+button:disabled,select:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{color:var(--surface);background:var(--ink);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;z-index:4}
+select{max-width:100%}
+label{font-size:13px;font-weight:600}
+.switch{gap:0}
+.switch button{border-radius:0}
+.switch button:first-child{border-radius:5px 0 0 5px}
+.switch button:last-child{border-radius:0 5px 5px 0}
+.switch button+button{margin-left:-1px}
+.major{font-weight:600}
+.wrist{--arm:var(--w)}.phase{--arm:var(--b)}.fresh{--arm:var(--e)}
+.arm{color:var(--arm);font-weight:700}
+.badge{font:700 12px var(--mono);color:var(--surface);background:var(--arm);border-radius:3px;display:inline-grid;place-items:center;min-width:21px;height:21px}
+.effect{padding-left:22px;border-left:3px solid var(--ink)}
+#estimate{font:normal clamp(37px,3.8vw,52px)/1.15 var(--serif);margin:3px 0}
+#estimate small{font:500 15px system-ui}
+#interval{font-weight:600;font-size:15px}
+.figure{border:1px solid var(--rule);padding:20px 22px;background:var(--surface);border-radius:8px}
+.legend{gap:10px 24px;padding-top:5px}
+.legend b{font-size:14px}
+.legend .minor{margin-left:auto}
+.legend .arm::before{content:"";display:inline-block;background:var(--arm);width:10px;height:10px;margin-right:6px;border-radius:2px}
+#pairs{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));column-gap:2px;row-gap:14px;margin:16px 0 11px}
+.column{font:500 11px var(--mono);position:relative;display:grid;grid-template-rows:136px auto;gap:6px;min-width:0;background:none;color:var(--muted);padding:0 0 4px;box-shadow:none;border:0;border-radius:4px}
+.column:hover,.column[aria-current=true]{background:var(--wash);color:var(--ink)}
+.column[aria-current=true]{font-weight:800;box-shadow:inset 0 -3px var(--ink)}
+.column .lane{position:relative;display:block}
+.lane::before{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:1px;background:var(--rule)}
+.column i{position:absolute;background:var(--arm);width:min(65%,18px);left:50%;transform:translateX(-50%);border-radius:2px}
+.column i.up{bottom:50%}.column i.down{top:50%}
+.column i.flat{height:5px;width:5px;border-radius:100%;top:calc(50% - 2px);background:var(--muted)}
+.column b{position:absolute;font-weight:600;color:var(--arm);left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:-.05em}
+.readout{padding:11px 0 0;border-top:1px solid var(--rule);font-size:14px}
+.readout a{font-size:13px;font-weight:650}
+details{border-top:1px solid var(--rule);padding:12px 0 0;margin-top:16px}
+summary{font-size:14px;font-weight:600;cursor:pointer}
+details[open] summary{margin-bottom:12px}
+.report-row{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:start}
+.report-row>*,.two>*,.film-item,.details-body>*{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 9px;border-bottom:1px solid var(--rule);text-align:right}
+th{font-size:12px;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+td:first-child{font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.notes{margin-top:10px}
+.stats{padding:13px 15px;background:var(--wash);border-radius:5px}
+.stats .minor{margin:5px 0}
+.subhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.subhead h3{margin-right:auto}
+#timeline{margin:14px 0}
+.track{display:grid;grid-template-columns:112px repeat(10,minmax(0,1fr)) 86px;gap:4px;align-items:center;margin:5px 0}
+.track-name{text-align:left;display:flex;gap:8px;align-items:center}
+.track-name .wide{font-size:13px}
+.track button{border-radius:5px;line-height:1.25;font-size:15px;background:var(--surface);position:relative;height:61px;min-width:0;padding:4px}
+.track button[aria-current=true]{background:var(--arm);color:var(--surface);border-color:var(--arm)}
+.track button:not([aria-current=true]).choice{box-shadow:inset 0 0 0 1.6px var(--arm)}
+.track button:not([aria-current=true]).positive{background:color-mix(in srgb,var(--arm) 11%,var(--surface));color:var(--arm)}
+.track button small{display:block;color:inherit;font-weight:500;opacity:.92;font-size:11px;margin-top:3px;letter-spacing:-.015em}
+.track .column-title,.track .total{text-align:center}
+.column-title{font:12px var(--mono);color:var(--muted)}
+.total{font-size:15px;font-weight:650}
+.track .total small{display:block;font-weight:400;font-size:11px}
+.star{position:absolute;right:5px;top:1px;color:inherit;font-size:13px}
+#repNote{font-size:14px;margin:13px 0}
+#proposal{margin:22px 0 0}
+#proposal h3{font:normal 26px/1.2 var(--serif);letter-spacing:-.025em}
+#proposal .description{margin:8px 0}
+.pills{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:4px 0}
+.pill{display:inline-block;padding:3px 7px;font-size:12px;font-weight:580;border-radius:4px;background:var(--wash)}
+.details-body{display:grid;grid-template-columns:.94fr 1.06fr;gap:32px;margin-top:18px}
+.measurements td,.measurements th{font-size:12px;padding:6px 5px}
+.measurements td{font-family:var(--mono)}
+.measurements td:first-child{font-weight:500}
+.measurements td.missing{font:12px system-ui;color:var(--muted);text-align:center}
+.measurements td.y,.measurements td.z{width:19%;position:relative}
+.measurements span{position:relative}
+.measurements i{position:absolute;height:55%;top:24%;background:var(--track)}
+.measurements .warm{background:color-mix(in srgb,var(--e) 19%,var(--surface))}
+.measurements .cool{background:color-mix(in srgb,var(--w) 21%,var(--surface))}
+.code{font:12.5px/1.55 var(--mono);color:var(--ink);background:var(--wash);padding:15px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow:auto;tab-size:4}
+#prompt .code{font:14px/1.55 system-ui}
+#selection{margin-top:25px}
+.resets{display:grid;grid-template-columns:84px repeat(45,minmax(0,1fr));gap:3px;align-items:center;margin:4px 0}
+.reset{min-width:0;height:28px;min-height:0;padding:0;line-height:1.1;border-radius:3px;color:var(--muted);border:0;background:var(--wash);font-size:11px}
+.reset.ok{background:var(--arm);color:var(--surface)}
+.reset.fault{color:var(--loss);background:color-mix(in srgb,var(--loss) 10%,var(--surface))}
+.reset[aria-current=true]{outline:1.7px solid var(--ink);outline-offset:0}
+.resets .arm{font-size:12px}
+#sceneDetail{margin:11px 0 0;min-height:22px}
+#traceGrid{margin:13px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px}
+#filmChoice{min-height:41px}
+#screens{display:flex;flex-wrap:wrap;gap:13px;margin:18px 0}
+.film-item{flex:1}
+.film-item:only-child{max-width:710px;margin:auto}
+video{width:100%;display:block;background:var(--film);border-radius:5px;aspect-ratio:3/2}
+.film-item figcaption{margin-top:7px}
+.film-item a{font-weight:600}
+.transport{margin:13px 0;gap:8px}
+#seek{flex:1;min-width:140px}
+#elapsed{font:13px var(--mono);min-width:85px}
+footer{padding:24px 0 40px;border-top:1px solid var(--rule)}
+footer a{font-size:13px}
+@media(max-width:980px){
+ #pairs{grid-template-columns:repeat(20,minmax(0,1fr))}
+ .column{grid-template-rows:98px auto}
+ .track{grid-template-columns:34px repeat(10,minmax(0,1fr)) 56px}
+ .track-name .wide,.track .wide{display:none}
+ .resets{grid-template-columns:25px repeat(45,minmax(0,1fr))}
+ .resets .wide{display:none}
+ .two{gap:22px}
+ .details-body{gap:19px}
+}
+@media(max-width:760px){
+ header{grid-template-columns:1fr;gap:19px;padding:25px 0}
+ .effect{padding-left:14px}
+ .two,.details-body,.report-row{grid-template-columns:1fr;gap:20px}
+ .legend .minor{margin-left:0}
+ .figure{padding:15px}
+ .track button{font-size:13px}
+ .track button small{font-size:10px}
+ .track .star{font-size:10px;right:3px}
+ #screens{flex-direction:column}
+ nav .list{gap:13px}
+ #traceGrid{display:grid;gap:14px}
+ .resets{grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin:0}
+ .resets .arm{grid-column:1/-1}
+ .reset{height:30px}
+ .resets .wide{display:inline}
+}
+@media(max-width:600px){
+ header .sub{font-size:14px}
+ #pairs{grid-template-columns:repeat(10,minmax(0,1fr));row-gap:7px}
+ .column{grid-template-rows:76px auto;gap:2px}
+ .column b{font-size:10px}
+ .figure{padding:13px}
+ .track{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:6px 0}
+ .track-name{grid-row:1;grid-column:1/7}
+ .track .total{grid-row:1;grid-column:7/-1;justify-self:end;font-size:13px}
+ .track .total small{display:inline;margin-left:4px}
+ .track .column-title:first-child,.track .column-title:last-child{display:none}
+ .track-name .wide{display:inline}
+ .track button{height:46px;font-size:12px;padding:1px}
+ .track button small{font-size:9px}
+ .track .star{font-size:9px;right:2px}
+ .switch button{padding:7px 9px}
+ td,th{font-size:12px;padding:7px 5px}
+ th{font-size:11px}
+ .section-head{margin-bottom:13px}
+ section{padding:24px 0}
+ .minor,figcaption,small{font-size:12px}
+ #proposal h3{font-size:23px}
+ #proposal .description{font-size:14px}
+ .measurements th,.measurements td{font-size:11px;padding:6px 2px}
+ .code{font-size:12px}
+ .track .column-title{font-size:11px}
+ .legend{gap:5px 10px}
+ .legend b,.legend span{font-size:12px}
+}
+@media(max-width:360px){.track button small{display:none}.track button{height:38px}.column b{font-size:9px}.major{font-size:14px}.figure{padding:10px}}
+</style>
+</head>
+<body>
+<nav aria-label="On this page">
+ <span class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M22 4h7v24h-7zM1 12h16v8H1zM11 5l6 0m-6 22h6"/></svg>Robot code discovery</span>
+ <div class="list"><a href="#outcomes">Outcomes</a><a href="#search">Search history</a><a href="#discovery">Selection</a><a href="#replay">Video</a></div>
+</nav>
+<main>
+<header>
+ <div>
+  <div class="overline">Peg insertion &nbsp; / &nbsp; Development pilot</div>
+  <h1>Can camera feedback help a coding agent?</h1>
+  <p class="sub">DeepSeek revised robot programs using either the usual failure report or that report plus a wrist measurement. A third method drew fresh programs. All three started from the same three proposals.</p>
+ </div>
+ <div class="effect" aria-live="polite">
+  <div class="kicker" id="contrast"></div>
+  <div id="estimate"></div><div id="interval"></div><p class="minor" id="absolute"></p>
+ </div>
+</header>
+<section id="outcomes" aria-labelledby="outcomeTitle">
+ <figure class="figure">
+  <div class="row between">
+   <h3 id="outcomeTitle">Difference in successful insertions per search</h3>
+   <div id="choosePair" class="switch" aria-label="Comparison" role="group">
+    <button data-pair="wrist-phase">W − B</button><button data-pair="wrist-fresh">W − E</button><button data-pair="phase-fresh">B − E</button>
+   </div>
+  </div>
+  <div id="legend" class="legend"></div>
+  <div id="pairs" role="group" aria-label="Choose a matched repetition"></div>
+  <div class="row between readout"><span id="pairInfo" aria-live="polite"></span><a href="#search">Inspect this search ↓</a></div>
+ </figure>
+ <details>
+  <summary>All methods, uncertainty and cost</summary>
+  <div class="report-row"><div>
+   <table aria-label="Assessment and discovery rates"><thead><tr><th>Method</th><th>Wins</th><th>Rate</th><th>≥ 1 win</th><th>≥ 5</th></tr></thead><tbody id="rates"></tbody></table>
+   <p class="notes minor" id="power"></p>
+  </div><div class="stats" id="uncertainty"></div></div>
+  <p class="notes minor" id="cost"></p>
+ </details>
+</section>
+<section id="search" aria-labelledby="searchTitle">
+ <div class="section-head">
+  <div><div class="overline">01 &nbsp; / &nbsp; Generation</div><h2 id="searchTitle">Follow a revision</h2></div>
+  <div class="row">
+   <label for="rep">Repetition</label><div class="switch"><button id="prev" aria-label="Previous repetition">←</button><select id="rep" aria-label="Repetition"></select><button id="next" aria-label="Next repetition">→</button></div>
+  </div>
+ </div>
+ <div class="row between">
+  <p class="minor" id="repTitle"></p>
+  <select id="measure" aria-label="Proposal metric">
+   <option value="wins">Search wins · 8 starts</option>
+   <option value="archive">Diagnostic wins · 32 starts</option>
+   <option value="net">Effect of tracker · 32 starts</option>
+  </select>
+ </div>
+ <div id="timeline" role="group" aria-label="Choose a proposal"></div>
+ <p class="minor" id="trackNote"></p>
+ <div id="repNote"></div>
+ <article id="proposal" class="figure">
+  <div class="row between"><h3 id="slotTitle" aria-live="polite"></h3><div id="jumps" class="row"></div></div>
+  <p id="description" class="description"></p><div id="pills" class="pills"></div>
+  <div class="details-body">
+   <div><h3 id="readTitle"></h3><p class="minor" id="readSub"></p>
+    <table class="measurements" aria-label="Placement observation and changed command">
+     <thead><tr><th>Start</th><th>Tick</th><th>ΔY mm</th><th>ΔZ mm</th><th id="lastHeader">Change</th></tr></thead>
+     <tbody id="readings"></tbody>
+    </table>
+    <p id="readFoot" class="minor notes"></p>
+   </div>
+   <div><h3>What survived selection?</h3>
+    <p id="lineage" class="notes"></p><p id="probe" class="notes"></p>
+    <p id="validation" class="minor notes"></p>
+    <details id="prompt"><summary>Extra text in the request</summary><p id="paragraph" class="code"></p></details>
+    <details id="source"><summary>Inspect the proposed code</summary>
+     <div id="focusCode" class="row"><label for="scope">Show</label><select id="scope"><option value="place">Placement</option><option value="all">Four functions</option><option value="parent">Parent placement</option><option value="patch">Changes from parent</option></select></div>
+     <pre class="code notes" id="code"></pre>
+    </details>
+   </div>
+  </div>
+ </article>
+ <details id="selection">
+  <summary>Compare the selected programs on each of the 45 assessment starts</summary>
+  <p class="minor">Columns follow the fixed layout order. A check marks a native success. A dot marks another completed attempt and a cross marks a policy fault. A dash marks an empty or interrupted attempt.</p>
+  <div id="traceGrid"></div>
+  <div class="row between"><label for="scene">Assessment start</label><select id="scene"></select></div>
+  <div class="minor" id="sceneDetail" aria-live="polite"></div>
+ </details>
+</section>
+<section id="discovery" aria-labelledby="discTitle">
+ <div class="section-head">
+  <div><div class="overline">02 &nbsp; / &nbsp; After scoring</div><h2 id="discTitle">What did selection miss?</h2></div>
+  <select id="criterion" aria-label="Criterion for discovery">
+   <option value="one">At least one win</option>
+   <option value="five">At least five wins</option>
+   <option value="direct">Calls the tracker directly</option>
+   <option value="motion">Tracker changes a command</option>
+   <option value="useful">Tracker increases wins</option>
+   <option value="robust_fault">Gain survives fault sensitivity</option>
+  </select>
+ </div>
+ <div class="two">
+  <div>
+   <p class="minor">We checked every eligible proposal on the same 32 additional starts. Each cell counts searches containing a qualifying program, once per search.</p>
+   <table aria-label="Diagnostic counts by selection step"><thead><tr><th>Method</th><th>Initial 3</th><th>Any slot</th><th>Leaders</th><th>Chosen</th></tr></thead><tbody id="retention"></tbody></table>
+   <p id="retentionText" class="minor notes" aria-live="polite"></p>
+   <details><summary>What the tracker test measures</summary><p class="minor">The masked version still runs each direct call to robot.track_peg in place, then passes back None. Indirect calls stay intact. For the fault sensitivity check, count every interrupted or faulted hidden attempt as a win. A program with no targeted call has zero effect by construction.</p><p id="calibration" class="minor notes"></p></details>
+  </div>
+  <div>
+   <h3>Could the initial programs guide the choice to edit?</h3>
+   <p class="notes minor">An earlier rule chooses edits when one initial program reaches placement on at least two of eight starts. Otherwise it chooses fresh draws. The comparison uses the same number of edits assigned uniformly at random.</p>
+   <table aria-label="Founder rule performance on assessment"><thead><tr><th>Choice</th><th>Edits</th><th>Rule</th><th>Random mix</th><th>Δ pp</th></tr></thead><tbody id="founders"></tbody></table>
+   <p id="founderDecision" class="minor notes"></p>
+  </div>
+ </div>
+</section>
+<section id="replay" aria-labelledby="filmTitle">
+ <div class="section-head">
+  <div><div class="overline">03 &nbsp; / &nbsp; Original actions</div><h2 id="filmTitle">Watch the robot</h2></div>
+  <select id="filmChoice" aria-label="Choose an example"></select>
+ </div>
+ <p id="filmText"></p>
+ <div id="screens"></div>
+ <div id="playback" class="transport">
+  <button id="play">Play</button><button id="stepBack" aria-label="Previous frame">−1</button><button id="stepNext" aria-label="Next frame">+1</button>
+  <input id="seek" aria-label="Video frame" type="range" min="0" step="1" value="0">
+  <span id="elapsed"></span><button id="diverge">First change</button>
+ </div>
+ <p class="minor" id="filmCaption"></p>
+ <p class="minor notes">Examples follow the first eligible start in the registered order. Every film includes the reset and one frame per recorded command. A missing category means no eligible case was available.</p>
+</section>
+</main>
+<footer>
+ <div class="row"><strong>Inspect the evidence</strong>
+  <a href="PROTOCOL.md">Protocol</a><a href="registration.json">Design</a><a href="results/runs.csv">Searches</a>
+  <a href="results/trials.csv">Assessment</a><a href="detail/results/validation.csv">Validation</a>
+  <a href="archive/results/programs.csv">Archive</a><a href="EXAMPLES.md">Video rules</a>
+  <a href="replication/results/summary.json">Replay audit</a><a href="../report/final.pdf">Earlier study</a>
+ </div>
+</footer>
+<script type="application/json" id="data">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const D=JSON.parse(get("data").textContent), groups=D.groups;
+const arms=["phase","wrist","fresh"], label={phase:"Phase",wrist:"Wrist",fresh:"Fresh"};
+const letter={phase:"B",wrist:"W",fresh:"E"};
+const num=n=>n.toLocaleString("en-US");
+const signed=(v,places=0)=>((Math.abs(v)<.5*10**-places)?"":v<0?"−":"+")+Math.abs(v).toFixed(places);
+const rate=(a,b)=>b?(100*a/b).toFixed(2)+"%":"—";
+const interval=a=>"["+a.map(n=>signed(n,2)).join(", ")+"]";
+const reason=x=>x.replaceAll("_"," ");
+const pad=n=>String(n).padStart(2,"0");
+const pretty=a=>letter[a]+" · "+label[a];
+const t=(id,value)=>{get(id).textContent=value};
+function node(tag,text,cls){
+ const el=document.createElement(tag);
+ if(text!=null)el.textContent=text;
+ if(cls)el.className=cls;
+ return el;
+}
+function btn(text,fn,cls,info){
+ const b=node("button",text,cls);
+ b.type="button";b.onclick=fn;
+ if(info)b.setAttribute("aria-label",info);
+ return b;
+}
+function option(id,text,value,disabled=false){
+ const el=node("option",text);el.value=value;el.disabled=disabled;get(id).append(el);
+}
+function row(id,values,arm){
+ const tr=node("tr");
+ values.forEach((v,i)=>{
+  const td=node("td",v,i===0&&arm?"arm "+arm:"");tr.append(td);
+ });
+ get(id).append(tr);
+}
+const params=new URLSearchParams(location.search);
+const choice=(key,values,defaultValue)=>values.includes(params.get(key))?params.get(key):defaultValue;
+const integer=(key,max,def)=>{const i=Number(params.get(key));return Number.isInteger(i)&&i>=1&&i<=max?i:def};
+let pair=choice("pair",Object.keys(D.primary),"wrist-phase");
+let selected=integer("rep",groups.length,1)-1;
+let arm=choice("arm",arms,"wrist");
+let trial=integer("scene",D.panels.test.length,1)-1;
+const current=()=>groups[selected];
+function defaultSlot(g){return g.first||g[arm].slot||1}
+let slot=integer("slot",current()[arm].slots.length,defaultSlot(current()));
+function remember(){
+ const q=new URLSearchParams({pair,rep:selected+1,arm,slot,scene:trial+1});
+ if(get("filmChoice").value)q.set("film",get("filmChoice").value);
+ for(const id of ["measure","criterion"])if(get(id).selectedIndex>0)q.set(id,get(id).value);
+ try{history.replaceState(null,"","?"+q.toString()+location.hash)}catch{}
+}
+function details(){
+ const info=D.primary[pair], stats=info.test, cost=D.cost;
+ const [a,b]=pair.split("-");
+ const A=D.methods[a], B=D.methods[b];
+ t("contrast",(pair==="wrist-phase"?"Primary":"Secondary")+" · "+label[a]+" minus "+label[b]);
+ get("estimate").replaceChildren(document.createTextNode(signed(stats.effect_pp,2)+" "),node("small","percentage points"));
+ t("interval","Paired 95% interval "+interval(stats.paired_95_pp));
+ t("absolute",label[a]+" "+rate(A.wins,A.assigned)+" vs "+label[b]+" "+rate(B.wins,B.assigned)+" over "+groups.length+" matched repetitions.");
+ const ref=get("legend");
+ ref.replaceChildren(node("b","↑ "+pretty(a), "arm "+a),node("b","↓ "+pretty(b),"arm "+b),
+  node("span",stats.wins+" ahead · "+stats.ties+" tied · "+stats.losses+" behind","minor"),
+  node("span","Select a repetition · "+D.panels.test.length+" layouts each","minor"));
+ document.querySelectorAll("[data-pair]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pair===pair));
+ const results=get("uncertainty");
+ results.replaceChildren(node("h3",label[a]+" minus "+label[b]));
+ const loo=stats.leave_one_out_pp;
+ const values=[
+  "Bootstrap over repetitions "+interval(stats.bootstrap_95_pp)+" pp",
+  "Crossed with layouts "+interval(stats.crossed_95_pp)+" pp",
+  loo.length?"Leaving one search pair out "+interval([Math.min(...loo),Math.max(...loo)])+" pp":"",
+  "Validation area difference "+signed(info.auc.effect_pp,2)+" pp",
+  "Difference in searches with at least one win "+signed(info.any.effect_pp,2)+" pp"
+ ];
+ values.filter(Boolean).forEach(v=>results.append(node("p",v,"minor")));
+ t("power","The paired Student interval uses "+groups.length+" search pairs. Layouts are common across searches. The crossed bootstrap keeps the selected programs fixed. The prespecified useful difference for W − B was five percentage points.");
+ t("cost",num(cost.proposal_slots)+" slots · "+num(cost.live_requests)+" reserved model calls · "+num(cost.shared_slots)+" shared replies · "+num(cost.live_input+cost.live_output)+" reported tokens · "+num(cost.assigned)+" primary assignments · "+(cost.active_s/3600).toFixed(2)+" active hours. The later camera checks and replays are separate.");
+}
+function plot(){
+ const [a,b]=pair.split("-");
+ const delta=groups.map(g=>g[a].wins-g[b].wins);
+ const scale=Math.max(1,...delta.map(Math.abs));
+ const grid=get("pairs");grid.replaceChildren();
+ for(const [i,d] of delta.entries()){
+  const prop=d<0?b:a;
+  const amount=Math.max(.7,Math.abs(d)*29/scale);
+  const caption="Repetition "+(i+1)+". "+label[a]+" "+groups[i][a].wins+", "+label[b]+" "+groups[i][b].wins+". Difference "+signed(d)+".";
+  const el=btn(null,()=>selectRep(i),"column "+prop,caption);
+  const lane=node("span",null,"lane");
+  const bar=node("i",null,d>0?"up":d<0?"down":"flat");
+  if(d)bar.style.height=amount+"%";
+  lane.append(bar);
+  if(d){
+   const value=node("b",signed(d));
+   value.style[d>0?"bottom":"top"]=(amount+51)+"%";lane.append(value);
+  }
+  el.append(lane,node("span",pad(i+1)));
+  el.addEventListener("keydown",ev=>{
+   const step={ArrowLeft:-1,ArrowRight:1}[ev.key];
+   if(step&&groups[i+step]){ev.preventDefault();selectRep(i+step);grid.children[i+step].focus()}
+  });
+  grid.append(el);
+ }
+}
+function selectRep(i){
+ if(!groups[i])return;
+ selected=i;slot=defaultSlot(current());showRep();
+}
+function showRep(){
+ const g=current(), id=selected+1;
+ get("rep").value=String(id);get("prev").disabled=!selected;get("next").disabled=id===groups.length;
+ Array.from(get("pairs").children).forEach((el,i)=>el.setAttribute("aria-current",String(i===selected)));
+ const [a,b]=pair.split("-");
+ t("pairInfo","Repetition "+pad(id)+"  ·  "+arms.map(k=>label[k]+" "+g[k].wins).join("   /   ")+"  ·  "+letter[a]+" − "+letter[b]+"  "+signed(g[a].wins-g[b].wins)+" wins");
+ t("repTitle","Seed "+g.seed+"   ·   Run order "+g.order.map(k=>letter[k]).join(" → ")+"   ·   First three replies shared");
+ const notes={
+  identical:"Phase and wrist ran through the same requests, replies and decisions.",
+  paragraph:"The camera paragraph was the first difference between the paired histories.",
+  request:"The two histories first differed in their ordinary request.",
+  reply:"The replies first differed after matching requests.",
+  decision:"The same request and reply first led to different execution evidence."
+ };
+ const info=get("repNote");
+ info.replaceChildren(node("span",notes[g.reason]+" "));
+ if(g.first)info.append(btn("View slot "+g.first,()=>selectSlot("wrist",g.first)));
+ const route=["phase","wrist"].map(k=>{
+  const rule=g[k].gate;
+  return letter[k]+" arrivals "+rule.arrivals.map(x=>x??"–").join(", ")+" → "+pretty(rule.choice)+(rule.mismatch?" (founder execution differed)":"");
+ });
+ t("founderDecision","Repetition "+pad(g.rep)+" · "+route.join("  /  "));
+ timeline();proposal();layouts();remember();
+}
+function selectSlot(key,i){
+ arm=key;slot=i;
+ timeline();proposal();remember();
+}
+function timeline(){
+ const metric=get("measure").value, g=current();
+ const grid=get("timeline");grid.replaceChildren();
+ const heading=node("div",null,"track");
+ ["Method",...g.phase.slots.map(s=>pad(s.slot)),"Test"].forEach(s=>heading.append(node("span",s,"column-title")));
+ grid.append(heading);
+ for(const k of arms){
+  const job=g[k], line=node("div",null,"track "+k);
+  const name=node("div",null,"track-name");
+  name.append(node("span",letter[k],"badge"),node("span",label[k],"wide arm"));line.append(name);
+  for(const s of job.slots){
+   const n=s.slot;
+   const score=metric==="wins"?(s.attempts?s.wins:null):metric==="archive"?s.probe?.full_native:s.probe?.net;
+   let v=score==null?"–":metric==="net"?signed(score):String(score);
+   let action=s.operation==="initialize"?"new":s.operation==="repair"?"retry":s.allowed==="transport"?"move":s.allowed==="perceive"?"see":s.allowed||"edit";
+   if(s.paragraph)action="Δ "+action;
+   if(s.status!=="evaluated")action=s.status==="invalid"?"invalid":s.status==="interrupted"?"lost":s.status==="duplicate"?"copy":"fault";
+   const text=pretty(k)+", slot "+n+", "+action+", "+v+(job.slot===n?", selected":"");
+   const el=btn(v,()=>{selectSlot(k,n);get("timeline").querySelector('[aria-current=true]').focus({preventScroll:true})},(score>0?"positive ":"")+(job.slot===n?"choice":""),text);
+   el.append(node("small",action));
+   if(job.slot===n)el.append(node("span","★","star"));
+   el.setAttribute("aria-current",String(arm===k&&n===slot));
+   line.append(el);
+  }
+  const total=node("span",job.wins+" / "+job.test.length,"total");
+  total.append(node("small","selected"));line.append(total);
+  grid.append(line);
+ }
+ t("trackNote","★ Selected program  ·  Δ Extra paragraph  ·  – Unavailable. "+({
+  wins:"Each proposal costs eight search starts, including invalid attempts. A fault can end a trial early.",
+  archive:"Each eligible proposal was rerun on 32 disjoint diagnostic starts after scoring.",
+  net:"Original minus masked wins on 32 diagnostic starts. Zero includes programs without a direct call."
+ })[metric]);
+}
+function proposal(){
+ const g=current(), job=g[arm], s=job.slots[slot-1], anchor=s.anchor?job.slots[s.anchor-1]:null;
+ const kind={initialize:"Initial program",mutate:"Edit",repair:"Retry"}[s.operation]||s.operation;
+ const desc=s.allowed?kind+" · "+s.allowed:kind;
+ const title=get("slotTitle");title.className="arm "+arm;
+ title.textContent=label[arm]+" "+pad(slot)+"  /  "+desc;
+ const jumps=get("jumps");jumps.replaceChildren();
+ if(anchor)jumps.append(btn("Parent "+s.anchor,()=>selectSlot(arm,s.anchor)));
+ if(job.slot&&job.slot!==slot)jumps.append(btn("Chosen "+job.slot,()=>selectSlot(arm,job.slot)));
+ if(job.writer&&job.writer!==slot&&job.writer!==job.slot)jumps.append(btn("Placement "+job.writer,()=>selectSlot(arm,job.writer)));
+ const info=s.paragraph?"This request included the eight camera observations of slot "+s.anchor+".":s.allowed==="place"?"This edit used ordinary phase feedback, without the extra camera paragraph.":"The extra paragraph applies only to wrist placement edits.";
+ const accepted=s.status==="evaluated", phase=s.allowed==="place";
+ const intro=s.operation==="initialize"?"DeepSeek proposed a complete program.":anchor?"DeepSeek could change only "+s.allowed+" in slot "+s.anchor+".":"The previous reply needed a complete rewrite.";
+ t("description",intro+" "+info);
+ const tags=get("pills");tags.replaceChildren();
+ const token=s.output===null?"Usage unknown":num(s.input+s.output)+" tokens";
+ const origin=s.origin==="shared"?"Shared reply":s.origin==="live"?"New draw":reason(s.origin);
+ const value=accepted?s.wins+" / 8 search wins":reason(s.status);
+ [origin,token,value,s.retained?"Kept among two elites":accepted?"Outside elite pair":"",s.introduced?"Added tracker":s.tracker_calls?"Contains tracker":""].filter(Boolean).forEach(str=>tags.append(node("span",str,"pill")));
+ if(phase&&Object.keys(s.motions).length){
+  t("description",get("description").textContent+" "+s.changed+" of "+Object.keys(s.motions).length+" compared starts had a changed placement command. The edit gained "+s.gains+" and lost "+s.losses+" search wins against its parent.");
+ }
+ t("lineage",job.slot?((job.path.length>1?"The selected program follows slots "+job.path.join(" → "):"Slot "+job.slot+" was selected directly")+". Slot "+job.writer+" supplied its placement function. "+(slot===job.writer?"This is that function.":job.path.includes(slot)?"This proposal is in the selected ancestry.":"This proposal is outside that ancestry.")):"There was no eligible selection.");
+ const limits=job.checks.map(v=>"After "+v.stop+" proposals, "+(v.slot?"slot "+v.slot+" won "+v.wins+" / "+D.panels.validation.length:"no leader was available")+(v.selected?" (chosen)":"")+".");
+ t("validation",limits.join(" "));
+ const p=s.probe;
+ let text=p?"This program solved "+p.full_native+" of "+D.probes+" additional starts. ":"This proposal was ineligible for the additional starts.";
+ if(p&&p.status==="probe"){
+  text+="Hiding the tracker return left "+p.hidden_native+" wins. "+p.full_only+" starts favored the original and "+p.hidden_only+" favored hiding. Commands changed on "+p.changed+".";
+  if(p.full_lost+p.hidden_lost)text+=" The two versions had "+(p.full_lost+p.hidden_lost)+" missing attempts in total.";
+ }else if(p&&p.status==="absent")text+="There is no direct tracker call in place.";
+ else if(p)text+="The tracker call could not be masked.";
+ t("probe",text);
+ get("prompt").hidden=!s.paragraph;t("paragraph",s.paragraph);
+ get("source").hidden=!D.sources[s.policy]&&!s.note;
+ get("source").querySelector("summary").textContent=D.sources[s.policy]?"Inspect the proposed code":"Inspect the rejection";
+ get("scope").options[2].disabled=!D.sources[anchor?.policy];
+ get("scope").options[3].disabled=!s.patch;
+ if(get("scope").selectedOptions[0].disabled)get("scope").selectedIndex=0;
+ get("focusCode").hidden=!D.sources[s.policy];source();
+ readings(s,phase?anchor:null);
+}
+function source(){
+ const job=current()[arm], s=job.slots[slot-1], focus=get("scope").value;
+ get("code").scrollTop=0;
+ const chosen=focus==="parent"?job.slots[s.anchor-1]:s;
+ const raw=D.sources[chosen?.policy];
+ let value=raw||"No accepted source.";
+ if(raw&&focus!=="all"){
+  value=focus==="patch"?s.patch:raw.split(/\r\n?|\n/).slice(...D.ranges[chosen.policy]).join("\n");
+ }
+ t("code",(s.note&&focus!=="parent"?s.note+"\n\n":"")+value);
+}
+function readings(s,anchor){
+ const data=anchor||s, body=get("readings");
+ const maximum=Math.max(1,...Object.values(data.samples).flatMap(v=>[Math.abs(v[2]),Math.abs(v[3])]));
+ t("readTitle",anchor?"What the parent measured":"What this program measured");
+ t("readSub","Tip from wrist image minus rigid prediction, before the first placement command.");
+ t("lastHeader",anchor?"Change":"Result");
+ body.replaceChildren();
+ for(const [i,scene] of D.panels.search.entries()){
+  const reading=data.samples[scene], tr=node("tr");
+  const [tick,why,y,z,lift,result]=reading||[null,"no reading",null,null,false,null];
+  tr.append(node("td",pad(i+1)),node("td",tick??"–"));
+  if(why!=="measured"){
+   const missing=node("td",reason(why),"missing");missing.colSpan=2;tr.append(missing);
+  }else{
+   for(const [axis,val] of [["y",y],["z",z]]){
+    const td=node("td",null,axis), mark=node("i",null,val<0?"warm":"cool");
+    const span=Math.abs(val)/maximum*50;
+    mark.style.width=span+"%";mark.style.left=(val<0?50-span:50)+"%";
+    td.append(mark,node("span",signed(val,1)));tr.append(td);
+   }
+  }
+  const motion=s.motions[scene];
+  const change=!motion?"–":motion[0]!==null?(motion[2]?"early ":"")+motion[0]:motion[1]?"length":"same";
+  const what=!result?"–":result==="success"?"win":lift?"lift":fault(result)?"fault":"miss";
+  tr.append(node("td",anchor?change:what));body.append(tr);
+ }
+ t("readFoot",anchor?"Change gives the first command index that differs. A different length with identical overlapping commands is marked separately. Missing fits stay missing.":"Each row is one search start. The public measurement is recorded for every arm. Only the wrist arm can receive it in a later placement edit.");
+}
+function fault(value){return ["invalid_action","policy_timeout","policy_error"].includes(value)}
+function layouts(){
+ const g=current(), grid=get("traceGrid");grid.replaceChildren();
+ for(const k of arms){
+  const list=node("div",null,"resets "+k);
+  const title=node("span",letter[k],"arm");title.append(node("span"," · "+label[k],"wide"));list.append(title);
+  for(const [i,[scene,outcome]] of g[k].test.entries()){
+   const ok=outcome==="success", missing=["empty","interrupted"].includes(outcome);
+   const v=ok?"✓":missing?"–":fault(outcome)?"×":"·";
+   const key=pretty(k)+", scene "+(i+1)+", "+reason(outcome);
+   const cell=btn(v,()=>{trial=i;sceneDetails();remember()},"reset "+(ok?"ok":fault(outcome)?"fault":""),key);
+   cell.dataset.scene=i;list.append(cell);
+  }
+  grid.append(list);
+ }
+ sceneDetails();
+}
+function sceneDetails(){
+ get("scene").value=String(trial+1);
+ document.querySelectorAll("[data-scene]").forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.scene)===trial)));
+ const items=arms.map(k=>{
+  const [,outcome,n,lift,entered]=current()[k].test[trial];
+  return label[k]+" "+reason(outcome)+" at "+n+" steps"+(entered?", entered":lift?", lifted":"");
+ });
+ t("sceneDetail",items.join("  /  "));
+}
+function retention(){
+ const criterion=get("criterion").value;
+ get("retention").replaceChildren();
+ for(const k of arms){
+  const counts=D.archive[k].counts;
+  const nums=["founder","archive","leader","selected"].map(p=>counts[p+"_"+criterion]);
+  row("retention",[pretty(k),...nums],k);
+ }
+ const losses=arms.map(k=>{
+  const c=D.archive[k].counts;
+  return label[k]+" "+(c["archive_"+criterion]-c["selected_"+criterion]);
+ });
+ t("retentionText","Searches with a qualifying proposal but no qualifying selection · "+losses.join("  /  ")+". The maximum over all proposals uses hindsight.");
+}
+function summary(){
+ for(const k of arms){
+  const v=D.methods[k];
+  row("rates",[pretty(k),v.wins+" / "+v.assigned,rate(v.wins,v.assigned),v.any,v.five],k);
+ }
+ for(const k of ["phase","wrist"]){
+  const {edits,rate:r,effect_pp:eff}=D.allocation[k];
+  row("founders",[letter[k]+" or E",edits,r.rule.toFixed(2)+"%",r.random.toFixed(2)+"%",signed(eff,2)],k);
+ }
+ const c=D.replication.calibration.shown;
+ t("calibration",c.comparable?"On "+num(c.comparable)+" comparable parent readings supplied in requests, the median tip error was "+c.median.rigid_mm.toFixed(2)+" mm for the rigid estimate and "+c.median.wrist_mm.toFixed(2)+" mm for the camera. The evaluator's reference remained private during search.":"No comparable pairs were available in the extra paragraphs.");
+}
+let clips=[],playing=false,frame=0,last=0,raf=0,change=null,token=0;
+function pause(){
+ playing=false;cancelAnimationFrame(raf);t("play","Play");
+ for(const c of clips)c.video.pause();
+}
+function updateFrame(n){
+ frame=Math.max(0,Math.min(last,n));
+ t("elapsed",frame+" / "+last);get("seek").value=String(frame);
+}
+function seek(n){
+ pause();updateFrame(n);
+ for(const c of clips)if(c.fps)c.video.currentTime=(Math.min(c.frames-1,frame)+.1)/c.fps;
+}
+function sample(){
+ if(!playing)return;
+ const lead=clips.find(c=>c.frames===last+1);
+ const now=lead.video.currentTime;
+ updateFrame(Math.floor(now*lead.fps+.02));
+ for(const c of clips){
+  if(c!==lead&&!c.video.ended&&now<c.video.duration&&Math.abs(c.video.currentTime-now)>.08)c.video.currentTime=now;
+ }
+ if(lead.video.ended){seek(last);return}
+ raf=requestAnimationFrame(sample);
+}
+async function toggle(){
+ if(playing){pause();return}
+ if(frame===last)seek(0);
+ const start=token;
+ playing=true;t("play","Pause");
+ try{
+  await Promise.all(clips.filter(c=>frame<c.frames-1).map(c=>c.video.play()));
+  if(token===start&&playing)sample();
+ }catch{
+  if(start===token&&playing){
+   pause();t("filmCaption","Playback is unavailable in this browser. Open either MP4 using the links under the films.");
+  }
+ }
+}
+function film(){
+ pause();const seq=++token;
+ clips=[];frame=0;last=0;
+ const name=get("filmChoice").value;
+ const record=D.films.matches[name];
+ get("screens").replaceChildren();get("playback").hidden=true;
+ if(!record){t("filmText","No eligible example.");return}
+ const items=Object.entries(record.examples), first=items[0][1], probe=Object.hasOwn(record.examples,"hidden");
+ change=record.prefix?.change??null;
+ t("filmText",(probe?"Diagnostic":"Assessment")+" layout "+first.scene+"  ·  Repetition "+pad(first.rep)+(probe?"  ·  "+pretty(first.arm)+" slot "+first.slot:""));
+ t("filmCaption",record.prefix?(change===null?"Same commands until one recording ends.":"The first different command has index "+change+". Frame "+(change+1)+" shows the first resulting step."):"The player counts the reset as frame zero.");
+ for(const [role,ex] of items){
+  const media=D.films.clips[ex.file];
+  const title=probe?(role==="full"?"Tracker available":"Return hidden"):pretty(ex.arm);
+  const titleEl=node("p",title+"  ·  "+reason(ex.outcome),"major arm "+ex.arm);
+  const box=node("figure",null,"film-item"), video=node("video");
+  video.preload="metadata";video.playsInline=true;video.muted=true;
+  video.setAttribute("aria-label",title+" "+reason(ex.outcome));
+  const link=node("a","MP4");link.href="videos/"+media.file;
+  const code=node("a","Program");code.href="videos/"+media.source;
+  const jump=node("a","Inspect slot "+ex.slot);jump.href="#search";
+  jump.onclick=()=>{arm=ex.arm;slot=ex.slot;selected=ex.rep-1;showRep();pause()};
+  const caption=node("figcaption",null,"row");caption.append(link,code,jump,node("span",(media.frames-1)+" commands"));
+  const c={video,frames:media.frames,fps:0};
+  clips.push(c);last=Math.max(last,media.frames-1);
+  video.addEventListener("loadedmetadata",()=>{
+   if(seq!==token)return;
+   c.fps=Math.round(media.frames/video.duration);
+   if(clips.length===items.length&&clips.every(x=>x.fps>0)){
+    get("playback").hidden=false;
+    seek(0);
+   }
+  });
+  video.addEventListener("error",()=>{
+   if(seq===token){
+    pause();get("playback").hidden=true;
+    t("filmCaption","The browser could not load a film. Keep the videos directory beside this page or open the MP4 links directly.");
+   }
+  });
+  video.src=link.href;
+  box.append(titleEl,video,caption);get("screens").append(box);
+ }
+ get("diverge").hidden=change===null;get("seek").max=String(last);updateFrame(0);
+ remember();
+}
+function start(){
+ groups.forEach((g,i)=>option("rep",pad(i+1),i+1));
+ D.panels.test.forEach((s,i)=>option("scene",pad(i+1)+" · "+s,i+1));
+ for(const name of ["measure","criterion"]){
+  const el=get(name);el.value=choice(name,[...el.options].map(o=>o.value),el.options[0].value);
+ }
+ const names={
+  "wrist-only":"W wins, B fails","phase-only":"B wins, W fails",
+  "full-only":"Tracker helps","hidden-only":"Tracker hurts",
+  "wrist-success":"Wrist · success","wrist-failure":"Wrist · failure",
+  "phase-success":"Phase · success","phase-failure":"Phase · failure",
+  "fresh-success":"Fresh · success","fresh-failure":"Fresh · failure"
+ };
+ const choices=Object.keys(names).filter(k=>D.films.matches[k]);
+ for(const [k,v] of Object.entries(names)){
+  const absent=!D.films.matches[k];
+  option("filmChoice",v+(absent?" (unavailable)":""),k,absent);
+ }
+ get("filmChoice").value=choice("film",choices,choices[0]||"");
+ get("filmChoice").disabled=!choices.length;
+ get("filmChoice").onchange=film;
+ get("play").onclick=toggle;
+ get("seek").oninput=()=>seek(get("seek").valueAsNumber);
+ get("stepBack").onclick=()=>seek(frame-1);
+ get("stepNext").onclick=()=>seek(frame+1);
+ get("diverge").onclick=()=>seek(change+1);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+ get("prev").onclick=()=>selectRep(selected-1);get("next").onclick=()=>selectRep(selected+1);
+ get("rep").onchange=()=>selectRep(Number(get("rep").value)-1);
+ get("measure").onchange=()=>{timeline();remember()};
+ get("scene").onchange=()=>{trial=Number(get("scene").value)-1;sceneDetails();remember()};
+ get("scope").onchange=source;
+ get("criterion").onchange=()=>{retention();remember()};
+ document.querySelectorAll("[data-pair]").forEach(b=>b.onclick=()=>{
+  pair=b.dataset.pair;details();plot();showRep();
+ });
+ summary();details();plot();showRep();retention();film();
+}
+start();
+</script>
+</body>
+</html>
