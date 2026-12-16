@@ -1,0 +1,121 @@
+{
+  "usage": {
+    "timing": {
+      "active_s": 340.5470033219899,
+      "running": false,
+      "partial": false
+    },
+    "counts": {
+      "episodes": 960,
+      "actions": 95505,
+      "state_hashes": 96465,
+      "native": 44
+    },
+    "seal": {
+      "head": "d72ff51af590c81aa40ccea101dba792890eba773cd70440fad603a07cbc9568",
+      "count": 960,
+      "pending": null,
+      "summary": "fa28b07885ba56338b7936a23a83c2f02ee36c4695a187798f0797f0c48c574d"
+    },
+    "episodes": 960,
+    "requests": 0
+  },
+  "methods": {
+    "phase": {
+      "runs": 40,
+      "counts": {
+        "probe": 6,
+        "absent": 33,
+        "empty": 1
+      },
+      "targeted_positions": 192,
+      "full_native": 1,
+      "hidden_native": 1,
+      "full_lift": 179,
+      "hidden_lift": 179,
+      "full_entry": 56,
+      "hidden_entry": 61,
+      "full_fault": 0,
+      "hidden_fault": 0,
+      "full_lost": 0,
+      "hidden_lost": 0,
+      "full_only": 0,
+      "hidden_only": 0,
+      "changed": 87,
+      "length_only": 0,
+      "loss_to_fault": 0,
+      "positive": 0,
+      "negative": 0,
+      "changed_programs": 4,
+      "effect_pp": 0.0,
+      "bounds_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "wrist": {
+      "runs": 40,
+      "counts": {
+        "probe": 7,
+        "absent": 32,
+        "empty": 1
+      },
+      "targeted_positions": 224,
+      "full_native": 18,
+      "hidden_native": 16,
+      "full_lift": 211,
+      "hidden_lift": 211,
+      "full_entry": 95,
+      "hidden_entry": 90,
+      "full_fault": 0,
+      "hidden_fault": 0,
+      "full_lost": 0,
+      "hidden_lost": 0,
+      "full_only": 3,
+      "hidden_only": 1,
+      "changed": 87,
+      "length_only": 0,
+      "loss_to_fault": 0,
+      "positive": 1,
+      "negative": 1,
+      "changed_programs": 4,
+      "effect_pp": 0.15625,
+      "bounds_pp": [
+        0.15625,
+        0.15625
+      ]
+    },
+    "fresh": {
+      "runs": 40,
+      "counts": {
+        "absent": 34,
+        "probe": 6
+      },
+      "targeted_positions": 192,
+      "full_native": 7,
+      "hidden_native": 1,
+      "full_lift": 186,
+      "hidden_lift": 186,
+      "full_entry": 105,
+      "hidden_entry": 102,
+      "full_fault": 0,
+      "hidden_fault": 0,
+      "full_lost": 0,
+      "hidden_lost": 0,
+      "full_only": 6,
+      "hidden_only": 0,
+      "changed": 93,
+      "length_only": 0,
+      "loss_to_fault": 0,
+      "positive": 1,
+      "negative": 0,
+      "changed_programs": 3,
+      "effect_pp": 0.46875,
+      "bounds_pp": [
+        0.46875,
+        0.46875
+      ]
+    }
+  },
+  "plan": "869867538374d6f91cde787a2fae760a4f4b2ea3285493d264478a0e2bb62a22"
+}
