@@ -273,6 +273,18 @@ def build(here=protocol.HERE, root=protocol.ROOT):
     data["replication"] = summary(here / "replication" / "results")
     data["camera"] = summary(here / "probe" / "results")["methods"]
     data["pooling"] = summary(here / "pooling" / "results")
+    data["screening"] = summary(here / "screening" / "results")
+    transfer = here / "deployment" / "results"
+    data["deployment"] = summary(transfer)["budgets"]
+    data["omissions"] = [
+        {
+            "searches": int(r["searches"]),
+            "arm": r["arm"],
+            "omitted": r["omitted"],
+            **{k: float(r[k]) for k in ("rate", "reference", "effect_pp")},
+        }
+        for r in rows(transfer / "omissions.csv")
+    ]
     for row in rows(here / "probe" / "results" / "programs.csv"):
         job = data["groups"][int(row["rep"]) - 1][row["arm"]]
         if job["slot"] != integer(row["slot"]):

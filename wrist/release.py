@@ -39,6 +39,21 @@ def portable(root):
     )
     check.require(data["primary"] == audit_tables.summary(root)["contrasts"], "viewer contrasts")
     check.require(data["pooling"] == audit_tables.summary(root / "pooling"), "viewer budgets")
+    check.require(data["screening"] == audit_tables.summary(root / "screening"), "viewer screening")
+    check.require(
+        data["deployment"] == audit_tables.summary(root / "deployment")["budgets"],
+        "viewer deployment",
+    )
+    omissions = check.read(root / "deployment" / "results" / "omissions.csv")
+    for item, row in zip(data["omissions"], omissions, strict=True):
+        check.require(
+            item["arm"] == row["arm"]
+            and item["omitted"] == row["omitted"]
+            and all(
+                item[k] == float(row[k]) for k in ("rate", "reference", "effect_pp", "searches")
+            ),
+            "viewer omissions",
+        )
     check.require(len(data["groups"]) == 40, "viewer coverage")
     for policy, source in data["sources"].items():
         check.require(
