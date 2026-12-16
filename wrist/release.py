@@ -23,7 +23,7 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    from . import deployment_results
+    from . import deployment_results, geometry
 
     totals = {
         **check.check(root),
@@ -74,6 +74,10 @@ def portable(root):
         )
     films, _ = check.load(root / "videos" / "index.json")
     check.require(data["films"] == films, "film list")
+    check.require(
+        data["gaps"] == geometry.video_series(films["clips"], root / "geometry"),
+        "video tip positions",
+    )
     for name, item in films["clips"].items():
         check.require(
             name == Path(name).name
@@ -124,6 +128,7 @@ def full():
         census,
         deploy,
         detail,
+        geometry,
         mechanism,
         movies,
         pooling,
@@ -194,6 +199,7 @@ def full():
     ):
         raise ValueError("Reruns do not cover the original episodes")
     movies.check(data, probe.run(audit=True))
+    geometry.verify()
     check.require(
         (HERE / "index.html").read_text() == view.page(view.build()), "viewer regeneration"
     )
