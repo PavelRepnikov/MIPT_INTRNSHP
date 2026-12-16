@@ -1,0 +1,507 @@
+{
+  "pairs": 17,
+  "comparisons": {
+    "eligible": {
+      "both": 17,
+      "wrist_only": 0,
+      "phase_only": 0,
+      "neither": 0
+    },
+    "motion": {
+      "both": 15,
+      "wrist_only": 1,
+      "phase_only": 1,
+      "neither": 0
+    },
+    "motion_with_lift": {
+      "both": 15,
+      "wrist_only": 1,
+      "phase_only": 1,
+      "neither": 0
+    },
+    "net_gain": {
+      "both": 1,
+      "wrist_only": 1,
+      "phase_only": 0,
+      "neither": 15
+    },
+    "introduced": {
+      "both": 4,
+      "wrist_only": 4,
+      "phase_only": 2,
+      "neither": 7
+    },
+    "retained": {
+      "both": 12,
+      "wrist_only": 2,
+      "phase_only": 2,
+      "neither": 1
+    },
+    "selected": {
+      "both": 0,
+      "wrist_only": 1,
+      "phase_only": 1,
+      "neither": 15
+    },
+    "writer": {
+      "both": 1,
+      "wrist_only": 1,
+      "phase_only": 1,
+      "neither": 14
+    },
+    "any_win": {
+      "both": 3,
+      "wrist_only": 2,
+      "phase_only": 1,
+      "neither": 11
+    },
+    "five_wins": {
+      "both": 0,
+      "wrist_only": 2,
+      "phase_only": 0,
+      "neither": 15
+    },
+    "useful": {
+      "both": 0,
+      "wrist_only": 0,
+      "phase_only": 0,
+      "neither": 17
+    }
+  },
+  "wrist": {
+    "all": {
+      "all": 75,
+      "jobs": 17,
+      "signal": {
+        "slots": 72,
+        "jobs": 16
+      },
+      "eligible": {
+        "slots": 73,
+        "jobs": 17
+      },
+      "introduced": {
+        "slots": 21,
+        "jobs": 11
+      },
+      "motion": {
+        "slots": 65,
+        "jobs": 17
+      },
+      "motion_with_lift": {
+        "slots": 65,
+        "jobs": 17
+      },
+      "net_gain": {
+        "slots": 6,
+        "jobs": 3
+      },
+      "retained": {
+        "slots": 25,
+        "jobs": 16
+      },
+      "leader": {
+        "slots": 4,
+        "jobs": 4
+      },
+      "ancestor": {
+        "slots": 8,
+        "jobs": 5
+      },
+      "writer": {
+        "slots": 5,
+        "jobs": 5
+      },
+      "selected": {
+        "slots": 4,
+        "jobs": 4
+      },
+      "positive_validation": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "positive_assessment": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "positive_both": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "any_win": {
+        "slots": 20,
+        "jobs": 5
+      },
+      "five_wins": {
+        "slots": 6,
+        "jobs": 2
+      },
+      "useful": {
+        "slots": 4,
+        "jobs": 2
+      }
+    },
+    "first": {
+      "all": 17,
+      "jobs": 17,
+      "signal": {
+        "slots": 16,
+        "jobs": 16
+      },
+      "eligible": {
+        "slots": 17,
+        "jobs": 17
+      },
+      "introduced": {
+        "slots": 8,
+        "jobs": 8
+      },
+      "motion": {
+        "slots": 16,
+        "jobs": 16
+      },
+      "motion_with_lift": {
+        "slots": 16,
+        "jobs": 16
+      },
+      "net_gain": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "retained": {
+        "slots": 14,
+        "jobs": 14
+      },
+      "leader": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "ancestor": {
+        "slots": 4,
+        "jobs": 4
+      },
+      "writer": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "selected": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "positive_validation": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "positive_assessment": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "positive_both": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "any_win": {
+        "slots": 5,
+        "jobs": 5
+      },
+      "five_wins": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "useful": {
+        "slots": 0,
+        "jobs": 0
+      }
+    },
+    "remaining": {
+      "all": 58,
+      "jobs": 16,
+      "signal": {
+        "slots": 56,
+        "jobs": 15
+      },
+      "eligible": {
+        "slots": 56,
+        "jobs": 16
+      },
+      "introduced": {
+        "slots": 13,
+        "jobs": 9
+      },
+      "motion": {
+        "slots": 49,
+        "jobs": 15
+      },
+      "motion_with_lift": {
+        "slots": 49,
+        "jobs": 15
+      },
+      "net_gain": {
+        "slots": 4,
+        "jobs": 2
+      },
+      "retained": {
+        "slots": 11,
+        "jobs": 6
+      },
+      "leader": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "ancestor": {
+        "slots": 4,
+        "jobs": 3
+      },
+      "writer": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "selected": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "positive_validation": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "positive_assessment": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "positive_both": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "any_win": {
+        "slots": 15,
+        "jobs": 5
+      },
+      "five_wins": {
+        "slots": 4,
+        "jobs": 2
+      },
+      "useful": {
+        "slots": 4,
+        "jobs": 2
+      }
+    }
+  },
+  "phase": {
+    "all": {
+      "all": 78,
+      "jobs": 17,
+      "signal": {
+        "slots": 75,
+        "jobs": 16
+      },
+      "eligible": {
+        "slots": 74,
+        "jobs": 17
+      },
+      "introduced": {
+        "slots": 14,
+        "jobs": 8
+      },
+      "motion": {
+        "slots": 69,
+        "jobs": 17
+      },
+      "motion_with_lift": {
+        "slots": 69,
+        "jobs": 17
+      },
+      "net_gain": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "retained": {
+        "slots": 24,
+        "jobs": 16
+      },
+      "leader": {
+        "slots": 4,
+        "jobs": 4
+      },
+      "ancestor": {
+        "slots": 5,
+        "jobs": 5
+      },
+      "writer": {
+        "slots": 5,
+        "jobs": 5
+      },
+      "selected": {
+        "slots": 4,
+        "jobs": 4
+      },
+      "positive_validation": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "positive_assessment": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "positive_both": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "any_win": {
+        "slots": 21,
+        "jobs": 6
+      },
+      "five_wins": {
+        "slots": 2,
+        "jobs": 1
+      },
+      "useful": {
+        "slots": 2,
+        "jobs": 1
+      }
+    },
+    "first": {
+      "all": 17,
+      "jobs": 17,
+      "signal": {
+        "slots": 16,
+        "jobs": 16
+      },
+      "eligible": {
+        "slots": 17,
+        "jobs": 17
+      },
+      "introduced": {
+        "slots": 6,
+        "jobs": 6
+      },
+      "motion": {
+        "slots": 16,
+        "jobs": 16
+      },
+      "motion_with_lift": {
+        "slots": 16,
+        "jobs": 16
+      },
+      "net_gain": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "retained": {
+        "slots": 14,
+        "jobs": 14
+      },
+      "leader": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "ancestor": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "writer": {
+        "slots": 2,
+        "jobs": 2
+      },
+      "selected": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "positive_validation": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "positive_assessment": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "positive_both": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "any_win": {
+        "slots": 4,
+        "jobs": 4
+      },
+      "five_wins": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "useful": {
+        "slots": 0,
+        "jobs": 0
+      }
+    },
+    "remaining": {
+      "all": 61,
+      "jobs": 16,
+      "signal": {
+        "slots": 59,
+        "jobs": 15
+      },
+      "eligible": {
+        "slots": 57,
+        "jobs": 16
+      },
+      "introduced": {
+        "slots": 8,
+        "jobs": 5
+      },
+      "motion": {
+        "slots": 53,
+        "jobs": 16
+      },
+      "motion_with_lift": {
+        "slots": 53,
+        "jobs": 16
+      },
+      "net_gain": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "retained": {
+        "slots": 10,
+        "jobs": 7
+      },
+      "leader": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "ancestor": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "writer": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "selected": {
+        "slots": 3,
+        "jobs": 3
+      },
+      "positive_validation": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "positive_assessment": {
+        "slots": 1,
+        "jobs": 1
+      },
+      "positive_both": {
+        "slots": 0,
+        "jobs": 0
+      },
+      "any_win": {
+        "slots": 17,
+        "jobs": 5
+      },
+      "five_wins": {
+        "slots": 2,
+        "jobs": 1
+      },
+      "useful": {
+        "slots": 2,
+        "jobs": 1
+      }
+    }
+  }
+}
