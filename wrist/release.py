@@ -1,4 +1,4 @@
-"""Audit the portable release. Add --full for Git history and all three sealed journals."""
+"""Audit the portable release. Add --full for Git history and all four sealed journals."""
 
 import argparse
 import hashlib
@@ -23,7 +23,14 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    totals = {**check.check(root), **audit_tables.verify(root), **audit_replays.verify(root)}
+    from . import deployment_results
+
+    totals = {
+        **check.check(root),
+        **audit_tables.verify(root),
+        **audit_replays.verify(root),
+        **deployment_results.verify(root),
+    }
     html = (root / "index.html").read_text()
     raw = html.split('<script type="application/json" id="data">', 1)[1].split("</script>", 1)[0]
     data = json.loads(raw)
@@ -69,12 +76,13 @@ def archives(root):
     from report import bundle, release
     from study import workflow
 
-    from . import census, probe, protocol
+    from . import census, deploy, probe, protocol
 
     for directory, live in (
         (root, protocol.ROOT),
         (root / "probe", probe.ROOT),
         (root / "archive", census.ROOT),
+        (root / "deployment", deploy.ROOT),
     ):
         evidence = directory / "evidence"
         summary = audit_tables.summary(directory)
@@ -99,6 +107,7 @@ def full():
     from . import (
         allocate,
         census,
+        deploy,
         detail,
         mechanism,
         movies,
@@ -124,6 +133,8 @@ def full():
         pooling.LOCK,
         probe.PLAN,
         census.PLAN,
+        deploy.SPEC,
+        deploy.PLAN,
     ]
     revisions = [register.publication(p) for p in chain]
     for i, commit in enumerate(revisions[1:]):
@@ -146,6 +157,7 @@ def full():
         allocate.export(results, tmp / "allocation")
         probe.export(tmp / "probe")
         census.export(tmp / "archive")
+        deploy.export(tmp / "deployment")
         pooling.export(results / "slots.csv", tmp / "archive" / "programs.csv", tmp / "pooling")
         screening.export(tmp / "archive" / "trials.csv", tmp / "screening")
         mechanism.export(HERE, tmp / "mechanism")
@@ -157,6 +169,7 @@ def full():
             "pooling",
             "mechanism",
             "screening",
+            "deployment",
         ):
             same_directory(HERE / name / "results", tmp / name)
     plan = data["manifest"]["identity"]["plan"]
