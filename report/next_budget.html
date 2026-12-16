@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>How many robot searches and how many starts?</title>
+<style>
+:root{color-scheme:light;--ink:#172e3b;--muted:#4e6574;--rule:#d8e1de;--dark:#006c5f;--tint:#edf5f2;--blue:#566f98;--amber:#c67b30}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1090px,93%);color:var(--ink);background:#fbfcfa;font:15px/1.49 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,section,footer,header{margin:22px 0}
+nav,.tabs,.keys,.slide,.top,nav span{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+nav,.top,.slide{justify-content:space-between}
+nav,footer{font-size:13px;border-bottom:1px solid var(--rule);padding:17px 0}
+a,summary{color:var(--dark);text-underline-offset:3px}
+nav a{text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(31px,3.8vw,46px)/1.07 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:21px;letter-spacing:-.025em}
+p{color:var(--muted);max-width:96ch;margin:8px 0;font-size:14px}
+.tag{color:var(--dark);background:#e5efeb;letter-spacing:.085em;text-transform:uppercase;padding:7px 10px;border-radius:4px;font-size:11px;font-weight:700}
+.extra{color:var(--muted);font-size:13px}
+button,input,select{font:inherit;accent-color:var(--dark)}
+button,select{border:1px solid #acbcbe;border-radius:6px;color:var(--ink);background:white;padding:7px 11px;font-size:14px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{border-color:var(--dark);background:var(--dark);color:white}
+button:hover{border-color:var(--dark)}
+:is(button,input,a,select,summary,.scroll):focus-visible{outline:3px solid #2066ab;outline-offset:3px}
+.card{border:1px solid var(--rule);background:white;border-radius:9px;overflow:hidden}
+.controls{display:grid;grid-template-columns:1.28fr 1fr 1fr;gap:18px;padding:15px 20px;background:var(--tint)}
+label,.cap{font:650 11px/1.5 system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.075em}
+.slide{flex-wrap:nowrap;gap:4px}
+.slide output{color:var(--ink);font-size:18px;letter-spacing:0}
+input[type=range],select{width:100%;margin:7px 0 0}
+.flex{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.tabs{gap:7px;padding:11px 20px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.tabs span{margin-right:5px}
+.tabs button{font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1.5fr}
+.pane{padding:18px 20px;min-width:0}
+.pane+.pane{border-left:1px solid var(--rule)}
+.big{font:normal 47px/1.12 Georgia,serif;letter-spacing:-.025em;margin:8px 0}
+.big small{font-size:25px}
+.bar{display:flex;width:100%;height:17px;background:#eff3f2;overflow:hidden;border-radius:3px;margin:12px 0 9px}
+.bar i{display:block}
+.c0{background:var(--dark)}.c1{background:var(--blue)}.c2{background:var(--amber)}
+.keys{font-size:12px;gap:6px 12px}
+.keys span{display:flex;align-items:center;gap:4px}
+.keys i{display:inline-block;width:10px;height:10px;border-radius:1px}
+.keys b{font-weight:600}
+.facts{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.facts b{display:block;font:normal 32px/1.35 Georgia,serif;letter-spacing:-.01em}
+.ink{color:var(--ink)}
+aside{border-top:1px solid var(--rule);padding:11px 20px;color:var(--muted);font-size:13px}
+aside label{display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:500;cursor:pointer}
+aside input{width:16px;height:16px;margin:0}
+.scroll{overflow:auto}
+table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid var(--rule);padding:9px 10px}
+th{font-size:12px;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left;padding-left:4px}
+td:last-child{min-width:160px;width:28%}
+td i{display:block;height:11px;background:#7389a0;border-radius:2px}
+tr.chosen{background:#e4f2eb}tr.chosen i{background:var(--dark)}
+details{margin-top:17px;padding-top:13px;border-top:1px solid var(--rule)}
+summary{cursor:pointer;font-size:14px;font-weight:600}
+footer{border-top:1px solid var(--rule);border-bottom:none;padding-top:13px}
+footer a{display:inline-block;margin:4px 13px 0 0}
+@media(max-width:850px){
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 14px;gap:8px 15px}
+ .controls>*{min-width:0}
+ .flex{grid-column:span 2}
+ .grid{grid-template-columns:1fr}
+ .pane+.pane{border-left:0;border-top:1px solid var(--rule)}
+ .pane{padding:14px}
+ .tabs{padding:10px 14px}
+ .facts b{font-size:26px}
+ .big{font-size:38px}
+ aside{padding:11px 14px}
+}
+@media(max-width:510px){.facts{grid-template-columns:1fr 1fr;gap:4px}.facts div:first-child{grid-column:span 2}.tabs span{width:100%}.slide output{font-size:16px}nav span{gap:8px 14px}.keys{gap:6px 10px}h2{font-size:19px}}
+@media(max-width:510px){.slide{display:block}.slide output{display:block}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs span{grid-column:span 2}}
+</style>
+</head>
+<body>
+<nav><strong>Robot program discovery</strong><span><a href="../../results/index.html">Main study</a><a href="../../refit/index.html">Peg replays</a><a href="../RESULTS.md">Planning notes</a><a href="#method">Method</a></span></nav>
+<main>
+<header>
+<div class="top"><h1>More searches or more starts?</h1><span class="tag">Development · Peg insertion</span></div>
+<p>Explore how a proposed three-method experiment would spend its budget. The variability calculation redraws <b>existing</b> searches and starts. It cannot predict how a new prompt would perform.</p>
+</header>
+<section class="card" aria-label="Experiment design">
+<div class="controls">
+<div class="flex"><label for="metric">Observed comparison</label>
+<select id="metric"><option value="phase">Phase edits vs fresh sampling</option><option value="estimate">Full vs hidden peg estimate</option></select></div>
+<div><div class="slide"><label for="rep">Search repetitions</label><output id="m" for="rep"></output></div><input id="rep" type="range" min="5" max="120" value="40"></div>
+<div><div class="slide"><label for="layout">Final starts</label><output id="n" for="layout"></output></div><input id="layout" type="range" min="5" max="300" value="45"></div>
+</div>
+<div class="tabs" id="presets"><span class="extra">Same 19,800 assignments</span></div>
+<div class="grid" aria-live="polite">
+<div class="pane">
+<div class="cap">Standard deviation of the paired mean</div>
+<div class="big"><span id="sd"></span> <small>pp</small></div>
+<div id="delta" class="extra ink"></div>
+<div class="bar" id="variance" role="img"></div>
+<div class="keys" id="varKeys"></div>
+<p class="extra" id="info"></p>
+</div>
+<div class="pane">
+<div class="facts">
+<div><span class="cap">Simulator assignments</span><b id="total"></b></div>
+<div><span class="cap">Proposal slots</span><b id="slots"></b></div>
+<div><span class="cap">Request limit</span><b id="calls"></b></div>
+</div>
+<div class="bar" id="cost" role="img"></div>
+<div class="keys" id="costKeys"></div>
+<p id="trade"></p>
+<p class="extra">One repetition has three matched searches. Each method gets ten proposals on eight starts and two validation checkpoints on 20 starts. Three initial proposals are shared.</p>
+</div>
+</div>
+<aside><label><input id="missing" type="checkbox">Sensitivity check. Count the one missing fresh execution as a win.</label></aside>
+</section>
+<section>
+<div class="top"><h2>Compare allocations</h2><span class="extra">The reference uses 30 repetitions × 100 starts</span></div>
+<p>The first four rows hold simulator assignments constant. Later rows isolate changes to one budget. Shorter bars indicate less variation in the paired mean under this resampling model.</p>
+<div class="scroll" tabindex="0" aria-label="Budget and variability by design">
+<table><thead><tr><th>Design</th><th>Repetitions</th><th>Starts</th><th>Assigned</th><th>Max requests</th><th>SD in pp</th><th>Relative magnitude</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<details id="method">
+<summary>How the calculation works and where it stops</summary>
+<p>Each cell in the underlying table compares two programs on the same initial conditions. We redraw whole rows (matched repetitions) and whole columns (common layouts) with replacement from 30 × 108 observations. All programs see the same layout draws. The standard deviation here describes the average of these differences, in percentage points.</p>
+<p>Subtract the matrix average from each row mean and from each column mean. The remaining cell effect after removing those two components and the average is the interaction. The variance of the redrawn mean equals the row mean square divided by repetitions, plus the column mean square divided by starts, plus the interaction mean square divided by their product. The colored shares show each term’s fraction of that variance.</p>
+<p>The data contain existing phase and fresh programs and one within-program intervention. No new model requests are sent. More draws from this fixed set cannot represent a new kind of program, provider drift or changes to the task. This calculation gives no power guarantee. The request ceiling assumes three shared founders and seven further requests per arm. Unused slots, response sharing and token costs can affect actual spending.</p>
+</details>
+</section>
+<footer><a href="../README.md">Design assumptions</a><a href="scenarios.csv">Allocation table</a><a href="paired.csv">Paired outcomes</a><a href="summary.json">Variance terms</a><a href="../../IMPROVEMENTS.md">What to try next</a></footer>
+</main>
+<script type="application/json" id="data">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.getElementById("data").textContent);
+const get=id=>document.getElementById(id);
+const show=(id,v)=>{get(id).textContent=v};
+const f=v=>v.toLocaleString("en-US");
+const signed=v=>v<0?"−"+f(-v):v>0?"+"+f(v):"0";
+const fixed=(v,n)=>v.toFixed(n).replace("-","−");
+function add(host,t,txt){
+ const item=document.createElement(t);if(txt!==undefined)item.textContent=txt;
+ host.append(item);return item;
+}
+function bar(id,keys,labels,values,percentage){
+ const host=get(id),legend=get(keys);
+ host.replaceChildren();legend.replaceChildren();
+ const total=values.reduce((a,b)=>a+b,0),descriptions=[];
+ labels.forEach((v,i)=>{
+  const width=total?100*values[i]/total:0;
+  const item=add(host,"i");item.className="c"+i;item.style.width=width+"%";
+  const label=add(legend,"span");
+  add(label,"i").className=item.className;
+  add(label,"b",v);
+  const number=percentage?width.toFixed(1)+"%":f(values[i]);
+  label.append(number);descriptions.push(v+" "+number);
+ });
+ host.setAttribute("aria-label",descriptions.join(", "));
+}
+const names=["Fewer searches","Reference","More searches","Short panel","Fewer starts","More repetitions","More starts"];
+function set(m,n){
+ get("rep").value=m;get("layout").value=n;update();
+}
+for(const v of D.zero.phase.scenarios.slice(0,4)){
+ const b=add(get("presets"),"button",v.repetitions+" × "+v.starts);
+ b.onclick=()=>set(v.repetitions,v.starts);
+}
+function update(){
+ const m=+get("rep").value,n=+get("layout").value;
+ const data=D[get("missing").checked?"win":"zero"][get("metric").value];
+ const {search,start,interaction}=data.components;
+ const variances=[search/m,start/n,interaction/(m*n)];
+ const sd=Math.sqrt(variances.reduce((x,y)=>x+y,0));
+ const baseline=data.scenarios[1],diff=sd-baseline.sd_pp;
+ const total=3*m*(120+n);
+ show("m",m);show("n",n);show("sd",fixed(sd,3));
+ show("delta",Math.abs(diff)<1e-8?"Same SD as the reference":fixed(Math.abs(diff),3)+" pp "+(diff>0?"above":"below")+" the reference");
+ show("info","The observed mean difference was "+fixed(data.effect_pp,2)+" pp. Across the 30 original pairs, "+data.positive+" favored the first option, "+data.tied+" tied and "+data.negative+" favored the second.");
+ bar("variance","varKeys",["Search","Start","Interaction"],variances,true);
+ show("total",f(total));show("calls",f(24*m));show("slots",f(30*m));
+ bar("cost","costKeys",["Search","Validation","Assessment"],[3*m*80,3*m*40,3*m*n],false);
+ show("trade","Change from the reference · "+signed(total-baseline.assigned)+" assignments and "+signed(24*m-baseline.requests)+" possible requests.");
+ const table=get("rows");table.replaceChildren();
+ const limit=Math.max(sd,...data.scenarios.map(v=>v.sd_pp));
+ const actual={repetitions:m,starts:n,assigned:total,requests:24*m,sd_pp:sd};
+ const matches=v=>m===v.repetitions&&n===v.starts;
+ const all=data.scenarios.some(matches)?data.scenarios:[...data.scenarios,actual];
+ all.forEach((v,i)=>{
+  const tr=add(table,"tr");tr.className=matches(v)?"chosen":"";
+  if(i<4)get("presets").querySelectorAll("button")[i].setAttribute("aria-pressed",String(matches(v)));
+  for(const z of [names[i]||"Your settings",v.repetitions,v.starts,f(v.assigned),f(v.requests),fixed(v.sd_pp,3)])add(tr,"td",z);
+  add(add(tr,"td"),"i").style.width=(limit?100*v.sd_pp/limit:0)+"%";
+ });
+}
+for(const id of ["metric","rep","layout","missing"])get(id).oninput=update;
+update();
+</script>
+</body>
+</html>
