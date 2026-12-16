@@ -48,6 +48,10 @@ def attach_source(root, row, sources):
         if sandbox.identifier(raw) != policy:
             raise ValueError("Changed source")
         sources[policy] = safe(program.definitions(raw).decode("utf-8"))
+    elif row["status"] == "duplicate":
+        from .tabulate import duplicate
+
+        sources[policy] = safe(program.definitions(duplicate(folder)).decode("utf-8"))
     elif row["status"] in ("failed", "evaluated"):
         raise ValueError("Missing evaluated code")
     request = logs.read(folder / "request.json")
