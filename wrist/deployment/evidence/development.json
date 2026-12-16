@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "study": "peg-deployment-v1",
+  "manifest": "b0219de93836584ce6face94b53faf62593d85dfbf66854fe5353546db2561e3",
+  "stage": "development",
+  "seal": {
+    "head": "dc3fdf3ba6a285ca4d75621a3f93d23e06cd02e0b949ad0e371cfd9a84a24765",
+    "count": 9984,
+    "pending": null,
+    "summary": "8dd857a349348ae05ff40d0106a71e9385aac9001468f5ee1400e35fe5d85974"
+  },
+  "parts": [
+    {
+      "name": "development-001.tar.xz",
+      "files": 3294,
+      "bytes": 201329566,
+      "content_sha256": "5505c347faa406921d86926dd6452ada5488a19d983d9b17ff0c7171adadc8ab",
+      "compressed": 31567196,
+      "sha256": "b68484f83b203a0439f876b388720256888876b63d68fc77671b5ed675e64491"
+    },
+    {
+      "name": "development-002.tar.xz",
+      "files": 7752,
+      "bytes": 201352629,
+      "content_sha256": "29e44d220f6ab3115e600dc3e3cb263f946a1ab57212135a81f080710013ced3",
+      "compressed": 35203888,
+      "sha256": "98a2583604d81fe32e67759e7e7902bbce6be60e3afa321fc721ab93d3478ebc"
+    },
+    {
+      "name": "development-003.tar.xz",
+      "files": 7653,
+      "bytes": 201327706,
+      "content_sha256": "1d6f1f1ff6190beec9aa0c789eb84b472ca6b4b7243b499eae66bc883fb799c5",
+      "compressed": 35526504,
+      "sha256": "6f8aa1c4115ef9dfe6c834bac40a586aad92f5682933d390b49b4a4e1301ab70"
+    },
+    {
+      "name": "development-004.tar.xz",
+      "files": 3898,
+      "bytes": 100234459,
+      "content_sha256": "9f0a4ff9733d6321a78a49fa36d2c11226ba5089d13469989c381498e1828b27",
+      "compressed": 18728812,
+      "sha256": "a76d9cbb53751f24883b7a2f31931e3fe204121dbeb83e17858c5ab41ee2e7eb"
+    }
+  ],
+  "checksum": "dccdb6f23f5e0b9b7ce3f0199997fd2a12f679b0b052ad5b08b7b80dfa3ccde9"
+}
