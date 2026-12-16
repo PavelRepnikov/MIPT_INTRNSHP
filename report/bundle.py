@@ -27,7 +27,7 @@ MAX_RAW = 32 * 1024**3
 _TASK = "(?:" + "|".join(map(re.escape, design.TASKS)) + ")"
 _METHOD = "(?:" + "|".join(map(re.escape, design.METHODS)) + ")"
 _JOB = rf"{_TASK}/[0-9]+/{_METHOD}"
-_WRIST_STUDIES = ("peg-feedback-v1", "peg-feedback-removal-v1")
+_WRIST_STUDIES = ("peg-feedback-v1", "peg-feedback-removal-v1", "peg-feedback-archive-v1")
 _WRIST_TASK = re.escape(design.PRIMARY[0])
 _WRIST_JOB = rf"{_WRIST_TASK}/[0-9]+/(?:phase|wrist|fresh)"
 _PATH = {
@@ -199,6 +199,13 @@ def _identity(root):
             probe.PLAN
         ):
             raise ValueError("Unexpected camera removal plan")
+    elif identity["id"] == "peg-feedback-archive-v1":
+        from wrist import census
+
+        if plan != logs.read(census.PLAN) or identity["plan_commit"] != register.publication(
+            census.PLAN
+        ):
+            raise ValueError("Unexpected pilot archive allocation")
     elif identity["id"] == design.ID:
         lock = register.verify(history=True)
         if plan != lock["plan"] or identity["registration"] != logs.digest(lock):
@@ -220,6 +227,7 @@ def pack(root, stage, directory):
         "peg-uptake-v1",
         "selection-transfer-v1",
         "peg-feedback-removal-v1",
+        "peg-feedback-archive-v1",
     )
     if (identity["study"] in supplementary) != (stage == "development"):
         raise ValueError("Wrong release stage")
