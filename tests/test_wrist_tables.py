@@ -187,3 +187,26 @@ def test_missing_trial_cannot_change_selection_tie_break():
     rows[-1]["outcome"] = "interrupted"
     with pytest.raises(ValueError, match="committed choice"):
         check.assess(job, tables, panels, plan, frozen)
+
+
+def test_unrestricted_edit_can_have_an_anchor_and_change_several_functions():
+    from types import SimpleNamespace
+
+    initial = dict.fromkeys(detail.PHASES, "v1")
+    history = [{**initial, "path": [1], "writer": 1, "added": False}]
+    edit = {"slot": 2, "edit": {"anchor": 1, "allowed": None}, "changed": ["grasp", "place"]}
+    updated = {**initial, "grasp": "g2", "place": "p2"}
+    path, writer = detail.inherit(history, edit, updated)
+    assert (path, writer) == ([1, 2], 2)
+    with pytest.raises(ValueError, match="phase change"):
+        detail.inherit(history, {**edit, "changed": ["grasp"]}, updated)
+    with pytest.raises(ValueError, match="phase change"):
+        detail.inherit(history, {**edit, "edit": {"anchor": 1, "allowed": "place"}}, updated)
+    early = {**edit, "changed": ["grasp"]}
+    assert detail.inherit(history, early, {**initial, "grasp": "g2"}) == ([1, 2], 1)
+    job = SimpleNamespace(key="j", condition="wrist", repetition=1)
+    history.append({**updated, "path": path, "writer": writer, "added": False})
+    source = {"operation": "mutate", "anchor": "1", "allowed": "", "policy": "p"}
+    receipt = {"slot": 2, "wins": 0, "policy": "p"}
+    record = detail.path_row(job, receipt, history, {("j", 2): source})
+    assert record["author"] == "rewrite" and not record["exposed"]
