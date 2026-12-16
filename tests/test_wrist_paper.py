@@ -40,10 +40,12 @@ def test_costs_keep_recorded_work_distinct_from_assignments():
     summary = {"stages": dict.fromkeys(("search", "validation", "test"), stage)}
     probe = {"usage": {**stage, "episodes": 192}}
     additional = {"usage": {**stage, "episodes": 224}}
-    text = paper.costs(summary, probe, additional)
+    deployment = {"usage": {**stage, "episodes": 320}}
+    text = paper.costs(summary, probe, additional, deployment)
     assert "Search & 9,600 & 180 & 12,504 & 0.50" in text
     assert "Selected & 192 & 180" in text
     assert "Remaining & 224 & 180" in text
+    assert "Transfer & 320 & 180" in text
 
 
 def test_materials_reject_rehearsals(tmp_path, monkeypatch):
@@ -51,3 +53,72 @@ def test_materials_reject_rehearsals(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="frozen pilot"):
         paper.materials(tmp_path, tmp_path)
     assert not list(tmp_path.iterdir())
+
+
+def test_screening_separates_equal_spend_from_full_panel():
+    two = {"positions": 480, "wins": 7, "cost": 1600}
+    race = {
+        **two,
+        "wins": 8,
+        "changed": 11,
+        "gains": 4,
+        "losses": 3,
+        "effect_pp": 100 / 480,
+        "order_effect_pp": -0.035,
+    }
+    pool = {"two": two, "race": race, "all": {**two, "wins": 9, "cost": 5320}}
+    screen = dict.fromkeys(paper.ARMS, pool)
+    assert "B & 7 & 8 & 11 & 4 & 3 & $+0.21$ & $-0.04$ & 9 & 5,320" in paper.screening_rows(screen)
+    race["cost"] = 1601
+    with pytest.raises(ValueError, match="Unbalanced"):
+        paper.screening_rows(screen)
+    two["positions"] = 1800
+    with pytest.raises(ValueError, match="screening holdouts"):
+        paper.screening_rows(screen)
+
+
+def test_combined_choice_uses_new_layouts_and_frozen_assignment_reference():
+    contrasts = {
+        "effect_pp": 0.6,
+        "layout_95_pp": [-0.24, 0.75],
+        "omit_17_38_pp": -0.25,
+    }
+    methods = {
+        k: {"rate": v}
+        for k, v in zip(
+            ("phase", "wrist", "fresh", "phase_rule", "phase_random", "wrist_rule", "wrist_random"),
+            (3, 1, 1.5, 2.1, 1.5, 1.4, 0.8),
+            strict=True,
+        )
+    }
+    study = {
+        "distinct": 78,
+        "starts": 128,
+        "budgets": [
+            {
+                "searches": n,
+                "methods": methods,
+                "contrasts": dict.fromkeys(("phase", "wrist"), contrasts),
+            }
+            for n in (4, 1)
+        ],
+    }
+    text = paper.transfer_rows(study)
+    assert "1 & B or E & 1.50 & 3.00 & 2.10 & 1.50" in text
+    assert "4 & W or E & 1.50 & 1.00 & 1.40 & 0.80 & $+0.60$ & $[-0.24, 0.75]$ & $-0.25$" in text
+    study["starts"] = 45
+    with pytest.raises(ValueError, match="deployment panel"):
+        paper.transfer_rows(study)
+
+
+def test_intervention_does_not_contribute_misses_to_assessment():
+    arm = {
+        "misses": 1427,
+        "median_mm": 4.81,
+        "within_1_mm": 77,
+        "within_5_mm": 800,
+        "closest": {"depth": 1427, "success": 20, "no_action": 5},
+        "masked_comparisons": {"delta_gap_at_five_mm": {"n": 34, "closer": 24, "farther": 4}},
+    }
+    text = paper.geometry_rows({"methods": dict.fromkeys(paper.ARMS, arm)})
+    assert "E & 1,427 & 4.81 & 77 & 800 & 1,427 & 0 & 34 & 24 & 4" in text

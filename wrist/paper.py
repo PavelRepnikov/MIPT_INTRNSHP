@@ -147,14 +147,87 @@ def computation(allocation, pooling):
     return table("branchRows", branches) + table("poolRows", rates)
 
 
-def costs(summary, probes, archive):
+def screening_rows(results):
+    rows = []
+    for arm in ARMS:
+        two, race, all_slots = (results[arm][key] for key in ("two", "race", "all"))
+        if any(s["positions"] != 480 for s in (two, race, all_slots)):
+            raise ValueError("Expected 40 searches on 12 screening holdouts")
+        if two["cost"] != 1600 or race["cost"] != two["cost"]:
+            raise ValueError("Unbalanced screening cost")
+        rows.append(
+            [
+                LABEL[arm],
+                two["wins"],
+                race["wins"],
+                race["changed"],
+                race["gains"],
+                race["losses"],
+                difference(race["effect_pp"]),
+                difference(race["order_effect_pp"]),
+                all_slots["wins"],
+                f"{all_slots['cost']:,}",
+            ]
+        )
+    return table("screenRows", rows)
+
+
+def transfer_rows(results):
+    if (results["starts"], results["distinct"]) != (128, 78):
+        raise ValueError("Expected the independent deployment panel")
+    budgets = {b["searches"]: b for b in results["budgets"]}
+    rows = []
+    for k in (1, 4):
+        methods = budgets[k]["methods"]
+        for arm in ("phase", "wrist"):
+            comparison = budgets[k]["contrasts"][arm]
+            rows.append(
+                [
+                    k,
+                    LABEL[arm] + " or E",
+                    number(methods["fresh"]["rate"]),
+                    number(methods[arm]["rate"]),
+                    number(methods[arm + "_rule"]["rate"]),
+                    number(methods[arm + "_random"]["rate"]),
+                    difference(comparison["effect_pp"]),
+                    interval(comparison["layout_95_pp"]),
+                    difference(comparison["omit_17_38_pp"]),
+                ]
+            )
+    return table("transferRows", rows)
+
+
+def geometry_rows(results):
+    rows = []
+    for arm in ARMS:
+        group = results["methods"][arm]
+        closest = group["closest"]
+        changed = group["masked_comparisons"]["delta_gap_at_five_mm"]
+        rows.append(
+            [
+                LABEL[arm],
+                f"{group['misses']:,}",
+                number(group["median_mm"]),
+                group["within_1_mm"],
+                group["within_5_mm"],
+                f"{closest.get('depth', 0):,}",
+                closest.get("transverse", 0),
+                changed["n"],
+                changed["closer"],
+                changed["farther"],
+            ]
+        )
+    return table("gapRows", rows)
+
+
+def costs(summary, probes, archive, deployment):
     rows = []
     stages = [
         ("Search", 9600, summary["stages"]["search"]),
         ("Validation", 4800, summary["stages"]["validation"]),
         ("Assessment", 5400, summary["stages"]["test"]),
     ]
-    for name, doc in (("Selected", probes), ("Remaining", archive)):
+    for name, doc in (("Selected", probes), ("Remaining", archive), ("Transfer", deployment)):
         stages.append((name, doc["usage"]["episodes"], doc["usage"]))
     for label, assigned, stage in stages:
         count = stage["counts"]
@@ -207,13 +280,17 @@ def materials(root, folder):
     archive = audit_tables.summary(root / "archive")
     probes = audit_tables.summary(root / "probe")
     pools = audit_tables.summary(root / "pooling")
+    deployment = audit_tables.summary(root / "deployment")
     branches = audit_tables.summary(root / "allocation")
     curves = figures.curves(checks)
     tables = (
         outcomes(primary, curves)
         + diagnostic(linked, archive["methods"], probes["methods"])
         + computation(branches, pools)
-        + costs(primary, probes, archive)
+        + screening_rows(audit_tables.summary(root / "screening"))
+        + transfer_rows(deployment)
+        + geometry_rows(audit_tables.summary(root / "geometry"))
+        + costs(primary, probes, archive, deployment)
         + supplements(primary)
     )
     (folder / "values.tex").write_text(tables)
