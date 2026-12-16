@@ -44,6 +44,7 @@ uv run --locked --offline python -m wrist.allocate check
 uv run --locked --offline python -m wrist.probe check
 uv run --locked --offline python -m wrist.census check
 uv run --locked --offline python -m wrist.pooling check
+uv run --locked --offline python -m wrist.screening check
 uv run --locked --offline python -m wrist.reproduce
 uv run --locked --offline python -m wrist.movies
 uv run --locked --offline python -m wrist.view --check
@@ -84,13 +85,15 @@ These are the steps that produced the records. The only paid operation was `pyth
 | Before opening | Commitment |
 |---|---|
 | Generation | [Protocol](PROTOCOL.md), [fixed schedule, hardware and model](registration.json), 960-request ceiling |
-| Validation | Audit the search seal, then freeze and commit the [founder choices](allocation/PLAN.md) and [full eligible archive](archive/PLAN.md) |
+| Validation | Audit the search seal, then freeze and commit the [founder choices](allocation/PLAN.md), the [full eligible archive](archive/PLAN.md) and the [screening priority](screening/PLAN.md) |
 | Assessment | Validate both checkpoints, commit the 120 selections and then commit the [deployment probabilities](pooling/PLAN.md) |
 | Selected-program diagnostics | Seal assessment, then commit the full and hidden source pairs for the 32 diagnostic starts |
 | Remaining diagnostics | Seal the previous stage and commit the difference between its source set and the archive |
 | Replays | Finish both diagnostics before the [sensor and program checks](replication/PLAN.md) |
 
-Use `python -m wrist plan` for the allocation and [protocol.py](protocol.py) for the seed exclusion set. The [registration](registration.json) records every actual seed. The [ancestry](detail/PLAN.md), [archive](archive/PLAN.md), [allocation](allocation/PLAN.md), [pooling](pooling/PLAN.md) and [replication](replication/PLAN.md) documents identify extensions specified during generation. The original paper and the new development pilot have different panels and estimands.
+For the [fixed-budget check](screening/PLAN.md), the priority starts with the late and early leaders, keeping each slot once. Public rank adds the best representative of each distinct action sequence. Any remaining eligible slots follow in generation order. The first 20 diagnostic starts can inform screening and the remaining 12 measure its consequences.
+
+Use `python -m wrist plan` for the allocation and [protocol.py](protocol.py) for the seed exclusion set. The [registration](registration.json) records every actual seed. The [ancestry](detail/PLAN.md), [archive](archive/PLAN.md), [allocation](allocation/PLAN.md), [screening](screening/PLAN.md), [pooling](pooling/PLAN.md) and [replication](replication/PLAN.md) documents identify extensions specified during generation. The original paper and the new development pilot have different panels and estimands.
 
 ## Rebuild the supplement
 
