@@ -177,6 +177,11 @@ def _identity(root):
 
         if plan != logs.read(uptake_plan.PLAN):
             raise ValueError("Unexpected peg archive intervention")
+    elif identity["id"] == "selection-transfer-v1":
+        from . import portability_plan
+
+        if plan != logs.read(portability_plan.PLAN):
+            raise ValueError("Unexpected validation transfer plan")
     elif identity["id"] == design.ID:
         lock = register.verify(history=True)
         if plan != lock["plan"] or identity["registration"] != logs.digest(lock):
@@ -196,6 +201,7 @@ def pack(root, stage, directory):
         "archive-race-v1",
         "frame-cues-v1",
         "peg-uptake-v1",
+        "selection-transfer-v1",
     )
     if (identity["study"] in supplementary) != (stage == "development"):
         raise ValueError("Wrong release stage")
