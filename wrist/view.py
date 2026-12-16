@@ -12,7 +12,7 @@ from evaluator import simulator as sim
 from report import evidence, standalone
 from search import logs, program
 
-from . import check, movies, probe, protocol
+from . import check, geometry, movies, probe, protocol
 
 TEMPLATE = Path(__file__).with_name("explorer.html")
 
@@ -270,6 +270,7 @@ def build(here=protocol.HERE, root=protocol.ROOT):
     folder = here / "allocation"
     choices(data, logs.read(folder / "choices.json")["choices"], summary(folder / "results"))
     data["films"] = movies.portable(here / "videos")
+    data["gaps"] = geometry.video_series(data["films"]["clips"], here / "geometry")
     data["replication"] = summary(here / "replication" / "results")
     data["camera"] = summary(here / "probe" / "results")["methods"]
     data["pooling"] = summary(here / "pooling" / "results")

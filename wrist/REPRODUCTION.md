@@ -48,6 +48,7 @@ uv run --locked --offline python -m wrist.pooling check
 uv run --locked --offline python -m wrist.screening check
 uv run --locked --offline python -m wrist.deploy check
 uv run --locked --offline python -m wrist.reproduce
+uv run --locked --offline python -m wrist.geometry
 uv run --locked --offline python -m wrist.movies
 uv run --locked --offline python -m wrist.view --check
 ```
@@ -75,10 +76,13 @@ uv run --locked --offline python -m wrist.repeat runs/peg-copy
 uv run --locked --offline python -m wrist.recheck runs/peg-copy/observer
 uv run --locked --offline python -m wrist.reproduce --save runs/peg-copy --out runs/peg-copy-results
 uv run --locked --offline python -m wrist.reproduce --out runs/peg-copy-results
+uv run --locked --offline python -m wrist.geometry --replay runs/peg-copy-motion --out runs/peg-copy-geometry
 uv run --locked --offline python -m wrist.movies --render --out runs/peg-copy-videos
 ```
 
 `wrist.repeat` accepts `--workers 1` through `--workers 8`. The action replay checks the original public observation on the frame before the first placement command. The separate policy rerun executes each distinct stage, source and start once in isolation. The resulting success can differ from an original, including at the runtime limit. Do not feed any rerun back into selection. See the [verification design](replication/PLAN.md) for fingerprints, shared cases and the calibration calculation.
+
+The [geometric diagnosis](geometry/PLAN.md) is a separate, post hoc replay of the assessment and selected-program removal actions. The original state hashes and normalized reset bind the recorded stream to the measurement. Run `wrist.geometry` without `--replay` to check all tables against the stored measurements. Recomputing positions from physics requires the GPU command above. The video frames share these exact trajectory identifiers.
 
 ## How collection was ordered
 
