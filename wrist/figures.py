@@ -1,6 +1,5 @@
 """Vector figures for the peg pilot. Only use the printed table inputs."""
 
-from math import ceil
 from statistics import mean
 
 import matplotlib as mpl
@@ -201,22 +200,37 @@ def discovery(checkpoints, runs):
     rates = curves(checkpoints)
     for k in ARMS:
         line(left, k, [0, 40, 80], rates[k])
-    left.set(
-        xticks=[0, 40, 80],
-        xlim=(-2, 82),
-        ylim=(0, max(1, max(v[-1] for v in rates.values()) * 1.16)),
-    )
+    ceiling = max(1, max(v[-1] for v in rates.values()) * 1.16)
+    # A zero baseline is an observed outcome. Leave room for complete marker symbols.
+    left.set(xticks=[0, 40, 80], xlim=(-3, 83), ylim=(-0.065 * ceiling, ceiling))
+    left.spines["bottom"].set_visible(False)
+    if ceiling <= 1.1:
+        left.set_yticks([0, 0.5, 1], labels=["0", "0.5", "1"])
     left.set_xlabel("Search assignments", labelpad=3)
     scores = {(r["arm"], int(r["rep"])): int(r["wins"]) for r in runs}
     deltas = [scores["wrist", i] - scores["phase", i] for i in range(1, 41)]
     x = np.arange(1, 41)
-    lim = max(2, ceil(1.13 * max(map(abs, deltas))))
+    below = min(-5, min(deltas) - 3)
+    above = max(5, max(deltas) + 3)
     right.axhline(0, color=SLATE, lw=0.65)
     right.bar(x, deltas, color=[ARMS["wrist" if d > 0 else "phase"][1] for d in deltas], width=0.76)
     ties = x[np.asarray(deltas) == 0]
     right.scatter(ties, np.zeros_like(ties), s=4, marker="o", color=SLATE, zorder=3)
-    right.set(xticks=[1, 10, 20, 30, 40], xlim=(0, 41), ylim=(-lim, lim))
-    right.yaxis.set_major_locator(MaxNLocator(nbins=5, integer=True, symmetric=True, prune=None))
+    right.set(xticks=[1, 10, 20, 30, 40], xlim=(0, 41), ylim=(below, above))
+    right.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10], integer=True))
+    if len(ties) >= 37:
+        for i, d in enumerate(deltas, 1):
+            if d:
+                right.annotate(
+                    f"{i} ({d:+d})".replace("-", "−"),
+                    xy=(i, d),
+                    xytext=(0, 3 if d > 0 else -2),
+                    textcoords="offset points",
+                    va="bottom" if d > 0 else "top",
+                    ha="center",
+                    color=ARMS["wrist" if d > 0 else "phase"][1],
+                    fontsize=6.9,
+                )
     right.set_xlabel("Matched repetition", labelpad=3)
     return fig
 
