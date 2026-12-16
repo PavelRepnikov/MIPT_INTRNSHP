@@ -130,3 +130,31 @@ def test_malicious_tar_member_cannot_be_extracted(tmp_path, kind):
     with pytest.raises(ValueError, match="Unsafe"):
         bundle._read(tmp_path, "search", data, set(), tmp_path / "new", None)
     assert not (tmp_path / "outside").exists()
+
+
+def test_transfer_archive_matches_frozen_plan_and_only_the_development_stage(tmp_path):
+    from report import portability_plan
+
+    root = tmp_path / "source"
+    stage = root / "development"
+    stage.mkdir(parents=True)
+    identity = {"id": portability_plan.ID, "plan": logs.read(portability_plan.PLAN)}
+    logs.write(root / "manifest.json", {"identity": identity})
+    cursor = {"head": "sample", "count": 1, "pending": None}
+    logs.write(stage / "cursor.json", cursor)
+    logs.write(stage / "seal.json", cursor)
+    path = stage / "PegInsertionSide-v1" / "202724" / "phase" / "9" / "123.json"
+    path.parent.mkdir(parents=True)
+    logs.write(path, {"outcome": "truncated"})
+    folder = tmp_path / "release"
+    with pytest.raises(ValueError, match="Wrong release stage"):
+        bundle.pack(root, "test", folder)
+    bundle.pack(root, "development", folder)
+    bundle.restore(folder, tmp_path / "copy", development=True)
+    assert hashes(tmp_path / "copy") == hashes(root)
+    bad = tmp_path / "wrong"
+    bad.mkdir()
+    identity["plan"]["episodes"] += 1
+    logs.write(bad / "manifest.json", {"identity": identity})
+    with pytest.raises(ValueError, match="transfer plan"):
+        bundle.pack(bad, "development", tmp_path / "rejected")
