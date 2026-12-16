@@ -14,7 +14,7 @@ uv run --locked --offline python -m wrist.check
 uv run --locked --offline python -m wrist.release
 ```
 
-The second command checks the [diagnostic tables](audit_tables.py), the [replay tables](audit_replays.py), selected deployment probabilities, source identities in the viewer, and video and program hashes. It recalculates how many founder allocations would reach each result under the same spending mix. It uses the recorded original and repeated fingerprints to count exact matches. Only the deeper verification below can check the trajectories behind those fingerprints.
+The second command also reconstructs the [combined deployment rates](deployment/METHOD.md) from their own rows. It checks the [diagnostic tables](audit_tables.py), the [replay tables](audit_replays.py), selected deployment probabilities, source identities in the viewer, and video and program hashes. It recalculates how many founder allocations would reach each result under the same spending mix. It uses the recorded original and repeated fingerprints to count exact matches. Only the deeper verification below can check the trajectories behind those fingerprints.
 
 ## Restore and audit every recorded decision
 
@@ -24,13 +24,14 @@ Use a full Git checkout with the original history, including the compressed evid
 uv run --locked --offline python -m wrist.release --full
 ```
 
-The [verifier](release.py) checks the source hashes and Git chronology. It restores the three journals into the following ignored locations when absent.
+The [verifier](release.py) checks the source hashes and Git chronology. It restores the four journals into the following ignored locations when absent.
 
 | Archive directory | Journal under `runs/` | Contents |
 |---|---|---|
 | `wrist/evidence` | `peg-feedback-v1` | All model responses, search, validation and assessment |
 | `wrist/probe/evidence` | `peg-feedback-removal-v1` | Paired selected programs with and without the tracker return |
 | `wrist/archive/evidence` | `peg-feedback-archive-v1` | Remaining eligible originals and transformed sources |
+| `wrist/deployment/evidence` | `peg-deployment-v1` | Previously selected programs on 128 new starts |
 
 The full audit checks every stage seal, recomputes requests and decisions from the responses, and compares regenerated tables and the viewer to the released files. It checks the [replay evidence](replication/PLAN.md) against the original records and reconstructs the [example selection](EXAMPLES.md). It reads recorded commands and camera measurements. It neither samples new completions nor runs new physics. A replay can verify what was recorded. It cannot certify the provider's model weights or recreate the sampling stream from a search seed.
 
@@ -45,6 +46,7 @@ uv run --locked --offline python -m wrist.probe check
 uv run --locked --offline python -m wrist.census check
 uv run --locked --offline python -m wrist.pooling check
 uv run --locked --offline python -m wrist.screening check
+uv run --locked --offline python -m wrist.deploy check
 uv run --locked --offline python -m wrist.reproduce
 uv run --locked --offline python -m wrist.movies
 uv run --locked --offline python -m wrist.view --check
@@ -89,11 +91,12 @@ These are the steps that produced the records. The only paid operation was `pyth
 | Assessment | Validate both checkpoints, commit the 120 selections and then commit the [deployment probabilities](pooling/PLAN.md) |
 | Selected-program diagnostics | Seal assessment, then commit the full and hidden source pairs for the 32 diagnostic starts |
 | Remaining diagnostics | Seal the previous stage and commit the difference between its source set and the archive |
+| New layout transfer | After seeing the pilot, [register the combined deployment rule](deployment/PLAN.md) and wait for the full archive seal before evaluation |
 | Replays | Finish both diagnostics before the [sensor and program checks](replication/PLAN.md) |
 
 For the [fixed-budget check](screening/PLAN.md), the priority starts with the late and early leaders, keeping each slot once. Public rank adds the best representative of each distinct action sequence. Any remaining eligible slots follow in generation order. The first 20 diagnostic starts can inform screening and the remaining 12 measure its consequences.
 
-Use `python -m wrist plan` for the allocation and [protocol.py](protocol.py) for the seed exclusion set. The [registration](registration.json) records every actual seed. The [ancestry](detail/PLAN.md), [archive](archive/PLAN.md), [allocation](allocation/PLAN.md), [screening](screening/PLAN.md), [pooling](pooling/PLAN.md) and [replication](replication/PLAN.md) documents identify extensions specified during generation. The original paper and the new development pilot have different panels and estimands.
+Use `python -m wrist plan` for the allocation and [protocol.py](protocol.py) for the seed exclusion set. The [registration](registration.json) records every actual seed. The [ancestry](detail/PLAN.md), [archive](archive/PLAN.md), [allocation](allocation/PLAN.md), [screening](screening/PLAN.md), [pooling](pooling/PLAN.md) and [replication](replication/PLAN.md) documents identify extensions specified during generation. The original paper and the new development pilot have different panels and estimands. We specified the [combined deployment study](deployment/METHOD.md) after viewing pilot and selected-program results. It holds the programs fixed and has its own new panel and probability estimates.
 
 ## Rebuild the supplement
 
