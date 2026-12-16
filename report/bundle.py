@@ -27,6 +27,9 @@ MAX_RAW = 32 * 1024**3
 _TASK = "(?:" + "|".join(map(re.escape, design.TASKS)) + ")"
 _METHOD = "(?:" + "|".join(map(re.escape, design.METHODS)) + ")"
 _JOB = rf"{_TASK}/[0-9]+/{_METHOD}"
+_WRIST_STUDIES = ("peg-feedback-v1", "peg-feedback-removal-v1")
+_WRIST_TASK = re.escape(design.PRIMARY[0])
+_WRIST_JOB = rf"{_WRIST_TASK}/[0-9]+/(?:phase|wrist|fresh)"
 _PATH = {
     "search": r"/slots/[0-9]{4}",
     "validation": r"/[0-9]+",
@@ -41,7 +44,7 @@ _EXTRA = {
 }
 
 
-def allowed(stage, name):
+def allowed(stage, name, *, wrist=False):
     """Allow only the documented journal files in their exact directory positions."""
     if name == _EXTRA[stage]:
         return True
@@ -49,10 +52,12 @@ def allowed(stage, name):
         return True
     if name == f"dispatch/{stage}/implementation.json":
         return True
-    spec = rf"{stage}/{_JOB}{_PATH[stage]}"
+    job = _WRIST_JOB if wrist else _JOB
+    task = _WRIST_TASK if wrist else _TASK
+    spec = rf"{stage}/{job}{_PATH[stage]}"
     if re.fullmatch(rf"dispatch/{spec}/batch-[0-9]{{3}}/(?:intent|complete|[0-9]+)\.json", name):
         return True
-    if re.fullmatch(rf"{stage}/{_TASK}/starts/[0-9]+\.bin", name):
+    if re.fullmatch(rf"{stage}/{task}/starts/[0-9]+\.bin", name):
         return True
     if re.fullmatch(rf"{spec}/[0-9]+\.json", name):
         return True
@@ -60,7 +65,7 @@ def allowed(stage, name):
         return bool(
             re.fullmatch(rf"{spec}/(?:(?:request|response|decision)\.json|program\.py)", name)
         )
-    return bool(re.fullmatch(rf"{stage}/{_JOB}/panel\.json", name))
+    return bool(re.fullmatch(rf"{stage}/{job}/panel\.json", name))
 
 
 def _digest(path):
@@ -88,7 +93,7 @@ def _key(name):
     return (task, seed, file if numeric else "", slot, method, name)
 
 
-def _paths(root, stage):
+def _paths(root, stage, *, wrist=False):
     for base in (root / stage, root / "dispatch" / stage):
         if base.is_symlink() or base.resolve() != root.resolve() / base.relative_to(root):
             raise ValueError("Unexpected link in bundle inputs")
@@ -98,7 +103,7 @@ def _paths(root, stage):
                 raise ValueError(f"Unexpected link at {name}")
             if path.is_dir() or path.suffix == ".tmp":
                 continue
-            if not path.is_file() or not allowed(stage, name):
+            if not path.is_file() or not allowed(stage, name, wrist=wrist):
                 raise ValueError(f"Unexpected journal file {name}")
             yield name
     if _EXTRA[stage]:
@@ -182,6 +187,18 @@ def _identity(root):
 
         if plan != logs.read(portability_plan.PLAN):
             raise ValueError("Unexpected validation transfer plan")
+    elif identity["id"] == "peg-feedback-v1":
+        from wrist import protocol
+
+        if identity != protocol.identity(demo=False, runtime=False):
+            raise ValueError("Unexpected camera feedback registration")
+    elif identity["id"] == "peg-feedback-removal-v1":
+        from wrist import probe
+
+        if plan != logs.read(probe.PLAN) or identity["plan_commit"] != register.publication(
+            probe.PLAN
+        ):
+            raise ValueError("Unexpected camera removal plan")
     elif identity["id"] == design.ID:
         lock = register.verify(history=True)
         if plan != lock["plan"] or identity["registration"] != logs.digest(lock):
@@ -202,6 +219,7 @@ def pack(root, stage, directory):
         "frame-cues-v1",
         "peg-uptake-v1",
         "selection-transfer-v1",
+        "peg-feedback-removal-v1",
     )
     if (identity["study"] in supplementary) != (stage == "development"):
         raise ValueError("Wrong release stage")
@@ -217,7 +235,8 @@ def pack(root, stage, directory):
         tmp = Path(folder)
         batch = []
         size = 0
-        for name in sorted(_paths(root, stage), key=_key):
+        wrist = identity["study"] in _WRIST_STUDIES
+        for name in sorted(_paths(root, stage, wrist=wrist), key=_key):
             size += (root / name).stat().st_size
             batch.append(name)
             if size >= BATCH:
@@ -243,7 +262,7 @@ def _totals(records):
     }
 
 
-def _read(directory, stage, record, seen, out, against):
+def _read(directory, stage, record, seen, out, against, *, wrist=False):
     file = directory / record["name"]
     size = file.stat().st_size
     if (
@@ -261,7 +280,7 @@ def _read(directory, stage, record, seen, out, against):
             if (
                 not info.isfile()
                 or not 0 < info.size <= MAX_FILE
-                or not allowed(stage, name)
+                or not allowed(stage, name, wrist=wrist)
                 or name in seen
                 or len(seen) >= MAX_FILES
             ):
@@ -304,6 +323,7 @@ def check(directory, *, stages=workflow.STAGES, out=None, against=None):
         expected = {f"{stage}-{i:03d}.tar.xz" for i in range(1, len(parts) + 1)}
         if {p.name for p in directory.glob(f"{stage}-*.tar.xz")} != expected:
             raise ValueError("Missing or unexpected archive parts")
+        wrist = identity["study"] in _WRIST_STUDIES
         for idx, record in enumerate(parts, 1):
             raw += record["bytes"]
             if (
@@ -312,7 +332,7 @@ def check(directory, *, stages=workflow.STAGES, out=None, against=None):
                 or raw > MAX_RAW
             ):
                 raise ValueError("Unexpected part name or size")
-            _read(directory, stage, record, seen, out, against)
+            _read(directory, stage, record, seen, out, against, wrist=wrist)
         results[stage] = _totals(parts)
         for root in (out, against):
             if root:
@@ -321,7 +341,7 @@ def check(directory, *, stages=workflow.STAGES, out=None, against=None):
                     or logs.read(root / stage / "seal.json") != index["seal"]
                 ):
                     raise ValueError("Different source journal")
-                if not set(_paths(root, stage)).issubset(seen):
+                if not set(_paths(root, stage, wrist=wrist)).issubset(seen):
                     raise ValueError("Bundle omitted local journal files")
     return results
 
