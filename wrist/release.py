@@ -100,6 +100,7 @@ def full():
         allocate,
         census,
         detail,
+        mechanism,
         movies,
         pooling,
         probe,
@@ -143,7 +144,8 @@ def full():
         probe.export(tmp / "probe")
         census.export(tmp / "archive")
         pooling.export(results / "slots.csv", tmp / "archive" / "programs.csv", tmp / "pooling")
-        for name in ("detail", "allocation", "probe", "archive", "pooling"):
+        mechanism.export(HERE, tmp / "mechanism")
+        for name in ("detail", "allocation", "probe", "archive", "pooling", "mechanism"):
             same_directory(HERE / name / "results", tmp / name)
     plan = data["manifest"]["identity"]["plan"]
     reruns = reproduce.verify(protocol.ROOT, plan, HERE / "replication")
