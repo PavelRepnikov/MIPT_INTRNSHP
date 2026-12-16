@@ -23,7 +23,7 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    from . import deployment_results, geometry, retries
+    from . import check_transfer, deployment_results, geometry, retries
 
     totals = {
         **check.check(root),
@@ -31,6 +31,7 @@ def portable(root):
         **audit_replays.verify(root),
         **deployment_results.verify(root),
     }
+    totals["enumerated_rates"] = len(check_transfer.verify(root))
     html = (root / "index.html").read_text()
     raw = html.split('<script type="application/json" id="data">', 1)[1].split("</script>", 1)[0]
     data = json.loads(raw)

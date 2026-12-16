@@ -14,7 +14,7 @@ uv run --locked --offline python -m wrist.check
 uv run --locked --offline python -m wrist.release
 ```
 
-The second command also reconstructs the [combined deployment rates](deployment/METHOD.md) from their own rows. It checks the [diagnostic tables](audit_tables.py), the [replay tables](audit_replays.py), selected deployment probabilities, source identities in the viewer, and video and program hashes. It recalculates how many founder allocations would reach each result under the same spending mix. It uses the recorded original and repeated fingerprints to count exact matches. Only the deeper verification below can check the trajectories behind those fingerprints.
+The second command also reconstructs the [combined deployment rates](deployment/METHOD.md) from their own rows. For a separate check with just the Python standard library, run `python -m wrist.check_transfer`. It enumerates all groups of four and all allocations within each group. It verifies the individual probabilities and eight decision rates. It checks the [diagnostic tables](audit_tables.py), the [replay tables](audit_replays.py), selected deployment probabilities, source identities in the viewer, and video and program hashes. It recalculates how many founder allocations would reach each result under the same spending mix. It uses the recorded original and repeated fingerprints to count exact matches. Only the deeper verification below can check the trajectories behind those fingerprints.
 
 ## Restore and audit every recorded decision
 
