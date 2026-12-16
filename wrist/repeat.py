@@ -14,7 +14,7 @@ from pathlib import Path
 from collection import pool
 from evaluator import sandbox
 from evaluator import simulator as sim
-from report import peg_signal, repeatability
+from report import peg_signal, repeatability, replica
 from report.replay import fingerprint
 from search import evaluation, logs
 from search.resets import MatchedStarts
@@ -53,14 +53,7 @@ def catalogue(root, plan, stage):
     for (_, task, policy, seed), paths in groups.items():
         relative = paths[0].relative_to(root / search)
         job = jobs[Path(*relative.parts[:3]).as_posix()]
-        if search == "search":
-            src = paths[0].parent / "program.py"
-        else:
-            panel = logs.read(root / search / job.key / "panel.json")
-            if search == "validation":
-                stop = int(paths[0].parent.name)
-                panel = next(x for x in panel["curve"] if x["checkpoint"] == stop)
-            src = logs.folder(root / "search" / job.key, panel["slot"]) / "program.py"
+        src = replica.source_path(root, search, paths[0])
         for chunk in [(p,) for p in paths] if stage == "observer" else [tuple(paths)]:
             case = Case(
                 stage,

@@ -9,8 +9,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 
-from evaluator import simulator as sim
-from report import diagnostics, peg_signal, repeatability
+from report import diagnostics, peg_signal, repeatability, replica
 from report.replay import fingerprint
 from search import logs
 from search.resets import MAX_ROUNDED_CHANNELS
@@ -40,16 +39,9 @@ def check_run(key, case, packet, root):
     fresh = None
     if "pending" not in packet:
         fresh = repeat.restore(logs.read(case.paths[0]), packet)
-        ep = fresh["episode"]
-        if (
-            ep["task"] != sim.PEG
-            or ep["seed"] != case.scene
-            or fresh["policy"] != case.policy
-            or fresh["success"] != (ep["outcome"] == "success")
-            or not 0 <= fresh["capture"]["rounded_channels"] <= MAX_ROUNDED_CHANNELS
-            or len(ep["actions"]) + 1 != len(ep["state_hashes"])
-        ):
-            raise ValueError("Invalid replay identity, outcome, reset or states")
+        replica.validate(fresh, (case.stage, case.task, case.policy, case.scene))
+        if not 0 <= fresh["capture"]["rounded_channels"] <= MAX_ROUNDED_CHANNELS:
+            raise ValueError("Invalid replay reset")
         if case.stage == "search":
             capture.verify_entry(fresh)
     for i, path in enumerate(case.paths):
