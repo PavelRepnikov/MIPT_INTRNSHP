@@ -7,7 +7,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from . import audit_tables, check
+from . import audit_replays, audit_tables, check
 
 HERE = Path(__file__).resolve().parent
 
@@ -23,7 +23,7 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    totals = {**check.check(root), **audit_tables.verify(root)}
+    totals = {**check.check(root), **audit_tables.verify(root), **audit_replays.verify(root)}
     html = (root / "index.html").read_text()
     raw = html.split('<script type="application/json" id="data">', 1)[1].split("</script>", 1)[0]
     data = json.loads(raw)
