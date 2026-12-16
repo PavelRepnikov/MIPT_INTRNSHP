@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "study": "peg-feedback-v1",
+  "manifest": "b35cb87a54121348187e55d1cd687528f95042e5acee8463e3409749ca2f7850",
+  "stage": "test",
+  "seal": {
+    "head": "9acab3d75d01081188bae9d5113b9a1c5a60282a1aaefef58b597f02b5254df1",
+    "count": 5430,
+    "pending": null,
+    "summary": "6e403017566b4143ac0f4702238edfcbd26ecb6dca894befea63b0d1f063d305"
+  },
+  "parts": [
+    {
+      "name": "test-001.tar.xz",
+      "files": 6181,
+      "bytes": 201331379,
+      "content_sha256": "578439e32ebfc5b2fe61ae9d23a1c7fc6c16d36af3dfd2a8495b1fe158212879",
+      "compressed": 24628764,
+      "sha256": "890c0621f673c239735897049956e4096fbb02922e712f9cb019e34a7e402725"
+    },
+    {
+      "name": "test-002.tar.xz",
+      "files": 6024,
+      "bytes": 155183044,
+      "content_sha256": "924eacc3db7e383086a198e24f8bf10b019cf07860d05fb1eed44d3ac8bd0952",
+      "compressed": 18215436,
+      "sha256": "dd0421e9e6138eb721dea3cf21daba924a5032a7f6510dba645a4e71e4b17a79"
+    }
+  ],
+  "checksum": "0a8538cfec53a0f8de94ff8c5a001861979e314a1ce72f3a6f86c6aea12f06f6"
+}
