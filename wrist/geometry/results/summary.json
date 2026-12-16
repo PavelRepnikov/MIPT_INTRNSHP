@@ -1,0 +1,105 @@
+{
+  "trace_digest": "7a2012c950f8633c0776cdef31e27316583d92f76ba0b7f6831f57e5836ccf37",
+  "episodes": 6270,
+  "streams": 4241,
+  "actions": 422581,
+  "seconds_sum": 7710.729232642101,
+  "methods": {
+    "phase": {
+      "replayed": 1755,
+      "closest": {
+        "depth": 1685,
+        "transverse": 60,
+        "success": 10
+      },
+      "misses": 1745,
+      "within_1_mm": 0,
+      "within_5_mm": 0,
+      "median_mm": 101.902471,
+      "masked_comparisons": {
+        "delta_closest_mm": {
+          "n": 192,
+          "closer": 26,
+          "farther": 58,
+          "median": 0.0
+        },
+        "delta_gap_at_five_mm": {
+          "n": 87,
+          "closer": 37,
+          "farther": 49,
+          "median": 0.013456
+        },
+        "delta_axis_at_five_mm": {
+          "n": 87,
+          "closer": 58,
+          "farther": 28,
+          "median": -0.090973
+        }
+      }
+    },
+    "wrist": {
+      "replayed": 1755,
+      "closest": {
+        "depth": 1677,
+        "transverse": 60,
+        "success": 18
+      },
+      "misses": 1737,
+      "within_1_mm": 0,
+      "within_5_mm": 0,
+      "median_mm": 102.46572,
+      "masked_comparisons": {
+        "delta_closest_mm": {
+          "n": 224,
+          "closer": 50,
+          "farther": 17,
+          "median": 0.0
+        },
+        "delta_gap_at_five_mm": {
+          "n": 87,
+          "closer": 29,
+          "farther": 57,
+          "median": 0.035331
+        },
+        "delta_axis_at_five_mm": {
+          "n": 87,
+          "closer": 50,
+          "farther": 36,
+          "median": -0.027874
+        }
+      }
+    },
+    "fresh": {
+      "replayed": 1800,
+      "closest": {
+        "depth": 1736,
+        "success": 20,
+        "transverse": 44
+      },
+      "misses": 1780,
+      "within_1_mm": 2,
+      "within_5_mm": 7,
+      "median_mm": 99.00532,
+      "masked_comparisons": {
+        "delta_closest_mm": {
+          "n": 192,
+          "closer": 45,
+          "farther": 43,
+          "median": 0.0
+        },
+        "delta_gap_at_five_mm": {
+          "n": 93,
+          "closer": 50,
+          "farther": 41,
+          "median": -0.001192
+        },
+        "delta_axis_at_five_mm": {
+          "n": 93,
+          "closer": 61,
+          "farther": 30,
+          "median": -0.131508
+        }
+      }
+    }
+  }
+}
