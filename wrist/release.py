@@ -1,0 +1,172 @@
+"""Audit the portable release. Add --full for Git history and all three sealed journals."""
+
+import argparse
+import hashlib
+import json
+import os
+import tempfile
+from pathlib import Path
+
+from . import audit_tables, check
+
+HERE = Path(__file__).resolve().parent
+
+
+def sha(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Expected regular file {path}")
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def portable(root):
+    from report import standalone
+    from search.program import DRIVER
+
+    totals = {**check.check(root), **audit_tables.verify(root)}
+    html = (root / "index.html").read_text()
+    raw = html.split('<script type="application/json" id="data">', 1)[1].split("</script>", 1)[0]
+    data = json.loads(raw)
+    check.require(
+        html == standalone.page((root / "explorer.html").read_text(), data), "viewer script"
+    )
+    check.require(data["primary"] == audit_tables.summary(root)["contrasts"], "viewer contrasts")
+    check.require(data["pooling"] == audit_tables.summary(root / "pooling"), "viewer budgets")
+    check.require(len(data["groups"]) == 40, "viewer coverage")
+    for policy, source in data["sources"].items():
+        check.require(
+            policy == "candidate:" + hashlib.sha256((source + DRIVER).encode()).hexdigest(),
+            "viewer source",
+        )
+    for s in check.read(root / "results" / "slots.csv"):
+        job = data["groups"][int(s["rep"]) - 1][s["arm"]]
+        slot = job["slots"][int(s["slot"]) - 1]
+        check.require(
+            job["key"] == s["job"]
+            and slot["policy"] == s["policy"]
+            and slot["status"] == s["status"]
+            and slot["wins"] == int(s["wins"])
+            and bool(slot["paragraph"]) == (s["added"] == "True")
+            and (s["status"] not in ("failed", "evaluated") or s["policy"] in data["sources"]),
+            "viewer proposal",
+        )
+    films, _ = check.load(root / "videos" / "index.json")
+    check.require(data["films"] == films, "film list")
+    for name, item in films["clips"].items():
+        check.require(
+            name == Path(name).name
+            and name == item["file"]
+            and item["source"] == name.removesuffix(".mp4") + ".py.txt"
+            and sha(root / "videos" / name) == item["sha256"]
+            and "candidate:" + sha(root / "videos" / item["source"]) == item["policy"],
+            "clip or program",
+        )
+    totals.update(clips=len(films["clips"]), sources=len(data["sources"]))
+    return totals
+
+
+def archives(root):
+    from report import bundle, release
+    from study import workflow
+
+    from . import census, probe, protocol
+
+    for directory, live in (
+        (root, protocol.ROOT),
+        (root / "probe", probe.ROOT),
+        (root / "archive", census.ROOT),
+    ):
+        evidence = directory / "evidence"
+        summary = audit_tables.summary(directory)
+        later = live != protocol.ROOT
+        stages = ("development",) if later else workflow.STAGES
+        seals = (
+            {"development": summary["usage"]["seal"]}
+            if later
+            else {k: summary["stages"][k]["seal"] for k in stages}
+        )
+        release.compressed(evidence, live.name, seals)
+        if live.exists():
+            bundle.check(evidence, stages=stages, against=live)
+        else:
+            bundle.restore(evidence, live, development=later)
+
+
+def full():
+    from report.release import same_directory
+    from study import register
+
+    from . import (
+        allocate,
+        analysis,
+        census,
+        detail,
+        movies,
+        pooling,
+        probe,
+        protocol,
+        reproduce,
+        runner,
+        view,
+    )
+
+    protocol.verify()
+    archives(HERE)
+    # Check each block of preregistered decisions in historical order.
+    chain = [
+        protocol.LOCK,
+        allocate.LOCK,
+        census.CATALOGUE,
+        protocol.SELECTION,
+        pooling.LOCK,
+        probe.PLAN,
+        census.PLAN,
+    ]
+    revisions = [register.publication(p) for p in chain]
+    for i, commit in enumerate(revisions[1:]):
+        register.git("merge-base", "--is-ancestor", revisions[i], commit + "^")
+    for spec in (
+        movies.RULE,
+        detail.HERE / "PLAN.md",
+        HERE / "replication" / "PLAN.md",
+        pooling.PLAN,
+    ):
+        register.git("merge-base", "--is-ancestor", register.publication(spec), revisions[1] + "^")
+    print("Verified chronology. Reconstructing the pilot from recorded replies.", flush=True)
+    data = runner.run("test", audit=True)
+    results = HERE / "results"
+    analysis.export(data, results, verify=True)
+    with tempfile.TemporaryDirectory() as work:
+        tmp = Path(work)
+        detail.export(data, protocol.ROOT, results, tmp / "detail")
+        allocate.export(results, tmp / "allocation")
+        probe.export(tmp / "probe")
+        census.export(tmp / "archive")
+        pooling.export(results / "slots.csv", tmp / "archive" / "programs.csv", tmp / "pooling")
+        for name in ("detail", "allocation", "probe", "archive", "pooling"):
+            same_directory(HERE / name / "results", tmp / name)
+    plan = data["manifest"]["identity"]["plan"]
+    reruns = reproduce.verify(protocol.ROOT, plan, HERE / "replication")
+    if reruns["reruns"]["comparisons"] != sum(
+        s["counts"]["episodes"] for s in data["stages"].values()
+    ):
+        raise ValueError("Reruns do not cover the original episodes")
+    movies.check(data, probe.run(audit=True))
+    check.require(
+        (HERE / "index.html").read_text() == view.page(view.build()), "viewer regeneration"
+    )
+    print("Verified all stage seals, tables, replay records, films and the offline viewer.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--full", action="store_true")
+    args = parser.parse_args()
+    os.environ.pop("DEEPSEEK_API_KEY", None)
+    print(json.dumps(portable(HERE), indent=2), flush=True)
+    if args.full:
+        full()
+
+
+if __name__ == "__main__":
+    main()
