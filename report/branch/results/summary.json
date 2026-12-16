@@ -1,0 +1,489 @@
+{
+  "omitted_from_matched": [
+    26
+  ],
+  "two": {
+    "PegInsertionSide-v1": {
+      "positions": 12000,
+      "pairs": 30,
+      "phase_choices": 22,
+      "wins": {
+        "phase": 454,
+        "fresh": 72,
+        "rule": 504,
+        "task_preference": 454,
+        "random_mean": 352.1333333333333
+      },
+      "input_tokens": {
+        "phase": 1586842,
+        "fresh": 590000,
+        "rule": 1334874,
+        "task_preference": 1586842,
+        "random_mean": 1321017.4666666666
+      },
+      "output_tokens": {
+        "phase": 523026,
+        "fresh": 890637,
+        "rule": 631138,
+        "task_preference": 523026,
+        "random_mean": 621055.6
+      },
+      "simulator_calls": {
+        "phase": 2112,
+        "fresh": 1976,
+        "rule": 2088,
+        "task_preference": 2112,
+        "random_mean": 2075.733333333333
+      },
+      "effect_pp": 1.2655555555555555,
+      "missing_bounds_pp": [
+        1.2655555555555555,
+        1.2655555555555555
+      ],
+      "omit_one_pp": [
+        0.8923900118906063,
+        1.368014268727705
+      ],
+      "allocations": {
+        "total": 5852925,
+        "below_rule": 5691995,
+        "equal": 74613,
+        "above_rule": 86317
+      }
+    },
+    "ProceduralKits-v1": {
+      "positions": 12000,
+      "pairs": 30,
+      "phase_choices": 6,
+      "wins": {
+        "phase": 187,
+        "fresh": 257,
+        "rule": 254,
+        "task_preference": 257,
+        "random_mean": 243.0
+      },
+      "input_tokens": {
+        "phase": 1362761,
+        "fresh": 421200,
+        "rule": 622520,
+        "task_preference": 421200,
+        "random_mean": 609512.2
+      },
+      "output_tokens": {
+        "phase": 550562,
+        "fresh": 918610,
+        "rule": 840606,
+        "task_preference": 918610,
+        "random_mean": 845000.4
+      },
+      "simulator_calls": {
+        "phase": 2199,
+        "fresh": 1977,
+        "rule": 2000,
+        "task_preference": 1977,
+        "random_mean": 2021.4
+      },
+      "effect_pp": 0.09166666666666666,
+      "missing_bounds_pp": [
+        0.09166666666666666,
+        0.09166666666666666
+      ],
+      "omit_one_pp": [
+        -0.014565992865636146,
+        0.13525564803804993
+      ],
+      "allocations": {
+        "total": 593775,
+        "below_rule": 432059,
+        "equal": 9368,
+        "above_rule": 152348
+      }
+    },
+    "all": {
+      "positions": 24000,
+      "pairs": 60,
+      "phase_choices": 28,
+      "wins": {
+        "phase": 641,
+        "fresh": 329,
+        "rule": 758,
+        "task_preference": 711,
+        "random_mean": 595.1333333333333
+      },
+      "input_tokens": {
+        "phase": 2949603,
+        "fresh": 1011200,
+        "rule": 1957394,
+        "task_preference": 2008042,
+        "random_mean": 1930529.6666666667
+      },
+      "output_tokens": {
+        "phase": 1073588,
+        "fresh": 1809247,
+        "rule": 1471744,
+        "task_preference": 1441636,
+        "random_mean": 1466056.0
+      },
+      "simulator_calls": {
+        "phase": 4311,
+        "fresh": 3953,
+        "rule": 4088,
+        "task_preference": 4089,
+        "random_mean": 4097.133333333333
+      },
+      "effect_pp": 0.6786111111111112,
+      "missing_bounds_pp": [
+        0.6786111111111112,
+        0.6786111111111112
+      ],
+      "omit_one_pp": [
+        0.499256837098692,
+        0.73974435196195
+      ],
+      "allocations": {
+        "total": 3475320541875,
+        "below_rule": 3418196484742,
+        "equal": 3946868530,
+        "above_rule": 53177188603
+      }
+    },
+    "matched": {
+      "positions": 23200,
+      "pairs": 58,
+      "phase_choices": 27,
+      "wins": {
+        "phase": 637,
+        "fresh": 321,
+        "rule": 750,
+        "task_preference": 703,
+        "random_mean": 583.9655172413793
+      },
+      "input_tokens": {
+        "phase": 2852313,
+        "fresh": 977500,
+        "rule": 1888326,
+        "task_preference": 1938974,
+        "random_mean": 1862706.4827586208
+      },
+      "output_tokens": {
+        "phase": 1045114,
+        "fresh": 1751589,
+        "rule": 1428598,
+        "task_preference": 1398490,
+        "random_mean": 1422784.3448275863
+      },
+      "simulator_calls": {
+        "phase": 4164,
+        "fresh": 3801,
+        "rule": 3944,
+        "task_preference": 3945,
+        "random_mean": 3950.5862068965516
+      },
+      "effect_pp": 0.7156658739595718,
+      "missing_bounds_pp": [
+        0.7156658739595718,
+        0.7156658739595718
+      ],
+      "omit_one_pp": [
+        0.524234693877551,
+        0.7818877551020408
+      ],
+      "allocations": {
+        "total": 2038854717900,
+        "below_rule": 2003258152236,
+        "equal": 2382496431,
+        "above_rule": 33214069233
+      }
+    },
+    "fresh_view": {
+      "positions": 24000,
+      "pairs": 60,
+      "phase_choices": 28,
+      "wins": {
+        "phase": 641,
+        "fresh": 329,
+        "rule": 758,
+        "task_preference": 711,
+        "random_mean": 595.1333333333333
+      },
+      "input_tokens": {
+        "phase": 2949603,
+        "fresh": 1011200,
+        "rule": 1957394,
+        "task_preference": 2008042,
+        "random_mean": 1930529.6666666667
+      },
+      "output_tokens": {
+        "phase": 1073588,
+        "fresh": 1809247,
+        "rule": 1471744,
+        "task_preference": 1441636,
+        "random_mean": 1466056.0
+      },
+      "simulator_calls": {
+        "phase": 4311,
+        "fresh": 3953,
+        "rule": 4088,
+        "task_preference": 4089,
+        "random_mean": 4097.133333333333
+      },
+      "effect_pp": 0.6786111111111112,
+      "missing_bounds_pp": [
+        0.6786111111111112,
+        0.6786111111111112
+      ],
+      "omit_one_pp": [
+        0.499256837098692,
+        0.73974435196195
+      ],
+      "allocations": {
+        "total": 3475320541875,
+        "below_rule": 3418196484742,
+        "equal": 3946868530,
+        "above_rule": 53177188603
+      }
+    }
+  },
+  "race": {
+    "PegInsertionSide-v1": {
+      "positions": 12000,
+      "pairs": 30,
+      "phase_choices": 22,
+      "wins": {
+        "phase": 542,
+        "fresh": 94,
+        "rule": 592,
+        "task_preference": 542,
+        "random_mean": 422.53333333333336
+      },
+      "input_tokens": {
+        "phase": 1586842,
+        "fresh": 590000,
+        "rule": 1334874,
+        "task_preference": 1586842,
+        "random_mean": 1321017.4666666666
+      },
+      "output_tokens": {
+        "phase": 523026,
+        "fresh": 890637,
+        "rule": 631138,
+        "task_preference": 523026,
+        "random_mean": 621055.6
+      },
+      "simulator_calls": {
+        "phase": 2112,
+        "fresh": 1976,
+        "rule": 2088,
+        "task_preference": 2112,
+        "random_mean": 2075.733333333333
+      },
+      "effect_pp": 1.4122222222222223,
+      "missing_bounds_pp": [
+        1.4122222222222223,
+        1.4122222222222223
+      ],
+      "omit_one_pp": [
+        1.049346016646849,
+        1.5487514863258025
+      ],
+      "allocations": {
+        "total": 5852925,
+        "below_rule": 5570699,
+        "equal": 74613,
+        "above_rule": 207613
+      }
+    },
+    "ProceduralKits-v1": {
+      "positions": 12000,
+      "pairs": 30,
+      "phase_choices": 6,
+      "wins": {
+        "phase": 197,
+        "fresh": 336,
+        "rule": 338,
+        "task_preference": 336,
+        "random_mean": 308.2
+      },
+      "input_tokens": {
+        "phase": 1362761,
+        "fresh": 421200,
+        "rule": 622520,
+        "task_preference": 421200,
+        "random_mean": 609512.2
+      },
+      "output_tokens": {
+        "phase": 550562,
+        "fresh": 918610,
+        "rule": 840606,
+        "task_preference": 918610,
+        "random_mean": 845000.4
+      },
+      "simulator_calls": {
+        "phase": 2199,
+        "fresh": 1977,
+        "rule": 2000,
+        "task_preference": 1977,
+        "random_mean": 2021.4
+      },
+      "effect_pp": 0.24833333333333332,
+      "missing_bounds_pp": [
+        0.24833333333333332,
+        0.24833333333333332
+      ],
+      "omit_one_pp": [
+        0.1310939357907253,
+        0.28804994054696786
+      ],
+      "allocations": {
+        "total": 593775,
+        "below_rule": 506362,
+        "equal": 7086,
+        "above_rule": 80327
+      }
+    },
+    "all": {
+      "positions": 24000,
+      "pairs": 60,
+      "phase_choices": 28,
+      "wins": {
+        "phase": 739,
+        "fresh": 430,
+        "rule": 930,
+        "task_preference": 878,
+        "random_mean": 730.7333333333333
+      },
+      "input_tokens": {
+        "phase": 2949603,
+        "fresh": 1011200,
+        "rule": 1957394,
+        "task_preference": 2008042,
+        "random_mean": 1930529.6666666667
+      },
+      "output_tokens": {
+        "phase": 1073588,
+        "fresh": 1809247,
+        "rule": 1471744,
+        "task_preference": 1441636,
+        "random_mean": 1466056.0
+      },
+      "simulator_calls": {
+        "phase": 4311,
+        "fresh": 3953,
+        "rule": 4088,
+        "task_preference": 4089,
+        "random_mean": 4097.133333333333
+      },
+      "effect_pp": 0.8302777777777778,
+      "missing_bounds_pp": [
+        0.8302777777777778,
+        0.8302777777777778
+      ],
+      "omit_one_pp": [
+        0.6608204518430439,
+        0.9051724137931033
+      ],
+      "allocations": {
+        "total": 3475320541875,
+        "below_rule": 3413532268522,
+        "equal": 3970992077,
+        "above_rule": 57817281276
+      }
+    },
+    "matched": {
+      "positions": 23200,
+      "pairs": 58,
+      "phase_choices": 27,
+      "wins": {
+        "phase": 735,
+        "fresh": 422,
+        "rule": 922,
+        "task_preference": 870,
+        "random_mean": 718.4827586206897
+      },
+      "input_tokens": {
+        "phase": 2852313,
+        "fresh": 977500,
+        "rule": 1888326,
+        "task_preference": 1938974,
+        "random_mean": 1862706.4827586208
+      },
+      "output_tokens": {
+        "phase": 1045114,
+        "fresh": 1751589,
+        "rule": 1428598,
+        "task_preference": 1398490,
+        "random_mean": 1422784.3448275863
+      },
+      "simulator_calls": {
+        "phase": 4164,
+        "fresh": 3801,
+        "rule": 3944,
+        "task_preference": 3945,
+        "random_mean": 3950.5862068965516
+      },
+      "effect_pp": 0.8772294887039238,
+      "missing_bounds_pp": [
+        0.8772294887039238,
+        0.8772294887039238
+      ],
+      "omit_one_pp": [
+        0.6967474489795917,
+        0.9588647959183673
+      ],
+      "allocations": {
+        "total": 2038854717900,
+        "below_rule": 2000855043408,
+        "equal": 2360905515,
+        "above_rule": 35638768977
+      }
+    },
+    "fresh_view": {
+      "positions": 24000,
+      "pairs": 60,
+      "phase_choices": 28,
+      "wins": {
+        "phase": 739,
+        "fresh": 430,
+        "rule": 930,
+        "task_preference": 878,
+        "random_mean": 730.7333333333333
+      },
+      "input_tokens": {
+        "phase": 2949603,
+        "fresh": 1011200,
+        "rule": 1957394,
+        "task_preference": 2008042,
+        "random_mean": 1930529.6666666667
+      },
+      "output_tokens": {
+        "phase": 1073588,
+        "fresh": 1809247,
+        "rule": 1471744,
+        "task_preference": 1441636,
+        "random_mean": 1466056.0
+      },
+      "simulator_calls": {
+        "phase": 4311,
+        "fresh": 3953,
+        "rule": 4088,
+        "task_preference": 4089,
+        "random_mean": 4097.133333333333
+      },
+      "effect_pp": 0.8302777777777778,
+      "missing_bounds_pp": [
+        0.8302777777777778,
+        0.8302777777777778
+      ],
+      "omit_one_pp": [
+        0.6608204518430439,
+        0.9051724137931033
+      ],
+      "allocations": {
+        "total": 3475320541875,
+        "below_rule": 3413532268522,
+        "equal": 3970992077,
+        "above_rule": 57817281276
+      }
+    }
+  }
+}
