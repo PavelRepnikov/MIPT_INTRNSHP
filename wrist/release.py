@@ -98,7 +98,6 @@ def full():
 
     from . import (
         allocate,
-        analysis,
         census,
         detail,
         movies,
@@ -107,6 +106,7 @@ def full():
         protocol,
         reproduce,
         runner,
+        tabulate,
         view,
     )
 
@@ -135,7 +135,7 @@ def full():
     print("Verified chronology. Reconstructing the pilot from recorded replies.", flush=True)
     data = runner.run("test", audit=True)
     results = HERE / "results"
-    analysis.export(data, results, verify=True)
+    tabulate.export(data, results, verify=True)
     with tempfile.TemporaryDirectory() as work:
         tmp = Path(work)
         detail.export(data, protocol.ROOT, results, tmp / "detail")
