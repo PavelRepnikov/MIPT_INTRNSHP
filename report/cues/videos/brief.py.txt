@@ -1,0 +1,242 @@
+def perceive(obs, mem, tick, cycle):
+    def seg(rgb, lo, hi):
+        r = rgb[:, :, 0].astype(np.float32)
+        g = rgb[:, :, 1].astype(np.float32)
+        b = rgb[:, :, 2].astype(np.float32)
+        return (r >= lo[0]) & (r <= hi[0]) & (g >= lo[1]) & (g <= hi[1]) & (b >= lo[2]) & (b <= hi[2])
+
+    def cloud(cam, mask):
+        try:
+            return robot.point_cloud(cam, mask)
+        except Exception:
+            return None
+
+    def med(pc):
+        if pc is None or len(pc) < 20:
+            return None
+        return np.median(pc, axis=0)
+
+    cam = obs.cameras['base_camera']
+    rgb = cam.rgb
+    if 'frame' not in mem or cycle == 0:
+        lm = robot.landmarks(obs, 'frame')
+        if lm is not None:
+            mem['frame'] = {'pose': np.array(lm['pose'], dtype=np.float64),
+                            'half': np.array(lm['half'], dtype=np.float64),
+                            'target': None if lm['target'] is None else np.array(lm['target'], dtype=np.float64)}
+    if 'wrench' not in mem or cycle == 0:
+        lm = robot.landmarks(obs, 'wrench')
+        if lm is not None:
+            mem['wrench'] = {'pose': np.array(lm['pose'], dtype=np.float64),
+                             'half': np.array(lm['half'], dtype=np.float64)}
+    if 'rim' not in mem:
+        fr = mem.get('frame')
+        if fr is not None and fr['target'] is not None:
+            mem['rim'] = fr['target'][:3, 3].copy()
+        else:
+            m = seg(rgb, (60, 60, 60), (200, 200, 200))
+            pc = cloud(cam, m)
+            if pc is not None and len(pc) > 50:
+                z = pc[:, 2]
+                top = pc[z > np.percentile(z, 80)]
+                mem['rim'] = np.median(top, axis=0)
+    if 'hook' not in mem and 'rim' in mem:
+        hk = robot.hook(obs, mem['rim'])
+        if hk is not None:
+            hk = np.array(hk, dtype=np.float64)
+            if np.linalg.norm(hk[1] - hk[0]) > 0.03:
+                mem['hook'] = hk
+    if 'grip_off' not in mem and 'frame' in mem:
+        fr = mem['frame']
+        mem['grip_off'] = np.array([0.0, 0.0, 0.0])
+    if 'wrench_off' not in mem and 'wrench' in mem:
+        w = mem['wrench']
+        mem['wrench_off'] = np.array([0.0, 0.0, 0.0])
+
+    if cycle >= 2 and 'rim' in mem and 'frame' in mem:
+        mem['done'] = True
+    return (np.zeros(7, dtype=np.float64), tick >= 3)
+
+
+def grasp(obs, mem, tick, cycle):
+    def rot_from_z(z, xhint):
+        z = z / (np.linalg.norm(z) + 1e-9)
+        x = xhint - np.dot(xhint, z) * z
+        n = np.linalg.norm(x)
+        if n < 1e-6:
+            x = np.array([1.0, 0.0, 0.0]) - z[0] * z
+            n = np.linalg.norm(x)
+        x = x / (n + 1e-9)
+        y = np.cross(z, x)
+        return np.stack([x, y, z], axis=1)
+
+    q = np.array(obs.qpos, dtype=np.float64)
+    tool = robot.fk(q)
+    tp = tool[:3, 3]
+    if cycle == 0:
+        fr = mem.get('frame')
+        if fr is None:
+            return (robot.gripper(robot.OPEN), tick >= 2)
+        pose = fr['pose']
+        grip = pose[:3, 3].copy()
+        shaft = pose[:3, 0].copy()
+        shaft = shaft / (np.linalg.norm(shaft) + 1e-9)
+        if 'grasp_pos' not in mem:
+            mem['grasp_pos'] = grip
+            mem['shaft_dir'] = shaft
+            mem['grasp_rot'] = rot_from_z(np.array([0.0, 0.0, -1.0]), shaft)
+            mem['grasp_t0'] = tick
+        target = mem['grasp_pos']
+        rot = mem['grasp_rot']
+        if tick < 12:
+            return (robot.move(q, target + np.array([0.0, 0.0, 0.12]), rot, grip=robot.OPEN), False)
+        if tick < 30:
+            return (robot.move(q, target, rot, grip=robot.OPEN), False)
+        if tick < 40:
+            return (robot.gripper(robot.CLOSE), False)
+        if tick < 55:
+            return (robot.move(q, target + np.array([0.0, 0.0, 0.15]), rot, grip=robot.CLOSE), False)
+        tool = robot.fk(np.array(obs.qpos, dtype=np.float64))
+        mem['tool_grasp'] = tool.copy()
+        mem['obj_grasp'] = np.eye(4)
+        mem['obj_grasp'][:3, 3] = mem['grasp_pos']
+        mem['grasp_done'] = True
+        return (robot.gripper(robot.CLOSE), True)
+    else:
+        w = mem.get('wrench')
+        if w is None:
+            return (robot.gripper(robot.OPEN), tick >= 2)
+        pose = w['pose']
+        handle = pose[:3, 3].copy()
+        axis = pose[:3, 0].copy()
+        axis = axis / (np.linalg.norm(axis) + 1e-9)
+        if 'grasp_pos' not in mem or mem.get('grasp_cycle') != cycle:
+            mem['grasp_pos'] = handle - 0.02 * axis
+            mem['shaft_dir'] = axis
+            mem['grasp_rot'] = rot_from_z(np.array([0.0, 0.0, -1.0]), axis)
+            mem['grasp_cycle'] = cycle
+        target = mem['grasp_pos']
+        rot = mem['grasp_rot']
+        if tick < 12:
+            return (robot.move(q, target + np.array([0.0, 0.0, 0.12]), rot, grip=robot.OPEN), False)
+        if tick < 30:
+            return (robot.move(q, target, rot, grip=robot.OPEN), False)
+        if tick < 40:
+            return (robot.gripper(robot.CLOSE), False)
+        if tick < 55:
+            return (robot.move(q, target + np.array([0.0, 0.0, 0.15]), rot, grip=robot.CLOSE), False)
+        tool = robot.fk(np.array(obs.qpos, dtype=np.float64))
+        mem['tool_grasp'] = tool.copy()
+        mem['obj_grasp'] = np.eye(4)
+        mem['obj_grasp'][:3, 3] = mem['grasp_pos']
+        mem['grasp_done'] = True
+        return (robot.gripper(robot.CLOSE), True)
+
+
+def transport(obs, mem, tick, cycle):
+    def rot_from_z(z, xhint):
+        z = z / (np.linalg.norm(z) + 1e-9)
+        x = xhint - np.dot(xhint, z) * z
+        n = np.linalg.norm(x)
+        if n < 1e-6:
+            x = np.array([1.0, 0.0, 0.0]) - z[0] * z
+            n = np.linalg.norm(x)
+        x = x / (n + 1e-9)
+        y = np.cross(z, x)
+        return np.stack([x, y, z], axis=1)
+
+    q = np.array(obs.qpos, dtype=np.float64)
+    tool = robot.fk(q)
+    if cycle == 0:
+        rim = mem.get('rim')
+        if rim is None:
+            return (robot.gripper(robot.CLOSE), tick >= 2)
+        if 'pre_pos' not in mem:
+            mem['pre_pos'] = rim + np.array([0.0, 0.0, 0.22])
+            mem['pre_rot'] = rot_from_z(np.array([0.0, 0.0, -1.0]), np.array([1.0, 0.0, 0.0]))
+        target = mem['pre_pos']
+        rot = mem['pre_rot']
+        if tick < 40:
+            return (robot.move(q, target, rot, grip=robot.CLOSE), False)
+        return (robot.gripper(robot.CLOSE), True)
+    else:
+        hook = mem.get('hook')
+        if hook is None:
+            return (robot.gripper(robot.CLOSE), tick >= 2)
+        if 'pre_pos' not in mem or mem.get('pre_cycle') != cycle:
+            end = hook[1]
+            mem['pre_pos'] = end + np.array([0.0, 0.0, 0.10])
+            mem['pre_rot'] = rot_from_z(np.array([0.0, 0.0, -1.0]), hook[1] - hook[0])
+            mem['pre_cycle'] = cycle
+        target = mem['pre_pos']
+        rot = mem['pre_rot']
+        if tick < 40:
+            return (robot.move(q, target, rot, grip=robot.CLOSE), False)
+        return (robot.gripper(robot.CLOSE), True)
+
+
+def place(obs, mem, tick, cycle):
+    def rot_from_z(z, xhint):
+        z = z / (np.linalg.norm(z) + 1e-9)
+        x = xhint - np.dot(xhint, z) * z
+        n = np.linalg.norm(x)
+        if n < 1e-6:
+            x = np.array([1.0, 0.0, 0.0]) - z[0] * z
+            n = np.linalg.norm(x)
+        x = x / (n + 1e-9)
+        y = np.cross(z, x)
+        return np.stack([x, y, z], axis=1)
+
+    q = np.array(obs.qpos, dtype=np.float64)
+    if cycle == 0:
+        rim = mem.get('rim')
+        if rim is None:
+            return (robot.gripper(robot.CLOSE), tick >= 2)
+        if 'place_pos' not in mem:
+            mem['place_pos'] = rim + np.array([0.0, 0.0, 0.02])
+            mem['place_rot'] = rot_from_z(np.array([0.0, 0.0, -1.0]), np.array([1.0, 0.0, 0.0]))
+        target = mem['place_pos']
+        rot = mem['place_rot']
+        if tick < 25:
+            return (robot.move(q, target, rot, grip=robot.CLOSE), False)
+        if tick < 35:
+            return (robot.gripper(robot.OPEN), False)
+        if tick < 50:
+            return (robot.move(q, target + np.array([0.0, 0.0, 0.15]), rot, grip=robot.OPEN), False)
+        return (robot.gripper(robot.OPEN), True)
+    else:
+        hook = mem.get('hook')
+        if hook is None:
+            return (robot.gripper(robot.CLOSE), tick >= 2)
+        if 'place_pos' not in mem or mem.get('place_cycle') != cycle:
+            end = hook[1]
+            mem['place_pos'] = end + np.array([0.0, 0.0, 0.01])
+            mem['place_rot'] = rot_from_z(np.array([0.0, 0.0, -1.0]), hook[1] - hook[0])
+            mem['place_cycle'] = cycle
+        target = mem['place_pos']
+        rot = mem['place_rot']
+        if tick < 25:
+            return (robot.move(q, target, rot, grip=robot.CLOSE), False)
+        if tick < 35:
+            return (robot.gripper(robot.OPEN), False)
+        if tick < 50:
+            return (robot.move(q, target + np.array([0.0, 0.0, 0.15]), rot, grip=robot.OPEN), False)
+        return (robot.gripper(robot.OPEN), True)
+
+_phases = (perceive, grasp, transport, place)
+_phase = _tick = _cycle = 0
+_memory = {}
+
+
+def act(obs):
+    global _phase, _tick, _cycle
+    action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+    if not isinstance(done, (bool, np.bool_)):
+        raise TypeError("expected a boolean transition")
+    if done:
+        _phase = (_phase + 1) % len(_phases)
+        _cycle += int(_phase == 0)
+        _tick = 0
+    else:
+        _tick += 1
+    return action
