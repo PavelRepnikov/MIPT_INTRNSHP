@@ -1,0 +1,153 @@
+{
+  "cases": "aaa40a4038c62b96f858fb76493df6c390c0e3127d26fb22e91243ec622337dc",
+  "seconds": 393.57294648047537,
+  "reach": {
+    "pairs": {
+      "parents": 46,
+      "requests": 103,
+      "searches": 19
+    },
+    "large": {
+      "parents": 40,
+      "requests": 88,
+      "searches": 16
+    }
+  },
+  "all": {
+    "layouts": 384,
+    "reasons": {
+      "measured": 259,
+      "unverified_transport": 53,
+      "occluded": 53,
+      "no_grip": 19
+    },
+    "pairs": 259,
+    "large": 182,
+    "offset": {
+      "median_rigid_mm": 6.466846,
+      "median_wrist_mm": 1.518575,
+      "median_decrease_mm": 4.597206,
+      "rigid_within": 80,
+      "wrist_within": 253,
+      "improved": 223,
+      "worsened": 36
+    },
+    "world": {
+      "median_rigid_mm": 7.6401,
+      "median_wrist_mm": 0.574292,
+      "median_decrease_mm": 7.182405,
+      "rigid_within": 81,
+      "wrist_within": 256,
+      "improved": 248,
+      "worsened": 11
+    }
+  },
+  "stable": {
+    "layouts": 154,
+    "reasons": {
+      "measured": 154
+    },
+    "pairs": 154,
+    "large": 103,
+    "offset": {
+      "median_rigid_mm": 4.537337,
+      "median_wrist_mm": 1.575681,
+      "median_decrease_mm": 2.899902,
+      "rigid_within": 56,
+      "wrist_within": 148,
+      "improved": 130,
+      "worsened": 24
+    },
+    "world": {
+      "median_rigid_mm": 4.891722,
+      "median_wrist_mm": 0.6421865,
+      "median_decrease_mm": 4.493798,
+      "rigid_within": 55,
+      "wrist_within": 154,
+      "improved": 149,
+      "worsened": 5
+    }
+  },
+  "outside": {
+    "layouts": 84,
+    "reasons": {
+      "measured": 84
+    },
+    "pairs": 84,
+    "large": 60,
+    "offset": {
+      "median_rigid_mm": 7.725544,
+      "median_wrist_mm": 1.432203,
+      "median_decrease_mm": 6.425004,
+      "rigid_within": 22,
+      "wrist_within": 84,
+      "improved": 74,
+      "worsened": 10
+    },
+    "world": {
+      "median_rigid_mm": 9.655716,
+      "median_wrist_mm": 0.457695,
+      "median_decrease_mm": 9.24984,
+      "rigid_within": 24,
+      "wrist_within": 82,
+      "improved": 78,
+      "worsened": 6
+    }
+  },
+  "other": {
+    "layouts": 146,
+    "reasons": {
+      "measured": 21,
+      "unverified_transport": 53,
+      "occluded": 53,
+      "no_grip": 19
+    },
+    "pairs": 21,
+    "large": 19,
+    "offset": {
+      "median_rigid_mm": 11.071218,
+      "median_wrist_mm": 1.319381,
+      "median_decrease_mm": 9.348865,
+      "rigid_within": 2,
+      "wrist_within": 21,
+      "improved": 19,
+      "worsened": 2
+    },
+    "world": {
+      "median_rigid_mm": 12.334783,
+      "median_wrist_mm": 0.480644,
+      "median_decrease_mm": 11.854139,
+      "rigid_within": 2,
+      "wrist_within": 20,
+      "improved": 21,
+      "worsened": 0
+    }
+  },
+  "large": {
+    "layouts": 182,
+    "reasons": {
+      "measured": 182
+    },
+    "pairs": 182,
+    "large": 182,
+    "offset": {
+      "median_rigid_mm": 11.57977,
+      "median_wrist_mm": 1.505587,
+      "median_decrease_mm": 10.527764000000001,
+      "rigid_within": 9,
+      "wrist_within": 176,
+      "improved": 178,
+      "worsened": 4
+    },
+    "world": {
+      "median_rigid_mm": 14.0767795,
+      "median_wrist_mm": 0.5430790000000001,
+      "median_decrease_mm": 13.4651515,
+      "rigid_within": 4,
+      "wrist_within": 181,
+      "improved": 182,
+      "worsened": 0
+    }
+  },
+  "checksum": "c38bc3bafa471d1b33b744510b5770e660583ecb0799842499e2c072f726276d"
+}
