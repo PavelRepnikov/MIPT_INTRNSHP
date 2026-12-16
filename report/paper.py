@@ -1272,7 +1272,8 @@ def verify_development(directory, summary):
 
 
 def make(folder, style, root, *, preview=False):
-    os.environ["SOURCE_DATE_EPOCH"] = "1797292800"
+    # The allocation results were published at this instant in commit 82dbef5.
+    os.environ["SOURCE_DATE_EPOCH"] = "1797422947"
     build.install_style(folder, style)
     if generate(root, folder) and not preview:
         raise ValueError("Never publish rehearsal data")
