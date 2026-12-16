@@ -1,0 +1,277 @@
+"""Build the ICML-style supplement from the portable, audited pilot tables."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from report import build
+
+from . import audit_tables, check, figures
+
+HERE = check.HERE
+EPOCH = "1797441936"
+ARMS = tuple(figures.ARMS)
+LABEL = dict(zip(ARMS, ("B", "W", "E"), strict=True))
+
+
+def table(name, rows):
+    return build._command(name, [[str(x) for x in row] for row in rows])
+
+
+def number(x):
+    return f"{x:.2f}"
+
+
+def difference(x):
+    return "$" + (f"{x:+.2f}" if abs(x) >= 0.005 else "0.00") + "$"
+
+
+def interval(bounds):
+    return "$[" + ", ".join(number(v).replace("-0.00", "0.00") for v in bounds) + "]$"
+
+
+def outcomes(summary, curves):
+    rows = []
+    for arm in ARMS:
+        item = summary["methods"][arm]
+        _, a, b = curves[arm]
+        rows.append(
+            [
+                LABEL[arm],
+                item["wins"],
+                number(100 * item["wins"] / item["assigned"]),
+                item["any"],
+                item["five"],
+                number((2 * a + b) / 4),
+            ]
+        )
+    contrasts = []
+    for pair in check.PAIRS:
+        a, b = pair.split("-")
+        test = summary["contrasts"][pair]["test"]
+        name = LABEL[a] + "$-$" + LABEL[b]
+        counts = "/".join(str(test[k]) for k in ("wins", "ties", "losses"))
+        contrasts.append(
+            [name, difference(test["effect_pp"]), interval(test["paired_95_pp"]), counts]
+        )
+    return table("outcomeRows", rows) + table("contrastRows", contrasts)
+
+
+def diagnostic(linked, archive, masking):
+    first = []
+    for name, key in (
+        ("Evaluated", "eligible"),
+        ("Introduced tracker", "introduced"),
+        ("Changed command", "motion"),
+        ("Lift plus change", "motion_with_lift"),
+        ("Net search gain", "net_gain"),
+        ("Retained", "retained"),
+        ("Selected", "selected"),
+        ("Supplied placement", "writer"),
+        ("Diagnostic win", "any_win"),
+        ("Net tracker gain", "useful"),
+    ):
+        first.append(
+            [
+                name,
+                *[linked[k]["first"][key]["slots"] for k in ("phase", "wrist")],
+                *[linked["comparisons"][key][k] for k in ("phase_only", "wrist_only")],
+            ]
+        )
+    discovery, removal = [], []
+    for arm in ARMS:
+        v = archive[arm]
+        counts = v["counts"]
+        discovery.append(
+            [
+                LABEL[arm],
+                v["programs"],
+                counts["founder_one"],
+                counts["archive_one"],
+                counts["leader_one"],
+                counts["selected_one"],
+                counts["archive_five"],
+                counts["selected_five"],
+            ]
+        )
+        m = masking[arm]
+        removal.append(
+            [
+                LABEL[arm],
+                m["counts"].get("probe", 0),
+                m["changed_programs"],
+                m["positive"],
+                m["negative"],
+                m["full_only"],
+                m["hidden_only"],
+            ]
+        )
+    return (
+        table("pairedRows", first)
+        + table("discoveryRows", discovery)
+        + table("removalRows", removal)
+    )
+
+
+def computation(allocation, pooling):
+    branches = []
+    for arm in ("phase", "wrist"):
+        entry = allocation[arm]["primary"]
+        branches.append(
+            [
+                LABEL[arm] + " or E",
+                entry["edits"],
+                number(entry["rate"]["rule"]),
+                number(entry["rate"]["random"]),
+                difference(entry["effect_pp"]),
+            ]
+        )
+    rates = []
+    for arm in ARMS:
+        entry = pooling[arm]
+        by_size = {r["searches"]: r for r in entry["budgets"]}
+        one, four = by_size[1], by_size[4]
+        omits = entry["four_vs_one_omit_pp"]
+        rates.append(
+            [
+                LABEL[arm],
+                number(one["rate"]),
+                number(four["rate"]),
+                difference(four["vs_one_pp"]),
+                interval([min(omits), max(omits)]),
+            ]
+        )
+    return table("branchRows", branches) + table("poolRows", rates)
+
+
+def costs(summary, probes, archive):
+    rows = []
+    stages = [
+        ("Search", 9600, summary["stages"]["search"]),
+        ("Validation", 4800, summary["stages"]["validation"]),
+        ("Assessment", 5400, summary["stages"]["test"]),
+    ]
+    for name, doc in (("Selected", probes), ("Remaining", archive)):
+        stages.append((name, doc["usage"]["episodes"], doc["usage"]))
+    for label, assigned, stage in stages:
+        count = stage["counts"]
+        rows.append(
+            [
+                label,
+                f"{assigned:,}",
+                f"{count['episodes']:,}",
+                f"{count['actions']:,}",
+                number(stage["timing"]["active_s"] / 3600),
+            ]
+        )
+    return table("costRows", rows)
+
+
+def supplements(summary):
+    rows = []
+    for contrast in check.PAIRS:
+        left, right = contrast.split("-")
+        for code, metric in (
+            ("test", "Native"),
+            ("auc", "Area"),
+            ("any", r"$\geq 1$"),
+            ("five", r"$\geq 5$"),
+        ):
+            item = summary["contrasts"][contrast][code]
+            values = item["leave_one_out_pp"]
+            rows.append(
+                [
+                    LABEL[left] + "$-$" + LABEL[right],
+                    metric,
+                    difference(item["effect_pp"]),
+                    interval(item["paired_95_pp"]),
+                    interval(item["bootstrap_95_pp"]),
+                    interval(item["crossed_95_pp"]) if "crossed_95_pp" in item else "---",
+                    interval((min(values), max(values))),
+                ]
+            )
+    return table("sensitivityRows", rows)
+
+
+def materials(root, folder):
+    primary = audit_tables.summary(root)
+    if primary["study"] != "peg-feedback-v1" or primary["usage"]["assigned"] != 19800:
+        raise ValueError("The paper requires the frozen pilot")
+    checks = check.read(root / "results" / "checkpoints.csv")
+    runs = check.read(root / "results" / "runs.csv")
+    readings = check.read(root / "replication" / "results" / "readings.csv")
+    linked = audit_tables.summary(root / "mechanism")
+    archive = audit_tables.summary(root / "archive")
+    probes = audit_tables.summary(root / "probe")
+    pools = audit_tables.summary(root / "pooling")
+    branches = audit_tables.summary(root / "allocation")
+    curves = figures.curves(checks)
+    tables = (
+        outcomes(primary, curves)
+        + diagnostic(linked, archive["methods"], probes["methods"])
+        + computation(branches, pools)
+        + costs(primary, probes, archive)
+        + supplements(primary)
+    )
+    (folder / "values.tex").write_text(tables)
+    figures.save(
+        folder,
+        {
+            "pipeline": (figures.pipeline, ()),
+            "performance": (figures.discovery, (checks, runs)),
+            "camera": (figures.evidence, (readings, archive["methods"])),
+            "compute": (figures.budgets, (pools,)),
+        },
+    )
+
+
+def compile_pdf(folder, style):
+    build.install_style(folder, style)
+    subprocess.run(
+        ["tectonic", "--untrusted", "--keep-logs", "pilot.tex"],
+        cwd=folder,
+        check=True,
+        env=dict(os.environ, SOURCE_DATE_EPOCH=EPOCH),
+    )
+    for line in (folder / "pilot.log").read_text(errors="replace").splitlines():
+        if any(
+            s in line
+            for s in (
+                "Overfull",
+                "Missing character:",
+                "undefined references",
+                "Citation " + chr(96),
+            )
+        ):
+            raise ValueError(line)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--style", type=Path, help="Local copy of the ICML 2025 style archive")
+    parser.add_argument("--out", type=Path, default=HERE / "pilot.pdf")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    from .release import portable
+
+    portable(HERE)
+    with tempfile.TemporaryDirectory() as work:
+        folder = Path(work)
+        materials(HERE, folder)
+        shutil.copyfile(HERE / "pilot.tex", folder / "pilot.tex")
+        compile_pdf(folder, args.style)
+        content = (folder / "pilot.pdf").read_bytes()
+        if args.check:
+            if content != args.out.read_bytes():
+                raise ValueError("Different PDF. Check the Tectonic version and cached fonts.")
+        else:
+            with args.out.open("xb") as file:
+                file.write(content)
+    print(args.out)
+
+
+if __name__ == "__main__":
+    main()
