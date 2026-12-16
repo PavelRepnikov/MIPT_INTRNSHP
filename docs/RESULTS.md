@@ -1,10 +1,26 @@
-# Development results through Step 6
+# Project results
+
+[Research paper](../report/final.pdf) · [Registered evidence](../report/results/README.md) · [Interactive results](../report/results/index.html) · [Offline verification](../report/REPRODUCTION.md) · [How to improve](../report/IMPROVEMENTS.md)
+
+## Steps 7–11
+
+| Step | Evidence | Finding |
+|---|---|---|
+| 7 · Feasibility | [Peg pilots](../experiments/FEASIBILITY.md) and [object discovery](../experiments/OBJECTS.md) | Five peg pilots preceded the independent comparisons. Separate trials tested kits, ToolHang and Three Piece Assembly D2. |
+| 8 · Development | [24 independent searches](../experiments/MECHANISM.md) and [transfer](../experiments/TRANSFER.md) | Three searches produced a peg insertion. One lineage accounted for 59 of 64 additional wins on 104 further development layouts. In a separate comparison of 18 selected parents, neither edit permission recovered a failed layout. |
+| 9 · Study design | [Registration](../study/registration.json), [protocol](PROTOCOL.md) and [power](../study/POWER.md) | Fix 30 matched repetitions per primary task and five external repetitions. Keep a fresh-sampling control. Treat the results as exploratory. |
+| 10 · Collection | [Search proposals](../report/results/registered/proposals.csv), [choice receipt](../study/selection.json) and [scored trials](../report/results/registered/panels.csv) | Complete 325 searches and 32,500 test assignments. Preserve 10 missing test attempts as losses. See [all deviations](../study/DEVIATIONS.md). |
+| 11 · Analysis | [Registered estimates](../report/results/registered/summary.json), [matched examples](../report/results/videos/index.json) and [follow-up studies](../report/IMPROVEMENTS.md) | Geometry and phase methods each averaged 2.45% across the two ManiSkill tasks. Fresh draws averaged 1.40%. The proposed rule changed one decision. None of the 2,500 ToolHang assignments reached assembly. |
+
+The primary comparison is the matched difference across independent searches. Its estimate of zero and the single change of edit permission point to a lack of exposure to the proposed geometry mechanism. The high scores of individual development controllers below are useful feasibility checks. Mixing them into the main study would change both the information given to the coding agent and the sampling budget.
+
+## Development results through Step 6
 
 **Snapshot of code and evidence at `7ae0df9`, 13 December 2026.** DeepSeek evolved a StackCube controller that succeeded on all six warm-up layouts. On the harder tasks, the best observed peg program lifted the object on all eight development layouts. No generated program completed a hard task in the trials through Step 6.
 
-**Later development work.** A [controlled grip and wrist experiment](../experiments/HOUSING.md#matched-results) completed 14/16 peg insertions. The [numerical searches](../experiments/NUMERIC.md) and [single-edit comparison](../experiments/EDITS.md) start from manually designed derivatives of one generated controller. Their results and costs are separate from this snapshot. The [five peg pilots](../experiments/FEASIBILITY.md) and [three other tasks](../experiments/OBJECTS.md) return to independent DeepSeek searches. The [new Step 8 cohort](../experiments/MECHANISM.md) then produced the first autonomous peg insertions and supplied 18 independent parents for paired edits. [Compare the first win](../experiments/results/discovery/insertions/1112-6-43.mp4) with [its parent](../experiments/results/discovery/insertions/1112-4-43.mp4). All official panels remain reserved.
+**Later development work.** A [controlled grip and wrist experiment](../experiments/HOUSING.md#matched-results) completed 14/16 peg insertions. The [numerical searches](../experiments/NUMERIC.md) and [single-edit comparison](../experiments/EDITS.md) start from manually designed derivatives of one generated controller. Their results and costs are separate from this snapshot. The [five peg pilots](../experiments/FEASIBILITY.md) and [three other tasks](../experiments/OBJECTS.md) return to independent DeepSeek searches. The [new Step 8 cohort](../experiments/MECHANISM.md) then produced the first autonomous peg insertions and supplied 18 independent parents for paired edits. [Compare the first win](../experiments/results/discovery/insertions/1112-6-43.mp4) with [its parent](../experiments/results/discovery/insertions/1112-4-43.mp4). The official panels were still reserved at this point.
 
-All policy results here use development scenes. Reusing these layouts for debugging makes them unsuitable for final evaluation. The [study protocol](PROTOCOL.md) describes the planned comparison. The [project plan](../PLAN.md) explains the task choices.
+All results in this historical section use development layouts. The [study protocol](PROTOCOL.md) separates them from the registered panels. The [project plan](../PLAN.md) explains the task choices.
 
 [Implementation](#what-was-built) · [Task results](#what-the-robot-did) · [Controls](#sensor-checks-and-handwritten-controls) · [Matched pilot](#matched-autonomous-peg-pilot) · [Costs](#development-cost) · [Verification](#verify-the-evidence)
 

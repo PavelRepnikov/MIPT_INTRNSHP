@@ -1,12 +1,54 @@
 # Evolutionary discovery of robot motion planners
 
-This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill and robosuite [evaluator](evaluator/) for the [MIPT assignment](test_task_evolve%20%283%29.pdf). We study whether a robot that repeatedly misses a placement should change how it grasps the object.
+[Research paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Paired peg replays](report/refit/index.html) · [Validation choices](report/race/index.html) · [Reproduce the results](report/REPRODUCTION.md) · [What to try next](report/IMPROVEMENTS.md)
+
+DeepSeek writes and revises robot programs in a [search loop](search/README.md). Each proposal controls a Panda arm from RGB-D and joint measurements in an [isolated evaluator](evaluator/). The question for the [MIPT assignment](test_task_evolve%20%283%29.pdf) is whether a placement failure should lead the coding agent to change its grasp. The proposed [clearance check](search/REPAIR.md) tests that decision with geometry estimated from the robot's own sensors.
+
+## What transferred to unseen layouts?
+
+The [registered exploratory study](docs/PROTOCOL.md) ran 325 searches. Each method received ten proposal slots per search and the same simulator budget. The table gives native successes of the selected programs on 100 test layouts per repetition. The final column weights peg and kits equally. ToolHang is a separate replication in robosuite.
+
+| Search method | Peg insertion / 3,000 | Procedural kits / 3,000 | ToolHang / 500 | ManiSkill mean |
+|---|---:|---:|---:|---:|
+| A · Unrestricted edits | 11 | 43 | 0 | 0.90% |
+| B · Phase-only edits | 110 | 37 | 0 | 2.45% |
+| C · Geometry-guided edits | 110 | 37 | 0 | 2.45% |
+| D · Random redirection | 54 | 45 | 0 | 1.65% |
+| E · Fresh samples | 28 | 56 | 0 | 1.40% |
+
+**The geometry rule changed just one edit.** The resulting child won no search layout and did not survive selection. C and B tied on mean test success. Their paired 95% interval was [−0.07, +0.07] percentage points. The small difference reflects how often these methods made the same decisions.
+
+**Autonomous placement edits sometimes worked.** In B, four independently generated placement changes accounted for 109 of 110 peg wins. The best solved 41 of 100 layouts. E did better on kits. B minus E averaged +1.05 points with a paired 95% interval of [−0.83, +2.93]. We cannot conclude that evolution reliably improves on spending those calls on independent programs. No selected program assembled the first frame in ToolHang.
+
+![Native successes across all matched searches. Four repetitions account for almost all peg insertions in B and C, kit results are more diffuse, and ToolHang remains at zero.](report/results/overview.png)
+
+Each column is a matched repetition. Read [all 325 scores](report/results/registered/searches.csv) or inspect the [individual searches](report/results/index.html). A blank cell means the selected program solved none of its 100 assigned layouts.
+
+Open the HTML viewers from a checkout. For a direct look, compare the [first successful peg trial](report/results/videos/peg-B-success.mp4) with its [generated code](report/results/videos/peg-B-success.py.txt), a [failed kit placement](report/results/videos/kits-B-failure.mp4) and the [ToolHang failure](report/results/videos/toolhang-B-failure.mp4). All videos use recorded actions.
+
+## Evidence and limits
+
+The [released data](report/results/README.md) include all proposals, checkpoints, assignment rows, stage seals and the [pre-test choices](study/selection.json). There were 1,690 distinct model requests, 67,735 recorded simulator episodes and 15.46 active hours in the main study. Identical replies were charged to each participating arm. A [runtime amendment](collection/README.md) retained time-limited executions with differing lengths after verifying their common physical prefixes. [GPU interruptions](study/DEVIATIONS.md) cost 32 assignments, including ten kit tests. Missing attempts were charged without replacement. See the [preflight review](docs/PREFLIGHT.md), [power analysis](study/POWER.md) and [sensitivity tables](report/results/interruptions/contrasts.csv).
+
+An [independent repeat](report/REPRODUCTION.md#check-every-distinct-recorded-input) of all 33,439 distinct stage, task, program and layout combinations reproduced every recorded native outcome. Of the 67,735 original records, 67,379 matched exactly and 356 had different stopping points consistent with the worker limits.
+
+**What the robot measured mattered on peg insertion.** On [recorded approaches](report/PEG_RESULTS.md), the wrist image reduced median peg-tip error relative to the opening from 6.47 to 1.52 mm across 259 measurable cases. On [108 development layouts](report/refit/RESULTS.md) for all 30 phase-only selections, hiding the held-peg estimate during placement cut wins from 120 to 27. Four searches accounted for the difference. See [a trajectory where the estimate helped](report/refit/index.html?run=17&layout=0&other=hide_peg) and [one where it hurt](report/refit/index.html?run=17&layout=57&other=hide_peg).
+
+In a [separate development experiment](report/routing/RESULTS.md), switching to another program from the same search prevented 274 runtime errors when the camera could not locate a target. The backups lifted 150 pieces and seated none. In ToolHang the strict observer missed even sustained frame lifts. [Inspect the measured motion](report/cues/index.html) alongside the recorded commands.
+
+**What to improve next.** The [full archive](report/uptake/RESULTS.md) contained 12 phase-only peg programs that benefited from the wrist estimate. All came from the same four searches. A [feedback prototype](report/feedback/RESULTS.md) shows the agent how the estimated peg tip changed at placement. It fits every archived placement request. Testing whether the agent can use it in more independent searches is the [next experiment](report/IMPROVEMENTS.md).
+
+**Better selection helped a few searches.** With 40 validation assignments per search, screening every program before narrowing to two increased success from 2.02% to 2.44% on [additional development starts](report/portability/RESULTS.md). Two searches supplied 148 of 199 net gains. A separate [rule using the three initial programs](report/branch/RESULTS.md) chose whether to spend the remaining slots on edits or fresh draws. It scored 3.16% against 2.48% expected for the same mix assigned at random. This reused complete, previously generated searches. See [the decision for each search](report/race/index.html?branch=1#branch) and [the budget for a new pilot](report/next/results/index.html).
+
+[Install](#install) · [Audit offline](#inspect-the-registered-study) · [Replay an insertion](#replay-a-held-out-insertion) · [Run a development experiment](#run-a-development-experiment) · [Benchmarks](#selected-benchmarks) · [Plan](PLAN.md) · [Prior work](references/REVIEW.md)
+
+<details>
+<summary>Earlier development experiments and controls</summary>
+
 
 **Autonomous peg insertion.** DeepSeek generated successful programs in **3 of 24 fresh searches**. In [one lineage](experiments/MECHANISM.md#how-one-success-grew-to-four) three placement edits took a founder from 1/8 to 4/8 on the layouts used for evolution. On 104 other development layouts the same programs went from **6 to 65 wins**. [Compare their motions](experiments/results/transfer/index.html#1116-16), [read the generated source](experiments/results/discovery/insertions/1116-10.py.txt) or [run it locally](#run-an-autonomously-discovered-program).
 
 **Transfer across all 24 searches.** The [frozen final leaders](experiments/TRANSFER.md) kept all 20 founder wins and gained 64, moving from 20/2,496 to **84/2,496**. One search contributed 59 gains. These programs had seven more requests per search than the founding population. This comparison cannot determine whether seven more fresh proposals would have done as well.
-
-**Step 10 is running.** The [main study](study/README.md) compares evolution with ten fresh samples at the same budget, alongside the primary comparison of geometry-guided and phase-only repair. We fixed 30 matched repetitions for each ManiSkill task and five for ToolHang. The [power analysis](study/POWER.md) shows that even 30 repetitions can miss a five-point gain concentrated in a few searches. The [preflight review](docs/PREFLIGHT.md), [amended procedure](collection/README.md) and [incident log](study/DEVIATIONS.md) describe this exploratory study. A [supplementary development comparison](report/ranking/README.md) tests a way to select leaders using public sensors and the already generated programs.
 
 **Step 8 selection.** All validation checkpoints tied at zero on four layouts. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11.
 
@@ -20,9 +62,13 @@ This project uses DeepSeek to evolve robot controllers in an isolated ManiSkill 
 
 A [human-designed perception change](experiments/SQUARE.md#matched-results) raised one selected controller from **83/112 to 93/112** on reused peg layouts. Inferring the opening from its visible lower edge recovered ten insertions with no losses. [Run the controller](#try-a-selected-peg-controller) or watch [the original failure](experiments/results/peg-square-original-20.mp4) and [the successful repair](experiments/results/peg-square-retry-20.mp4).
 
-In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guided edits averaged **77.5%** insertion success, phase-only edits **43.75%** and random redirection **90%**. A [follow-up with 48 searches](experiments/EXPLORATION.md#paired-results) tested whether to vary grip more often after a first success. The revision tied random at **75.8%**. Strict clearance reached **79.7%**, with its entire advantage on one layout. Both studies use modified versions of one generated program. Their seeds and scoring panels differ. The official comparison of whole searches and the held-out evaluation remain open.
+In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guided edits averaged **77.5%** insertion success, phase-only edits **43.75%** and random redirection **90%**. A [follow-up with 48 searches](experiments/EXPLORATION.md#paired-results) tested whether to vary grip more often after a first success. The revision tied random at **75.8%**. Strict clearance reached **79.7%**, with its entire advantage on one layout. Both studies use modified versions of one generated program. Their seeds and scoring panels differ. The [registered comparison](report/results/README.md) starts each search from fresh programs and reports its own held-out evaluation.
 
-| Start here | What it covers |
+</details>
+
+## Development evidence and project guide
+
+| Development material | What it covers |
 |---|---|
 | [Autonomous search dashboard](experiments/results/discovery/searches.html) | Open locally to inspect every proposal and the first eligible parent from each search. [Verify the journals offline](report/README.md#autonomous-discovery-journals). |
 | [Insertion viewer](experiments/results/discovery/insertions/index.html) | Open from a checkout to step through matched recordings, compare sources and inspect each trajectory. [Reproduce a win without an API key](report/README.md#successful-peg-programs). |
@@ -75,13 +121,36 @@ uv run --locked python -m pytest -q tests/test_sandbox.py
 
 ## Inspect the registered study
 
-These commands verify the dated plan, print the resource limits and reproduce the planning calculations with no model or simulator. The history check needs a full clone. See the [runbook](study/README.md) for the development rehearsal, the [collection notes](collection/README.md) for Step 10 and the [verification guide](report/REPRODUCTION.md) for Step 11.
+Install the locked dependencies first. The offline checks require a full clone for the Git history and work without a model key or GPU. The first verifies the statistical results and archive hashes. The second restores the journals under `runs/` and audits every scored decision. Read the [verification guide](report/REPRODUCTION.md) for storage, component checks, simulator replay and the report build.
+
+```bash
+uv run --locked --offline python -m report.release
+uv run --locked --offline python -m report.release --full
+```
+
+To reproduce the original planning calculations separately, use the commands below. The [study runbook](study/README.md) also documents the development rehearsal.
 
 ```bash
 uv run --locked python -m study verify --history
 uv run --locked python -m study plan
 uv run --locked python -m study.power
 ```
+
+## Replay a held-out insertion
+
+The first published phase-only success came from [slot 7 of repetition 7](report/results/videos/peg-B-success.json). The evaluator accepts `.py` files inside a fresh isolated worker. Copy the archived text to a new directory, run the program on its recorded example and verify the resulting action stream. This demonstration needs the GPU and worker setup above. It needs no model key or journal restoration.
+
+```bash
+mkdir -p runs
+mkdir runs/published-peg
+cp report/results/videos/peg-B-success.py.txt runs/published-peg/program.py
+uv run --locked python -m evaluator run --tasks PegInsertionSide-v1 \
+  --candidate runs/published-peg/program.py --seeds 1524802586 \
+  --video --output runs/published-peg/execution
+uv run --locked python -m evaluator replay runs/published-peg/execution
+```
+
+The [original movie](report/results/videos/peg-B-success.mp4) has 73 frames including reset. Native success occurred after 72 commands. Use a fresh directory for another run. A replay earns no study credit.
 
 ## Run a development experiment
 
@@ -311,7 +380,8 @@ On StackCube seeds 0 through 5, the isolated example succeeded on five layouts w
 ```bash
 uv run --locked python -m pytest -q
 uv run --locked python -m pytest -q -m sim
-uv run --locked ruff check evaluator benchmarks examples experiments search tests
+uv run --locked ruff check .
+uv run --locked ruff format --check .
 ```
 
 The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. [Search tests](tests/test_search.py) reconstruct the recorded requests, validate the programs, check ranking and simulate interruptions without any API calls. The second suite runs both warm-ups and all three hard tasks. It checks camera calibration, randomized layouts, motion, replay, video length, native horizons and the search driver. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.

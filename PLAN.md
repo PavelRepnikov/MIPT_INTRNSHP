@@ -1,6 +1,6 @@
 # Evolutionary discovery of robot motion planners
 
-Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–10 are complete.** The [first autonomous peg insertions](experiments/MECHANISM.md#what-the-model-discovered) came from three independent searches. [Inspect their programs and replays](experiments/results/discovery/insertions/index.html). The [registered study](study/README.md) is exploratory. [Step 10 results](report/results/README.md) are sealed under the [amended collection procedure](collection/README.md). Step 11 is in progress. See the [preflight review](docs/PREFLIGHT.md) and [incident log](study/DEVIATIONS.md).
+Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–11 are complete.** The [first autonomous peg insertions](experiments/MECHANISM.md#what-the-model-discovered) came from three independent searches. [Inspect their programs and replays](experiments/results/discovery/insertions/index.html). The [registered study](study/README.md) is exploratory. [Step 10 results](report/results/README.md) are sealed under the [amended collection procedure](collection/README.md). The [final paper](report/final.pdf) and [study explorer](report/results/index.html) report the matched comparisons. See the [preflight review](docs/PREFLIGHT.md), [incident log](study/DEVIATIONS.md) and [priorities for a new study](report/IMPROVEMENTS.md).
 
 **Follow-up on Step 8.** On [104 additional development layouts](experiments/TRANSFER.md) the frozen final leaders kept all 20 founder successes and gained 64. One [generated program](experiments/results/transfer/index.html#1116-16) went from 6 to 65 wins. This comparison uses different numbers of requests and leaves the matched-budget hypotheses open.
 
@@ -39,7 +39,7 @@ Measure ToolHang separately as a cross-simulator replication. Compare C with unr
 | 8. Test the mechanism | Complete | [24 independent searches and 18 paired parents](experiments/MECHANISM.md) under a [prospective plan](experiments/MECHANISM_PLAN.md). Neither permission recovered a failed layout. [Compare every edit](experiments/results/discovery/paired/index.html). |
 | 9. Preregister the main study | Complete | [Design and code freeze](docs/PROTOCOL.md#step-9-preregistration), [power and cost assessment](study/POWER.md) and [development rehearsal](study/README.md#rehearse-on-development-scenes) for 325 matched-budget searches. |
 | 10. Run the main study | Complete | [325 searches, selection receipts, held-out assignments and the three sealed archives](report/results/README.md) for the [five methods at matched budgets](docs/PROTOCOL.md#step-10-autonomous-search). |
-| 11. Analyze and report | [Development draft](report/development.pdf) | [Reproduce the registered estimates and diagnostic tables](report/REPRODUCTION.md) and [test a separate ranking change](report/ranking/README.md) on development layouts. |
+| 11. Analyze and report | Complete | [ICML-style report](report/final.pdf), [reproduction guide](report/REPRODUCTION.md), [matched searches](report/results/index.html), [paired peg replays](report/refit/index.html), [validation experiment](report/race/index.html) and [follow-up proposals](report/IMPROVEMENTS.md). |
 
 ## Benchmark selection
 
@@ -105,6 +105,6 @@ The [scene manifest](benchmarks/splits.json) reserves 8 search, 20 validation an
 
 - [x] Document the [literature](references/REVIEW.md), [task choices](#benchmark-selection), [sensor boundary](README.md#worker-boundary), [development results and replay commands](docs/RESULTS.md).
 - [x] Verify random redirection, paired edits, checkpoint selection and held-out evaluation on development fixtures before committing the main protocol.
-- [ ] Release seed lists, frozen settings, budgets, logs, discovered programs and representative success and failure videos. Verify installation, search, evaluation and replay from a clean checkout.
-- [ ] Rebuild figures from saved records and reconcile every success denominator, charged slot and cost.
-- [ ] Produce the ICML-style PDF with abstract, introduction, related work, method, experiments, discussion, conclusion and appendix. Include a pipeline diagram showing the evaluator boundary, learning curves, baseline and ablation tables, limitations and reproducibility details.
+- [x] Release [seeds and budgets](study/registration.json), [journals and programs](report/results/README.md), [success and failure videos](report/results/videos/index.json) and verify installation, recorded search decisions, evaluation and replay from a clean checkout.
+- [x] Rebuild [figures](report/main_figures.py) from saved records and reconcile [success denominators, charged slots and costs](report/REPRODUCTION.md).
+- [x] Produce the [ICML-style PDF](report/final.pdf) with abstract, introduction, related work, method, experiments, discussion, conclusion and appendix. Include a pipeline diagram showing the evaluator boundary, learning curves, baseline and ablation tables, limitations and reproducibility details.

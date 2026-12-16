@@ -4,6 +4,20 @@ Use the [locked installation](../README.md#install) and a full Git checkout with
 
 The [preflight review](../docs/PREFLIGHT.md), [registration](../study/registration.json), [collection procedure](../collection/README.md) and [incident history](../study/DEVIATIONS.md) describe what the experiment measures. The amended audit retains the registered journal, decisions and inference. [Amendment 1](../collection/amendment.py) checks differing lengths at runtime limits against the exact common physical trajectory. Running the historical unamended auditor on these data will stop at the second shared founder.
 
+## Start here
+
+The [paper](final.pdf), [study explorer](results/index.html), [paired peg replays](refit/index.html), [validation choices](race/index.html) and [next experiments](IMPROVEMENTS.md) open locally. For an offline audit after installing the dependencies, run the following at the project root.
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --locked --offline python -m report.release
+uv run --locked --offline python -m report.release --full
+```
+
+The first command after the export checks the registration, all registered estimates, the [retry audit](REPAIRS.md), video files, paired interventions, allocation decisions, static links in the five offline viewers and compressed archive parts. The second includes these checks and restores missing journals into the ignored `runs/` directory. It verifies existing journals against the parts in place and refuses to replace conflicting files. Start with a full clone when testing the published release. Reserve 35 GB of free space for the restoration and intermediate files. The [verifier](release.py) removes the model key from each child environment. Neither mode runs a policy, simulator or language model. The deeper check validates the archived repeatability evidence. It does not produce new executions.
+
+The commands below show the components separately. Each `restore` command assumes its destination is absent. Skip individual restore steps after `--full`. Keep output paths for new copies distinct from existing work. For a live simulator verification, use the separate replay commands below.
+
 ## What can be verified independently?
 
 | Evidence | Check | Limit |
@@ -16,7 +30,7 @@ The [preflight review](../docs/PREFLIGHT.md), [registration](../study/registrati
 
 ## Offline statistical check
 
-After publication, `report/results/registered` contains the frozen [tables and plots](../study/tables.py), `report/results/diagnostics` the descriptive analyses and `report/results/videos` the prespecified examples. Run at the repository root.
+`report/results/registered` contains the frozen [tables and plots](../study/tables.py), `report/results/diagnostics` the descriptive analyses and `report/results/videos` the prespecified examples. Run at the repository root.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -97,11 +111,11 @@ uv run --locked python -m report.rank_eval export --registered runs/main-report 
 uv run --locked python -m report.bundle pack development report/ranking/evidence --root runs/leader-check-v1
 ```
 
-The registration requires a clean checkout before live work. Keep unpublished archives in a separate checkout or ignored working directory until publication. Never let a regenerated figure, video or analysis overwrite the original journals.
+For the actual collection we wrote the archive parts under ignored paths in `runs/` and copied the verified files into the publication tree. The registration requires a clean checkout before live work. Keep unpublished archives in a separate checkout or ignored working directory until publication. Never let a regenerated figure, video or analysis overwrite the original journals.
 
 ## Inspect the original programs
 
-The [reader](explorer.py) uses the [template](explorer.html), registered tables, diagnostic tables, replays, supplementary development results and restored journal. Its local HTML file contains the program text for every retained executable source. It can be opened without a server or a network connection. Keep the videos and linked files beside it. In the paired search view, choose a slot and expand its evidence to see the action outcomes, changes, diagnoses, body and driver. Executable text in the page is displayed as data. Use the existing isolated worker for execution.
+The [reader](explorer.py) uses the [template](explorer.html), registered tables, diagnostic tables, [measured peg motions](results/mechanics/layouts.csv), replays, supplementary development results and restored journal. Its local HTML file contains the program text for every retained executable source. It can be opened without a server or a network connection. Keep the videos and linked files beside it. In the paired search view, choose a slot and expand its evidence to see the action outcomes, changes, diagnoses, body and driver. The [single geometry switch](results/index.html?task=peg&pair=CB&run=6&slot=5) opens both sets of slot details. For each of the 407 placement-eligible peg edits the first request displays motion measurements from its parent and last attempt, which may include retries. The ordinary evidence table above it always shows the current slot. Executable text in the page is displayed as data. Use the existing isolated worker for execution.
 
 Verify the published page after restoring the journal. Drop `--verify` to build a copy in a new results directory.
 
@@ -125,6 +139,54 @@ uv run --locked python -m report.peg_edits report/results/mechanics --verify
 uv run --locked python -m report.peg_edits runs/mechanics-copy
 diff -qr report/results/mechanics runs/mechanics-copy
 ```
+
+## What can the wrist camera tell the agent at placement?
+
+The [signal audit](PEG_SIGNAL.md) covers every parent of a phase-only peg placement request. It uses the public frame before the first placement command. It compares two estimates against physical measurements taken after the actions were fixed. Read the [comparison and repeated-motion sensitivity](PEG_RESULTS.md), [per-parent results](results/peg-signal/parents.csv) and [full breakdown](results/peg-signal/summary.json).
+
+Use the first command for the offline check with the restored journal. The other commands require the simulator. The CSVs exclude timing so they can be compared directly.
+
+```bash
+uv run --locked python -m report.peg_signal report/results/peg-signal --verify
+uv run --locked python -m report.peg_signal runs/signal-copy --cache runs/signal-cache
+diff -u report/results/peg-signal/layouts.csv runs/signal-copy/layouts.csv
+```
+
+## Did the frame stay in the gripper?
+
+The [measurement plan](TOOL_LIFTS.md) and [results](TOOL_RESULTS.md) cover every native frame lift during ToolHang search. The [replay](tool_lifts.py) checks the original observations at reset, physical state after every action, public diagnosis and task outcome. Native positions measure retention and the distance from the tip to the offset stand tube. The code cross-checks the four wall tops against the rotated design offset. A [simulator test](../tests/test_tool_lifts.py) also checks the visual rim.
+
+After restoring the main journal, recompute summaries from the [released measurements](results/tool-lifts/summary.json) without the GPU.
+
+```bash
+uv run --locked python -m report.tool_lifts report/results/tool-lifts --verify
+```
+
+To measure the streams again, replay the fixed actions with a fresh cache. Timings can differ. The auxiliary probes do not write to the original journals.
+
+```bash
+uv run --locked python -m report.tool_lifts runs/frames-copy --cache runs/frames-cache
+diff -u report/results/tool-lifts/streams.csv runs/frames-copy/streams.csv
+```
+
+## Does the progress cue identify the right object?
+
+We fixed the [signal comparison](cues/README.md) after measuring lifts and counting generic monitor events in the search journal. [Tentative motion](frame_cues.py) requires a pair of checks using the same grip. The first public cue and first native lift are different timestamps. The [replay check](cue_replay.py) compares both, keeps unsuccessful pickups and verifies the original progress monitor on each stream. The [ranking rule](cue_eval.py) counts cues on valid search episodes only. The [interactive timeline](cues/index.html) links every positive stream back to the original measurements. The [five example clips](cues/CASES.md) show extremes chosen after observing the main search. The generator replays the saved commands on the original layouts without running another policy.
+
+Run `uv run --locked python -m report.check_cues` to count the signals and reconstruct the paired results from the compressed tick samples and the public tables. The viewer command also runs [this independent calculation](check_cues.py) and checks the clocks, video hashes, sources and second measurement of each lift.
+
+After restoring the main journal, the following commands reproduce the search ranking and verify all new panel outcomes from archived observations. The last command also runs the search check. These steps require no simulator.
+
+```bash
+uv run --locked python -m report.cue_view --verify
+uv run --locked python -m report.cue_cases report/cues/videos --verify
+uv run --locked python -m report.cue_plan verify
+uv run --locked python -m report.cue_eval search --verify --output report/cues/search
+uv run --locked python -m report.bundle restore report/cues/evidence runs/frame-cues-v1 --development
+uv run --locked python -m report.cue_eval panel --verify --output report/cues/results
+```
+
+The original collection first ran `uv run --locked python -m report.cue_eval search --cache runs/cue-search-cache --output runs/cue-search` and published the search measurements and choices together. Only then did `uv run --locked python -m report.cue_eval run` execute each distinct program on the new development panel. The separate replay used `uv run --locked python -m report.cue_eval panel --cache runs/cue-panel-cache --output runs/cue-results`. A new measurement needs its own output path and cache. Replaying a trajectory never grants another execution to a failed policy. Render the examples with `uv run --locked python -m report.cue_cases runs/cue-videos` in a clean checkout after restoring the main journal. The archive command is `uv run --locked python -m report.bundle pack development report/cues/evidence --root runs/frame-cues-v1`.
 
 ## Separate missing capability from rare activation
 
@@ -235,6 +297,39 @@ Within each stage, group the original executions by task, program hash and scene
 
 The [fingerprint](replay.py) includes actions, state digests, public input hash, task events, success, failures, policy identity and diagnostics. It excludes elapsed time and the raw capture fields before public frame matching. For differences, separately count exact common prefixes ending at a resource limit under [Amendment 1](../collection/amendment.py), other mismatches and changed native outcomes. Preserve all such comparisons even if another member of the group is an exact match.
 
+**All 67,735 native results matched.** The [verification record](results/replica/summary.json) covers 33,439 distinct inputs and 6,948,022 new actions over 4.82 active hours. Matching the saved public reset required rounding in 75 inputs. The 67,379 exact comparisons include every peg record. All 356 exceptions met the runtime rule. These involved 214 distinct inputs. The 236 kit and 120 ToolHang differences include 102 cases where the original reached its horizon and the new worker exited earlier. In the other 254 cases both workers exited with an error. The original timing and failure categories remain part of the evidence. A change in the failure signal could affect subsequent edits in a new search.
+
+**Which model inputs were exposed?** In search, 158 differing executions occurred in 46 proposal slots across 25 jobs. We matched a slot to each subsequent request that showed its trial results, using the [anchor retained across repairs](../search/engine.py). We checked the recorded feedback in those requests. All 33 requests were live. They came from eight searches in two matched groups, 22 requests in kit repetition 3 and 11 in ToolHang repetition 5. Four requests in unrestricted kit search contained a difference in the type of failure. Even when a failure stays the same, a change in the step count can change the prompt. This calculation holds the original choice of parent fixed.
+
+<details>
+<summary>Count affected search slots, jobs, later requests and their jobs</summary>
+
+```bash
+uv run --locked python - <<'PY'
+import csv, json
+from pathlib import Path
+root = Path("report/results")
+data = json.loads((root / "replica/summary.json").read_text())
+with (root / "registered/proposals.csv").open() as source:
+    proposals = list(csv.DictReader(source))
+for outcome_only in (False, True):
+    parents = set()
+    for row in data["mismatches"]:
+        if not row["record"].startswith("search/"):
+            continue
+        if outcome_only and row["original_outcome"] == row["replay_outcome"]:
+            continue
+        _, task, seed, method, _, slot, _ = row["record"].split("/")
+        parents.add((f"{task}/{seed}/{method}", int(slot)))
+    uses = [p for p in proposals if (p["job"], int(p["anchor"] or 0)) in parents]
+    print(len(parents), len({j for j, _ in parents}), len(uses), len({p["job"] for p in uses}))
+PY
+```
+
+The first line includes every mismatch and gives `46 25 33 8`. The second keeps only changes to the outcome category and gives `5 4 4 1`.
+
+</details>
+
 The compressed file holds each new fingerprint, input key and number of rounded reset channels. A matching fingerprint refers to the first archived reference. Otherwise the file includes the entire new trial. After restoring the study, verify the release without a simulator.
 
 ```bash
@@ -248,3 +343,115 @@ uv run --locked python -m report.replica collect runs/repeat-cache --registered 
 uv run --locked python -m report.replica export runs/repeat-cache --registered report/results/registered --output runs/repeat-copy
 uv run --locked python -m report.replica verify runs/repeat-copy --registered report/results/registered
 ```
+
+## Which measurements do the generated programs use?
+
+The [development plan](refit/README.md) specifies the byte-level intervention and the parent comparisons. The [case rule](refit/CASES.md) fixes the examples. The quick audit reconstitutes contrasts from the trial rows, checks the program masks, recomputes the example selection and checks clip hashes, source identity, frame count and duration. The full audit also derives every action prefix and metadata field from the restored journal.
+
+```bash
+uv run --locked python -m report.refit_view --verify
+uv run --locked python -m report.bundle restore report/refit/evidence runs/peg-refit-v1 --development
+uv run --locked python -m report.refit_plan verify
+uv run --locked python -m report.refit_eval export --output runs/refit-copy
+diff -qr report/refit/results runs/refit-copy
+uv run --locked python -m report.refit_cases report/refit/videos --verify
+```
+
+For the initial data collection we used `uv run --locked python -m report.refit_eval run`, then exported the tables. The original video command was `uv run --locked python -m report.refit_cases runs/refit-videos`. Repeating the latter to a fresh directory replays commands in the simulator. The packaging command is `uv run --locked python -m report.bundle pack development report/refit/evidence --root runs/peg-refit-v1`. Generate the local page once in a new publication directory with `uv run --locked python -m report.refit_view --root PATH`, where `PATH` contains the plan, results and videos.
+
+## Check the camera estimates without rerunning the robots
+
+The [camera diagnostic](KIT_DIAGNOSIS.md) reads stored RGB-D and joint frames and recomputes fits with both cameras, the base only and the wrist only. Board geometry is used only to score the returned measurements. See the [coordinate correction](KIT_AXES.md) and [collision-box tests](../tests/test_target_check.py). After restoring the two supplementary journals, run
+
+```bash
+uv run --locked python -m report.target_check routing runs/route-camera-copy
+diff -qr report/routing/targets runs/route-camera-copy
+uv run --locked python -m report.target_check race runs/race-camera-copy
+diff -qr report/race/targets runs/race-camera-copy
+```
+
+## Does validation miss stronger programs?
+
+The [validation experiment](race/README.md) fixes two screening folds per archive. [An independent check](check_race.py) reconstructs all 960 allocation records with separate code, including repeated leaders and final ties. It checks all 1,000 evaluated proposals and 240 checkpoint identities against the original tables. Each fold chooses a single program for all 20 assessment layouts. Maximum is an optimistic diagnostic using the assessment half.
+
+```bash
+uv run --locked python -m report.check_race
+uv run --locked python -m report.race_order report/race/orders --verify
+uv run --locked python -m report.race_view --verify
+uv run --locked python -m report.bundle restore report/race/evidence runs/archive-race-v1 --development
+uv run --locked python -m report.race_plan verify
+uv run --locked python -m report.race_eval export --output runs/race-copy
+diff -qr report/race/results runs/race-copy
+```
+
+The original collection command is `uv run --locked python -m report.race_eval run`. The archive command is `uv run --locked python -m report.bundle pack development report/race/evidence --root runs/archive-race-v1`. No development run revises a primary score.
+
+The [post hoc order analysis](race/ORDER.md) uses only the released trials and proposal tables. Its [exact calculation](race_order.py) counts possible selections with integer weights and checks the published ordering against the recorded choices. Recompute the [240 decision probabilities](race/orders/decisions.csv) and [distribution over 10,000 shared reshuffles](race/orders/summary.json) with `uv run --locked python -m report.race_order runs/order-copy`. The [viewer](race/index.html?run=24&orders=1) also recalculates both before rendering. The exact mean is conditional on the original screening and assessment halves.
+
+## Do the choices transfer to fresh starts?
+
+The [transfer plan](portability/README.md) binds every feasible choice to the published screening record before any further assessment. The [720 decisions](portability/results/decisions.csv) share 143 distinct programs. The [analysis](portability_eval.py) retains both choices for every search and follows all 120 searches. The [results](portability/RESULTS.md) distinguish individual successes from the effect of replacing a screening rule. Neither a different layout order nor the retrospective maximum can choose a program here.
+
+The first two checks need the full Git history and public tables. The last three commands also require the restored main journal.
+
+```bash
+uv run --locked python -m report.portability_plan verify
+uv run --locked python -m report.portability_eval verify --output report/portability/results
+uv run --locked python -m report.bundle restore report/portability/evidence runs/selection-transfer-v1 --development
+uv run --locked python -m report.portability_eval export --output runs/portability-copy
+diff -qr report/portability/results runs/portability-copy
+```
+
+The collection command was `uv run --locked python -m report.portability_eval run`. We used `uv run --locked python -m report.bundle pack development report/portability/evidence --root runs/selection-transfer-v1` to archive the journal. Both screening folds and all rules use the same physical execution whenever they chose the same program for a layout. Treating every use of a score as a new independent observation would exaggerate precision.
+
+## Should the agent edit after the three founders?
+
+Check the [60 locked decisions](branch/choices.csv) and the [allocation results](branch/RESULTS.md) from a full clone. Both checks use the published tables, without new simulations or queries.
+
+```bash
+uv run --locked python -m report.branch_plan verify
+uv run --locked python -m report.branch_eval --verify
+```
+
+The first command reconstructs the decisions from the public placement counts of the first three slots and verifies the publication history. The second requires that the decisions were committed before the transfer results. It recomputes the transfer scores, matches the two available continuations and counts every way to assign the same number of phase continuations within each task. The [checks on small examples](../tests/test_branch_eval.py) compare the counts with exhaustive enumeration. To write a separate copy of the results use `uv run --locked python -m report.branch_eval runs/new-branch`. All positions are reuses of the preceding transfer experiment.
+
+## Check calibration and the proposed feedback
+
+The [calibration check](feedback/RESULTS.md) compares a new wrist observation with a constant adjustment estimated from the same program's **other** measured search starts. [Public feedback](entry_feedback.py) accepts only a tick, a constrained observation status and the two estimated offsets. The [scorer](feedback_check.py) adds the reference when computing errors. The first verification uses the published samples. The second requires the restored main search journal, inserts the text into copies of the original request bodies and checks the serialized byte counts. Both are offline.
+
+```bash
+uv run --locked python -m report.feedback_check --verify
+uv run --locked python -m report.feedback_check --verify --journal
+```
+
+## Check the illustrative pilot budget
+
+The [design calculation](next/RESULTS.md) uses the published peg development trials. Run `uv run --locked python -m report.next_budget --verify` to recover both paired outcome matrices, the alternative treatment of the single missing trial, all allocation and variance estimates and the [interactive calculator](next/results/index.html). To export them to a new directory use `uv run --locked python -m report.next_budget runs/new-budget`. No model or simulator is needed.
+
+## Does the held-peg estimate help outside the selected programs?
+
+The [archive extension](uptake/README.md) includes all 502 evaluated proposals from B and E on peg insertion. The [complete results](uptake/RESULTS.md) distinguish the number of proposals with a direct call from the number of independent searches with one. To inspect an archive, open the [validation viewer](race/index.html?run=17&measurement=1) and expand the placement comparison beneath the ten slots. It combines both halves. No masked score is used to screen candidates.
+
+The quick check uses the two published tables. After restoring the main and validation experiment journals above, the remaining commands audit all unmodified records, public reset identities, masked sources and the common physical prefix before any change in commands.
+
+```bash
+uv run --locked python -m report.uptake_eval verify --output report/uptake/results
+uv run --locked python -m report.bundle restore report/uptake/evidence runs/peg-uptake-v1 --development
+uv run --locked python -m report.uptake_plan verify
+uv run --locked python -m report.uptake_eval export --output runs/uptake-copy
+diff -qr report/uptake/results runs/uptake-copy
+```
+
+The original collection command is `uv run --locked python -m report.uptake_eval run` and the archive command is `uv run --locked python -m report.bundle pack development report/uptake/evidence --root runs/peg-uptake-v1`. The 4,320 additional assignments hide the held-peg estimate during placement only. The 17,080 original executions used for pairing belong to the validation experiment and must not be added again to the simulator cost.
+
+## Rebuild the ICML-style report
+
+Use the [locked project environment](../README.md#install) and [Tectonic](https://tectonic-typesetting.github.io/) on `PATH`. The publication build uses version 0.17.0, the SHA-256 checked [ICML 2025 archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip), and a fixed PDF build epoch. The timestamp is the publication of the last data table in `82dbef5` (16 December 2026 at 12:09:07 UTC). Keep the final document unchanged by choosing a separate output.
+
+```bash
+uv run --locked python -m report.paper --output runs/paper-copy.pdf
+```
+
+The repository [overview](results/overview.png) shows all 325 searches using the paper's per-search figure. Recreate it after verifying the registered estimates with `uv run --locked python -m report.main_figures runs/overview.png`.
+
+The first PDF build downloads the style and any missing TeX resources. With cached fonts and packages, add `--style path/to/icml2025.zip` for an offline build. The [builder](paper.py) reads the published tables, verifies their inputs, creates the figures in a temporary directory, runs Tectonic and checks its log for missing references, glyphs and overflow. The paper needs the released evidence tables and films, without the restored simulator journals. [Development paper build instructions](README.md) refer to the earlier development-only draft.

@@ -1,8 +1,52 @@
-# Development report
+# Which Robot Programs Transfer?
 
-[Read the paper](development.pdf) · [Watch the autonomous insertions](../experiments/results/discovery/insertions/index.html) · [Inspect paired edits](../experiments/results/discovery/paired/index.html) · [Videos and tables](../experiments/results/)
+[Final ICML-style paper](final.pdf) · [Browse 325 searches](results/index.html) · [Peg measurement comparison](refit/index.html) · [Validation decisions](race/index.html) · [Reproduce the results](REPRODUCTION.md)
 
-This is a draft research report for the [MIPT assignment](../test_task_evolve%20%283%29.pdf). It separates [autonomous DeepSeek search](../experiments/MECHANISM.md) from [controlled changes to one generated controller](../experiments/HOUSING.md), [numerical evolution](../experiments/NUMERIC.md), [single edits](../experiments/EDITS.md) and a [second look at the opening](../experiments/REOBSERVATION.md). All experiments used development layouts. Appendix H presents the [registered exploratory comparison](../docs/PROTOCOL.md#step-9-preregistration) of whole searches and the [power analysis](../study/POWER.md). It contains no main-study observations.
+The [main study](results/README.md) tested whether estimated clearance can tell a coding agent when to change its grasp. The geometry and phase-only methods each averaged 2.45% on unseen ManiSkill layouts. They differed by a geometry-directed edit in one search. Four selected placement changes supplied almost all phase-only peg wins. Fresh sampling performed better on kits and no program completed ToolHang.
+
+## How to read the release
+
+| Question | Where to look |
+|---|---|
+| Which results were fixed in advance? | [Protocol](../docs/PROTOCOL.md), [preregistration](../study/registration.json), [selection before testing](../study/selection.json) and [amendment log](../study/DEVIATIONS.md) |
+| What did the model generate? | [Matched search explorer](results/index.html), [proposal table](results/registered/proposals.csv) and [sealed response archive](results/evidence/search.json) |
+| How well did it generalize? | [All registered effects](results/registered/summary.json), [validation curves](results/registered/curves.svg), [held-out assignments](results/registered/panels.csv) and [video index](results/videos/index.json) |
+| Did the search reach the proposed mechanism? | [Opportunity counts](results/bottlenecks/summary.json), [edit decisions](results/diagnostics/decisions.csv) and [physical changes](results/mechanics/summary.json) |
+| How accurately can the robot measure the held peg? | [Pre-placement results](PEG_RESULTS.md), [estimate errors](results/peg-signal/summary.json) and [observations by source](results/peg-signal/parents.csv) |
+| Would a fixed offset suffice? | [Calibration across starts and a feedback prototype](feedback/RESULTS.md) |
+| What did the retries accomplish? | [Retry audit](REPAIRS.md), [proposal histories](results/repairs/attempts.csv) and [totals by attempt](results/repairs/summary.csv) |
+| Could interruptions or replays change the interpretation? | [Sensitivity](results/interruptions/contrasts.csv), [recurrence](results/overlap/summary.json), [serial checks](results/serial/summary.csv) and [all recorded inputs](results/replica/summary.json) |
+| Is the bottleneck discovery or selection? | [Leader tie break](ranking/README.md), [screening the archive](race/index.html) and [the effect on new starts](portability/RESULTS.md) |
+| Do discarded programs use the held-peg measurement? | [Measurement comparison across 502 proposals](uptake/RESULTS.md) and [slot-level comparison](race/index.html?run=17&measurement=1) |
+| Which observations matter? | [Paired peg videos](refit/index.html), [kit failure warnings](FRAMES.md), [unseen faults](results/frame-transfer/summary.csv), [backup selection](routing/RESULTS.md), [frame retention](TOOL_RESULTS.md) and [frame recognition](cues/index.html) |
+| Which searches deserve seven more edits? | [Decisions from the first three programs](branch/RESULTS.md) and [the rule chosen in advance](branch/README.md) |
+| How many searches and how many starts? | [Allocation comparison](next/RESULTS.md) and [interactive calculator](next/results/index.html) |
+| What should change next? | [Priorities, tests and a proposal for a fresh comparison](IMPROVEMENTS.md) |
+
+## How much work did the follow-ups require?
+
+These comparisons reuse programs generated in the main study. They made **zero additional model requests**. The [main budget](results/README.md) is separate. A failed attempt uses its assignment. Recorded command counts exclude interruptions with no saved trajectory.
+
+| Development experiment | Assigned | Recorded | Lost | Recorded commands | Active hours |
+|---|---:|---:|---:|---:|---:|
+| [Leader tie break](ranking/results/summary.json) | 1,220 | 1,217 | 3 | 192,080 | 0.24 |
+| [Kit backups](routing/results/summary.json) | 2,400 | 2,400 | 0 | 423,088 | 0.44 |
+| [Selected peg programs](refit/results/summary.json) | 8,316 | 8,315 | 1 | 820,043 | 0.87 |
+| [Wider validation](race/results/summary.json) | 34,200 | 34,200 | 0 | 4,863,268 | 4.27 |
+| [All peg proposals](uptake/results/summary.json) | 4,320 | 4,320 | 0 | 428,396 | 0.39 |
+| [ToolHang recognition](cues/results/summary.json) | 1,780 | 1,780 | 0 | 1,780,000 | 0.93 |
+| [Selected programs on new starts](portability/results/summary.json) | 28,600 | 28,600 | 0 | 4,383,725 | 4.16 |
+| **Total** | 80,836 | 80,832 | 4 | 12,890,600 | 11.30 |
+
+Wider validation supplied the original peg executions for the comparison across all proposals. The 4,320 extra assignments tested masked versions of the same programs. A repeated choice in multiple comparisons costs one physical execution for that program and layout. The [full replay](REPRODUCTION.md#check-every-distinct-recorded-input) took a further 4.82 active hours. The table excludes verification, film rendering and analysis. The [release check](release.py) reconstructs the totals from the sealed journals' summaries.
+
+Use the [verification guide](REPRODUCTION.md) for the final paper and evidence. The following sections preserve the earlier development-only study and its reconstruction commands.
+
+## Development report
+
+[Read the development paper](development.pdf) · [Watch the autonomous insertions](../experiments/results/discovery/insertions/index.html) · [Inspect paired edits](../experiments/results/discovery/paired/index.html) · [Videos and tables](../experiments/results/)
+
+This earlier draft covers development work for the [MIPT assignment](../test_task_evolve%20%283%29.pdf). It separates [autonomous DeepSeek search](../experiments/MECHANISM.md) from [controlled changes to one generated controller](../experiments/HOUSING.md), [numerical evolution](../experiments/NUMERIC.md), [single edits](../experiments/EDITS.md) and a [second look at the opening](../experiments/REOBSERVATION.md). All experiments used development layouts. Appendix H presents the [registered exploratory comparison](../docs/PROTOCOL.md#step-9-preregistration) of whole searches and the [power analysis](../study/POWER.md). It contains no main-study observations.
 
 ## Verify the numbers without simulation
 
