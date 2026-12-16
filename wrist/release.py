@@ -23,7 +23,7 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    from . import deployment_results, geometry
+    from . import deployment_results, geometry, retries
 
     totals = {
         **check.check(root),
@@ -60,6 +60,7 @@ def portable(root):
             policy == "candidate:" + hashlib.sha256((source + DRIVER).encode()).hexdigest(),
             "viewer source",
         )
+    totals.update(retries.portable(root, data["sources"]))
     for s in check.read(root / "results" / "slots.csv"):
         job = data["groups"][int(s["rep"]) - 1][s["arm"]]
         slot = job["slots"][int(s["slot"]) - 1]
@@ -135,6 +136,7 @@ def full():
         probe,
         protocol,
         reproduce,
+        retries,
         runner,
         screening,
         tabulate,
@@ -181,6 +183,7 @@ def full():
         pooling.export(results / "slots.csv", tmp / "archive" / "programs.csv", tmp / "pooling")
         screening.export(tmp / "archive" / "trials.csv", tmp / "screening")
         mechanism.export(HERE, tmp / "mechanism")
+        retries.export(tmp / "retries")
         for name in (
             "detail",
             "allocation",
@@ -188,6 +191,7 @@ def full():
             "archive",
             "pooling",
             "mechanism",
+            "retries",
             "screening",
             "deployment",
         ):
