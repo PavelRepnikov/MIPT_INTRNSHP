@@ -50,10 +50,23 @@ def test_render_all_ties_and_constant_zero_curves(tmp_path):
     }
     zero = {"effect_pp": 0, "student_95_pp": None, "group_pp": [0] * 12}
     tests = {"primary": zero, "secondary": zero}
+    records = [
+        {
+            "rep": str(i + 1),
+            "counts": ["0", "", str(3 if b == "W" else 0)],
+            "branch": b,
+            "W": "0",
+            "E": str(int(i == 3)),
+            "wins": "1",
+            "deployed": i == 3,
+        }
+        for i, b in enumerate("WEWE")
+    ]
+    assignments = ["EEWW", "EWEW", "EWWE", "WEEW", "WEWE", "WWEE"]
     save(
         tmp_path,
         {
-            "example": (figures.example, ()),
+            "example": (figures.example, (records, assignments)),
             "effects": (figures.effects, (groups, tests)),
             "efficiency": (figures.discovery, (curves, methods)),
         },

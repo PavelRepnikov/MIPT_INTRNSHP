@@ -17,8 +17,13 @@ WARM = "#f6e8df"
 GREY = "#536c7d"
 
 
-def example():
-    """A fully specified toy quartet to explain selection without any study results."""
+def example(records, assignments):
+    """Show the actual founder evidence and both continuation scores for one group."""
+    if len(records) != 4 or len(assignments) != 6:
+        raise ValueError("Illustrate a group with two W decisions")
+    rule = "".join(r["branch"] for r in records)
+    if rule not in assignments or sum(r["deployed"] for r in records) != 1:
+        raise ValueError("Illustrate a unique winner and its matched assignments")
     fig = Figure(figsize=(WIDTH, 1.56))
     ax = fig.add_axes((0, 0, 1, 1), xlim=(0, 480), ylim=(0, 111))
     ax.axis("off")
@@ -58,47 +63,51 @@ def example():
 
     for x, title, sub in (
         (53, "1. Observe founders", "Arrivals in 8 starts"),
-        (161, "2. Continue both", "Seven more slots"),
-        (286, "3. Keep the quota", "All six assignments"),
-        (417, "4. Choose one", "Validation wins"),
+        (161, "2. Run both", "Validation wins in 20"),
+        (284, "3. Keep the quota", "All six assignments"),
+        (416, "4. Select once", "Validation → test wins"),
     ):
         label(x, 104, title, size=7.6, weight="bold")
         label(x, 91, sub, SLATE)
     for x in (108, 214, 349):
         ax.plot([x, x], [10, 107], color=LINE, lw=0.6)
-    for i, counts in enumerate(((0, 2, 1), (1, 1, 1), (3, 0, 0), (1, 0, 0))):
+    for i, record in enumerate(records):
         y = 76 - 17 * i
-        label(8, y, "ABCD"[i], SLATE, weight="bold")
-        for j, k in enumerate(counts):
-            box(25 + 16 * j, y, 14, 13, LIGHT if k >= 2 else "#eef1f1")
+        label(8, y, record["rep"], SLATE, weight="bold")
+        for j, k in enumerate(record["counts"]):
+            reached = bool(k) and int(k) >= 2
+            box(25 + 16 * j, y, 14, 13, LIGHT if reached else "#eef1f1")
             label(
                 25 + 16 * j,
                 y,
-                str(k),
-                TEAL if k >= 2 else SLATE,
-                weight="bold" if k >= 2 else "normal",
+                k or "–",
+                TEAL if reached else SLATE,
+                weight="bold" if reached else "normal",
             )
         arrow(70, y, 81)
-        letter(94, y, "WEWE"[i])
-        letter(133, y, "W")
-        letter(188, y, "E")
-        label(160, y, "and", SLATE, 6.8)
-        x = 366 + 28 * i
-        label(x, 76, "ABCD"[i], SLATE, weight="bold")
-        letter(x, 60, "WEWE"[i])
-        label(x, 43, str([0, 1, 1, 0][i]), INK, 8, weight="bold")
-        label(x, 25, ("0", "½", "½", "0")[i], TEAL if i in (1, 2) else SLATE, 9)
-    for j, bits in enumerate(("WWEE", "WEWE", "WEEW", "EWWE", "EWEW", "EEWW")):
-        x, y = 228 + 64 * (j // 3), 71 - 21 * (j % 3)
-        if bits == "WEWE":
-            box(x + 22.5, y, 63, 17, TEAL)
+        letter(94, y, record["branch"])
+        for x, key in ((127, "W"), (177, "E")):
+            letter(x, y, key)
+            label(x + 16, y, record[key], size=7.6, weight="bold")
+        if record["deployed"]:
+            box(415, y, 116, 16, LIGHT)
+        label(366, y, record["rep"], SLATE, weight="bold")
+        letter(387, y, record["branch"])
+        label(415, y, record[record["branch"]], size=7.6, weight="bold")
+        arrow(426, y, 442)
+        label(457, y, record["wins"], size=7.6, weight="bold")
+    for j, bits in enumerate(assignments):
+        x, y = 227 + 67 * (j // 3), 71 - 21 * (j % 3)
+        if bits == rule:
+            box(x + 21.75, y, 61, 17, TEAL)
         for k, b in enumerate(bits):
-            letter(x + 15 * k, y, b)
+            letter(x + 14.5 * k, y, b)
+    winner = next(r["rep"] for r in records if r["deployed"])
     for x, s in (
         (53, "Any one count ≥ 2"),
         (161, "W edits · E draws"),
-        (285, "The rule picks WEWE"),
-        (417, "Deployment chance"),
+        (285, "The rule picks " + rule),
+        (417, f"Deploy set {winner}"),
     ):
         label(x, 7, s, SLATE, 6.8)
     return fig
@@ -153,6 +162,23 @@ def effects(groups, contrasts):
             c = TEAL if x > 0 else RUST if x < 0 else GREY
             ax.plot([0, x], [yi, yi], lw=1.25, color=c)
             ax.plot(x, yi, marker="o" if x else "s", color=c, markersize=3.9 if x else 3.1)
+            if x:
+                left = (x > 0) == (abs(x) > 0.69 * bound)
+                ax.annotate(
+                    f"{x:+.2f}".replace("-", "−"),
+                    (x, yi),
+                    xytext=(-5 if left else 5, 0),
+                    textcoords="offset points",
+                    va="center",
+                    ha="right" if left else "left",
+                    fontsize=6.7,
+                    color=c,
+                    bbox={
+                        "facecolor": "#f2f5f4" if yi % 2 else "white",
+                        "pad": 0.35,
+                        "edgecolor": "none",
+                    },
+                )
         interval = result["student_95_pp"]
         if interval:
             ax.plot(interval, [-0.18, -0.18], "|-", lw=1.25, color=INK, markersize=5)
@@ -189,8 +215,19 @@ def discovery(curves, methods):
     a.set_xlim(0, 82)
     a.set_xticks([0, 8, 24, 40, 56, 72, 80])
     a.set_ylim(0, max(1, a.get_ylim()[1] * 1.23))
-    a.yaxis.set_major_locator(MaxNLocator(nbins=5, min_n_ticks=3))
-    a.legend(loc="upper left", ncol=2, frameon=False, borderpad=0, fontsize=6.8, columnspacing=1.2)
+    a.yaxis.set_major_locator(MaxNLocator(nbins=4, min_n_ticks=3, steps=(1, 2, 5, 10)))
+    a.legend(
+        loc="upper left",
+        ncol=2,
+        frameon=True,
+        edgecolor="none",
+        facecolor="white",
+        framealpha=1,
+        borderaxespad=0.1,
+        borderpad=0.28,
+        fontsize=6.8,
+        columnspacing=1.2,
+    )
     a.set_xlabel("Charged search positions per branch", labelpad=4)
     a.grid(axis="y", lw=0.5, color=LINE)
     b.set_title("B   Assessment success (%)", loc="left", weight="bold", fontsize=8.2, pad=13)
@@ -235,8 +272,12 @@ def discovery(curves, methods):
         handles=handles,
         ncol=3,
         loc="upper left",
-        frameon=False,
-        borderpad=0,
+        frameon=True,
+        edgecolor="none",
+        facecolor="white",
+        framealpha=1,
+        borderaxespad=0.1,
+        borderpad=0.28,
         columnspacing=0.7,
         handletextpad=0.1,
         fontsize=6.7,
