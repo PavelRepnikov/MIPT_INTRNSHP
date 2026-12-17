@@ -20,10 +20,13 @@ uv run --locked --offline python -m quartet.release
 uv run --locked --offline python -m quartet.calibrate
 uv run --locked --offline python -m quartet.regroup
 uv run --locked --offline python -m quartet.diagnose --verify
+uv run --locked --offline python -m quartet.prompt_audit
 uv run --locked --offline python -m pytest -q tests/test_quartet*.py
 ```
 
 The [calibration](calibration/README.md) uses only the prior experiment. The [descriptive checks](DIAGNOSTICS.md) and [exploratory tie rule](ties/PLAN.md) are separate from the [registered estimates](metrics.py).
+
+The [drafting audit](drafts/README.md) uses all three studies' search records. It verifies the prompts, matches one recorded provider request per fresh slot and recalculates both the call table and the per-study counts. The command also reconstructs an unsent reminder locally.
 
 The [grouping sensitivity](regroup.json) calculates what changes if only the group membership varies in each observed study. It follows the [post-result plan](FOLLOWUP.md) and checks the earlier estimates and all new original groups. The [small examples](../tests/test_quartet_regroup.py) compare the exact formula with every possible partition of eight and twelve founder sets.
 
