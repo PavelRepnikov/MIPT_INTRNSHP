@@ -134,8 +134,20 @@ def analyze(root):
     risk = {
         f"{rule}_{k}": distribution(rows, outcomes, k, rule)
         for k in (1, 4)
-        for rule in ("wrist_rule", "wrist_random", "fresh", "wrist")
+        for rule in (
+            "wrist_rule",
+            "wrist_random",
+            "fresh",
+            "wrist",
+            "phase_rule",
+            "phase_random",
+            "phase",
+        )
     }
+    for group in json.loads((folder / "results/summary.json").read_text())["budgets"]:
+        for name, method in group["methods"].items():
+            stats = risk[f"{name}_{group['searches']}"]
+            require(abs(stats["rate"] - method["rate"]) < 1e-12, "marginal transfer rate")
     branches = ("fresh", "wrist")
     lookup = {(r["rep"], r["arm"]): r for r in rows}
     pairs = [[lookup[i, arm] for arm in branches] for i in range(1, 41)]

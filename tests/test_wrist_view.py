@@ -82,3 +82,40 @@ def test_invalid_proposal_shows_just_the_diagnostic_and_extra_paragraph(tmp_path
     row["request"] = "changed"
     with pytest.raises(ValueError, match="Different request"):
         view.attach_source(tmp_path, row, {})
+
+
+def test_initial_placement_commands_and_public_arrivals_are_different(tmp_path):
+    from wrist.release import founders
+
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/samples.csv").write_text(
+        "job,slot,tick\nW1,1,0\nW1,1,4\nW1,1,\nW1,2,2\nW1,2,3\n"
+    )
+    row = {
+        "rep": 1,
+        "arm": "wrist",
+        "edit_arrivals": [0, None, 1],
+        "choice": "fresh",
+        "mismatch": False,
+    }
+    (tmp_path / "allocation").mkdir()
+    logs.write(tmp_path / "allocation/choices.json", {"choices": [row]})
+    slots = [
+        {"status": "evaluated", "samples": {"a": [0], "b": [4], "c": [None]}},
+        {"status": "failed", "samples": {"a": [2], "b": [3]}},
+        {"status": "evaluated", "samples": {}},
+    ]
+    gate = {"arrivals": row["edit_arrivals"], "choice": "fresh", "mismatch": False}
+    groups = [{"wrist": {"key": "W1", "slots": slots, "gate": gate}}]
+    assert founders(tmp_path, groups) == {
+        "founder_place_commands": 1,
+        "founder_arrivals": 0,
+        "founder_commands_only": 1,
+    }
+    slots[0]["samples"]["a"] = [None]
+    with pytest.raises(ValueError, match="commands"):
+        founders(tmp_path, groups)
+    slots[0]["samples"]["a"] = [0]
+    gate["choice"] = "wrist"
+    with pytest.raises(ValueError, match="allocation"):
+        founders(tmp_path, groups)
