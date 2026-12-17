@@ -15,7 +15,7 @@ from experiments import records
 from report import release, standalone
 from search import logs
 
-from . import changes, check, collect, evidence, export, movies, rawcheck, replay, view
+from . import changes, check, collect, evidence, export, locations, movies, rawcheck, replay, view
 from . import protocol as p
 from .observations import Study
 from .protocol import require
@@ -177,6 +177,7 @@ def review(path):
     ]
     for folder, pattern in {
         "results": r"(?:assessment|changes|diagnostics|effects|layouts|pairs|proposals)\.csv|(?:manifest|summary)\.json|driver\.py\.txt|sources\.json\.xz",
+        "locations": r"(?:parents|revisions)\.csv|summary\.json",
         "videos": r"index\.json|[0-9]{2}-(?:masked|usual|context)(?:-parent|-revision)?\.mp4|[0-9]{4}-(?:parent|masked|usual|context)\.py\.txt",
         "plots": r"(?:assessment|pipeline|transfers|effort)\.png",
     }.items():
@@ -212,6 +213,7 @@ def main():
     result = check.verify(bootstrap=True)
     print(json.dumps(result, indent=2), flush=True)
     tables, summary, raw, _ = check.files(HERE / "results")
+    locations.build(verify=True)
     payload = documents(summary, tables, raw)
     videos(summary, tables, payload)
     repeats(summary, payload)

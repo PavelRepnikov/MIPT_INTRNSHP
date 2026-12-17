@@ -41,6 +41,10 @@ A continuation needs a nonempty common prefix covering every original command an
 
 The `programs` section separates complete direct comparisons from adopted revisions and counts each parent once per arm. `resolved_kept_positive` requires an original held-out fault, at least one original insertion, no new controller faults anywhere and preservation of every insertion. `resolved_no_prior_win` applies the same checks to parents without an insertion to protect. `resolved_with_conversion` additionally requires the revision to turn at least one fault into an insertion, irrespective of whether the parent had another win. Read [the supplementary plan](DIAGNOSTICS.md) before interpreting these overlapping counts.
 
+## Repeated exception sites
+
+The [location check](LOCATIONS.md) publishes `locations/parents.csv` and `locations/revisions.csv` as one row per selected parent and runnable revision respectively. A recurrence in the original requires both the same exception class and line number. Matching an exception in rewritten code requires the same class, enclosing function and stripped line text. Blank lines or comments can change line numbers without changing that text. `same_statement_fault` is a subset of `another_fault`. `continued` is a subset of insertions and completed misses combined. See [the implementation](locations.py) for the exact definitions.
+
 ## Verification records
 
 The raw archives under `evidence/` contain both ordered journal entries and secondary worker records. Never count them twice. Each `replication/comparisons.csv` row compares one original with its distinct rerun. `first` marks the one row charged for that rerun. A `missing` comparison has no verified repeat. Compressed packets reconstruct full repeat records including elapsed times. Their interpretation is specified in [REPLAY.md](REPLAY.md).
