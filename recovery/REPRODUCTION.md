@@ -1,0 +1,79 @@
+# Reproduce the autonomous repair test
+
+Use the repository root as the working directory. Analysis, verification and video checks make no provider requests. The [study protocol](PROTOCOL.md) defines the primary comparison. The [additional checks](DIAGNOSTICS.md) describe exploratory measures of motion and the [replay plan](REPLAY.md) specifies how independent executions are compared.
+
+## Check the numbers without installing a simulator
+
+Python 3.12 with the standard library is enough for the first command. It checks hashes, randomization, model settings, exact prompt differences, a common assessment panel, the gate, counts and the exact paired test. It never imports generated programs. The second command reads the raw archive parts directly, checks the trial records, reconstructs the ordered hashes and binds them to the published receipts without extracting the files.
+
+```sh
+python3 -I -S recovery/check.py
+python3 -I -S recovery/rawcheck.py
+```
+
+The compact review ZIP contains the first check and the necessary data, including all requests and responses. It omits the large raw archives. Extract it and run the first command above. Open `recovery/index.html` to browse the embedded records. Keep `videos/` beside the HTML to play the selected episodes.
+
+Add NumPy and SciPy to recompute all intervals. The independent computation uses resampling frequencies. The original implementation indexes the paired matrices directly. The [tests](../tests/test_recovery_check.py) compare them with repeated values, missing observations and asymmetric sample sizes.
+
+```sh
+python3 -I recovery/check.py --intervals
+```
+
+## Reconstruct the complete study
+
+Use a full Git checkout with its history. On Linux, install the locked Python environment once. The initial sync needs the dependency cache or network access. The remaining commands use the local environment. A fresh checkout does not need a provider key. For prerequisites see the [project guide](../README.md).
+
+```sh
+uv sync --locked
+uv run --locked --offline python -m recovery.release
+uv run --locked --offline python -m recovery.release --full
+```
+
+The default command checks the exported study, viewer, video files and replication inventory. The full command restores the sealed study under `runs/peg-recovery-v1/` when absent. An existing journal must match exactly. It verifies the archive indexes against the committed receipts and checks every member before writing it to a new staging directory. A restore refuses to overwrite an existing destination.
+
+Full verification reconstructs the source and Git chronology, proposals, acceptance decisions, challenge outcomes, blinded test assignments and trial aggregates. It regenerates the analysis, independently expands and compares repeated trajectories, checks the clip sources and lengths, then rebuilds the viewer. This is a CPU audit. It never runs the generated robot programs. Reserve several GiB for the restored journal and temporary files.
+
+The following commands isolate each check. After a successful full reconstruction they can run independently.
+
+```sh
+uv run --locked --offline python -m recovery verify
+uv run --locked --offline python -m recovery.evidence verify --against runs/peg-recovery-v1
+uv run --locked --offline python -m recovery audit test
+uv run --locked --offline python -m recovery.export --verify
+uv run --locked --offline python -m recovery.replay verify
+uv run --locked --offline python -m recovery.movies --verify
+uv run --locked --offline python -m recovery.view --verify
+uv run --locked --offline python -m pytest -q tests/test_recovery*.py
+```
+
+The registration binds the code, hardware, provider settings, random streams, independent seed lists and observation rules. Each stage receipt links the ordered records and stage summary. Survey, parent selection and deployment must already have been committed when audited by later stages. Git history supplies those boundaries. A file-only snapshot supports the standalone checks.
+
+## Re-execute the saved programs
+
+This optional check actually uses the GPU for rendering and Linux isolation for each candidate. It requires the restored journal, ManiSkill assets and the registered environment. It uses no provider access. Run on a suitable workstation with an idle GPU. Avoid sharing the GPU with other evaluations during timing checks. Run one coordinator and keep the cache and output separate from the published evidence.
+
+```sh
+unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY PYTHONPATH
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --offline python -m recovery.replay collect --workers 4 --cache runs/my-repair-repeat
+uv run --locked --offline python -m recovery.replay save --cache runs/my-repair-repeat --output runs/my-repair-results
+uv run --locked --offline python -m recovery.replay verify --output runs/my-repair-results
+```
+
+Reuse the same cache and worker count if interrupted. An uncertain attempt stays missing. The save operation needs a new output directory. Review `summary.json` and `comparisons.csv` there. Each repeat checks all matching originals, and a fallback uses the repeated parent once. See [the replay specification](REPLAY.md) for what counts as an exact match.
+
+## Rebuild the report and review ZIP
+
+The [report builder](paper.py) requires Tectonic 0.17, the locked plotting stack and the [ICML 2025 archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip). It checks the archive against the project's pinned SHA-256 and uses a fixed date. The first Tectonic run may need to populate its own TeX cache. The byte check assumes the same fonts, tools and TeX bundle. Supply the path to the archive through `STYLE`.
+
+```sh
+uv run --locked --offline python -m recovery.paper --style "$STYLE" --check
+uv run --locked --offline python -m recovery.paper --style "$STYLE" --out runs/repair-copy.pdf --plots runs/repair-plots
+uv run --locked --offline python -m recovery.release --review runs/repair-review.zip
+```
+
+The [ZIP builder](release.py) writes a new file from an explicit list of checked records. The package includes the report, portable checker, tables, standalone viewer, accepted source text for the clips and synchronized videos. Leave the raw archives and replay packets in the full checkout.
+
+## What is reproducible?
+
+A new live call can yield different code even for the same prompt. The experiment preserves the actual responses, including invalid or truncated ones. Do not send new requests to reconstruct a published result. The collection CLI requires a separate live flag and refuses to collect an already published stage. The rehearsal is a test of the harness using older archived programs. Its measurements and replies do not enter the live comparison.
