@@ -1,0 +1,88 @@
+{
+  "replayed": 1448,
+  "actions": 144411,
+  "parents": {
+    "proposals": 54,
+    "trials": 432,
+    "physical": 203,
+    "warnings": 143,
+    "confirmed": 138,
+    "successful_warnings": 0,
+    "sources": {
+      "tip": 112,
+      "no_attempt": 134,
+      "no_flag": 74,
+      "short": 32,
+      "tool/grip": 17,
+      "no_tip": 44,
+      "tool/wrist": 14,
+      "no_place": 5
+    }
+  },
+  "edits": {
+    "requests": 157,
+    "jobs": 28,
+    "statuses": {
+      "evaluated": 151,
+      "invalid": 6
+    },
+    "changed": 132,
+    "retained": 34,
+    "selected": 3,
+    "more_wins": 2,
+    "fewer_wins": 4,
+    "with_warning": 105,
+    "with_confirmation": 99,
+    "flagged_jobs": 21,
+    "too_large": 0,
+    "max_bytes": 32109
+  },
+  "assigned": 1256,
+  "observed": {
+    "n": 1208,
+    "timing": {
+      "by_warning": 346,
+      "no_warning": 547,
+      "same": 295,
+      "later": 20
+    },
+    "still_event": 559,
+    "entered": 482,
+    "outcomes": {
+      "truncated": 1194,
+      "success": 14
+    },
+    "gains": 7,
+    "losses": 8
+  },
+  "confirmed_parent": {
+    "n": 424,
+    "timing": {
+      "by_warning": 336,
+      "same": 69,
+      "later": 19
+    },
+    "still_event": 372,
+    "entered": 260,
+    "outcomes": {
+      "truncated": 418,
+      "success": 6
+    },
+    "gains": 6,
+    "losses": 0
+  },
+  "worker_s": 3434.6485979116405,
+  "version": {
+    "FOLLOWUP.md": "b5250f7def6e5dad88e65d048cc4fc625bc29a81d787905765105e0f2a717597",
+    "registration.json": "5f19a63620123fe88a9edab15161c320aaa356861390d8726e4cbcef2c6d032e",
+    "files.json": "525f3c37045ff3184cd128bfef98f6af3d7a1d22368fa357b1dc098a833bcc9f",
+    "advance.py": "68391a1c946110942fc04c97e068ba57de9c7b458c0c0aa07ea44c2ecdaad91e",
+    "advance_signal.py": "586496bfd3ac51bef89467841d4bf94262c6f874d4199ccf50bdd7e2a179c44d",
+    "advance_scores.py": "2b5fd53044cc30691f6736c230c6614f2c6333898cc0c2ba935d6b40551fbbdc",
+    "tip_motion.py": "abfb224c79509619ac77af0d1be054adde97454e4a1bb3c7ebbb16f6020f2fd2",
+    "tip_note.py": "89a86a7a659357328d4ef99d0371f5f8eb2ada433d306179462fd363067d8a0c",
+    "placement.py": "8452859f70915234f32cdaad5ae6e0991018ce1beae7d8cc605615a43bb9f499",
+    "motion.py": "7010cf227319aa1aae7de4c24ed1b00976b73528e9b26f73c2a0e8589ec0146f"
+  },
+  "evidence_sha256": "6d182601aea97263929fcc4f7a6003722ca07941e9e311b802b09804b8911bba"
+}
