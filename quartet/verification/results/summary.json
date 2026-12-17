@@ -1,0 +1,58 @@
+{
+  "study": "peg-quartets-v1",
+  "source": "9b4486221bdb475164a3e7488a5f193538d659d2c8b262a133c09f4826aba20e",
+  "selection": "b6a274ce61757ba9ad9215c49aaf8a36b75a79c7782017c91b9ff2d3c3c9f826",
+  "stage": "test",
+  "model_requests": 0,
+  "replay_sha256": "1f26d52becfa57404be3f097da3429aa5c10a9b98e329a7de9c1d68e8cbd73ef",
+  "programs": 86,
+  "layouts": 86,
+  "comparisons": {
+    "executions_reserved": 7396,
+    "executions_completed": 7396,
+    "actions": 734563,
+    "elapsed_s_sum": 10995.705051920027,
+    "comparisons": 8256,
+    "classifications": {
+      "exact": 8256
+    },
+    "native_changed": 0,
+    "unique_native_changed": 0,
+    "original_only_wins": 0,
+    "repeat_only_wins": 0
+  },
+  "original": {
+    "successes_including_shared": 30,
+    "missing_including_shared": 0,
+    "weighted_numerators": {
+      "rule": 1152,
+      "matched": 1356,
+      "fresh": 828
+    },
+    "denominator": 148608,
+    "success_percent": {
+      "rule": 0.7751937984496124,
+      "matched": 0.912467700258398,
+      "fresh": 0.5571705426356589
+    },
+    "primary_pp": -0.13727390180878554,
+    "secondary_pp": 0.2180232558139535
+  },
+  "rerun": {
+    "successes_including_shared": 30,
+    "missing_including_shared": 0,
+    "weighted_numerators": {
+      "rule": 1152,
+      "matched": 1356,
+      "fresh": 828
+    },
+    "denominator": 148608,
+    "success_percent": {
+      "rule": 0.7751937984496124,
+      "matched": 0.912467700258398,
+      "fresh": 0.5571705426356589
+    },
+    "primary_pp": -0.13727390180878554,
+    "secondary_pp": 0.2180232558139535
+  }
+}

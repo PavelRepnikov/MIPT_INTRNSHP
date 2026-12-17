@@ -1,0 +1,15 @@
+# Which selected programs raise exceptions?
+
+**Unplanned check, 17 December 2026 UTC.** The extra GPU assessment was complete before this inspection. Our reproduction check recovered all 63 selected-program exceptions on the same layouts. After seeing that result, we looked at the affected lines and counted the failures in earlier stages. We have already seen the following patterns.
+
+* Six of 96 selections had an exception on at least one of the 86 assessment starts. The same six had exceptions during validation. Their validation failures all included one common layout. Four programs failed on one common search start.
+* All six raised exceptions on the same six assessment starts. Four raised exceptions on another four common starts. One had 11 more errors. Two of the six also supplied five successful assessment positions.
+* Missing memory keys account for 43 of 63 errors. Twenty more involve attempts to use a target as a matrix. Before making a comparison with the public reset measurements, we read the failing lines, examples of the generated perception code and the original vision helper. One program initializes peg dimensions only when the target is present. We have seen related failure modes in the project's earlier kit experiments.
+
+## Diagnostic to add
+
+1. Reconstruct the errors and the distribution over shared starts from all selected branches. Use only their actual selected slots and checkpoints. Count one selected program per branch and give separate counts when equal programs are combined. Keep error outcomes in the denominators. Check exception class and line at each stage. Report the matches across stages and the chance to see the issue when omitting a validation layout. No one is reselected.
+2. Run the existing public peg measurements on every saved first observation from search, validation and assessment. Use only the recorded RGB-D observations and the same public interface available to programs. Check the reset observation fingerprints. Group starts by availability of a peg estimate, a face estimate and a default target estimate. Also record whether the existing square opening fit returns an estimate. Check for cases where one returns a target and the other does not. Do not vary the detectors or thresholds.
+3. For each panel, report the number of layouts with one or more errors, their overlap with missing target estimates, and successes on those layouts. Use all 96 selections and keep each study stage separate. Report the distribution of failing source expressions. Preserve the three deployment probabilities from the original allocation and report the fraction of attempts ending in policy errors under each. Treat this as a descriptive failure analysis. No new experiments, score adjustments, program changes or provider calls are part of it.
+
+An estimate at reset cannot show which variables a program later used. An alternate fit still needs a check of accuracy. Any new generation or revision strategy would need unused layouts and a separate evaluation.
