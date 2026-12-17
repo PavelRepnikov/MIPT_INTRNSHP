@@ -18,11 +18,14 @@ With the [locked installation](../README.md#install), the following checks also 
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 uv run --locked --offline python -m quartet.release
 uv run --locked --offline python -m quartet.calibrate
+uv run --locked --offline python -m quartet.regroup
 uv run --locked --offline python -m quartet.diagnose --verify
 uv run --locked --offline python -m pytest -q tests/test_quartet*.py
 ```
 
 The [calibration](calibration/README.md) uses only the prior experiment. The [descriptive checks](DIAGNOSTICS.md) and [exploratory tie rule](ties/PLAN.md) are separate from the [registered estimates](metrics.py).
+
+The [grouping sensitivity](regroup.json) calculates what changes if only the group membership varies in each observed study. It follows the [post-result plan](FOLLOWUP.md) and checks the earlier estimates and all new original groups. The [small examples](../tests/test_quartet_regroup.py) compare the exact formula with every possible partition of eight and twelve founder sets.
 
 ## Audit the original generation and simulation journals
 

@@ -1,0 +1,66 @@
+{
+  "replication": {
+    "primary": {
+      "founder_sets": 48,
+      "layouts": 86,
+      "disjoint_groups": 12,
+      "possible_groups": 194580,
+      "positive": 40390,
+      "zero": 107625,
+      "negative": 46565,
+      "mean_pp": -0.043977024455774755,
+      "partition_sd_pp": 0.11931382870156217,
+      "mean_fraction": "-588725/13387104",
+      "group_variance_pp2": "86343386583875/179214553506816",
+      "disjoint_covariance_pp2": "-687742434486547375/24328554853103778816",
+      "partition_variance_pp2": "7871277069688625/552921701206904064"
+    },
+    "secondary": {
+      "founder_sets": 48,
+      "layouts": 86,
+      "disjoint_groups": 12,
+      "possible_groups": 194580,
+      "positive": 23124,
+      "zero": 135906,
+      "negative": 35550,
+      "mean_pp": -0.16394285126940075,
+      "partition_sd_pp": 0.17238437831289552,
+      "mean_fraction": "-1595/9729",
+      "group_variance_pp2": "409933916525/175014212409",
+      "disjoint_covariance_pp2": "-1358504720050/7525611133587",
+      "partition_variance_pp2": "894535496675/30102444534348"
+    }
+  },
+  "earlier": {
+    "primary": {
+      "founder_sets": 40,
+      "layouts": 128,
+      "disjoint_groups": 10,
+      "possible_groups": 91390,
+      "positive": 47190,
+      "zero": 23862,
+      "negative": 20338,
+      "mean_pp": 1.5674930528960134,
+      "partition_sd_pp": 0.6454402178934353,
+      "mean_fraction": "11001845/7018752",
+      "group_variance_pp2": "20744101533041225/1773463666950144",
+      "disjoint_covariance_pp2": "-728457120702045275/870548977514151936",
+      "partition_variance_pp2": "1934211601980375385/4642927880075476992"
+    },
+    "secondary": {
+      "founder_sets": 40,
+      "layouts": 128,
+      "disjoint_groups": 10,
+      "possible_groups": 91390,
+      "positive": 25843,
+      "zero": 39992,
+      "negative": 25555,
+      "mean_pp": 2.5343373009902614,
+      "partition_sd_pp": 0.42171572945126656,
+      "mean_fraction": "5929295/2339584",
+      "group_variance_pp2": "325646979147725/5473653293056",
+      "disjoint_covariance_pp2": "-413529340266604325/64485109445492736",
+      "partition_variance_pp2": "637127771888385/3582506080305152"
+    }
+  }
+}

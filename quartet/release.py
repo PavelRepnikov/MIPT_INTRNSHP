@@ -13,7 +13,7 @@ from search import program
 from wrist import audit_replays
 from wrist.check import read
 
-from . import calibrate, check, diagnose, movies, overlap, protocol, recount, view
+from . import calibrate, check, diagnose, movies, overlap, protocol, recount, regroup, view
 from .recount import require
 
 
@@ -220,6 +220,7 @@ def portable(root):
         new = Path(work) / "diagnostics"
         diagnose.write(new, flat, stats)
         release.same_directory(root / "diagnostics", new)
+    counts["possible_quartets"] = regroup.verify(root)["replication"]["primary"]["possible_groups"]
     historical = calibrate.calculate(root.parent / "wrist")
     require(
         historical == json.loads((root / "calibration/summary.json").read_text()), "calibration"
