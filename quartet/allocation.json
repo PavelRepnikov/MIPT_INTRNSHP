@@ -1,0 +1,3564 @@
+{
+  "registration": "26fcd188864576dfd19c48002b49992572fd063d3172a7fd18bb09a8825843d5",
+  "search": {
+    "head": "40c53c633cac98e5c34249da968d360494b977ce6aed721350d403e91b2260e0",
+    "count": 10053,
+    "pending": null,
+    "summary": "3749e2264bbf550bc630a04c9d180948e4b0a56796efeb4a78bd8d8d7711b649"
+  },
+  "choices": [
+    {
+      "rep": 1,
+      "arm": "wrist",
+      "edit_arrivals": [
+        7,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        7,
+        0,
+        null
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1709736382,
+      "group": 1,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "df21c3e23c734c1ffd7c41bd5ba7f6aa4c7e8c914fbe615440fd8bd0de2506df",
+            "policy": "candidate:325f76338ccc57e66593189e0efb1cc593a1d4a4774444795fab027bbfad7350",
+            "status": "evaluated",
+            "wins": 2,
+            "arrivals": 7
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "91fdc6f4e153536f2134c8114d22018b5d252a68d2f1e998386f0a9968e1d01b",
+            "policy": "candidate:87c523085923b7551cf3cc3aebb3f14029ab463fef3e6ead575300db6579b7b6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "a7850c173600187dcd8474f14059cb886145787fd8e7cbdda4e41827c19926b4",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "df21c3e23c734c1ffd7c41bd5ba7f6aa4c7e8c914fbe615440fd8bd0de2506df",
+            "policy": "candidate:325f76338ccc57e66593189e0efb1cc593a1d4a4774444795fab027bbfad7350",
+            "status": "evaluated",
+            "wins": 2,
+            "arrivals": 7
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "91fdc6f4e153536f2134c8114d22018b5d252a68d2f1e998386f0a9968e1d01b",
+            "policy": "candidate:87c523085923b7551cf3cc3aebb3f14029ab463fef3e6ead575300db6579b7b6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "a7850c173600187dcd8474f14059cb886145787fd8e7cbdda4e41827c19926b4",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 2,
+      "arm": "wrist",
+      "edit_arrivals": [
+        4,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        4,
+        null,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1438319661,
+      "group": 1,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "66c70c47391090c187406bff047c36e95c821ad4dfc36d124b9ae6d806146d7c",
+            "policy": "candidate:23c07c9847d47829a5f76d0052cc0133fdb953123fbea7eac58a1f9c4ac91a54",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "94c2f19232c4a75695b2b661bf627892a2490a99cbbab26450416f5a0f0c0e76",
+            "policy": "candidate:119b9ea86691f5dfab02eb2f0c3243dd5f291a41bcc939b0e2c121a24c9ddd9b",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "d2fecd5a4a790d0983a7967423955f0f727c13bc18e1bcee99c66903005eb4a0",
+            "policy": "candidate:97286316139b8f5632df8db46dd4c3e69f307bd754760bfc8b66771eca68600d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "66c70c47391090c187406bff047c36e95c821ad4dfc36d124b9ae6d806146d7c",
+            "policy": "candidate:23c07c9847d47829a5f76d0052cc0133fdb953123fbea7eac58a1f9c4ac91a54",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "94c2f19232c4a75695b2b661bf627892a2490a99cbbab26450416f5a0f0c0e76",
+            "policy": "candidate:119b9ea86691f5dfab02eb2f0c3243dd5f291a41bcc939b0e2c121a24c9ddd9b",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "d2fecd5a4a790d0983a7967423955f0f727c13bc18e1bcee99c66903005eb4a0",
+            "policy": "candidate:97286316139b8f5632df8db46dd4c3e69f307bd754760bfc8b66771eca68600d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 3,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        5
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        5
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 171010448,
+      "group": 1,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "b796057e76443180d37dd342716c7d6e61fc16086408d0cb66cabf6c65aba183",
+            "policy": "candidate:69fdf1221eadd97200bb828504ce90f63ceba452880cddd93a6f34852cd01314",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "0c8252b6343fc2cd4b7c1a239d690af12ca0ed6de3205355deea178f7804a26d",
+            "policy": "candidate:e65e79298abf3a775dd5bafed0df73902ae88adeee0b93384d0ee49e408fd441",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "c0375cf3475224055b8e95ae2204f0f21dc4f41aa89df33e5e6667d8aff8927a",
+            "policy": "candidate:68b96f2300d84b837be2756125cab5a53cffeb14f99f58f78b4e03ac5a90c4b6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "b796057e76443180d37dd342716c7d6e61fc16086408d0cb66cabf6c65aba183",
+            "policy": "candidate:69fdf1221eadd97200bb828504ce90f63ceba452880cddd93a6f34852cd01314",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "0c8252b6343fc2cd4b7c1a239d690af12ca0ed6de3205355deea178f7804a26d",
+            "policy": "candidate:e65e79298abf3a775dd5bafed0df73902ae88adeee0b93384d0ee49e408fd441",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "c0375cf3475224055b8e95ae2204f0f21dc4f41aa89df33e5e6667d8aff8927a",
+            "policy": "candidate:68b96f2300d84b837be2756125cab5a53cffeb14f99f58f78b4e03ac5a90c4b6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          }
+        ]
+      }
+    },
+    {
+      "rep": 4,
+      "arm": "wrist",
+      "edit_arrivals": [
+        7,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        7,
+        0,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1166126971,
+      "group": 1,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "a74440aad082a059880a6ce89af6fc2dbb639062ab3a7efb3264632a95f1b8d3",
+            "policy": "candidate:ddfeeb9431c6792ef50a22506449f2079c270b4df8471b09fa52bc1a1b5190bd",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "451cc03c51afb62a9d728a14f69aab2bda0bd61b342b30abd52d9b0c61446fa1",
+            "policy": "candidate:0bec7acdac45a2df4fe1e023ca6118790d6340ba44b5238c44ac8763eae742f8",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "7e526d65361444c63f615e9f1f44dfcd1525eaecfd661a3a072c5221ad88f9ff",
+            "policy": "candidate:c1b91090b4977f81710fd952894677f2f30677cf0d109887c1b4bc4328fd5b0e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "a74440aad082a059880a6ce89af6fc2dbb639062ab3a7efb3264632a95f1b8d3",
+            "policy": "candidate:ddfeeb9431c6792ef50a22506449f2079c270b4df8471b09fa52bc1a1b5190bd",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "451cc03c51afb62a9d728a14f69aab2bda0bd61b342b30abd52d9b0c61446fa1",
+            "policy": "candidate:0bec7acdac45a2df4fe1e023ca6118790d6340ba44b5238c44ac8763eae742f8",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "7e526d65361444c63f615e9f1f44dfcd1525eaecfd661a3a072c5221ad88f9ff",
+            "policy": "candidate:c1b91090b4977f81710fd952894677f2f30677cf0d109887c1b4bc4328fd5b0e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 5,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 687721731,
+      "group": 2,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "c0595fe5eca455d25da34d10543506492af07d5390534733cdcc9884e2f3ffab",
+            "policy": "candidate:d2260cafb01013c6f51ea1df4f795b1ba2078917a9236d59a6aa6416e0b72db3",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "676d164c3560f37d16004b57cf9b712485cde6861178f419a8074de67fd0be7d",
+            "policy": "candidate:ad657206534e9ddccf33ec9655c1444286467390ba869c5796a7ba325b819c0e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "3face6fdf5c4208606a7c07535d69287d38cbbb09a4772870c3524a7aa78a496",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "c0595fe5eca455d25da34d10543506492af07d5390534733cdcc9884e2f3ffab",
+            "policy": "candidate:d2260cafb01013c6f51ea1df4f795b1ba2078917a9236d59a6aa6416e0b72db3",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "676d164c3560f37d16004b57cf9b712485cde6861178f419a8074de67fd0be7d",
+            "policy": "candidate:ad657206534e9ddccf33ec9655c1444286467390ba869c5796a7ba325b819c0e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "3face6fdf5c4208606a7c07535d69287d38cbbb09a4772870c3524a7aa78a496",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 6,
+      "arm": "wrist",
+      "edit_arrivals": [
+        1,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        1,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 147043616,
+      "group": 2,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "3e684927813298a08c8e2732b46cfb6c5dd03b439feae72c60166621a72f3d2e",
+            "policy": "candidate:ddd1b519f1bf92e3d96fd4165122597e56af8ed8112e1452f47e6d10a9c04750",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "92f601821c3c91956f20977b864a5551503f616d4f3628d7180e1f271613ab62",
+            "policy": "candidate:9da6a9f4d81c8c42556b18b72e9fc69ea857ecbb5a8f691a68d46100f816948c",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "9c477f35c440b87e992ae901b2b4efb0c9b5a0a55a0f40eaa150f9c072f7c22b",
+            "policy": "candidate:6a4d9ef88585a464af7a789072c29548b6633658e2e557e4c68fcc3efecf0356",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "3e684927813298a08c8e2732b46cfb6c5dd03b439feae72c60166621a72f3d2e",
+            "policy": "candidate:ddd1b519f1bf92e3d96fd4165122597e56af8ed8112e1452f47e6d10a9c04750",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "92f601821c3c91956f20977b864a5551503f616d4f3628d7180e1f271613ab62",
+            "policy": "candidate:9da6a9f4d81c8c42556b18b72e9fc69ea857ecbb5a8f691a68d46100f816948c",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "9c477f35c440b87e992ae901b2b4efb0c9b5a0a55a0f40eaa150f9c072f7c22b",
+            "policy": "candidate:6a4d9ef88585a464af7a789072c29548b6633658e2e557e4c68fcc3efecf0356",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 7,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 2067367893,
+      "group": 2,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "ad191510753314c65067c5466de13bd0adfc41e7826e2b227a71f261d2549bd8",
+            "policy": "candidate:c2d6d47b2a44b49bceb5d4a9c8ed0be4a4866b5a5836eee760f254de93de9d1b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "6c7806d6d57457a9ecb74f988d87fce254280729aa76b9c3354ebe0fca24ec9a",
+            "policy": "candidate:8bcdd7fec0c0b04943bd50033a7f6b29af09f0556b918a23ed8ba3daa7ae99d2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "03fa5664786c7d3980669a2b39da500757732415b8870b2ea0fc88ec306bbb2f",
+            "policy": "candidate:1656e7066b1280c3e6934404935e447cfc98307dd9e418607bd1913e3a78a3d3",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "ad191510753314c65067c5466de13bd0adfc41e7826e2b227a71f261d2549bd8",
+            "policy": "candidate:c2d6d47b2a44b49bceb5d4a9c8ed0be4a4866b5a5836eee760f254de93de9d1b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "6c7806d6d57457a9ecb74f988d87fce254280729aa76b9c3354ebe0fca24ec9a",
+            "policy": "candidate:8bcdd7fec0c0b04943bd50033a7f6b29af09f0556b918a23ed8ba3daa7ae99d2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "03fa5664786c7d3980669a2b39da500757732415b8870b2ea0fc88ec306bbb2f",
+            "policy": "candidate:1656e7066b1280c3e6934404935e447cfc98307dd9e418607bd1913e3a78a3d3",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 8,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        1,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        1,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 1017733010,
+      "group": 2,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "a0b98f8a0690be20f05f67e055a4b27be3814bca7b26a3a11c01df6b4175919a",
+            "policy": "candidate:6d791d6ad298baadd7a793415c0b698d070f7124dd82a3d099c1528ca035459e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "dc114788ec1c0976fdc6e173e67a87092fd244662b4b1ff8e8adcf10ac3dba6e",
+            "policy": "candidate:c6de5e3d9bfd122b6c440c897bd2331faea530aee0d957f93c047b5ff8678e0b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "885b28528757e79339b637eb212ac13ee8755c234631a430155526ffd993782d",
+            "policy": "candidate:379de6da532894a0016e1ff3bffceb281a466e76fa8860e042d960728fc76498",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "a0b98f8a0690be20f05f67e055a4b27be3814bca7b26a3a11c01df6b4175919a",
+            "policy": "candidate:6d791d6ad298baadd7a793415c0b698d070f7124dd82a3d099c1528ca035459e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "dc114788ec1c0976fdc6e173e67a87092fd244662b4b1ff8e8adcf10ac3dba6e",
+            "policy": "candidate:c6de5e3d9bfd122b6c440c897bd2331faea530aee0d957f93c047b5ff8678e0b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "885b28528757e79339b637eb212ac13ee8755c234631a430155526ffd993782d",
+            "policy": "candidate:379de6da532894a0016e1ff3bffceb281a466e76fa8860e042d960728fc76498",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 9,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 46329266,
+      "group": 3,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "896fac4fd2c5e254b7127ce0f7a5ffc31b15d1abaf993560fb6fcd98ad9a09a3",
+            "policy": "candidate:a72aebbfb5702481266dc213d64288a5d5c7530ebfccbed260b5d0a2f9b64c3f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "73715b9cfdbd8ba4cd40f95482014d1bd951ddd519c76ef2c9a78127bb8968b5",
+            "policy": "candidate:0a905ac42daa63d91d803c11a36cb208008da88b1e4333c23dcbd03cd614fcca",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "6649735a8de138c8be2401abcfa467dd5c41cc53e0d497fa28e5e317070e9d77",
+            "policy": "candidate:549e39b0fb1cfcb61cc121e73b7cf1bb173bc1ed38df4f6601a0cda7cadb70c5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "896fac4fd2c5e254b7127ce0f7a5ffc31b15d1abaf993560fb6fcd98ad9a09a3",
+            "policy": "candidate:a72aebbfb5702481266dc213d64288a5d5c7530ebfccbed260b5d0a2f9b64c3f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "73715b9cfdbd8ba4cd40f95482014d1bd951ddd519c76ef2c9a78127bb8968b5",
+            "policy": "candidate:0a905ac42daa63d91d803c11a36cb208008da88b1e4333c23dcbd03cd614fcca",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "6649735a8de138c8be2401abcfa467dd5c41cc53e0d497fa28e5e317070e9d77",
+            "policy": "candidate:549e39b0fb1cfcb61cc121e73b7cf1bb173bc1ed38df4f6601a0cda7cadb70c5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 10,
+      "arm": "wrist",
+      "edit_arrivals": [
+        5,
+        7,
+        2
+      ],
+      "fresh_arrivals": [
+        5,
+        7,
+        2
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1129585773,
+      "group": 3,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "1d1bcdc6aac77c229c05d19f0d15299991db47b6bc478020be8d874a3c8aa6e6",
+            "policy": "candidate:4b6dd6a0dee5fe8f56095c982d062d875cfedbf2f16bd013a14a1a928750a54a",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "0e35a496a2bf3685863659beb98aba12717c03d3ab5c5402c8e53a8ff32ef539",
+            "policy": "candidate:a953f3c5c02f9b2d8afccfac0d65b67e4c449e4f2b5925171f68747a35a01d8d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "3b4cca773f26ec802419c2488f46cc906d5782fe991dde87020c7b5eab508189",
+            "policy": "candidate:8e6bbf0889ad010d6dda2a962bd7e8a58ae1904bdb2f5f36749e0a646899b310",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 2
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "1d1bcdc6aac77c229c05d19f0d15299991db47b6bc478020be8d874a3c8aa6e6",
+            "policy": "candidate:4b6dd6a0dee5fe8f56095c982d062d875cfedbf2f16bd013a14a1a928750a54a",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "0e35a496a2bf3685863659beb98aba12717c03d3ab5c5402c8e53a8ff32ef539",
+            "policy": "candidate:a953f3c5c02f9b2d8afccfac0d65b67e4c449e4f2b5925171f68747a35a01d8d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "3b4cca773f26ec802419c2488f46cc906d5782fe991dde87020c7b5eab508189",
+            "policy": "candidate:8e6bbf0889ad010d6dda2a962bd7e8a58ae1904bdb2f5f36749e0a646899b310",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 2
+          }
+        ]
+      }
+    },
+    {
+      "rep": 11,
+      "arm": "wrist",
+      "edit_arrivals": [
+        1,
+        0,
+        3
+      ],
+      "fresh_arrivals": [
+        1,
+        0,
+        3
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 650922286,
+      "group": 3,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "81962148aa12c61e01c488e50fb847608fa77c92e6a4478fa83e48caecb599f1",
+            "policy": "candidate:c5471bb70d1966fae1bf24cdb8468079776c27a342c35da3c632ec4f3c7fb573",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "ccf7ace951e004511899c7efaea4a06b93235dddc5f303f2ab55361ea56860ff",
+            "policy": "candidate:2b9a098fd5ee44fa98e427e1cedff921991d915b911d7d9c2df57d178526ab3f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "8450cdbf76a885a9be2d1cb29e71a5d508b6e6be0dfad2c674a585a0ef2367df",
+            "policy": "candidate:d096491be5624f3e20290c1c5aa3677cafb25a20590fdec94b19d9338c71f637",
+            "status": "evaluated",
+            "wins": 1,
+            "arrivals": 3
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "81962148aa12c61e01c488e50fb847608fa77c92e6a4478fa83e48caecb599f1",
+            "policy": "candidate:c5471bb70d1966fae1bf24cdb8468079776c27a342c35da3c632ec4f3c7fb573",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "ccf7ace951e004511899c7efaea4a06b93235dddc5f303f2ab55361ea56860ff",
+            "policy": "candidate:2b9a098fd5ee44fa98e427e1cedff921991d915b911d7d9c2df57d178526ab3f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "8450cdbf76a885a9be2d1cb29e71a5d508b6e6be0dfad2c674a585a0ef2367df",
+            "policy": "candidate:d096491be5624f3e20290c1c5aa3677cafb25a20590fdec94b19d9338c71f637",
+            "status": "evaluated",
+            "wins": 1,
+            "arrivals": 3
+          }
+        ]
+      }
+    },
+    {
+      "rep": 12,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        null,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 157394749,
+      "group": 3,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "8a0af8e57b41117867b67ca9001f784ab43acab43e7301857941dfe9430677fd",
+            "policy": "candidate:df895d98f1cca33f2354f5171eadbac616816884e4ceba470fdc0c84f9cf3ba2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "8415dab2cc41405aecc3daf7eb4ce9d3bc41a81c1d81b69732998a1a6bc86335",
+            "policy": "candidate:5ec2ff5724c8381763147e49304c3969b1c4375a14d80f5a2e1736cd9ea9220e",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "3c0ed86d47c5b0c26f3ad201f5565208fc443b62ae901d83a8717e7f25933b64",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "8a0af8e57b41117867b67ca9001f784ab43acab43e7301857941dfe9430677fd",
+            "policy": "candidate:df895d98f1cca33f2354f5171eadbac616816884e4ceba470fdc0c84f9cf3ba2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "8415dab2cc41405aecc3daf7eb4ce9d3bc41a81c1d81b69732998a1a6bc86335",
+            "policy": "candidate:5ec2ff5724c8381763147e49304c3969b1c4375a14d80f5a2e1736cd9ea9220e",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "3c0ed86d47c5b0c26f3ad201f5565208fc443b62ae901d83a8717e7f25933b64",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 13,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        8,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        8,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1709493483,
+      "group": 4,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "9822550850843088c8230456cee12852033c3f408085ce75d7b3e277339ba8c1",
+            "policy": "candidate:3205387474dcb78b09f96a2f2072a734a3a0273ac7d7dc36a8b6652ee868bf4a",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "86708f7d2e04ef2cb47da73612a216325c5b280e1e8f7762c1fa380c3feb08c7",
+            "policy": "candidate:48c025ded4605377216c29f7e97f441fd4d41112f6fa2c940872f7a3c6efb8b6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 8
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "9ee6eaaca262abff351813539b8cc6fd9107936611606cdcf537f268222df16a",
+            "policy": "candidate:22840fe76bc794353a0c5612c2a8b6fee386d43bcaff0510e5268a2d980648d5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "9822550850843088c8230456cee12852033c3f408085ce75d7b3e277339ba8c1",
+            "policy": "candidate:3205387474dcb78b09f96a2f2072a734a3a0273ac7d7dc36a8b6652ee868bf4a",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "86708f7d2e04ef2cb47da73612a216325c5b280e1e8f7762c1fa380c3feb08c7",
+            "policy": "candidate:48c025ded4605377216c29f7e97f441fd4d41112f6fa2c940872f7a3c6efb8b6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 8
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "9ee6eaaca262abff351813539b8cc6fd9107936611606cdcf537f268222df16a",
+            "policy": "candidate:22840fe76bc794353a0c5612c2a8b6fee386d43bcaff0510e5268a2d980648d5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ]
+      }
+    },
+    {
+      "rep": 14,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        4,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        4,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1368801371,
+      "group": 4,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "2bd63c3f7681b8ea5a53ff2c5b1f62008ad52d4273d73e2578902c23d784a310",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "8463f3077a576274f850a3ac1916ee65bb0d275ff3396cd4695b9cbfec949c6d",
+            "policy": "candidate:a5d454b176fb003cf700c466697b5c81d53c81fa546426cd4563b20b2290ef29",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "4e92f71d58ca0dbc5a2eddc9b6db7faceac73e606d14d6dd5cb5987bcfca7b2f",
+            "policy": "candidate:2b9d7aac4102394e72b424169e9db664e45eac0fbfec8b564272b03672bc8017",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "2bd63c3f7681b8ea5a53ff2c5b1f62008ad52d4273d73e2578902c23d784a310",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "8463f3077a576274f850a3ac1916ee65bb0d275ff3396cd4695b9cbfec949c6d",
+            "policy": "candidate:a5d454b176fb003cf700c466697b5c81d53c81fa546426cd4563b20b2290ef29",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "4e92f71d58ca0dbc5a2eddc9b6db7faceac73e606d14d6dd5cb5987bcfca7b2f",
+            "policy": "candidate:2b9d7aac4102394e72b424169e9db664e45eac0fbfec8b564272b03672bc8017",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ]
+      }
+    },
+    {
+      "rep": 15,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 546583364,
+      "group": 4,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "fed1bf3b6d2c75175bba3cfe639936c5b252b4501e19aaec855eb70c869be0cf",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "6e1ac04e2c66c149205f7bc0dd5192a9bac7028438af41ff7663ec6c0c8cd5bc",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "92b55e4f8f0a6b98dc7b9626e25ad762e600031b022a4a209f8e243fc44ff816",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "fed1bf3b6d2c75175bba3cfe639936c5b252b4501e19aaec855eb70c869be0cf",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "6e1ac04e2c66c149205f7bc0dd5192a9bac7028438af41ff7663ec6c0c8cd5bc",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "92b55e4f8f0a6b98dc7b9626e25ad762e600031b022a4a209f8e243fc44ff816",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 16,
+      "arm": "wrist",
+      "edit_arrivals": [
+        6,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        6,
+        null,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 535988014,
+      "group": 4,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "7708eaeabe6f57bbcbfc1948394904104513f2bb9ff1e47cb1e8bf310eedd304",
+            "policy": "candidate:9cf05cb44cc489d0a345d61c5493b76e6cb8e2495ad7d5d8acf9a79f35744d8c",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "d9d21e7ff12994167bc4e38063962b7e5f788ec9af881494bec3ddf8f3cb6fca",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "3163c4ef80f5d908f44666115375dfac44c46a634a3455399de8f2018485b0f3",
+            "policy": "candidate:fbd86cec29d256019e98040bb850f6eb87de30112ce072c669bd4c0cfe5e16fa",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "7708eaeabe6f57bbcbfc1948394904104513f2bb9ff1e47cb1e8bf310eedd304",
+            "policy": "candidate:9cf05cb44cc489d0a345d61c5493b76e6cb8e2495ad7d5d8acf9a79f35744d8c",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "d9d21e7ff12994167bc4e38063962b7e5f788ec9af881494bec3ddf8f3cb6fca",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "3163c4ef80f5d908f44666115375dfac44c46a634a3455399de8f2018485b0f3",
+            "policy": "candidate:fbd86cec29d256019e98040bb850f6eb87de30112ce072c669bd4c0cfe5e16fa",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 17,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 1242145723,
+      "group": 5,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "565530dd22b16e5c2edc9f44da1b2a41d025c1922399bfa0bd6e312826756f7b",
+            "policy": "candidate:fc386b434fe6dbf5940511385ad5a17fd178d64f1349c3096b552bb0d848aeec",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "d9a5d7013c905f8dda0cad835a08361200e5bd556eaae2aaf510bd7afa1e35b6",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "525202cddc664cab731aef3d3604ad95e7ec0742add0bebf633328e21bb08fcf",
+            "policy": "candidate:ab41c4c269c0dc835b9f50b9a6332fed25d73a2356bbd2dadd8dff8d750214ef",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "565530dd22b16e5c2edc9f44da1b2a41d025c1922399bfa0bd6e312826756f7b",
+            "policy": "candidate:fc386b434fe6dbf5940511385ad5a17fd178d64f1349c3096b552bb0d848aeec",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "d9a5d7013c905f8dda0cad835a08361200e5bd556eaae2aaf510bd7afa1e35b6",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "525202cddc664cab731aef3d3604ad95e7ec0742add0bebf633328e21bb08fcf",
+            "policy": "candidate:ab41c4c269c0dc835b9f50b9a6332fed25d73a2356bbd2dadd8dff8d750214ef",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 18,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        6
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 218023690,
+      "group": 5,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "a2d2e638b9e6a1f83a91cd8a1924824009bee538b981d86ca4d7eacda7715e2b",
+            "policy": "candidate:aeae8427e4b1ae4e5413bd0b68dfe4cf22c8630f336e1349c78ef4cec23aeeae",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "fde4ab66e9236ee704a2d9196e515b39e9ef3add5f1307ed3c704b44b4bfee30",
+            "policy": "candidate:91edb2edbf624b54ec9fed2c433427955d18d669498fce3e42aa8cfc38fd076d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "db4ff5d91815a1af9156f6d86e34c5524610bd1fad7b3f521b23196f51435f46",
+            "policy": "candidate:75fa24d2543edb429bd04aed54b9d9eb9ffcaf4fb9ee9f2943fb2503ed214315",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "a2d2e638b9e6a1f83a91cd8a1924824009bee538b981d86ca4d7eacda7715e2b",
+            "policy": "candidate:aeae8427e4b1ae4e5413bd0b68dfe4cf22c8630f336e1349c78ef4cec23aeeae",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "fde4ab66e9236ee704a2d9196e515b39e9ef3add5f1307ed3c704b44b4bfee30",
+            "policy": "candidate:91edb2edbf624b54ec9fed2c433427955d18d669498fce3e42aa8cfc38fd076d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "db4ff5d91815a1af9156f6d86e34c5524610bd1fad7b3f521b23196f51435f46",
+            "policy": "candidate:75fa24d2543edb429bd04aed54b9d9eb9ffcaf4fb9ee9f2943fb2503ed214315",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ]
+      }
+    },
+    {
+      "rep": 19,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 568560246,
+      "group": 5,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "59d716d00aed725b4efbe44dc9616fe8d44073475367f3b7eaaec06adcd4b64a",
+            "policy": "candidate:28c564ae413287df0fcce4fa347aa43aff25a8a52d8c111c6a8ce9a2d8ad1f81",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "bcf72aeecbcf226783a717372c6d71baa67fefae224e8288518390114e4edff4",
+            "policy": "candidate:93357583c4092ee0e2318675b3dd5b12a71f4b2c9947c06449f3a65aaed7af69",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "034b6ebff6b23fec5645445bbd89e039dcaf0e766fc73e377860fae3523da142",
+            "policy": "candidate:8ea89bf46eb173bd20aabd049069992fe66ba4a64ce3e3bdda725095d7201e6e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "59d716d00aed725b4efbe44dc9616fe8d44073475367f3b7eaaec06adcd4b64a",
+            "policy": "candidate:28c564ae413287df0fcce4fa347aa43aff25a8a52d8c111c6a8ce9a2d8ad1f81",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "bcf72aeecbcf226783a717372c6d71baa67fefae224e8288518390114e4edff4",
+            "policy": "candidate:93357583c4092ee0e2318675b3dd5b12a71f4b2c9947c06449f3a65aaed7af69",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "034b6ebff6b23fec5645445bbd89e039dcaf0e766fc73e377860fae3523da142",
+            "policy": "candidate:8ea89bf46eb173bd20aabd049069992fe66ba4a64ce3e3bdda725095d7201e6e",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 20,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        1
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 628744410,
+      "group": 5,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "00e70b0140aa03e66f825cf91dfedfee88d0d3ddca1a9ca910a5f6a58734bc80",
+            "policy": "candidate:8df857c95818f24b8a8272c66d8ffb5f915bc2ada385cacef6b452336f6b1596",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "cd709683783f4084cc778724b24e7ef37a4c37f377b4a824905eea2982f1fde0",
+            "policy": "candidate:1c8b255d49781e327ad909683e5777d7129dc4466cf38e51b18c72ffd75f7ca8",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "90baede2e785419210fdabe70c24f63c5ab9c5ce2596085a6fdea511da98f4fc",
+            "policy": "candidate:605884b0957a7a6d111628ba2d285d9f6c0ba7c9cca3d532ea6858ff514508fe",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "00e70b0140aa03e66f825cf91dfedfee88d0d3ddca1a9ca910a5f6a58734bc80",
+            "policy": "candidate:8df857c95818f24b8a8272c66d8ffb5f915bc2ada385cacef6b452336f6b1596",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "cd709683783f4084cc778724b24e7ef37a4c37f377b4a824905eea2982f1fde0",
+            "policy": "candidate:1c8b255d49781e327ad909683e5777d7129dc4466cf38e51b18c72ffd75f7ca8",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "90baede2e785419210fdabe70c24f63c5ab9c5ce2596085a6fdea511da98f4fc",
+            "policy": "candidate:605884b0957a7a6d111628ba2d285d9f6c0ba7c9cca3d532ea6858ff514508fe",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          }
+        ]
+      }
+    },
+    {
+      "rep": 21,
+      "arm": "wrist",
+      "edit_arrivals": [
+        7,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        7,
+        0,
+        null
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 164957746,
+      "group": 6,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "0f7da0f61fc8419cfbe3dacc6ad3d3dea3477ae73c0b0d925ca37529f6cc71cc",
+            "policy": "candidate:15187416726830e377e649e7a82f61196b4da09eb264cd882f03d02cd7bdeaa5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "e77f81cb8b4bd59a82e6c17b52795d13b92b762952f03b0fb99b21607c9e52f3",
+            "policy": "candidate:9712809414ebad4070e9e00cbcca684ca8d8cd7268c7f497d789fe38b76eb5bf",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "31e837304bb133b96937c9547b4c44c54fb1e7f7920cb4273cd852fffc728fff",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "0f7da0f61fc8419cfbe3dacc6ad3d3dea3477ae73c0b0d925ca37529f6cc71cc",
+            "policy": "candidate:15187416726830e377e649e7a82f61196b4da09eb264cd882f03d02cd7bdeaa5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "e77f81cb8b4bd59a82e6c17b52795d13b92b762952f03b0fb99b21607c9e52f3",
+            "policy": "candidate:9712809414ebad4070e9e00cbcca684ca8d8cd7268c7f497d789fe38b76eb5bf",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "31e837304bb133b96937c9547b4c44c54fb1e7f7920cb4273cd852fffc728fff",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 22,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 893549062,
+      "group": 6,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "b247217f3fd2c2de8d7b0320d43c19e377597af114adc663044d830eefd97757",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "08376ce54d8acaf6c39adf7851135524a817eb0b286954afd17459e6fa2bf7d5",
+            "policy": "candidate:29b5755de1e20e1e7ea9c95a1db02c796d30f8cf8988ab8165c714f6e914f5a4",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "dbd758a2e07140971567d3606b9c6c929681ad92f62d5eea53ae0cf38f194405",
+            "policy": "candidate:8ae90e92fa4d3da93ea4da300a6607375c5a4fd9e1dbea95c93587adea691679",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "b247217f3fd2c2de8d7b0320d43c19e377597af114adc663044d830eefd97757",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "08376ce54d8acaf6c39adf7851135524a817eb0b286954afd17459e6fa2bf7d5",
+            "policy": "candidate:29b5755de1e20e1e7ea9c95a1db02c796d30f8cf8988ab8165c714f6e914f5a4",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "dbd758a2e07140971567d3606b9c6c929681ad92f62d5eea53ae0cf38f194405",
+            "policy": "candidate:8ae90e92fa4d3da93ea4da300a6607375c5a4fd9e1dbea95c93587adea691679",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 23,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        null,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 648260723,
+      "group": 6,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "e9b1777b68021ab143978bef1002aa8c965a06406adbe999a8397c114a4b4d7e",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "e64ff2cee64e7b20188ffd842a1d5ac88db4aa01967a777faca2e0d04f9e09d5",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "144d9702f4980f64595bb8991535ef8f973788b1d526ac8b41dc2a26a0ecd66b",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "e9b1777b68021ab143978bef1002aa8c965a06406adbe999a8397c114a4b4d7e",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "e64ff2cee64e7b20188ffd842a1d5ac88db4aa01967a777faca2e0d04f9e09d5",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "144d9702f4980f64595bb8991535ef8f973788b1d526ac8b41dc2a26a0ecd66b",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 24,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 1445504769,
+      "group": 6,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "fac048108ab2372e84a6c5e46f413f381767bf1d97822390728511a081bd1cf3",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "cc13990bfb80c207f5e5bf50b593c2ce456902f2ae0c9b112f7a07b76df3f007",
+            "policy": "candidate:c3f87baac6c2093fd6b2e3c6f0ba9d01dd37fee1a66a1c5b817f3387c6fb77e6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "f0f80ae0d887286775a4ff4659bc8c1c11fdb73eae028dbc9dfe2343515b824f",
+            "policy": "candidate:e93e57b9bdd4655862ff2be8982f77d0db1ac1607e1dc6777f7a2ed2395fcd87",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "fac048108ab2372e84a6c5e46f413f381767bf1d97822390728511a081bd1cf3",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "cc13990bfb80c207f5e5bf50b593c2ce456902f2ae0c9b112f7a07b76df3f007",
+            "policy": "candidate:c3f87baac6c2093fd6b2e3c6f0ba9d01dd37fee1a66a1c5b817f3387c6fb77e6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "f0f80ae0d887286775a4ff4659bc8c1c11fdb73eae028dbc9dfe2343515b824f",
+            "policy": "candidate:e93e57b9bdd4655862ff2be8982f77d0db1ac1607e1dc6777f7a2ed2395fcd87",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 25,
+      "arm": "wrist",
+      "edit_arrivals": [
+        8,
+        0,
+        7
+      ],
+      "fresh_arrivals": [
+        8,
+        0,
+        7
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 706304798,
+      "group": 7,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "6a73334cd9af56553170df6925a996536bb01cac8ae3451b84ba65ae947d4958",
+            "policy": "candidate:6bee6febdcf4cb767125e0085a4309add3f540c356d35bdb364d1b5a3344bfbc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 8
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "22627b578e3dab42e0fb24c74263b368c0f92833812f92f9a3896a7db2bb1111",
+            "policy": "candidate:1da73c22dd5774af3729723ec7c216f9a3383c2f77ee63745d4b5c774bb1368a",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "8053bc9d2e1371cb7959820a5217dc6822932095129927517a3ea6429bd9fc86",
+            "policy": "candidate:6aa95e25c5d43d4b74c178b81c288261514bcc44bef9efbcb6fdab43afc92657",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "6a73334cd9af56553170df6925a996536bb01cac8ae3451b84ba65ae947d4958",
+            "policy": "candidate:6bee6febdcf4cb767125e0085a4309add3f540c356d35bdb364d1b5a3344bfbc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 8
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "22627b578e3dab42e0fb24c74263b368c0f92833812f92f9a3896a7db2bb1111",
+            "policy": "candidate:1da73c22dd5774af3729723ec7c216f9a3383c2f77ee63745d4b5c774bb1368a",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "8053bc9d2e1371cb7959820a5217dc6822932095129927517a3ea6429bd9fc86",
+            "policy": "candidate:6aa95e25c5d43d4b74c178b81c288261514bcc44bef9efbcb6fdab43afc92657",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          }
+        ]
+      }
+    },
+    {
+      "rep": 26,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        7,
+        6
+      ],
+      "fresh_arrivals": [
+        null,
+        7,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 495143816,
+      "group": 7,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "c1d5f8ff743858b351192a38c39c1ec197d1f362d9b2411333330b1e958cbfce",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "83856f2d1be8d471e2606e21fa7474d5ae528aec42c62256c23557980cdd39f4",
+            "policy": "candidate:9decb9c5eeb36ddc5da62770227d9f21c6ea30ca20bfa600cfe5e8911cb8c22b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "711e5762a006d826bf99fca010a0048ca66e041ceffee1f5807bba093f81afa6",
+            "policy": "candidate:71654a04920d70bf6b2bf6a2bd1ef3d080489a667ab77f9586e8e0afd9bf04cc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "c1d5f8ff743858b351192a38c39c1ec197d1f362d9b2411333330b1e958cbfce",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "83856f2d1be8d471e2606e21fa7474d5ae528aec42c62256c23557980cdd39f4",
+            "policy": "candidate:9decb9c5eeb36ddc5da62770227d9f21c6ea30ca20bfa600cfe5e8911cb8c22b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "711e5762a006d826bf99fca010a0048ca66e041ceffee1f5807bba093f81afa6",
+            "policy": "candidate:71654a04920d70bf6b2bf6a2bd1ef3d080489a667ab77f9586e8e0afd9bf04cc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ]
+      }
+    },
+    {
+      "rep": 27,
+      "arm": "wrist",
+      "edit_arrivals": [
+        6,
+        0,
+        7
+      ],
+      "fresh_arrivals": [
+        6,
+        0,
+        7
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1232496479,
+      "group": 7,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "014a24d3848e77d24d0388fd532e3148a64938ab2b4b4cf5271ec5fee15bf6b3",
+            "policy": "candidate:3031fc3030ea131c1ba04fac9d090f6433d2b92925d20f2039082c92c651fbe4",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "e69d9b4e64b83408ca889a7272e570c06c667f4172739d59dece443a9cbddf9e",
+            "policy": "candidate:15991dcd3110b1cb05bcde24d2ec554b69b3cd1670434dab093289037cf34f17",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "f84b012ead378e67da18bd4671a14611ad4646c30af87e89168078497e58b9da",
+            "policy": "candidate:acab7e57eca2e73633260377b18c495a3285eae5f53fcb078be9f9eceb1a4db5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "014a24d3848e77d24d0388fd532e3148a64938ab2b4b4cf5271ec5fee15bf6b3",
+            "policy": "candidate:3031fc3030ea131c1ba04fac9d090f6433d2b92925d20f2039082c92c651fbe4",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "e69d9b4e64b83408ca889a7272e570c06c667f4172739d59dece443a9cbddf9e",
+            "policy": "candidate:15991dcd3110b1cb05bcde24d2ec554b69b3cd1670434dab093289037cf34f17",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "f84b012ead378e67da18bd4671a14611ad4646c30af87e89168078497e58b9da",
+            "policy": "candidate:acab7e57eca2e73633260377b18c495a3285eae5f53fcb078be9f9eceb1a4db5",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          }
+        ]
+      }
+    },
+    {
+      "rep": 28,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        6,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        6,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 107226791,
+      "group": 7,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "b39ae14eaa2332790ccaff0dd571a6e381b20db0058a79ce8430d7a1515210c9",
+            "policy": "candidate:0c281da66dbe5f40c27e3f28f66fcbab733c425981045d14df0e54736ee32998",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "ff9b845dd5a347fb7845665115bc20972ed38b32c663bc59ba07d915ef1ced8e",
+            "policy": "candidate:dfab0661e99f489e0af2d6359d813ce5f8cef56b1d1b3782b156c2e33270f783",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "12d24b6078a5b7af39deb300b6436e6ba608bc184281f90bde6d3dfe031fb8b3",
+            "policy": "candidate:059197818adc981b6fffa4c94c81ff284e892779f283a48af505e42413b87732",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "b39ae14eaa2332790ccaff0dd571a6e381b20db0058a79ce8430d7a1515210c9",
+            "policy": "candidate:0c281da66dbe5f40c27e3f28f66fcbab733c425981045d14df0e54736ee32998",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "ff9b845dd5a347fb7845665115bc20972ed38b32c663bc59ba07d915ef1ced8e",
+            "policy": "candidate:dfab0661e99f489e0af2d6359d813ce5f8cef56b1d1b3782b156c2e33270f783",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "12d24b6078a5b7af39deb300b6436e6ba608bc184281f90bde6d3dfe031fb8b3",
+            "policy": "candidate:059197818adc981b6fffa4c94c81ff284e892779f283a48af505e42413b87732",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 29,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 675104691,
+      "group": 8,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "86feeffe96ae3ade8bfda92fe7a98ec7dff93ec0ea90be84fccda8d567c59e54",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "663e1dede24ed4b597f823042b5f01db13cf1d9124d46ba1e59d822eb0baa498",
+            "policy": "candidate:7ed542b9bc771a3af6abf0b2e98adb218acbc98a9e324bf7e2ba1f5e37f134c6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "7879017b290352232a86e5dd61e6a0ca83ba733d6d961c96abab3a2cf5477f04",
+            "policy": "candidate:c39c267c9e2e7e474b3977b620a5eb75172f2f5b04f549c7c94a53d8f91e60f7",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "86feeffe96ae3ade8bfda92fe7a98ec7dff93ec0ea90be84fccda8d567c59e54",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "663e1dede24ed4b597f823042b5f01db13cf1d9124d46ba1e59d822eb0baa498",
+            "policy": "candidate:7ed542b9bc771a3af6abf0b2e98adb218acbc98a9e324bf7e2ba1f5e37f134c6",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "7879017b290352232a86e5dd61e6a0ca83ba733d6d961c96abab3a2cf5477f04",
+            "policy": "candidate:c39c267c9e2e7e474b3977b620a5eb75172f2f5b04f549c7c94a53d8f91e60f7",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 30,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        4,
+        3
+      ],
+      "fresh_arrivals": [
+        0,
+        4,
+        3
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1352721166,
+      "group": 8,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "50d88db0c473fe5efd83083d1ef14ef77ace0d2595ec89fcfeaefa1ba80ecdd6",
+            "policy": "candidate:7a8c9257870618faca84d08631b270f56b67e6201384d02b857260430894fc33",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "4ce080640c469ce5212be1e1bdf5495734becc09a184bdcb493eeeef29790287",
+            "policy": "candidate:33f8b992d3ab90eea39c26d09a9c1458d1d26c12a9397c6044feba5a4ab64a99",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "e018d9ddc056bc95e835a734e70da6e0dba8406875cf1ae2954a0588dda48f95",
+            "policy": "candidate:843acd05c7faab63c7d97a6c7693c29abb6d25c92368f6e65ad163a4d20de01b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 3
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "50d88db0c473fe5efd83083d1ef14ef77ace0d2595ec89fcfeaefa1ba80ecdd6",
+            "policy": "candidate:7a8c9257870618faca84d08631b270f56b67e6201384d02b857260430894fc33",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "4ce080640c469ce5212be1e1bdf5495734becc09a184bdcb493eeeef29790287",
+            "policy": "candidate:33f8b992d3ab90eea39c26d09a9c1458d1d26c12a9397c6044feba5a4ab64a99",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "e018d9ddc056bc95e835a734e70da6e0dba8406875cf1ae2954a0588dda48f95",
+            "policy": "candidate:843acd05c7faab63c7d97a6c7693c29abb6d25c92368f6e65ad163a4d20de01b",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 3
+          }
+        ]
+      }
+    },
+    {
+      "rep": 31,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        7,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        7,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 2090017446,
+      "group": 8,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "fd574203886323ade0dbf5feded9c12734f9570b0c6bbca12e9a6c4868f9acc8",
+            "policy": "candidate:1c1a872e9123890323b8aa17bfc57274f75a107667f2ca137e3912dfcdc16cbc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "91c44d39fc0a3040b0af6350c336adfb3144d007832fb708202e4408d8100eff",
+            "policy": "candidate:3105eb9cb593335b5996942001e76617ac333d5acc0cc6cb20387973cff13a98",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "64846a607407fc86e243d4945dc63ad1a5515dd8a7f306b34136fea7a0c36dcc",
+            "policy": "candidate:6d0193c3a3d33a2fc48265bf162851461b58fe1facc1fa79539f6eddcb0155f7",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "fd574203886323ade0dbf5feded9c12734f9570b0c6bbca12e9a6c4868f9acc8",
+            "policy": "candidate:1c1a872e9123890323b8aa17bfc57274f75a107667f2ca137e3912dfcdc16cbc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "91c44d39fc0a3040b0af6350c336adfb3144d007832fb708202e4408d8100eff",
+            "policy": "candidate:3105eb9cb593335b5996942001e76617ac333d5acc0cc6cb20387973cff13a98",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "64846a607407fc86e243d4945dc63ad1a5515dd8a7f306b34136fea7a0c36dcc",
+            "policy": "candidate:6d0193c3a3d33a2fc48265bf162851461b58fe1facc1fa79539f6eddcb0155f7",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 32,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 701919851,
+      "group": 8,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "c6e8e10ec9db8363b2b6c85ba3c7b518a816dff476996b72ec78a5ff8f63531e",
+            "policy": "candidate:d4fdf6ee070d821c432b53d2a5acd6b64aa75e08cd80a83c33db98378f8fc512",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "b7882a91389166c7d45ee96327e84ff2b0925f8880dae2b2c95ed90362b2548f",
+            "policy": "candidate:7d1f000cf693ea4917d08c339d5d5a813f206a543cf2d37a6fa71a357839efa3",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "f8e57ec8b9ee563b4da467b2366f3081f72bfe85509639dc51f1bea091037bac",
+            "policy": "candidate:6dd6905199b20094983d5f81514785019e650a112a30591a75e1c550876aacc9",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "c6e8e10ec9db8363b2b6c85ba3c7b518a816dff476996b72ec78a5ff8f63531e",
+            "policy": "candidate:d4fdf6ee070d821c432b53d2a5acd6b64aa75e08cd80a83c33db98378f8fc512",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "b7882a91389166c7d45ee96327e84ff2b0925f8880dae2b2c95ed90362b2548f",
+            "policy": "candidate:7d1f000cf693ea4917d08c339d5d5a813f206a543cf2d37a6fa71a357839efa3",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "f8e57ec8b9ee563b4da467b2366f3081f72bfe85509639dc51f1bea091037bac",
+            "policy": "candidate:6dd6905199b20094983d5f81514785019e650a112a30591a75e1c550876aacc9",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 33,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        5
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        5
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 498002887,
+      "group": 9,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "4e93604cce26627b6b0af0805aba51860edf50237b2ba2951c6da3b404d25b5d",
+            "policy": "candidate:1dab150a853b132788e7156daa76e27e11e4d3176ce84e0e33f69d3f0f2eb783",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "5ecb44f4b35581cbc011f02f35f32fb7cb1c728beb9d408a2463bd97b27f641e",
+            "policy": "candidate:39a468174c42d51e2598bc940da17468584b244ab354a26beeba29cbfc4d413f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "213d9c32e565ddda1b302d6a275d24081dbc6f5b8b2f756997333ff067918d34",
+            "policy": "candidate:8e999f767aa58425c7a8199c20e66bf17be385a1d2c91553c7ef34b01744afd9",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "4e93604cce26627b6b0af0805aba51860edf50237b2ba2951c6da3b404d25b5d",
+            "policy": "candidate:1dab150a853b132788e7156daa76e27e11e4d3176ce84e0e33f69d3f0f2eb783",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "5ecb44f4b35581cbc011f02f35f32fb7cb1c728beb9d408a2463bd97b27f641e",
+            "policy": "candidate:39a468174c42d51e2598bc940da17468584b244ab354a26beeba29cbfc4d413f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "213d9c32e565ddda1b302d6a275d24081dbc6f5b8b2f756997333ff067918d34",
+            "policy": "candidate:8e999f767aa58425c7a8199c20e66bf17be385a1d2c91553c7ef34b01744afd9",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          }
+        ]
+      }
+    },
+    {
+      "rep": 34,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 707895514,
+      "group": 9,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "edb48b085530afccf59dc8c90832833a904d12e8fce369b20b08bbd21d4ff9b7",
+            "policy": "candidate:a50facef39edc29c1e666720879cf6d241ed2c5d5533a1309e33f9e8bcd83d63",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "6078c720edfda5e1f6c71b5bf12b44d372634b114572e230c8e7eb90f6dac841",
+            "policy": "candidate:ae1a2445a22bb348710534de6866335c3034ef752a0af1fbc898eb79b3f3fc0a",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "9a81ece9ea41f5c6e56884c28f20ad3430451b12f6c07a70113cbbcc31736daa",
+            "policy": "candidate:eacc3628c465b509c78ae466e767e5d3206f8d01c18652a7edd493ca5a1f5882",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "edb48b085530afccf59dc8c90832833a904d12e8fce369b20b08bbd21d4ff9b7",
+            "policy": "candidate:a50facef39edc29c1e666720879cf6d241ed2c5d5533a1309e33f9e8bcd83d63",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "6078c720edfda5e1f6c71b5bf12b44d372634b114572e230c8e7eb90f6dac841",
+            "policy": "candidate:ae1a2445a22bb348710534de6866335c3034ef752a0af1fbc898eb79b3f3fc0a",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "9a81ece9ea41f5c6e56884c28f20ad3430451b12f6c07a70113cbbcc31736daa",
+            "policy": "candidate:eacc3628c465b509c78ae466e767e5d3206f8d01c18652a7edd493ca5a1f5882",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 35,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 354716450,
+      "group": 9,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "9699d09004030aef1ee39dadb787a986cf2739eac46a5296cec7021909dcaef2",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "421b5553b99ce05911a28d11aeb94cb7581470d7495fc2baf0953348d4ffae63",
+            "policy": "candidate:42348c549a0da72dda5c9453cb1a685aea88775f95bbf335a7722ff2cd1e9066",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "ec9a1a4aa8dcf3fdd1c721813df1a211ef9e1f2e1f8b80408833131e77327923",
+            "policy": "candidate:03c544ac3c3b03c5f7f9fb8d6a8acd25b7f1e088194b7a2b91cf9d18cc7c8912",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "9699d09004030aef1ee39dadb787a986cf2739eac46a5296cec7021909dcaef2",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "421b5553b99ce05911a28d11aeb94cb7581470d7495fc2baf0953348d4ffae63",
+            "policy": "candidate:42348c549a0da72dda5c9453cb1a685aea88775f95bbf335a7722ff2cd1e9066",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "ec9a1a4aa8dcf3fdd1c721813df1a211ef9e1f2e1f8b80408833131e77327923",
+            "policy": "candidate:03c544ac3c3b03c5f7f9fb8d6a8acd25b7f1e088194b7a2b91cf9d18cc7c8912",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 36,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 1727828643,
+      "group": 9,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "4ce911acee0245fad67511ae055307a1f2774b8e62573bbbcaeb94e4b7fd9e60",
+            "policy": "candidate:9a34bf2a0a516d0ff211a31463eaabfdb95c64f37fd39be45e744bb3f9b422de",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "0519b098e911cec4da6a54eee11a1f120a1c92635f8490c4d757a3189a1e8558",
+            "policy": "candidate:687e0e7eba4da93de8ec423475f1ae2531777f3d15ea1064e6e7267a340b6dd0",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "c3f25f0e0c54ed413b7e441a94ead275a96eaf006b037ee9c085230eb7b6c5a4",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "4ce911acee0245fad67511ae055307a1f2774b8e62573bbbcaeb94e4b7fd9e60",
+            "policy": "candidate:9a34bf2a0a516d0ff211a31463eaabfdb95c64f37fd39be45e744bb3f9b422de",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "0519b098e911cec4da6a54eee11a1f120a1c92635f8490c4d757a3189a1e8558",
+            "policy": "candidate:687e0e7eba4da93de8ec423475f1ae2531777f3d15ea1064e6e7267a340b6dd0",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "c3f25f0e0c54ed413b7e441a94ead275a96eaf006b037ee9c085230eb7b6c5a4",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 37,
+      "arm": "wrist",
+      "edit_arrivals": [
+        5,
+        null,
+        null
+      ],
+      "fresh_arrivals": [
+        5,
+        null,
+        null
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1252253006,
+      "group": 10,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "8d005e77611aa1f81913e41f653aa81810a6b78455c7d7fc2be3ac11a9d26fc0",
+            "policy": "candidate:ed95db12d8889e6ae84752dd78beae7efbbfb33e53ba440678d580c40df116e0",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "fdec6259475216c83fd152667d15fce80701d5944437529142771fc16b959432",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "747bd21c6a7a3928fb58155f46a686dd70d6f1216c0fff29b764ca8bd3584f00",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "8d005e77611aa1f81913e41f653aa81810a6b78455c7d7fc2be3ac11a9d26fc0",
+            "policy": "candidate:ed95db12d8889e6ae84752dd78beae7efbbfb33e53ba440678d580c40df116e0",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "fdec6259475216c83fd152667d15fce80701d5944437529142771fc16b959432",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "747bd21c6a7a3928fb58155f46a686dd70d6f1216c0fff29b764ca8bd3584f00",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 38,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        5,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        5,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 1907665289,
+      "group": 10,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "6905e34cc8bed36e530e0d2748922232bc2a4c026f4d75491646514b5e8e623d",
+            "policy": "candidate:83f6c30b622d1b2b2e7a84b465d77838bfb2ff950f719451dafb788e19093fdc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "4340373c1c816158bd0ef988da034f796200dec77efed742344f5451de4362bc",
+            "policy": "candidate:86130192ba45bc22065cbf1c5ca5ed8117ee446a3f16810ab8510855c85653df",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "23b7199bb2fe5edda4a2c968a1c413289b8c3cb625b13eda73c90bd3856a20d4",
+            "policy": "candidate:db9fb81fb06e4c71a49dc74a8c4ea7bf3caacb3151a07a25e7b8ffe6ca4b29de",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "6905e34cc8bed36e530e0d2748922232bc2a4c026f4d75491646514b5e8e623d",
+            "policy": "candidate:83f6c30b622d1b2b2e7a84b465d77838bfb2ff950f719451dafb788e19093fdc",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "4340373c1c816158bd0ef988da034f796200dec77efed742344f5451de4362bc",
+            "policy": "candidate:86130192ba45bc22065cbf1c5ca5ed8117ee446a3f16810ab8510855c85653df",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "23b7199bb2fe5edda4a2c968a1c413289b8c3cb625b13eda73c90bd3856a20d4",
+            "policy": "candidate:db9fb81fb06e4c71a49dc74a8c4ea7bf3caacb3151a07a25e7b8ffe6ca4b29de",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 39,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        4,
+        6
+      ],
+      "fresh_arrivals": [
+        0,
+        4,
+        6
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 277278777,
+      "group": 10,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "b67b50ca0f6a1889c1ed70acab9a1714021f4dfdb781df81a81065f8203231f4",
+            "policy": "candidate:4b49ae903c6d24ce44c96b8f4d6d45ba5b21532380552b41cedda6243edf21f1",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "d28abc2f899d924618c8232bea93a956b9a062529b0ee0423ee709be16aa6bc7",
+            "policy": "candidate:bfbad339d90789750f4f2b3ea2614df4b27da3ece3afc2de4e3f118d70f4c0a1",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "6680c78430df0eb1309afeb2ff627b86591934bd0b1c680686aa3bb848ca36d6",
+            "policy": "candidate:2d9e6d96f3eaa72d8ded106ec646c8a722efc5ef9296b8d7d080eb8323efb629",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ],
+        "wrist": [
+          {
+            "request": "c8a2ca9b0bdbc974ffdf7273012ea735ce859e3ba0d9b41274381e66bca003c4",
+            "generation": "b67b50ca0f6a1889c1ed70acab9a1714021f4dfdb781df81a81065f8203231f4",
+            "policy": "candidate:4b49ae903c6d24ce44c96b8f4d6d45ba5b21532380552b41cedda6243edf21f1",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "99f33d7999e854610d82d859afba5036f979066d9943554a8d16cf323b4e0a78",
+            "generation": "d28abc2f899d924618c8232bea93a956b9a062529b0ee0423ee709be16aa6bc7",
+            "policy": "candidate:bfbad339d90789750f4f2b3ea2614df4b27da3ece3afc2de4e3f118d70f4c0a1",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "05b7a9d74fe02fd14aa4b99f648becc5934a46bc37425a4b34472ad2f2d4d153",
+            "generation": "6680c78430df0eb1309afeb2ff627b86591934bd0b1c680686aa3bb848ca36d6",
+            "policy": "candidate:2d9e6d96f3eaa72d8ded106ec646c8a722efc5ef9296b8d7d080eb8323efb629",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 6
+          }
+        ]
+      }
+    },
+    {
+      "rep": 40,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 920820668,
+      "group": 10,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "06755d0318f5cd0289aefd4b568e7fd84a0221cb3ae82b687964a35de0ace9d0",
+            "policy": "candidate:b1698d7159f5880f369a993ce5f504990060e79fdcd534244bbc4465aae9817f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "d8d5c04599e08f055b418190fb060ac50516cf159e1d69c5fa174e9eb5b36f21",
+            "policy": "candidate:e663912110da58ab70249f75d9ad7e839cf0cab0a285c31afd4f9d65f6d52c74",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "950de9da4045a7e2ddc4a25491a72ea5b53de37eedf91d6a735779817decf063",
+            "policy": "candidate:1ee459c26c421ad0d8af9d80fd225375946137c324db1dca4084a793ff5cb8aa",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "06755d0318f5cd0289aefd4b568e7fd84a0221cb3ae82b687964a35de0ace9d0",
+            "policy": "candidate:b1698d7159f5880f369a993ce5f504990060e79fdcd534244bbc4465aae9817f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "d8d5c04599e08f055b418190fb060ac50516cf159e1d69c5fa174e9eb5b36f21",
+            "policy": "candidate:e663912110da58ab70249f75d9ad7e839cf0cab0a285c31afd4f9d65f6d52c74",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "950de9da4045a7e2ddc4a25491a72ea5b53de37eedf91d6a735779817decf063",
+            "policy": "candidate:1ee459c26c421ad0d8af9d80fd225375946137c324db1dca4084a793ff5cb8aa",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 41,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        1,
+        7
+      ],
+      "fresh_arrivals": [
+        null,
+        1,
+        7
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 678909734,
+      "group": 11,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "84cbf0b04519e53cdea24ae2c60a155d68b19242eae54a549eb5600ab3c2bad0",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "0ded63b41f2b5c110c42521061cc0214910fb05b490da8b967596327ea25c293",
+            "policy": "candidate:a418e3dc560662cc6bf755f872755446b67faa1b902691d6018d7c75ae244012",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "b210cc5c21e8a965428d16fe661c11754ff58f2da0aa510d59b45431c1c220b4",
+            "policy": "candidate:63797fd20a75bf670f92b4a3840b2843c2d48f2497d5635867bdf52c3323fc67",
+            "status": "evaluated",
+            "wins": 1,
+            "arrivals": 7
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "84cbf0b04519e53cdea24ae2c60a155d68b19242eae54a549eb5600ab3c2bad0",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "0ded63b41f2b5c110c42521061cc0214910fb05b490da8b967596327ea25c293",
+            "policy": "candidate:a418e3dc560662cc6bf755f872755446b67faa1b902691d6018d7c75ae244012",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 1
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "b210cc5c21e8a965428d16fe661c11754ff58f2da0aa510d59b45431c1c220b4",
+            "policy": "candidate:63797fd20a75bf670f92b4a3840b2843c2d48f2497d5635867bdf52c3323fc67",
+            "status": "evaluated",
+            "wins": 1,
+            "arrivals": 7
+          }
+        ]
+      }
+    },
+    {
+      "rep": 42,
+      "arm": "wrist",
+      "edit_arrivals": [
+        null,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        null,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 373714169,
+      "group": 11,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "2140b809c2fc401f143add15e9a7efe6c016d462b43fb73c11932045d6930bbe",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "5125c09e5b3ed72cb3aafe8268f38afe0b293cdda76465ed433fd789ecdc329e",
+            "policy": "candidate:ac68d0bff1a40a0b986ed2b3bf439f8ebacc21919aa959e116ddf2ed998092cd",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "706fada1650213d6b633296041e616b961f7953a26bff9bea141edb599a29a6f",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "2140b809c2fc401f143add15e9a7efe6c016d462b43fb73c11932045d6930bbe",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "5125c09e5b3ed72cb3aafe8268f38afe0b293cdda76465ed433fd789ecdc329e",
+            "policy": "candidate:ac68d0bff1a40a0b986ed2b3bf439f8ebacc21919aa959e116ddf2ed998092cd",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "706fada1650213d6b633296041e616b961f7953a26bff9bea141edb599a29a6f",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    },
+    {
+      "rep": 43,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        4,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        4,
+        0
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 301444690,
+      "group": 11,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "58cb7766efa3ee64dd9d5ac24da88e3263d4b889f7d867765ee73cf5f6e8e06e",
+            "policy": "candidate:f5a5e8b8506da0ebe32273f0142705e60107f6393801f53c6eedcda3d706ddc1",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "e7129758e7d1e8475490dd35cbd394d56c4c232cb74717359feb5e7c8ee72236",
+            "policy": "candidate:327d4f497935e8a37f5d719294b086e1de654d03dd3b16ef22e551fa07f6b925",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "6cadac21d2088298dd1a75e3a33cff25b94c669c599d25d89687e4365965f1bf",
+            "policy": "candidate:bf7c7fcbf5c121157c7ff76016b2b4e987965e1ebdac835b827f069567efea76",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "58cb7766efa3ee64dd9d5ac24da88e3263d4b889f7d867765ee73cf5f6e8e06e",
+            "policy": "candidate:f5a5e8b8506da0ebe32273f0142705e60107f6393801f53c6eedcda3d706ddc1",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "e7129758e7d1e8475490dd35cbd394d56c4c232cb74717359feb5e7c8ee72236",
+            "policy": "candidate:327d4f497935e8a37f5d719294b086e1de654d03dd3b16ef22e551fa07f6b925",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 4
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "6cadac21d2088298dd1a75e3a33cff25b94c669c599d25d89687e4365965f1bf",
+            "policy": "candidate:bf7c7fcbf5c121157c7ff76016b2b4e987965e1ebdac835b827f069567efea76",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 44,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        null,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 2078997911,
+      "group": 11,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "609e1735b1cf54a69522bf201dff7ed9926fe4056cf3d39cd9b54edfa882ec33",
+            "policy": "candidate:558fef6f0acd20e27865df70dbb6506c990ba2147a643cf0b1b98fafed9a8e3d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "570e17d94355c89709d47c1af897a2e64b820ffad0b8b8bf3f1c04d314c90034",
+            "policy": "candidate:3d9d1c26994aa28f1172e842b794a7e746a551b27b2c68a8d836ff94bc599028",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "dc5bdb1ad99af34e5f91cf5d050632ac8c108129f697b21af0cf2ecebf589ca1",
+            "policy": "candidate:78a7d799fa4a1c30dd7419a278c4cefe9894cfcd3611e66cc01faa12a6359ea4",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ae68478c23a8ab3e7338b01db5538422f3021d8bbf9aeadb843e6ada2405dee4",
+            "generation": "609e1735b1cf54a69522bf201dff7ed9926fe4056cf3d39cd9b54edfa882ec33",
+            "policy": "candidate:558fef6f0acd20e27865df70dbb6506c990ba2147a643cf0b1b98fafed9a8e3d",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "5690870ce389cfc85e626d0f72ade5886ee4caffb4a583896739577f90ef74a5",
+            "generation": "570e17d94355c89709d47c1af897a2e64b820ffad0b8b8bf3f1c04d314c90034",
+            "policy": "candidate:3d9d1c26994aa28f1172e842b794a7e746a551b27b2c68a8d836ff94bc599028",
+            "status": "failed",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "598128dc0cd0b4bf78c621a874f81f017794c32b2c8efb482380999139bf7cf6",
+            "generation": "dc5bdb1ad99af34e5f91cf5d050632ac8c108129f697b21af0cf2ecebf589ca1",
+            "policy": "candidate:78a7d799fa4a1c30dd7419a278c4cefe9894cfcd3611e66cc01faa12a6359ea4",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 45,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        null,
+        7
+      ],
+      "fresh_arrivals": [
+        0,
+        null,
+        7
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 2061347440,
+      "group": 12,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "52b0852156e2ec41e4a21e01b786bcd86c11e4b719f96372cfd7ccc69d8276ee",
+            "policy": "candidate:2ba13c5c5dd995ae37a712c00208d4a8d695927444b7c080edbebd7e33dd078f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "9a8e440ca7d0c5524e24d7a059dea0e23c203b4bd7b2a136d15301978f065bf4",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "7e6c14b0467ac2e77d46130e571932ab2ecba442b58135701d654381dcc7d252",
+            "policy": "candidate:fb7240617f24fde809b17bc811c20b29000c7cee106b94012185f03af30d719c",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "52b0852156e2ec41e4a21e01b786bcd86c11e4b719f96372cfd7ccc69d8276ee",
+            "policy": "candidate:2ba13c5c5dd995ae37a712c00208d4a8d695927444b7c080edbebd7e33dd078f",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "9a8e440ca7d0c5524e24d7a059dea0e23c203b4bd7b2a136d15301978f065bf4",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "7e6c14b0467ac2e77d46130e571932ab2ecba442b58135701d654381dcc7d252",
+            "policy": "candidate:fb7240617f24fde809b17bc811c20b29000c7cee106b94012185f03af30d719c",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 7
+          }
+        ]
+      }
+    },
+    {
+      "rep": 46,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        0
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 1916407642,
+      "group": 12,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "2af39ea68f060ba8c53389c0d30ca70e4c12a2d6e403a5e9114f1d3627261cbf",
+            "policy": "candidate:9df054afde9f9174c766e1a9a797cc790e1e8262b05cf917ed03657a91d584a2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "8eb82ab53cb2fc75c585e4b76edc3dec2d2113d24158dc7311ecaa89afe3331d",
+            "policy": "candidate:70229ced2310e92a6308aba0cb118f755aa49498791ee6786ae5515506d0e0e0",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "dbeb3310384db3c1102ead21398a8d21d86ba5b0bc11ffbf917d6629a0acb672",
+            "policy": "candidate:674f36ee39331accd92ff719249e67c93170e6a6c8450a06cd06178b59e8becb",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "2af39ea68f060ba8c53389c0d30ca70e4c12a2d6e403a5e9114f1d3627261cbf",
+            "policy": "candidate:9df054afde9f9174c766e1a9a797cc790e1e8262b05cf917ed03657a91d584a2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "8eb82ab53cb2fc75c585e4b76edc3dec2d2113d24158dc7311ecaa89afe3331d",
+            "policy": "candidate:70229ced2310e92a6308aba0cb118f755aa49498791ee6786ae5515506d0e0e0",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "dbeb3310384db3c1102ead21398a8d21d86ba5b0bc11ffbf917d6629a0acb672",
+            "policy": "candidate:674f36ee39331accd92ff719249e67c93170e6a6c8450a06cd06178b59e8becb",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          }
+        ]
+      }
+    },
+    {
+      "rep": 47,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        null,
+        5
+      ],
+      "fresh_arrivals": [
+        0,
+        null,
+        5
+      ],
+      "choice": "wrist",
+      "other_view": "wrist",
+      "mismatch": false,
+      "seed": 333347443,
+      "group": 12,
+      "first": "fresh",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "eec3ffc8a7e3e9b576b3abd2f45ced9a75f6bbed4a6aaad11ccbed6555ac66fd",
+            "policy": "candidate:8529ed33ea4c3e0ab288be848c8be5b57f9a88becf6fb620e6c81145214f1ef2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "30cfc61347811c5e39193ab30cf370b885b6ed7d42d4ea9ad4bacbc2fbdb0d44",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "5d7f3a5f72b67c4a3ce25147299f33690b26486e4f04879ec529bc1865d2b098",
+            "policy": "candidate:4c9de0f2c80c7a418111cfbccec09a3f05f021de6b31b00ba7cac9f832eeba83",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "eec3ffc8a7e3e9b576b3abd2f45ced9a75f6bbed4a6aaad11ccbed6555ac66fd",
+            "policy": "candidate:8529ed33ea4c3e0ab288be848c8be5b57f9a88becf6fb620e6c81145214f1ef2",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "30cfc61347811c5e39193ab30cf370b885b6ed7d42d4ea9ad4bacbc2fbdb0d44",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "5d7f3a5f72b67c4a3ce25147299f33690b26486e4f04879ec529bc1865d2b098",
+            "policy": "candidate:4c9de0f2c80c7a418111cfbccec09a3f05f021de6b31b00ba7cac9f832eeba83",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 5
+          }
+        ]
+      }
+    },
+    {
+      "rep": 48,
+      "arm": "wrist",
+      "edit_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "fresh_arrivals": [
+        0,
+        0,
+        null
+      ],
+      "choice": "fresh",
+      "other_view": "fresh",
+      "mismatch": false,
+      "seed": 803278957,
+      "group": 12,
+      "first": "wrist",
+      "views": {
+        "fresh": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "1803e7574db4aebbc323531303e8deea54a92b8bb6747749988599dc37734c80",
+            "policy": "candidate:11869638147486bc991c53d8051fddd1e926ad0f807ede768764a0ffedea84a7",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "226991adb454b27e24a2cd87e8758cd02c51c09e9cb8d926a9e441379861600c",
+            "policy": "candidate:a024b140b556e5a8ebb30944be06eab6f8c747ee382e27d08af0727a7e544b81",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "e99246ae2f846db9ec40d0a4bbe0331764a15c2f6786b92174744709ab040518",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ],
+        "wrist": [
+          {
+            "request": "ff197d78d6018e8156f193d4436e06ff6e862cc0e0dc0b6ca2124554b43c9796",
+            "generation": "1803e7574db4aebbc323531303e8deea54a92b8bb6747749988599dc37734c80",
+            "policy": "candidate:11869638147486bc991c53d8051fddd1e926ad0f807ede768764a0ffedea84a7",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "0252b25c17aafa215536adc1b2f2557b57b97075ce852516610b298e6a6f43a5",
+            "generation": "226991adb454b27e24a2cd87e8758cd02c51c09e9cb8d926a9e441379861600c",
+            "policy": "candidate:a024b140b556e5a8ebb30944be06eab6f8c747ee382e27d08af0727a7e544b81",
+            "status": "evaluated",
+            "wins": 0,
+            "arrivals": 0
+          },
+          {
+            "request": "211eae32c2d4d5125dc47b18101c63c377bfe0d27dc0e990ce1c07ed309ac06e",
+            "generation": "e99246ae2f846db9ec40d0a4bbe0331764a15c2f6786b92174744709ab040518",
+            "policy": null,
+            "status": "invalid",
+            "wins": 0,
+            "arrivals": null
+          }
+        ]
+      }
+    }
+  ],
+  "checksum": "2795140263173fb7c4ee5ec50147de06876cba3b1cfc081e4950a8b995ad6d2d"
+}
