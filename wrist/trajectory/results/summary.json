@@ -1,0 +1,115 @@
+{
+  "version": "e4cd66e441447f6f34992a6be8c1666f39f5565975be936f01a4af90fca43a8a",
+  "validation_digest": "258bcf5a1432e411c02b61ab68c05aa7595801bdd8f4b96816e1e07248541304",
+  "elapsed_s_sum": 4495.627515382657,
+  "validation": {
+    "n": 2020,
+    "physical": 705,
+    "commands": 200544,
+    "sources": 101,
+    "best_stage": {
+      "match": 315,
+      "opening": 50,
+      "absent": 1315,
+      "hold": 82,
+      "travel": 243,
+      "vicinity": 15
+    },
+    "travel_source": {
+      "tip": 447,
+      "absent": 1496,
+      "tool": 77
+    },
+    "gained": 176,
+    "lost": 0,
+    "more": 30,
+    "same": 71,
+    "fewer": 0,
+    "tool": {
+      "flags": 349,
+      "correct": 309,
+      "precision": 0.8853868194842407,
+      "coverage": 0.43829787234042555,
+      "any": 315,
+      "wins": 0
+    },
+    "updated": {
+      "flags": 524,
+      "correct": 485,
+      "precision": 0.9255725190839694,
+      "coverage": 0.6879432624113475,
+      "any": 489,
+      "wins": 0
+    }
+  },
+  "deployment": {
+    "n": 9984,
+    "physical": 3615,
+    "commands": 993792,
+    "sources": 78,
+    "best_stage": {
+      "absent": 6369,
+      "hold": 401,
+      "match": 1621,
+      "opening": 225,
+      "travel": 1296,
+      "vicinity": 72
+    },
+    "travel_source": {
+      "absent": 7328,
+      "tip": 2309,
+      "tool": 347
+    },
+    "gained": 909,
+    "lost": 9,
+    "more": 38,
+    "same": 38,
+    "fewer": 2,
+    "tool": {
+      "flags": 1759,
+      "correct": 1581,
+      "precision": 0.8988061398521887,
+      "coverage": 0.43734439834024896,
+      "any": 1621,
+      "wins": 4
+    },
+    "updated": {
+      "flags": 2656,
+      "correct": 2481,
+      "precision": 0.9341114457831325,
+      "coverage": 0.6863070539419087,
+      "any": 2519,
+      "wins": 4
+    }
+  },
+  "edits": {
+    "phase": {
+      "all": {
+        "n": 78,
+        "tool": 62,
+        "updated": 73,
+        "groups": 15
+      },
+      "first": {
+        "n": 17,
+        "tool": 13,
+        "updated": 15,
+        "groups": 15
+      }
+    },
+    "wrist": {
+      "all": {
+        "n": 75,
+        "tool": 61,
+        "updated": 70,
+        "groups": 15
+      },
+      "first": {
+        "n": 17,
+        "tool": 13,
+        "updated": 15,
+        "groups": 15
+      }
+    }
+  }
+}
