@@ -1,0 +1,143 @@
+group,method,order,assignment,options,top_validation,ties,winning_positions,weight_per_winner,sum_tied_wins,best_available_wins
+1,rule,1,WWWW,1,0,4,2 4 6 8,36,0,0
+1,matched,1,WWWW,1,0,4,2 4 6 8,36,0,0
+1,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+1,wrist,1,WWWW,1,0,4,2 4 6 8,36,0,0
+1,other_rule,1,WWWW,1,0,4,2 4 6 8,36,0,0
+1,other_matched,1,WWWW,1,0,4,2 4 6 8,36,0,0
+2,rule,1,EEEE,1,0,4,1 3 5 7,36,0,0
+2,matched,1,EEEE,1,0,4,1 3 5 7,36,0,0
+2,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+2,wrist,1,WWWW,1,0,4,2 4 6 8,36,0,0
+2,other_rule,1,EEEE,1,0,4,1 3 5 7,36,0,0
+2,other_matched,1,EEEE,1,0,4,1 3 5 7,36,0,0
+3,rule,1,EWWE,1,2,1,7,144,1,3
+3,matched,1,EEWW,6,0,4,1 3 6 8,6,3,3
+3,matched,2,EWEW,6,1,1,5,24,5,5
+3,matched,3,EWWE,6,2,1,7,24,1,3
+3,matched,4,WEEW,6,1,1,5,24,5,5
+3,matched,5,WEWE,6,2,1,7,24,1,3
+3,matched,6,WWEE,6,2,1,7,24,1,5
+3,fresh,1,EEEE,1,2,1,7,144,1,5
+3,wrist,1,WWWW,1,0,4,2 4 6 8,36,4,3
+3,other_rule,1,EWWE,1,2,1,7,144,1,3
+3,other_matched,1,EEWW,6,0,4,1 3 6 8,6,3,3
+3,other_matched,2,EWEW,6,1,1,5,24,5,5
+3,other_matched,3,EWWE,6,2,1,7,24,1,3
+3,other_matched,4,WEEW,6,1,1,5,24,5,5
+3,other_matched,5,WEWE,6,2,1,7,24,1,3
+3,other_matched,6,WWEE,6,2,1,7,24,1,5
+4,rule,1,WWEW,1,1,1,2,144,0,2
+4,matched,1,EWWW,4,1,1,1,36,0,1
+4,matched,2,WEWW,4,1,1,2,36,0,0
+4,matched,3,WWEW,4,1,1,2,36,0,2
+4,matched,4,WWWE,4,1,1,2,36,0,1
+4,fresh,1,EEEE,1,1,1,1,144,0,2
+4,wrist,1,WWWW,1,1,1,2,144,0,1
+4,other_rule,1,WWEW,1,1,1,2,144,0,2
+4,other_matched,1,EWWW,4,1,1,1,36,0,1
+4,other_matched,2,WEWW,4,1,1,2,36,0,0
+4,other_matched,3,WWEW,4,1,1,2,36,0,2
+4,other_matched,4,WWWE,4,1,1,2,36,0,1
+5,rule,1,EWEE,1,0,4,1 4 5 7,36,0,0
+5,matched,1,EEEW,4,0,4,1 3 5 8,9,0,0
+5,matched,2,EEWE,4,0,4,1 3 6 7,9,0,0
+5,matched,3,EWEE,4,0,4,1 4 5 7,9,0,0
+5,matched,4,WEEE,4,0,4,2 3 5 7,9,0,0
+5,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+5,wrist,1,WWWW,1,0,4,2 4 6 8,36,0,0
+5,other_rule,1,EWEE,1,0,4,1 4 5 7,36,0,0
+5,other_matched,1,EEEW,4,0,4,1 3 5 8,9,0,0
+5,other_matched,2,EEWE,4,0,4,1 3 6 7,9,0,0
+5,other_matched,3,EWEE,4,0,4,1 4 5 7,9,0,0
+5,other_matched,4,WEEE,4,0,4,2 3 5 7,9,0,0
+6,rule,1,WEEE,1,0,4,2 3 5 7,36,0,0
+6,matched,1,EEEW,4,0,4,1 3 5 8,9,0,0
+6,matched,2,EEWE,4,0,4,1 3 6 7,9,2,2
+6,matched,3,EWEE,4,0,4,1 4 5 7,9,0,0
+6,matched,4,WEEE,4,0,4,2 3 5 7,9,0,0
+6,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+6,wrist,1,WWWW,1,0,4,2 4 6 8,36,2,2
+6,other_rule,1,WEEE,1,0,4,2 3 5 7,36,0,0
+6,other_matched,1,EEEW,4,0,4,1 3 5 8,9,0,0
+6,other_matched,2,EEWE,4,0,4,1 3 6 7,9,2,2
+6,other_matched,3,EWEE,4,0,4,1 4 5 7,9,0,0
+6,other_matched,4,WEEE,4,0,4,2 3 5 7,9,0,0
+7,rule,1,WWWW,1,1,1,2,144,3,3
+7,matched,1,WWWW,1,1,1,2,144,3,3
+7,fresh,1,EEEE,1,0,4,1 3 5 7,36,3,3
+7,wrist,1,WWWW,1,1,1,2,144,3,3
+7,other_rule,1,WWWW,1,1,1,2,144,3,3
+7,other_matched,1,WWWW,1,1,1,2,144,3,3
+8,rule,1,EWWE,1,0,4,1 4 6 7,36,0,0
+8,matched,1,EEWW,6,0,4,1 3 6 8,6,0,0
+8,matched,2,EWEW,6,0,4,1 4 5 8,6,0,0
+8,matched,3,EWWE,6,0,4,1 4 6 7,6,0,0
+8,matched,4,WEEW,6,0,4,2 3 5 8,6,0,0
+8,matched,5,WEWE,6,0,4,2 3 6 7,6,0,0
+8,matched,6,WWEE,6,0,4,2 4 5 7,6,0,0
+8,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+8,wrist,1,WWWW,1,0,4,2 4 6 8,36,0,0
+8,other_rule,1,EWWE,1,0,4,1 4 6 7,36,0,0
+8,other_matched,1,EEWW,6,0,4,1 3 6 8,6,0,0
+8,other_matched,2,EWEW,6,0,4,1 4 5 8,6,0,0
+8,other_matched,3,EWWE,6,0,4,1 4 6 7,6,0,0
+8,other_matched,4,WEEW,6,0,4,2 3 5 8,6,0,0
+8,other_matched,5,WEWE,6,0,4,2 3 6 7,6,0,0
+8,other_matched,6,WWEE,6,0,4,2 4 5 7,6,0,0
+9,rule,1,WEEE,1,0,4,2 3 5 7,36,0,0
+9,matched,1,EEEW,4,0,4,1 3 5 8,9,0,0
+9,matched,2,EEWE,4,0,4,1 3 6 7,9,0,0
+9,matched,3,EWEE,4,0,4,1 4 5 7,9,0,0
+9,matched,4,WEEE,4,0,4,2 3 5 7,9,0,0
+9,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+9,wrist,1,WWWW,1,0,4,2 4 6 8,36,0,0
+9,other_rule,1,WEEE,1,0,4,2 3 5 7,36,0,0
+9,other_matched,1,EEEW,4,0,4,1 3 5 8,9,0,0
+9,other_matched,2,EEWE,4,0,4,1 3 6 7,9,0,0
+9,other_matched,3,EWEE,4,0,4,1 4 5 7,9,0,0
+9,other_matched,4,WEEE,4,0,4,2 3 5 7,9,0,0
+10,rule,1,WWWE,1,0,4,2 4 6 7,36,0,0
+10,matched,1,EWWW,4,0,4,1 4 6 8,9,0,0
+10,matched,2,WEWW,4,0,4,2 3 6 8,9,0,0
+10,matched,3,WWEW,4,0,4,2 4 5 8,9,0,0
+10,matched,4,WWWE,4,0,4,2 4 6 7,9,0,0
+10,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+10,wrist,1,WWWW,1,0,4,2 4 6 8,36,0,0
+10,other_rule,1,WWWE,1,0,4,2 4 6 7,36,0,0
+10,other_matched,1,EWWW,4,0,4,1 4 6 8,9,0,0
+10,other_matched,2,WEWW,4,0,4,2 3 6 8,9,0,0
+10,other_matched,3,WWEW,4,0,4,2 4 5 8,9,0,0
+10,other_matched,4,WWWE,4,0,4,2 4 6 7,9,0,0
+11,rule,1,WEWE,1,4,1,2,144,4,4
+11,matched,1,EEWW,6,4,1,1,24,4,4
+11,matched,2,EWEW,6,4,1,1,24,4,4
+11,matched,3,EWWE,6,4,1,1,24,4,4
+11,matched,4,WEEW,6,4,1,2,24,4,4
+11,matched,5,WEWE,6,4,1,2,24,4,4
+11,matched,6,WWEE,6,4,1,2,24,4,4
+11,fresh,1,EEEE,1,4,1,1,144,4,4
+11,wrist,1,WWWW,1,4,1,2,144,4,4
+11,other_rule,1,WEWE,1,4,1,2,144,4,4
+11,other_matched,1,EEWW,6,4,1,1,24,4,4
+11,other_matched,2,EWEW,6,4,1,1,24,4,4
+11,other_matched,3,EWWE,6,4,1,1,24,4,4
+11,other_matched,4,WEEW,6,4,1,2,24,4,4
+11,other_matched,5,WEWE,6,4,1,2,24,4,4
+11,other_matched,6,WWEE,6,4,1,2,24,4,4
+12,rule,1,WEWE,1,0,4,2 3 6 7,36,0,0
+12,matched,1,EEWW,6,0,4,1 3 6 8,6,0,0
+12,matched,2,EWEW,6,0,4,1 4 5 8,6,0,0
+12,matched,3,EWWE,6,0,4,1 4 6 7,6,0,0
+12,matched,4,WEEW,6,0,4,2 3 5 8,6,0,0
+12,matched,5,WEWE,6,0,4,2 3 6 7,6,0,0
+12,matched,6,WWEE,6,0,4,2 4 5 7,6,0,0
+12,fresh,1,EEEE,1,0,4,1 3 5 7,36,0,0
+12,wrist,1,WWWW,1,0,4,2 4 6 8,36,0,0
+12,other_rule,1,WEWE,1,0,4,2 3 6 7,36,0,0
+12,other_matched,1,EEWW,6,0,4,1 3 6 8,6,0,0
+12,other_matched,2,EWEW,6,0,4,1 4 5 8,6,0,0
+12,other_matched,3,EWWE,6,0,4,1 4 6 7,6,0,0
+12,other_matched,4,WEEW,6,0,4,2 3 5 8,6,0,0
+12,other_matched,5,WEWE,6,0,4,2 3 6 7,6,0,0
+12,other_matched,6,WWEE,6,0,4,2 4 5 7,6,0,0
