@@ -22,6 +22,10 @@ def test_continuation_needs_nonempty_full_physical_prefix():
     parent = mock(3)
     child = mock(5)
     assert c.compare(parent, child)["continuation"]
+    assert c.compare(parent, child)["suffix_arm_steps"] == 2
+    idle = deepcopy(child)
+    idle["episode"]["actions"][3:] = [[0] * 6 + [1]] * 2
+    assert c.compare(parent, idle)["suffix_arm_steps"] == 0
     assert not c.compare(mock(0), child)["continuation"]
     assert not c.compare(parent, mock(3))["continuation"]
     changed = deepcopy(child)
@@ -53,6 +57,7 @@ def pair(i, j, before, after, gate="adopt", arm="context"):
         "steps": 100,
         "arm_steps": 0,
         "continuation": 0,
+        "suffix_arm_steps": None,
         "parent_near": 1,
         "parent_grasped": 3,
         "parent_lifted": None,
@@ -108,3 +113,15 @@ def test_whole_panel_omission_preserves_endpoint_signs():
     assert first["success_pp"] == first["fault_reduction_pp"] == 25
     assert second["success_pp"] == second["fault_reduction_pp"] == -25
     assert c.sensitivity(rows[:2])[0]["success_pp"] is None
+
+
+def test_original_insertions_are_distinct_from_vacuous_retention():
+    before = ["policy_error", "success"]
+    positive = c.ability(before, ["success", "success"])
+    assert positive["resolved_kept_positive"] == positive["resolved_with_conversion"] == 1
+    assert not positive["resolved_no_prior_win"]
+    trade = c.ability(before, ["success", "truncated"])
+    assert trade["any_fault_to_win"] and not trade["resolved_kept_positive"]
+    assert c.ability(["policy_error"], ["truncated"])["resolved_no_prior_win"]
+    assert c.ability(before, ["success", "interrupted"])["resolved_kept_positive"] is None
+    assert not c.ability(["unavailable"], ["success"])["paired_complete"]

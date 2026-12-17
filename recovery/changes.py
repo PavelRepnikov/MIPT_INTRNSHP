@@ -30,7 +30,13 @@ def common(before, after):
 
 def compare(before, after):
     """Count only accepted commands. Include the reset in the physical prefix."""
-    fields = ("common_commands", "common_states", "continuation", "changed_exception")
+    fields = (
+        "common_commands",
+        "common_states",
+        "continuation",
+        "changed_exception",
+        "suffix_arm_steps",
+    )
     if not (before and after):
         return dict.fromkeys(fields)
     a, b = before["episode"], after["episode"]
@@ -47,7 +53,13 @@ def compare(before, after):
     return dict(
         zip(
             fields,
-            (commands, states, int(continuation), int(x != y) if x and y else None),
+            (
+                commands,
+                states,
+                int(continuation),
+                int(x != y) if x and y else None,
+                arm_steps(b["actions"][n:]) if continuation else None,
+            ),
             strict=True,
         )
     )
@@ -79,6 +91,7 @@ def physical(rows):
         "attempts": len(rows),
         "zero_parent_steps": sum(r["parent_steps"] == 0 for r in rows),
         "continued": sum(r["continuation"] for r in rows),
+        "continued_no_arm": sum(r["suffix_arm_steps"] == 0 for r in rows),
         "zero_arm_movement": sum(r["arm_steps"] == 0 for r in rows),
         "ran_to_limit": sum(r["steps"] == 100 for r in rows),
     }
@@ -268,5 +281,64 @@ def describe(rows, pairs):
             "availability": by_layout(subset),
             "retention": retention(complete(groups)),
             "challenge": by_wins,
+        }
+    return result
+
+
+def ability(before, after):
+    """Report parent capabilities explicitly, even when a proposal is missing."""
+    witnessed = not set(before).intersection(MISSING)
+    observed = witnessed and not set(after).intersection(MISSING)
+    fault = bool(set(before).intersection(ERRORS))
+    win = "success" in before
+    clean = not set(after).intersection(ERRORS)
+    preserved = all(b == "success" for a, b in zip(before, after, strict=True) if a == "success")
+    convert = any(a in ERRORS and b == "success" for a, b in zip(before, after, strict=True))
+    repaired = fault and clean and preserved
+    return {
+        "parent_complete": int(witnessed),
+        "parent_fault": int(fault) if witnessed else None,
+        "parent_fault_and_win": int(fault and win) if witnessed else None,
+        "paired_complete": int(observed),
+        "resolved_kept_positive": int(repaired and win) if observed else None,
+        "resolved_no_prior_win": int(repaired and not win) if observed else None,
+        "any_fault_to_win": int(convert) if observed else None,
+        "resolved_with_conversion": int(repaired and convert) if observed else None,
+    }
+
+
+def evidence(group):
+    complete = [r for r in group if r["paired_complete"]]
+    return {
+        "programs": len(group),
+        "complete": len(complete),
+        "changed_all_phases": sum(r["phases_changed"] == 4 for r in complete),
+        **{
+            key: sum(r[key] for r in complete)
+            for key in (
+                "parent_fault",
+                "parent_fault_and_win",
+                "resolved_kept_positive",
+                "resolved_no_prior_win",
+                "any_fault_to_win",
+                "resolved_with_conversion",
+            )
+        },
+    }
+
+
+def programs(rows):
+    parents = [r for r in rows if r["arm"] == "parent" and r["parent_complete"]]
+    result = {
+        "complete_parents": len(parents),
+        "parent_fault": sum(r["parent_fault"] for r in parents),
+        "parent_fault_and_win": sum(r["parent_fault_and_win"] for r in parents),
+        "arms": {},
+    }
+    for arm in p.ARMS:
+        group = [r for r in rows if r["arm"] == arm]
+        result["arms"][arm] = {
+            "direct": evidence(group),
+            "adopted": evidence([r for r in group if r["gate"] == "adopt"]),
         }
     return result

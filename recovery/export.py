@@ -226,6 +226,8 @@ def paired_rows(study, blocks):
                 "gate": gate,
                 "use": use,
                 "positions": len(post),
+                "phases_changed": len(proposal["changed"]),
+                **changes.ability(parent, direct),
                 **tally("challenge", b["diagnostic"][arm]),
                 **tally("direct", direct),
                 **tally("deployed", post),
@@ -379,6 +381,7 @@ def derive(study, out):
         "enrollment": describe(study, drafts, challenge, test),
         "registered": estimate,
         "supplement": changes.describe(comparison, pairs),
+        "programs": changes.programs(pairs),
         "examples": changes.examples(comparison),
     }
     _json(out / "summary.json", summary)
