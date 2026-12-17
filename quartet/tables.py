@@ -73,6 +73,7 @@ def assignment(job, stage, checkpoint, slot, policy, scene, record, *, search_tr
         "measurement": entry.reason if entry else None,
         "delta_y_mm": delta[0] if delta else None,
         "delta_z_mm": delta[1] if delta else None,
+        "layout": ep["layout_hash"] if ep else None,
         "reset": logs.digest([ep["layout_hash"], ep["state_hashes"][0], ep["reset_sensor_hash"]])
         if ep
         else None,

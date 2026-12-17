@@ -18,7 +18,7 @@ uv run --locked python -m quartet.check
 |---|---|---|
 | `choices.csv` | One row per pair | W and E arrival counts for the three founders, the chosen branch, the other view and an indicator of any difference in their founder summaries. A blank arrival count marks an ineligible founder. |
 | `slots.csv` | One proposal | Request and reply hashes, charged usage, eligibility, parent, edited source, phase, measurements, progress, retained leader, selection. |
-| `episodes.csv` | One simulator assignment | Stage, layout ID, proposal or checkpoint, outcome, steps, milestones, public search measurements and record hashes. |
+| `episodes.csv` | One simulator assignment | Stage, seed, physical layout hash, proposal or checkpoint, outcome, steps, milestones, public search measurements and record hashes. |
 | `checkpoints.csv` | One checkpoint per job | Search leader at that budget, charged positions, observed trials, search and validation wins and selection. |
 | `runs.csv` | One job | Attributed tokens, selected checkpoint and policy, validation score and assessment wins. Score −1 marks no selected program. |
 | `assignments.csv` | One branch assignment for a method and group | Four letters in order of increasing rep, ties, winner positions, individual probability, total wins across ties and best available program. |
