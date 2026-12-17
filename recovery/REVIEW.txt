@@ -36,3 +36,18 @@ This small package is for reading and independent analysis of exported data.
 The full Git history also contains the protocol, raw archives, independent
 execution records, simulator and controls for verified reconstruction.
 See recovery/REPRODUCTION.md in that checkout for the full commands.
+
+When the optional subsets folder is present, it describes a separate test of
+smaller changes using only the already generated functions. It uses additional
+simulator work and 64 new starts. It has no additional model calls. Compare the
+Full and Subset choices in subsets/results/choices.csv. Each row of screen.csv
+records a proper subset of the changes. The two endpoints are in the original
+results/diagnostics.csv. Read subsets/results/pairs.csv for paired changes
+versus the original program and the full revision rule. All reported intervals
+in subsets/results/intervals.json are descriptive.
+
+    python3 -I -S subsets/check.py
+    python3 -I subsets/check.py --intervals
+
+The second command uses NumPy. Both checks use the files from the original
+comparison. Keep the two folders together.

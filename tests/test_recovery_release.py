@@ -3,6 +3,7 @@ import zipfile
 import pytest
 
 from recovery import release
+from recovery.subsets.release import REVIEW
 
 
 def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, monkeypatch):
@@ -35,5 +36,16 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
         assert "recovery/results/.env" not in z.namelist()
         assert "recovery/.env" not in z.namelist()
         assert "recovery/evidence/example.txt" not in z.namelist()
+    for name in REVIEW:
+        dest = folder / "subsets" / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(name)
+    (folder / "subsets" / ".env").write_text("private")
+    c = tmp_path / "both.zip"
+    release.review(c, subsets=True)
+    with zipfile.ZipFile(c) as z:
+        assert {k for k in z.namelist() if k.startswith("recovery/subsets/")} == {
+            "recovery/subsets/" + name for name in REVIEW
+        }
     with pytest.raises(FileExistsError):
         release.review(a)
