@@ -95,3 +95,22 @@ def test_wrong_estimated_axis_is_separate_from_insufficient_tool_motion():
     assert trajectory.episode(CASE, data, [PUSH] * 5)["best_stage"] == "command"
     data["public"]["frames"][0][2] = [0, 50, 0]
     assert trajectory.episode(CASE, data, [PUSH] * 5)["best_stage"] == "vicinity"
+
+
+def test_public_table_check_rejects_late_or_missing_matches():
+    from wrist.trajectory_tables import parse
+
+    q = packet([0] * 6, [0] * 6, [0] * 6)
+    row = trajectory.episode(CASE, q, [PUSH] * 5)
+    fields = {k: str(v) if v is not None else "" for k, v in row.items()}
+    assert parse(fields.copy()) == row
+    for key, value in (
+        ("tool_match", "0"),
+        ("tool_start", "1"),
+        ("updated_start", ""),
+        ("best_stage", "opening"),
+        ("first_event", ""),
+        ("travel_source", "absent"),
+    ):
+        with pytest.raises(ValueError):
+            parse({**fields, key: value})

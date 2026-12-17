@@ -67,6 +67,7 @@ def portable(root):
         opportunity,
         plan_search,
         retries,
+        trajectory_tables,
     )
 
     totals = {
@@ -76,6 +77,7 @@ def portable(root):
         **deployment_results.verify(root),
         **advance_tables.verify(root),
         **opportunity.portable(root),
+        **trajectory_tables.verify(root),
     }
     totals["enumerated_rates"] = len(check_transfer.verify(root))
     totals["proposed_budgets"] = plan_search.verify(root)
@@ -195,6 +197,7 @@ def full():
         runner,
         screening,
         tabulate,
+        trajectory,
         view,
     )
 
@@ -261,6 +264,7 @@ def full():
     geometry.verify()
     advance.verify()
     opportunity.verify(opportunity.HERE)
+    trajectory.verify(trajectory.HERE)
     check.require(
         (HERE / "index.html").read_text() == view.page(view.build()), "viewer regeneration"
     )
