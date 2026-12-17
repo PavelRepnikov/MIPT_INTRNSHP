@@ -1,0 +1,125 @@
+{
+  "paid": {
+    "requests": 816,
+    "output": 1850717,
+    "unknown": 0,
+    "cutoffs": 95,
+    "truncated_output": 389120
+  },
+  "operations": {
+    "initialize": {
+      "requests": 480,
+      "output": 1479872,
+      "unknown": 0,
+      "cutoffs": 95,
+      "truncated_output": 389120
+    },
+    "repair": {
+      "requests": 37,
+      "output": 67186,
+      "unknown": 0,
+      "cutoffs": 0,
+      "truncated_output": 0
+    },
+    "mutate": {
+      "requests": 299,
+      "output": 303659,
+      "unknown": 0,
+      "cutoffs": 0,
+      "truncated_output": 0
+    }
+  },
+  "attributed": {
+    "fresh": {
+      "requests": 480,
+      "output": 1479872,
+      "unknown": 0,
+      "cutoffs": 95,
+      "truncated_output": 389120
+    },
+    "wrist": {
+      "requests": 480,
+      "output": 807392,
+      "unknown": 0,
+      "cutoffs": 26,
+      "truncated_output": 106496
+    }
+  },
+  "repairs": {
+    "1": {
+      "slots": 25,
+      "eligible": 19,
+      "jobs": 20,
+      "alternative_available": 23,
+      "selected": 1,
+      "on_selected_path": 7,
+      "output_tokens": 42064,
+      "usage_unknown": 0,
+      "assessment_wins_if_selected": 2
+    },
+    "2": {
+      "slots": 5,
+      "eligible": 3,
+      "jobs": 5,
+      "alternative_available": 5,
+      "selected": 0,
+      "on_selected_path": 0,
+      "output_tokens": 6111,
+      "usage_unknown": 0,
+      "assessment_wins_if_selected": 0
+    },
+    "3+": {
+      "slots": 7,
+      "eligible": 1,
+      "jobs": 2,
+      "alternative_available": 7,
+      "selected": 0,
+      "on_selected_path": 0,
+      "output_tokens": 19011,
+      "usage_unknown": 0,
+      "assessment_wins_if_selected": 0
+    }
+  },
+  "stops_percent": {
+    "rule": {
+      "success": 0.7751937984496124,
+      "empty": 0.0,
+      "interrupted": 0.0,
+      "fault": 1.065891472868217,
+      "entered": 25.920542635658915,
+      "lifted": 68.07170542635659,
+      "grasped": 1.380813953488372,
+      "no_grasp": 2.7858527131782944
+    },
+    "matched": {
+      "success": 0.912467700258398,
+      "empty": 0.0,
+      "interrupted": 0.0,
+      "fault": 1.2596899224806202,
+      "entered": 22.17982881136951,
+      "lifted": 69.87847222222223,
+      "grasped": 2.0954457364341086,
+      "no_grasp": 3.674095607235142
+    },
+    "fresh": {
+      "success": 0.5571705426356589,
+      "empty": 0.0,
+      "interrupted": 0.0,
+      "fault": 0.6298449612403101,
+      "entered": 25.0484496124031,
+      "lifted": 68.82267441860465,
+      "grasped": 1.4534883720930232,
+      "no_grasp": 3.488372093023256
+    },
+    "wrist": {
+      "success": 0.8236434108527132,
+      "empty": 0.0,
+      "interrupted": 0.0,
+      "fault": 1.0901162790697674,
+      "entered": 17.05426356589147,
+      "lifted": 71.58430232558139,
+      "grasped": 3.9728682170542635,
+      "no_grasp": 5.474806201550388
+    }
+  }
+}
