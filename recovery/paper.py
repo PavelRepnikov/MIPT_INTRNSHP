@@ -16,6 +16,8 @@ from wrist.figures import STYLE
 from . import check, figures
 from . import protocol as p
 from .protocol import require
+from .subsets import check as phase_check
+from .subsets import release as phase_release
 
 EPOCH = "1797542002"
 HERE = p.HERE
@@ -250,6 +252,80 @@ def values(summary, replay):
     ) + "".join(table(k, v) for k, v in tables.items())
 
 
+def phase_values(stats, intervals, repeat):
+    """The extra simulator experiment is reported separately from the randomized study."""
+    deployments, effects, diagnostic = [], [], []
+    for arm in p.ARMS:
+        screen = stats["screen"][arm]
+        passing = screen["full_adoptions"]
+        gates = passing["gate"]
+        diagnostic.append(
+            [
+                DISPLAY[arm],
+                screen["proper_subsets"],
+                screen["adoptions"]["full"],
+                *(gates.get(k, 0) for k in ("site_only", "other_only", "both", "neither")),
+                passing["can_omit_site"],
+                passing["smaller_as_good"],
+                screen["new_adoptions"],
+            ]
+        )
+        for rule in phase_check.RULES:
+            row = stats["fresh"][f"{arm}_{rule}"]
+            fresh = row["parent"]["all"]
+            vs = row[f"{arm}_full"]["all"]
+            deployments.append(
+                [
+                    DISPLAY[arm] if rule == "full" else "",
+                    rule.capitalize(),
+                    screen["adoptions"][rule],
+                    fresh["success"],
+                    vs["success_gained"],
+                    vs["success_lost"],
+                    count(fresh["fault"]),
+                    count(fresh["grasped"]),
+                    count(fresh["lifted"]),
+                ]
+            )
+
+        def fields(metric, comparison=intervals[arm]):
+            item = comparison[metric]
+            return [
+                "$" + signed(item["subset_minus_full_pp"]) + "$",
+                interval(item["crossed_95_pp"]),
+            ]
+
+        effects.append([DISPLAY[arm], *fields("success"), *fields("fault"), *fields("lifted")])
+
+    baseline = stats["fresh"]["parent"]["parent"]["all"]
+    deployments.insert(
+        0,
+        [
+            "Parent",
+            "---",
+            "---",
+            baseline["success"],
+            "---",
+            "---",
+            *(count(baseline[k]) for k in ("fault", "grasped", "lifted")),
+        ],
+    )
+    stages = repeat["stages"].values()
+    quantities = {
+        "ExtraEpisodes": sum(t["executions"]["episodes"] for t in stats["cost"].values()),
+        "FreshEpisodes": stats["cost"]["test"]["executions"]["episodes"],
+        "ExtraRepeats": sum(t["executions_completed"] for t in stages),
+        "ExtraExact": sum(t["classifications"].get("exact", 0) for t in stages),
+        "ExtraNative": sum(t["native_changed"] for t in stages),
+    }
+    return (
+        table("MaskRows", diagnostic)
+        + table("SubsetRows", deployments)
+        + table("PhaseEffects", effects)
+        + "".join("\\newcommand{\\" + k + "}{" + count(v) + "}\n" for k, v in quantities.items())
+    )
+
+
 def materials(folder):
     check.verify(bootstrap=True)
     tables, summary, _, _ = check.files(HERE / "results")
@@ -260,7 +336,12 @@ def materials(folder):
             == summary["enrollment"]["stages"][stage]["executions"].get("episodes", 0),
             "replay coverage",
         )
-    (folder / "values.tex").write_text(values(summary, replay))
+    phases = phase_check.verify(intervals=True)
+    intervals = json.loads((HERE / "subsets/results/intervals.json").read_bytes())
+    repeated = phase_release.verify_repeats(phases)
+    (folder / "values.tex").write_text(
+        values(summary, replay) + phase_values(phases, intervals, repeated)
+    )
     jobs = {
         "pipeline": (figures.pipeline, summary),
         "assessment": (figures.assessment, summary),
