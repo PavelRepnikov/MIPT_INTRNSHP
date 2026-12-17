@@ -1,4 +1,3 @@
-
 import pytest
 
 from recovery import rawcheck as raw
@@ -65,3 +64,12 @@ def test_validate_native_success_and_milestone():
         raw.trace({**row, "grasped": ""}, obj, layout)
     with pytest.raises(ValueError, match="episode"):
         raw.trace(row, {**obj, "success": False}, layout)
+
+
+def test_check_refuses_corrupt_receipt(tmp_path):
+    path = tmp_path / "survey.json"
+    logs.write(path, {"stage": "survey"})
+    data = path.read_bytes()
+    assert raw.record(data) == {"stage": "survey"}
+    with pytest.raises(ValueError, match="checksum"):
+        raw.record(data.replace(b"survey", b"altered"))
