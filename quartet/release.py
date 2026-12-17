@@ -13,7 +13,7 @@ from search import program
 from wrist import audit_replays
 from wrist.check import read
 
-from . import calibrate, check, diagnose, movies, overlap, protocol, recount, regroup, view
+from . import calibrate, check, diagnose, motion, movies, overlap, protocol, recount, regroup, view
 from .recount import require
 
 
@@ -221,6 +221,7 @@ def portable(root):
         diagnose.write(new, flat, stats)
         release.same_directory(root / "diagnostics", new)
     counts["possible_quartets"] = regroup.verify(root)["replication"]["primary"]["possible_groups"]
+    counts["placement_traces"] = motion.verify(flat, root / "motion")["replayed"]
     historical = calibrate.calculate(root.parent / "wrist")
     require(
         historical == json.loads((root / "calibration/summary.json").read_text()), "calibration"
@@ -255,6 +256,7 @@ def full():
         release.same_directory(here / "results", new)
     movies.verify(data, root)
     replay.verify(data, root)
+    motion.verify(recount.load(here / "results")[0], journals=True)
     require(
         view.page(view.build(root)) == (here / "index.html").read_text(), "viewer reconstruction"
     )

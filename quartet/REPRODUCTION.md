@@ -88,6 +88,25 @@ uv run --locked --offline python -m quartet.movies --render --out runs/four-vide
 
 Use `--workers 1` through `--workers 8` after the cache path for the first command. A repeat can resume from that cache. The receipt binds it to a specific set of stage seals. Compare classifications and native status, since clocks and low-level rendering can vary by machine. The movie exporter verifies all states against the recorded commands and writes a new directory.
 
+## Compare the placement command streams
+
+The [post-result plan](FOLLOWUP.md) separates the physical effects of an actual command from an unsent feedback idea. The [comparison](placement.py) takes the first command which differs in the common prefix. Its table uses one-based command numbers and keeps a separate category for a change in length. The observer uses recorded controls and images. A [separate comparison](../wrist/advance_scores.py) evaluates its warnings. Neither changes the original agent.
+
+To check the compressed observations and all tables without the GPU, run the first line. After restoring the three quartet journals, the second line also checks every original phase, common state prefix and serialized prompt length.
+
+```sh
+uv run --locked --offline python -m quartet.motion verify
+uv run --locked --offline python -m quartet.motion verify --journals
+```
+
+To reproduce the observations themselves on the original GPU and software configuration, use a clean checkout after the full restoration. The [collector](motion.py) reads saved commands only. Each repeated use of a parent starts from the same observation record. A new copy must use a separate output directory. Low-level rendering can affect the measurements on other machines.
+
+```sh
+uv run --locked --offline python -m quartet.motion collect runs/four-motion
+uv run --locked --offline python -m quartet.motion --out runs/four-readings save runs/four-motion
+uv run --locked --offline python -m quartet.motion --out runs/four-readings verify --journals
+```
+
 ## Rebuild the supplement
 
 Use the locked Matplotlib version, Tectonic 0.17 and a local copy of the [ICML 2025 style archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip). The [builder](paper.py) checks the archive hash and uses a fixed date for the PDF. An initially empty Tectonic cache may need a network connection for the TeX bundle. A new copy and a byte check can be produced independently.
