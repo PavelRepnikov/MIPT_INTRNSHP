@@ -220,6 +220,33 @@ def geometry_rows(results):
     return table("gapRows", rows)
 
 
+def advance_rows(results):
+    rows = []
+    for key, name in (
+        ("camera", "Camera with fallback"),
+        ("rigid", "Pickup grip only"),
+        ("without_progress", "Skip travel check"),
+    ):
+        item = results["rules"][key]
+        if item["episodes"] != results["replayed"] or item["episodes"] != 9984:
+            raise ValueError("Incomplete motion panel")
+        rates = [
+            number(100 * item[k]) if item[k] is not None else "---"
+            for k in ("precision", "coverage")
+        ]
+        rows.append(
+            [
+                name,
+                f"{item['flagged']:,}",
+                f"{item['first_matches']:,}",
+                *rates,
+                f"{item['any_matches']:,}",
+                item["flagged_successes"],
+            ]
+        )
+    return table("advanceRows", rows)
+
+
 def costs(summary, probes, archive, deployment):
     rows = []
     stages = [
@@ -290,6 +317,7 @@ def materials(root, folder):
         + screening_rows(audit_tables.summary(root / "screening"))
         + transfer_rows(deployment)
         + geometry_rows(audit_tables.summary(root / "geometry"))
+        + advance_rows(audit_tables.summary(root / "progress"))
         + costs(primary, probes, archive, deployment)
         + supplements(primary)
     )

@@ -122,3 +122,34 @@ def test_intervention_does_not_contribute_misses_to_assessment():
     }
     text = paper.geometry_rows({"methods": dict.fromkeys(paper.ARMS, arm)})
     assert "E & 1,427 & 4.81 & 77 & 800 & 1,427 & 0 & 34 & 24 & 4" in text
+
+
+def test_public_warning_precision_and_coverage_are_distinct():
+    info = {
+        "episodes": 9984,
+        "flagged": 20,
+        "first_matches": 4,
+        "any_matches": 7,
+        "precision": 0.2,
+        "coverage": 0.05,
+        "flagged_successes": 2,
+    }
+    empty = {
+        **info,
+        "flagged": 0,
+        "first_matches": 0,
+        "any_matches": 0,
+        "precision": None,
+        "coverage": 0,
+        "flagged_successes": 0,
+    }
+    summary = {
+        "replayed": 9984,
+        "rules": {"camera": info, "rigid": empty, "without_progress": info},
+    }
+    text = paper.advance_rows(summary)
+    assert "Camera with fallback & 20 & 4 & 20.00 & 5.00 & 7 & 2" in text
+    assert "Pickup grip only & 0 & 0 & --- & 0.00 & 0 & 0" in text
+    empty["episodes"] = 125
+    with pytest.raises(ValueError, match="motion panel"):
+        paper.advance_rows(summary)
