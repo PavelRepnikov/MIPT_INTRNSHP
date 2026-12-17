@@ -12,7 +12,7 @@ from evaluator import simulator as sim
 from report import evidence, standalone
 from search import logs, program
 
-from . import check, geometry, movies, probe, protocol
+from . import check, geometry, movies, probe, protocol, tip_note
 
 TEMPLATE = Path(__file__).with_name("explorer.html")
 
@@ -299,6 +299,7 @@ def build(here=protocol.HERE, root=protocol.ROOT):
     data["deployment"] = summary(transfer)["budgets"]
     data["risk"] = summary(here / "planning")["choices"]
     data["motionNotes"] = motion_notes(here)
+    data["tipNotes"] = tip_note.proposals(here)
     data["omissions"] = [
         {
             "searches": int(r["searches"]),

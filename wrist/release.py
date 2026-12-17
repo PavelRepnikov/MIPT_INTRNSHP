@@ -67,6 +67,7 @@ def portable(root):
         opportunity,
         plan_search,
         retries,
+        tip_note,
         trajectory_tables,
         view,
     )
@@ -100,6 +101,12 @@ def portable(root):
         "viewer deployment risk",
     )
     check.require(data["motionNotes"] == view.motion_notes(root), "viewer proposed messages")
+    suggestions = tip_note.proposals(root)
+    check.require(
+        data["tipNotes"] == suggestions and suggestions.keys() == data["motionNotes"].keys(),
+        "viewer proposed tip messages",
+    )
+    totals["tip_notes"] = sum(bool(note["note"]) for note in suggestions.values())
     omissions = check.read(root / "deployment" / "results" / "omissions.csv")
     for item, row in zip(data["omissions"], omissions, strict=True):
         check.require(
@@ -199,6 +206,7 @@ def full():
         runner,
         screening,
         tabulate,
+        tip_note,
         trajectory,
         view,
     )
@@ -267,6 +275,7 @@ def full():
     advance.verify()
     opportunity.verify(opportunity.HERE)
     trajectory.verify(trajectory.HERE)
+    tip_note.verify()
     check.require(
         (HERE / "index.html").read_text() == view.page(view.build()), "viewer regeneration"
     )

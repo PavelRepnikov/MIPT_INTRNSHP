@@ -55,6 +55,7 @@ uv run --locked --offline python -m wrist.geometry
 uv run --locked --offline python -m wrist.advance
 uv run --locked --offline python -m wrist.opportunity
 uv run --locked --offline python -m wrist.trajectory
+uv run --locked --offline python -m wrist.tip_note
 uv run --locked --offline python -m wrist.plan_search
 uv run --locked --offline python -m wrist.movies
 uv run --locked --offline python -m wrist.view --check
@@ -101,6 +102,8 @@ The [public warning check](progress/PLAN.md) replays the 9,984 deployment record
 The [search feasibility check](opportunity/PLAN.md) repeats the public calculation on the eight original starts for each of 66 placement references. `wrist.opportunity` reconstructs the full and placement-only counts with the phase log and the exact size of a possible addition to each archived request. It uses no private pose. The optional physical replay verifies the 528 original episodes. The observation module never calls a model.
 
 The [continuous camera comparison](trajectory/PLAN.md) uses the later diagnosis to propose one change. `wrist.trajectory` reads the stored public and private series separately, checks all original deployment warnings against an independent calculation and compares both travel estimates. Its optional GPU command replays the 2,020 distinct validation recordings, including selections that were discarded. It reuses the saved deployment and search measurements. Never use these additional measures to change an original checkpoint score.
+
+We wrote the [tip warning prototype](tip_note.py) after seeing this comparison. It uses only the reference program's public frames, phase labels and commands. The [placement rows](trajectory/placements.csv) label whether each interval used continuous camera estimates, tool movement or lacked a qualifying observation. The portable check rebuilds the proposed text and checks the byte limit. In the full audit, `wrist.tip_note` reconstructs these rows from the archived readings and verifies the size of every modified copy against the original request body. It leaves the journals unchanged and never sends the text.
 
 ## How collection was ordered
 

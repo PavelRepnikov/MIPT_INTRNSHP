@@ -132,7 +132,7 @@ tbody tr:last-child td{border-bottom:0}
 .measurements .warm{background:color-mix(in srgb,var(--e) 19%,var(--surface))}
 .measurements .cool{background:color-mix(in srgb,var(--w) 21%,var(--surface))}
 .code{font:12.5px/1.55 var(--mono);color:var(--ink);background:var(--wash);padding:15px;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow:auto;tab-size:4}
-#prompt .code{font:14px/1.55 system-ui}
+#prompt .code,#motionProposal .code{font:14px/1.55 system-ui}
 #selection{margin-top:25px}
 .resets{display:grid;grid-template-columns:84px repeat(45,minmax(0,1fr));gap:3px;align-items:center;margin:4px 0}
 .reset{min-width:0;height:28px;min-height:0;padding:0;line-height:1.1;border-radius:3px;color:var(--muted);border:0;background:var(--wash);font-size:11px}
@@ -291,6 +291,10 @@ footer a{font-size:13px}
     <details id="motionProposal">
      <summary>Could this edit receive a movement warning?</summary>
      <p class="notes minor" id="motionContext"></p>
+     <div class="row"><label for="noteRule">Proposed note</label>
+      <select id="noteRule"><option value="tip">Tip when visible</option><option value="tool">Tool travel only</option></select>
+     </div>
+     <p id="noteSize" class="minor notes" aria-live="polite"></p>
      <p id="motionNote" class="code"></p>
      <p class="minor"><a href="progress/RESULTS.md">How we checked the warning</a></p>
     </details>
@@ -606,6 +610,17 @@ function timeline(){
   net:"Original minus masked wins on 32 diagnostic starts. Zero includes programs without a direct call."
  })[metric]);
 }
+function movementNote(){
+ const key=current()[arm].key+"/"+slot, proposed=D.motionNotes[key];
+ get("motionProposal").hidden=!proposed;
+ const note=get("noteRule").value==="tip"?D.tipNotes[key]:proposed;
+ get("motionNote").hidden=!note?.note;
+ t("motionNote",note?.note||"");
+ get("motionNote").scrollTop=0;
+ if(!proposed)return;
+ t("motionContext","After the study we checked how often the robot requested forward movement while making little progress. The tool measurement flagged "+proposed.tool+" of "+D.panels.search.length+" starts. Using the peg tip when visible throughout flagged "+proposed.updated+". DeepSeek never saw either proposed note.");
+ t("noteSize",note.note?"This would add "+note.extra+" bytes to the request.":"This measurement would add no text to the request.");
+}
 function proposal(){
  const g=current(), job=g[arm], s=job.slots[slot-1], anchor=s.anchor?job.slots[s.anchor-1]:null;
  const kind={initialize:"Initial program",mutate:"Edit",repair:"Retry"}[s.operation]||s.operation;
@@ -618,7 +633,10 @@ function proposal(){
  if(job.writer&&job.writer!==slot&&job.writer!==job.slot)jumps.append(btn("Placement "+job.writer,()=>selectSlot(arm,job.writer)));
  const info=s.paragraph?"This request included the eight camera observations of slot "+s.anchor+".":s.allowed==="place"?"This edit used ordinary phase feedback, without the extra camera paragraph.":"The extra paragraph applies only to wrist placement edits.";
  const accepted=s.status==="evaluated", phase=s.allowed==="place";
- const intro=s.operation==="initialize"?"DeepSeek proposed a complete program.":anchor?"DeepSeek could change only "+s.allowed+" in slot "+s.anchor+".":"The previous reply needed a complete rewrite.";
+ const intro=s.operation==="initialize"?"DeepSeek was asked for a complete program.":
+  !anchor?"The previous reply needed a complete rewrite.":
+  s.allowed?"DeepSeek could change only "+s.allowed+" in slot "+s.anchor+".":
+  "DeepSeek could revise any function in slot "+s.anchor+".";
  t("description",intro+" "+info);
  const tags=get("pills");tags.replaceChildren();
  const token=s.output===null?"Usage unknown":num(s.input+s.output)+" tokens";
@@ -640,15 +658,7 @@ function proposal(){
  else if(p)text+="The tracker call could not be masked.";
  t("probe",text);
  get("prompt").hidden=!s.paragraph;t("paragraph",s.paragraph);
- const proposed=D.motionNotes[job.key+"/"+slot];
- get("motionProposal").hidden=!proposed;
- get("motionNote").hidden=!proposed?.note;
- t("motionNote",proposed?.note||"");
- if(proposed){
-  const n=D.panels.search.length;
-  t("motionContext","After the study we checked how often the robot requested forward movement while making little progress. The tool measurement flagged "+proposed.tool+" of "+n+" starts. Using the peg tip when visible throughout flagged "+proposed.updated+". "+
-   (proposed.note?"This proposed note uses tool travel and adds "+proposed.extra+" bytes. DeepSeek never saw it.":"The tool estimate would add no text to this request."));
- }
+ movementNote();
  get("source").hidden=!D.sources[s.policy]&&!s.note;
  get("source").querySelector("summary").textContent=D.sources[s.policy]?"Inspect the proposed code":"Inspect the rejection";
  get("scope").options[2].disabled=!D.sources[anchor?.policy];
@@ -937,6 +947,7 @@ function start(){
  get("measure").onchange=()=>{timeline();remember()};
  get("scene").onchange=()=>{trial=Number(get("scene").value)-1;sceneDetails();remember()};
  get("scope").onchange=source;
+ get("noteRule").onchange=movementNote;
  get("criterion").onchange=()=>{retention();remember()};
  document.querySelectorAll("[data-pair]").forEach(b=>b.onclick=()=>{
   pair=b.dataset.pair;details();plot();showRep();
