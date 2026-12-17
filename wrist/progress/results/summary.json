@@ -1,0 +1,181 @@
+{
+  "version": "b72ea789d5423b92ce7a2db06a26940939176dd41ecd9d2ec361dd82dd42fded",
+  "digest": "aca87c237bb05f902a594e0720caf84fe2501ee6f04fb334fd75bb4dfc1426fb",
+  "assessment": {
+    "failures": {
+      "n": 1265,
+      "within_5_mm_advance": 768,
+      "median": {
+        "entry_tick": 79.0,
+        "remaining_horizon": 21.0,
+        "further_commands": 21.0,
+        "gap_at_entry_mm": 85.036472,
+        "max_advance_mm": 1.429394,
+        "closest_gap_mm": 79.182998
+      }
+    },
+    "at_least_ten_left": {
+      "n": 875,
+      "within_5_mm_advance": 621,
+      "median": {
+        "entry_tick": 69.0,
+        "remaining_horizon": 31.0,
+        "further_commands": 31.0,
+        "gap_at_entry_mm": 86.127893,
+        "max_advance_mm": 0.958353,
+        "closest_gap_mm": 82.739756
+      }
+    },
+    "successes": {
+      "n": 48,
+      "within_5_mm_advance": 0,
+      "median": {
+        "entry_tick": 77.0,
+        "remaining_horizon": 23.0,
+        "further_commands": 10.0,
+        "gap_at_entry_mm": 77.38304199999999,
+        "max_advance_mm": 81.8116065,
+        "closest_gap_mm": 0.0
+      }
+    }
+  },
+  "replayed": 9984,
+  "commands": 993792,
+  "elapsed_s_sum": 22238.672550343268,
+  "rules": {
+    "camera": {
+      "episodes": 9984,
+      "flagged": 1759,
+      "physical": 3615,
+      "first_matches": 1581,
+      "precision": 0.8988061398521887,
+      "coverage": 0.43734439834024896,
+      "any_matches": 1621,
+      "flagged_successes": 4,
+      "first_results": {
+        "unflagged": 8225,
+        "match": 1581,
+        "progress": 23,
+        "vicinity": 155
+      },
+      "estimates": {
+        "wrist": 1486,
+        "fallback": 273
+      },
+      "sources_flagged": 57,
+      "sources_physical": 65,
+      "top": [
+        {
+          "policy": "candidate:36edf344c2f391f1ea0178b08671e8628ab79dfba1897db5bf73af6710f6dbf3",
+          "flags": 92
+        },
+        {
+          "policy": "candidate:7e4c2912a552e6301980206838a5e62c54f45f95b67b5a0010271252414999f1",
+          "flags": 89
+        },
+        {
+          "policy": "candidate:2ba7c166f0ffe915cfc7b04570d956de443ba8b14e70e147d3ae1ea962687b1b",
+          "flags": 84
+        },
+        {
+          "policy": "candidate:090923de4215bda4e755f118860be9c980a43cb359e3657d332ea6e71064ff07",
+          "flags": 84
+        },
+        {
+          "policy": "candidate:390906d5fc64101f3e1c2cbdb61b26e6440f83a48ca38d31b37ca9ce30c527c8",
+          "flags": 79
+        }
+      ],
+      "median_absolute_difference_mm": 1.4233458466035955
+    },
+    "rigid": {
+      "episodes": 9984,
+      "flagged": 1575,
+      "physical": 3615,
+      "first_matches": 1235,
+      "precision": 0.7841269841269841,
+      "coverage": 0.34163208852005533,
+      "any_matches": 1311,
+      "flagged_successes": 4,
+      "first_results": {
+        "unflagged": 8409,
+        "match": 1235,
+        "vicinity": 324,
+        "progress": 16
+      },
+      "estimates": {
+        "rigid": 1575
+      },
+      "sources_flagged": 56,
+      "sources_physical": 65,
+      "top": [
+        {
+          "policy": "candidate:7e4c2912a552e6301980206838a5e62c54f45f95b67b5a0010271252414999f1",
+          "flags": 91
+        },
+        {
+          "policy": "candidate:090923de4215bda4e755f118860be9c980a43cb359e3657d332ea6e71064ff07",
+          "flags": 87
+        },
+        {
+          "policy": "candidate:2ba7c166f0ffe915cfc7b04570d956de443ba8b14e70e147d3ae1ea962687b1b",
+          "flags": 82
+        },
+        {
+          "policy": "candidate:60b8511a679a9c225fbe619157813339094e0107992cedac99f767839e789c8a",
+          "flags": 80
+        },
+        {
+          "policy": "candidate:c7182b258b9023cfe9c984d8c63ec3c3e745ffc936e18d168cd5df482e7f828d",
+          "flags": 76
+        }
+      ],
+      "median_absolute_difference_mm": 1.1430084705352783
+    },
+    "without_progress": {
+      "episodes": 9984,
+      "flagged": 3905,
+      "physical": 3615,
+      "first_matches": 1919,
+      "precision": 0.4914212548015365,
+      "coverage": 0.5308437067773167,
+      "any_matches": 2917,
+      "flagged_successes": 116,
+      "first_results": {
+        "unflagged": 6079,
+        "match": 1919,
+        "progress": 1560,
+        "vicinity": 426
+      },
+      "estimates": {
+        "wrist": 3624,
+        "fallback": 281
+      },
+      "sources_flagged": 62,
+      "sources_physical": 65,
+      "top": [
+        {
+          "policy": "candidate:76cbebb0ee9b19daf357cd3702d75fb09e05f4c0aef1d9506676bab475ba06c3",
+          "flags": 105
+        },
+        {
+          "policy": "candidate:cc8e3ae426083929c6a2513c74eefda72067b7db56b16bc3a11ef95f2bfc524e",
+          "flags": 105
+        },
+        {
+          "policy": "candidate:06d3bed708f17b311849295c08654ccc9fc0f9613c9e86851b41d14dda4eb78c",
+          "flags": 101
+        },
+        {
+          "policy": "candidate:36edf344c2f391f1ea0178b08671e8628ab79dfba1897db5bf73af6710f6dbf3",
+          "flags": 100
+        },
+        {
+          "policy": "candidate:bccea45bfa4b41de9470fa74700ed2611d3078fc5764b78730ee97e8bc8f53fa",
+          "flags": 100
+        }
+      ],
+      "median_absolute_difference_mm": 4.392169276727259
+    }
+  }
+}
