@@ -40,6 +40,7 @@ uv run --locked --offline python -m recovery verify
 uv run --locked --offline python -m recovery.evidence verify --against runs/peg-recovery-v1
 uv run --locked --offline python -m recovery audit test
 uv run --locked --offline python -m recovery.export --verify
+uv run --locked --offline python -m recovery.locations --verify
 uv run --locked --offline python -m recovery.replay verify
 uv run --locked --offline python -m recovery.movies --verify
 uv run --locked --offline python -m recovery.view --verify

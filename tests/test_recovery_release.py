@@ -21,7 +21,7 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
         ".env",
     ):
         (folder / name).write_text(name)
-    for name in ("videos", "results", "plots", "evidence"):
+    for name in ("videos", "results", "plots", "evidence", "locations"):
         (folder / name).mkdir()
         (folder / name / "example.txt").write_text("example")
     (folder / "results" / "summary.json").write_text("{}")
