@@ -1,0 +1,114 @@
+{
+  "draws": 50000,
+  "seed": 2026121704,
+  "groups": 12,
+  "layouts": 86,
+  "scenarios": {
+    "local": {
+      "quartets": 91390,
+      "target_pp": 1.5674930528960136,
+      "mean_pp": 1.5736207202842378,
+      "sd_pp": 1.0547536217681501,
+      "central_95_pp": [
+        0.024224806201550392,
+        4.015261627906976
+      ],
+      "defined": 49999,
+      "undefined": 1,
+      "covers_panel_target": 41716,
+      "below_panel_target": 8208,
+      "above_panel_target": 75,
+      "half_width_at_most_one": 9263,
+      "precise_and_covers": 1594,
+      "median_half_width_pp": 1.8772980526993701,
+      "excludes_zero_above": 8175,
+      "excludes_one_above": 452,
+      "excludes_one_below": 4941,
+      "negative_estimate": 1021,
+      "extra_weight_17W_or_38E": {
+        "population_quartets": 15475,
+        "experiments": 44569,
+        "available": 44569,
+        "covers": 41438,
+        "narrow": 4080
+      },
+      "analytic_sd_pp": 1.0527229226210522
+    },
+    "local_omit_17_38": {
+      "quartets": 73815,
+      "target_pp": 0.2518126238315383,
+      "mean_pp": 0.251922117248062,
+      "sd_pp": 0.29472648941489055,
+      "central_95_pp": [
+        -0.23013565891472865,
+        0.9367429748062045
+      ],
+      "defined": 49999,
+      "undefined": 1,
+      "covers_panel_target": 45499,
+      "below_panel_target": 4077,
+      "above_panel_target": 423,
+      "half_width_at_most_one": 47673,
+      "precise_and_covers": 43186,
+      "median_half_width_pp": 0.46669211548949585,
+      "excludes_zero_above": 4900,
+      "excludes_one_above": 1,
+      "excludes_one_below": 36853,
+      "negative_estimate": 8724,
+      "analytic_sd_pp": 0.2955627229026481
+    },
+    "fresh": {
+      "quartets": 91390,
+      "target_pp": 2.5343373009902614,
+      "mean_pp": 2.542107396640826,
+      "sd_pp": 2.3433209949061924,
+      "central_95_pp": [
+        -0.5571705426356589,
+        8.067466085271354
+      ],
+      "defined": 49968,
+      "undefined": 32,
+      "covers_panel_target": 35724,
+      "below_panel_target": 14179,
+      "above_panel_target": 65,
+      "half_width_at_most_one": 10476,
+      "precise_and_covers": 9,
+      "median_half_width_pp": 4.780421177628691,
+      "excludes_zero_above": 1453,
+      "excludes_one_above": 359,
+      "excludes_one_below": 9711,
+      "negative_estimate": 7163,
+      "extra_weight_17W_or_38E": {
+        "population_quartets": 9139,
+        "experiments": 35851,
+        "available": 35851,
+        "covers": 35530,
+        "narrow": 88
+      },
+      "analytic_sd_pp": 2.3403671118475655
+    },
+    "fresh_omit_17_38": {
+      "quartets": 73815,
+      "target_pp": 0.02124187157081894,
+      "mean_pp": 0.0205796188630491,
+      "sd_pp": 0.5105168878061455,
+      "central_95_pp": [
+        -0.9447674418604651,
+        1.1143410852713178
+      ],
+      "defined": 49958,
+      "undefined": 42,
+      "covers_panel_target": 45927,
+      "below_panel_target": 2738,
+      "above_panel_target": 1293,
+      "half_width_at_most_one": 34593,
+      "precise_and_covers": 30808,
+      "median_half_width_pp": 0.8049302523828721,
+      "excludes_zero_above": 911,
+      "excludes_one_above": 3,
+      "excludes_one_below": 32200,
+      "negative_estimate": 24815,
+      "analytic_sd_pp": 0.5096056203995271
+    }
+  }
+}
