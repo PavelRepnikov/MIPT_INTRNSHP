@@ -14,11 +14,13 @@ uv run --locked --offline python -m wrist.check
 uv run --locked --offline python -m wrist.release
 ```
 
-The second command also reconstructs the [combined deployment rates](deployment/METHOD.md) from their own rows. For a separate check with just the Python standard library, run `python -m wrist.check_transfer`. It enumerates all groups of four and all allocations within each group. It verifies the individual probabilities and eight decision rates. It checks the [diagnostic tables](audit_tables.py), the [replay tables](audit_replays.py), selected deployment probabilities, source identities in the viewer, and video and program hashes. It recalculates how many founder allocations would reach each result under the same spending mix. It uses the recorded original and repeated fingerprints to count exact matches. Only the deeper verification below can check the trajectories behind those fingerprints.
+The [portable audit](release.py) checks [diagnostic tables](audit_tables.py), [replay fingerprints](audit_replays.py), [physical movement summaries](advance_tables.py), [deployment probabilities](deployment/METHOD.md), viewer source identities and all video and program hashes. It recalculates how many founder allocations would reach each result under the same spending mix. It verifies the [planning estimates](planning/README.md) using the existing transfer panel. Reconstructing the records behind the fingerprints requires the full audit below.
+
+For a separate deployment check with just the Python standard library, run `python -m wrist.check_transfer`. It enumerates all groups of four and all allocations within each group. It verifies each selection probability and eight decision rates. For a different hypothetical budget with the locked environment, use `python -m wrist.plan_search --budget 12 86`. The two numbers specify independent groups of four searches and shared assessment starts. Neither command makes model requests.
 
 ## Restore and audit every recorded decision
 
-Use a full Git checkout with the original history, including the compressed evidence. The portable viewer and lightweight review copy do not contain the raw simulator journals. Use an empty `runs/` directory for a fresh restoration or leave existing journals in place for comparison. The archive reader refuses conflicting data.
+Use a full Git checkout with the original history, including the compressed evidence. The portable viewer and lightweight review copy do not contain the raw simulator journals. Use an empty `runs/` directory for a fresh restoration or leave existing journals in place for comparison. The archive reader refuses conflicting data. The four restored pilot journals occupy about 3.5 GiB in addition to the checkout. The full audit reads the archived commands and rerun evidence on CPU. It needs space for temporary files.
 
 ```bash
 uv run --locked --offline python -m wrist.release --full
@@ -50,6 +52,8 @@ uv run --locked --offline python -m wrist.deploy check
 uv run --locked --offline python -m wrist.reproduce
 uv run --locked --offline python -m wrist.retries
 uv run --locked --offline python -m wrist.geometry
+uv run --locked --offline python -m wrist.advance
+uv run --locked --offline python -m wrist.plan_search
 uv run --locked --offline python -m wrist.movies
 uv run --locked --offline python -m wrist.view --check
 ```
@@ -78,6 +82,7 @@ uv run --locked --offline python -m wrist.recheck runs/peg-copy/observer
 uv run --locked --offline python -m wrist.reproduce --save runs/peg-copy --out runs/peg-copy-results
 uv run --locked --offline python -m wrist.reproduce --out runs/peg-copy-results
 uv run --locked --offline python -m wrist.geometry --replay runs/peg-copy-motion --out runs/peg-copy-geometry
+uv run --locked --offline python -m wrist.advance --replay runs/peg-copy-motion-check --out runs/peg-copy-motion-results
 uv run --locked --offline python -m wrist.movies --render --out runs/peg-copy-videos
 ```
 
@@ -86,6 +91,8 @@ uv run --locked --offline python -m wrist.movies --render --out runs/peg-copy-vi
 The [repair audit](retries/README.md) is a retrospective check of token limits, failed requests and code line references. Its proposed message is only constructed in memory for inspection.
 
 The [geometric diagnosis](geometry/PLAN.md) is a separate, post hoc replay of the assessment and selected-program removal actions. The original state hashes and normalized reset bind the recorded stream to the measurement. Run `wrist.geometry` without `--replay` to check all tables against the stored measurements. Recomputing positions from physics requires the GPU command above. The video frames share these exact trajectory identifiers.
+
+The [public warning check](progress/PLAN.md) replays the 9,984 deployment records with an observer that sees calibrated frames, joint readings and commands. The scoring code compares its output with private tip positions on the same intervals. `wrist.advance` with no arguments reads the stored measurements and restored journals. With `--replay` it regenerates them using the GPU. Use a distinct cache and an unused output path. The collector checks the physical state at each tick. Compare the resulting tables, since elapsed times will differ across runs.
 
 ## How collection was ordered
 
@@ -100,6 +107,7 @@ These are the steps that produced the records. The only paid operation was `pyth
 | Remaining diagnostics | Seal the previous stage and commit the difference between its source set and the archive |
 | New layout transfer | After seeing the pilot, [register the combined deployment rule](deployment/PLAN.md) and wait for the full archive seal before evaluation |
 | Replays | Finish both diagnostics before the [sensor and program checks](replication/PLAN.md) |
+| Public motion warnings | After viewing deployment outcomes and the [entrance distances](geometry/PLAN.md), specify [what to measure](progress/PLAN.md) before extracting the new signal |
 
 For the [fixed-budget check](screening/PLAN.md), the priority starts with the late and early leaders, keeping each slot once. Public rank adds the best representative of each distinct action sequence. Any remaining eligible slots follow in generation order. The first 20 diagnostic starts can inform screening and the remaining 12 measure its consequences.
 
