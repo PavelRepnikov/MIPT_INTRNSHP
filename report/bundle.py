@@ -32,6 +32,7 @@ _WRIST_STUDIES = (
     "peg-feedback-removal-v1",
     "peg-feedback-archive-v1",
     "peg-deployment-v1",
+    "peg-quartets-v1",
 )
 _WRIST_TASK = re.escape(design.PRIMARY[0])
 _WRIST_JOB = rf"{_WRIST_TASK}/[0-9]+/(?:phase|wrist|fresh)"
@@ -197,6 +198,11 @@ def _identity(root):
 
         if identity != protocol.identity(demo=False, runtime=False):
             raise ValueError("Unexpected camera feedback registration")
+    elif identity["id"] == "peg-quartets-v1":
+        from quartet import protocol
+
+        if identity != protocol.identity(demo=False, runtime=False):
+            raise ValueError("Unexpected quartet registration")
     elif identity["id"] == "peg-feedback-removal-v1":
         from wrist import probe
 
