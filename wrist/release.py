@@ -59,7 +59,15 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    from . import advance_tables, check_transfer, deployment_results, geometry, plan_search, retries
+    from . import (
+        advance_tables,
+        check_transfer,
+        deployment_results,
+        geometry,
+        opportunity,
+        plan_search,
+        retries,
+    )
 
     totals = {
         **check.check(root),
@@ -67,6 +75,7 @@ def portable(root):
         **audit_replays.verify(root),
         **deployment_results.verify(root),
         **advance_tables.verify(root),
+        **opportunity.portable(root),
     }
     totals["enumerated_rates"] = len(check_transfer.verify(root))
     totals["proposed_budgets"] = plan_search.verify(root)
@@ -177,6 +186,7 @@ def full():
         geometry,
         mechanism,
         movies,
+        opportunity,
         pooling,
         probe,
         protocol,
@@ -250,6 +260,7 @@ def full():
     movies.check(data, probe.run(audit=True))
     geometry.verify()
     advance.verify()
+    opportunity.verify(opportunity.HERE)
     check.require(
         (HERE / "index.html").read_text() == view.page(view.build()), "viewer regeneration"
     )
