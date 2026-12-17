@@ -153,3 +153,19 @@ def test_public_warning_precision_and_coverage_are_distinct():
     empty["episodes"] = 125
     with pytest.raises(ValueError, match="motion panel"):
         paper.advance_rows(summary)
+
+
+def test_continuous_tip_rows_keep_the_two_layout_panels_separate():
+    tool = {"correct": 5, "flags": 10, "precision": 0.5, "coverage": 0.25, "any": 8, "wins": 0}
+    tip = {**tool, "correct": 8, "precision": 0.8, "coverage": 0.4}
+    data = {
+        "deployment": {"n": 9984, "physical": 100, "updated": {**tip, "coverage": 0.08}},
+        "validation": {"n": 2020, "physical": 20, "tool": tool, "updated": tip},
+    }
+    text = paper.travel_rows(data)
+    assert "Tip when visible & 10 & 8 & 80.00 & 8.00 & 8 & 0" in text
+    assert "Validation, tool & 10 & 5 & 50.00 & 25.00 & 8 & 0" in text
+    assert "Validation, tip & 10 & 8 & 80.00 & 40.00 & 8 & 0" in text
+    data["validation"]["physical"] = 100
+    with pytest.raises(ValueError, match="travel coverage"):
+        paper.travel_rows(data)
