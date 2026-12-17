@@ -23,7 +23,7 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    from . import advance_tables, check_transfer, deployment_results, geometry, retries
+    from . import advance_tables, check_transfer, deployment_results, geometry, plan_search, retries
 
     totals = {
         **check.check(root),
@@ -33,6 +33,7 @@ def portable(root):
         **advance_tables.verify(root),
     }
     totals["enumerated_rates"] = len(check_transfer.verify(root))
+    totals["proposed_budgets"] = plan_search.verify(root)
     html = (root / "index.html").read_text()
     raw = html.split('<script type="application/json" id="data">', 1)[1].split("</script>", 1)[0]
     data = json.loads(raw)
