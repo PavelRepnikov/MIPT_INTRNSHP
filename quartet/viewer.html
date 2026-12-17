@@ -220,6 +220,7 @@ footer{padding:24px 0 34px;border-top:1px solid var(--line)}
 <details class="inset">
 <summary>How the probabilities and uncertainty are calculated</summary>
 <p id="logic"></p><p id="precision-details"></p>
+<p>The nominal interval can miss rare discoveries. In the <a href="calibration/README.md">historical simulation</a>, only 83.4% of available intervals covered the known matched effect for each panel. The historical pool differs from this experiment.</p>
 <p>The 95% Student interval treats a group of four as one independent unit. The bootstrap first varies groups and then also varies the common assessment layouts. All comparisons keep the actual programs and validation panel fixed. A few useful programs can move the mean considerably.</p>
 </details>
 </section>
@@ -367,7 +368,7 @@ function overview(){
  $("contrast-label").textContent=(basis==="primary"?"Primary":"Secondary")+" difference";
  $("estimate").textContent=pp(c.effect_pp);
  $("estimate").className="metric "+signClass(c.effect_pp);
- $("interval").textContent="95% interval "+interval(c.student_95_pp);
+ $("interval").textContent="Nominal 95% interval "+interval(c.student_95_pp);
  $("precision").textContent="Founder rule minus "+ref+". "+(c.student_95_pp?
    (c.student_95_pp[0]<=0&&c.student_95_pp[1]>=0?"The interval includes zero.":"The nominal interval excludes zero."):"No between-group variation.");
  $("overall").textContent="Mean success  "+pct(methods.rule.rate_percent)+"  vs  "+pct(methods[other].rate_percent);
