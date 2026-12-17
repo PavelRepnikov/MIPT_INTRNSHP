@@ -23,13 +23,14 @@ def portable(root):
     from report import standalone
     from search.program import DRIVER
 
-    from . import check_transfer, deployment_results, geometry, retries
+    from . import advance_tables, check_transfer, deployment_results, geometry, retries
 
     totals = {
         **check.check(root),
         **audit_tables.verify(root),
         **audit_replays.verify(root),
         **deployment_results.verify(root),
+        **advance_tables.verify(root),
     }
     totals["enumerated_rates"] = len(check_transfer.verify(root))
     html = (root / "index.html").read_text()
@@ -126,6 +127,7 @@ def full():
     from study import register
 
     from . import (
+        advance,
         allocate,
         census,
         deploy,
@@ -205,6 +207,7 @@ def full():
         raise ValueError("Reruns do not cover the original episodes")
     movies.check(data, probe.run(audit=True))
     geometry.verify()
+    advance.verify()
     check.require(
         (HERE / "index.html").read_text() == view.page(view.build()), "viewer regeneration"
     )
