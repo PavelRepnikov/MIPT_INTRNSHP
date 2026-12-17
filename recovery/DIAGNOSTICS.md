@@ -24,3 +24,15 @@ Tabulate eligible parents by original suggestion, diagnostic panel, presence of 
 Use the [registered example order](PROTOCOL.md) for context. For each of the three conditions also record the first adopted revision to gain an insertion and the first to lose one, irrespective of how the parent failed on that start. Record the first rejected proposal to gain net insertions and its first additional win. Use pair order, then assessment order within the pair. Report absent categories and avoid repeating identical examples. Show parent and child on exactly the same start, with their original stopping points.
 
 Verify saved assessment trajectories in fresh isolated executions. Also check the challenge executions as a separate diagnostic where possible. Record disagreements at the level of outcome, commands, state hashes and milestones, retain the original registered estimates, and recompute the comparison with repeated outcomes and the **original** decisions. Repeated trials do not enlarge the sample.
+## What success preservation can establish
+
+This clarification was added while the parent requests were in progress, before inspecting their outcomes or making any edit requests. It concerns interpretation only. It adds no gate, model calls, parameter choices or confirmatory tests.
+
+Use the same held-out starts for both members of a parent–revision pair. Require both outcome vectors to be complete for the following program counts. Report the full denominators so that a lack of faults to repair is distinguishable from a failed repair.
+
+1. Count parents with any held-out controller fault. Among them count parents that also inserted on at least one other held-out start.
+2. Count deployed revisions that remove every held-out fault and keep every original insertion. Split by whether any original insertion existed. Only the group with at least one original insertion provides positive evidence of preserving an existing ability.
+3. Separately count revisions that turn any previously faulting start into an insertion, and how often that coincides with complete fault removal and no loss of insertions. Count distinct parent programs as well as episodes. Report which phase definitions changed, including the number of revisions that changed all four. Whole-program replacements leave the cause of an improvement uncertain.
+4. Among all original fault starts that now run to a clean outcome, count continuations that issue no further nonzero arm command. Check only commands after the identical prefix. Changes in gripper position, residual dynamics and sensor uncertainty mean a zero arm command does not prove a motionless robot.
+
+Show runnable proposals and the revisions actually used under the registered rule separately. Do not select among versions using assessment outcomes. These counts do not measure performance on other tasks or model releases.
