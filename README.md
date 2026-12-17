@@ -1,8 +1,12 @@
 # Evolutionary discovery of robot motion planners
 
-[Research paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Peg pilot](wrist/README.md) · [Paired peg replays](report/refit/index.html) · [Validation choices](report/race/index.html) · [Reproduce the results](report/REPRODUCTION.md) · [What to try next](report/IMPROVEMENTS.md)
+[Research paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Peg pilot](wrist/README.md) · [Allocation replication](quartet/README.md) · [Paired peg replays](report/refit/index.html) · [Validation choices](report/race/index.html) · [Reproduce the results](report/REPRODUCTION.md) · [What to try next](report/IMPROVEMENTS.md)
 
 DeepSeek writes and revises robot programs in a [search loop](search/README.md). Each proposal controls a Panda arm from RGB-D and joint measurements in an [isolated evaluator](evaluator/). The question for the [MIPT assignment](test_task_evolve%20%283%29.pdf) is whether a placement failure should lead the coding agent to change its grasp. The proposed [clearance check](search/REPAIR.md) tests that decision with geometry estimated from the robot's own sensors.
+
+> **Latest experiment · [When should a robot coding agent keep editing?](quartet/quartets.pdf)**
+>
+> We tested a rule that offers edits when an early program reaches placement. In [12 new groups of four searches](quartet/README.md), it scored **0.775%** expected insertion success against **0.912%** for the same number of editing opportunities assigned at random. Ten groups tied and two favored random assignment. [Inspect the decisions and videos](quartet/index.html) or [recompute the estimates](quartet/REPRODUCTION.md).
 
 ## What transferred to unseen layouts?
 
@@ -40,7 +44,7 @@ In a [separate development experiment](report/routing/RESULTS.md), switching to 
 
 **Better selection helped a few of the earlier searches.** With 40 validation assignments per search, screening every program before narrowing to two increased success from 2.02% to 2.44% on [additional development starts](report/portability/RESULTS.md). Two searches supplied 148 of 199 net gains. A separate [rule using the three initial programs](report/branch/RESULTS.md) chose whether to spend the remaining slots on edits or fresh draws. It scored 3.16% against 2.48% expected for the same mix assigned at random. This reused complete, previously generated searches. See [the decision for each search](report/race/index.html?branch=1#branch) and [the original pilot budget calculation](report/next/results/index.html).
 
-**The most promising decision depends on two programs.** In the new pilot, the [founder rule](wrist/RESULTS.md#decide-between-editing-and-fresh-generation) chose edits when an initial program reached placement on at least two of eight starts. Otherwise it chose fresh generation. Selecting one program from [four searches](wrist/index.html?k=4#budget) by validation gave **5.26%** expected success on [128 new layouts](wrist/index.html?spend=4#deployment), compared with **3.19%** for the same mix of methods allocated randomly. Two groups account for 91% of the difference. The next test needs [independent sets of new programs](wrist/planning/README.md).
+**Two programs drove the pilot's allocation result.** In the camera pilot, the [founder rule](wrist/RESULTS.md#decide-between-editing-and-fresh-generation) chose edits when an initial program reached placement on at least two of eight starts. Otherwise it chose fresh generation. Selecting one program from [four searches](wrist/index.html?k=4#budget) by validation gave **5.26%** expected success on [128 new layouts](wrist/index.html?spend=4#deployment), compared with **3.19%** for the same mix of methods allocated randomly. Two groups account for 91% of the difference. The [planned independent replication](wrist/planning/README.md) matched the edit count within each group. Its [newly generated programs](quartet/RESULTS.md) did not reproduce the advantage. Of 480 requests for complete programs, 95 hit the output limit. The [next proposed test](quartet/NEXT.md) asks whether a length instruction helps DeepSeek finish more programs without losing useful control logic.
 
 [Install](#install) · [Audit offline](#inspect-the-registered-study) · [Replay an insertion](#replay-a-held-out-insertion) · [Run a development experiment](#run-a-development-experiment) · [Benchmarks](#selected-benchmarks) · [Plan](PLAN.md) · [Prior work](references/REVIEW.md)
 
