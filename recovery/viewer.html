@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; img-src data:; media-src 'self' file:; style-src 'unsafe-inline'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>After the exception · Autonomous robot repair</title>
+<style>
+:root{
+ color-scheme:light;--bg:#f7f6f1;--panel:#fffefa;--ink:#152e3b;--muted:#50626a;--line:#cbd3d2;--faint:#e8ebe7;
+ --blue:#174e94;--sky:#e5edf8;--green:#006954;--mint:#d7eee4;--red:#9f3c21;--peach:#f9e3d8;--violet:#5c4389;--lav:#eee8fa;
+ --serif:Georgia,'Liberation Serif',serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav,footer{margin:auto;max-width:1180px;padding-inline:clamp(14px,4vw,48px)}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding-block:20px;border-bottom:1px solid var(--line);font-size:.875rem}
+nav strong{display:flex;align-items:center;gap:10px}
+nav svg{color:var(--green)}nav a{margin-left:18px;text-decoration:none}
+footer{padding-block:30px;font-size:.88rem;color:var(--muted)}
+a{color:var(--blue);text-underline-offset:.2em}a:hover{text-decoration:underline}
+h1,h2,h3,p,figure,pre{margin:0}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.04;text-wrap:balance;letter-spacing:-.03em}
+h1{font-size:clamp(2.35rem,5.25vw,4.35rem);max-width:920px;margin-block:12px 18px}
+h2{font-size:clamp(1.85rem,3.8vw,2.95rem);margin-block:5px 15px}
+h3{font-weight:650;font-size:1.13rem;line-height:1.35}
+header{padding:42px 0 30px}
+header>p{font-size:1.12rem;max-width:80ch;color:var(--muted)}
+section{padding-block:34px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+#overview{padding-top:0}
+.eyebrow{font:600 .78rem/1.45 var(--mono);letter-spacing:.085em;text-transform:uppercase;color:var(--green)}
+.sub,figcaption,.note{font-size:.9rem;color:var(--muted)}
+.note{margin-top:12px;max-width:94ch}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.panel{padding:clamp(14px,2.3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:11px;min-width:0}
+.metric{font:500 clamp(2.05rem,4vw,3rem)/1.12 var(--serif);margin:10px 0;letter-spacing:-.035em}
+.metric small{font:500 .92rem/1.2 system-ui,sans-serif;color:var(--muted);letter-spacing:0}
+.interval{position:relative;margin:26px 8px 0;height:39px;font:12px var(--mono);color:var(--muted)}
+.interval>span{position:absolute;white-space:nowrap;top:17px}
+.interval .rail,.interval .range,.interval .point,.interval .zero{position:absolute;top:0;background:var(--line)}
+.interval .rail{width:100%;height:2px}
+.interval .range{height:5px;top:-2px;border-radius:4px;background:var(--blue)}
+.interval .point{height:13px;width:13px;top:-6px;background:var(--blue);border-radius:50%;transform:translateX(-50%)}
+.interval .zero{width:1px;height:24px;top:-11px;background:var(--muted)}
+.interval span:nth-last-child(2){transform:translateX(-50%)}
+.padded{margin-top:24px}
+.switch{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px;background:var(--faint);border-radius:10px}
+button,select{font:inherit;font-size:.92rem;font-weight:550;min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);max-width:100%}
+button,select,summary{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+.switch button{border:0;background:transparent}
+.switch button[aria-pressed=true],.solid{background:var(--ink);color:var(--panel)}
+button:hover:not(:disabled),select:hover{box-shadow:0 0 0 2px var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+table{width:100%;border-collapse:collapse;font-size:.94rem;line-height:1.4;margin-top:12px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:11px 9px;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:500;color:var(--muted);font-size:.83rem;vertical-align:bottom}
+tbody th{font-weight:600}
+tbody tr[data-selected=true]{background:var(--sky)}
+td small{color:var(--muted);font-size:.84rem;margin-left:.4em}
+tr:last-child>*{border-bottom:0}
+label{display:flex;gap:7px;align-items:center;flex-wrap:wrap;max-width:100%;font-size:.9rem;font-weight:600}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#selected-head{border-top:1px solid var(--line);margin-top:18px;padding-top:20px}
+#error-summary{padding:14px 18px;background:var(--peach);color:var(--red);margin-top:16px;border-radius:6px;max-width:100%}
+#error-summary code{display:block;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+#decision{font-size:.96rem;max-width:88ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 13px;font-size:.82rem;color:var(--muted);margin:12px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{font-style:normal;width:23px;border-radius:4px;text-align:center;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;margin:12px 0}
+.tile{padding:4px 1px;min-height:34px;font-size:.84rem;font-weight:600;line-height:1.15;border-radius:5px;border:0}
+.tile small{display:block;font:600 .75rem var(--mono);margin-top:2px}
+.gain{background:var(--mint);color:var(--green)}
+.loss{background:var(--peach);color:var(--red)}
+.clear{background:var(--sky);color:var(--blue)}
+.fault{background:var(--lav);color:var(--violet)}
+.other{background:var(--faint);color:var(--muted)}
+.win{background:var(--green);color:#fff}
+.missing{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.tile[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.trial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.34fr);gap:clamp(18px,3vw,36px);margin-top:22px}
+.trial>*,.columns>*{min-width:0}
+.sensors{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sensors img{width:100%;display:block;border-radius:6px;aspect-ratio:1}
+.sensors figcaption{font-size:.8rem;margin-top:4px}
+#measurements th,#measurements td{padding:6px;font-size:.88rem}
+#measurements th:first-child{width:30%}
+#availability{font-size:.88rem;margin-top:10px;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding-block:16px 0;margin-top:18px;min-width:0}
+summary{font-weight:600}
+code,pre{font: .84rem/1.57 var(--mono)}
+pre{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:12px;border:1px solid var(--line);max-height:34rem;overflow:auto;border-radius:8px}
+pre span{display:block;min-height:1.57em}
+.line-no{display:inline-block;width:3.5em;color:var(--muted);user-select:none;font-weight:400}
+pre mark{display:block;background:var(--peach);color:var(--red)}
+#clips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+#clips button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-radius:9px}
+[hidden]{display:none!important}
+#demo{background:var(--peach);color:var(--red);padding:10px 0;text-align:center;font-weight:bold}
+@media (max-width:830px){
+ .columns,.trial{grid-template-columns:1fr}
+ .sensors{max-width:522px}
+ .wide{display:block}
+ .wide thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+ .wide tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .wide tr{display:block;padding:7px;border:1px solid var(--line);border-radius:7px}
+ .wide td,.wide th{display:block;border:0;padding:4px;font-size:.9rem}
+ .wide td{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+ .wide td::before{content:attr(data-label);font-size:.82rem;color:var(--muted)}
+ .wide td small{margin-left:auto}
+}
+@media (max-width:600px){
+ header{padding-block:25px}nav{gap:8px}nav a:first-child{margin-left:0}nav a{font-size:.8rem;margin-left:10px}
+ .wide tbody{grid-template-columns:1fr}
+ .row{align-items:flex-start}
+ .switch{display:flex;width:100%}.switch button{flex:1;padding-inline:6px}
+ .tile{min-height:42px}.tiles{grid-template-columns:repeat(auto-fill,minmax(39px,1fr))}
+ #measurements th,#measurements td{font-size:.81rem;padding:5px 3px}
+ button,select{min-height:44px}
+}
+</style>
+</head>
+<body>
+<div id="demo" hidden>Rehearsal with archived examples · No live estimates</div>
+<nav aria-label="Report">
+  <strong><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 10h13v6H1zM19 5h6v16h-6zM16 13h6"/></svg> ManiSkill · Peg insertion</strong>
+  <div><a href="#overview">Results</a><a href="#inspect">Programs</a><a id="media-link" href="#replays">Replays</a><a href="#method">Method</a></div>
+</nav>
+<main>
+<header>
+ <div class="eyebrow">DeepSeek Flash &nbsp; / &nbsp; Autonomous failure repair</div>
+ <h1>Can a robot program recover from an exception?</h1>
+ <p id="lead"></p>
+</header>
+<section id="overview" aria-label="Held-out results">
+ <div class="columns">
+  <div class="panel" id="primary"></div>
+  <div class="panel" id="secondary"></div>
+ </div>
+ <div class="row padded">
+  <h3>Outcomes on new layouts</h3>
+  <div id="basis" class="switch" role="group" aria-label="Policy for the outcome table">
+   <button data-key="deployed" aria-pressed="true">After the gate</button>
+   <button data-key="direct" aria-pressed="false">Proposals only</button>
+  </div>
+ </div>
+ <table id="totals" class="wide" aria-label="Matched native outcomes across all layouts"></table>
+ <p class="note" id="basis-note" aria-live="polite"></p>
+ <details>
+  <summary>How many cleared faults became insertions?</summary>
+  <table class="wide" id="transition" aria-label="Where parent faults went"></table>
+  <p class="note" id="transition-note"></p>
+ </details>
+</section>
+<section id="inspect">
+ <div class="eyebrow">Matched revisions</div><h2>Follow a failing program</h2>
+ <div class="row">
+  <label>Parent <select id="pairs"></select></label>
+  <div class="controls"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+ </div>
+ <div id="error-summary"></div>
+ <table id="pair-stats" class="wide" aria-label="Each program and the frozen deployment"></table>
+ <div class="row" id="selected-head">
+  <label>Inspect <select id="arm"><option value="context">Added context</option><option value="usual">Ordinary feedback</option><option value="masked">Masked error</option></select></label>
+  <div id="phase" class="switch" role="group" aria-label="Layouts to compare">
+   <button data-key="assessment" aria-pressed="true">New layouts</button>
+   <button data-key="diagnostics" aria-pressed="false">Challenge layouts</button>
+  </div>
+ </div>
+ <p id="decision" class="note"></p>
+ <div class="legend" id="legend"></div>
+ <div id="tiles" class="tiles" role="group" aria-label="Select a layout to compare original and proposed actions"></div>
+ <div class="panel trial">
+  <div>
+   <div class="sensors">
+    <figure><img id="base" width="256" alt="Initial fixed camera view"><figcaption>Fixed camera</figcaption></figure>
+    <figure><img id="wrist" width="256" alt="Initial hand camera view"><figcaption>Wrist camera</figcaption></figure>
+   </div>
+   <p id="availability"></p>
+  </div>
+  <div>
+   <h3 id="trial-title" aria-live="polite"></h3>
+   <table id="measurements" aria-label="Original and proposed episode details"></table>
+   <p class="note" id="prefix"></p>
+   <a class="sub" id="permalink" href="#inspect">Link to this comparison</a>
+   <p class="note">Milestones show the first command that reached each event. Only native success counts as an insertion. The model never saw these private measurements.</p>
+  </div>
+ </div>
+ <details id="programs">
+  <summary>Read the failing source and DeepSeek’s revision</summary>
+  <p class="note" id="source-note"></p>
+  <div class="columns padded">
+   <div><h3>Original program</h3><pre id="parent-code"></pre></div>
+   <div><h3 id="proposal-head">Revision</h3><pre id="child-code"></pre></div>
+  </div>
+  <details><summary>Line changes</summary><pre id="diff"></pre></details>
+ </details>
+ <details>
+  <summary>Inspect the diagnostic information</summary>
+  <p class="note">All revisions received the same original program and eight public trial summaries. The masked version omits each fault field. The context version adds the right column, computed from the public reset frames and the original source.</p>
+  <div class="columns padded">
+   <div><h3>Ordinary feedback</h3><pre id="feedback"></pre></div>
+   <div><h3>Added context</h3><pre id="supplement"></pre></div>
+  </div>
+ </details>
+</section>
+<section id="replays">
+ <div class="eyebrow">Matched examples</div><h2>Watch the same start twice</h2>
+ <p class="sub">Both programs begin at the same reset and run at 20 commands per second. A held frame marks the end of each original trajectory.</p>
+ <div id="clips" role="group" aria-label="Recorded comparison"></div>
+ <video id="film" controls muted playsinline preload="none" aria-label="Side by side trajectories without audio"></video>
+ <div class="row padded"><p id="clip-caption"></p><button id="open-program">Inspect this pair ↑</button></div>
+</section>
+<section id="method">
+ <div class="eyebrow">Evidence</div><h2>How to read the comparison</h2>
+ <div class="columns">
+  <div><h3>Eligibility</h3><p id="eligibility" class="note"></p></div>
+  <div><h3>Deployment</h3><p class="note">Each condition keeps the revision only if it reduces controller faults on the eight challenge starts and retains every original insertion there. All runnable proposals were also scheduled on new layouts. No assessment outcome influenced this choice.</p></div>
+  <div><h3>Uncertainty</h3><p id="inference" class="note"></p></div>
+  <div><h3>Reproducibility</h3><p id="repeat" class="note"></p></div>
+ </div>
+</section>
+</main>
+<footer><span id="study-name"></span><span>ManiSkill · PegInsertionSide-v1</span></footer>
+<script id="data" type="application/json">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+const D = JSON.parse($("data").textContent), R=D.registered;
+const arms=["parent","masked","usual","context"];
+const names={parent:"Parent",masked:"Masked error",usual:"Ordinary feedback",context:"Added context"};
+const gates={adopt:"Use revision",lost_success:"Lost an insertion",no_reduction:"No fault reduction",unavailable:"Unavailable",original:"Original"};
+const fault=o=>["policy_error","policy_timeout","invalid_action"].includes(o);
+const gap=o=>o==="interrupted"||o==="unavailable";
+const labels={policy_error:"Exception",policy_timeout:"Policy timeout",invalid_action:"Invalid command",truncated:"No insertion",step_limit:"Step limit",terminated:"Terminated",success:"Inserted",unavailable:"Unavailable",interrupted:"Interrupted"};
+const fmt=n=>n.toLocaleString("en-US");
+const signed=(n,d=2)=>(n>0?"+":n<0?"−":"")+Math.abs(n).toFixed(d);
+const limits=v=>v?signed(v[0])+" to "+signed(v[1])+" pp":"no informative spread";
+const probability=v=>v<.001?"< 0.001":"= "+Number(v.toFixed(3));
+const el=(tag,text,cl)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cl)a.className=cl;return a};
+const text=(id,value)=>{$(id).textContent=value};
+const mark=(node,on)=>node.setAttribute("aria-pressed",String(on));
+function table(id,head,rows,selected=null){
+ const box=$(id);box.replaceChildren();
+ const h=box.createTHead().insertRow();
+ for(const label of head){const th=el("th",label);th.scope="col";h.append(th)}
+ const body=box.createTBody();
+ for(const data of rows){
+   const r=body.insertRow();if(data[0]===selected)r.dataset.selected=true;
+   data.forEach((v,i)=>{const cell=el(i?"td":"th");if(!i)cell.scope="row";cell.dataset.label=head[i];cell.textContent=v??"—";r.append(cell)});
+ }
+}
+function metric(id,title,info,explanation){
+ const box=$(id), val=info.effect_pp, ci=info.crossed_bootstrap_pp;
+ const big=el("div",signed(val),"metric");big.append(el("small"," percentage points"));
+ box.append(el("h3",title),big,el("p",explanation,"sub"));
+ const axis=el("div",null,"interval");
+ axis.setAttribute("aria-hidden","true");
+ const bound=Math.max(1,Math.ceil(Math.max(Math.abs(val),...(ci||[]).map(Math.abs))*1.12));
+ const pct=x=>50+50*x/bound;
+ const point=(cls,x,width)=>{const b=el("div",null,cls);b.style.left=pct(x)+"%";if(width!=null)b.style.width=width+"%";axis.append(b)};
+ point("rail",-bound);point("zero",0);if(ci)point("range",ci[0],pct(ci[1])-pct(ci[0]));point("point",val);
+ for(const x of [-bound,0,bound]){const e=el("span",signed(x,0));if(x===bound)e.style.right="0";else e.style.left=pct(x)+"%";axis.append(e)}
+ box.append(axis,el("p","Crossed 95% interval · "+limits(ci),"sub"));
+}
+function totals(basis){
+ const values=R[basis], deployed=basis==="deployed";
+ const rate=(v,d)=>fmt(v)+" ("+(100*v/d).toFixed(2)+"%)";
+ table("totals",["Program","Adopted","Insertions","Gained","Lost","Controller faults","Missing"],arms.map(a=>{
+   const r=values[a];
+   return [names[a],a==="parent"||!deployed?null:(R.policies[a].gates.adopt||0)+" / "+R.parents,rate(r.wins,r.attempts),a==="parent"?null:r.wins_gained,a==="parent"?null:r.wins_lost,rate(r.faults,r.attempts),r.no_observation]
+ }));
+ text("basis-note",(deployed?"The parent supplies the outcome when the revision fails the gate. ":"Each proposal stands alone. An unavailable revision contributes zero wins and no observed faults. ")+
+ "Each row covers "+fmt(R.positions_per_arm)+" assigned starts. Gains and losses compare the same parent on the same layout. Missing starts cannot count as successes.");
+ table("transition",["Revision","Inserted","Finished without inserting","Fault again","Missing"],arms.slice(1).map(a=>{
+   const r=values[a];return [names[a],r.parent_fault_to_success,r.parent_fault_to_clean_failure,r.fault_persisted,r.parent_fault_unobserved]
+ }));
+ text("transition-note","Each row follows "+fmt(values.parent.faults)+" starts with an observed parent fault. A clean finish can still leave the peg outside the hole.");
+}
+function controls(id,active,render){
+ const members=[...$(id).querySelectorAll("button")];
+ const set=value=>{members.forEach(b=>mark(b,b.dataset.key===value));render(value)};
+ members.forEach(b=>b.onclick=()=>set(b.dataset.key));set(active);return set;
+}
+$("demo").hidden=!D.demo;
+text("lead",D.demo?"An archived program exercises the same comparison on four published layouts.":"Each of "+R.parents+" failing programs received three independent repair attempts. Did showing DeepSeek the failing code excerpt and which camera estimates were available improve insertion across "+R.starts+" unseen layouts?");
+metric("primary","Insertion gain",R.primary,"Added context minus ordinary feedback after the gate. Exact two-sided p "+probability(R.primary.two_sided_p)+".");
+metric("secondary","Fault reduction",R.secondary,"Ordinary feedback minus added context. A positive value means fewer controller faults.");
+controls("basis","deployed",totals);
+
+const categories={gain:["+","New insertion"],loss:["−","Lost insertion"],clear:["↗","Fault cleared, no win"],fault:["×","Revision fault"],win:["✓","Both inserted"],other:["·","Both missed"],missing:["–","Missing"]};
+for(const [key,[s,desc]] of Object.entries(categories)){
+ const node=el("span");node.append(el("i",s,key),document.createTextNode(desc));$("legend").append(node);
+}
+function classify(old,now){
+ if(gap(old)||gap(now))return "missing";
+ if(now==="success")return old==="success"?"win":"gain";
+ if(old==="success")return "loss";
+ if(fault(now))return "fault";
+ return fault(old)?"clear":"other";
+}
+const query=new URLSearchParams(location.search);
+const position=(key,n)=>{const i=Number(query.get(key));return Number.isInteger(i)&&i>0&&i<=n?i-1:0};
+let pair=D.pairs[position("pair",R.parents)], arm=arms.slice(1).includes(query.get("arm"))?query.get("arm"):"context";
+let phase=query.get("phase")==="diagnostics"?"diagnostics":"assessment";
+let start=position("start",pair[phase].length);
+const diagnosticError=p=>p.supplement.find(item=>item.fault)?.fault;
+for(const p of D.pairs){
+ const err=diagnosticError(p);
+ $("pairs").add(new Option("Pair "+p.pair+" · Draft "+p.slot+" · "+(err?err.exception:"Exception"),String(p.pair)));
+}
+function sourceLines(id,code,lines){
+ const pre=$(id);
+ if(!code){pre.textContent="No source returned.";return}
+ const nodes=code.split("\n").map((line,i)=>{
+   const item=el(lines.has(i+1)?"mark":"span");
+   item.append(el("b",i+1,"line-no"),document.createTextNode(line));
+   return item;
+ });
+ pre.replaceChildren(...nodes);pre.scrollTop=0;
+ const first=pre.querySelector("mark");if(first)pre.scrollTop=Math.max(0,first.offsetTop-pre.offsetTop-60);
+}
+function sources(){
+ const parent=pair.arms.parent, child=pair.arms[arm];
+ const failed=new Set(pair.supplement.filter(t=>t.fault).map(t=>t.fault.line));
+ text("proposal-head",names[arm]+" · "+child.status);
+ text("source-note","Highlighted lines are original exceptions on the challenge panel. This revision was request "+child.order+" of three. "+
+ (child.changed?"Functions changed — "+child.changed+". ":child.reason+" ")+(child.tokens==null?"Token count unknown.":fmt(child.tokens)+" completion tokens."));
+ sourceLines("parent-code",parent.source,failed);sourceLines("child-code",child.source,new Set());
+ const fragments=child.diff.split("\n").map(line=>el("span",line,line.startsWith("-")?"loss":line.startsWith("+")?"gain":""));
+ $("diff").replaceChildren(...fragments);if(!child.diff)text("diff","No source changes to display.");
+ text("feedback",JSON.stringify(pair.feedback,null,2));text("supplement",JSON.stringify(pair.supplement,null,2));
+}
+function inspect(){
+ const scene=pair[phase][start], shot=D.layouts[scene];
+ $("tiles").querySelectorAll("button").forEach((btn,i)=>mark(btn,i===start));
+ text("trial-title",(phase==="assessment"?"Assessment ":"Challenge ")+(start+1)+" · Seed "+scene);
+ ["base","wrist"].forEach((id,i)=>{const im=$(id);im.hidden=!shot.images.length;if(shot.images.length)im.src=shot.images[i]});
+ const available=shot.flags.map((present,i)=>["Peg","Face","Target","Alternate fit"][i]+" "+(present===null?"unknown":present?"yes":"no"));
+ text("availability","At reset · "+available.join(" · "));
+ const a=pair.arms.parent[phase][start], b=pair.arms[arm][phase][start];
+ const prefix=phase==="assessment"?pair.arms[arm].prefixes[start]:null;
+ $("prefix").hidden=!prefix||prefix[0]===null;
+ if(prefix&&prefix[0]!==null){
+   const same=Math.min(prefix[0],prefix[1]-1);
+   const desc=a[1]===0?"The parent stopped before the first command.":prefix[2]?"The revision reproduced every original command and state, then continued.":"The first "+same+" commands and resulting states were identical.";
+   text("prefix",same===0&&a[1]!==0?"The trajectories differed at the first command or its resulting state.":desc);
+ }
+ $("permalink").href="?pair="+pair.pair+"&arm="+arm+"&phase="+phase+"&start="+(start+1)+"#inspect";
+ const show=o=>o[2]?o[2]+(o[3]?" · line "+o[3]:""):labels[o[0]];
+ table("measurements",["Event","Parent","Proposal"],[
+  ["Outcome",show(a),show(b)],["Commands",a[1],b[1]],["Near peg",a[4],b[4]],["Grasp",a[5],b[5]],["Lift",a[6],b[6]],["Aperture",a[7],b[7]]
+ ]);
+}
+function grid(){
+ const child=pair.arms[arm];
+ const caption=child.gate==="adopt"?"The deployment uses this revision.":"The deployment keeps the parent because "+({lost_success:"the revision lost a challenge insertion",no_reduction:"the fault count did not fall",unavailable:"the revision lacked a complete challenge result"})[child.gate]+".";
+ text("decision",caption+" Compare the proposed revision directly with its parent on each "+(phase==="assessment"?"new":"challenge")+" layout below.");
+ const tiles=pair[phase].map((seed,i)=>{
+  const before=pair.arms.parent[phase][i][0],after=child[phase][i][0],key=classify(before,after);
+  const b=el("button",i+1,"tile "+key);b.append(el("small",categories[key][0]));
+  b.setAttribute("aria-label","Layout "+(i+1)+", "+categories[key][1]+". Parent "+labels[before]+". Revision "+labels[after]);
+  b.onclick=()=>{start=i;inspect()};return b;
+ });
+ $("tiles").replaceChildren(...tiles);
+ inspect();
+}
+function update(){
+ $("pairs").value=String(pair.pair);$("arm").value=arm;
+ $("prev").disabled=pair.pair===1;$("next").disabled=pair.pair===D.pairs.length;
+ const err=diagnosticError(pair);
+ $("error-summary").replaceChildren(el("strong","Challenge panel "+pair.panel+" · "+err.exception+" on line "+err.line),el("code",err.expression));
+ const count=(arr,test)=>arr.filter(o=>test(o[0])).length;
+ const stat=arr=>count(arr,fault)+" / "+count(arr,o=>o==="success");
+ table("pair-stats",["Program","Challenge faults / wins","Decision","New faults / wins","Deployed wins"],arms.map(a=>{
+   const c=pair.arms[a], ready=Boolean(c.policy),pick=c.gate==="adopt"?c:pair.arms.parent;
+   return [names[a],ready?stat(c.diagnostics):null,gates[c.gate||"original"],ready?stat(c.assessment):null,count(pick.assessment,o=>o==="success")+" / "+R.starts];
+ }),names[arm]);
+ grid();
+ if($("programs").open)sources();
+ else {
+  text("feedback",JSON.stringify(pair.feedback,null,2));text("supplement",JSON.stringify(pair.supplement,null,2));
+ }
+}
+$("programs").ontoggle=()=>{if($("programs").open)sources()};
+function choose(n){pair=D.pairs[n-1];start=0;update()}
+$("prev").onclick=()=>choose(pair.pair-1);$("next").onclick=()=>choose(pair.pair+1);
+$("pairs").onchange=event=>choose(Number(event.target.value));
+$("arm").onchange=event=>{arm=event.target.value;update()};
+const setPhase=controls("phase",phase,key=>{if(phase!==key)start=0;phase=key;grid()});
+update();
+
+if(!D.clips.length){$("replays").hidden=true;$("media-link").hidden=true}
+function showClip(i){
+ const c=D.clips[i];
+ [...$("clips").children].forEach((node,j)=>mark(node,i===j));
+ $("film").src="videos/"+c.paired.file;
+ text("clip-caption","Pair "+c.pair+" · Seed "+c.scene+" · "+labels[c.before]+" → "+labels[c.proposed]+". "+gates[c.gate]+".");
+ $("open-program").onclick=()=>{
+   pair=D.pairs[c.pair-1];arm=c.arm;setPhase("assessment");start=c.index-1;update();location.hash="inspect";$("inspect").scrollIntoView();
+ };
+}
+D.clips.forEach((c,i)=>{
+ const b=el("button",names[c.arm]+" · "+c.pair+" / "+c.index);b.onclick=()=>showClip(i);$("clips").append(b);
+});
+if(D.clips.length)showClip(position("clip",D.clips.length));
+const stream=D.flow.exceptions;
+text("eligibility",fmt(D.flow.by_arm.parent.assigned)+" fresh draft slots produced "+stream.eligible.parents+" distinct programs with a locatable exception. The sample uses the first "+R.parents+" in a shuffled priority list. Each challenge panel includes four starts without a default visual target.");
+text("inference","Each matched parent contributes one difference. "+R.primary.better+" favored added context, "+R.primary.worse+" favored ordinary feedback and "+R.primary.tied+" tied. The intervals resample parents and common layouts. With few differences, a wide interval or a tie cannot establish equivalence.");
+if(D.repeat){
+ const v=D.repeat.test;
+ text("repeat",fmt(v.executions_completed)+" independent repeats covered "+fmt(v.comparisons)+" assessment records. "+fmt(v.classifications.exact||0)+" matched every command, physical state and diagnostic field. Native success changed in "+fmt(v.native_changed)+" comparisons. The original measurements determine the estimates.");
+}else{text("repeat","This offline rehearsal exercises the viewer with previously published programs. It does not estimate a repair effect.")}
+text("study-name",D.demo?"Offline rehearsal":"peg-recovery-v1 · Matched repair study");
+})();
+</script>
+</body>
+</html>

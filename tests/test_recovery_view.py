@@ -1,0 +1,48 @@
+import base64
+import hashlib
+import io
+import json
+from types import SimpleNamespace
+
+import numpy as np
+from PIL import Image
+
+from evaluator import protocol as wire
+from recovery import view
+from report.standalone import page
+
+
+def test_literal_untrusted_program_and_one_script():
+    template = view.TEMPLATE.read_text()
+    source = {"reply": "</script><script>unexpected()</script><a>&"}
+    html = page(template, source)
+    assert html.count("<script>") == 1 and html.count("</script>") == 2
+    assert "innerHTML" not in html and "eval(" not in html
+    assert source["reply"] not in html
+    embedded = html.split('type="application/json">')[1].split("</script>")[0]
+    assert json.loads(embedded) == source
+    script = html.split("<script>")[1].split("</script>")[0]
+    sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    assert f"script-src 'sha256-{sha}'" in html
+
+
+def test_camera_images_preserve_public_pixels(monkeypatch, tmp_path):
+    pixels = np.random.default_rng(16).integers(256, size=(2, 256, 256, 3), dtype=np.uint8)
+    fake = SimpleNamespace(
+        cameras={k: SimpleNamespace(rgb=v) for k, v in zip(wire.CAMERAS, pixels, strict=True)}
+    )
+    path = tmp_path / "1.bin"
+    path.write_bytes(b"x" * 120)
+    monkeypatch.setattr(view.panels, "frame", lambda _: {"sensor": "test"})
+    monkeypatch.setattr(wire, "decode", lambda data, flag: fake)
+    for expected, src in zip(pixels, view.cameras(path, "test"), strict=True):
+        arr = np.array(Image.open(io.BytesIO(base64.b64decode(src.split(",")[1]))))
+        np.testing.assert_array_equal(expected, arr)
+
+
+def test_empty_slots_show_unvalidated_text_or_empty_string():
+    assert (
+        view.code({"definitions": None, "generation": {"source": "unfinished("}}) == "unfinished("
+    )
+    assert view.code({"definitions": None, "generation": None}) == ""
+    assert "-one\n+two" in view.diff("one\n", "two\n")
