@@ -6,7 +6,9 @@ import multiprocessing as mp
 import os
 import tempfile
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -100,7 +102,24 @@ def execute(task):
     return key
 
 
-def manifest(study):
+def estimates(study, repeated):
+    return {
+        "diagnostic_rule": decision_check(study, repeated),
+        "original_decisions_with_repeated_test": metrics.estimate(study.blocks(repeated["test"])),
+    }
+
+
+@dataclass(frozen=True)
+class Schedule:
+    stages: tuple[str, ...] = STAGES
+    files: tuple[str, ...] = ()
+    summarize: Callable = estimates
+
+
+DEFAULT = Schedule()
+
+
+def manifest(study, schedule=DEFAULT):
     inputs = (
         "recovery/replay.py",
         "recovery/observations.py",
@@ -108,6 +127,7 @@ def manifest(study):
         "wrist/reproduce.py",
         "report/repeatability.py",
         "report/replay.py",
+        *schedule.files,
     )
     return {
         "study": study.identity["id"],
@@ -117,12 +137,13 @@ def manifest(study):
     }
 
 
-def rerun(study, cache, workers, stages):
+def rerun(study, cache, workers, stages, *, schedule=DEFAULT):
+    require(set(stages) <= set(schedule.stages), "replay stages")
     require(1 <= workers <= 8, "worker count")
     cache.mkdir(exist_ok=True, parents=True)
     with logs.locked(cache):
         path = cache / "manifest.json"
-        identity = {**manifest(study), "workers": workers}
+        identity = {**manifest(study, schedule), "workers": workers}
         if not path.exists():
             logs.write(path, identity)
         require(logs.read(path) == identity, "replay cache")
@@ -207,20 +228,20 @@ def decision_check(study, repeated):
     return dict(counts)
 
 
-def derive(study, directory, out, *, cache=None):
+def derive(study, directory, out, *, cache=None, schedule=DEFAULT):
     """Save lossless deltas once, then derive the same comparisons from published files."""
     source = cache or directory
     identity = logs.read(source / "manifest.json")
     require(
         type(identity["workers"]) is int
         and 1 <= identity["workers"] <= 8
-        and identity == {**manifest(study), "workers": identity["workers"]},
+        and identity == {**manifest(study, schedule), "workers": identity["workers"]},
         "replay manifest",
     )
     if cache:
         logs.write(directory / "manifest.json", identity)
     repeated, stages, rows = {}, {}, []
-    for stage in STAGES:
+    for stage in schedule.stages:
         file = directory / f"{stage}.json.xz"
         cases = catalogue(study, stage)
         saved = reproduce.packets(cases, file, cache / stage / "episodes" if cache else None)
@@ -260,16 +281,12 @@ def derive(study, directory, out, *, cache=None):
         require(not lookup, "trial coverage")
     if rows:
         diagnostics._csv(out / "comparisons.csv", rows)
-    summary = {
-        "stages": stages,
-        "diagnostic_rule": decision_check(study, repeated),
-        "original_decisions_with_repeated_test": metrics.estimate(study.blocks(repeated["test"])),
-    }
+    summary = {"stages": stages, **schedule.summarize(study, repeated)}
     diagnostics._json(out / "summary.json", summary)
     return summary
 
 
-def save(study, cache, output):
+def save(study, cache, output, *, schedule=DEFAULT):
     if output.exists() or output.is_symlink():
         raise FileExistsError("Use a new output directory")
     output.parent.mkdir(exist_ok=True, parents=True)
@@ -277,15 +294,15 @@ def save(study, cache, output):
         staged = Path(tmp) / "replication"
         staged.mkdir()
         with logs.locked(cache):
-            result = derive(study, staged, staged, cache=cache)
+            result = derive(study, staged, staged, cache=cache, schedule=schedule)
         staged.rename(output)
     return result
 
 
-def verify(study, output=OUTPUT):
+def verify(study, output=OUTPUT, *, schedule=DEFAULT):
     with tempfile.TemporaryDirectory() as tmp:
         dest = Path(tmp)
-        summary = derive(study, output, dest)
+        summary = derive(study, output, dest, schedule=schedule)
         for file in dest.iterdir():
             require(
                 records.file_hash(file) == records.file_hash(output / file.name),
