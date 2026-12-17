@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Which searches should get edits? · Peg insertion</title>
+<style>
+:root{
+ --paper:#f8f8f3;--white:#fff;--ink:#172e35;--muted:#4b6065;--line:#cbd4d1;--sea:#006959;
+ --lo:#963e25;--cool:#e5efeb;--warm:#f6e5d9;--soft:#ecf0ed;--neutral:#607881;
+ --highlight:#ffe9a8;--focus:#1574a4;--green:#006456;--dark:#13373c;--serif:Georgia,"Liberation Serif",serif;
+ --mono:ui-monospace,"DejaVu Sans Mono",monospace;--rule:#64767c;--purple:#664890;
+}
+@media(prefers-color-scheme:dark){
+ :root{--paper:#121d20;--white:#19272a;--ink:#ecf1ee;--muted:#adbec1;--line:#43585b;--sea:#65dac4;
+ --lo:#ffaf8a;--cool:#143939;--warm:#492f27;--soft:#253639;--neutral:#a4b0b4;
+ --highlight:#534116;--focus:#6fbfff;--green:#79decb;--dark:#152f34;--rule:#9eb3b6;--purple:#c3a2f1}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a,button,select{color:inherit}
+a{text-underline-offset:.2em}
+button,select,summary{font:inherit;cursor:pointer}
+button,select{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:.42rem .75rem;line-height:1.35;max-width:100%}
+button:disabled{opacity:.55;cursor:default}
+button:not(:disabled):hover,summary:hover,a:hover{color:var(--sea)}
+button:not(:disabled):hover,select:hover{border-color:var(--sea)}
+button[aria-pressed=true],button[aria-current=true]{background:var(--cool);border-color:var(--sea);color:var(--sea);font-weight:650}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+nav,main,footer{width:min(1150px,93%);margin:auto}
+nav,footer,.row,.tabs,.links{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+nav,footer,.edge{justify-content:space-between}
+nav{padding:18px 0;border-bottom:1px solid var(--line)}
+nav a,footer a{text-decoration:none}
+nav a:hover,footer a:hover{text-decoration:underline}
+.links{gap:1.45rem;font-weight:550;font-size:.92em}
+.brand{font-weight:700;letter-spacing:-.03em}
+.brand svg{color:var(--sea);width:32px;height:32px;flex-shrink:0}
+main,section,div,article{min-width:0}
+h1,h2,h3,p,figure,pre{margin:0}
+h1,h2,.metric{font:normal clamp(40px,4.7vw,62px)/1.07 var(--serif);letter-spacing:-.039em;text-wrap:balance}
+h2{font-size:clamp(31px,3vw,40px);margin:7px 0 14px}
+h3{font-size:1.04em;font-weight:655;letter-spacing:-.02em}
+.small,small,figcaption,.note,footer{font-size:13px;color:var(--muted)}
+.kicker{font:600 11px/1.35 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--sea)}
+.intro{display:grid;grid-template-columns:1.66fr 1fr;gap:4%;align-items:center;padding:38px 0}
+.intro h1{margin:11px 0 14px;max-width:19ch}
+.intro p{max-width:63ch}
+.lede{font-size:1.07em;color:var(--muted)}
+.intro aside{border-left:1px solid var(--line);padding-left:11%}
+.metric{font-size:clamp(40px,4.5vw,59px);letter-spacing:-.047em;line-height:1.16;margin:4px 0 7px;white-space:nowrap}
+.plus{color:var(--sea)}.minus{color:var(--lo)}
+#interval{font-weight:600}
+#precision{max-width:45ch;margin-top:6px}
+.section{padding:32px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+#overview{padding-top:2px;border-top:none}
+.overline{margin:0 0 13px}
+.tabs{gap:4px}
+.tabs button{font-size:14px}
+main .guide{max-width:80ch;color:var(--muted);margin:6px 0 18px}
+.cols{display:grid;grid-template-columns:minmax(0, .88fr) minmax(0,1.3fr);gap:18px}
+.card{background:var(--white);border-radius:10px;padding:22px;border:1px solid var(--line)}
+.chartcaption{margin-bottom:13px}
+.pairbars{display:grid;gap:3px}
+.pair{display:grid;grid-template-columns:31px minmax(0,1fr) 64px;gap:8px;
+ align-items:center;min-height:28px;padding:3px 7px;background:transparent;
+ border:1px solid transparent;text-align:left;font:13px/1.2 var(--mono)}
+.pair b{font-weight:500;text-align:right}
+.track{position:relative;background:var(--soft);border-radius:2px;height:10px}
+.track:after{content:"";position:absolute;left:50%;height:16px;top:-3px;border-left:1px solid var(--rule)}
+.bar{position:absolute;height:100%;border-radius:1px;background:var(--sea)}
+.bar.down{background:var(--lo)}
+.axis{margin:0 80px 5px 46px;display:flex;justify-content:space-between;align-items:center;font:12px var(--mono);color:var(--muted)}
+.cut{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+#signs{margin-top:11px}
+#group-title{font:normal 28px/1.25 var(--serif);letter-spacing:-.035em}
+#group-picker{font-size:14px}
+#compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:16px 0 13px}
+.quantity{display:block;font:normal 30px/1.3 var(--serif);letter-spacing:-.02em}
+#branch-rows{display:grid;gap:8px}
+.pair-line{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;align-items:stretch}
+.founder{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;line-height:1.3}
+.founder b{display:block;font-size:13px;flex-basis:100%}
+.counters{display:inline-flex;gap:4px}
+.counters span{border-radius:4px;background:var(--soft);min-width:20px;padding:3px 0;font:13px/1.15 var(--mono);text-align:center}
+.counters .met{background:var(--green);color:var(--white);font-weight:700}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;font-size:13px;text-align:right;align-items:center;padding:5px 9px}
+.opt.winner{background:var(--cool);border-color:var(--sea)}
+.opt strong{font-size:14px;text-align:left}
+.opt span{font-size:12px;line-height:1.35}
+.opt small{font-size:12px;grid-column:1/-1}
+.opt.winner small{color:var(--sea);font-weight:650}
+.opt .muted{color:var(--muted)}
+.matchrow{margin-top:12px;gap:8px}
+.matchrow select{font-size:14px;padding:.32rem .5rem}
+#scenario-note{margin-top:8px}
+.inset{background:var(--soft);border-radius:8px;padding:14px 18px;margin-top:16px}
+summary{font-weight:600;text-wrap:balance}
+details[open] summary{margin-bottom:12px}
+details p+p{margin-top:8px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;font-size:inherit;padding:.5rem .3rem;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr:last-child td{border-bottom:0}
+th:last-child,td:last-child{padding-right:0}
+.clip{max-width:100%;overflow-x:auto}
+#history{margin-top:16px}
+.slots{display:grid;gap:7px;grid-template-columns:repeat(10,minmax(0,1fr));margin:12px 0}
+.slots button{padding:8px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px}
+.slots button strong{font-size:14px;font-weight:600}
+.slots button span{font-size:12px}
+.slots .mark{display:flex;gap:3px;align-items:flex-end;height:28px;justify-content:center}
+.slots .mark i{width:7px;background:var(--neutral);min-height:2px}
+.slots .mark .best{background:var(--sea)}
+.legend{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;background:var(--neutral);border-radius:2px}
+.legend .good,.grid .good{background:var(--sea);color:var(--white)}
+.legend .up,.grid .up{background:var(--cool);color:var(--ink)}
+.legend .fail,.grid .fail{background:var(--warm);color:var(--lo)}
+#trace{margin-top:14px}
+#candidate{margin:16px 0}
+.tracecols{display:grid;grid-template-columns:.94fr 1fr;gap:23px}
+#observation-list td{font-size:13px;padding-block:5px}
+#request-info{margin:7px 0}
+#prompt{margin-top:10px}
+.codearea,pre{font:13px/1.57 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+#source{background:#102e34;color:#e3efec;padding:16px;border-radius:6px;max-height:470px;overflow:auto;white-space:pre;overflow-wrap:normal}
+#source-head{margin:14px 0 8px}
+#digest{font-family:var(--mono);overflow-wrap:anywhere;margin-top:10px}
+#inspect summary,#prompt-title{margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(28px,1fr));gap:4px;margin:12px 0}
+.grid button{font:12px/1.2 var(--mono);padding:4px 1px;min-height:30px}
+.grid button[aria-current=true]{outline:2px solid var(--focus);outline-offset:0}
+#scene-detail{margin-top:12px}
+#films{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+video{display:block;max-width:100%;width:100%;background:#102e34;border-radius:7px}
+#films figcaption{padding:6px 0 0;overflow-wrap:anywhere}
+#films figcaption strong{font-size:15px;font-weight:650;color:var(--ink)}
+#film-heading{margin-bottom:12px}
+#film-caption{max-width:86ch}
+#film-open{margin:14px 0 0}
+footer{padding:24px 0 34px;border-top:1px solid var(--line)}
+#notice{background:var(--highlight);padding:8px;text-align:center}
+@media(max-width:940px){
+ .cols{grid-template-columns:1fr 1.15fr;gap:10px}
+ .card{padding:15px}.pair-line{gap:6px}.founder{gap:3px}
+ .tracecols{grid-template-columns:1fr}.split{gap:1rem}
+ .slots{gap:5px}.slots button span{font-size:11px}
+}
+@media(max-width:780px){
+ .intro,.cols,.split{grid-template-columns:1fr;gap:18px}
+ .intro{padding:24px 0}.intro h1{max-width:24ch}
+ .intro aside{border-left:none;border-top:1px solid var(--line);padding:15px 0 0}
+ .intro .metric{font-size:40px}
+ #precision{max-width:none}
+ .section{padding:25px 0}
+ .slots{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .pair{min-height:36px}.links{gap:1rem}
+}
+@media(max-width:520px){
+ body{font-size:14px}.card{padding:13px}
+ .row{gap:8px}.pair-line{grid-template-columns:1fr 1fr}
+ .pair-line .founder{grid-column:1/-1;gap:7px}.founder b{flex-basis:auto}
+ .opt{padding:7px}.opt small{font-size:11px}.tabs button{padding:.44rem .6rem;font-size:13px}
+ #compare{gap:4px}.quantity{font-size:24px}
+ #compare small{font-size:12px}
+ #films{grid-template-columns:1fr}.links{font-size:13px;gap:12px}
+ #group-title{font-size:24px}
+ h1{font-size:36px}.slots button span{font-size:10px}
+ #source{font-size:12px}.inset{padding:12px}table{font-size:13px}
+ #setid{max-width:100%}
+}
+@media(pointer:coarse){button,select,.pair{min-height:44px}.grid{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}.grid button{min-height:44px}}
+@media print{body{background:white;color:black}.section,.card{break-inside:avoid}nav,.tabs,.links,video{display:none}}
+</style>
+</head>
+<body>
+<div id="notice" hidden>Rehearsal with archived replies · No research results</div>
+<nav aria-label="Study sections">
+<a href="#top" class="brand row"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor"/><path stroke="var(--white)" fill="none" stroke-width="2.5" d="M6 16h13M10 12l-4 4 4 4M20 8h6v16h-6M15 10h5v12h-5"/></svg>Peg insertion study</a>
+<div class="links"><a href="#overview">Groups</a><a href="#search">Searches</a><a href="#replays" id="replay-link">Replays</a><a href="results/groups.csv">Group data ↗</a></div>
+</nav>
+<main id="top">
+<header class="intro">
+<div><div class="kicker" id="scope"></div><h1>Which searches should get edits?</h1>
+<p class="lede">DeepSeek writes three robot programs. If one reaches placement on at least two of eight starts, the agent edits. Otherwise it draws fresh programs. Four searches compete to deploy one program.</p></div>
+<aside aria-live="polite">
+<div class="kicker" id="contrast-label"></div>
+<div class="metric" id="estimate"></div>
+<p id="interval"></p><p class="small" id="precision"></p>
+</aside>
+</header>
+<section id="overview" class="section">
+<div class="row edge overline"><div class="tabs" role="group" aria-label="Compare the founder rule against">
+<button data-basis="primary" aria-pressed="true">Same edit count</button><button data-basis="secondary" aria-pressed="false">Always fresh</button></div>
+<span id="overall"></span></div>
+<div class="cols">
+<article class="card">
+<div class="row edge"><h3>Effect in each group</h3><span class="small">percentage points</span></div>
+<p class="small chartcaption">Choose a group to inspect the four decisions.</p>
+<div class="axis" id="axis"></div>
+<div class="pairbars" id="group-bars" role="group" aria-label="Group differences"></div>
+<div id="signs"></div>
+<p class="small cut" id="omit"></p>
+</article>
+<article class="card" id="group">
+<div class="row edge"><h3 id="group-title"></h3><select id="group-picker" aria-label="Show a group"></select></div>
+<div id="compare"></div>
+<div class="small chartcaption">Each row shows the three arrival counts and the chosen continuation. Pick either branch to inspect its programs. Each branch shows validation and held-out wins, followed by its deployment chances.</div>
+<div id="branch-rows"></div>
+<div class="row edge matchrow cut"><label for="scenario" id="scenario-title">Compare with</label><select id="scenario"></select></div>
+<p class="small" id="scenario-note" aria-live="polite"></p>
+</article>
+</div>
+<details class="inset">
+<summary>How the probabilities and uncertainty are calculated</summary>
+<p id="logic"></p><p id="precision-details"></p>
+<p>The 95% Student interval treats a group of four as one independent unit. The bootstrap first varies groups and then also varies the common assessment layouts. All comparisons keep the actual programs and validation panel fixed. A few useful programs can move the mean considerably.</p>
+</details>
+</section>
+<section class="section" id="risk">
+<p class="kicker">Deployment risk</p><h2>How often does a program work?</h2>
+<p class="guide" id="risk-intro"></p>
+<div class="split">
+<div><div class="clip"><table><thead><tr><th>Rule</th><th>Mean</th><th>No wins</th><th>5+ wins</th><th>Median</th></tr></thead><tbody id="risk-table"></tbody></table></div>
+<p class="small cut" id="selection-gap"></p></div>
+<div><div class="clip"><table><thead><tr><th>Rule</th><th>One draw</th><th>Hindsight</th><th>Output tokens</th></tr></thead><tbody id="cost-table"></tbody></table></div>
+<p class="small cut" id="cost-note"></p></div>
+</div>
+<details class="inset"><summary>Exploratory check of tied validation scores</summary><p id="tie-info"></p></details>
+</section>
+<section class="section" id="search">
+<p class="kicker">From replies to a controller</p><h2>Trace one search</h2>
+<div class="row edge">
+<div class="row"><label for="setid">Founder set</label><select id="setid"></select></div>
+<div class="tabs" role="group" aria-label="Continuation"><button data-side="wrist">W · Edit</button><button data-side="fresh">E · Fresh</button></div>
+</div>
+<article class="card" id="history">
+<div class="row edge"><h3 id="history-title"></h3><span class="small" id="job-id"></span></div>
+<p id="route-info" class="guide"></p>
+<div class="legend"><span><i></i>Slot wins</span><span><i class="good"></i>Best so far</span><span id="starts"></span></div>
+<div id="slots" class="slots" role="group" aria-label="Proposal slots"></div>
+<div id="trace" class="row edge"><span id="points"></span><button id="selected">Show selected slot</button></div>
+<div class="cut" id="candidate">
+<div class="row edge"><h3 id="slot-title"></h3><div class="row" id="ancestors"></div></div>
+<div class="tracecols">
+<div>
+<p id="request-info"></p><p id="slot-detail" class="small"></p>
+<div id="prompt"><h3 id="prompt-title">Wrist feedback sent to DeepSeek</h3><pre id="paragraph" class="inset"></pre></div>
+</div>
+<div>
+<div class="clip"><table><thead><tr><th>Start</th><th>Outcome</th><th>Arrival</th><th>Tip Δy, Δz (mm)</th></tr></thead><tbody id="observation-list"></tbody></table></div>
+<p class="small">Arrival uses the public observer. The tip estimate compares the wrist image with the prediction at the first placement command.</p>
+</div></div>
+<details id="inspect"><summary>Read the generated functions</summary>
+<div id="source-head" class="tabs"><button id="full">Functions</button><button id="patch">Change from anchor</button></div>
+<pre id="source"></pre><p id="digest" class="small"></p>
+</details>
+</div>
+<div class="cut">
+<div class="row edge"><h3 id="test-heading"></h3><span class="small" id="test-rate"></span></div>
+<div class="legend" id="test-legend"><span><i class="good"></i>✓ Solved</span><span><i class="up"></i>↑ Lifted</span><span>· No lift</span><span><i class="fail"></i>! Fault or unavailable</span></div>
+<div class="grid" id="scene-grid" role="group" aria-label="Assessment starts in panel order"></div>
+<p id="scene-detail" class="small" aria-live="polite"></p>
+</div>
+</article>
+</section>
+<section class="section" id="replays">
+<div class="row edge"><div><p class="kicker">Held-out executions</p><h2>One program, two layouts</h2></div>
+<div class="tabs" role="group" aria-label="Branch shown in videos"><button data-film="wrist">W · Edit</button><button data-film="fresh">E · Fresh</button></div></div>
+<p id="film-caption" class="guide"></p>
+<h3 id="film-heading"></h3>
+<div id="films"></div>
+<button id="film-open">Inspect this program</button>
+</section>
+</main>
+<footer><span id="bottom"></span>
+<div class="links"><a href="PROTOCOL.md">Protocol</a><a href="TABLES.md">Column guide</a><a href="results/summary.json">Full estimates</a><a href="results/weights.csv">Weights</a></div>
+</footer>
+<script id="data" type="application/json">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const all=s=>Array.from(document.querySelectorAll(s));
+const data=JSON.parse($("data").textContent);
+const {groups,methods,contrasts,panels,films}=data;
+const n=panels.test.length, val=panels.validation.length, starts=panels.search.length;
+const arms={fresh:"E · Fresh",wrist:"W · Edit"};
+const names={rule:"Founder rule",matched:"Same count",fresh:"Always fresh",wrist:"Always edit"};
+const order=["rule","matched","fresh","wrist"];
+const jnum=x=>String(x).padStart(2,"0");
+const number=x=>x==null?"—":Math.round(x).toLocaleString("en-US");
+const pct=(x,k=2)=>x.toFixed(k)+"%";
+const sign=(x,k=2)=>(x>1e-10?"+":x< -1e-10?"−":"")+Math.abs(x).toFixed(k);
+const pp=x=>sign(x)+" pp";
+const interval=x=>x?sign(x[0])+" to "+sign(x[1])+" pp":"unavailable";
+const nice=x=>x.replaceAll("_"," ");
+const pick=(x,min,max,fallback)=>Number.isInteger(x)&&x>=min&&x<=max?x:fallback;
+const el=(tag,txt,cls)=>{
+ const node=document.createElement(tag);if(txt!=null)node.textContent=txt;
+ if(cls)node.className=cls;return node;
+};
+const cell=(txt,cls)=>el("td",txt,cls);
+function row(id,items){
+ const tr=el("tr");
+ for(const v of items)tr.append(cell(v));$(id).append(tr);
+}
+const opt=(s,v)=>new Option(s,String(v));
+function signClass(x){return x>0?"plus":x<0?"minus":""}
+function selectButton(query,key,current){
+ all(query).forEach(b=>b.setAttribute("aria-pressed",b.dataset[key]===current));
+}
+function button(txt,action,cls){
+ const b=el("button",txt,cls);b.type="button";b.onclick=action;return b;
+}
+const params=new URLSearchParams(location.search);
+let basis=params.get("basis")==="secondary"?"secondary":"primary";
+let focus=pick(Number(params.get("group")),1,groups.length,1)-1;
+let pos=pick(Number(params.get("position")),1,8,1)-1;
+if(!params.has("position"))pos=groups[focus].jobs.findIndex(j=>j.weights.rule>0);
+let slot=pick(Number(params.get("slot")),1,groups[focus].jobs[pos].slots.length,groups[focus].jobs[pos].slot||1)-1;
+let scenario=-1,scene=0,mode="full";
+const active=()=>groups[focus];
+const job=()=>active().jobs[pos];
+function address(){
+ const u=new URL(location.href);
+ u.search=new URLSearchParams({basis,group:focus+1,position:pos+1,slot:slot+1}).toString();
+ try{history.replaceState(null,"",u)}catch(e){if(e.name!=="SecurityError")throw e}
+}
+function move(id){
+ $(id).scrollIntoView({block:"start"});if(location.hash!=="#"+id)location.hash=id;
+}
+function entry(g,method){
+ return g.jobs.reduce((s,j)=>s+j.wins*j.weights[method],0)*100/(n*144);
+}
+function init(){
+ $("notice").hidden=!data.demo;
+ $("scope").textContent="DeepSeek Flash  /  "+groups.length+" groups  /  "+(groups.length*8)+" searches";
+ $("starts").textContent=starts+" starts per proposal · First three replies shared";
+ for(const g of groups){
+   $("group-picker").add(opt("Group "+jnum(g.id),g.id));
+   for(let p=0;p<4;p++)$("setid").add(opt("Set "+jnum(4*(g.id-1)+p+1)+"  /  Group "+jnum(g.id),4*(g.id-1)+p+1));
+ }
+ all("[data-basis]").forEach(b=>b.onclick=()=>{basis=b.dataset.basis;scenario=-1;overview();address()});
+ $("group-picker").onchange=()=>chooseGroup(Number($("group-picker").value)-1);
+ $("setid").onchange=()=>{
+   const r=Number($("setid").value)-1;
+   chooseGroup(Math.floor(r/4),2*(r%4)+pos%2);
+ };
+ all("[data-side]").forEach(b=>b.onclick=()=>showJob(2*Math.floor(pos/2)+(b.dataset.side==="wrist"?1:0)));
+ $("scenario").onchange=()=>{scenario=Number($("scenario").value);focusGroup()};
+ $("selected").onclick=()=>pickSlot(job().slot-1);
+ $("patch").onclick=()=>{mode="patch";source()};
+ $("full").onclick=()=>{mode="full";source()};
+ $("bottom").textContent=number(data.usage.live_requests)+" provider calls · "+number(data.usage.assigned)+" assigned simulator positions";
+ risk();overview();historyPanel();videos();address();
+}
+function overview(){
+ const c=contrasts[basis],other=c.right;
+ const ref=other==="matched"?"random assignment at the same edit count":"four fresh continuations";
+ selectButton("[data-basis]","basis",basis);
+ $("contrast-label").textContent=(basis==="primary"?"Primary":"Secondary")+" difference";
+ $("estimate").textContent=pp(c.effect_pp);
+ $("estimate").className="metric "+signClass(c.effect_pp);
+ $("interval").textContent="95% interval "+interval(c.student_95_pp);
+ $("precision").textContent="Founder rule minus "+ref+". "+(c.student_95_pp?
+   (c.student_95_pp[0]<=0&&c.student_95_pp[1]>=0?"The interval includes zero.":"The nominal interval excludes zero."):"No between-group variation.");
+ $("overall").textContent="Mean success  "+pct(methods.rule.rate_percent)+"  vs  "+pct(methods[other].rate_percent);
+ const span=Math.max(1,Math.ceil(Math.max(...c.group_pp.map(Math.abs))));
+ $("axis").replaceChildren(el("span","−"+span),el("span","0"),el("span","+"+span));
+ $("group-bars").replaceChildren();
+ groups.forEach((g,i)=>{
+  const x=c.group_pp[i],w=50*Math.abs(x)/span;
+  const b=button(null,()=>{
+    chooseGroup(i);$("group-bars").children[i].focus({preventScroll:true});
+    if(matchMedia("(max-width:780px)").matches)move("group");
+  },"pair");
+  const track=el("span",null,"track"), mark=el("span",null,"bar"+(x<0?" down":""));
+  mark.style.left=(x<0?50-w:50)+"%";mark.style.width=w+"%";
+  track.append(mark);
+  b.append(el("span",jnum(i+1)),track,el("b",sign(x),signClass(x)));
+  b.setAttribute("aria-label","Group "+(i+1)+", "+pp(x));
+  b.setAttribute("aria-current",focus===i);$("group-bars").append(b);
+ });
+ $("signs").textContent=c.positive+" better · "+c.zero+" tied · "+c.negative+" worse";
+ $("logic").textContent="Each of the four founder sets has an edit and a fresh continuation. The rule picks one per set. "+(other==="matched"?
+ "The reference assigns the same number of edits uniformly across those four sets.":"The reference takes all four fresh continuations.")+" Each assignment deploys the best validation program, breaking ties uniformly. Probabilities are exact. Each selected program faced the same "+n+" held-out starts.";
+ $("precision-details").textContent="Paired bootstrap "+interval(c.bootstrap_95_pp)+". With resampled layouts "+interval(c.crossed_95_pp)+". Omitting two groups "+interval(c.two_group_range_pp)+".";
+ focusGroup();
+}
+function chooseGroup(i,j){
+ focus=i;scenario=-1;pos=j??active().jobs.findIndex(r=>r.weights.rule>0);
+ slot=(job().slot||1)-1;scene=0;mode="full";overview();historyPanel();address();
+}
+function showJob(j,scroll=false){
+ pos=j;slot=(job().slot||1)-1;mode="full";scene=0;
+ historyPanel();address();
+ if(scroll)move("search");
+}
+function focusGroup(){
+ const g=active(),matched=basis==="primary",c=contrasts[basis];
+ const omitted=c.leave_one_group_pp[focus];
+ $("omit").textContent=omitted==null?"One rehearsal group.":"Omit group "+jnum(g.id)+" and the mean difference becomes "+pp(omitted)+". The estimate above uses all "+groups.length+" groups.";
+ $("group-title").textContent=g.rule.split("W").length-1+" of 4 edited";
+ $("group-picker").value=String(g.id);
+ const options=$("scenario");
+ options.replaceChildren(opt(matched?(g.options.length===1?"Only assignment":"All "+g.options.length+" assignments"):"All fresh",-1));
+ if(matched)g.options.forEach((a,i)=>options.add(opt(a.label.split("").join(" · ")+(a.label===g.rule?"  (rule)":""),i)));
+ options.disabled=!matched;options.value=String(scenario);
+ const alt=scenario<0?null:g.options[scenario];
+ const rule=entry(g,"rule"),ref=alt?100*alt.winners.reduce((v,j)=>v+g.jobs[j].wins,0)/(n*alt.winners.length):entry(g,c.right);
+ $("compare").replaceChildren();
+ for(const [name,value,cls] of [["Founder rule",pct(rule),""],[alt?alt.label:matched?"Matched":"Fresh",pct(ref),""],["Difference",sign(rule-ref)+" pp",signClass(rule-ref)]]){
+   const b=el("div");b.append(el("small",name),el("span",value,"quantity "+cls));$("compare").append(b);
+ }
+ $("branch-rows").replaceChildren();
+ for(let i=0;i<4;i++){
+   const j=g.jobs[2*i+1],wrap=el("div",null,"pair-line"),info=el("div",null,"founder");
+   info.append(el("b","Set "+jnum(j.rep)+" → "+g.rule[i]));
+   const counters=el("span",null,"counters");
+   for(const s of j.slots.slice(0,3))counters.append(el("span",s.arrivals??"–",s.arrivals>=2?"met":""));
+   info.append(counters);wrap.append(info);
+   for(let v=1;v>=0;v--){
+    const k=2*i+v,r=g.jobs[k],p=r.weights.rule/144;
+    const b=button(null,()=>showJob(k,true),"opt"+(p?" winner":""));
+    const score=r.score>=0?r.score+" val · "+r.wins+" test":"Empty";
+    b.append(el("strong",v?"W":"E"),el("span",score,r.route?"":"muted"));
+    const match=alt?(alt.winners.includes(k)?1/alt.winners.length:0):r.weights[c.right]/144;
+    b.append(el("small",pct(100*p,0)+" vs "+pct(100*match,0)));
+    b.setAttribute("aria-label","Set "+r.rep+", "+arms[r.arm]+". "+score+" wins. Deployment "+pct(100*p,1)+" versus "+pct(100*match,1));
+    wrap.append(b);
+   }
+   $("branch-rows").append(wrap);
+ }
+ $("scenario-note").textContent="W edits · E draws fresh. Counts use W’s founders. A dash means unavailable. Percentages give deployment chances under the rule and "+(alt?"this assignment. The main estimate still averages all assignments.":matched?"the matched reference.":"always fresh.")+" Values are rounded.";
+}
+function risk(){
+ $("risk-intro").textContent="Choose one program for the entire panel of "+n+" held-out layouts. The median counts wins on that panel. A zero does not establish that the program always fails.";
+ for(const key of order){
+  const m=methods[key],r=m.deployed,c=data.cost_per_quartet[key];
+  row("risk-table",[names[key],pct(m.rate_percent),pct(r.zero_percent,1),pct(r.at_least_five_percent,1),r.median_wins]);
+  row("cost-table",[names[key],pct(m.single_percent),pct(m.hindsight_percent),number(c.output)+(c.unknown?"*":"")]);
+ }
+ const m=methods.rule,t=data.tiebreak;
+ $("selection-gap").textContent="Under the founder rule, at least one of the four candidates solved a start in "+pct(m.any_candidate.at_least_one_percent,1)+" of groups. The deployed program did so "+pct(m.deployed.at_least_one_percent,1)+" of the time.";
+ $("cost-note").textContent="One draw averages the four candidates. Hindsight uses the best of the four observed test results. Expected tokens pay for all four searches. "+(data.usage.unknown_attributed?"* Unknown usage excluded.":"");
+ $("tie-info").textContent="The founder rule had "+t.ties+" groups with ties for best validation score. Breaking those ties by search wins changed "+t.changed+" deployment distributions. The new mean was "+pct(t.tiebreak_percent)+" ("+pp(t.contrast.effect_pp)+" relative to uniform ties). This separate check was specified during generation.";
+}
+function historyPanel(){
+ const j=job(),group=active();
+ $("setid").value=String(j.rep);
+ selectButton("[data-side]","side",j.arm);
+ $("history-title").textContent="Set "+jnum(j.rep)+"  /  "+arms[j.arm];
+ $("job-id").textContent="Seed "+j.seed+" · "+number(j.input)+" in / "+number(j.output)+" out"+(j.unknown?" (partial)":"");
+ const letter=group.rule[Math.floor(pos/2)];
+ $("route-info").textContent="The rule chose "+(letter==="W"?"edits":"fresh draws")+" for this set. This branch had a "+pct(100*j.weights.rule/144,1)+" chance of deployment in group "+jnum(group.id)+". "+(j.first?"It generated the three shared replies.":"It reran the three shared replies.");
+ $("slots").replaceChildren();
+ for(const s of j.slots){
+   const b=button(null,()=>{pickSlot(s.slot-1);b.focus({preventScroll:true})});
+   b.setAttribute("aria-label","Slot "+s.slot+" "+s.operation+", "+s.status+", "+s.wins+" wins"+(s.slot===j.slot?", selected":""));
+   const mark=el("span",null,"mark");
+   for(const [w,cls] of [[s.wins,""],[s.best_wins,"best"]]){
+    const bar=el("i",null,cls);bar.style.height=(100*w/starts)+"%";mark.append(bar);
+   }
+   const op=s.slot<=3?"Founder":s.operation==="initialize"?"Draw":s.operation==="repair"?"Repair":"Edit";
+   b.append(el("strong",jnum(s.slot)+(s.slot===j.slot?" ✓":"")),mark,el("span",op),el("span",s.status==="evaluated"?s.wins+"/"+starts:s.status==="interrupted"?"Lost":s.status==="duplicate"?"Repeat":nice(s.status)));
+   $("slots").append(b);
+ }
+ $("points").textContent=j.checks.map(p=>"At "+p.checkpoint+" → "+(p.slot?"slot "+p.slot+" won "+p.validation_wins+"/"+val:"empty")).join("  ·  ");
+ $("selected").disabled=!j.slot;
+ $("selected").textContent=j.slot?"Show selected slot "+j.slot:"No program selected";
+ proposal();testPanel();
+}
+function pickSlot(index){
+ slot=index;mode="full";proposal();address();
+}
+function proposal(){
+ const j=job(),s=j.slots[slot];
+ Array.from($("slots").children).forEach((b,i)=>b.setAttribute("aria-current",String(slot===i)));
+ $("slot-title").textContent="Slot "+s.slot+" · "+nice(s.status)+(j.slot===s.slot?" · Validation choice":"");
+ $("ancestors").replaceChildren();
+ if(s.parent)$("ancestors").append(button("Parent "+s.parent,()=>pickSlot(s.parent-1)));
+ if(s.anchor&&s.anchor!==s.parent)$("ancestors").append(button("Anchor "+s.anchor,()=>pickSlot(s.anchor-1)));
+ $("request-info").textContent=(s.slot<=3?"Shared founder":s.operation==="repair"?"Repair":s.operation==="initialize"?"New program":"Edit")+
+ (s.allowed?" restricted to "+s.allowed:"")+". "+number(s.input)+" input and "+number(s.output)+" output tokens. "+(s.retained?"Retained in the archive. ":"")+(s.note||"");
+ $("slot-detail").textContent="Charged "+starts+" starts · "+s.attempts+" attempted · "+(s.arrivals==null?"No eligible arrival count":s.arrivals+" arrivals")+" · "+s.wins+" wins. "+(s.phases.length?"Changed "+s.phases.join(", ")+".":"");
+ $("prompt").hidden=!s.paragraph;
+ $("paragraph").textContent=s.paragraph||"";
+ $("observation-list").replaceChildren();
+ for(const [i,[outcome,arrival,reason,y,z]] of s.observations.entries()){
+   const signal=y==null?nice(reason||"—"):sign(y,1)+", "+sign(z,1);
+   row("observation-list",[i+1,nice(outcome),arrival==null?"—":arrival?"Yes":"No",signal]);
+ }
+ $("inspect").hidden=!s.policy;
+ if(!s.policy)$("inspect").open=false;
+ source();
+}
+function source(){
+ const j=job(),s=j.slots[slot];
+ $("patch").hidden=!s.patch;
+ if(!s.patch)mode="full";
+ for(const k of ["full","patch"])$(k).setAttribute("aria-pressed",k===mode);
+ $("source").textContent=(mode==="patch"?s.patch:data.sources[s.policy])||"";
+ $("source").scrollTop=0;$("source").scrollLeft=0;
+ $("digest").textContent="Assembled program · "+s.policy;
+}
+function testPanel(){
+ const j=job();
+ $("test-heading").textContent=j.slot?"Held-out panel for slot "+j.slot:"Held-out positions without a selection";
+ $("test-rate").textContent=j.wins+" / "+n+" successes  ·  "+pct(100*j.wins/n);
+ $("scene-grid").replaceChildren();
+ for(const [i,r] of j.test.entries()){
+  const x=r[0];
+  const [symbol,style]=x==="success"?["✓","good"]:["empty","interrupted","policy_timeout","policy_error","invalid_action"].includes(x)?["!","fail"]:r[4]!=null?["↑","up"]:["·",""];
+  const b=button(symbol,()=>inspect(i),style);
+  b.setAttribute("aria-label","Layout "+(i+1)+", "+nice(x)+(r[4]!=null?", lifted":""));
+  $("scene-grid").append(b);
+ }
+ inspect(scene);
+}
+function inspect(i){
+ scene=i;
+ const r=job().test[i];
+ const state=["near","grasped","lifted","entered"].map((k,h)=>r[h+2]==null?null:k+" "+r[h+2]).filter(Boolean);
+ $("scene-detail").textContent="Layout "+(i+1)+" · Seed "+panels.test[i]+" · "+nice(r[0])+" · "+r[1]+" commands"+(state.length?" · Event steps "+state.join(", "):"");
+ Array.from($("scene-grid").children).forEach((b,k)=>b.setAttribute("aria-current",k===i));
+}
+function videos(){
+ const available=Object.keys(arms).filter(arm=>films&&films.examples[arm]);
+ $("replays").hidden=$("replay-link").hidden=!available.length;
+ if(!available.length)return;
+ for(const b of all("[data-film]")){
+   b.hidden=!available.includes(b.dataset.film);
+   b.onclick=()=>loadFilm(b.dataset.film);
+ }
+ loadFilm(available.includes(job().arm)?job().arm:available[0]);
+}
+function loadFilm(arm){
+ selectButton("[data-film]","film",arm);
+ const pick=films.examples[arm];
+ $("film-caption").textContent=(pick.fallback?"No program with positive deployment probability in this branch had both outcomes. This fallback uses the first qualifying selection.":"First program in this branch with positive deployment probability and both outcomes.")+" Each pair shows its first success and first recorded failure in assessment order. One video frame follows each command.";
+ $("film-heading").textContent="Group "+jnum(pick.group)+" · Set "+jnum(pick.rep)+" · "+arms[arm]+" · Slot "+pick.slot;
+ all("video").forEach(v=>v.pause());$("films").replaceChildren();
+ for(const kind of ["success","failure"]){
+  const clip=films.clips[arm+"-"+kind],role=pick[kind];
+  const figure=el("figure"),v=el("video"),cap=el("figcaption");
+  v.controls=true;v.playsInline=true;v.preload="metadata";v.muted=true;
+  v.src="videos/"+clip.file;
+  v.setAttribute("aria-label",kind+" on layout "+clip.scene);
+  cap.append(el("strong",kind==="success"?"Success":"Failure"),document.createTextNode(" · "+(kind==="failure"?nice(clip.outcome)+" · ":"")+"Seed "+clip.scene+" · "+role.steps+" commands"));
+  figure.append(v,cap);$("films").append(figure);
+ }
+ $("film-open").onclick=()=>{
+   chooseGroup(pick.group-1,2*((pick.rep-1)%4)+(arm==="wrist"?1:0));
+   $("inspect").open=true;move("search");
+ };
+}
+init();
+</script>
+</body>
+</html>
