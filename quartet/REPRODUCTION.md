@@ -47,6 +47,20 @@ uv run --locked --offline python -m quartet.view --check
 uv run --locked --offline python -m report.bundle verify quartet/evidence --against runs/peg-quartets-v1
 ```
 
+## Check for reused layouts and controllers
+
+The [overlap check](overlap.py) compares the physical peg layout in each recorded episode with a representative episode for that scene. It also compares new layouts with the archived peg panels in the original experiment, the camera pilot and eight associated development studies. The [layout digest](../evaluator/simulator.py) includes the poses of the peg and box, the peg size and the offset and radius of the hole. It excludes robot joint noise. A different seed can still give the same digest. The code counts exact sources seen in the original experiment or pilot, and separately checks for repeated sources and syntax trees across the new groups. It excludes intentional reuse of the first three replies in the second branch.
+
+The first command checks the published digest table and proposal identities in a portable review copy. To recover every comparison digest from the original records, run all three full audits in the same checkout before the last command. Skip any full audit just completed there. We use one completed trace per scene per panel after verifying matched resets. An interruption alone cannot establish geometry. This check covers exact matches in the archived studies. It cannot detect all similar algorithms or establish statistical independence.
+
+```sh
+uv run --locked --offline python -m quartet.overlap
+uv run --locked --offline python -m quartet.release --full
+uv run --locked --offline python -m wrist.release --full
+uv run --locked --offline python -m report.release --full
+uv run --locked --offline python -m quartet.overlap --journals
+```
+
 ## Rehearse on archived development replies
 
 The following GPU commands exercise the pause and resume behavior without sampling a model. Use a new directory. All scheduled jobs operate on archived replies and reused development layouts. We use this mode to test the wiring only. The first command deliberately stops after the second proposal.

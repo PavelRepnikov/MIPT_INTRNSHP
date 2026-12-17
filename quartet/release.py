@@ -13,7 +13,7 @@ from search import program
 from wrist import audit_replays
 from wrist.check import read
 
-from . import calibrate, check, diagnose, movies, protocol, recount, view
+from . import calibrate, check, diagnose, movies, overlap, protocol, recount, view
 from .recount import require
 
 
@@ -212,6 +212,9 @@ def portable(root):
     counts = check.check(root)
     flat, stats, _ = recount.load(root / "results")
     counts.update(viewer(root, flat, stats))
+    layouts = overlap.verify(root, flat)["layouts"]
+    counts["distinct_layouts"] = layouts["distinct_layouts"]
+    counts["prior_matches"] = len(layouts["layout_overlap"])
     counts.update(compare_replays(root, flat, stats))
     with tempfile.TemporaryDirectory() as work:
         new = Path(work) / "diagnostics"
