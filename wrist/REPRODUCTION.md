@@ -53,6 +53,7 @@ uv run --locked --offline python -m wrist.reproduce
 uv run --locked --offline python -m wrist.retries
 uv run --locked --offline python -m wrist.geometry
 uv run --locked --offline python -m wrist.advance
+uv run --locked --offline python -m wrist.opportunity
 uv run --locked --offline python -m wrist.plan_search
 uv run --locked --offline python -m wrist.movies
 uv run --locked --offline python -m wrist.view --check
@@ -83,6 +84,7 @@ uv run --locked --offline python -m wrist.reproduce --save runs/peg-copy --out r
 uv run --locked --offline python -m wrist.reproduce --out runs/peg-copy-results
 uv run --locked --offline python -m wrist.geometry --replay runs/peg-copy-motion --out runs/peg-copy-geometry
 uv run --locked --offline python -m wrist.advance --replay runs/peg-copy-motion-check --out runs/peg-copy-motion-results
+uv run --locked --offline python -m wrist.opportunity --replay runs/peg-copy-anchors --out runs/peg-copy-opportunity
 uv run --locked --offline python -m wrist.movies --render --out runs/peg-copy-videos
 ```
 
@@ -93,6 +95,8 @@ The [repair audit](retries/README.md) is a retrospective check of token limits, 
 The [geometric diagnosis](geometry/PLAN.md) is a separate, post hoc replay of the assessment and selected-program removal actions. The original state hashes and normalized reset bind the recorded stream to the measurement. Run `wrist.geometry` without `--replay` to check all tables against the stored measurements. Recomputing positions from physics requires the GPU command above. The video frames share these exact trajectory identifiers.
 
 The [public warning check](progress/PLAN.md) replays the 9,984 deployment records with an observer that sees calibrated frames, joint readings and commands. The scoring code compares its output with private tip positions on the same intervals. `wrist.advance` with no arguments reads the stored measurements and restored journals. With `--replay` it regenerates them using the GPU. Use a distinct cache and an unused output path. The collector checks the physical state at each tick. Compare the resulting tables, since elapsed times will differ across runs.
+
+The [search feasibility check](opportunity/PLAN.md) repeats the public calculation on the eight original starts for each of 66 placement references. `wrist.opportunity` reconstructs the full and placement-only counts with the phase log and the exact size of a possible addition to each archived request. It uses no private pose. The optional physical replay verifies the 528 original episodes. The observation module never calls a model.
 
 ## How collection was ordered
 
@@ -108,6 +112,7 @@ These are the steps that produced the records. The only paid operation was `pyth
 | New layout transfer | After seeing the pilot, [register the combined deployment rule](deployment/PLAN.md) and wait for the full archive seal before evaluation |
 | Replays | Finish both diagnostics before the [sensor and program checks](replication/PLAN.md) |
 | Public motion warnings | After viewing deployment outcomes and the [entrance distances](geometry/PLAN.md), specify [what to measure](progress/PLAN.md) before extracting the new signal |
+| Warnings during placement edits | Check the [66 references and five consecutive placement commands](opportunity/PLAN.md) separately, using only the search records |
 
 For the [fixed-budget check](screening/PLAN.md), the priority starts with the late and early leaders, keeping each slot once. Public rank adds the best representative of each distinct action sequence. Any remaining eligible slots follow in generation order. The first 20 diagnostic starts can inform screening and the remaining 12 measure its consequences.
 
