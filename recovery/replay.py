@@ -119,7 +119,7 @@ class Schedule:
 DEFAULT = Schedule()
 
 
-def manifest(study, schedule=DEFAULT):
+def implementation(schedule=DEFAULT):
     inputs = (
         "recovery/replay.py",
         "recovery/observations.py",
@@ -129,11 +129,15 @@ def manifest(study, schedule=DEFAULT):
         "report/replay.py",
         *schedule.files,
     )
+    return {f: records.file_hash(p.PROJECT / f) for f in inputs}
+
+
+def manifest(study, schedule=DEFAULT):
     return {
         "study": study.identity["id"],
         "registration": study.identity["registration"],
         "receipts": study.receipts,
-        "implementation": {f: records.file_hash(p.PROJECT / f) for f in inputs},
+        "implementation": implementation(schedule),
     }
 
 

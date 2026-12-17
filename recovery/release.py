@@ -122,8 +122,7 @@ def repeats(summary, payload):
         and report["stages"] == payload["repeat"],
         "verification scope",
     )
-    for name, value in proof["implementation"].items():
-        require(records.file_hash(p.PROJECT / name) == value, "replay code")
+    require(proof["implementation"] == replay.implementation(), "replay code")
     with (path / "comparisons.csv").open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     for stage, group in report["stages"].items():
@@ -165,7 +164,7 @@ def full():
     print("Clips and viewer checked", flush=True)
 
 
-def review(path):
+def review(path, *, subsets=False):
     """Provide one compact scope for offline reading. Full journals stay in Git."""
     names = [
         "REVIEW.txt",
@@ -186,6 +185,10 @@ def review(path):
             for f in sorted((HERE / folder).iterdir())
             if re.fullmatch(pattern, f.name)
         )
+    if subsets:
+        from .subsets.release import REVIEW
+
+        names.extend("subsets/" + name for name in REVIEW)
     with zipfile.ZipFile(path, "x") as archive:
         for name in names:
             src = HERE / name
@@ -209,6 +212,11 @@ def main():
         "--full", action="store_true", help="Restore or compare the raw study, then audit offline"
     )
     parser.add_argument("--review", type=Path, help="New destination ZIP file")
+    parser.add_argument(
+        "--with-subsets",
+        action="store_true",
+        help="Also verify and include the separate phase experiment",
+    )
     args = parser.parse_args()
     result = check.verify(bootstrap=True)
     print(json.dumps(result, indent=2), flush=True)
@@ -220,8 +228,12 @@ def main():
     require((HERE / "repair.pdf").read_bytes().startswith(b"%PDF-"), "paper")
     if args.full:
         full()
+    if args.with_subsets:
+        from .subsets import release as phases
+
+        phases.verify(full=args.full)
     if args.review:
-        print("Review SHA256", review(args.review))
+        print("Review SHA256", review(args.review, subsets=args.with_subsets))
     print("Verified", p.ID)
 
 
