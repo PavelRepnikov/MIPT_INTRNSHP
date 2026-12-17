@@ -1,0 +1,38 @@
+Can a Coding Agent Repair a Failing Robot Program?
+ManiSkill3 / PegInsertionSide-v1 / December 2026
+
+Extract the entire ZIP into a new directory. No API key, network connection or
+simulator is needed to review this comparison.
+
+1. Read repair.pdf for the experiment and limitations. Open index.html in a
+   browser to inspect matched programs and original public RGB frames. Keep the
+   videos folder beside index.html. Each paired clip begins at a common reset.
+   A held frame is explicitly labeled when one trajectory ends earlier.
+
+2. To check the schedule, treatment differences, selection, common assessment
+   starts, adoption rule and exact test, use Python 3.12 from the directory
+   containing this file.
+
+       python3 -I -S check.py
+
+   With NumPy and SciPy installed, also check the Student and bootstrap intervals.
+
+       python3 -I check.py --intervals
+
+3. The four stage receipts are panels.json, pairs.json, deployment.json and
+   assessment.json, in chronological order. Registration precedes all four.
+   The results folder contains every proposal, reserved trial, matched change
+   and aggregate. Read summary.json for the full estimates. A blank entry in a
+   count or a first-event field can denote a missing observation or an event
+   that never happened. Inspect the outcome and status alongside it.
+
+   In pairs.csv, use the direct columns for proposals and the deployed columns
+   for the primary comparison. A revision was used only if it reduced faults
+   while keeping all original challenge wins. Count new insertions and cleared
+   faults separately. The source archive is compressed JSON. Treat generated
+   programs as untrusted text. The checker never runs a generated program.
+
+This small package is for reading and independent analysis of exported data.
+The full Git history also contains the protocol, raw archives, independent
+execution records, simulator and controls for verified reconstruction.
+See recovery/REPRODUCTION.md in that checkout for the full commands.
