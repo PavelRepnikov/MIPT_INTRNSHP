@@ -17,3 +17,9 @@ Report the first qualifying window end in elapsed commands, whether its initial 
 Build text for informative panels only, with all eight positions in the original order. Check the incremental bytes against the original serialized request limit, including two newlines. Show how often at least two of eight starts give a warning from the same reference parent. This repeats the founder recurrence threshold for a **descriptive** measure. No message goes to the model. There is no estimate of what the agent would generate if it received one.
 
 The [separate comparison on 128 layouts](../progress/PLAN.md) checks agreement with physical movement on selected programs. It does not establish accuracy on these eight shared search starts. The diagnostic here concerns availability only.
+
+## Clarification before running the observer
+
+The phase log reveals that an early placement command may be followed by a new cycle. Among 528 anchor records, 26 had no placement command, 282 remained in placement from the first such command and 220 later sent a command in another phase. The [driver](../../search/program.py) cycles back to perception. A window after the first command can therefore span functions. We checked these labels before running the new observer.
+
+Retain the original count for all windows starting at or after the first placement command. For a message about an editable window also require **all five commands to be in placement**. Choose the first such warning, even if an earlier one fell in another function. If no qualifying run of five placement commands exists, label this as a short placement window. This stricter count is the one used for the sample text. No placement statement should describe what happened during grasp or transport in a later cycle.
