@@ -247,6 +247,33 @@ def advance_rows(results):
     return table("advanceRows", rows)
 
 
+def travel_rows(summary):
+    rows = []
+    for panel, metric, name, size in (
+        ("deployment", "updated", "Tip when visible", 9984),
+        ("validation", "tool", r"\midrule Validation, tool", 2020),
+        ("validation", "updated", "Validation, tip", 2020),
+    ):
+        data = summary[panel]
+        item = data[metric]
+        if data["n"] != size:
+            raise ValueError("Incomplete travel panel")
+        check.equal(item["precision"], item["correct"] / item["flags"], "travel precision")
+        check.equal(item["coverage"], item["correct"] / data["physical"], "travel coverage")
+        rows.append(
+            [
+                name,
+                f"{item['flags']:,}",
+                f"{item['correct']:,}",
+                number(100 * item["precision"]),
+                number(100 * item["coverage"]),
+                f"{item['any']:,}",
+                item["wins"],
+            ]
+        )
+    return table("travelRows", rows)
+
+
 def costs(summary, probes, archive, deployment):
     rows = []
     stages = [
@@ -318,6 +345,7 @@ def materials(root, folder):
         + transfer_rows(deployment)
         + geometry_rows(audit_tables.summary(root / "geometry"))
         + advance_rows(audit_tables.summary(root / "progress"))
+        + travel_rows(audit_tables.summary(root / "trajectory"))
         + costs(primary, probes, archive, deployment)
         + supplements(primary)
     )
