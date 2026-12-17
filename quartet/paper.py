@@ -166,6 +166,39 @@ def values(data, replay, diagnostics):
     return text + methods(data) + sensitivity(data) + resources(data, replay)
 
 
+def worked_example(tables):
+    # Group 3 made the largest contribution to the primary difference.
+    jobs = {(x["rep"], x["arm"]): x for x in tables["runs"]}
+    records = []
+    for r in tables["choices"]:
+        if int(r["group"]) == 3:
+            pair = {a: jobs[r["rep"], a] for a in ("wrist", "fresh")}
+            chosen = pair[r["choice"]]
+            records.append(
+                {
+                    "rep": r["rep"],
+                    "counts": [r[f"wrist_{j}"] for j in (1, 2, 3)],
+                    "branch": "W" if r["choice"] == "wrist" else "E",
+                    "W": pair["wrist"]["score"],
+                    "E": pair["fresh"]["score"],
+                    "wins": chosen["wins"],
+                    "deployed": bool(
+                        next(
+                            int(w["deployed"])
+                            for w in tables["weights"]
+                            if w["method"] == "rule" and w["job"] == chosen["job"]
+                        )
+                    ),
+                }
+            )
+    choices = [
+        a["assignment"]
+        for a in tables["assignments"]
+        if int(a["group"]) == 3 and a["method"] == "matched"
+    ]
+    return records, choices
+
+
 def materials(root, folder):
     check.check(root)
     tables, stats, _ = recount.load(root / "results")
@@ -179,7 +212,7 @@ def materials(root, folder):
     save(
         folder,
         {
-            "example": (figures.example, ()),
+            "example": (figures.example, worked_example(tables)),
             "effects": (figures.effects, (tables["groups"], stats["contrasts"])),
             "efficiency": (figures.discovery, (reports["discovery"], stats["methods"])),
         },
