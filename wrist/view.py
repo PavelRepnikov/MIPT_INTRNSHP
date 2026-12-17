@@ -262,6 +262,26 @@ def choices(data, records, scores):
     data["allocation"] = {arm: scores[arm]["primary"] for arm in ("phase", "wrist")}
 
 
+def motion_notes(here):
+    """Keep proposed observations outside the historical request and program text."""
+    proposals = rows(here / "opportunity/results/requests.csv")
+    continuous = rows(here / "trajectory/results/requests.csv")
+    notes = {}
+    for original, changed in zip(proposals, continuous, strict=True):
+        if any(original[k] != changed[k] for k in ("job", "arm", "slot", "anchor", "first")):
+            raise ValueError("Mismatched placement observations")
+        key = original["job"] + "/" + original["slot"]
+        if key in notes or original["editable"] != changed["tool"]:
+            raise ValueError("Inconsistent original warnings")
+        notes[key] = {
+            "tool": int(original["editable"]),
+            "updated": int(changed["updated"]),
+            "note": original["message"],
+            "extra": int(original["extra"]),
+        }
+    return notes
+
+
 def build(here=protocol.HERE, root=protocol.ROOT):
     check.check(here)
     plan = logs.read(here / "registration.json")["plan"]
@@ -278,6 +298,7 @@ def build(here=protocol.HERE, root=protocol.ROOT):
     transfer = here / "deployment" / "results"
     data["deployment"] = summary(transfer)["budgets"]
     data["risk"] = summary(here / "planning")["choices"]
+    data["motionNotes"] = motion_notes(here)
     data["omissions"] = [
         {
             "searches": int(r["searches"]),

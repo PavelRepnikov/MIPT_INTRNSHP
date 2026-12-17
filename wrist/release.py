@@ -68,6 +68,7 @@ def portable(root):
         plan_search,
         retries,
         trajectory_tables,
+        view,
     )
 
     totals = {
@@ -98,6 +99,7 @@ def portable(root):
         data["risk"] == json.loads((root / "planning/summary.json").read_text())["choices"],
         "viewer deployment risk",
     )
+    check.require(data["motionNotes"] == view.motion_notes(root), "viewer proposed messages")
     omissions = check.read(root / "deployment" / "results" / "omissions.csv")
     for item, row in zip(data["omissions"], omissions, strict=True):
         check.require(

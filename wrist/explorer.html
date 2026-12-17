@@ -288,6 +288,12 @@ footer a{font-size:13px}
      <tbody id="readings"></tbody>
     </table>
     <p id="readFoot" class="minor notes"></p>
+    <details id="motionProposal">
+     <summary>Could this edit receive a movement warning?</summary>
+     <p class="notes minor" id="motionContext"></p>
+     <p id="motionNote" class="code"></p>
+     <p class="minor"><a href="progress/RESULTS.md">How we checked the warning</a></p>
+    </details>
    </div>
    <div><h3>What survived selection?</h3>
     <p id="lineage" class="notes"></p><p id="probe" class="notes"></p>
@@ -391,7 +397,7 @@ footer a{font-size:13px}
    </div>
    <div class="row notes"><label for="omit">Leave out</label><select id="omit"></select></div>
    <p class="notes" id="dropResult" aria-live="polite"></p>
-   <p class="notes minor">We designed this comparison after seeing the pilot. Repetitions 17 and 38 motivated the rule combination. The interval resamples layouts only. All 40 generation groups are reused.</p>
+   <p class="notes minor">We designed this comparison after seeing the pilot. Repetitions 17 and 38 motivated the rule combination. The interval resamples layouts only. All 40 generation groups are reused. <a href="planning/README.md">What a new study would cost</a></p>
   </div>
  </div>
 </section>
@@ -414,7 +420,7 @@ footer a{font-size:13px}
 </main>
 <footer>
  <div class="row"><strong>Inspect the evidence</strong>
-  <a href="pilot.pdf">Paper</a><a href="PROTOCOL.md">Protocol</a><a href="registration.json">Design</a><a href="results/runs.csv">Searches</a>
+  <a href="pilot.pdf">Paper</a><a href="RESULTS.md">Findings</a><a href="PROTOCOL.md">Protocol</a><a href="registration.json">Design</a><a href="results/runs.csv">Searches</a>
   <a href="results/trials.csv">Assessment</a><a href="detail/results/validation.csv">Validation</a>
   <a href="archive/results/programs.csv">Archive</a><a href="pooling/results/budgets.csv">Budgets</a><a href="screening/results/choices.csv">Screening</a><a href="deployment/results/summary.json">Deployment</a><a href="EXAMPLES.md">Video rules</a>
   <a href="replication/results/summary.json">Replay audit</a><a href="geometry/results/episodes.csv">Tip distances</a><a href="REPRODUCTION.md">Verification</a><a href="../report/final.pdf">Earlier study</a>
@@ -634,6 +640,15 @@ function proposal(){
  else if(p)text+="The tracker call could not be masked.";
  t("probe",text);
  get("prompt").hidden=!s.paragraph;t("paragraph",s.paragraph);
+ const proposed=D.motionNotes[job.key+"/"+slot];
+ get("motionProposal").hidden=!proposed;
+ get("motionNote").hidden=!proposed?.note;
+ t("motionNote",proposed?.note||"");
+ if(proposed){
+  const n=D.panels.search.length;
+  t("motionContext","After the study we checked how often the robot requested forward movement while making little progress. The tool measurement flagged "+proposed.tool+" of "+n+" starts. Using the peg tip when visible throughout flagged "+proposed.updated+". "+
+   (proposed.note?"This proposed note uses tool travel and adds "+proposed.extra+" bytes. DeepSeek never saw it.":"The tool estimate would add no text to this request."));
+ }
  get("source").hidden=!D.sources[s.policy]&&!s.note;
  get("source").querySelector("summary").textContent=D.sources[s.policy]?"Inspect the proposed code":"Inspect the rejection";
  get("scope").options[2].disabled=!D.sources[anchor?.policy];
@@ -743,7 +758,8 @@ function deploy(){
   row("deployRates",[name,m.rate.toFixed(2)+"%",num(Math.round(x.input)),num(Math.round(x.output))],color);
  }
  const gate=D.risk[k+"_rule_"+spend], fresh=D.risk["fresh_"+spend];
- t("deployRisk","Chance of selecting a program that solved none of the 128 starts · "+gate.zero_percent.toFixed(2)+"% under the founder rule and "+fresh.zero_percent.toFixed(2)+"% with fresh draws alone. Median wins out of 128 · "+gate.median_wins+" and "+fresh.median_wins+".");
+ const middle=gate.median_wins===fresh.median_wins?"Both have a median of "+gate.median_wins+" "+(gate.median_wins===1?"win":"wins")+" in 128.":"Median wins out of 128 · "+gate.median_wins+" and "+fresh.median_wins+".";
+ t("deployRisk","Chance of selecting a program that solved none of the 128 starts · "+gate.zero_percent.toFixed(2)+"% under the founder rule and "+fresh.zero_percent.toFixed(2)+"% with fresh draws alone. "+middle);
  t("deployCost",base.proposals+" proposals · "+base.assignments+" search and validation assignments. Input and output are mean attributed tokens, including the other searches in the group.");
  t("deployDiff",letter[k]+" or E · Rule minus random mix");
  t("deployDelta",signed(result.effect_pp,2)+" pp");
