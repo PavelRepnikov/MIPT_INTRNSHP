@@ -1,0 +1,1353 @@
+{
+  "study": "peg-recovery-v1",
+  "stage": "parents",
+  "previous": "6d52ba30ae43cbb2e8e191a41947edacae2a5499b047e3e74a339ce506cf44de",
+  "seal": {
+    "head": "a3d9eafe8caf6dbdbb9e349c5ad3159a6f1e6cb9fa4743de9f8193f5b6fbcd9e",
+    "count": 6147,
+    "pending": null,
+    "summary": "ec1d22d99c3dd26e8386d88b44b5475fae1545479b6206cf4e656757ac701077"
+  },
+  "data": {
+    "eligible": [
+      320,
+      553,
+      241,
+      342,
+      56,
+      430,
+      348,
+      592,
+      57,
+      266,
+      126,
+      201,
+      329,
+      447,
+      448,
+      128,
+      569,
+      477,
+      395,
+      147,
+      84,
+      148,
+      155,
+      233,
+      549,
+      420,
+      24,
+      87,
+      432,
+      130,
+      406,
+      129,
+      454,
+      296,
+      26,
+      469,
+      249,
+      170,
+      471,
+      275,
+      345,
+      54,
+      184,
+      417,
+      312,
+      570,
+      585,
+      265
+    ],
+    "pairs": [
+      {
+        "slot": 320,
+        "panel": 2,
+        "idea": "independent",
+        "policy": "candidate:c992b450d2391889e136bb63c71acb44cc2ae849dbd43f889b899cade68c6f90",
+        "syntax": "b99162dadb138ec995181aca8bf372db64f921329cad0a9f072544dd492f0f66",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "context",
+          "masked",
+          "parent",
+          "usual"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "bc7ad37b609a480e3ffb3b28c71c9f213613e77b917ad47a26302bc38ba4cdd6",
+          "usual": "49f4ad561996bd1e7b6a1ac53c40906918cbd9c5345e3901e1eabc80de8f085e",
+          "context": "006049486aa571ee58cbc723005196dce0e81f19d6d94058b1b69eaa5e705f7b"
+        }
+      },
+      {
+        "slot": 553,
+        "panel": 0,
+        "idea": "balanced",
+        "policy": "candidate:9a66f28417a8929c185389fac7836e59a4fa85624cfa3f1383ceb314323939b0",
+        "syntax": "55c6ce7b5fd4757fa78a300e3085173786cace1871f51713fa99e6479043dbe8",
+        "order": [
+          "usual",
+          "context",
+          "masked"
+        ],
+        "test_order": [
+          "parent",
+          "context",
+          "masked",
+          "usual"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "d0f06ccac698cf8120fc1c0394694abddd4b8d1c21c9ddf80e07450f84234fd0",
+          "usual": "9d1beb881c0ddc425db84c021138017c9b090f6e5e2ef377b12bb04705702c45",
+          "context": "2243ade28726f73b9f41bcf89b8880c3dfb5ed31cfc595a11eb0a1b327711faf"
+        }
+      },
+      {
+        "slot": 241,
+        "panel": 0,
+        "idea": "balanced",
+        "policy": "candidate:3eeeb19e89fe38204964bffb5b8d4f37f0fdad3c92f0876c30c76d37b2574374",
+        "syntax": "abf890d9a9dfe4b5c3f96fefdf6a46dc17a4d00a7d62cf825d3a55aadc5eacbe",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "usual",
+          "parent",
+          "context"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "2e4acc462cfdff7ab15b878daa1e2ab9e0af98f21e1e6e1ea7a8593242667813",
+          "usual": "d72e3db76692e47aca2d8155d092cd35959b5790dbde7e37e4aca4c290da6a34",
+          "context": "897151431dd3a7333f25b03d90fe08225a24087d22a88d53096c41a7db23ad30"
+        }
+      },
+      {
+        "slot": 342,
+        "panel": 1,
+        "idea": "independent",
+        "policy": "candidate:6c0a0556f404c631f80afb96050f8ad11a45cf8d84127734ccbb54743313a74d",
+        "syntax": "0c5dd418ed88fae184e2ef6f5057e5707d49fd3b17161a92bb80d94b066e0200",
+        "order": [
+          "context",
+          "usual",
+          "masked"
+        ],
+        "test_order": [
+          "usual",
+          "context",
+          "parent",
+          "masked"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "a72d1eda4a15947a01596f2bc7eb6ca27596a28b144401ef2cc5041c9c6d13e7",
+          "usual": "6beaefe4f967d71ca3006735308a4bd5c34bb2560f6eae4da658ec776137373b",
+          "context": "c9d16c64f78a5cc44e4ac6a5e95c990188af62fd62dd181b696e7501329c53d3"
+        }
+      },
+      {
+        "slot": 56,
+        "panel": 0,
+        "idea": "white_end",
+        "policy": "candidate:d7ee0d35efbb1778af8eac32527a4195ff9fa99ff41b584fc30ab81832494211",
+        "syntax": "89c28acf147fd2b1a5cb29a815e227f3be45f81ea7062568a128fde7662ac118",
+        "order": [
+          "context",
+          "usual",
+          "masked"
+        ],
+        "test_order": [
+          "masked",
+          "usual",
+          "context",
+          "parent"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "19a3dc26b50758a43a3847e3961e61dc9332ad5e2606922f1fd01733f101f0cf",
+          "usual": "eea522e262da75a7e3f002ed66abc21657f3129b746ea3f9d355685d72539d34",
+          "context": "bbeff5c4c7f1d8d5b7eaf1c484bcc4650f6ad1056d866553d43b1b422466627b"
+        }
+      },
+      {
+        "slot": 430,
+        "panel": 1,
+        "idea": "independent",
+        "policy": "candidate:310f3ad31924c5c77eb46cac02fbe81e4f7d8033ee692bcd4d5a65b223eb2883",
+        "syntax": "a9179cae5cce815511350528e0c849cd6c4ee973b3e9bb6b73b97f358fcfc4f3",
+        "order": [
+          "context",
+          "usual",
+          "masked"
+        ],
+        "test_order": [
+          "usual",
+          "context",
+          "masked",
+          "parent"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "d38d0ab3b303b708a668ec5101e7d5ae065ddd34b243be8adeafdcf2c60cb316",
+          "usual": "5b3a559d8f621c9be47652c0300bc523ab2a095a78c11aa549a2e562743418a7",
+          "context": "f8c9060f1210f798e7334d642bfe5e3db3a6e6e6aa370714abeef19d6103b1ad"
+        }
+      },
+      {
+        "slot": 348,
+        "panel": 2,
+        "idea": "balanced",
+        "policy": "candidate:d9562c76515de4507bab45c150a6308e8e959359527bc820c81845de978050ee",
+        "syntax": "3e416bd693b7650e8f1f1a87d1e259eb42822a492842a89471e2d0125cdb70d2",
+        "order": [
+          "usual",
+          "context",
+          "masked"
+        ],
+        "test_order": [
+          "context",
+          "usual",
+          "masked",
+          "parent"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "8f09ff5de2f2b9cbdd25a3da3fcda777356f20434ee538018e72f6a97ab79516",
+          "usual": "a657e5221d70bb191d5eb24a339a352722b2048bbeaacf11223b782986bf4410",
+          "context": "a3729a40587f72c412ec396748bceab1837e7438a16343f64c0a822e2849a83e"
+        }
+      },
+      {
+        "slot": 592,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:03a6be4a4227b9c5d8f186702196b4407bb0745867a26c458dad634582366a27",
+        "syntax": "faa73108e03b34282830fb35b9c0a76956db764d3cf423eb7336b52f965cb2e8",
+        "order": [
+          "usual",
+          "masked",
+          "context"
+        ],
+        "test_order": [
+          "context",
+          "masked",
+          "parent",
+          "usual"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": false,
+        "prompts": {
+          "masked": "f525cf1496ec3651d635801654313292a167d462d91fd68050009c4e4aa39862",
+          "usual": "b6ea1efcd162dfe81d717fc593040d933308c784d58a36315c411eb95626a490",
+          "context": "4b628f331acc02d9a6d1e84438e7f07c0e6fcee8552075779a921ccf38e0666a"
+        }
+      },
+      {
+        "slot": 57,
+        "panel": 0,
+        "idea": "independent",
+        "policy": "candidate:4a7bfc99f73bab9fe78bde0da62a0b49f32328b3fcdc3100de7d59c703d1ca6a",
+        "syntax": "d1894eb8519036eb8ed742555e0a88d169e07c2624c22a1a877ea70be9c6da0d",
+        "order": [
+          "usual",
+          "masked",
+          "context"
+        ],
+        "test_order": [
+          "context",
+          "usual",
+          "parent",
+          "masked"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "bd00c4bde81a8bcc395faf34d0a922fb46290e5c3eed3639ef1e6b85c9624939",
+          "usual": "8e5b9a7cc97a53d08253735a596cc6af2e8d816fc6f5cb5ee6588586af5ba056",
+          "context": "b3d79c38ecd250d920287f804c7f9091b0a2bfaf013f937d107c1804d5426ee4"
+        }
+      },
+      {
+        "slot": 266,
+        "panel": 2,
+        "idea": "white_end",
+        "policy": "candidate:bdadc7b68ad14c6bab9f75595a7ea6c95e45cf8215fab2213724f124ce73911d",
+        "syntax": "3cd71b475261f049e09283f9b3f5038c333c3145bf88c3e79766a1b982f0926e",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "usual",
+          "context",
+          "masked",
+          "parent"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "59a610ab590390e17d1337e6f4bf3c7293c1c80ded0d2984582d5a2ae4e46431",
+          "usual": "c5104f94598fbd5187c7377c1589978cf8f4d0ac304b301255ff8636a4aac257",
+          "context": "dbc2b8fc59d74a956ce833e9ec07831356c9f291b54fdb84b7c6972778b2ccbe"
+        }
+      },
+      {
+        "slot": 126,
+        "panel": 2,
+        "idea": "balanced",
+        "policy": "candidate:67fee062e7d73c7b8cc8b498b2a5d5bda6d073d21f91bbf52bbcf4424b449a20",
+        "syntax": "91b6eba9f890dd575823bc06de6cb4ed12b9eb868fb29634fa916d72ee952d9d",
+        "order": [
+          "usual",
+          "context",
+          "masked"
+        ],
+        "test_order": [
+          "context",
+          "masked",
+          "parent",
+          "usual"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "086317ffe3685890bfa1fd77dd3ef71adfd76be66013cb912cafa9f8a760ca53",
+          "usual": "f2ee140ab8de4adbf3f5e22491564b5a397f2372a7bf3f9e04a2fcf4d84d1af0",
+          "context": "c27ac958e466416460252c5180b913666629faff19db3b5333adda6ef790ec69"
+        }
+      },
+      {
+        "slot": 201,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:f8f90aa61eb331112bd3d237c35f4688ba05d7f8a86825888865ae60e3578124",
+        "syntax": "9978b12b87524f183ac35001a50bad2169df96509bf583dd729e1e47c0c7782c",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "context",
+          "usual",
+          "parent",
+          "masked"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "9eada593aee5daaf28a808afa23e37eb3f8332fea72dfd655b6a0e855959046e",
+          "usual": "dd12a8288ef97193b9fd048a7f3c97afde726856c5a0c569a9b4a109c8ca8590",
+          "context": "3327e49792b5aaa58cea797cec8a16063c2944ead26e0453546ee1ae0df81766"
+        }
+      },
+      {
+        "slot": 329,
+        "panel": 1,
+        "idea": "independent",
+        "policy": "candidate:60b715f0a6675f101611069bd41acdb96f10223f25d217b0a94f200464cd0e6f",
+        "syntax": "ef0c609925bba0a1dddd8555803e48c424162b0e003870c4f55cae8d68aad872",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "usual",
+          "masked",
+          "context",
+          "parent"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "5bec5339bb198810eae7445f5c84d7839d322ad0a2cf93654f47723354c5ac5e",
+          "usual": "7008412ee22183c516186727123c85a0ac0f7d0e0e3b6bbea39e9582f1df2a2d",
+          "context": "eb67a9d09c05f10e306baf5c586a08ff343c895188ee0b36d8057440a8b45410"
+        }
+      },
+      {
+        "slot": 447,
+        "panel": 1,
+        "idea": "balanced",
+        "policy": "candidate:45ddbf07555d96b503ab2ca4f2652d6142e7e72752f6c307776c7d53cda6d54c",
+        "syntax": "9434ce1b04f39c312027ec37afa62cdb61f3339618a86488188f2e82f15a32df",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "usual",
+          "masked",
+          "context"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "173c7bdf5a1af6ad69de297ddfedea17ae0969303663145864e33ee5b21d20c9",
+          "usual": "293f2a615c92d73b7ce2f8fe6e30f68ae8a09d6254c6f7f3b7e3c302c9bc5972",
+          "context": "53ac9e7904b9314ce8ab61892f4731118f84b1a4b7aba866313f6ce6e98a3099"
+        }
+      },
+      {
+        "slot": 448,
+        "panel": 0,
+        "idea": "white_end",
+        "policy": "candidate:94081ea879b821a356231fed41a9486b573e8fe3e3673e69cf0791f6c96b0eff",
+        "syntax": "cfad4a4f5dcf1d780873865d90950d676d5df2be8b7837833b054ebf5728dcd2",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "parent",
+          "masked",
+          "usual",
+          "context"
+        ],
+        "exceptions": 1,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "09e39d5a64d80c99b4df9b9d21fad015770a5c1c50194e0253c36ce979ecb49c",
+          "usual": "4d47f63a7af81bfe9327220b011a631d6f458c5d0da9e4fadf3340ad34ea337f",
+          "context": "11796f1d529d7bad03f880899a98e009f547b47d50bd961dd047c91e1b2d681b"
+        }
+      },
+      {
+        "slot": 128,
+        "panel": 0,
+        "idea": "balanced",
+        "policy": "candidate:c6f4b1daae4a3d615d572f171f891876e3f5808dc1452f37e0ae4d21ffb944f0",
+        "syntax": "25d2616e1a05af7926e4186819daf9d49712bfb7541b35b4ce27a211378da3cf",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "usual",
+          "masked",
+          "context",
+          "parent"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "f15a3159851b75ff048bdee59c8df3c37508604b4f137d41f3ed8baf1a458d92",
+          "usual": "2cb14e72df9be343145b0c4304b2e89b46d48cb1419e07b8c5d7c924dc9f334e",
+          "context": "f52b591af250c629d60dd90172b6df9fb501406c96b8b3534008833a7eecc131"
+        }
+      },
+      {
+        "slot": 569,
+        "panel": 0,
+        "idea": "balanced",
+        "policy": "candidate:5fc7397588aa3db5dc784aa4cef5a625b1ec82002b5afdc18f5b8da98f484e7f",
+        "syntax": "f95031c840a0cad0efcaeabdd5bb92093e50cacf27237210d23d2b7917734e66",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "usual",
+          "context",
+          "masked",
+          "parent"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "ecd395ba10e3e02f9323ef9a7982afdf0faa3825bb49dd673f1f8799afa98c29",
+          "usual": "9853dd66877935d7a81005aa9ed19c9e4c92acdb73dd72fe0f2d74e2c16989c0",
+          "context": "de4de416b1dc68a3dfeefd7fc93617ec94a0b7e265f9ae89d5e283f528690c1b"
+        }
+      },
+      {
+        "slot": 477,
+        "panel": 0,
+        "idea": "white_end",
+        "policy": "candidate:b08a9b2b56cd88505f4d854b75f20d98e941648830f76b9d85a9908475bc0c99",
+        "syntax": "dc684071a3afc21407056b8ec17d7cdd541758d23879955a89a284feb481b12e",
+        "order": [
+          "usual",
+          "context",
+          "masked"
+        ],
+        "test_order": [
+          "usual",
+          "parent",
+          "context",
+          "masked"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "c5ca73332d1af6bace4168dd385e134388ee46fefbc42df4c91797b83c439253",
+          "usual": "f26a99236ba1f4e8978fb8525893f238ec7151aa4fb0e705b1d3ebdf639ade02",
+          "context": "e995f5d3ec3df4d4b973ebd010bb1457eee55786f99650ca9081cc4517ed1f6c"
+        }
+      },
+      {
+        "slot": 395,
+        "panel": 2,
+        "idea": "balanced",
+        "policy": "candidate:23e0fc0f515b8737d9f7bfff7d324be5fbcdce141406e44af39946a79ec0dc1a",
+        "syntax": "0b6c3d6b1288e807bc53831569b243e7f9a4985c3c3e1aa28a7fd220a5af0411",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "masked",
+          "parent",
+          "usual",
+          "context"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "8ddc3d79827e39e628799a29f8c49ffaf2636daabdb38a97f8e8c2f4297ececd",
+          "usual": "4757ec054b1e7da025f03b48bf8966639f0014329084f9c04bd39a9009f2b981",
+          "context": "b6a8387c25e7420941d1f4e3c8d9498a88cbe27fb2c104926272b80d1f3b25f8"
+        }
+      },
+      {
+        "slot": 147,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:6952dddcf401cb740853e643b261b0a852f16187acfe50cb3e35b0f2afbdbf1c",
+        "syntax": "c45153d26a3f0d552639df4d86789c6803a405d56ac4233595528e10201a44f8",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "usual",
+          "context",
+          "masked",
+          "parent"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "d241d6f6250ea43ebd1896bbe2b5ec1f74fecc702b3b1fd095557187bd7c613a",
+          "usual": "76805a0b32da3b0ef7a2ab44c3d93a53f1d8274943134fce533e9ff44c3255fe",
+          "context": "f82837b7a2c2832004ef632dd6854b55e3a696d5a9246a9b125514b9a1a6f85c"
+        }
+      },
+      {
+        "slot": 84,
+        "panel": 3,
+        "idea": "balanced",
+        "policy": "candidate:060ac5a3a12cbd32a2b0319bd8f4e58eb9b0df249bb9041c20575578f24d1713",
+        "syntax": "8c3f4d3a53b3ec61221afca15afb0225260c6a62a92193f1617080bcb5999854",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "usual",
+          "masked",
+          "context",
+          "parent"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "0283a9d00b1b8814a654eefbb474f2b7fb3c3a6cdfc4199f9a68faabe301868f",
+          "usual": "c4557fb0077e4e2165c9e8808169af33790e5202e529445247e1b1ac89ff7a67",
+          "context": "3193dae9d18d7934410dedcf0a6e85d0db40b9f8e5b9d766eb2c610954e49f5f"
+        }
+      },
+      {
+        "slot": 148,
+        "panel": 2,
+        "idea": "independent",
+        "policy": "candidate:bbe29530ae7515a386a4cbf604b176dfe8c4969ca79d3418d9e8c0ed0e6cedf6",
+        "syntax": "78bb03148d8315352175be0ef2073ad7aa033e9db1db967a11ff0e8df8e73251",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "usual",
+          "parent",
+          "context"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "71939180feee92fd96517c32f544d81b1c7b9ed807f8f773a56e658b4896a501",
+          "usual": "0bd0cf3fb9d2b3eed3705d5dc6a4e448088122123ccd08f7f03019ca7460896e",
+          "context": "f59562774324549f9aa6291aa133be684f2c709e534a2bc89088817dfed186bb"
+        }
+      },
+      {
+        "slot": 155,
+        "panel": 0,
+        "idea": "balanced",
+        "policy": "candidate:66f4935964d5864b4081aa31c04ad06eedb91ffc36a1d3a8fc042e87085706bd",
+        "syntax": "d7159a2acf9705d99940aba8b7a19029dae0809d306670f9618b65d1a796f6ae",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "usual",
+          "masked",
+          "context",
+          "parent"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "65da95ff1ff4646f8a918ec1c65a2e65e43fd9e4d7db4e43c7622da6cf84884d",
+          "usual": "1a95e1714ba99a35e9d2d8ca7b344d71aa270dea36c492c509c62098a85f7461",
+          "context": "b492c2eb520c057b114ea074072fc67462a867bffc223cc3fdcca6ba2a6e0370"
+        }
+      },
+      {
+        "slot": 233,
+        "panel": 3,
+        "idea": "white_end",
+        "policy": "candidate:ec3d34bc5c4838c34731fd3896ae9614becf744bc16186698240e16a55a87465",
+        "syntax": "cbaaf716482814f86f1da03a9f2a55984a6582813039c5d9f9c17f0dc3730bc7",
+        "order": [
+          "usual",
+          "masked",
+          "context"
+        ],
+        "test_order": [
+          "context",
+          "masked",
+          "usual",
+          "parent"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "889781685f212c7e3a51846b98218c73c30a8c473099c8d1d107f02ba0e7bef2",
+          "usual": "bc5a2ecffb1f6f97e349176e191db5ade161f772f088c76ff5c827fa75c4067d",
+          "context": "a0ab30a8c9e81afb29e031c21fe311eb02620f00b2fb908d97a83d0165e4232c"
+        }
+      },
+      {
+        "slot": 549,
+        "panel": 1,
+        "idea": "independent",
+        "policy": "candidate:d1a0ab71e7654726481043956ad6c774351f9c78131c2fdf5b7ee564e36ecdb5",
+        "syntax": "d340ebc2d52f9f970fb08c97689b63302b521add5bd27273e3ba3bb668fd2f0c",
+        "order": [
+          "context",
+          "usual",
+          "masked"
+        ],
+        "test_order": [
+          "context",
+          "masked",
+          "usual",
+          "parent"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "6a117a7e036f369b88017d88ba87232211ce6ba74ba087816152b049ff978f9f",
+          "usual": "20ba47fb2bf05646f968c04a2fda2572cfce0fd31ffa395f3ac0a8d7968663f8",
+          "context": "5fa569091cac00483a5f9432716b8104d1b8d4632f32021c8c188f002f4e58da"
+        }
+      },
+      {
+        "slot": 420,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:cea84dd04e6b78a272c9a13df5a9a29de52566d921d245f41596f2916bbf3150",
+        "syntax": "a9d01c64e47aa7f46b80b38514eabead1eebea10941bf2b82abd9b802988ecb3",
+        "order": [
+          "usual",
+          "context",
+          "masked"
+        ],
+        "test_order": [
+          "usual",
+          "parent",
+          "context",
+          "masked"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "cb599acb880792a4dc8e8d1348e633e72e061c6c698bfafe0bb1040d5b9c09a2",
+          "usual": "41c7745dbf1f93915cb453cddadfcef7833470f4882f01c7c277ef6023f1e5f4",
+          "context": "fc6bb851bbe5aadc1957c53be87db9a75a320023c904044c7146cf3cacebbfd0"
+        }
+      },
+      {
+        "slot": 24,
+        "panel": 1,
+        "idea": "independent",
+        "policy": "candidate:3c4d968ec0ea85486faf6c53c609d29057c7f0b557e51cdbd4e19b5d6d60956f",
+        "syntax": "510d2aab0017e77a37f2cfffc6a21477ff2272ab3a73b7535923c0c1aaf9e3cd",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "context",
+          "usual",
+          "parent"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "67118958070083cd8df9a9f3f09a47d04eadf827efbc335bd36a001ba3ae64f1",
+          "usual": "8ed45279672a3bbeb85cc076e0e307a31eea90792cdcc8ef28a3c8542322dab9",
+          "context": "a02c9bfad7f5e105705550190fb2759d2627f8f7ae8bf0501d9f7b32a031327e"
+        }
+      },
+      {
+        "slot": 87,
+        "panel": 0,
+        "idea": "white_end",
+        "policy": "candidate:780c816d562ae2af0bf3afbd3238bb16b436c83d0e1d3683301af1494df911f0",
+        "syntax": "fb8337baefd95f166b43c38ccc6c4617c198a806a1ad7b926dc942d5e54de373",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "context",
+          "usual",
+          "parent"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "4fb9b93d8f31490bc786222c1c58e2b121ef343cf0ee90f51f2b5a4d56e5f635",
+          "usual": "11ce3f5cfc18f52afd29fc7b8eaffe7e443016bac5736fee00fe24eda336063e",
+          "context": "176dae9b87fb419ef6005d903286925b8668a2cad226f613809e914474ccef62"
+        }
+      },
+      {
+        "slot": 432,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:6777e73071276661fc56aaebd66497ded323c113b681b31e6b1923507e2e19d9",
+        "syntax": "9c0d07d00e9dca13ceed797ec4d53cebf0d328df47f517e7fd0a0d1e97e2ca94",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "parent",
+          "usual",
+          "context"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "23fbff3e33ef4d53ea43ef3d5dc736220bdab5c9f19a602cf0a328f52420604e",
+          "usual": "9c88ca9c3d8116acb3539b91ef9e1c6cd9f42e3f953be8b87fe716e680632bee",
+          "context": "4c7a9430a879713540807cb3094f7427bfe9c853dcec3d07340164351333937b"
+        }
+      },
+      {
+        "slot": 130,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:fccdc0a0b741b7404dd8506144badd0d1ec030982c12b79b813701f2085b9bae",
+        "syntax": "b9308c5c2f20de3f08524255d1f48e502af16d2e4a6013863ebf6cd1e6b802cb",
+        "order": [
+          "usual",
+          "masked",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "masked",
+          "context",
+          "usual"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "b6a903058cc332452eb48c2945ec0286326b2081aeb32116d4a907fe5124bb99",
+          "usual": "4852dbd2328df58c9c9b05667758f11d0e5251d3b59ae147f536ebae68345d9b",
+          "context": "617322c048edb899025d5a77a92c9bee0f7dc2a1eecd91f17c8776a47b45da31"
+        }
+      },
+      {
+        "slot": 406,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:397e639843f14e5931ebfff5cd7e2d3206192b93a68dd71c06d51f218d90e64c",
+        "syntax": "c6f9c10259ad8b671e9030540920e6ecbceee66844da6be90036d3826070e617",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "context",
+          "masked",
+          "usual",
+          "parent"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "263855719caf8ad1c3fcbd92126ec201ad35530dcfb8af805d4af840eec4b5fc",
+          "usual": "26551ab7affb03ac054413538629c5157c0761980117a535053600bcae1cbc26",
+          "context": "2aa50aa27380efaedb31a8443657960ac2b4df77c272b782a918ef908376e6db"
+        }
+      },
+      {
+        "slot": 129,
+        "panel": 0,
+        "idea": "white_end",
+        "policy": "candidate:c70bfe923936b2f2d533321948d72d5c669d2422a08a6d2ef792a015cc7f77b3",
+        "syntax": "e62297526ba4b38b9092e4b1ab88a7e75bb975267f45f2819df022eb6bd04c92",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "masked",
+          "usual",
+          "context"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "8f69083099ae457084ac7a2e17a609b700ad240d3d86dcb2b9b470284ee07034",
+          "usual": "b15b404f7dea6a89bc2c3eaecfd0d5918d4e4e4362878db2390942a97d4c7a3e",
+          "context": "f581167747c20ab04a5f1c58ede80b68e4d07c3c5cbc50bd0a1b667f6907a095"
+        }
+      },
+      {
+        "slot": 454,
+        "panel": 3,
+        "idea": "balanced",
+        "policy": "candidate:3562b43db5d3b1184f000f2e8fd89b34ee09acf5c57716954a3ec662eef77b40",
+        "syntax": "bf8ebc1b92d25b0ed4eb065f547d5038514612b714d2220d1d801671e2776522",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "context",
+          "parent",
+          "usual"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "3117365164d35d4e833429b890c99509c0a4167f7b6314fffd1c5ae0278908fc",
+          "usual": "78e6fa19e45a84195ae1d84787d13d4f52e56c6128df079aa6c9f2c57df2608d",
+          "context": "71194de3122f093f99f0cda3bbd6ab239d589c3e5e3f1f9a5b58a557a72cd47e"
+        }
+      },
+      {
+        "slot": 296,
+        "panel": 0,
+        "idea": "balanced",
+        "policy": "candidate:7fc5d9f20aa4b7149aa3743e519f51ed8aa7a9269339c0170994546c07414bc0",
+        "syntax": "c5a4fd5e0b7b99602dda4a5793164c47ae1a645a4f257a18669982a1cd821ec1",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "parent",
+          "context",
+          "masked",
+          "usual"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": false,
+        "prompts": {
+          "masked": "4533cb0476a77fd2caaec30eb5a9a8938df03bb0b94306e2c71c5fd22101f35c",
+          "usual": "3ca9e36ab7568aaa27a9fb8aeec6a2c7df4bc6b273fe1586a02a062be29f0414",
+          "context": "d8b2525121516d65e22e84622682d07c813168f7d2b85a0ee91cc5db8fd246ff"
+        }
+      },
+      {
+        "slot": 26,
+        "panel": 1,
+        "idea": "balanced",
+        "policy": "candidate:7d95a176a3d70c0fd686f571eed25440168f780e6725ab990c8d7829f0589e9b",
+        "syntax": "a52e1a7813734f7d96f55c4915467bc73acf796f5a41b72b61461707110e8a71",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "usual",
+          "context",
+          "masked"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "ab2f72f3f8015d4dd917b5a6c6ef1583c6239c25c5ce038d834135655e2e1e2b",
+          "usual": "4f6aa39f65f5137071139ece92ae3b83e341cd632f36093c041fd63bcff29d9a",
+          "context": "5257ab563f67ad6a129912ad0fe63485481362e136eb8c7613ccfef22e01974e"
+        }
+      },
+      {
+        "slot": 469,
+        "panel": 2,
+        "idea": "white_end",
+        "policy": "candidate:527103cf60ef00d79674d3feacb6dfa06042308cb8db660bd9bc1d264845de14",
+        "syntax": "ffeb0070a82cc3bc65a387d508bef859923f0dd7935323e626a294575f61e7ef",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "context",
+          "masked",
+          "parent",
+          "usual"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "feb16b42ee8607b99e5981f168fdead471ec7c9bfcbab8f28136507ed77abe10",
+          "usual": "48ebb44ca459b0fa44d395d2f0ab23c9617e10006ceb3d53245d75c841b89621",
+          "context": "46a2716e4d7f2cab8db5e0be60b4a1df913a3cb640ecef5f8df3c35ffcdb8575"
+        }
+      },
+      {
+        "slot": 249,
+        "panel": 3,
+        "idea": "balanced",
+        "policy": "candidate:afe8f73bf409f3eb4823a1caee0254333b1c026981c88cb3d2d3bafc13e08a7e",
+        "syntax": "b1b4254050609f29e032b249a5c39d23f2512c0c82e2e0567f91f6c5d2fdb5af",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "context",
+          "parent",
+          "usual",
+          "masked"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "5a0c06f6ea9c737e8b84d246f1677d7995be200a2350ccf5470dc78376fc5ced",
+          "usual": "44901dbcc9b021f83650ccf7e501693b17c19bdbe4e4e1d7cdf3d957965b9933",
+          "context": "1699c62719bdbccc38b9d78e2ceeb63330001dad4a036777a298193068e16b36"
+        }
+      },
+      {
+        "slot": 170,
+        "panel": 3,
+        "idea": "white_end",
+        "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+        "syntax": "6df302c95cdbc755ae0e4655f933b545071d5fd9e367f5b70d34648cc9db26d1",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "parent",
+          "usual",
+          "masked",
+          "context"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "0ae7da496d081210b4ae445a9228737faccd88f5f4658846993d4c209a969eed",
+          "usual": "d8c7d557eae94778c509e6017b4cf7041cccc78c2a7f1142b5a601c4096b086d",
+          "context": "8c5b161dfb78144a5a4ad5ca8432026858ae1b0ed9eeb3161a4b3b4a4acfb671"
+        }
+      },
+      {
+        "slot": 471,
+        "panel": 2,
+        "idea": "independent",
+        "policy": "candidate:1699d0f5fa5a3ab943cd0b275a6f0d6d1ef71bb0d1a4d6c3041011a795e4947a",
+        "syntax": "aeaed5836dd2e5e5ffe49ee47aa63e8d0e7f177fee423509ff080205fef0403f",
+        "order": [
+          "usual",
+          "masked",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "masked",
+          "usual",
+          "context"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "d15604697805dce5335f1555205ac720d3beb7a5526e2b6a251e9aee62d9e06b",
+          "usual": "e4e242d30afa25ff18c8ee4396d5e67ad34971d252373e2d07d9c2ebb444d7ea",
+          "context": "f85546f2cf6d538576ca54b88cdf1dd1e8fdce58aa1991dc6b0182771a6c2257"
+        }
+      },
+      {
+        "slot": 275,
+        "panel": 3,
+        "idea": "independent",
+        "policy": "candidate:5a5a419ba1ea6d2def7d41f0fe90479af4db7944a3649ff601993311a68350fe",
+        "syntax": "f211dfb91dbe8848e7b6b3e954a0643e01cfbda19e19220d23ded540f3637ee1",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "parent",
+          "context",
+          "masked",
+          "usual"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "c5f4ec24fe983a657d1be7d1c03f7bef160339d9eb28b336f50781e9bdd101e3",
+          "usual": "f026fe4b9795bdf18c912009ce6f26c30590fac03648ac2bedd4e1c269bb53f2",
+          "context": "715282c3ae7bc1511d1baf9b4eab51185ee72712e87c31d8c4a4fe3f36354c16"
+        }
+      },
+      {
+        "slot": 345,
+        "panel": 3,
+        "idea": "independent",
+        "policy": "candidate:2a57d55a7c747c9d19f1867cdbb5c98eec8fec6ad04d2023eb837757a5fa44c0",
+        "syntax": "a0ab0ebe61b25359e6b2b1d8817520016f3d98e9f14bcf23842d73eff1b30730",
+        "order": [
+          "usual",
+          "masked",
+          "context"
+        ],
+        "test_order": [
+          "usual",
+          "parent",
+          "masked",
+          "context"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "d53481244a68e34681b793eed33595a67202756c2cdcda0f67d0bd5131fd83da",
+          "usual": "8eca8ca7532a93165b9098dc2baa8430f32a12babac93a294d0f33a3e44f8e04",
+          "context": "d71e2070da153e0dce0639d7d6ba16f89bac532e1848a3a7f298074b38fa4ee6"
+        }
+      },
+      {
+        "slot": 54,
+        "panel": 2,
+        "idea": "balanced",
+        "policy": "candidate:4442556ab9f5bbb92ea33967dd812f673dff327ccdca2138e2e1017942212080",
+        "syntax": "3d3794f4328beb035dc5a9c45df310e1c9b8706c42ec12ed3cab16a889b78ea9",
+        "order": [
+          "usual",
+          "context",
+          "masked"
+        ],
+        "test_order": [
+          "parent",
+          "context",
+          "usual",
+          "masked"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "fff3c788dc5b1d709a03d2805d4382a7bd0119ce3dff17c1047273dcf8de2f22",
+          "usual": "5ce35af6418a2338fb2a1320641a8c87701e3df5881d606f54ca673ab79957d4",
+          "context": "877765e6b9e6a0f9ccdc5bba10b2456ba68b9403802ee176cf94fd3987da2c9c"
+        }
+      },
+      {
+        "slot": 184,
+        "panel": 3,
+        "idea": "balanced",
+        "policy": "candidate:59573bee1f1fb8f88fd79694666a42972080b69d461cae7be7e1dd03b0dae32b",
+        "syntax": "db8718639c79fcda128cc5443f74760a7c59e335230e0db4bf9e28c4b3fcbc17",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "context",
+          "masked",
+          "usual"
+        ],
+        "exceptions": 6,
+        "partial": true,
+        "missing_target": false,
+        "prompts": {
+          "masked": "ba20e26f5bc08d783543660c1f1d54006ce1d198107b435fc644d406c4978dee",
+          "usual": "1fca44c36c6531a78519c59217248692a170fb28078c063c26ab793cbc1c50fb",
+          "context": "ab00a166f04d5c41c8e17143bbb811e1fae0b1962a0bbced164e9cb343198ea4"
+        }
+      },
+      {
+        "slot": 417,
+        "panel": 3,
+        "idea": "balanced",
+        "policy": "candidate:138419532a15ac8cb5a7ef90d01c21fe31caae1d08546599d7db07933f3bc95b",
+        "syntax": "502582c25c9a47fb9be84a2e820f476cf69a9167a2a56e3e334238789a7ab7a9",
+        "order": [
+          "masked",
+          "usual",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "masked",
+          "context",
+          "usual"
+        ],
+        "exceptions": 2,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "362f973897d27d3ea6be6cc0fe00db18156c02fa6677a83463c17597ea9ea37d",
+          "usual": "1a78d7439146c21beac7a994d0e9e8bc4614eab5e41f373e223c295761801d40",
+          "context": "4f0d35a2ea57677cc91ffbc376f135ad577943484f771eb6199660cc3a0aa37f"
+        }
+      },
+      {
+        "slot": 312,
+        "panel": 1,
+        "idea": "white_end",
+        "policy": "candidate:92011a7cb8a134b52fa184879d242c0df69db7598df29074a372f08431a0c478",
+        "syntax": "09c97a1ea8137e7facb1abac7873ab75390ddbd3ec1103b49bf716a770f2470c",
+        "order": [
+          "context",
+          "usual",
+          "masked"
+        ],
+        "test_order": [
+          "parent",
+          "context",
+          "usual",
+          "masked"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "80fbea188b50a72cda827bd26654888ff5494f3bd343e261233a66f1304b31b1",
+          "usual": "239cdf38e6076664150d054feae3bd613096b5f1cd7bbb1c9e38752a4c0d2c18",
+          "context": "072892a192e9707e38545e640db2abe57aa19ff60fcd756853bf602325ee5084"
+        }
+      },
+      {
+        "slot": 570,
+        "panel": 0,
+        "idea": "independent",
+        "policy": "candidate:4b93add0e281bc9dd3dc59fbf4d746527108a8045413d61e3aaea65f3f529531",
+        "syntax": "8830ca4c9ec8e19f1b9883c6a1da126f34b74dc3e56abe8f1dfff39917276bb6",
+        "order": [
+          "usual",
+          "masked",
+          "context"
+        ],
+        "test_order": [
+          "parent",
+          "usual",
+          "context",
+          "masked"
+        ],
+        "exceptions": 5,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "6b911838de1201990f1c9dc4492363b7b3949677ee06dd1f6f41f5827eaa30b6",
+          "usual": "69e518b16ce75ce8f1ce95a726ce7b3265de65b67a79269b081409f971bed807",
+          "context": "5b48ec90c6ab7a2879e9bd9be614ea918feef768232f45e70b71279a95c0ddb1"
+        }
+      },
+      {
+        "slot": 585,
+        "panel": 0,
+        "idea": "balanced",
+        "policy": "candidate:4926b3ff841c7ef9916c23480f0d683d28b26635b7dd8368aa38ff3f38f2b39e",
+        "syntax": "2505a96982430e9c84c12a9ea780ac0a8048acd268a984689fde3ff719307d2d",
+        "order": [
+          "context",
+          "masked",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "context",
+          "usual",
+          "parent"
+        ],
+        "exceptions": 8,
+        "partial": false,
+        "missing_target": false,
+        "prompts": {
+          "masked": "5048eeeddcf88af477cda1606bdb519ad6357dbe76f8be681a3ee40451a89340",
+          "usual": "f53a24e0b429a703fb59ce1711349ba63a2d2342f43d704cb3be695b2fdf3bcb",
+          "context": "090b1616df332b0f6cec6c1d1314c2b218b9856c40ef506274541af0afb73c06"
+        }
+      },
+      {
+        "slot": 265,
+        "panel": 2,
+        "idea": "balanced",
+        "policy": "candidate:d3569b851c3dca05814b2ed9064398dec1ae5fcf96eb1fb338b5f7dab65b3918",
+        "syntax": "86fb2dcf95b925afe08a1d63d9f9fa71c531592e40b886d3af97dadcb42c4238",
+        "order": [
+          "masked",
+          "context",
+          "usual"
+        ],
+        "test_order": [
+          "masked",
+          "context",
+          "parent",
+          "usual"
+        ],
+        "exceptions": 4,
+        "partial": true,
+        "missing_target": true,
+        "prompts": {
+          "masked": "9a7ffbc4d2f4a4eba764339b58338d15f4fe97468bb543887324dbf5e76c431f",
+          "usual": "95ebe3834d2f90f293734a2d58cb73063b7f3f66ec4aa3b8346dd730f61865d5",
+          "context": "e090071bc8bff8a2b3eec751db8483b40a13629bd7eb0cb59d7976f1277aff00"
+        }
+      }
+    ],
+    "budget": {
+      "selected": 48,
+      "held_out": 71,
+      "calls": 744,
+      "reset_only": 128,
+      "diagnostic": 5952,
+      "assessment": 13632,
+      "positions": 19712
+    },
+    "usage": {
+      "slots": 600,
+      "positions": 4800,
+      "calls": 600,
+      "request_bytes": 5465600,
+      "input_tokens": 1180000,
+      "output_tokens": 1847675,
+      "seconds": 5763.769078598998
+    },
+    "status": {
+      "accepted": 483,
+      "invalid": 117
+    },
+    "executions": {
+      "episodes": 3864,
+      "actions": 367109,
+      "state_hashes": 370973,
+      "native": 7
+    },
+    "dispatch": {
+      "batches": 483,
+      "complete": 483,
+      "seconds": 1178.2921582465642,
+      "confirmed": 3864
+    },
+    "timing": {
+      "active_s": 7124.815904172021,
+      "running": false,
+      "partial": false
+    }
+  },
+  "checksum": "0f8a412a6cc0a1f21a83cb66bc92a189504ccd549b2b1f8773d4e9272498a7e6"
+}
