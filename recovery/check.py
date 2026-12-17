@@ -368,6 +368,41 @@ def files(out):
     )
 
 
+def check_repairs(counts, direct, decisions):
+    """Distinguish retained insertions from parents without an insertion to lose."""
+    parents = [set(x) for x in direct["parent"] if not MISSING.intersection(x)]
+    observed = [x for x in parents if x & ERRORS]
+    require(
+        (counts["complete_parents"], counts["parent_fault"], counts["parent_fault_and_win"])
+        == (len(parents), len(observed), sum("success" in x for x in observed)),
+        "parent capabilities",
+    )
+    for a in ARMS:
+        for mode in ("direct", "adopted"):
+            totals = Counter()
+            for before, after, item in zip(direct["parent"], direct[a], decisions, strict=True):
+                if mode == "adopted" and item["arms"][a]["gate"] != "adopt":
+                    continue
+                totals["programs"] += 1
+                if MISSING.intersection(before + after):
+                    continue
+                totals["complete"] += 1
+                errors = {i for i, o in enumerate(before) if o in ERRORS}
+                wins = {i for i, o in enumerate(before) if o == "success"}
+                success = {i for i, o in enumerate(after) if o == "success"}
+                if not errors:
+                    continue
+                totals["parent_fault"] += 1
+                totals["parent_fault_and_win"] += bool(wins)
+                totals["any_fault_to_win"] += bool(errors & success)
+                if wins <= success and not ERRORS.intersection(after):
+                    totals["resolved_kept_positive" if wins else "resolved_no_prior_win"] += 1
+                    totals["resolved_with_conversion"] += bool(errors & success)
+            for k, v in counts["arms"][a][mode].items():
+                if k != "changed_all_phases":
+                    require(v == totals[k], "retained ability " + k)
+
+
 def verify(directory=HERE, *, results=None, demo=False, bootstrap=False):
     out = results or directory / "results"
     tables, summary, raw, driver = files(out)
@@ -528,6 +563,7 @@ def verify(directory=HERE, *, results=None, demo=False, bootstrap=False):
                 compare(group[arm], group["parent"]) == reported[name][arm],
                 "counts " + name + " " + arm,
             )
+    check_repairs(summary["programs"], values["direct"], data["repairs"]["decisions"])
     deployed = values["deployed"]
     resample = (plan["seeds"]["bootstrap"], 10000) if bootstrap else None
     comparisons = [
