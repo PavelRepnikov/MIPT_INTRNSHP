@@ -53,6 +53,19 @@ uv run --locked --offline python -m quartet.view --check
 uv run --locked --offline python -m report.bundle verify quartet/evidence --against runs/peg-quartets-v1
 ```
 
+## Verify the additional four-worker replay
+
+In the full Git checkout, the [independent reader](verification/verify_raw.py) works directly from the raw archive parts. The [inspection](verification/inspection/README.md) checks reset observations for the selected programs and recomputes exceptions across the three stages. Both standard-library commands below can run before restoration. The third command needs the locked environment to recompute the public estimates from RGB-D frames. The last command requires the restored journal from `quartet.release --full`.
+
+```sh
+python3 -I -S quartet/verification/verify_raw.py
+python3 -I -S quartet/verification/reset_audit.py
+uv run --locked --offline python -m quartet.verification.reset_audit --measure
+uv run --locked --offline python quartet/verification/check_assessment.py
+```
+
+The [additional assessment](verification/README.md) used the same GPU in a new installation. It is separate from the original replay below. For a smaller standalone copy of the raw peg evidence, extract `assessment.zip` and follow the enclosed guide.
+
 ## Check for reused layouts and controllers
 
 The [overlap check](overlap.py) compares the physical peg layout in each recorded episode with a representative episode for that scene. It also compares new layouts with the archived peg panels in the original experiment, the camera pilot and eight associated development studies. The [layout digest](../evaluator/simulator.py) includes the poses of the peg and box, the peg size and the offset and radius of the hole. It excludes robot joint noise. A different seed can still give the same digest. The code counts exact sources seen in the original experiment or pilot, and separately checks for repeated sources and syntax trees across the new groups. It excludes intentional reuse of the first three replies in the second branch.

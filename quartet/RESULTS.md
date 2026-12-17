@@ -131,3 +131,11 @@ The [initial proposal](NEXT.md) in the paper asked for all four functions in abo
 We now favor testing a reminder to finish all four functions within the existing limit, leaving the length and control logic to DeepSeek. The proposed study retains the original three suggestions in equal proportions, with 408 new pairs of replies, 816 calls and 19,584 assigned positions. Neither variant has been sent.
 
 The first question is how often a charged proposal yields an eligible program. The second is whether those programs still lift, reach and insert on new layouts. A shorter answer could omit useful control logic. Even a clear increase in eligibility would leave the effect on rare insertions uncertain. We would keep the current allocation rule out of deployment and test the drafting instruction separately before changing the search.
+
+## 8. What a second replay revealed
+
+A [clean installation with four GPU workers](verification/README.md) reproduced all 8,256 assessment comparisons, including every success and exception. The 96 branch choices represent 86 different programs. Their 30 successes came from 26 distinct program and layout pairs.
+
+We then [checked the first camera view on every layout](verification/inspection/README.md). The default helper returned no target on 21 of the 86 assessment layouts. All 63 controller exceptions occurred on these layouts. No program succeeded there. The same six programs raised exceptions in validation, but omitting one validation layout would have left only one of the six with a warning. Two affected programs still produced five assessment successes.
+
+This is an exploratory observation on a shared panel. A separate experiment could give DeepSeek the exception line and the availability of public measurements when asking for a revision. Compare with equally funded ordinary revisions, keep the parent and count insertions gained and lost on new layouts. Eliminating exceptions alone would be insufficient evidence of better manipulation.

@@ -28,6 +28,7 @@ Open the [explorer](index.html) locally from a checkout or extracted review copy
 | Could the decisions use later outcomes? | [Allocation before validation](allocation.json), [selection before assessment](selection.json), [separate tie decisions](ties/PLAN.md) |
 | How can I recompute the comparisons? | [Table definitions](TABLES.md), [data](results/), [standalone checker](check.py), [sensitivity to rare discoveries](calibration/README.md) |
 | Did the simulator reproduce the results? | [Replay plan](REPLAY.md), [15,096 independent reruns](replay/results/summary.json), [comparison with all 18,472 original executions](replay/results/comparisons.csv) |
+| Does the result survive a fresh installation? | [Four-worker replay](verification/README.md) of all 7,396 distinct assessment cases, [independent reader](verification/verify_raw.py) and [exception analysis](verification/inspection/README.md) |
 | What should change next? | [Discovery and selection diagnostics](DIAGNOSTICS.md), [audit of 1,180 complete-program requests](drafts/README.md) and [initial study proposal](NEXT.md) |
 
 With Python 3.12, NumPy and SciPy installed, run the following from the repository root. This recalculates the study without a key, a GPU or a simulator.
