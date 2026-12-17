@@ -2,6 +2,8 @@
 
 [Final report](final.pdf) · [Held-out results](results/index.html) · [Verification](REPRODUCTION.md) · [Preflight review](../docs/PREFLIGHT.md)
 
+**Results from the follow-up.** We completed the [peg feedback pilot](../wrist/README.md), including the founder allocation and search diversity checks suggested here. Wrist feedback changed the prompt in 17 of 40 matched groups. Only one group improved in assessment over phase-only editing. The [results](../wrist/RESULTS.md) distinguish discovery, selection and transfer. The [repair audit](../wrist/retries/README.md) identifies which errors persisted. The [new priorities](../wrist/RESULTS.md#5-what-to-improve-next) follow from that evidence. The recommendations below preserve the reasoning and the cost estimates that preceded the new study.
+
 The [main comparison](../docs/PROTOCOL.md) is closed. It has 30 matched repetitions for each ManiSkill task and five for ToolHang. The goal for another round is to make useful behavior appear in more **independent searches**. All changes below concern the coding agent, its feedback, or its evaluation. Do not initialize a new comparison with one of the unusually successful test programs.
 
 ## Where the original hypothesis broke down
