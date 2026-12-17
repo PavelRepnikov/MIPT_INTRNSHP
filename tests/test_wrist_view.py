@@ -119,3 +119,30 @@ def test_initial_placement_commands_and_public_arrivals_are_different(tmp_path):
     gate["choice"] = "wrist"
     with pytest.raises(ValueError, match="allocation"):
         founders(tmp_path, groups)
+
+
+def test_proposed_notes_require_same_parent_and_original_warning_count(tmp_path):
+    original = tmp_path / "opportunity/results/requests.csv"
+    later = tmp_path / "trajectory/results/requests.csv"
+    for path in (original, later):
+        path.parent.mkdir(parents=True)
+    identity = "job,arm,slot,anchor,first,"
+    message = identity + "editable,message,extra\nW1,wrist,4,2,True,3,check motion,12\n"
+    update = identity + "tool,updated\nW1,wrist,4,2,True,3,5\n"
+    original.write_text(message)
+    later.write_text(update)
+    assert view.motion_notes(tmp_path) == {
+        "W1/4": {"tool": 3, "updated": 5, "note": "check motion", "extra": 12}
+    }
+    later.write_text(update.replace(",4,2,", ",4,1,"))
+    with pytest.raises(ValueError, match="Mismatched placement"):
+        view.motion_notes(tmp_path)
+    later.write_text(update.replace(",3,5", ",1,5"))
+    with pytest.raises(ValueError, match="Inconsistent original"):
+        view.motion_notes(tmp_path)
+    later.write_text(update + update.partition("\n")[2])
+    with pytest.raises(ValueError, match="longer"):
+        view.motion_notes(tmp_path)
+    original.write_text(message + message.partition("\n")[2])
+    with pytest.raises(ValueError, match="Inconsistent original"):
+        view.motion_notes(tmp_path)
