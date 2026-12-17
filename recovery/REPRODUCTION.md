@@ -11,6 +11,8 @@ python3 -I -S recovery/check.py
 python3 -I -S recovery/rawcheck.py
 ```
 
+The [phase follow-up](subsets/REPRODUCTION.md) has its own independent checker and new simulator budget. The combined review package includes both studies.
+
 The compact review ZIP contains the first check and the necessary data, including all requests and responses. It omits the large raw archives. Extract it and run the first command above. Open `recovery/index.html` to browse the embedded records. Keep `videos/` beside the HTML to play the selected episodes.
 
 Add NumPy and SciPy to recompute all intervals. The independent computation uses resampling frequencies. The original implementation indexes the paired matrices directly. The [tests](../tests/test_recovery_check.py) compare them with repeated values, missing observations and asymmetric sample sizes.
@@ -25,11 +27,11 @@ Use a full Git checkout with its history. On Linux, install the locked Python en
 
 ```sh
 uv sync --locked
-uv run --locked --offline python -m recovery.release
-uv run --locked --offline python -m recovery.release --full
+uv run --locked --offline python -m recovery.release --with-subsets
+uv run --locked --offline python -m recovery.release --with-subsets --full
 ```
 
-The default command checks the exported study, viewer, video files and replication inventory. The full command restores the sealed study under `runs/peg-recovery-v1/` when absent. An existing journal must match exactly. It verifies the archive indexes against the committed receipts and checks every member before writing it to a new staging directory. A restore refuses to overwrite an existing destination.
+The first verification command checks the exported study, viewer, video files and replication inventory. The `--with-subsets` option includes the separate phase experiment. The full command restores the sealed study under `runs/peg-recovery-v1/` and the phase experiment under `runs/peg-phase-subsets-v1/` when absent. An existing journal must match exactly. It verifies the archive indexes against the committed receipts and checks every member before writing it to a new staging directory. A restore refuses to overwrite an existing destination.
 
 Full verification reconstructs the source and Git chronology, proposals, acceptance decisions, challenge outcomes, blinded test assignments and trial aggregates. It regenerates the analysis, independently expands and compares repeated trajectories, checks the clip sources and lengths, then rebuilds the viewer. This is a CPU audit. It never runs the generated robot programs. Reserve several GiB for the restored journal and temporary files.
 
@@ -70,7 +72,7 @@ The [report builder](paper.py) requires Tectonic 0.17, the locked plotting stack
 ```sh
 uv run --locked --offline python -m recovery.paper --style "$STYLE" --check
 uv run --locked --offline python -m recovery.paper --style "$STYLE" --out runs/repair-copy.pdf --plots runs/repair-plots
-uv run --locked --offline python -m recovery.release --review runs/repair-review.zip
+uv run --locked --offline python -m recovery.release --with-subsets --review runs/repair-review.zip
 ```
 
 The [ZIP builder](release.py) writes a new file from an explicit list of checked records. The package includes the report, portable checker, tables, standalone viewer, accepted source text for the clips and synchronized videos. Leave the raw archives and replay packets in the full checkout.
