@@ -1,0 +1,112 @@
+{
+  "selection": "b6a274ce61757ba9ad9215c49aaf8a36b75a79c7782017c91b9ff2d3c3c9f826",
+  "rule": "a2a83d77bd8be03615cf45dd98839078ce89ec642d7fb68a1aa4dce452b0419b",
+  "examples": {
+    "fresh": {
+      "rep": 12,
+      "group": 3,
+      "job": "PegInsertionSide-v1/157394749/fresh",
+      "policy": "candidate:f0e504ee8ea9d0797dccb25db7cebd5d511260bd0140cbd129110c5dc674971d",
+      "slot": 10,
+      "checkpoint": 10,
+      "deployment_units": 144,
+      "fallback": false,
+      "success": {
+        "scene": 1390948726,
+        "outcome": "success",
+        "steps": 44,
+        "events": {
+          "near": 13,
+          "grasped": 16,
+          "lifted": 23,
+          "entered": 39
+        }
+      },
+      "failure": {
+        "scene": 1858429120,
+        "outcome": "truncated",
+        "steps": 100,
+        "events": {
+          "near": 12,
+          "grasped": 14,
+          "lifted": 22
+        }
+      }
+    },
+    "wrist": {
+      "rep": 25,
+      "group": 7,
+      "job": "PegInsertionSide-v1/706304798/wrist",
+      "policy": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+      "slot": 9,
+      "checkpoint": 10,
+      "deployment_units": 144,
+      "fallback": false,
+      "success": {
+        "scene": 1736021936,
+        "outcome": "success",
+        "steps": 91,
+        "events": {
+          "near": 34,
+          "grasped": 38,
+          "lifted": 44,
+          "entered": 89
+        }
+      },
+      "failure": {
+        "scene": 1858429120,
+        "outcome": "truncated",
+        "steps": 100,
+        "events": {
+          "near": 13,
+          "grasped": 15,
+          "lifted": 22,
+          "entered": 45
+        }
+      }
+    }
+  },
+  "clips": {
+    "fresh-success": {
+      "file": "fresh-success.mp4",
+      "source": "fresh.py.txt",
+      "scene": 1390948726,
+      "frames": 45,
+      "outcome": "success",
+      "record": "f3820d177e6876571edaf23a30d373305e00f4ff4b813d6785e40f9bdf441ee4",
+      "sha256": "01901ecd1507353816d174a5dd5dd6060cf7202ca1dc9a272de351eeac40e75f",
+      "trace": "9502d73b6650d57d4c105c794ea06682f1bd69a193fac73615afa32f432cc49d"
+    },
+    "fresh-failure": {
+      "file": "fresh-failure.mp4",
+      "source": "fresh.py.txt",
+      "scene": 1858429120,
+      "frames": 101,
+      "outcome": "truncated",
+      "record": "6a508227360631e08c0b76cedcc705ceb37f84774a9192694967a9886a729a74",
+      "sha256": "36445b7e56f19590414ba3933742dcac06108abc291e5e86e60aad71f34b661b",
+      "trace": "2b04d502260ec9ac2296735d1919c4ced3a9b4064494c7268a46fb821dd1e7c3"
+    },
+    "wrist-success": {
+      "file": "wrist-success.mp4",
+      "source": "wrist.py.txt",
+      "scene": 1736021936,
+      "frames": 92,
+      "outcome": "success",
+      "record": "154c4fbd4af03d22add0b480ce7796508008c1a17fda61745c290bba5affa74e",
+      "sha256": "0ed0fee7321433db02d9c9c42abfea62f70067aff28f2ef1ed622c32a37f42c1",
+      "trace": "96bb32034c0345cc8036a9a65a88513c4c5434d8659c25220f05a1640a186f07"
+    },
+    "wrist-failure": {
+      "file": "wrist-failure.mp4",
+      "source": "wrist.py.txt",
+      "scene": 1858429120,
+      "frames": 101,
+      "outcome": "truncated",
+      "record": "8713af58d1cba9c2a257b4de38642d1ba4a012a2b3beb88a1e75fd22997586a6",
+      "sha256": "de705d239bdbe5cabe25ea7e357d95743fa198339cecb5a9ea570994668771f9",
+      "trace": "ad622350a14ba41b247705ece82252d1e8094055bbaee8b42be0e4a33a17c44b"
+    }
+  },
+  "checksum": "9f857b594024635e3c7d0c6be7692ca1bc3029ee8af543e104d507c8410f834c"
+}
