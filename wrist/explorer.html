@@ -329,9 +329,10 @@ footer a{font-size:13px}
   </div>
   <div>
    <h3>Could the initial programs guide the choice to edit?</h3>
-   <p class="notes minor">An earlier rule chooses edits when one initial program reaches placement on at least two of eight starts. Otherwise it chooses fresh draws. The comparison uses the same number of edits assigned uniformly at random.</p>
+   <p class="notes minor">Choose edits if the public sensor observer detects arrival near the opening on at least two starts for one initial program. Otherwise draw fresh programs. Simply issuing a placement command can leave the peg far away. The comparison assigns the same number of edits at random.</p>
    <table aria-label="Founder rule performance on assessment"><thead><tr><th>Choice</th><th>Edits</th><th>Rule</th><th>Random mix</th><th>Δ pp</th></tr></thead><tbody id="founders"></tbody></table>
    <p id="founderDecision" class="minor notes"></p>
+   <p id="founderCommands" class="minor notes"></p>
   </div>
  </div>
  <details id="screening">
@@ -381,6 +382,7 @@ footer a{font-size:13px}
    <p>Use the three initial programs to choose edits or fresh draws. If several searches are available, deploy the winner on validation. The random comparison assigns the same mix of methods without looking at the initial programs.</p>
    <p class="notes minor" id="deployCost"></p>
    <table aria-label="Success and expected token cost on new layouts"><thead><tr><th>Plan</th><th>Success</th><th>Input</th><th>Output</th></tr></thead><tbody id="deployRates"></tbody></table>
+   <p id="deployRisk" class="minor notes"></p>
   </div>
   <div>
    <div class="effect" aria-live="polite">
@@ -556,6 +558,8 @@ function showRep(){
   return letter[k]+" arrivals "+rule.arrivals.map(x=>x??"–").join(", ")+" → "+pretty(rule.choice)+(rule.mismatch?" (founder execution differed)":"");
  });
  t("founderDecision","Repetition "+pad(g.rep)+" · "+route.join("  /  "));
+ const commandCounts=g.wrist.slots.slice(0,3).map(s=>s.status==="evaluated"?Object.values(s.samples).filter(a=>a[0]!==null).length:"–");
+ t("founderCommands","Starts with a placement command in W slots 1–3 · "+commandCounts.join(", ")+". The rule uses arrivals above. A dash means no eligible program.");
  timeline();proposal();layouts();remember();
 }
 function selectSlot(key,i){
@@ -738,6 +742,8 @@ function deploy(){
   const m=base.methods[plan], x=m.expected;
   row("deployRates",[name,m.rate.toFixed(2)+"%",num(Math.round(x.input)),num(Math.round(x.output))],color);
  }
+ const gate=D.risk[k+"_rule_"+spend], fresh=D.risk["fresh_"+spend];
+ t("deployRisk","Chance of selecting a program that solved none of the 128 starts · "+gate.zero_percent.toFixed(2)+"% under the founder rule and "+fresh.zero_percent.toFixed(2)+"% with fresh draws alone. Median wins out of 128 · "+gate.median_wins+" and "+fresh.median_wins+".");
  t("deployCost",base.proposals+" proposals · "+base.assignments+" search and validation assignments. Input and output are mean attributed tokens, including the other searches in the group.");
  t("deployDiff",letter[k]+" or E · Rule minus random mix");
  t("deployDelta",signed(result.effect_pp,2)+" pp");

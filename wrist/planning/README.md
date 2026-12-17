@@ -6,7 +6,7 @@
 
 ## Risk in a single deployment
 
-Draw one or four of the original 40 searches without replacement and choose one program by validation, breaking ties uniformly. The founder rule invests in wrist edits when any of the three founders reaches placement on at least two of eight starts. Otherwise it continues with fresh draws. The original random reference assigns the same 23 edits uniformly across the entire pool of 40. The number of edits in a particular group of four can differ between methods.
+Draw one or four of the original 40 searches without replacement and choose one program by validation, breaking ties uniformly. The founder rule invests in wrist edits when the [public observer](../../search/repair/tracking.py) sees the peg reach the target region on at least two of eight starts for one founder. A call to the placement function alone is insufficient. Otherwise it continues with fresh draws. The original random reference assigns the same 23 edits uniformly across the entire pool of 40. The number of edits in a particular group of four can differ between methods.
 
 | Search procedure | Mean success | Chance of choosing a program with 0 wins | Median wins out of 128 |
 |---|---:|---:|---:|

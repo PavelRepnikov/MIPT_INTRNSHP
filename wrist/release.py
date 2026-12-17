@@ -19,6 +19,42 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def founders(root, groups):
+    """Distinguish starting the place callback from sensor-diagnosed arrival."""
+    from collections import Counter
+
+    counts = Counter(
+        (r["job"], int(r["slot"])) for r in check.read(root / "results/samples.csv") if r["tick"]
+    )
+    choices = check.load(root / "allocation/choices.json")[0]["choices"]
+    commands, arrived = set(), set()
+    for row in choices:
+        rep, arm = row["rep"], row["arm"]
+        job = groups[rep - 1][arm]
+        gate = job["gate"]
+        check.require(
+            gate["arrivals"] == row["edit_arrivals"]
+            and gate["choice"] == row["choice"]
+            and gate["mismatch"] == row["mismatch"],
+            "viewer founder allocation",
+        )
+        for i, slot in enumerate(job["slots"][:3], 1):
+            trials = counts[job["key"], i]
+            check.require(
+                sum(sample[0] is not None for sample in slot["samples"].values()) == trials,
+                "viewer founder commands",
+            )
+            if arm == "wrist" and slot["status"] == "evaluated" and trials >= 2:
+                commands.add(rep)
+        if arm == "wrist" and gate["choice"] == arm:
+            arrived.add(rep)
+    return {
+        "founder_place_commands": len(commands),
+        "founder_arrivals": len(arrived),
+        "founder_commands_only": len(commands - arrived),
+    }
+
+
 def portable(root):
     from report import standalone
     from search.program import DRIVER
@@ -46,6 +82,10 @@ def portable(root):
     check.require(
         data["deployment"] == audit_tables.summary(root / "deployment")["budgets"],
         "viewer deployment",
+    )
+    check.require(
+        data["risk"] == json.loads((root / "planning/summary.json").read_text())["choices"],
+        "viewer deployment risk",
     )
     omissions = check.read(root / "deployment" / "results" / "omissions.csv")
     for item, row in zip(data["omissions"], omissions, strict=True):
@@ -76,6 +116,7 @@ def portable(root):
             and (s["status"] not in ("failed", "evaluated") or s["policy"] in data["sources"]),
             "viewer proposal",
         )
+    totals.update(founders(root, data["groups"]))
     films, _ = check.load(root / "videos" / "index.json")
     check.require(data["films"] == films, "film list")
     check.require(

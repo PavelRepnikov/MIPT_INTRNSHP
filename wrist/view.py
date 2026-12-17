@@ -277,6 +277,7 @@ def build(here=protocol.HERE, root=protocol.ROOT):
     data["screening"] = summary(here / "screening" / "results")
     transfer = here / "deployment" / "results"
     data["deployment"] = summary(transfer)["budgets"]
+    data["risk"] = summary(here / "planning")["choices"]
     data["omissions"] = [
         {
             "searches": int(r["searches"]),
