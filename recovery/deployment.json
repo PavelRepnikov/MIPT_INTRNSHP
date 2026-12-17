@@ -1,0 +1,1198 @@
+{
+  "study": "peg-recovery-v1",
+  "stage": "repairs",
+  "previous": "80e0391d6b674923e1daf864aa524c10503fa0fd1f62628d60d3ab43f2c3f863",
+  "seal": {
+    "head": "1c8b189850bab34fbb1eaf70df41f9feb57f7b7b9121825a59c568404731b3fc",
+    "count": 1638,
+    "pending": null,
+    "summary": "dbc05967272ac8c6e5f4605d80495c443c23afc0ecfc0548313b506824eace09"
+  },
+  "data": {
+    "decisions": [
+      {
+        "slot": 320,
+        "parent": "candidate:c992b450d2391889e136bb63c71acb44cc2ae849dbd43f889b899cade68c6f90",
+        "arms": {
+          "masked": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:7b0827bde1bb00949d97ea65abcd4d663f09690a72a65add514d72c6c4ec1574",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 553,
+        "parent": "candidate:9a66f28417a8929c185389fac7836e59a4fa85624cfa3f1383ceb314323939b0",
+        "arms": {
+          "usual": {
+            "policy": "candidate:b022418a14ed727bd77492281eeda3f19d85841545cc05b67b9accedbddbd313",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:cc034f76445ba0d5b2d7f63d7bea5c7c3ed7c351199772ea756507a79c547c85",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:4f9b4a0529af80cfc92536bebebd35e0b6264433fd18f1909fb8ad779b6d8771",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 241,
+        "parent": "candidate:3eeeb19e89fe38204964bffb5b8d4f37f0fdad3c92f0876c30c76d37b2574374",
+        "arms": {
+          "context": {
+            "policy": "candidate:aace4c84e0c1471acdc6dc903dc81771617a1be27af4efa6d84a7f71b34d9fbd",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:716bc790795a88ab12a1f5d4047813a992986d7112b3aa46b7fec119a21dccc1",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:64a77068501d6e16345afcd1dabbfcd92d631a54219f057da42790b65b0e4f71",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 342,
+        "parent": "candidate:6c0a0556f404c631f80afb96050f8ad11a45cf8d84127734ccbb54743313a74d",
+        "arms": {
+          "context": {
+            "policy": "candidate:d6456db20e42b0664a470095f3173b93f22fa07241f2823376e5364cfce36af9",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:9a54327107752a23918c0efc889508f108d09b6adf7642e6e4569619ae3b58a1",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:43c6ead3a19fcfe36d061588d87033c473d9cc3f6d71653332da8974b693430a",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 56,
+        "parent": "candidate:d7ee0d35efbb1778af8eac32527a4195ff9fa99ff41b584fc30ab81832494211",
+        "arms": {
+          "context": {
+            "policy": "candidate:2dd502ea64ef9ac36b1f2918c3471c42fafc6ad53dd596335f46bed612590205",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:847e8d7108ab19ef4dc2749400a7e0bce1ca748a287ac14f04e168338e4dddfa",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:7b092285b36252ae81058b34af1710acb25d9ad50cb43c43ad3f3f668bd0a616",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 430,
+        "parent": "candidate:310f3ad31924c5c77eb46cac02fbe81e4f7d8033ee692bcd4d5a65b223eb2883",
+        "arms": {
+          "context": {
+            "policy": "candidate:f1b0a035b8ded76aaf2a1a9d368d2e5cac4a34e9c878df33b678904f655e0f0f",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:b46f3524d229a9cafeee1ef34e3b2cb246ad7f94e6465330e65abeb0092a2854",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:7cf743366cff152ef9373b71dce72f37bdd565a5fafb4adcb3052cc04b54c860",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 348,
+        "parent": "candidate:d9562c76515de4507bab45c150a6308e8e959359527bc820c81845de978050ee",
+        "arms": {
+          "usual": {
+            "policy": "candidate:6702a38418be1f419eb1a739fd5ca4798dbf86401f6bd7017fdad502051d4e49",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:b30893020c403b1bd611a75016fb2b1c983df759ababe8669a01d0066f3f80a6",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:de85d226849be794a04f3902496131e670e6797aa302ea0dcd70176bc0f9034e",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 592,
+        "parent": "candidate:03a6be4a4227b9c5d8f186702196b4407bb0745867a26c458dad634582366a27",
+        "arms": {
+          "usual": {
+            "policy": "candidate:631bedc04ac68f64f6632c46266956d03db71341069de7aef63d305847f800e2",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "usual"
+          },
+          "masked": {
+            "policy": "candidate:68cee49896fd3b3a4a1042f8b285c8d3c51c46ecafe85c6649c099f53ce35ac3",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "masked"
+          },
+          "context": {
+            "policy": "candidate:30fef5cd9c3c62a177e63340023f60c6304ed4209a81e008d0e02c2817d4fa5a",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 57,
+        "parent": "candidate:4a7bfc99f73bab9fe78bde0da62a0b49f32328b3fcdc3100de7d59c703d1ca6a",
+        "arms": {
+          "usual": {
+            "policy": "candidate:5aad0ea81d833338b04c642f99fe3d79db0760c6fcaf08ede009ca712b3baeb1",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:98e798321e74ce36c44fe916b29b589ce9392cce82e909ac798b42843a25c833",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:51ecf7b5b4851db773215c34d4ab47003268dcfaf892ef5043f0d96f256f2ab6",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 266,
+        "parent": "candidate:bdadc7b68ad14c6bab9f75595a7ea6c95e45cf8215fab2213724f124ce73911d",
+        "arms": {
+          "masked": {
+            "policy": "candidate:df5951d553f6bc456a2d5757c477a895f63d0e2aee38c6a704e7251d3a107f96",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:42a09bafc7b20dd2c74a8973dcd05c742065b7691d11078a8abc7705626b82e7",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:8367a58892f213aeb1cec1e8efa4066792b890bff39351351d190cde34b0c0c7",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 126,
+        "parent": "candidate:67fee062e7d73c7b8cc8b498b2a5d5bda6d073d21f91bbf52bbcf4424b449a20",
+        "arms": {
+          "usual": {
+            "policy": "candidate:65acb5b0bb313da8d1ef845c061c5a7c5a1e303a886377291d18dbd642e5aa18",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:505cedb0217153d21ad570957a2a98db520aca2a372d40e69f4f6212908a8d36",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:b824f0c1c88e46b74bad05e8909fc0332c20f089aa068aa622eb8c1376640c47",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 201,
+        "parent": "candidate:f8f90aa61eb331112bd3d237c35f4688ba05d7f8a86825888865ae60e3578124",
+        "arms": {
+          "masked": {
+            "policy": "candidate:c6775f1cc7c277bfa383d7737f595797bc855a7fffc654c4ad8636fab277dce1",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 329,
+        "parent": "candidate:60b715f0a6675f101611069bd41acdb96f10223f25d217b0a94f200464cd0e6f",
+        "arms": {
+          "context": {
+            "policy": "candidate:929a5e3140d3ad662340eb235c90c9dc6d60233efce0bbd69fd68f01e6c1c1a5",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:8313dd6838e49533dd0d7a92f97a36d8354681ade25f77ef3b0318c55da76eca",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:e0b8f33205db30ceda592538722da4eee69ebf9624729399099a3b06f001b1dc",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 447,
+        "parent": "candidate:45ddbf07555d96b503ab2ca4f2652d6142e7e72752f6c307776c7d53cda6d54c",
+        "arms": {
+          "masked": {
+            "policy": "candidate:36efc57a1e60fa389c7aeaec8a8ac2b71d26a23666d4eb7fc8cdeb49ec8c5fe8",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "masked"
+          },
+          "usual": {
+            "policy": "candidate:da67c24ba6cc7d06590e31848bbe82106b2ef2916a887ce8a5987c2f96c4fb24",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "usual"
+          },
+          "context": {
+            "policy": "candidate:d9291d45a5e686b1f16ca83891df0d80e59d8f301c58717e76337fb57a033785",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 448,
+        "parent": "candidate:94081ea879b821a356231fed41a9486b573e8fe3e3673e69cf0791f6c96b0eff",
+        "arms": {
+          "context": {
+            "policy": "candidate:c3876dca909a35674eb7dd86f94e8d54188c763cdefa38705efaf7f29736368d",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:10de7cd674deed9fd6a9343d526026f9a048bcebba24c889f9a5b12131d385f3",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:9b5cfbc2afc5e46e8a6dcc44c9144c7bb566c3d1e18a8313426d1fa33c5e96b8",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 128,
+        "parent": "candidate:c6f4b1daae4a3d615d572f171f891876e3f5808dc1452f37e0ae4d21ffb944f0",
+        "arms": {
+          "masked": {
+            "policy": "candidate:3a23fc86446f0e07d2f02103569b43f2dc896862851033310b9096518f5b5d3d",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:7f8389f59dd1d3c0cfb4f7e5da4e21be903fd80238505d2f28de70a48742796d",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:7429de7dc515ab2be9d37aba7cb7d4f2b3d7a603d72adddde0f4d24a14c2ea0f",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 569,
+        "parent": "candidate:5fc7397588aa3db5dc784aa4cef5a625b1ec82002b5afdc18f5b8da98f484e7f",
+        "arms": {
+          "context": {
+            "policy": "candidate:de93f979b3fad9a8329dbc72698508336dea2817db328159791ccf154a9a5c7e",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:b5e85672baf42e4706490b8eff6b7621ef54a3b7698cb2d8e5d23f10805001dd",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:9cebdb0cf373277c3a7409f3dd02364550e06d166ecde3c9a545bb669c7bd272",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 477,
+        "parent": "candidate:b08a9b2b56cd88505f4d854b75f20d98e941648830f76b9d85a9908475bc0c99",
+        "arms": {
+          "usual": {
+            "policy": "candidate:9da136edae823eded81748b8877777c253129ad5e2beca6ece95841b0b979b56",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:57bf5c1681eb86206362f9d992aecb78bf9fb9ab676ec23f8643539fcf1aac24",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:0873fe36e194b7e2be7a043649ee44705b2772f71c218c2e5e98600dc4a6a80f",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 395,
+        "parent": "candidate:23e0fc0f515b8737d9f7bfff7d324be5fbcdce141406e44af39946a79ec0dc1a",
+        "arms": {
+          "masked": {
+            "policy": "candidate:fca5dd47dd353fa1a06629512bb25996cf5751c0381202203e9885c4e8f85f99",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:25473718d934838aaad19adb1588bcfdb7e23a7d03392d3a3b8e46ed0c246722",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:d54151bc4e9329fa516d53d24229ee99ea8e692885d5a367d3b3ed69ec78c789",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 147,
+        "parent": "candidate:6952dddcf401cb740853e643b261b0a852f16187acfe50cb3e35b0f2afbdbf1c",
+        "arms": {
+          "context": {
+            "policy": "candidate:e3cd3a7ae2733f5345e89e6dac0bb7709dad214308b171d679dd94778337b21e",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:8879ec5684ae5a256d156a625463afcb21654496a44a09a77f165c19c00d54f5",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:1a2c9cd0f9819fe020bcdd9ffb26fa7161d552a1c28610c0072966077a429413",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 84,
+        "parent": "candidate:060ac5a3a12cbd32a2b0319bd8f4e58eb9b0df249bb9041c20575578f24d1713",
+        "arms": {
+          "masked": {
+            "policy": "candidate:d62a4b684942239124d776a8f6f0be56624e54d160e12943dbdd2ea954c1fa64",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:8ab5959df5d09ecc2a828bbdacd8994f377e0621c6c6353f921330dfcf8c03f3",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:897a87792730c462b80015ec6276037cc6729af36d531d2360b693239c673da9",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 148,
+        "parent": "candidate:bbe29530ae7515a386a4cbf604b176dfe8c4969ca79d3418d9e8c0ed0e6cedf6",
+        "arms": {
+          "masked": {
+            "policy": "candidate:8ea773c366810a61d763abdc2fa614acdda09315964e63ca0414d8a0934cd5ef",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:ff3fc320e4227dad0406e412332f13237ff553c9a7c0d0e134e0702891a81c67",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:8170808a02ecb5322e1067e2b7f478a834c3086ef263e76d73646ced1b81c6c4",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 155,
+        "parent": "candidate:66f4935964d5864b4081aa31c04ad06eedb91ffc36a1d3a8fc042e87085706bd",
+        "arms": {
+          "context": {
+            "policy": "candidate:e99e8ebd614a77e1f25bc86e06fb24440bab5f4037b11826751cc385da5c56bf",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:aa2515c5321afea03f89c4658662e46d94936efaee29b2252e18726d1be70f0c",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:9b6e79905d129f71abbddb03b89623cc873ce196af54e1851b75d3f78d133b8a",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 233,
+        "parent": "candidate:ec3d34bc5c4838c34731fd3896ae9614becf744bc16186698240e16a55a87465",
+        "arms": {
+          "usual": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:284fbb33116e0c81ea18c3cdbb294d49e893a56ed8a55d5f789443d802590e64",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 549,
+        "parent": "candidate:d1a0ab71e7654726481043956ad6c774351f9c78131c2fdf5b7ee564e36ecdb5",
+        "arms": {
+          "context": {
+            "policy": "candidate:6bf138f2da936b3fe9ef5fbe16ee707946dc0bcc0e76b5c3327d8186b31b28db",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:a19d5e1d3b6bcb7642b16f5e43d870bee3d661a2e14636cc46c29b4e04a3a041",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:abc033fcf44209909acda791de0179c59f3df5c7ff11c41f7dd2192b38868ed2",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 420,
+        "parent": "candidate:cea84dd04e6b78a272c9a13df5a9a29de52566d921d245f41596f2916bbf3150",
+        "arms": {
+          "usual": {
+            "policy": "candidate:6ea8cb5e8e55d9cbdf9226e7d73fee69f28200d55690a89a4627446cbf4ab4d5",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:1f38694dd5cf2d24607a5334ce8c859e408451521271a360cd2206fba75ad5e0",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:c1a117916b8d68e13defe48705649d44b084f935b002f92c2f8378f4f9e5d1d6",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 24,
+        "parent": "candidate:3c4d968ec0ea85486faf6c53c609d29057c7f0b557e51cdbd4e19b5d6d60956f",
+        "arms": {
+          "context": {
+            "policy": "candidate:ddadd0c4217b2c25e280dd991495dcc88b5ac6fcea48185eda45951cb8ab4244",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:db5046d943fa254cef976fff9b968c0ec141151e6003bed2b9356e33bbd9ee50",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:ebd0215d9204a9797edc803fd6a1cdf21f4828b9bdd65655b005ddbad8bb5129",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 87,
+        "parent": "candidate:780c816d562ae2af0bf3afbd3238bb16b436c83d0e1d3683301af1494df911f0",
+        "arms": {
+          "context": {
+            "policy": "candidate:7d3edce7d71cdc1007b3953ef59570c3e43e9c9888f1622d5389bc4e18ffc9ea",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:ee9ce579b43d4b806c70096c7a4085b2029e9011df45e586d962f07634919b07",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "masked"
+          },
+          "usual": {
+            "policy": "candidate:8abaf0df1df6b7804033a912759967aa6ce7d3c1b4ba15684d251a3adf11e75e",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 432,
+        "parent": "candidate:6777e73071276661fc56aaebd66497ded323c113b681b31e6b1923507e2e19d9",
+        "arms": {
+          "masked": {
+            "policy": "candidate:b42a77218e0a9382f965293c8ae442f495e54c04c4ef954bb6112eeb234d7bfd",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:1b9b215c4ad20bda643b2c2f57d8b7b01bb1136679ead6c0042aabfd6b2ce450",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:881c54f735e23a3c804ad136afd3add76c783aba24766e3e3fb63c434eaec643",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 130,
+        "parent": "candidate:fccdc0a0b741b7404dd8506144badd0d1ec030982c12b79b813701f2085b9bae",
+        "arms": {
+          "usual": {
+            "policy": "candidate:e325fe767adda689d48071b4ca6a4d57fb298ac2c1e42714572d5c7ec3c747a1",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:260027043bbda655b0d586cad18823606a67112d28dd0ff6fa7b47e66e2a2a7b",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:7f62cf6ad389f274cb9fa7bfb7d8dd001829c36a92dc61efbc12ceee8b09abad",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 406,
+        "parent": "candidate:397e639843f14e5931ebfff5cd7e2d3206192b93a68dd71c06d51f218d90e64c",
+        "arms": {
+          "masked": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:959949347ac5ba18d3977f12cdd23d6d2ceef83d59444e075cef2f35652b42e6",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:5ad84333ef150b1b18327191112cf5ec12dc2fc6855a57ddb0bb2e16e6b79a06",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 129,
+        "parent": "candidate:c70bfe923936b2f2d533321948d72d5c669d2422a08a6d2ef792a015cc7f77b3",
+        "arms": {
+          "masked": {
+            "policy": "candidate:897754be42129e3685a8bf4c146465d80e547e1d10b9c957f5f776b13d62a41a",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:d429fba3c00c99218b87cc36597cf6bd5b4ae01cfd8faa7bb1c1dae2bd11f327",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:54627caf670192c07eee7e70f89f4b4e03a1675d83da6ef782ebde8bc9853d14",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 454,
+        "parent": "candidate:3562b43db5d3b1184f000f2e8fd89b34ee09acf5c57716954a3ec662eef77b40",
+        "arms": {
+          "masked": {
+            "policy": "candidate:61e6e5089fca276902390e285880ed145c08f258562c7074cd99f698ce9d2406",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:2246446812b7ac123770347f192c54e2ccec2624e6907e20707fd0bb759f1b47",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:aee8e446b480f79ec2a4845fc35759228ebed80160228934c2b68dae433dcd85",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 296,
+        "parent": "candidate:7fc5d9f20aa4b7149aa3743e519f51ed8aa7a9269339c0170994546c07414bc0",
+        "arms": {
+          "context": {
+            "policy": "candidate:a4a70307cd894fcea7ead3db6f742026690a946e97bdf4bc298ee6ce819e4cda",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:12af88106d63314c9bd48a2c0ad7fc854ad65822f053deda5255f52e2a7b8254",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 26,
+        "parent": "candidate:7d95a176a3d70c0fd686f571eed25440168f780e6725ab990c8d7829f0589e9b",
+        "arms": {
+          "masked": {
+            "policy": "candidate:898344daa7e54f3b868665b3536abc71c46a86e1614d879af5bdba0e8a303e17",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:e68ecd6225fb63137b2928a232e8968136708c7e3a93ac2780bb7816be94d101",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:f0e8f79d02a66839f461cbde02e6c8b712b010af582da12b3e1960ef34af17cd",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 469,
+        "parent": "candidate:527103cf60ef00d79674d3feacb6dfa06042308cb8db660bd9bc1d264845de14",
+        "arms": {
+          "context": {
+            "policy": "candidate:23d144b3c21c720d89c67c1cae7523cd8ea37d561017a3563f726c62091a93b5",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:0a120c8b865bff7014850ea4d17256603142ea4ae9530a5530096058e715ad08",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 249,
+        "parent": "candidate:afe8f73bf409f3eb4823a1caee0254333b1c026981c88cb3d2d3bafc13e08a7e",
+        "arms": {
+          "masked": {
+            "policy": "candidate:64d9d49334422b3c0177aa4c763913a5ebf6e598fdf101a06a6b58f2804a697a",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:32695708b980d11e2873ef4a142d8b5db16dc9e0e99aeda59ecbf2a43a6bdbd4",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:6cdc9099f379b1c943e70877ebdd2b7a8f8bb1f7e8768c95cb0313e664f3430c",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 170,
+        "parent": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+        "arms": {
+          "context": {
+            "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:33e465d654b831d5615bdb693c358058e80b3cee98bfb1fac7787708372bf013",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 471,
+        "parent": "candidate:1699d0f5fa5a3ab943cd0b275a6f0d6d1ef71bb0d1a4d6c3041011a795e4947a",
+        "arms": {
+          "usual": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:ee139a4904cf5ffdbb4e3349f65d8983418856e29652969aa23abfce0853a758",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:838e3abf42ee9bbc2e3b52a0868c506916a97b7ccfdf324eb7fcbd73d9255af3",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 275,
+        "parent": "candidate:5a5a419ba1ea6d2def7d41f0fe90479af4db7944a3649ff601993311a68350fe",
+        "arms": {
+          "context": {
+            "policy": "candidate:8b126529a3498e0660bd944721375af68bf8d99181c26ca5d2fc8aaf80e8ae03",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:8dc26703867a120eee4498f90e80559a18faff278e67dcf335f6efea69b01917",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:06a4f1f5e5739c1e60e768421f5b7a94982eb1c1192538a94921a813f64c7e30",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 345,
+        "parent": "candidate:2a57d55a7c747c9d19f1867cdbb5c98eec8fec6ad04d2023eb837757a5fa44c0",
+        "arms": {
+          "usual": {
+            "policy": "candidate:ca8ede91168ac1c0cb970b2afafd7e2450915632822430559b89c3e4db6f5b74",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "usual"
+          },
+          "masked": {
+            "policy": "candidate:1b87e9aeda92ebcba234ffb703db28e7623bf6a5793442a1d128004152d432bf",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:ac1007b8cae5c07112f85c58be066e3cade451ea7f357ef77edc6d35eecfebf5",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 54,
+        "parent": "candidate:4442556ab9f5bbb92ea33967dd812f673dff327ccdca2138e2e1017942212080",
+        "arms": {
+          "usual": {
+            "policy": "candidate:af4ca63d5833b93da331f84adcdfca92d7f52dbbaff9d76ae3768b050849f050",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:515a69a85d087b2cb4c705e1e1e7ee7d7f947b22c960b8f4dc6c677ea8e7fd52",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "masked": {
+            "policy": "candidate:f1482da803d9922055fa7aa242b8cd602cea2824009033e78d10b1a2fa581905",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 184,
+        "parent": "candidate:59573bee1f1fb8f88fd79694666a42972080b69d461cae7be7e1dd03b0dae32b",
+        "arms": {
+          "masked": {
+            "policy": "candidate:06522bef6b60962628cabe48d06ff7b8f5b1898bc5c9fb71f0aa02343148e8ec",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:ecad703c4911fe2d689174d034d804ddedcf31f3ea504e3750ebec1d4b293873",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:d06cfe73982448021ab14f5b0c87c7fcddbe964b80f51475b26dad738e76a8b3",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 417,
+        "parent": "candidate:138419532a15ac8cb5a7ef90d01c21fe31caae1d08546599d7db07933f3bc95b",
+        "arms": {
+          "masked": {
+            "policy": "candidate:d5a6651ee6318ed1a4d080616cb653f31d04dd4c8808beac612897a483032d44",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "masked"
+          },
+          "usual": {
+            "policy": "candidate:89b6a4c5b444e251cecf9c2e02bc72e410e8088fa2c57746b15ee2df21595c2d",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:fe9c38ff772ddc565d746cfd25a9dcb271b7835519e92e8d1bc7e10360e75a28",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          }
+        }
+      },
+      {
+        "slot": 312,
+        "parent": "candidate:92011a7cb8a134b52fa184879d242c0df69db7598df29074a372f08431a0c478",
+        "arms": {
+          "context": {
+            "policy": "candidate:b1bef555ccf49b08bbbcb9834fc28afddfa0ea857cab62e863f54b11a969da07",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:29b8eef8c4e318e01ff5b1b848e17c6cf7b318af2fe0bfcd5e1deaadae5e5c20",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "usual"
+          },
+          "masked": {
+            "policy": "candidate:5cce8c0d4612d22fb3f3b0bab56f0b89e40c90b8c223d4085352120c0d76ea33",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 570,
+        "parent": "candidate:4b93add0e281bc9dd3dc59fbf4d746527108a8045413d61e3aaea65f3f529531",
+        "arms": {
+          "usual": {
+            "policy": "candidate:2b2ea091ef325bfc463aefcdca0f99410e5b348beab86a1094fa18020ff030e5",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:93800b766e77c2ffa52017e4806a90c42f9dbebb5615ce6880ae86c546ebf359",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:9ab8b49555c1e7a2f12e6640298916fd6dafee57d9edfc2fc00ef93ab4808466",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 585,
+        "parent": "candidate:4926b3ff841c7ef9916c23480f0d683d28b26635b7dd8368aa38ff3f38f2b39e",
+        "arms": {
+          "context": {
+            "policy": null,
+            "status": "unchanged",
+            "gate": "unavailable",
+            "deploy": "parent"
+          },
+          "masked": {
+            "policy": "candidate:a0a0af7ff1935e88bcd88d2eb1b988469bfc39c99a6edc3c38d551bc1e831ce4",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "usual": {
+            "policy": "candidate:12d1c58a2f9e7ff00ff70872771eed0df393cbd5ca37ab0bfc84060ad175573e",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      },
+      {
+        "slot": 265,
+        "parent": "candidate:d3569b851c3dca05814b2ed9064398dec1ae5fcf96eb1fb338b5f7dab65b3918",
+        "arms": {
+          "masked": {
+            "policy": "candidate:d0c49549c1dca35b56d918b33dc4ace90ee5a3360a59c8b111bbbd2f6684bcad",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          },
+          "context": {
+            "policy": "candidate:8af159917d18b91818b4cf86db83c57b3faf50dd5981eacf2c774041a008974e",
+            "status": "accepted",
+            "gate": "adopt",
+            "deploy": "context"
+          },
+          "usual": {
+            "policy": "candidate:6a47c02a1a1a2ba2ced107141692ecb4f6661dc8b4ca7b5eb6730d506e4e83e1",
+            "status": "accepted",
+            "gate": "no_reduction",
+            "deploy": "parent"
+          }
+        }
+      }
+    ],
+    "usage": {
+      "slots": 144,
+      "positions": 1152,
+      "calls": 144,
+      "request_bytes": 3342213,
+      "input_tokens": 901429,
+      "output_tokens": 328003,
+      "seconds": 1078.7044399669394
+    },
+    "status": {
+      "unchanged": 10,
+      "accepted": 134
+    },
+    "executions": {
+      "episodes": 1072,
+      "actions": 68523,
+      "state_hashes": 69595,
+      "native": 0
+    },
+    "dispatch": {
+      "batches": 134,
+      "complete": 134,
+      "seconds": 234.40281781810336,
+      "confirmed": 1072
+    },
+    "timing": {
+      "active_s": 1339.3331449549878,
+      "running": false,
+      "partial": false
+    }
+  },
+  "checksum": "3f74a0d8db5dc86af214c03e9b88d75c59836a8ee21c9f9c3f947465de848770"
+}
