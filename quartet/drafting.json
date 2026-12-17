@@ -1,0 +1,112 @@
+{
+  "preview": "The reply limit is 4,096 tokens. Aim for at most 3,000 tokens for all four functions together. Keep comments brief and finish all four definitions.",
+  "profiles": [
+    {
+      "idea": "Explore a balanced grip near the center. Consider the smallest wrist turn at pickup and plan a compact schedule with a fixed budget for insertion.",
+      "original_hash": "c721266e86ac9a9afb47c056041482a06e56713ea23425908d8fd72af4d9c965",
+      "preview_hash": "41e8daee6bc6d2f8bd615f425c5428b67b1549ed9628c5ef9495dab84247c6c4",
+      "old_bytes": 9084,
+      "new_bytes": 9235,
+      "count": 156,
+      "median_output": 2930.0,
+      "cutoffs": 30,
+      "eligible": 119
+    },
+    {
+      "idea": "Explore gripping toward the white end. Compare equivalent jaw orientations for reach and allocate time for rotation and settling before insertion.",
+      "original_hash": "67c2fef53c79ab89089c6a3ef2465985c359f45916896db0b50cb57c3a58537b",
+      "preview_hash": "62b71f669e7a8576ee90e124713b958e44d9b8c9d5698f30c15e0f5196551a41",
+      "old_bytes": 9084,
+      "new_bytes": 9235,
+      "count": 161,
+      "median_output": 3023,
+      "cutoffs": 34,
+      "eligible": 116
+    },
+    {
+      "idea": "Choose the grip point independently using the observed dimensions. Consider the wrist orientation at both ends of transport. Try feedback transitions with explicit time limits for every stage, retaining time for insertion.",
+      "original_hash": "618961f41b55b4315c0980bfa9253d8a735f115f0893ef3bf9c0eea11a5f9030",
+      "preview_hash": "b828232cb38a4b17c4c98cebf796a49c69adb0acb432f6ff292ecf621ca968ff",
+      "old_bytes": 9160,
+      "new_bytes": 9311,
+      "count": 163,
+      "median_output": 3086,
+      "cutoffs": 31,
+      "eligible": 124
+    }
+  ],
+  "paid": 480,
+  "charged": 624,
+  "eligible_fraction": 0.7479166666666667,
+  "paid_cutoffs": 95,
+  "charged_cutoffs": 121,
+  "cutoff_status": {
+    "invalid": 95
+  },
+  "paid_output_at_cutoff": 389120,
+  "planning_pairs": 408,
+  "detection": {
+    "0": {
+      "low": {
+        "joint_usable": 0.49583333333333335,
+        "probability": 0.0211912949
+      },
+      "independent": {
+        "joint_usable": 0.5593793402777778,
+        "probability": 0.0206794556
+      },
+      "high": {
+        "joint_usable": 0.7479166666666667,
+        "probability": 0.0
+      }
+    },
+    "0.05": {
+      "low": {
+        "joint_usable": 0.5458333333333334,
+        "probability": 0.2972278353
+      },
+      "independent": {
+        "joint_usable": 0.5967751736111112,
+        "probability": 0.3678898755
+      },
+      "high": {
+        "joint_usable": 0.7479166666666667,
+        "probability": 0.9999610807
+      }
+    },
+    "0.08": {
+      "low": {
+        "joint_usable": 0.5758333333333332,
+        "probability": 0.6756447376
+      },
+      "independent": {
+        "joint_usable": 0.6192126736111111,
+        "probability": 0.776125543
+      },
+      "high": {
+        "joint_usable": 0.7479166666666667,
+        "probability": 0.9999999991
+      }
+    },
+    "0.1": {
+      "low": {
+        "joint_usable": 0.5958333333333332,
+        "probability": 0.8782917246
+      },
+      "independent": {
+        "joint_usable": 0.6341710069444444,
+        "probability": 0.937276251
+      },
+      "high": {
+        "joint_usable": 0.7479166666666667,
+        "probability": 1.0
+      }
+    }
+  },
+  "last_header": {
+    "place": 62,
+    "grasp": 8,
+    "perceive": 6,
+    "transport": 19
+  }
+}
