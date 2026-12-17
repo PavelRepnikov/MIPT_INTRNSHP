@@ -124,8 +124,10 @@ Averaging over alternative groups moves the primary difference toward zero. It a
 
 ## 7. What to improve next
 
-**Test whether a short length instruction helps DeepSeek finish more programs.** In this study, 95 of 480 requests for a complete program hit the output limit. All 95 were invalid. They used 389,120 tokens, 21% of all output. Counting shared replies in both searches, cutoffs consumed 968 of the 1,304 unattempted simulator positions. The [earlier pilot](../wrist/retries/README.md) lost 80 of 400 full-program replies the same way.
+**Test whether a reminder helps DeepSeek finish more programs.** In this study, 95 of 480 requests for a complete program hit the output limit. All 95 were invalid. They used 389,120 tokens, 21% of all output. Counting shared replies in both searches, cutoffs consumed 968 of the 1,304 unattempted simulator positions. The [earlier pilot](../wrist/retries/README.md) lost 80 of 400 full-program replies the same way.
 
-The [proposed experiment](NEXT.md) changes one instruction. Ask for all four functions in about 3,000 tokens while retaining the same 4,096-token cap. The [offline check](drafting.json) adds 151 bytes to each of three prompt variants. It supplies no controller code. A possible study would use 408 new pairs of replies, 816 calls and 19,584 assigned positions. No variant has been sent.
+The [initial proposal](NEXT.md) in the paper asked for all four functions in about 3,000 tokens under the 4,096-token cap. In a subsequent [audit of 1,180 full-program replies](drafts/README.md), 12 of the 16 drafts that won at least one search trial used more than 3,000 tokens. The model chose those lengths. We cannot predict how many would still work if written more concisely.
+
+We now favor testing a reminder to finish all four functions within the existing limit, leaving the length and control logic to DeepSeek. The proposed study retains the original three suggestions in equal proportions, with 408 new pairs of replies, 816 calls and 19,584 assigned positions. Neither variant has been sent.
 
 The first question is how often a charged proposal yields an eligible program. The second is whether those programs still lift, reach and insert on new layouts. A shorter answer could omit useful control logic. Even a clear increase in eligibility would leave the effect on rare insertions uncertain. We would keep the current allocation rule out of deployment and test the drafting instruction separately before changing the search.

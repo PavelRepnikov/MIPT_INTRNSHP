@@ -1,5 +1,7 @@
 # Can a drafting instruction recover lost proposals?
 
+> **Update after the [three-study audit](drafts/README.md).** We now favor testing a completion reminder without the 3,000-token target. Twelve of 16 drafts that won during search were longer. Both messages remain untested. This page preserves the initial idea and the matched design.
+
 **Proposal for another experiment.** This is an offline feasibility check after the replication. No request was sent, no new layouts were sampled and no improvement is assumed. The [observed waste](diagnostics/summary.json) and the [earlier pilot](../wrist/retries/README.md) motivate one change to the instructions for writing a complete program. We would leave the model responsible for every control decision.
 
 ## Why this change
