@@ -1,0 +1,835 @@
+{
+  "reminder": "The reply limit is 4,096 tokens. Leave space to finish all four functions, including place. Keep comments brief and retain the control logic you need.",
+  "profiles": {
+    "balanced": {
+      "suggestion": "Explore a balanced grip near the center. Consider the smallest wrist turn at pickup and plan a compact schedule with a fixed budget for insertion.",
+      "original_hash": "c721266e86ac9a9afb47c056041482a06e56713ea23425908d8fd72af4d9c965",
+      "reminder_hash": "4a8d2545202750960646dd853471a6d1d19242f9252028e1760a69ee8918847f",
+      "original_bytes": 9084,
+      "reminder_bytes": 9238
+    },
+    "white_end": {
+      "suggestion": "Explore gripping toward the white end. Compare equivalent jaw orientations for reach and allocate time for rotation and settling before insertion.",
+      "original_hash": "67c2fef53c79ab89089c6a3ef2465985c359f45916896db0b50cb57c3a58537b",
+      "reminder_hash": "9776b5aab195a60f54bd1c8ad80966a9abd1496190a2f5d118344c79043d7224",
+      "original_bytes": 9084,
+      "reminder_bytes": 9238
+    },
+    "independent": {
+      "suggestion": "Choose the grip point independently using the observed dimensions. Consider the wrist orientation at both ends of transport. Try feedback transitions with explicit time limits for every stage, retaining time for insertion.",
+      "original_hash": "618961f41b55b4315c0980bfa9253d8a735f115f0893ef3bf9c0eea11a5f9030",
+      "reminder_hash": "9bb1fb431150cc98f3f370066a460a274eff5b61e0d16eec79de9b1affb4d837",
+      "original_bytes": 9160,
+      "reminder_bytes": 9314
+    }
+  },
+  "sources": {
+    "report/results/registered/proposals.csv": "b77edd68a7e0161f9d5aadf9da46e170d25451539d11f17d1cfa7a543f1c15c6",
+    "wrist/results/slots.csv": "2bb29f5f6b3d2c489a7bc63ad3ad3d062e22c407ed51728c2ffb9716d61bc9de",
+    "quartet/results/slots.csv": "5702fab98b0766bae0370400ae50170ffed669aa0d51272eadae19f70f557696"
+  },
+  "original": {
+    "sets": 30,
+    "shared_from_another_arm": 69,
+    "execution_differences": 0,
+    "statuses": {
+      "invalid": 53,
+      "evaluated": 242,
+      "failed": 5
+    },
+    "all_ten": {
+      "requests": 300,
+      "eligible": 242,
+      "discoveries": 1,
+      "winning_trials": 1,
+      "sets_with_discovery": 1,
+      "by_length": {
+        "up_to_3000": {
+          "requests": 164,
+          "eligible": 158,
+          "discoveries": 1,
+          "winning_trials": 1,
+          "sets_with_discovery": 1
+        },
+        "3001_to_4095": {
+          "requests": 94,
+          "eligible": 84,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        },
+        "4096": {
+          "requests": 42,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        },
+        "missing": {
+          "requests": 0,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "by_profile": {
+        "balanced": {
+          "requests": 100,
+          "eligible": 76,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 58,
+              "eligible": 55,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 28,
+              "eligible": 21,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "4096": {
+              "requests": 14,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "white_end": {
+          "requests": 100,
+          "eligible": 86,
+          "discoveries": 1,
+          "winning_trials": 1,
+          "sets_with_discovery": 1,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 59,
+              "eligible": 59,
+              "discoveries": 1,
+              "winning_trials": 1,
+              "sets_with_discovery": 1
+            },
+            "3001_to_4095": {
+              "requests": 30,
+              "eligible": 27,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "4096": {
+              "requests": 11,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "independent": {
+          "requests": 100,
+          "eligible": 80,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 47,
+              "eligible": 44,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 36,
+              "eligible": 36,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "4096": {
+              "requests": 17,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        }
+      }
+    },
+    "first_nine": {
+      "by_profile": {
+        "balanced": {
+          "requests": 90,
+          "eligible": 70,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        },
+        "white_end": {
+          "requests": 90,
+          "eligible": 77,
+          "discoveries": 1,
+          "winning_trials": 1,
+          "sets_with_discovery": 1
+        },
+        "independent": {
+          "requests": 90,
+          "eligible": 71,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "paired_with_white_end": {
+        "balanced": {
+          "white_only": 1,
+          "other_only": 0,
+          "both": 0,
+          "neither": 29,
+          "ties": 29
+        },
+        "independent": {
+          "white_only": 1,
+          "other_only": 0,
+          "both": 0,
+          "neither": 29,
+          "ties": 29
+        }
+      }
+    }
+  },
+  "pilot": {
+    "sets": 40,
+    "shared_from_another_arm": 78,
+    "execution_differences": 0,
+    "statuses": {
+      "evaluated": 301,
+      "invalid": 89,
+      "failed": 10
+    },
+    "all_ten": {
+      "requests": 400,
+      "eligible": 301,
+      "discoveries": 6,
+      "winning_trials": 8,
+      "sets_with_discovery": 6,
+      "by_length": {
+        "up_to_3000": {
+          "requests": 175,
+          "eligible": 166,
+          "discoveries": 1,
+          "winning_trials": 1,
+          "sets_with_discovery": 1
+        },
+        "3001_to_4095": {
+          "requests": 145,
+          "eligible": 135,
+          "discoveries": 5,
+          "winning_trials": 7,
+          "sets_with_discovery": 5
+        },
+        "4096": {
+          "requests": 80,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        },
+        "missing": {
+          "requests": 0,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "by_profile": {
+        "balanced": {
+          "requests": 136,
+          "eligible": 99,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 70,
+              "eligible": 64,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 40,
+              "eligible": 35,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "4096": {
+              "requests": 26,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "white_end": {
+          "requests": 133,
+          "eligible": 106,
+          "discoveries": 6,
+          "winning_trials": 8,
+          "sets_with_discovery": 6,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 58,
+              "eligible": 57,
+              "discoveries": 1,
+              "winning_trials": 1,
+              "sets_with_discovery": 1
+            },
+            "3001_to_4095": {
+              "requests": 51,
+              "eligible": 49,
+              "discoveries": 5,
+              "winning_trials": 7,
+              "sets_with_discovery": 5
+            },
+            "4096": {
+              "requests": 24,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "independent": {
+          "requests": 131,
+          "eligible": 96,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 47,
+              "eligible": 45,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 54,
+              "eligible": 51,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "4096": {
+              "requests": 30,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        }
+      }
+    },
+    "first_nine": {
+      "by_profile": {
+        "balanced": {
+          "requests": 120,
+          "eligible": 86,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        },
+        "white_end": {
+          "requests": 120,
+          "eligible": 95,
+          "discoveries": 6,
+          "winning_trials": 8,
+          "sets_with_discovery": 6
+        },
+        "independent": {
+          "requests": 120,
+          "eligible": 88,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "paired_with_white_end": {
+        "balanced": {
+          "white_only": 6,
+          "other_only": 0,
+          "both": 0,
+          "neither": 34,
+          "ties": 34
+        },
+        "independent": {
+          "white_only": 6,
+          "other_only": 0,
+          "both": 0,
+          "neither": 34,
+          "ties": 34
+        }
+      }
+    }
+  },
+  "replication": {
+    "sets": 48,
+    "shared_from_another_arm": 72,
+    "execution_differences": 0,
+    "statuses": {
+      "evaluated": 359,
+      "invalid": 107,
+      "failed": 14
+    },
+    "all_ten": {
+      "requests": 480,
+      "eligible": 359,
+      "discoveries": 9,
+      "winning_trials": 11,
+      "sets_with_discovery": 8,
+      "by_length": {
+        "up_to_3000": {
+          "requests": 232,
+          "eligible": 220,
+          "discoveries": 2,
+          "winning_trials": 3,
+          "sets_with_discovery": 2
+        },
+        "3001_to_4095": {
+          "requests": 153,
+          "eligible": 139,
+          "discoveries": 7,
+          "winning_trials": 8,
+          "sets_with_discovery": 6
+        },
+        "4096": {
+          "requests": 95,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        },
+        "missing": {
+          "requests": 0,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "by_profile": {
+        "balanced": {
+          "requests": 156,
+          "eligible": 119,
+          "discoveries": 2,
+          "winning_trials": 2,
+          "sets_with_discovery": 2,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 80,
+              "eligible": 79,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 46,
+              "eligible": 40,
+              "discoveries": 2,
+              "winning_trials": 2,
+              "sets_with_discovery": 2
+            },
+            "4096": {
+              "requests": 30,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "white_end": {
+          "requests": 161,
+          "eligible": 116,
+          "discoveries": 7,
+          "winning_trials": 9,
+          "sets_with_discovery": 7,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 79,
+              "eligible": 71,
+              "discoveries": 2,
+              "winning_trials": 3,
+              "sets_with_discovery": 2
+            },
+            "3001_to_4095": {
+              "requests": 48,
+              "eligible": 45,
+              "discoveries": 5,
+              "winning_trials": 6,
+              "sets_with_discovery": 5
+            },
+            "4096": {
+              "requests": 34,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "independent": {
+          "requests": 163,
+          "eligible": 124,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 73,
+              "eligible": 70,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 59,
+              "eligible": 54,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "4096": {
+              "requests": 31,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        }
+      }
+    },
+    "first_nine": {
+      "by_profile": {
+        "balanced": {
+          "requests": 144,
+          "eligible": 111,
+          "discoveries": 2,
+          "winning_trials": 2,
+          "sets_with_discovery": 2
+        },
+        "white_end": {
+          "requests": 144,
+          "eligible": 106,
+          "discoveries": 6,
+          "winning_trials": 8,
+          "sets_with_discovery": 6
+        },
+        "independent": {
+          "requests": 144,
+          "eligible": 110,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "paired_with_white_end": {
+        "balanced": {
+          "white_only": 5,
+          "other_only": 1,
+          "both": 1,
+          "neither": 41,
+          "ties": 42
+        },
+        "independent": {
+          "white_only": 6,
+          "other_only": 0,
+          "both": 0,
+          "neither": 42,
+          "ties": 42
+        }
+      }
+    }
+  },
+  "inventory": {
+    "sets": 118,
+    "shared_from_another_arm": 219,
+    "execution_differences": 0,
+    "statuses": {
+      "invalid": 249,
+      "evaluated": 902,
+      "failed": 29
+    },
+    "all_ten": {
+      "requests": 1180,
+      "eligible": 902,
+      "discoveries": 16,
+      "winning_trials": 20,
+      "sets_with_discovery": 15,
+      "by_length": {
+        "up_to_3000": {
+          "requests": 571,
+          "eligible": 544,
+          "discoveries": 4,
+          "winning_trials": 5,
+          "sets_with_discovery": 4
+        },
+        "3001_to_4095": {
+          "requests": 392,
+          "eligible": 358,
+          "discoveries": 12,
+          "winning_trials": 15,
+          "sets_with_discovery": 11
+        },
+        "4096": {
+          "requests": 217,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        },
+        "missing": {
+          "requests": 0,
+          "eligible": 0,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "by_profile": {
+        "balanced": {
+          "requests": 392,
+          "eligible": 294,
+          "discoveries": 2,
+          "winning_trials": 2,
+          "sets_with_discovery": 2,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 208,
+              "eligible": 198,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 114,
+              "eligible": 96,
+              "discoveries": 2,
+              "winning_trials": 2,
+              "sets_with_discovery": 2
+            },
+            "4096": {
+              "requests": 70,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "white_end": {
+          "requests": 394,
+          "eligible": 308,
+          "discoveries": 14,
+          "winning_trials": 18,
+          "sets_with_discovery": 14,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 196,
+              "eligible": 187,
+              "discoveries": 4,
+              "winning_trials": 5,
+              "sets_with_discovery": 4
+            },
+            "3001_to_4095": {
+              "requests": 129,
+              "eligible": 121,
+              "discoveries": 10,
+              "winning_trials": 13,
+              "sets_with_discovery": 10
+            },
+            "4096": {
+              "requests": 69,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        },
+        "independent": {
+          "requests": 394,
+          "eligible": 300,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0,
+          "by_length": {
+            "up_to_3000": {
+              "requests": 167,
+              "eligible": 159,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "3001_to_4095": {
+              "requests": 149,
+              "eligible": 141,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "4096": {
+              "requests": 78,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            },
+            "missing": {
+              "requests": 0,
+              "eligible": 0,
+              "discoveries": 0,
+              "winning_trials": 0,
+              "sets_with_discovery": 0
+            }
+          }
+        }
+      }
+    },
+    "first_nine": {
+      "by_profile": {
+        "balanced": {
+          "requests": 354,
+          "eligible": 267,
+          "discoveries": 2,
+          "winning_trials": 2,
+          "sets_with_discovery": 2
+        },
+        "white_end": {
+          "requests": 354,
+          "eligible": 278,
+          "discoveries": 13,
+          "winning_trials": 17,
+          "sets_with_discovery": 13
+        },
+        "independent": {
+          "requests": 354,
+          "eligible": 269,
+          "discoveries": 0,
+          "winning_trials": 0,
+          "sets_with_discovery": 0
+        }
+      },
+      "paired_with_white_end": {
+        "balanced": {
+          "white_only": 12,
+          "other_only": 1,
+          "both": 1,
+          "neither": 104,
+          "ties": 105
+        },
+        "independent": {
+          "white_only": 13,
+          "other_only": 0,
+          "both": 0,
+          "neither": 105,
+          "ties": 105
+        }
+      }
+    }
+  }
+}

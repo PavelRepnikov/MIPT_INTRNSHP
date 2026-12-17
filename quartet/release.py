@@ -21,6 +21,7 @@ from . import (
     motion,
     movies,
     overlap,
+    prompt_audit,
     protocol,
     recount,
     regroup,
@@ -235,6 +236,7 @@ def portable(root):
     counts["possible_quartets"] = regroup.verify(root)["replication"]["primary"]["possible_groups"]
     counts["placement_traces"] = motion.verify(flat, root / "motion")["replayed"]
     counts["full_program_requests"] = drafting.verify(flat)["paid"]
+    counts["archived_drafts"] = prompt_audit.verify(root)["inventory"]["all_ten"]["requests"]
     historical = calibrate.calculate(root.parent / "wrist")
     require(
         historical == json.loads((root / "calibration/summary.json").read_text()), "calibration"
