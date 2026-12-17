@@ -207,37 +207,56 @@ def progress(rows):
 def effort(rows):
     fig = Figure(figsize=(WIDTH, 2.01))
     values = progress(rows)
-    ymax = max(0.2, max(r["best"] for r in values.values()) * 1.25)
+    series = [
+        ("baseline", "best", "o", "-", GREEN, "Best insertion rate"),
+        ("parent_faults", "faults", "s", "--", RUST, "Faults after gate"),
+    ]
+    if any(v["best"] != v["guarded"] for v in values.values()):
+        series.append(("baseline", "guarded", "^", ":", BLUE, "Used insertion rate"))
+    parent = {r["slot"]: int(r["challenge_faults"]) for r in rows if r["arm"] == "parent"}
     for i, (name, arm) in enumerate(zip(NAMES, p.ARMS, strict=True)):
         ax = fig.add_axes((0.082 + i * 0.309, 0.241, 0.262, 0.543))
         r = values[arm]
-        ax.set_title(name, fontsize=8.2, weight="bold", loc="left", pad=6)
-        for label, marker, style, col in (("best", "o", "-", BLUE), ("guarded", "s", "--", GREEN)):
-            ax.plot(
-                [8, 16],
-                [r["baseline"], r[label]],
-                marker=marker,
-                ms=5 if label == "best" else 3.2,
-                color=col,
-                ls=style,
-                lw=1.2,
-                mfc="white" if label == "best" else col,
+        n = 8 * len(parent)
+        r["parent_faults"] = 100 * sum(parent.values()) / n
+        r["faults"] = (
+            100
+            * sum(
+                int(t["challenge_faults"]) if t["gate"] == "adopt" else parent[t["slot"]]
+                for t in rows
+                if t["arm"] == arm
             )
-        ax.set(xlim=(6.3, 17.7), ylim=(0, ymax), xticks=[8, 16], xticklabels=["8", "16"])
+            / n
+        )
+        require(r["faults"] <= r["parent_faults"], "fault gate")
+        ax.set_title(name, fontsize=8.2, weight="bold", loc="left", pad=6)
+        for initial, end, marker, style, col, _ in series:
+            ax.plot([8, 16], [r[initial], r[end]], marker=marker, ms=4, color=col, ls=style, lw=1.2)
+        for x, y in [(8, r["parent_faults"]), (16, r["faults"])]:
+            if 12 < y < 88:
+                ax.annotate(
+                    f"{y:.1f}",
+                    (x, y),
+                    xytext=(0, 5),
+                    textcoords="offset points",
+                    ha="center",
+                    color=RUST,
+                    fontsize=7,
+                )
+        ax.set(xlim=(6.3, 17.7), ylim=(-6, 102), xticks=[8, 16], yticks=[0, 25, 50, 75, 100])
         ax.tick_params(length=0, pad=3, labelsize=7)
-        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
         ax.grid(axis="y", lw=0.45, color=LINE)
         if i == 0:
-            ax.set_ylabel("Challenge wins (%)")
+            ax.set_ylabel("Challenge episodes (%)")
         if i == 1:
             ax.set_xlabel("Reserved simulator positions per parent", labelpad=2.3)
     fig.legend(
         handles=[
-            Line2D([], [], marker="o", color=BLUE, mfc="white", lw=1, ms=4, label="Best observed"),
-            Line2D([], [], marker="s", ls="--", color=GREEN, lw=1, ms=3, label="Used after gate"),
+            Line2D([], [], marker=marker, ls=style, color=col, lw=1, ms=4, label=title)
+            for _, _, marker, style, col, title in series
         ],
         frameon=False,
-        ncol=2,
+        ncol=len(series),
         loc="upper right",
         bbox_to_anchor=(0.992, 1.025),
         fontsize=7,
