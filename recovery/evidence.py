@@ -6,6 +6,8 @@ import json
 import re
 import tarfile
 import tempfile
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 from evaluator import simulator as sim
@@ -39,8 +41,9 @@ def allowed(stage, name):
     return bool(re.fullmatch(rf"{job}/(?:[0-9]+\.json|{item})", name))
 
 
-def paths(root, stage):
-    if stage == "survey":
+def paths(root, stage, *, schema=None):
+    schema = schema or RECOVERY
+    if stage == schema.stages[0]:
         yield "manifest.json"
     for base in (root / stage, root / "dispatch" / stage):
         require(
@@ -52,7 +55,7 @@ def paths(root, stage):
             if path.is_dir() or path.suffix == ".tmp":
                 continue
             name = path.relative_to(root).as_posix()
-            require(path.is_file() and allowed(stage, name), "journal record " + name)
+            require(path.is_file() and schema.allowed(stage, name), "journal record " + name)
             yield name
 
 
@@ -79,9 +82,22 @@ def binding(stage, receipts):
     }
 
 
-def pack(stage, *, root=p.ROOT, directory=DIRECTORY, receipts=p.HERE):
+@dataclass(frozen=True)
+class ArchiveSchema:
+    """Share the tar reader while keeping each study's accepted files and seals separate."""
+
+    stages: tuple[str, ...]
+    allowed: Callable[[str, str], bool]
+    binding: Callable[[str, Path], dict]
+
+
+RECOVERY = ArchiveSchema(p.STAGES, allowed, binding)
+
+
+def pack(stage, *, root=p.ROOT, directory=DIRECTORY, receipts=p.HERE, schema=RECOVERY):
     """Write a stage index last. Do not mix existing or in-progress parts."""
-    identity = binding(stage, receipts)
+    require(stage in schema.stages, "known stage")
+    identity = schema.binding(stage, receipts)
     require(not directory.is_symlink(), "archive path")
     directory.mkdir(exist_ok=True, parents=True)
     require(
@@ -93,7 +109,7 @@ def pack(stage, *, root=p.ROOT, directory=DIRECTORY, receipts=p.HERE):
     with tempfile.TemporaryDirectory(dir=directory) as tmp:
         tmp = Path(tmp)
         batch, parts, size = [], [], 0
-        for name in sorted(paths(root, stage), key=bundle._key):
+        for name in sorted(paths(root, stage, schema=schema), key=bundle._key):
             size += (root / name).stat().st_size
             batch.append(name)
             if size >= bundle.BATCH:
@@ -110,7 +126,7 @@ def pack(stage, *, root=p.ROOT, directory=DIRECTORY, receipts=p.HERE):
     return bundle._totals(parts)
 
 
-def _members(directory, stage, part, seen, out, against, required):
+def _members(directory, stage, part, seen, out, against, required, schema):
     path = directory / part["name"]
     require(
         not path.is_symlink()
@@ -128,7 +144,7 @@ def _members(directory, stage, part, seen, out, against, required):
             require(
                 info.type == tarfile.REGTYPE
                 and 0 < info.size <= bundle.MAX_FILE
-                and allowed(stage, name)
+                and schema.allowed(stage, name)
                 and name not in seen
                 and len(seen) < bundle.MAX_FILES,
                 "archive member " + name,
@@ -163,12 +179,15 @@ def _members(directory, stage, part, seen, out, against, required):
     )
 
 
-def verify(*, directory=DIRECTORY, stages=p.STAGES, receipts=p.HERE, against=None, _out=None):
+def verify(
+    *, directory=DIRECTORY, stages=None, receipts=p.HERE, against=None, _out=None, schema=RECOVERY
+):
     """Bind the byte stream to the published receipts. Audit the restored decisions separately."""
     require(not directory.is_symlink() and directory.is_dir(), "archive directory")
     totals, size = {}, 0
-    for stage in stages:
-        identity = binding(stage, receipts)
+    for stage in schema.stages if stages is None else stages:
+        require(stage in schema.stages, "known stage")
+        identity = schema.binding(stage, receipts)
         path = directory / f"{stage}.json"
         require(not path.is_symlink() and path.stat().st_size <= bundle.MAX_FILE, "archive index")
         index = logs.read(path)
@@ -181,28 +200,28 @@ def verify(*, directory=DIRECTORY, stages=p.STAGES, receipts=p.HERE, against=Non
             "archive parts",
         )
         required = {f"{stage}/seal.json": identity["seal"]}
-        if stage == "survey":
+        if stage == schema.stages[0]:
             required["manifest.json"] = identity["manifest"]
         seen = set()
         for part in parts:
             size += part["bytes"]
             require(part["bytes"] > 0 and size <= bundle.MAX_RAW, "archive size")
-            _members(directory, stage, part, seen, _out, against, required)
+            _members(directory, stage, part, seen, _out, against, required, schema)
         require(required.keys() <= seen, "stage seal coverage")
         if against:
-            require(seen == set(paths(against, stage)), "journal coverage")
+            require(seen == set(paths(against, stage, schema=schema)), "journal coverage")
         totals[stage] = bundle._totals(parts)
     return totals
 
 
-def restore(destination, *, directory=DIRECTORY, receipts=p.HERE):
+def restore(destination, *, directory=DIRECTORY, receipts=p.HERE, schema=RECOVERY):
     """Only materialize regular files in a private staging tree, then publish the whole tree."""
     if destination.exists() or destination.is_symlink():
         raise FileExistsError("Use a fresh destination")
     destination.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         staged = Path(tmp) / "journal"
-        totals = verify(directory=directory, receipts=receipts, _out=staged)
+        totals = verify(directory=directory, receipts=receipts, _out=staged, schema=schema)
         if destination.exists() or destination.is_symlink():
             raise FileExistsError("The destination already exists")
         staged.rename(destination)
