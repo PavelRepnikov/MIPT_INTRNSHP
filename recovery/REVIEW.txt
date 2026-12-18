@@ -91,8 +91,14 @@ primary repair uses the generated perception change and leaves the other
 three original functions intact. PLAN.md gives the pass condition.
 
     python3 -I -S confirmation/check.py
+    python3 -I -S confirmation/trajectories.py
 
 The checker compares the exact source bytes, assignments, reset and motion
 digests and outcomes. Only the fresh results enter its decision. Keep
 confirmation/videos/ in place to play the four-program clips in index.html.
 At a shared frame time, a held frame indicates that a program has ended.
+
+The trajectory check selects all starts where the perception edit gained or
+lost an insertion. It verifies all four original execution records on each
+of these starts against the full table and compares commands, physical state
+hashes and the recorded first events. The extract was made after analysis.
