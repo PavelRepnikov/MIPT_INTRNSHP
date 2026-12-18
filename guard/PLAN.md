@@ -45,7 +45,7 @@ The census is fixed at commit `f2e247deee69d028f40345b85f1d35be5cce67ce`. Use th
 * Allocation replication. Use all search, validation and assessment rows in the episode table.
 * Failure experiment. Use all drafts and direct revisions on the diagnostic and assessment tables. Include their exact bytes if encountered again in the 64-start phase table. Exclude new hybrids, transferred functions and the fixed-case replication.
 
-Our exploratory scan found 31, 59, 23 and 11 unique winners respectively. Store their validated source bytes, provenance and digest. Require the total to match. Reserve the entire family of draft 170 for Experiment 1, leaving 123 potential parents. A family is a single originating study and search seed, or one original draft slot in the failure experiment. Copies across methods and different revisions of the same draft can be related. Report family sensitivity.
+Our exploratory scan found 31, 59, 23 and 11 unique winners respectively. Store their validated source bytes, provenance and digest. Require the total to match. Reserve the entire family of draft 170 for Experiment 1, leaving 122 potential parents. A pre-collection address check corrected the initial count of 123. Both the original and its direct context revision had a win in the 64-start table. A family is a single originating study and search seed, or one original draft slot in the failure experiment. Copies across methods and different revisions of the same draft can be related. Report family sensitivity.
 
 ### Challenges and eligibility
 
