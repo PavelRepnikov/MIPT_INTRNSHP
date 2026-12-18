@@ -1,0 +1,61 @@
+{
+  "stages": {
+    "test": {
+      "executions_reserved": 8192,
+      "executions_completed": 8192,
+      "actions": 796497,
+      "elapsed_s_sum": 10624.296203512582,
+      "comparisons": 8192,
+      "classifications": {
+        "exact": 8192
+      },
+      "native_changed": 0,
+      "unique_native_changed": 0,
+      "original_only_wins": 0,
+      "repeat_only_wins": 0,
+      "changed": {
+        "actions": 0,
+        "state_hashes": 0,
+        "milestones": 0,
+        "reset_sensor_hash": 0,
+        "outcome": 0
+      },
+      "timing": {
+        "active_s": 2938.4529883540235,
+        "running": false,
+        "partial": false
+      },
+      "sha256": "67c1e38b9992ebb9adeb95900980523b5d941e8e8c86d837f37a35c742f22b3a"
+    }
+  },
+  "paired_outcomes": {
+    "subset": {
+      "paired": 2048,
+      "wins": 16,
+      "faults": 0,
+      "lost": 1,
+      "converted": 2
+    },
+    "full": {
+      "paired": 2048,
+      "wins": 8,
+      "faults": 0,
+      "lost": 11,
+      "converted": 0
+    },
+    "other": {
+      "paired": 2048,
+      "wins": 6,
+      "faults": 0,
+      "lost": 13,
+      "converted": 0
+    },
+    "parent": {
+      "paired": 2048,
+      "wins": 15,
+      "faults": 296,
+      "lost": 0,
+      "converted": 0
+    }
+  }
+}
