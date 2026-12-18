@@ -44,6 +44,7 @@ uv run --locked --offline python -m recovery audit test
 uv run --locked --offline python -m recovery.export --verify
 uv run --locked --offline python -m recovery.locations --verify
 uv run --locked --offline python -m recovery.replay verify
+uv run --locked --offline python -m recovery.geometry --verify
 uv run --locked --offline python -m recovery.movies --verify
 uv run --locked --offline python -m recovery.view --verify
 uv run --locked --offline python -m pytest -q tests/test_recovery*.py
@@ -64,6 +65,21 @@ uv run --locked --offline python -m recovery.replay verify --output runs/my-repa
 ```
 
 Reuse the same cache and worker count if interrupted. An uncertain attempt stays missing. The save operation needs a new output directory. Review `summary.json` and `comparisons.csv` there. Each repeat checks all matching originals, and a fallback uses the repeated parent once. See [the replay specification](REPLAY.md) for what counts as an exact match.
+
+## Recheck approach distances
+
+The [post-result measurement](GEOMETRY.md) covers every observed parent fault that a deployed revision cleared, every original native success and the corresponding parent attempts. It uses stored commands only. The CPU verification command above checks each stored position series against the sealed episode identity and the times of the aperture milestone and native success. It reconstructs the pairing, equal-command comparisons and distance tables.
+
+To reconstruct the coordinates in the simulator, restore the study and run a separate action replay on an idle GPU. Use the same environment variables as for the independent repeat.
+
+```sh
+uv run --locked --offline python -m recovery.geometry --workers 4 --cache runs/my-approach-cache --output runs/my-approach
+cmp recovery/geometry/episodes.csv runs/my-approach/episodes.csv
+cmp recovery/geometry/pairs.csv runs/my-approach/pairs.csv
+cmp recovery/geometry/trajectories.json.xz runs/my-approach/trajectories.json.xz
+```
+
+Each playback checks the reset observation, actions, state hashes and termination of the original record. The episode and pair tables use millimetres. The position series stores metres. The replay clock is separate.
 
 ## Rebuild the report and review ZIP
 

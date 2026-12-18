@@ -51,3 +51,10 @@ in subsets/results/intervals.json are descriptive.
 
 The second command uses NumPy. Both checks use the files from the original
 comparison. Keep the two folders together.
+
+The geometry folder in the combined package gives a post-result measurement.
+It covers all fault-to-clean transitions in the original comparison and every
+recorded insertion. Distances are from the peg head to the native success set
+in millimetres. The matched distance uses only the first K commands of the
+revision, where K is the parent's number of accepted commands. Empty prefixes
+have no such distance. See recovery/GEOMETRY.md in the Git checkout.

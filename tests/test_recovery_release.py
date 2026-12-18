@@ -41,6 +41,9 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(name)
     (folder / "subsets" / ".env").write_text("private")
+    (folder / "geometry").mkdir()
+    for name in ("summary.json", "episodes.csv", "pairs.csv"):
+        (folder / "geometry" / name).write_text(name)
     c = tmp_path / "both.zip"
     release.review(c, subsets=True)
     with zipfile.ZipFile(c) as z:
