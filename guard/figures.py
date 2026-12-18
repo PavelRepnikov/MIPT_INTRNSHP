@@ -68,7 +68,7 @@ def pipeline(budget):
     text(42, 33, "123 programs", bold=True, color=INK)
     text(42, 63, "Repeat a win\nand try seven\nnew challenges")
     text(42, 98, f"{budget['selected']} selected", bold=True, color=INK)
-    text(42, 119, "Win and an error\non a missing fit")
+    text(42, 119, "Win plus error\nwhen fit absent")
     for y, h, shade, ink, name, note in [
         (17, 76, "#f8e9df", RUST, "4 Open calls", "Propose an edit\nfor all starts"),
         (100, 38, "#dff1ea", GREEN, "4 Focused calls", "Missing only"),
@@ -144,13 +144,91 @@ def progress(curve):
         ax.yaxis.set_major_locator(MaxNLocator(integer=True, nbins=5, min_n_ticks=2))
         ax.grid(axis="y", color=LINE, lw=0.6)
         ax.margins(y=0.16)
+        if item == "wins":
+            ax.set_ylim(0, 1.18 * max([1, *(r[item] for r in curve)]))
+            wins = {r[item] for r in curve}
+            if len(wins) == 1 and not any(r["newly_inserted"] for r in curve):
+                ax.text(
+                    0.5,
+                    0.52,
+                    f"All three rules kept the same {wins.pop()} wins",
+                    transform=ax.transAxes,
+                    ha="center",
+                    va="center",
+                    color=INK,
+                    fontsize=7.6,
+                    bbox={"facecolor": "white", "lw": 0, "pad": 2.5},
+                )
     fig.legend(
         handles=legend,
         loc="upper center",
         ncol=3,
         frameon=False,
-        bbox_to_anchor=(0.5, 1.06),
+        bbox_to_anchor=(0.5, 1.008),
         columnspacing=2,
         fontsize=7.5,
+    )
+    return fig
+
+
+def contrasts(estimates):
+    """The three component rows add to the first. Each endpoint has its own units."""
+    fig = Figure(figsize=(WIDTH, 1.83))
+    axes = fig.subplots(1, 2)
+    fig.subplots_adjust(left=0.246, right=0.907, bottom=0.26, top=0.79, wspace=0.49)
+    labels = [
+        ("focused-open", "Focused − Open"),
+        ("post-open", "Post − Open"),
+        ("wrapped-post", "Wrapped − Post"),
+        ("focused-wrapped", "Focused − Wrapped"),
+    ]
+    for ax, kind, title in zip(
+        axes, ("success", "faults"), ("Insertions  ·  pp", "Controller faults  ·  pp"), strict=True
+    ):
+        ax.set_title(title, fontsize=8.6, fontweight="bold", loc="left", pad=6)
+        ax.set_ylim(len(labels) - 0.51, -0.51)
+        ax.set_yticks(range(len(labels)), [label for _, label in labels] if ax is axes[0] else [])
+        if ax is axes[0]:
+            ax.get_yticklabels()[0].set_fontweight("bold")
+        ax.tick_params(length=0, pad=5, labelsize=7.4)
+        ax.tick_params(axis="x", labelcolor=SLATE)
+        ax.tick_params(axis="y", labelcolor=INK)
+        ax.axvline(0, color=SLATE, lw=0.7)
+        if kind == "success":
+            ax.axvline(0.50, color=BLUE, lw=0.85, ls=(0, (3, 2)))
+        ax.axhline(0.5, color=LINE, lw=0.8)
+        ax.grid(axis="x", color=LINE, lw=0.5)
+        for i, (key, _) in enumerate(labels):
+            item = estimates[kind][key]
+            mid = item["effect_pp"]
+            shade = GREEN if not i else SLATE
+            if (limits := item["crossed_95_pp"]) is not None:
+                ax.plot(limits, [i, i], color=shade, lw=1.3, solid_capstyle="round")
+            ax.plot(
+                mid,
+                i,
+                marker="D" if not i else "o",
+                ms=4.4 if not i else 3.6,
+                mew=0,
+                color=shade,
+                ls="none",
+            )
+            label = f"{mid:+.3f}" if mid else "0"
+            ax.text(
+                1.05,
+                i,
+                label.replace("-", "−"),
+                transform=ax.get_yaxis_transform(),
+                fontsize=7.4,
+                ha="left",
+                va="center",
+                color=shade,
+                weight="bold" if not i else "regular",
+            )
+        ax.margins(x=0.105)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5, min_n_ticks=3))
+    fig.text(0.246, 0.04, "Higher favors first method", fontsize=7.4, color=SLATE)
+    fig.text(
+        axes[1].get_position().x0, 0.04, "Lower favors first method", fontsize=7.4, color=SLATE
     )
     return fig
