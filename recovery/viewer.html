@@ -98,6 +98,13 @@ pre mark{display:block;background:var(--peach);color:var(--red)}
 #clips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 #clips button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-radius:9px}
+#case-video{aspect-ratio:1536/1248;max-width:860px;margin:16px auto 0}
+#case-score{font-weight:550}
+#case-events{margin-top:24px}
+#case-events select{width:13.6em}
+#case-example{margin-bottom:20px}
+#case-source pre{max-height:30em}
+#case-explanation{max-width:85ch}
 .options{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:8px}
 .options label{font:500 .92rem var(--mono);cursor:pointer;min-height:44px}
 .options label:has(input:checked){color:var(--blue);text-decoration:underline;text-underline-offset:.35em}
@@ -150,7 +157,7 @@ nav>div{display:flex;flex-wrap:wrap;row-gap:10px}
 <div id="demo" hidden>Rehearsal with archived examples · No live estimates</div>
 <nav aria-label="Report">
   <strong><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 10h13v6H1zM19 5h6v16h-6zM16 13h6"/></svg> ManiSkill · Peg insertion</strong>
-  <div><a href="#overview">Results</a><a href="#inspect">Programs</a><a id="media-link" href="#replays">Replays</a><a id="subsets-link" href="#subsets">Functions</a><a id="preserve-link" href="#preserve">Preservation</a><a href="#method">Method</a></div>
+  <div><a href="#overview">Results</a><a href="#inspect">Programs</a><a id="media-link" href="#replays">Replays</a><a id="subsets-link" href="#subsets">Functions</a><a id="case-link" href="#case">Fixed repair</a><a id="preserve-link" href="#preserve">Preservation</a><a href="#method">Method</a></div>
 </nav>
 <main>
 <header>
@@ -277,6 +284,48 @@ nav>div{display:flex;flex-wrap:wrap;row-gap:10px}
  <table class="wide" id="phase-fresh" aria-label="Fresh results under each phase selection rule"></table>
  <p class="note" id="phase-notes"></p>
  <p class="note"><strong>Full</strong> tests the complete revision. <strong>Site</strong> tests just the function reporting the error. <strong>Other</strong> takes all changes outside it. <strong>Subset</strong> tries every combination. Among those that pass the gate it favors more insertions, fewer faults and then fewer changes. Every rule keeps the parent when no candidate passes.</p>
+</section>
+<section id="case" hidden>
+ <div class="eyebrow">Draft 170 · One fixed repair</div>
+ <h2>Did the successful motion survive?</h2>
+ <p class="note" id="case-explanation">On the 64 layouts above, two original programs both inserted the peg and raised exceptions. Only draft 170 kept a win and cleared every fault with a selected change. Its original transport function read <code>mem['target0']</code> when the key was absent. The generated perception change supplies a fallback. We froze it and three comparison programs before running a separate test on 2,048 new layouts.</p>
+ <div class="row padded">
+  <h3>Results on matching layouts</h3>
+  <div class="switch" id="case-basis" role="group" aria-label="Fixed program assessment">
+   <button data-key="replication" aria-pressed="true">2,048 new starts</button>
+   <button data-key="discovery" aria-pressed="false">64 earlier starts</button>
+  </div>
+ </div>
+ <p class="note" id="case-score" aria-live="polite"></p>
+ <table class="wide" id="case-table" aria-label="Matched results for four fixed programs"></table>
+ <p class="note" id="case-meaning"></p>
+ <p class="sub" id="case-uncertainty"></p>
+ <details id="case-source">
+  <summary>Compare the two perception functions</summary>
+  <p class="note">The original only tries the square opening estimate when a target is already present. The revision tries it when a target is missing, then falls back to the face or peg pose. It also changes how it initializes the grasp. The other three functions retain their original definitions in the perception-only candidate.</p>
+  <div class="columns padded">
+   <div><h3>Original perception</h3><pre id="case-before"></pre></div>
+   <div><h3>Revised perception</h3><pre id="case-after"></pre></div>
+  </div>
+ </details>
+ <div class="row" id="case-events">
+  <h3>Inspect the motions</h3>
+  <div class="controls">
+   <label>Show <select id="case-filter">
+    <option value="videos">Recorded examples</option>
+    <option value="wins">Original win</option>
+    <option value="faults">Original fault</option>
+    <option value="lost">Lost win</option>
+    <option value="added">New win</option>
+    <option value="all">All layouts</option>
+   </select></label>
+   <label>Start <select id="case-start"></select></label>
+  </div>
+ </div>
+ <p class="note" id="case-caption" aria-live="polite"></p>
+ <video id="case-video" controls muted playsinline preload="none" aria-label="Original and perception only above, full revision and all except transport below"></video>
+ <table class="wide" id="case-example" aria-label="Motion on the selected start"></table>
+ <p class="sub">Lost and new wins compare perception only with the original. Matching a motion requires identical commands and state hashes. A continuation follows the entire nonempty original motion, then adds commands. Video examples show the first eligible start for each event at 20 commands per second. A held frame marks a finished program.</p>
 </section>
 <section id="preserve" hidden>
  <div class="eyebrow">Separate experiment · two earlier programs</div>
@@ -580,6 +629,74 @@ D.clips.forEach((c,i)=>{
  const b=el("button",names[c.arm]+" · "+c.pair+" / "+c.index);b.onclick=()=>showClip(i);$("clips").append(b);
 });
 if(D.clips.length)showClip(position("clip",D.clips.length));
+$("case-link").hidden=!D.caseStudy;
+if(D.caseStudy){
+ $("case").hidden=false;
+ const terms={parent:"Original",subset:"Perception only",full:"Full revision",other:"All except transport"};
+ const ids=Object.keys(terms), input=$("case-filter"), selector=$("case-start"), video=$("case-video");
+ let sample;
+ const status={identical:"Identical",continued:"Continued",different:"Different",missing:"No comparison"};
+ const wilson=v=>v?v.map(x=>x.toFixed(2)+"%").join(" to "):"no eligible starts";
+ const countOf=(a,b)=>fmt(a)+" of "+fmt(b);
+ function describe(){
+  const index=Number(selector.value), clip=sample.videos[index];
+  video.hidden=!clip;
+  video.pause();
+  if(clip)video.src="confirmation/videos/"+clip.file;
+  else if(video.hasAttribute("src")){video.removeAttribute("src");video.load()}
+  $("case-example").hidden=!index;
+  if(!index){text("case-caption","No matching layouts in this panel.");return}
+  const [seed,item]=sample.episodes[index-1];
+  text("case-caption","Start "+fmt(index)+" · Seed "+seed+(clip?" · Video of "+clip.reasons.join(" and "):" · Measurements only"));
+  const rows=ids.map(k=>{
+    const [result,n,issue,line,match]=item[k];
+    const label=issue?(issue+(line?" at line "+line:"")):labels[result];
+    return [terms[k],label,n,k==="parent"?"Reference":status[match]];
+  });
+  table("case-example",["Program","Outcome","Commands","Motion vs original"],rows,terms.subset);
+ }
+ function options(){
+  const filters={
+   videos:(_,i)=>sample.videos[i],wins:r=>r.parent[0]==="success",faults:r=>fault(r.parent[0]),
+   lost:r=>r.parent[0]==="success"&&r.subset[0]!=="success"&&!gap(r.subset[0]),
+   added:r=>r.parent[0]!=="success"&&r.subset[0]==="success"&&!gap(r.parent[0]),
+   all:()=>true
+  };
+  const keep=selector.value,items=[];
+  sample.episodes.forEach(([seed,r],j)=>{
+   if(!filters[input.value](r,j+1))return;
+   const o=el("option",fmt(j+1)+" · "+seed);o.value=String(j+1);items.push(o);
+  });
+  selector.replaceChildren(...items);selector.disabled=!items.length;
+  if(items.some(o=>o.value===keep))selector.value=keep;
+  describe();
+ }
+ function display(mode){
+  sample=D.caseStudy[mode];
+  const rows=ids.map(k=>{
+   const r=sample.results[k],base=k==="parent";
+   return [terms[k],fmt(r.observed),fmt(r.wins),fmt(r.faults),base?null:fmt(r.kept),base?null:fmt(r.lost),
+    base?null:fmt(r.gained),base?null:fmt(r.cleared),base?null:fmt(r.new_faults),base?null:fmt(r.fault_to_win)];
+  });
+  table("case-table",["Program","Paired","Wins","Faults","Kept","Lost","Gained","Cleared","New faults","Fault to win"],rows,terms.subset);
+  const a=sample.results.subset;
+  const decision=a.complete_repair==null?"Could not assess the repair.":a.complete_repair?"The repair passed.":"The repair failed.";
+  const title=mode==="discovery"?"These earlier results motivated the test.":decision;
+  text("case-score",title+" To pass on the new starts, perception only had to keep every original insertion and end with zero controller faults. The original had to demonstrate both an insertion and the missing-key error.");
+  text("case-meaning","The perception change kept "+countOf(a.kept,a.original_wins)+" original wins, with "+fmt(a.kept_identical)+" exact motion matches. It cleared "+countOf(a.cleared,a.original_faults)+" original faults and continued "+fmt(a.continued)+" of those motions. "+fmt(a.fault_to_win)+" faults became insertions. "+fmt(a.incomplete)+" pairs were incomplete.");
+  text("case-uncertainty",mode==="discovery"?"We set aside all 64 starts when testing the fixed repair.":"Descriptive 95% Wilson intervals for this fixed change · Fault rate "+wilson(a.faults_wilson_95_pct)+" · Retention "+wilson(a.kept_wilson_95_pct)+" · Conversion "+wilson(a.fault_to_win_wilson_95_pct)+".");
+  input.value=Object.keys(sample.videos).length?"videos":"all";
+  selector.replaceChildren();
+  options();
+ }
+ input.onchange=options;selector.onchange=describe;
+ $("case-source").ontoggle=()=>{
+  if(!$("case-source").open)return;
+  sourceLines("case-before",D.caseStudy.perception.parent,new Set([38,39,40,41]));
+  sourceLines("case-after",D.caseStudy.perception.subset,new Set([21,22,23,24,25,26,27,28,29,30,31,32,33]));
+ };
+ controls("case-basis","replication",display);
+}
 $("preserve-link").hidden=!D.preservation;
 if(D.preservation){
  $("preserve").hidden=false;

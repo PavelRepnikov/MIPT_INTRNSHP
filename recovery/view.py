@@ -16,6 +16,7 @@ from search import logs
 
 from . import check, panels
 from . import protocol as p
+from .confirmation import view as case_view
 from .protocol import require
 from .subsets import view as phase_view
 from .transfer import view as transfer_view
@@ -157,6 +158,7 @@ def data(root=p.ROOT, *, results=None, demo=False):
         "clips": clips,
         "repeat": repeat,
         "interventions": None if demo else phase_view.payload(),
+        "caseStudy": None if demo else case_view.payload(),
         "preservation": None if demo else transfer_view.payload(),
         "pairs": sorted(pairs.values(), key=lambda r: r["pair"]),
         "layouts": cameras_by_scene,
