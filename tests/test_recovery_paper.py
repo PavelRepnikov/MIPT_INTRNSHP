@@ -169,3 +169,18 @@ def test_case_decision_uses_only_the_new_panel_and_separates_retention_from_conv
     assert r"\newcommand{\CaseDecision}{could not be assessed}" in paper.case_values(
         discovery, result, repeat
     )
+
+
+def test_distance_rows_use_the_same_starts_for_both_comparisons():
+    import pytest
+
+    counts = {
+        "matched": {"closer": 1, "tied": 2, "farther": 8},
+        "complete": {"closer": 7, "tied": 4, "farther": 0},
+    }
+    groups = {key: {"all": counts} for key in check.ARMS}
+    result = paper.distance_values(groups)
+    assert "Ordinary & 11 & 1 / 2 / 8 & 7 / 4 / 0" in result
+    counts["matched"]["closer"] += 1
+    with pytest.raises(ValueError, match="distance counts"):
+        paper.distance_values(groups)
