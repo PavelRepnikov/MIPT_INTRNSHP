@@ -9,7 +9,7 @@ from pathlib import Path
 from recovery.view import cameras
 from report import standalone
 
-from . import check, details, planning
+from . import check, details, exposure, planning
 from .case import design as case
 from .evidence import STUDIES
 from .scoring import GAP, WIN, motion, require
@@ -194,7 +194,7 @@ def payload(d):
     distances = defaultdict(dict)
     for r in check.table(base / "approach/episodes.csv.xz"):
         if r["nearest_mm"]:
-            distances[int(r["slot"]), r["role"]][r["index"]] = round(float(r["nearest_mm"]), 3)
+            distances[int(r["slot"]), r["role"]][r["index"]] = float(r["nearest_mm"])
     groups = []
     for slot, roles in details.assessed(base):
         groups.append(
@@ -226,6 +226,7 @@ def build(output=OUTPUT, *, verify=False):
         check.verify(d.HERE)
     data = {name: payload(d) for name, d in STUDIES.items()}
     data["progress"] = details.verify()
+    data["exposure"] = exposure.describe()
     html = standalone.page(VIEWER.read_text(), data)
     if verify:
         require(output.read_bytes() == html.encode(), "viewer reproduction")
