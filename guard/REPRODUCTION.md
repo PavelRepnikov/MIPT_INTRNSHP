@@ -1,0 +1,99 @@
+# Reproduce branch-restricted autonomous repair
+
+Start in the repository root. Read the [plan](PLAN.md), [population correction](CENSUS.md) and [additional diagnostic questions](DIAGNOSTICS.md) before interpreting the comparisons. The fixed edit and new proposals have entirely separate registrations, samples and results.
+
+## Verify the numbers without simulation
+
+Use Python 3.12. The following commands need only the standard library. The first pair reconstructs the registered scores from compact per-execution tables. The last two stream the complete archives without extracting them. They compare the published program bytes, model records, reset frames, actions, state hashes and worker outputs with the original ordered journals. Neither checker executes a generated program.
+
+```sh
+python3 -S -m guard.check case
+python3 -S -m guard.check main
+python3 -S -m guard.details
+python3 -S -m guard.trajectory case
+python3 -S -m guard.trajectory main
+python3 -S -m guard.rawcheck case
+python3 -S -m guard.rawcheck main
+```
+
+The [compact checker](check.py) also matches Open and Focused request bodies after removing the two declared scope instructions. It reconstructs the source inserted behind the guard, checks the gate against each individual diagnostic win, accounts for missing positions and confirms the assigned policy hashes. Identical policies in the same assignment share a single observation. The [independent calculation](independent.py) joins the assignment table to the test records by policy and seed, then includes the zero-effect parent swaps when counting the randomization tail. The fraction must equal the registered calculation that cancels them.
+
+Use `python3 -m guard.check main --intervals` with NumPy installed to recompute the 10,000 draws twice. The second implementation weights parents and layouts by their draw counts. It uses a different batch size. Without this option the check still reconstructs point estimates, exact probabilities, sensitivity analyses and missing-outcome bounds. Fixed-case Wilson intervals use the standard library in either mode.
+
+## Audit the registrations and original journals
+
+For a complete audit use a full Git checkout with the [project dependencies](../README.md#install). Set up the environment with `uv sync --locked --python 3.12`. Once dependencies are available the remaining commands work offline. For GPU jobs use the Linux isolation and Vulkan setup described in the installation instructions. The offline checks do not require a model key.
+
+```sh
+unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --offline python -m guard.case verify
+uv run --locked --offline python -m guard verify
+uv run --locked --offline python -m guard.check main --intervals
+uv run --locked --offline python -m pytest -q tests/test_guard*.py
+```
+
+The next block restores the published archives in a **fresh** checkout. Use `guard.evidence case verify --against runs/peg-guard-case-v1` or `guard.evidence main verify --against runs/peg-guard-v1` in place of each restore when the corresponding journal already exists. The reader rejects an existing destination, symbolic links, duplicate members, unexpected paths, mismatched parts or invalid checksums. Reserve space for the raw journals and temporary copies.
+
+```sh
+uv run --locked --offline python -m guard.evidence case restore
+uv run --locked --offline python -m guard.evidence main restore
+uv run --locked --offline python -m guard.case audit
+uv run --locked --offline python -m guard audit test
+for study in case main
+do
+  uv run --locked --offline python -m guard.export "$study" --verify || exit 1
+  uv run --locked --offline python -m guard.replay "$study" verify || exit 1
+  uv run --locked --offline python -m guard.positions "$study" --verify || exit 1
+  uv run --locked --offline python -m guard.movies "$study" --verify || exit 1
+done
+```
+
+The audits read stored results in the original order, bind the simulator configuration, reproduce the prompt bytes and validate the model responses with the original parser. The parser runs in a separate process. The audit never dispatches a provider request or simulator trial. The full audit checks the publication sequence in Git and the exact code that preceded each registration. An exported directory with no history supports the compact checks.
+
+The [repetition reader](replay.py) expands each committed four-worker result relative to the original and compares it against every matching execution in its stage. Results include native success, actions, states, milestones and reset images. The [coordinate reader](trajectory.py) separately checks recorded commands against peg-head positions. The [video checks](movies.py) require the registered first examples, the source checksums and the correct frame counts. Frame zero shows the common reset. Each following frame advances one command at 20 Hz. A held end frame has no extra command.
+
+## Rehearse the repair loop without a key
+
+Use a fresh directory under `runs/`. This small GPU exercise uses old layouts and archived responses. It includes a controlled pause, an unchanged reply and a truncated reply. It tests recovery from a completed request boundary without consuming a live slot. The demonstration is never combined with either registered experiment.
+
+```sh
+unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+demo=runs/my-guard-demo
+uv run --locked --offline python -m guard rehearse survey "$demo"
+uv run --locked --offline python -m guard rehearse parents "$demo"
+uv run --locked --offline python -m guard rehearse repairs "$demo" --stop-after 2
+uv run --locked --offline python -m guard rehearse repairs "$demo"
+uv run --locked --offline python -m guard rehearse test "$demo"
+uv run --locked --offline python -m guard rehearse test "$demo" --audit
+uv run --locked --offline python -m guard.export main --rehearsal "$demo"
+uv run --locked --offline python -m guard.export main --rehearsal "$demo" --verify
+```
+
+## Re-execute the registered sources
+
+To run the expensive GPU repetition, restore the journals first. Run the studies sequentially in a fresh checkout. The command below uses four simulator workers with a fresh isolated controller for each rollout. It writes under `runs/peg-guard-case-v1-repeat` and `runs/peg-guard-v1-repeat`. Reissuing the same command resumes the reserved job list. Each distinct combination of stage, source digest and scene is issued once, even when two diagnostic requests yielded the same program.
+
+```sh
+unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --offline python -m guard.replay case collect
+uv run --locked --offline python -m guard.replay main collect
+```
+
+The `save` command in the original repetition checkouts wrote the packet deltas and comparisons into fresh `replication` directories. The `verify` action above checks those published results. The simulator must reproduce the registered reset configuration. The delivered public observations are exactly the saved bytes, after checking the new physical reset and restricting RGB deviations to at most eight channels by one level. No rounding is allowed in depth, joints or calibration.
+
+## How collection was separated from verification
+
+The [fixed registration](case/registration.json) froze three byte strings and 8,192 layouts. The second [registration](registration.json) froze the other parent sources, allocation, budgets and unseen reserve while that first study was running. Each stage commits its receipt before the next stage can issue work.
+
+| Data boundary | Operation in the collecting checkout | Receipt in Git |
+|---|---|---|
+| Previously generated change | `guard.case collect` | `guard/case/assessment.json` |
+| Historical controls and fresh resets | `guard collect survey` | `guard/panels.json` |
+| Diagnostic screens and allocation | `guard collect parents` | `guard/pairs.json` |
+| Paid revisions and deployment choices | `guard collect repairs --live` | `guard/deployment.json` |
+| Shared unseen layouts | `guard collect test` | `guard/assessment.json` |
+
+Only the fourth operation can issue paid requests. The completed registrations and receipts block new collection in the published checkout. To study new interventions, give the next experiment new identifiers, an independently registered plan and unused starts. Keep old results available as development evidence. Use the rehearsal for testing code changes.
