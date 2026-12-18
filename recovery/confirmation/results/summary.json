@@ -1,0 +1,162 @@
+{
+  "registration": "494b0a63d34972c79342145d0d96ab3a9576d67783a619887e4bbb6ca37786ee",
+  "assessment": "e4112fc8b92ed13173078d5db2cdc20d1b45786c51501ccc85cc2c4f89a517a3",
+  "episodes_sha256": "f32bc7b3813a4af3a49a04d8fc36a4b98051ae9a3d6745d857e66d85dd7e65c3",
+  "cost": {
+    "test": {
+      "positions": 8192,
+      "executions": {
+        "episodes": 8192,
+        "actions": 796497,
+        "state_hashes": 804689,
+        "native": 45
+      },
+      "timing": {
+        "active_s": 2458.301216998021,
+        "running": false,
+        "partial": false
+      },
+      "dispatch": {
+        "batches": 1024,
+        "complete": 1024,
+        "seconds": 2325.4307981039165,
+        "confirmed": 8192
+      }
+    }
+  },
+  "primary": false,
+  "programs": {
+    "parent": {
+      "assigned": 2048,
+      "observed": 2048,
+      "incomplete": 0,
+      "wins": 15,
+      "faults": 296,
+      "identical": 2048,
+      "original_wins": 15,
+      "original_faults": 296,
+      "original_key_errors": 296,
+      "kept": 15,
+      "lost": 0,
+      "kept_identical": 15,
+      "gained": 0,
+      "cleared": 0,
+      "new_faults": 0,
+      "continued": 0,
+      "fault_to_win": 0,
+      "fault_to_miss": 0,
+      "complete_repair": false,
+      "faults_wilson_95_pct": [
+        12.996765939845686,
+        16.042585821920394
+      ],
+      "kept_wilson_95_pct": [
+        79.61166989641515,
+        100
+      ],
+      "fault_to_win_wilson_95_pct": [
+        0,
+        1.281163330715825
+      ]
+    },
+    "subset": {
+      "assigned": 2048,
+      "observed": 2048,
+      "incomplete": 0,
+      "wins": 16,
+      "faults": 0,
+      "identical": 1403,
+      "original_wins": 15,
+      "original_faults": 296,
+      "original_key_errors": 296,
+      "kept": 14,
+      "lost": 1,
+      "kept_identical": 10,
+      "gained": 2,
+      "cleared": 296,
+      "new_faults": 0,
+      "continued": 296,
+      "fault_to_win": 2,
+      "fault_to_miss": 294,
+      "complete_repair": false,
+      "faults_wilson_95_pct": [
+        0,
+        0.18722006050613776
+      ],
+      "kept_wilson_95_pct": [
+        70.18347012621999,
+        98.81331045067314
+      ],
+      "fault_to_win_wilson_95_pct": [
+        0.1854906280874361,
+        2.429711035997094
+      ]
+    },
+    "full": {
+      "assigned": 2048,
+      "observed": 2048,
+      "incomplete": 0,
+      "wins": 8,
+      "faults": 0,
+      "identical": 0,
+      "original_wins": 15,
+      "original_faults": 296,
+      "original_key_errors": 296,
+      "kept": 4,
+      "lost": 11,
+      "kept_identical": 0,
+      "gained": 4,
+      "cleared": 296,
+      "new_faults": 0,
+      "continued": 0,
+      "fault_to_win": 0,
+      "fault_to_miss": 296,
+      "complete_repair": false,
+      "faults_wilson_95_pct": [
+        0,
+        0.18722006050613776
+      ],
+      "kept_wilson_95_pct": [
+        10.897453325692375,
+        51.95043405598056
+      ],
+      "fault_to_win_wilson_95_pct": [
+        0,
+        1.281163330715825
+      ]
+    },
+    "other": {
+      "assigned": 2048,
+      "observed": 2048,
+      "incomplete": 0,
+      "wins": 6,
+      "faults": 0,
+      "identical": 0,
+      "original_wins": 15,
+      "original_faults": 296,
+      "original_key_errors": 296,
+      "kept": 2,
+      "lost": 13,
+      "kept_identical": 0,
+      "gained": 4,
+      "cleared": 296,
+      "new_faults": 0,
+      "continued": 0,
+      "fault_to_win": 0,
+      "fault_to_miss": 296,
+      "complete_repair": false,
+      "faults_wilson_95_pct": [
+        0,
+        0.18722006050613776
+      ],
+      "kept_wilson_95_pct": [
+        3.7361259103065367,
+        37.881982832322365
+      ],
+      "fault_to_win_wilson_95_pct": [
+        0,
+        1.281163330715825
+      ]
+    }
+  }
+}
