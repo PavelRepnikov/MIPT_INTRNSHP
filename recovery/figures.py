@@ -97,87 +97,83 @@ def pipeline(data):
     return fig
 
 
-def centered(ax, title):
-    ax.set_title(title, loc="left", weight="bold", color=INK, fontsize=8, pad=8)
-    ax.axvline(0, color=SLATE, lw=0.7)
-    ax.tick_params(length=0, pad=3, labelsize=7)
-    ax.grid(axis="x", lw=0.4, color=LINE)
-    ax.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True, symmetric=True))
-
-
 def assessment(data):
-    """Signed event totals and every contribution to the primary paired difference."""
+    """Report retained insertions even when all paired changes are zero."""
     stats = data["registered"]
-    fig = Figure(figsize=(WIDTH, 3.55))
-    panels = [fig.add_axes((x, 0.61, 0.361, 0.29)) for x in (0.094, 0.597)]
-    for ax, fields, title in zip(
-        panels,
-        (("wins_lost", "wins_gained"), ("new_fault", "cleared")),
-        ("A   Insertions lost  /  gained", "B   Faults introduced  /  cleared"),
-        strict=True,
+    fig = Figure(figsize=(WIDTH, 3.83))
+    methods = [stats["deployed"][a] for a in p.ARMS]
+    win = fig.add_axes((0.012, 0.62, 0.443, 0.29))
+    errors = fig.add_axes((0.505, 0.62, 0.483, 0.29))
+    for ax, title in (
+        (win, "A   Insertions relative to the parent"),
+        (errors, "B   Faults relative to the parent"),
     ):
-        centered(ax, title)
-        vals = []
-        for i, arm in enumerate(p.ARMS):
-            r = stats["deployed"][arm]
-            negative = r[fields[0]]
-            positive = (
-                r["parent_fault_to_success"] + r["parent_fault_to_clean_failure"]
-                if fields[1] == "cleared"
-                else r[fields[1]]
+        ax.set_title(title, loc="left", weight="bold", fontsize=8, color=INK, pad=8)
+        ax.set(xlim=(0, 1), ylim=(3.4, -1.0))
+        ax.axis("off")
+        for i, name in enumerate(NAMES):
+            ax.text(0, i + 0.44, name, ha="left", va="center", fontsize=7.1)
+            ax.axhline(i - 0.07, color=LINE, lw=0.5)
+        ax.axhline(2.94, color=LINE, lw=0.5)
+    for x, label, key in (
+        (0.42, "Kept", "wins_kept"),
+        (0.67, "Gained", "wins_gained"),
+        (0.91, "Lost", "wins_lost"),
+    ):
+        win.text(x, -0.56, label, ha="center", va="center", fontsize=7, color=SLATE)
+        for i, item in enumerate(methods):
+            win.text(
+                x, i + 0.44, f"{item[key]:,}", ha="center", va="center", fontsize=8, weight="bold"
             )
-            vals.extend([negative, positive])
-            for value, color, sign in ((negative, RUST, -1), (positive, GREEN, 1)):
-                ax.barh(i, sign * value, height=0.55, color=color)
-                ax.annotate(
-                    f"{value:,}",
-                    xy=(sign * value, i),
-                    xytext=(sign * 3, 0),
-                    textcoords="offset points",
-                    ha="left" if sign > 0 else "right",
-                    va="center",
-                    fontsize=7.1,
-                    color=color,
-                )
-        bound = max(1, max(vals)) * 1.45
-        ax.set(xlim=(-bound, bound), yticks=range(3), yticklabels=NAMES, ylim=(2.65, -0.65))
-        ax.xaxis.set_major_formatter(lambda x, pos: f"{abs(int(x)):,}")
-        ax.set_xlabel("Matched episodes", labelpad=2)
-    ax = fig.add_axes((0.088, 0.146, 0.891, 0.256))
-    net = stats["primary"]["net_by_parent"]
-    k = len(net)
-    bound = max(1, max(map(abs, net)))
-    ax.set_title(
-        "C   Extra insertions with context over ordinary feedback",
+    cleared = [r["parent_fault_to_success"] + r["parent_fault_to_clean_failure"] for r in methods]
+    errors.text(0.27, -0.56, "Cleared", ha="left", va="center", fontsize=7, color=SLATE)
+    errors.text(0.93, -0.56, "New", ha="center", va="center", fontsize=7, color=SLATE)
+    for i, (r, value) in enumerate(zip(methods, cleared, strict=True)):
+        width = 0.46 * value / max(1, max(cleared))
+        errors.barh(i + 0.44, width, left=0.27, height=0.52, color=GREEN)
+        errors.text(0.286 + width, i + 0.44, f"{value:,}", va="center", color=GREEN, fontsize=7.5)
+        errors.text(0.93, i + 0.44, f"{r['new_fault']:,}", ha="center", va="center", fontsize=8)
+    wins = stats["primary"]["net_by_parent"]
+    faults = stats["secondary"]["net_by_parent"]
+    n = len(wins)
+    require(n == len(faults) == stats["parents"], "paired figure rows")
+    top = fig.add_axes((0.107, 0.436, 0.865, 0.086))
+    bottom = fig.add_axes((0.107, 0.133, 0.865, 0.264))
+    top.set_title(
+        "C   Change with added context compared with ordinary feedback",
         loc="left",
         fontsize=8,
         weight="bold",
         color=INK,
-        pad=8,
+        pad=10,
     )
-    ax.axhline(0, color=SLATE, lw=0.7)
-    for i, x in enumerate(net, 1):
-        col = GREEN if x > 0 else RUST if x < 0 else "#93a39f"
-        if x:
-            ax.plot([i, i], [0, x], color=col, lw=1)
-        ax.plot(i, x, marker="o" if x else ".", ms=3.9 if x else 2.8, color=col)
-    stride = max(1, round(k / 9))
-    ticks = [1, *range(stride, k, stride), k]
-    ticks = sorted(set(ticks))
-    if len(ticks) > 2 and ticks[-1] - ticks[-2] < stride * 0.55:
-        ticks.pop(-2)
-    if len(ticks) > 2 and ticks[1] - 1 < stride * 0.55:
-        ticks.pop(1)
-    ax.set(
-        xlim=(0.35, k + 0.65),
-        ylim=(-1.19 * bound, 1.19 * bound),
-        xticks=ticks,
-        ylabel="Net wins",
-        xlabel="Parent in randomized order",
-    )
-    ax.yaxis.set_major_locator(MaxNLocator(nbins=4, integer=True, symmetric=True))
-    ax.grid(axis="y", lw=0.4, color=LINE)
-    ax.tick_params(length=0, pad=3, labelsize=7)
+    step = max(1, round(n / 9))
+    ticks = [1, *[i for i in range(step, n, step) if min(i - 1, n - i) >= step * 0.55], n]
+    for ax, net, caption in ((top, wins, "Extra wins"), (bottom, faults, "Fewer faults")):
+        ax.axhline(0, color=SLATE, lw=0.6)
+        bound = max(1, max(map(abs, net)))
+        ax.set(xlim=(0.35, n + 0.65), ylim=(-1.12 * bound, 1.12 * bound))
+        ax.set_yticks([-bound, 0, bound] if ax is bottom or any(net) else [0])
+        ax.set_xticks(ticks if ax is bottom else [])
+        ax.grid(axis="y", lw=0.4, color=LINE)
+        ax.tick_params(length=0, pad=3, labelsize=7)
+        ax.spines["bottom"].set_visible(False)
+        ax.text(
+            -0.005,
+            1.1 if ax is bottom else 0.95,
+            caption,
+            ha="right",
+            va="center",
+            fontsize=6.9,
+            transform=ax.transAxes,
+            color=SLATE,
+        )
+        for i, x in enumerate(net, 1):
+            color = GREEN if x > 0 else RUST if x < 0 else "#849798"
+            if x:
+                ax.plot([i, i], [0, x], color=color, lw=1)
+            ax.plot(i, x, marker="o", ms=3.8 if x else 2.4, color=color)
+    bottom.set_xlabel("Parent in randomized order")
     return fig
 
 
