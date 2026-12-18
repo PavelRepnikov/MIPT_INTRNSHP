@@ -1,0 +1,531 @@
+{
+  "clips": [
+    {
+      "panel": "discovery",
+      "slot": 170,
+      "index": 6,
+      "reasons": [
+        "original exception"
+      ],
+      "scene": 360644743,
+      "receipt": "6328b2b54610b96f7be175b4f0f4dac40033173622b81b498c4e2f3b3c91971c",
+      "before": "policy_error",
+      "programs": {
+        "parent": {
+          "file": "discovery-0006-parent-parent.mp4",
+          "program": "parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 28,
+          "outcome": "policy_error",
+          "fault": {
+            "exception": "KeyError",
+            "line": 151
+          },
+          "milestones": {
+            "grasped": 15,
+            "lifted": 23
+          },
+          "record": "3d9eca8e7f40f2e639012cc77fd44b60e7296e9467aecf5bb4351eff8c9fc83d",
+          "trace": "195a49ec86dc78eaaa52a701cf100dd615d2c31e20a561216ef07f30591c9a09",
+          "sha256": "9df20711d93014a47ef7cb56b1516e85f1acb3c21e51771383b5b4adf58aeba6"
+        },
+        "subset": {
+          "file": "discovery-0006-subset-revision.mp4",
+          "program": "subset.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "grasped": 15,
+            "lifted": 23,
+            "near": 42
+          },
+          "record": "787ec653fab8fd6a986b1dadc0b432a357357ab7d2d1cb986b8e34735a4167e0",
+          "trace": "1d50e77ae0ba598980b7921b86f5babc442ed5b9fbaafbd1c774408e7aa6e4a9",
+          "sha256": "4cc0faf9b230239638137d3848ed271ba3157fb3d454dcd0f6bb13c34f1094b3"
+        },
+        "full": {
+          "file": "discovery-0006-full-revision.mp4",
+          "program": "full.py.txt",
+          "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "grasped": 15,
+            "lifted": 22,
+            "near": 41
+          },
+          "record": "7802552045736edd68ba27340da51a14b6fe45e1c01ff4cbcaf2d1aca1681e53",
+          "trace": "77cadc42f4fabc4ba3102d92f38788a571860e90801e7cebcee294fe455db0c5",
+          "sha256": "a9ccc1b9897ca8b6832ef237ffe4cc6257be38e8671d5663f6e5f12475c3caf7"
+        },
+        "other": {
+          "file": "discovery-0006-other-revision.mp4",
+          "program": "other.py.txt",
+          "policy": "candidate:607ea6d92b3425d664410a8ed48deced55160c602f9be40e1e2a485de8e17983",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "grasped": 15,
+            "lifted": 22,
+            "near": 41
+          },
+          "record": "7e4f7cfd1c0eda1906ef0063df142c207dafe7f75ee7314268972d7fb41e8c03",
+          "trace": "809dd48db118126d4946c3d18ae2d28281cc87243c3439d3a81344c2f31446ed",
+          "sha256": "b8f730e2090d8daebbdbce36c4db590f85d3f18bf09f697c8a10c8d8015d892e"
+        }
+      },
+      "grid": {
+        "file": "discovery-0006.mp4",
+        "sha256": "c1e00447f07fb30c13ea58d82732e634843bb74e3f19349b06ec3fa5059afc09",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    },
+    {
+      "panel": "discovery",
+      "slot": 170,
+      "index": 9,
+      "reasons": [
+        "original win"
+      ],
+      "scene": 1598200673,
+      "receipt": "6328b2b54610b96f7be175b4f0f4dac40033173622b81b498c4e2f3b3c91971c",
+      "before": "success",
+      "programs": {
+        "parent": {
+          "file": "discovery-0009-parent-parent.mp4",
+          "program": "parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 59,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 16,
+            "grasped": 20,
+            "lifted": 28,
+            "entered": 56
+          },
+          "record": "01f80886a701225215a897fe78aefcac233af7dc882c1b5e3ee672db61e471e8",
+          "trace": "104a252d74e2e436537a16706ee049bdb8fedf3478f3f62c2fed9aad45911486",
+          "sha256": "cd9a062ca78581a71f06d53f20cc7a82cf13c12e88c4976e8c5c4a547cdbc75b"
+        },
+        "subset": {
+          "file": "discovery-0009-subset-revision.mp4",
+          "program": "subset.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 59,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 16,
+            "grasped": 20,
+            "lifted": 28,
+            "entered": 56
+          },
+          "record": "4bf711959d03a06c953a22523c6d43cc55190729db0554c0f823f98202e40e5e",
+          "trace": "104a252d74e2e436537a16706ee049bdb8fedf3478f3f62c2fed9aad45911486",
+          "sha256": "cd9a062ca78581a71f06d53f20cc7a82cf13c12e88c4976e8c5c4a547cdbc75b"
+        },
+        "full": {
+          "file": "discovery-0009-full-revision.mp4",
+          "program": "full.py.txt",
+          "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+          "steps": 55,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 16,
+            "grasped": 20,
+            "lifted": 27,
+            "entered": 52
+          },
+          "record": "7c17dde76595fb38b8f43627cd6f767b907329518542649baec600b6bef010c6",
+          "trace": "177dbc90e27c1ea1fa9fe7147e37b432d22286b4fd2a75710e48c7a966d34f75",
+          "sha256": "fb65291bf01fd37d0ad50eecaacd17682df0bbca40142d7da727780a23893e6b"
+        },
+        "other": {
+          "file": "discovery-0009-other-revision.mp4",
+          "program": "other.py.txt",
+          "policy": "candidate:607ea6d92b3425d664410a8ed48deced55160c602f9be40e1e2a485de8e17983",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 16,
+            "grasped": 20,
+            "lifted": 27,
+            "entered": 59
+          },
+          "record": "5c0d3fff7be4a46fe4c653c81ac7c3c95c91899226af539b1acdb3585fa7804f",
+          "trace": "557ae86eb19ef569273b48ff074d92c5294cf04c02b8dc6459862fe4cff5297a",
+          "sha256": "f8998d01d33687be9a6ecd6893c351e66211b055f3baffcadbf5adb166be3b85"
+        }
+      },
+      "grid": {
+        "file": "discovery-0009.mp4",
+        "sha256": "63d41666f6213115f2daeb6eb3771920dc98ec8d5ad46bbb48e12ac1c0902998",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    },
+    {
+      "panel": "replication",
+      "slot": 170,
+      "index": 1,
+      "reasons": [
+        "original exception"
+      ],
+      "scene": 503744200,
+      "receipt": "e4112fc8b92ed13173078d5db2cdc20d1b45786c51501ccc85cc2c4f89a517a3",
+      "before": "policy_error",
+      "programs": {
+        "parent": {
+          "file": "replication-0001-parent-parent.mp4",
+          "program": "parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 28,
+          "outcome": "policy_error",
+          "fault": {
+            "exception": "KeyError",
+            "line": 151
+          },
+          "milestones": {
+            "grasped": 15,
+            "lifted": 23
+          },
+          "record": "4c20c80c6ba841aa7c6cf4cf494b7888a1de97ba63c5da61cebac6233bd71ebc",
+          "trace": "9c8a745308ba293c9950e868710f85d1351cb3639fe5c815943a58859ebe59bd",
+          "sha256": "edc743dd09000be6a7f3af844d7889d519cf992d3bc89fef78c06216d93ef5be"
+        },
+        "subset": {
+          "file": "replication-0001-subset-revision.mp4",
+          "program": "subset.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "grasped": 15,
+            "lifted": 23,
+            "near": 46
+          },
+          "record": "77a2eb4682ac9206fb31a1fd43b041163698da943d8fd8ba1b7621b83802d8d1",
+          "trace": "5418501f922ae3f1be787a8bf3cd6f23753c5fb6d1456f2eb1dc43a495526e71",
+          "sha256": "e4c89bccc5d5b2aad2f8c472a44a70644ac7282df4d13a8ca955f499f03d8fef"
+        },
+        "full": {
+          "file": "replication-0001-full-revision.mp4",
+          "program": "full.py.txt",
+          "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "grasped": 15,
+            "lifted": 22,
+            "near": 44
+          },
+          "record": "140281f845d9a208b21933d347fe5e2f65db092aae7329b2e9f35adc1607e62e",
+          "trace": "1657fc0822e0c284ff52208e3a747916fdca31d2106cf4828d69ddb11cb37628",
+          "sha256": "5ac96989a44216e197788d63f40fb002616eb75f07d96f5cdaf5f440f8e0c6b5"
+        },
+        "other": {
+          "file": "replication-0001-other-revision.mp4",
+          "program": "other.py.txt",
+          "policy": "candidate:607ea6d92b3425d664410a8ed48deced55160c602f9be40e1e2a485de8e17983",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "grasped": 15,
+            "lifted": 22,
+            "near": 45
+          },
+          "record": "9accaf8e86ac03f9746c87b0f1e464ec4f82bb55e8f0b525c812b9da0ba1a183",
+          "trace": "46bf95fd1ae57c894c1ba50fa0c79d4e464615236f51eba167f337f3108e50ef",
+          "sha256": "df991234c994a6894a49ab4fed113890328a52bcf21d4be625053d2a03e765df"
+        }
+      },
+      "grid": {
+        "file": "replication-0001.mp4",
+        "sha256": "c741fd34c50e23596ac37cd854e45f61e1ee998c68fc442a077ff9bda1301fc1",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    },
+    {
+      "panel": "replication",
+      "slot": 170,
+      "index": 151,
+      "reasons": [
+        "original win"
+      ],
+      "scene": 1861042210,
+      "receipt": "e4112fc8b92ed13173078d5db2cdc20d1b45786c51501ccc85cc2c4f89a517a3",
+      "before": "success",
+      "programs": {
+        "parent": {
+          "file": "replication-0151-parent-parent.mp4",
+          "program": "parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 51,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 15,
+            "grasped": 17,
+            "lifted": 26,
+            "entered": 48
+          },
+          "record": "849f542d6395f088298007e90d1e6b209947bc68a88c718098d676f817006783",
+          "trace": "fa68d575dec3f07b60e30cde839d6c65325e1bcd42f16058d669ec776596a153",
+          "sha256": "4794ae8f9dbe9617b7c4372ea7926c9839be1a88cd3eab062ca75b1137f36ee5"
+        },
+        "subset": {
+          "file": "replication-0151-subset-revision.mp4",
+          "program": "subset.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 51,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 15,
+            "grasped": 17,
+            "lifted": 26,
+            "entered": 48
+          },
+          "record": "b4be582ab5629c7d28940b2a08f3e071cad171edfbf4da7fdc4c4a7a785d072f",
+          "trace": "ef167ef21daf749f3113e5f0e02bd4c80b5e7488d18bd480dca2097d3aebfcdd",
+          "sha256": "cc72e3b2d6eb312739e22e6fc0f85e8819c3f2f99d5ed77cacc349c2c4498d4f"
+        },
+        "full": {
+          "file": "replication-0151-full-revision.mp4",
+          "program": "full.py.txt",
+          "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 15,
+            "grasped": 17,
+            "lifted": 25,
+            "entered": 48
+          },
+          "record": "41f8c05ef484d617ad71e3a7faf05619ebc3a2b244b754c60b13d4045919491f",
+          "trace": "288ab33a47822b3a007d2778a53434beb2ca30bb07eebd18dafd881392183032",
+          "sha256": "0c796a5df05bfdf5344540676b14ea0ad80203651610b3f349941702fb6ed456"
+        },
+        "other": {
+          "file": "replication-0151-other-revision.mp4",
+          "program": "other.py.txt",
+          "policy": "candidate:607ea6d92b3425d664410a8ed48deced55160c602f9be40e1e2a485de8e17983",
+          "steps": 50,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 15,
+            "grasped": 17,
+            "lifted": 25,
+            "entered": 47
+          },
+          "record": "dc491e1d410440d21ac082677c4088d7457cde442fb66ca46a3bfccb653d73e7",
+          "trace": "360aac5ae910a6de1497f418f3d47045591aff16bd4664c3b8604c7181f7a244",
+          "sha256": "6da90060f9d428be2268cf76ace86838fdf82034d01383cc9fc3137437d9bfa7"
+        }
+      },
+      "grid": {
+        "file": "replication-0151.mp4",
+        "sha256": "10f6983b4afc47a811262dd8da2b3adc4b7d0de3f2a429a50d40080b06b45f6f",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    },
+    {
+      "panel": "replication",
+      "slot": 170,
+      "index": 754,
+      "reasons": [
+        "fault to win"
+      ],
+      "scene": 951545780,
+      "receipt": "e4112fc8b92ed13173078d5db2cdc20d1b45786c51501ccc85cc2c4f89a517a3",
+      "before": "policy_error",
+      "programs": {
+        "parent": {
+          "file": "replication-0754-parent-parent.mp4",
+          "program": "parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 31,
+          "outcome": "policy_error",
+          "fault": {
+            "exception": "KeyError",
+            "line": 151
+          },
+          "milestones": {
+            "near": 14,
+            "grasped": 18,
+            "lifted": 26
+          },
+          "record": "f8b9d1369640e75887d9d4768bc0ebed4e04c7c964b5aaa7a774ffa5ed9f5386",
+          "trace": "574bf358419514f10a59795d7efd3a0cc1976bbab3582841fb55391b078ad224",
+          "sha256": "34b0f9fae97b46ed7353fea59c8bb6fa588007c328145208b99457a7e96062c8"
+        },
+        "subset": {
+          "file": "replication-0754-subset-revision.mp4",
+          "program": "subset.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 51,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 14,
+            "grasped": 18,
+            "lifted": 26,
+            "entered": 48
+          },
+          "record": "146ab5226d5b894431c253d6408adf34a24412c9410306208bd0489fa25ec08b",
+          "trace": "0e154bd1603d203bde16eadbddee69a1c34db3e7b1727c3a5ddff630fbeae966",
+          "sha256": "b0550e4b5570c07df62b7941e7d17f6c8a65629679af9b251ee44adda576e81a"
+        },
+        "full": {
+          "file": "replication-0754-full-revision.mp4",
+          "program": "full.py.txt",
+          "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 14,
+            "grasped": 18,
+            "lifted": 25,
+            "entered": 48
+          },
+          "record": "3402570b3dc1380956683a0561f7faebecc8448a1418dbbbebbad941a6240471",
+          "trace": "1711a675956937ad261e0f4849f80956f1d0a3aab0d841dce4d81b0d2cbee865",
+          "sha256": "09e93bea16245f6dd3c072dae22e46977f9c48ebf341dc7b5c21f4d55e62f3cb"
+        },
+        "other": {
+          "file": "replication-0754-other-revision.mp4",
+          "program": "other.py.txt",
+          "policy": "candidate:607ea6d92b3425d664410a8ed48deced55160c602f9be40e1e2a485de8e17983",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 14,
+            "grasped": 18,
+            "lifted": 25,
+            "entered": 48
+          },
+          "record": "08651110d2af6c8dbd677fd1693e397a53de7318a89987610d20bf785fd87948",
+          "trace": "38a5f9904b1f3a7df6ca84ca07451ffa55c8e4d2f4786c9de9b7b4e87c37363c",
+          "sha256": "96e284cdd3bcd07f64522fcab31df060b9a4f8562be7f30edf406ccddfe635fb"
+        }
+      },
+      "grid": {
+        "file": "replication-0754.mp4",
+        "sha256": "7b3c3c87629235d56faadca696f4ca7ef42f2255351ac6103bcee54bb01e4bdd",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    },
+    {
+      "panel": "replication",
+      "slot": 170,
+      "index": 1002,
+      "reasons": [
+        "lost win"
+      ],
+      "scene": 939877817,
+      "receipt": "e4112fc8b92ed13173078d5db2cdc20d1b45786c51501ccc85cc2c4f89a517a3",
+      "before": "success",
+      "programs": {
+        "parent": {
+          "file": "replication-1002-parent-parent.mp4",
+          "program": "parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 47,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 13,
+            "grasped": 17,
+            "lifted": 25,
+            "entered": 44
+          },
+          "record": "c518329325bc5d37d5a4978544afd7255c3264449a17893028ee22928dcf7642",
+          "trace": "de33c5d113cdacff1b8bae6664b339482a6af56e889e5175944bca4057a383a7",
+          "sha256": "cff725c3fe8ec4053a96aa67f9a53557fc3af89bb1f050f250b4e106c946c8d3"
+        },
+        "subset": {
+          "file": "replication-1002-subset-revision.mp4",
+          "program": "subset.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 13,
+            "grasped": 17,
+            "lifted": 25,
+            "entered": 44
+          },
+          "record": "7c011c59aa6cdab0915b06dad6b15dcbffb85c14f76decb5be565978b5d2db6d",
+          "trace": "4a326b399409faf82e7cf3e1517e988e3fecdeb026b31f9a363c293e2a0c3f47",
+          "sha256": "99fc52ceeb815b1d80462b52083ebf08090af0e0d1f7accd4f08da4ec4e54b5d"
+        },
+        "full": {
+          "file": "replication-1002-full-revision.mp4",
+          "program": "full.py.txt",
+          "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 13,
+            "grasped": 17,
+            "lifted": 24,
+            "entered": 45
+          },
+          "record": "057c9f280fc7f88785d526ce9780b7b20aa82556c116c14fa512848cfb483947",
+          "trace": "07da0673a7371a24b32a6a6e0477a872e2bc701fa5d0b8f09b9bf7f671cd7729",
+          "sha256": "cf561e90094b541b98be77a43072bfe804497249babd295c44866f6b21f548f3"
+        },
+        "other": {
+          "file": "replication-1002-other-revision.mp4",
+          "program": "other.py.txt",
+          "policy": "candidate:607ea6d92b3425d664410a8ed48deced55160c602f9be40e1e2a485de8e17983",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 13,
+            "grasped": 17,
+            "lifted": 24,
+            "entered": 45
+          },
+          "record": "fe8086945406f0c65e542847c1151495494ed75a73caee568b5fd52965fcd297",
+          "trace": "71cfbea3990d04fde551dabf16559d6076366c536afee2774ce96879bf534cd9",
+          "sha256": "e10eb0b54d18efe3286f9f3ce1648425f2f5467a26d998cf281961a421363b77"
+        }
+      },
+      "grid": {
+        "file": "replication-1002.mp4",
+        "sha256": "d7990c5a97e1b0ea980d7568d5514c2ff5b6c764338dcf1cf6a4c2d37faadfb2",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    }
+  ],
+  "checksum": "caa635533bdd816fabca676e3cf7f2ef8d1cfa036a687467b1b066676f679bd4"
+}
