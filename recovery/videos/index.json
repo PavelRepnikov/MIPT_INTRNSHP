@@ -1,0 +1,124 @@
+{
+  "assessment": "48d0fc54345d360bbe2d9111c01b1ceb8546ea06f52d7007fdc7f3531a421c2d",
+  "clips": [
+    {
+      "pair": 4,
+      "slot": 342,
+      "arm": "context",
+      "index": 10,
+      "scene": 1869876523,
+      "gate": "adopt",
+      "before": "policy_error",
+      "proposed": "truncated",
+      "reasons": [
+        "context_fault_recovery"
+      ],
+      "parent": {
+        "file": "01-context-parent.mp4",
+        "program": "0342-parent.py.txt",
+        "policy": "candidate:6c0a0556f404c631f80afb96050f8ad11a45cf8d84127734ccbb54743313a74d",
+        "steps": 38,
+        "outcome": "policy_error",
+        "fault": {
+          "exception": "TypeError",
+          "line": 114
+        },
+        "milestones": {
+          "near": 7,
+          "grasped": 18,
+          "lifted": 35
+        },
+        "record": "a0d009c3fe49084c8c9c2bf18825fb1021b4ac0579cfeef26c44d2cd80884e03",
+        "trace": "e63a77c65308e72237ffb6d871f499ffa6aa6eb584e9316ec8aa3be185078317",
+        "sha256": "71914a0a5d252b554f0be18f2060bd8c4930bf69430543bea485df0f21a56559"
+      },
+      "revision": {
+        "file": "01-context-revision.mp4",
+        "program": "0342-context.py.txt",
+        "policy": "candidate:d6456db20e42b0664a470095f3173b93f22fa07241f2823376e5364cfce36af9",
+        "steps": 100,
+        "outcome": "truncated",
+        "fault": {},
+        "milestones": {
+          "near": 7,
+          "grasped": 18,
+          "lifted": 35
+        },
+        "record": "d27354d40261868d9cfecbcea820b545825433c0678554e395cf295a24383dd2",
+        "trace": "b34dbc92d5a43dbf9f48f723b09fe692760b21f5b6c6af0ece342e00cf179016",
+        "sha256": "6f9f5163a19d161c55a9be94208db298b6e74097353eb6c44d8079759c3ea8de"
+      },
+      "paired": {
+        "file": "01-context.mp4",
+        "sha256": "99c1ea11f27154e8d87e5eb57be72e42b43e9ac0aaf8c727150e254d4f3940db",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    },
+    {
+      "pair": 5,
+      "slot": 56,
+      "arm": "masked",
+      "index": 14,
+      "scene": 1748141869,
+      "gate": "no_reduction",
+      "before": "truncated",
+      "proposed": "success",
+      "reasons": [
+        "masked_missed"
+      ],
+      "parent": {
+        "file": "02-masked-parent.mp4",
+        "program": "0056-parent.py.txt",
+        "policy": "candidate:d7ee0d35efbb1778af8eac32527a4195ff9fa99ff41b584fc30ab81832494211",
+        "steps": 100,
+        "outcome": "truncated",
+        "fault": {},
+        "milestones": {
+          "near": 16,
+          "grasped": 24,
+          "lifted": 33
+        },
+        "record": "d60d117a1af8c76a1323c34faaa299bc8bc85f8cf19fdbc83020725b70d68cdb",
+        "trace": "64e89835a07a26e282d3fcbe8d83865077e1a62d388a8b20bb072c66ceaa8726",
+        "sha256": "3ebaedf7ec52c69f2c8c03a09db6e2d5c719d9519e08226e8a9f2e0cea8dc211"
+      },
+      "revision": {
+        "file": "02-masked-revision.mp4",
+        "program": "0056-masked.py.txt",
+        "policy": "candidate:7b092285b36252ae81058b34af1710acb25d9ad50cb43c43ad3f3f668bd0a616",
+        "steps": 93,
+        "outcome": "success",
+        "fault": {},
+        "milestones": {
+          "near": 16,
+          "grasped": 24,
+          "lifted": 33,
+          "entered": 77
+        },
+        "record": "4d0fec56b94ca2eaf97ef229662c558f6547c236344946c1b50330cecdfbd222",
+        "trace": "9c7293b274b9720c144bae0fbe051367cc74d647d0b1147b2ad6d277046eb1f2",
+        "sha256": "c10545cef04ab2f3f785ca1b5e6c9f0ebd8ad099386e2f8f7860bd688e33c664"
+      },
+      "paired": {
+        "file": "02-masked.mp4",
+        "sha256": "b62397af2646d1900ebee63234ee16a2be08ba8f724d76cdb875bbe8d32ba449",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    }
+  ],
+  "absent": [
+    "context_gain",
+    "context_loss",
+    "context_missed",
+    "usual_gain",
+    "usual_loss",
+    "usual_missed",
+    "masked_gain",
+    "masked_loss"
+  ],
+  "checksum": "a5729a18f38ed4aed00379deff08afb24ed4a338262f5723066be027d45f2125"
+}
