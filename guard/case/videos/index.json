@@ -1,0 +1,248 @@
+{
+  "receipt": "0c41cc64f3e4340575d2a2b33ca0d2cc16f1ba5c2045b36cf6cd7ef51ed6ef07",
+  "examples": {
+    "recovery": 4972,
+    "protected": 383,
+    "blocked": null,
+    "miss": 1
+  },
+  "clips": [
+    {
+      "slot": 170,
+      "index": 4972,
+      "categories": [
+        "recovery"
+      ],
+      "scene": 1376731051,
+      "stratum": "square",
+      "sources": {
+        "parent": "parent",
+        "open": "open",
+        "guard": "guard"
+      },
+      "before": "policy_error",
+      "programs": {
+        "parent": {
+          "file": "0170-4972-parent-parent.mp4",
+          "program": "0170-parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 28,
+          "outcome": "policy_error",
+          "fault": {
+            "exception": "KeyError",
+            "line": 151
+          },
+          "milestones": {
+            "near": 11,
+            "grasped": 15,
+            "lifted": 23
+          },
+          "record": "14484be0124a3dd885368a1e4f4bdeebeb6ca9a311dc4dc093be04c352d6ecc7",
+          "trace": "8848a940d7341f06c1de9cccf1ae47181bc9c5c0f64722270f826002b0945f86",
+          "sha256": "f27d3552f037eeeb4d2f148c853268e63cfda0fdef5cf067bc51726aac2a090d"
+        },
+        "open": {
+          "file": "0170-4972-open-revision.mp4",
+          "program": "0170-open.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 57,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 11,
+            "grasped": 15,
+            "lifted": 23,
+            "entered": 54
+          },
+          "record": "a584137df8c69865fcca245845f04919d41484f821ff1d0e09a42656cf9fa413",
+          "trace": "ecd7dd883d83163d10db4699be00a2e73e14acd6cab1410643eeed00fa1cbe79",
+          "sha256": "fe7ba6aab3d07b8d3c43c245043192625c2799caaf8d190f5f29bbd05c594071"
+        },
+        "guard": {
+          "file": "0170-4972-guard-revision.mp4",
+          "program": "0170-guard.py.txt",
+          "policy": "candidate:c72d5e6019347dc803d20f5a9dd95fa5a8841ad4293aa5d19bdebed20ce62eec",
+          "steps": 57,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 11,
+            "grasped": 15,
+            "lifted": 23,
+            "entered": 54
+          },
+          "record": "5cabb1227faea8672b99d63119a25d331afe0bbedf2fb0b1611864e7719c6401",
+          "trace": "ecd7dd883d83163d10db4699be00a2e73e14acd6cab1410643eeed00fa1cbe79",
+          "sha256": "fe7ba6aab3d07b8d3c43c245043192625c2799caaf8d190f5f29bbd05c594071"
+        }
+      },
+      "playbacks": 3,
+      "actions": 142,
+      "grid": {
+        "file": "0170-4972.mp4",
+        "roles": [
+          "parent",
+          "open",
+          "guard"
+        ],
+        "fps": 20,
+        "frames": 78,
+        "end_hold": 20,
+        "sha256": "2c20e1de55cb51c8e2d2ed02240eb6284112e2ac5080bac5d1d64f525df7360d"
+      }
+    },
+    {
+      "slot": 170,
+      "index": 383,
+      "categories": [
+        "protected"
+      ],
+      "scene": 1521750073,
+      "stratum": "both",
+      "sources": {
+        "parent": "parent",
+        "open": "open",
+        "guard": "guard"
+      },
+      "before": "success",
+      "programs": {
+        "parent": {
+          "file": "0170-0383-parent-parent.mp4",
+          "program": "0170-parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 54,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 17,
+            "grasped": 20,
+            "lifted": 29,
+            "entered": 51
+          },
+          "record": "41349e79dfbfe5e1fb905d3be90623d87279dd31d59076c11af33f0b546402bd",
+          "trace": "89c323bf72be650431f5891a9b38e72115d9ef17a290477a660194fa76933b83",
+          "sha256": "ebbdb325c87447cc048811945388610b48acb9e16c95b2bb6c4721a5a3cd923a"
+        },
+        "open": {
+          "file": "0170-0383-open-revision.mp4",
+          "program": "0170-open.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {
+            "near": 17,
+            "grasped": 20,
+            "lifted": 29,
+            "entered": 51
+          },
+          "record": "0647796323e2d253fc4febb48ac8c188d7ee205e1792ea31c5cdbf3897d5575f",
+          "trace": "088f37c3372b92e5ec5bf3bacb5013e57d7ac93a7c552a8c68357cf1ef80b814",
+          "sha256": "cf78d98de86aa818d289fb402bc662a88b3db277da4b650bf052b9cf30735b7f"
+        },
+        "guard": {
+          "file": "0170-0383-guard-revision.mp4",
+          "program": "0170-guard.py.txt",
+          "policy": "candidate:c72d5e6019347dc803d20f5a9dd95fa5a8841ad4293aa5d19bdebed20ce62eec",
+          "steps": 54,
+          "outcome": "success",
+          "fault": {},
+          "milestones": {
+            "near": 17,
+            "grasped": 20,
+            "lifted": 29,
+            "entered": 51
+          },
+          "record": "a1c540416f686441895e114275f501ec8539fc73c473f69b394fd7710125a90b",
+          "trace": "89c323bf72be650431f5891a9b38e72115d9ef17a290477a660194fa76933b83",
+          "sha256": "ebbdb325c87447cc048811945388610b48acb9e16c95b2bb6c4721a5a3cd923a"
+        }
+      },
+      "playbacks": 3,
+      "actions": 208,
+      "grid": {
+        "file": "0170-0383.mp4",
+        "roles": [
+          "parent",
+          "open",
+          "guard"
+        ],
+        "fps": 20,
+        "frames": 121,
+        "end_hold": 20,
+        "sha256": "2eebe60f1ca782750e66f52b88da4e297230bc6cefd0d0e1cc67b02e27d07dca"
+      }
+    },
+    {
+      "slot": 170,
+      "index": 1,
+      "categories": [
+        "miss"
+      ],
+      "scene": 463172397,
+      "stratum": "square",
+      "sources": {
+        "parent": "parent",
+        "open": "open",
+        "guard": "guard"
+      },
+      "before": "policy_error",
+      "programs": {
+        "parent": {
+          "file": "0170-0001-parent-parent.mp4",
+          "program": "0170-parent.py.txt",
+          "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+          "steps": 79,
+          "outcome": "policy_error",
+          "fault": {
+            "exception": "KeyError",
+            "line": 151
+          },
+          "milestones": {},
+          "record": "eb920c19448bd97f83f223d90e836f879316c86e615fc62071335d69b2957873",
+          "trace": "c1a06cee578bf4bfd5b7583e5916948e500ef3e1c019e2b50f806432d8632ad7",
+          "sha256": "b4123fe30d588e907d73b1373065449d4083cc95bf90279bab005f3a69444598"
+        },
+        "open": {
+          "file": "0170-0001-open-revision.mp4",
+          "program": "0170-open.py.txt",
+          "policy": "candidate:b7cf5d73de50245ec19af19b902095e28b5a2f663397a39781f3b8ad7e66c62e",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {},
+          "record": "5b9423ed354d125511dcaee11eee36b9683b8efeaa03770e847e4ec970c4f167",
+          "trace": "9791b5882ff833e5b115808ee23e175c94ac1296d8e247f5a48168c9b34fc8a4",
+          "sha256": "d27d565eb637a252aa277fe5fbcbf68fa8b7333244fae98034b9e84069990222"
+        },
+        "guard": {
+          "file": "0170-0001-guard-revision.mp4",
+          "program": "0170-guard.py.txt",
+          "policy": "candidate:c72d5e6019347dc803d20f5a9dd95fa5a8841ad4293aa5d19bdebed20ce62eec",
+          "steps": 100,
+          "outcome": "truncated",
+          "fault": {},
+          "milestones": {},
+          "record": "49c32c2ae14cb2d0ea10ff17efad3e29244ee3db141b8b5ca75e888885974acd",
+          "trace": "9791b5882ff833e5b115808ee23e175c94ac1296d8e247f5a48168c9b34fc8a4",
+          "sha256": "d27d565eb637a252aa277fe5fbcbf68fa8b7333244fae98034b9e84069990222"
+        }
+      },
+      "playbacks": 3,
+      "actions": 279,
+      "grid": {
+        "file": "0170-0001.mp4",
+        "roles": [
+          "parent",
+          "open",
+          "guard"
+        ],
+        "fps": 20,
+        "frames": 121,
+        "end_hold": 20,
+        "sha256": "dee54c7db717b222f0bc9add846e49424fdc83b65f693a600ad814fadb898643"
+      }
+    }
+  ],
+  "checksum": "56e2b1d31d2c637aee4fe42f4e58345686236498ada99d45d47f7c8b6c874fc7"
+}
