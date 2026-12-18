@@ -1,0 +1,4060 @@
+{
+  "recipients": [
+    {
+      "definitions": "def perceive(obs, mem, tick, cycle):\n    def get_landmarks():\n        lm = robot.landmarks(obs, 'peg')\n        if lm is not None:\n            mem['lm'] = lm\n            mem['peg_pose'] = lm['pose'].copy()\n            mem['half'] = lm['half'].copy()\n            mem['target'] = lm['target'].copy() if lm['target'] is not None else None\n            mem['face'] = lm.get('face', None)\n            mem['lm_time'] = tick\n        return lm\n\n    if 'lm' not in mem or cycle > 0:\n        get_landmarks()\n\n    if 'lm' not in mem:\n        return (np.zeros(7), False)\n\n    # Refit opening if face available\n    if mem.get('face') is not None and mem.get('target') is not None:\n        tgt = robot.peg_opening(obs, mem['face'], mem['half'], square=True)\n        if tgt is not None:\n            mem['target'] = tgt\n\n    if tick == 0:\n        mem['p_start'] = robot.fk(obs.qpos)\n        mem['p_done'] = False\n\n    if tick < 3:\n        return (robot.gripper(robot.OPEN), False)\n\n    mem['p_done'] = True\n    return (robot.gripper(robot.OPEN), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    def rot_from_x(x, z_hint):\n        x = x / np.linalg.norm(x)\n        z = z_hint - np.dot(z_hint, x) * x\n        n = np.linalg.norm(z)\n        if n < 1e-6:\n            z = np.array([0.0, 0.0, 1.0])\n            z = z - np.dot(z, x) * x\n            n = np.linalg.norm(z)\n        z = z / n\n        y = np.cross(z, x)\n        return np.column_stack([x, y, z])\n\n    def choose_rot(R_base, qpos):\n        # Compare both equivalent jaw orientations (negate X and Y together)\n        R_alt = R_base.copy()\n        R_alt[:, 0] = -R_base[:, 0]\n        R_alt[:, 1] = -R_base[:, 1]\n        cur = robot.fk(qpos)[:3, :3]\n        d1 = np.linalg.norm(R_base - cur)\n        d2 = np.linalg.norm(R_alt - cur)\n        return R_base if d1 <= d2 else R_alt\n\n    if 'lm' not in mem:\n        return (np.zeros(7), False)\n\n    half = mem['half']\n    peg_pose = mem['peg_pose']\n    peg_x = peg_pose[:3, 0]\n    peg_x = peg_x / np.linalg.norm(peg_x)\n\n    # Grip toward white end: white is -X side, so grip center offset toward -X\n    grip_offset = -half[0] * 0.55\n    grip_center = peg_pose[:3, 3] + peg_x * grip_offset\n    grip_center[2] = peg_pose[2, 3]  # keep at peg center height\n\n    # Tool +Z points down toward fingertips; tool +X along peg axis\n    # Fingers close along tool Y, so tool Y should be perpendicular to peg axis\n    # and roughly horizontal (across the peg's width)\n    R_des = rot_from_x(peg_x, np.array([0.0, 0.0, 1.0]))\n    # Tool Z should point downward to grasp from above\n    # Rebuild with Z pointing down\n    z_down = np.array([0.0, 0.0, -1.0])\n    x_axis = peg_x\n    y_axis = np.cross(z_down, x_axis)\n    y_axis = y_axis / np.linalg.norm(y_axis)\n    z_axis = np.cross(x_axis, y_axis)\n    R_des = np.column_stack([x_axis, y_axis, z_axis])\n\n    R_des = choose_rot(R_des, obs.qpos)\n\n    # Approach pose: above grip center\n    approach_z = grip_center[2] + 0.10\n    approach_pos = np.array([grip_center[0], grip_center[1], approach_z])\n    grasp_pos = np.array([grip_center[0], grip_center[1], grip_center[2] + 0.005])\n\n    if tick == 0:\n        mem['g_phase'] = 'approach'\n        mem['g_settle'] = 0\n        mem['g_close_tick'] = None\n\n    phase = mem.get('g_phase', 'approach')\n\n    if phase == 'approach':\n        cur = robot.fk(obs.qpos)\n        d = np.linalg.norm(cur[:3, 3] - approach_pos)\n        if d < 0.015 and tick > 5:\n            mem['g_phase'] = 'descend'\n        action = robot.move(obs.qpos, approach_pos, rotation=R_des, grip=robot.OPEN)\n        return (action, False)\n\n    if phase == 'descend':\n        cur = robot.fk(obs.qpos)\n        d = np.linalg.norm(cur[:3, 3] - grasp_pos)\n        if d < 0.012:\n            mem['g_phase'] = 'close'\n            mem['g_close_tick'] = tick\n        action = robot.move(obs.qpos, grasp_pos, rotation=R_des, grip=robot.OPEN)\n        return (action, False)\n\n    if phase == 'close':\n        # Close gripper and hold\n        if tick - mem['g_close_tick'] < 8:\n            return (robot.gripper(robot.CLOSE), False)\n        # Measure attachment at closure time (peg still on table, hand at grasp)\n        # Store relative transform: T_tool_peg = T_tool^-1 @ T_peg\n        tool_pose = robot.fk(obs.qpos)\n        peg_pose_now = mem['peg_pose']\n        T_tool_peg = np.linalg.inv(tool_pose) @ peg_pose_now\n        mem['T_tool_peg'] = T_tool_peg\n        mem['attach_tick'] = tick\n        mem['g_phase'] = 'lift'\n        return (robot.gripper(robot.CLOSE), False)\n\n    if phase == 'lift':\n        lift_pos = grasp_pos.copy()\n        lift_pos[2] += 0.08\n        cur = robot.fk(obs.qpos)\n        d = np.linalg.norm(cur[:3, 3] - lift_pos)\n        if d < 0.015 and tick > mem['attach_tick'] + 10:\n            mem['g_phase'] = 'done'\n            mem['grasp_done'] = True\n            return (robot.gripper(robot.CLOSE), True)\n        action = robot.move(obs.qpos, lift_pos, rotation=R_des, grip=robot.CLOSE)\n        return (action, False)\n\n    return (robot.gripper(robot.CLOSE), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    if 'T_tool_peg' not in mem or 'target' not in mem:\n        return (np.zeros(7), False)\n\n    T_tool_peg = mem['T_tool_peg']\n    target = mem['target']\n    half = mem['half']\n\n    # Target: opening center on near face, +X into hole\n    # We want peg orange end (+X of peg) to enter hole\n    # Peg center should be positioned so orange tip is at target + insertion depth\n    # Insertion depth: roughly half the block length = half[0] (half length of peg)\n    # Actually block side = full peg length = 2*half[0]\n    # Advance tip roughly halfway through block: tip at target + half[0]\n    # Peg center at tip - half[0] along peg +X\n    # So peg center = target - half[0] * target_x + half[0] * target_x = target\n    # Wait: tip = center + half[0]*peg_x. Want tip = target + half[0]*target_x\n    # So center = target + half[0]*target_x - half[0]*peg_x\n    # At alignment, peg_x = target_x, so center = target\n    # Pre-placement: center at target - approach_dist * target_x\n    target_x = target[:3, 0]\n    target_x = target_x / np.linalg.norm(target_x)\n    target_pos = target[:3, 3]\n\n    # Desired peg pose at pre-placement: peg_x aligned with target_x\n    # Peg center at target_pos - 0.06 * target_x (standoff)\n    standoff = 0.06\n    desired_peg_pos = target_pos - standoff * target_x\n    # Peg orientation: +X along target_x, +Z up\n    z_up = np.array([0.0, 0.0, 1.0])\n    y_axis = np.cross(z_up, target_x)\n    y_axis = y_axis / np.linalg.norm(y_axis)\n    z_axis = np.cross(target_x, y_axis)\n    R_peg_des = np.column_stack([target_x, y_axis, z_axis])\n    T_peg_des = np.eye(4)\n    T_peg_des[:3, :3] = R_peg_des\n    T_peg_des[:3, 3] = desired_peg_pos\n\n    # Tool pose = T_peg_des @ inv(T_tool_peg)\n    T_tool_des = T_peg_des @ np.linalg.inv(T_tool_peg)\n    tool_pos = T_tool_des[:3, 3]\n    tool_rot = T_tool_des[:3, :3]\n\n    if tick == 0:\n        mem['t_start'] = robot.fk(obs.qpos)\n        mem['t_settle'] = 0\n\n    cur = robot.fk(obs.qpos)\n    d_pos = np.linalg.norm(cur[:3, 3] - tool_pos)\n    d_rot = np.linalg.norm(cur[:3, :3] - tool_rot)\n\n    if d_pos < 0.012 and d_rot < 0.08:\n        mem['t_settle'] += 1\n        if mem['t_settle'] >= 3:\n            mem['transport_done'] = True\n            return (robot.gripper(robot.CLOSE), True)\n    else:\n        mem['t_settle'] = 0\n\n    # Check if we're running out of time - allow enough for placement\n    if tick > 30:\n        mem['transport_done'] = True\n        return (robot.gripper(robot.CLOSE), True)\n\n    action = robot.move(obs.qpos, tool_pos, rotation=tool_rot, grip=robot.CLOSE)\n    return (action, False)\n\n\ndef place(obs, mem, tick, cycle):\n    if 'T_tool_peg' not in mem or 'target' not in mem:\n        return (np.zeros(7), False)\n\n    T_tool_peg = mem['T_tool_peg']\n    target = mem['target']\n    half = mem['half']\n\n    target_x = target[:3, 0]\n    target_x = target_x / np.linalg.norm(target_x)\n    target_pos = target[:3, 3]\n\n    # Insertion: advance tip halfway through block\n    # Block side = full peg length = 2*half[0]\n    # Halfway through = half[0] from near face\n    # Tip at target_pos + half[0] * target_x\n    # Peg center at tip - half[0] * peg_x = target_pos (when aligned)\n    # So final peg center = target_pos\n    # Wait: tip = center + half[0]*peg_x. Want tip = target + half[0]*target_x\n    # center = target + half[0]*target_x - half[0]*peg_x = target (when peg_x = target_x)\n    # Yes, final peg center = target_pos\n\n    # Refit opening if possible\n    if mem.get('face') is not None:\n        tgt = robot.peg_opening(obs, mem['face'], half, square=True)\n        if tgt is not None:\n            target = tgt\n            mem['target'] = tgt\n            target_x = target[:3, 0]\n            target_x = target_x / np.linalg.norm(target_x)\n            target_pos = target[:3, 3]\n\n    if tick == 0:\n        mem['pl_phase'] = 'align'\n        mem['pl_settle'] = 0\n        mem['pl_insert_start'] = None\n\n    phase = mem.get('pl_phase', 'align')\n\n    # Desired peg orientation: +X along target_x, +Z up\n    z_up = np.array([0.0, 0.0, 1.0])\n    y_axis = np.cross(z_up, target_x)\n    y_axis = y_axis / np.linalg.norm(y_axis)\n    z_axis = np.cross(target_x, y_axis)\n    R_peg_des = np.column_stack([target_x, y_axis, z_axis])\n\n    if phase == 'align':\n        # Align peg at standoff\n        standoff = 0.04\n        desired_peg_pos = target_pos - standoff * target_x\n        T_peg_des = np.eye(4)\n        T_peg_des[:3, :3] = R_peg_des\n        T_peg_des[:3, 3] = desired_peg_pos\n        T_tool_des = T_peg_des @ np.linalg.inv(T_tool_peg)\n        tool_pos = T_tool_des[:3, 3]\n        tool_rot = T_tool_des[:3, :3]\n\n        cur = robot.fk(obs.qpos)\n        d_pos = np.linalg.norm(cur[:3, 3] - tool_pos)\n        d_rot = np.linalg.norm(cur[:3, :3] - tool_rot)\n\n        if d_pos < 0.008 and d_rot < 0.05:\n            mem['pl_settle'] += 1\n            if mem['pl_settle'] >= 3:\n                mem['pl_phase'] = 'insert'\n                mem['pl_insert_start'] = tick\n        else:\n            mem['pl_settle'] = 0\n\n        if tick > 25:\n            mem['pl_phase'] = 'insert'\n            mem['pl_insert_start'] = tick\n\n        action = robot.move(obs.qpos, tool_pos, rotation=tool_rot, grip=robot.CLOSE)\n        return (action, False)\n\n    if phase == 'insert':\n        # Insert: move peg center to target_pos\n        # Final peg center = target_pos\n        T_peg_des = np.eye(4)\n        T_peg_des[:3, :3] = R_peg_des\n        T_peg_des[:3, 3] = target_pos\n        T_tool_des = T_peg_des @ np.linalg.inv(T_tool_peg)\n        tool_pos = T_tool_des[:3, 3]\n        tool_rot = T_tool_des[:3, :3]\n\n        cur = robot.fk(obs.qpos)\n        d_pos = np.linalg.norm(cur[:3, 3] - tool_pos)\n\n        if d_pos < 0.006:\n            mem['pl_settle'] += 1\n            if mem['pl_settle'] >= 4:\n                mem['pl_phase'] = 'release'\n        else:\n            mem['pl_settle'] = 0\n\n        # Timeout: ensure we release before horizon\n        if tick > 40:\n            mem['pl_phase'] = 'release'\n\n        action = robot.move(obs.qpos, tool_pos, rotation=tool_rot, grip=robot.CLOSE)\n        return (action, False)\n\n    if phase == 'release':\n        if tick < 3:\n            return (robot.gripper(robot.CLOSE), False)\n        # Open gripper\n        if tick < 6:\n            return (robot.gripper(robot.OPEN), False)\n        # Retract slightly\n        cur = robot.fk(obs.qpos)\n        retract_pos = cur[:3, 3].copy()\n        retract_pos[2] += 0.05\n        retract_pos -= 0.03 * target_x\n        if tick < 10:\n            action = robot.move(obs.qpos, retract_pos, rotation=cur[:3, :3], grip=robot.OPEN)\n            return (action, False)\n        mem['place_done'] = True\n        return (robot.gripper(robot.OPEN), True)\n\n    return (robot.gripper(robot.OPEN), True)\n",
+      "phases": {
+        "perceive": {
+          "hash": "472c3131fa192f17e2df8622cb4f3508d5cc493880ce9ba5450fe793e2f60b1e",
+          "start": 1,
+          "end": 33
+        },
+        "grasp": {
+          "hash": "7a188a07661ccbca47a624bebfd45231aad54909f8d01f0aabf15b9221fcb38e",
+          "start": 36,
+          "end": 142
+        },
+        "transport": {
+          "hash": "11a464ac94297a53b6d68c8b5013e4a79153407206c20992fbefbfc00ecde0a8",
+          "start": 145,
+          "end": 210
+        },
+        "place": {
+          "hash": "2534d0e66b999211393e6fa4745d2074a3678114ebe6497992f338591fa2d3c0",
+          "start": 213,
+          "end": 333
+        }
+      }
+    },
+    {
+      "definitions": "def perceive(obs, mem, tick, cycle):\n    # Measure scene once per episode (or retry). Cache landmarks and opening.\n    if 'half' not in mem:\n        lm = robot.landmarks(obs, 'peg')\n        if lm is not None:\n            mem['peg_pose0'] = np.array(lm['pose'], dtype=float)\n            mem['half'] = np.array(lm['half'], dtype=float)\n            mem['target0'] = None if lm['target'] is None else np.array(lm['target'], dtype=float)\n            mem['face'] = None if lm.get('face') is None else np.array(lm['face'], dtype=float)\n        else:\n            mem['lm_miss'] = mem.get('lm_miss', 0) + 1\n    # Refit opening if we have face/half\n    if 'half' in mem and mem.get('face') is not None and ('target' not in mem or cycle > 0):\n        t = robot.peg_opening(obs, mem['face'], mem['half'], square=True)\n        if t is not None:\n            mem['target'] = np.array(t, dtype=float)\n        elif mem.get('target0') is not None:\n            mem['target'] = mem['target0']\n    elif 'target0' in mem and mem.get('target0') is not None and 'target' not in mem:\n        mem['target'] = mem['target0']\n    # If landmarks missing, try again a few ticks then proceed with whatever we have\n    if 'half' not in mem:\n        if tick >= 8:\n            return (np.zeros(7), True)\n        return (np.zeros(7), False)\n    if 'target' not in mem:\n        # no opening yet; keep looking briefly\n        if tick >= 8:\n            return (np.zeros(7), True)\n        return (np.zeros(7), False)\n    # Compute a grasp plan: grip near orange end? We need orange end inserted.\n    # Peg +X toward orange end. Grasp near the white end so orange end protrudes.\n    half = mem['half']\n    L = 2.0 * half[0]\n    # grip offset from center toward -X (white end) by ~0.35*L, but keep inside body\n    mem['grip_off'] = -0.30 * L\n    mem['grasp_ready'] = True\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    # Plan: approach above peg, align tool Z down, tool X along peg +X (orange end),\n    # tool Y across peg (fingers close along Y). Grasp at offset along peg.\n    half = mem['half']\n    peg0 = mem['peg_pose0']\n    L = 2.0 * half[0]\n    w = half[1]  # half width across (square section)\n    grip_off = mem.get('grip_off', -0.30 * L)\n    # Grasp point in table frame: peg center + grip_off along peg X, at peg center height\n    Rpeg = peg0[:3, :3]\n    p_center = peg0[:3, 3]\n    p_grip = p_center + Rpeg[:, 0] * grip_off\n    # Desired tool orientation: tool Z points down (-Z table), tool X along peg +X.\n    # Tool Y = Z x X (right-handed). Let X_t = peg X projected horizontal.\n    x_t = Rpeg[:, 0].copy()\n    x_t[2] = 0.0\n    n = np.linalg.norm(x_t)\n    if n < 1e-6:\n        x_t = np.array([1.0, 0.0, 0.0])\n    else:\n        x_t = x_t / n\n    z_t = np.array([0.0, 0.0, -1.0])\n    y_t = np.cross(z_t, x_t)\n    y_t = y_t / np.linalg.norm(y_t)\n    x_t = np.cross(y_t, z_t)\n    R_down = np.column_stack((x_t, y_t, z_t))\n    # Equivalent rotation: negate first two columns together (same pinch)\n    R_alt = np.column_stack((-x_t, -y_t, z_t))\n    # Choose closer to current wrist orientation\n    q = obs.qpos\n    Tcur = robot.fk(q)\n    Rcur = Tcur[:3, :3]\n    def ang(Ra, Rb):\n        c = (np.trace(Ra.T @ Rb) - 1.0) * 0.5\n        return float(np.arccos(np.clip(c, -1.0, 1.0)))\n    if ang(Rcur, R_alt) < ang(Rcur, R_down):\n        R_grasp = R_alt\n    else:\n        R_grasp = R_down\n    mem['R_grasp'] = R_grasp\n    mem['p_grip'] = p_grip\n    # Approach height above peg\n    z_above = p_grip[2] + 0.10\n    p_above = np.array([p_grip[0], p_grip[1], z_above])\n    # Stage machine\n    st = mem.get('g_stage', 0)\n    if st == 0:\n        # Move to above grasp pose (open)\n        act = robot.move(q, p_above, R_grasp, grip=robot.OPEN)\n        Tnow = robot.fk(q)\n        d = np.linalg.norm(Tnow[:3, 3] - p_above)\n        # also check orientation error\n        oe = ang(Tnow[:3, :3], R_grasp)\n        if (d < 0.012 and oe < 0.08) or tick > 45:\n            mem['g_stage'] = 1\n        return (act, False)\n    if st == 1:\n        # Descend to grasp point\n        act = robot.move(q, p_grip, R_grasp, grip=robot.OPEN)\n        Tnow = robot.fk(q)\n        d = np.linalg.norm(Tnow[:3, 3] - p_grip)\n        if d < 0.010 or tick > 60:\n            mem['g_stage'] = 2\n        return (act, False)\n    if st == 2:\n        # Close gripper a few ticks\n        act = robot.gripper(robot.CLOSE)\n        mem['g_close_t'] = mem.get('g_close_t', 0) + 1\n        if mem['g_close_t'] >= 6:\n            mem['g_stage'] = 3\n        return (act, False)\n    if st == 3:\n        # Lift slightly and measure attachment at same instant (wrist fit + hand pose)\n        p_lift = np.array([p_grip[0], p_grip[1], p_grip[2] + 0.06])\n        act = robot.move(q, p_lift, R_grasp, grip=robot.CLOSE)\n        Tnow = robot.fk(q)\n        d = np.linalg.norm(Tnow[:3, 3] - p_lift)\n        if d < 0.012 or tick > 75:\n            # record relative transform object->tool at this instant\n            # peg pose prediction: use initial peg pose (peg just lifted, small motion)\n            # Try wrist fit for accuracy\n            pred = peg0.copy()\n            # expected peg pose after lift: same orientation, translated by (Tnow - p_grip)\n            pred[:3, 3] = p_center + (Tnow[:3, 3] - p_grip)\n            fit = robot.track_peg(obs, pred, half)\n            if fit is not None:\n                mem['peg_pose_lift'] = np.array(fit, dtype=float)\n            else:\n                mem['peg_pose_lift'] = pred\n            T_tool = Tnow\n            T_obj = mem['peg_pose_lift']\n            # relative: T_tool_in_obj = inv(T_obj) @ T_tool\n            T_obj_inv = np.eye(4)\n            T_obj_inv[:3, :3] = T_obj[:3, :3].T\n            T_obj_inv[:3, 3] = -T_obj[:3, :3].T @ T_obj[:3, 3]\n            mem['T_tool_in_obj'] = T_obj_inv @ T_tool\n            mem['g_stage'] = 4\n        return (act, False)\n    # st == 4: done\n    return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    # Carry peg to pre-placement pose: orange end aligned with opening, horizontal.\n    half = mem['half']\n    target = mem['target']\n    T_tool_in_obj = mem['T_tool_in_obj']\n    # Target frame: +X into hole, +Z up. We want peg +X along target +X (orange end leading).\n    # Peg center should be positioned so orange end (center + half[0]*X) is just before opening face.\n    # target pose is center of opening on near face, +X into hole.\n    Rt = target[:3, :3]\n    pt = target[:3, 3]\n    L = 2.0 * half[0]\n    # Pre-insert: orange tip at face minus small standoff\n    standoff = 0.02\n    # peg center when tip at face - standoff: center = face - (half[0]+standoff)*X_t\n    p_obj_pre = pt - Rt[:, 0] * (half[0] + standoff)\n    # Desired peg orientation: +X along target +X, +Z up\n    R_obj_pre = np.column_stack((Rt[:, 0], np.cross(np.array([0, 0, 1.0]), Rt[:, 0]), np.array([0, 0, 1.0])))\n    # fix right-handed\n    y = np.cross(np.array([0, 0, 1.0]), Rt[:, 0])\n    y = y / np.linalg.norm(y)\n    x = np.cross(y, np.array([0, 0, 1.0]))\n    R_obj_pre = np.column_stack((x, y, np.array([0, 0, 1.0])))\n    # Tool pose from object: T_tool = T_obj @ T_tool_in_obj\n    T_obj = np.eye(4)\n    T_obj[:3, :3] = R_obj_pre\n    T_obj[:3, 3] = p_obj_pre\n    T_tool_pre = T_obj @ T_tool_in_obj\n    p_tool_pre = T_tool_pre[:3, 3]\n    R_tool_pre = T_tool_pre[:3, :3]\n    q = obs.qpos\n    Tnow = robot.fk(q)\n    d = np.linalg.norm(Tnow[:3, 3] - p_tool_pre)\n    c = (np.trace(Tnow[:3, :3].T @ R_tool_pre) - 1.0) * 0.5\n    oe = float(np.arccos(np.clip(c, -1.0, 1.0)))\n    # Move toward pre-place; allow enough ticks but leave time for place\n    if d < 0.012 and oe < 0.08:\n        return (np.zeros(7), True)\n    if tick > 30:\n        return (np.zeros(7), True)\n    act = robot.move(q, p_tool_pre, R_tool_pre, grip=robot.CLOSE)\n    return (act, False)\n\n\ndef place(obs, mem, tick, cycle):\n    half = mem['half']\n    target = mem['target']\n    T_tool_in_obj = mem['T_tool_in_obj']\n    L = 2.0 * half[0]\n    Rt = target[:3, :3]\n    pt = target[:3, 3]\n    q = obs.qpos\n    Tnow = robot.fk(q)\n\n    # Refit opening from wrist view when possible; keep best estimate.\n    if tick % 4 == 0 and mem.get('face') is not None:\n        t2 = robot.peg_opening(obs, mem['face'], half, square=True)\n        if t2 is not None:\n            mem['target'] = np.array(t2, dtype=float)\n            target = mem['target']\n            Rt = target[:3, :3]\n            pt = target[:3, 3]\n\n    # Attachment correction: simultaneous wrist fit + hand pose.\n    # The fit gives object pose at this instant; T_tool_in_obj = inv(T_obj) @ T_tool.\n    if tick % 2 == 0:\n        pred = Tnow @ np.linalg.inv(T_tool_in_obj)\n        fit = robot.track_peg(obs, pred, half)\n        if fit is not None:\n            Tf = np.array(fit, dtype=float)\n            inv = np.eye(4)\n            inv[:3, :3] = Tf[:3, :3].T\n            inv[:3, 3] = -Tf[:3, :3].T @ Tf[:3, 3]\n            T_tool_in_obj = inv @ Tnow\n            mem['T_tool_in_obj'] = T_tool_in_obj\n\n    # Build target peg orientation: +X into hole, +Z up, right-handed.\n    xd = Rt[:, 0].copy()\n    xd[2] = 0.0\n    n = np.linalg.norm(xd)\n    if n < 1e-6:\n        xd = np.array([1.0, 0.0, 0.0])\n    else:\n        xd = xd / n\n    zd = np.array([0.0, 0.0, 1.0])\n    yd = np.cross(zd, xd)\n    yd = yd / np.linalg.norm(yd)\n    xd = np.cross(yd, zd)\n    R_obj = np.column_stack((xd, yd, zd))\n\n    # Leading tip of peg is center + half[0]*X. Insert tip to depth ~0.5*L past face.\n    depth = 0.5 * L\n    p_obj = pt + xd * (depth - half[0])\n    T_obj = np.eye(4)\n    T_obj[:3, :3] = R_obj\n    T_obj[:3, 3] = p_obj\n    T_tool_ins = T_obj @ T_tool_in_obj\n    p_tool_ins = T_tool_ins[:3, 3]\n    R_tool_ins = T_tool_ins[:3, :3]\n\n    # Also compute a pre-insert standoff pose to align before pushing in.\n    standoff = 0.015\n    p_obj_pre = pt - xd * (half[0] + standoff)\n    T_pre = np.eye(4)\n    T_pre[:3, :3] = R_obj\n    T_pre[:3, 3] = p_obj_pre\n    T_tool_pre = T_pre @ T_tool_in_obj\n    p_tool_pre = T_tool_pre[:3, 3]\n\n    def ang(Ra, Rb):\n        c = (np.trace(Ra.T @ Rb) - 1.0) * 0.5\n        return float(np.arccos(np.clip(c, -1.0, 1.0)))\n\n    # Stage: align at standoff first, then insert.\n    st = mem.get('p_stage', 0)\n    if st == 0:\n        d = np.linalg.norm(Tnow[:3, 3] - p_tool_pre)\n        oe = ang(Tnow[:3, :3], R_tool_ins)\n        if (d < 0.010 and oe < 0.06) or tick > 12:\n            mem['p_stage'] = 1\n            mem['p_align_tick'] = tick\n        act = robot.move(q, p_tool_pre, R_tool_ins, grip=robot.CLOSE)\n        return (act, False)\n\n    # Insertion stage: drive toward final depth, correcting lateral/vertical error.\n    d = np.linalg.norm(Tnow[:3, 3] - p_tool_ins)\n    oe = ang(Tnow[:3, :3], R_tool_ins)\n    if d < 0.006 and oe < 0.05:\n        mem['p_settle'] = mem.get('p_settle', 0) + 1\n        if mem['p_settle'] >= 3:\n            mem['p_settle'] = 0\n            mem['p_stage'] = 0\n            return (robot.gripper(robot.OPEN), True)\n        return (robot.gripper(robot.CLOSE), False)\n\n    # If we are stuck laterally with large error, back off to standoff and realign.\n    lat = np.linalg.norm((Tnow[:3, 3] - p_tool_ins) - np.dot(Tnow[:3, 3] - p_tool_ins, xd) * xd)\n    if lat > 0.020 and tick - mem.get('p_align_tick', 0) > 8:\n        mem['p_stage'] = 0\n        mem['p_align_tick'] = tick\n        act = robot.move(q, p_tool_pre, R_tool_ins, grip=robot.CLOSE)\n        return (act, False)\n\n    if tick > 55:\n        return (robot.gripper(robot.OPEN), True)\n    act = robot.move(q, p_tool_ins, R_tool_ins, grip=robot.CLOSE)\n    return (act, False)\n",
+      "phases": {
+        "perceive": {
+          "hash": "874fdba2e7800bec1dc6faba1a23203f07c63b89e3abf6039aa3d5251deef189",
+          "start": 1,
+          "end": 38
+        },
+        "grasp": {
+          "hash": "391d6cc62c02f085d90a9f3c720b2e4a1f17b8b6cf130bbb2d08b05077078259",
+          "start": 41,
+          "end": 140
+        },
+        "transport": {
+          "hash": "8af1d260a95341ea08af109d8eab3b03fa4f479c6b55194f7858a958d05a5116",
+          "start": 143,
+          "end": 183
+        },
+        "place": {
+          "hash": "4caafe8714eb3c4aa8c8d58e9ca5073955b838b502cfe3df7f228c16a610171e",
+          "start": 186,
+          "end": 288
+        }
+      }
+    }
+  ],
+  "donors": {
+    "candidate:c992b450d2391889e136bb63c71acb44cc2ae849dbd43f889b899cade68c6f90": {
+      "perceive": {
+        "hash": "e4b90e8b49e8512e93b47250512cecc424156b696a0bfad45bddda9623aa25e5",
+        "start": 1,
+        "end": 25
+      },
+      "grasp": {
+        "hash": "c2ce52c31b8f4413ffd63ef823ffa2a8b0fc20237bca8888e45ae73d3625d757",
+        "start": 28,
+        "end": 91
+      },
+      "transport": {
+        "hash": "c317108b58605f45f82befc17433c987dd39830918dc50532f790459c2d32dbf",
+        "start": 94,
+        "end": 141
+      },
+      "place": {
+        "hash": "3a88fc91777a168f58f804d70b6f1c66bc3e2c08f30023ebe443d1f03267dfb4",
+        "start": 144,
+        "end": 186
+      }
+    },
+    "candidate:7b0827bde1bb00949d97ea65abcd4d663f09690a72a65add514d72c6c4ec1574": {
+      "perceive": {
+        "hash": "8f71d36cb81b8cdbf04564c885921e84ee60d55ba686eb7e26cf919eb1172eb7",
+        "start": 1,
+        "end": 31
+      },
+      "grasp": {
+        "hash": "bbdd22b7cefdc53ede8deb449952a4b2a62dd807aaa63902c697b0a01bd162d9",
+        "start": 34,
+        "end": 93
+      },
+      "transport": {
+        "hash": "0da7be4655f24e79d267bc01e40dc3848744224b3edc6958266b003efa984baf",
+        "start": 96,
+        "end": 137
+      },
+      "place": {
+        "hash": "ffb8cf4c50b1068f434e7fa59192fa64e84c85ccced164fef98230060f822d24",
+        "start": 140,
+        "end": 174
+      }
+    },
+    "candidate:9a66f28417a8929c185389fac7836e59a4fa85624cfa3f1383ceb314323939b0": {
+      "perceive": {
+        "hash": "bd2ec2080a5f53a73f1fa86b397fe009057ea18adbafd6ac50a44e3dddc47185",
+        "start": 1,
+        "end": 17
+      },
+      "grasp": {
+        "hash": "5349a9430ea876beebd5bc6fb15bc71c34da2feccc8c59e1f95b099f09636035",
+        "start": 20,
+        "end": 98
+      },
+      "transport": {
+        "hash": "d6f86cd2e2153bc3e55b6f48e02a82c25b9b69ada45f9f2289a7cda3ae5eaff8",
+        "start": 101,
+        "end": 138
+      },
+      "place": {
+        "hash": "8c99e736ddc4b6c0ae89dbccf773f59b509120b01ffcc2c0972469c27c1e6b51",
+        "start": 141,
+        "end": 186
+      }
+    },
+    "candidate:4f9b4a0529af80cfc92536bebebd35e0b6264433fd18f1909fb8ad779b6d8771": {
+      "perceive": {
+        "hash": "4b67d8cfc46a4c39d000ae5502ad8f59f1e94f41312e3ecaf19319ac7c249984",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "eecdfdc3640e3dc348620bda0eeccada9ff85cd41c64b9324c4ef50eea80b0a9",
+        "start": 23,
+        "end": 83
+      },
+      "transport": {
+        "hash": "261d86bbb2d0f6513c3fab18ce115769c32e364b0642826326494b7f5f3e4b76",
+        "start": 86,
+        "end": 110
+      },
+      "place": {
+        "hash": "d6be9fa124321f42c431d076364a2652d02019ab407f4081eb8d9463f0716f26",
+        "start": 113,
+        "end": 149
+      }
+    },
+    "candidate:b022418a14ed727bd77492281eeda3f19d85841545cc05b67b9accedbddbd313": {
+      "perceive": {
+        "hash": "3d40905e4cc6f747c61dc2e7c8e6c59ee76d0d389168adbd8f8351d0d51a2201",
+        "start": 1,
+        "end": 17
+      },
+      "grasp": {
+        "hash": "5349a9430ea876beebd5bc6fb15bc71c34da2feccc8c59e1f95b099f09636035",
+        "start": 20,
+        "end": 83
+      },
+      "transport": {
+        "hash": "d6f86cd2e2153bc3e55b6f48e02a82c25b9b69ada45f9f2289a7cda3ae5eaff8",
+        "start": 86,
+        "end": 111
+      },
+      "place": {
+        "hash": "8c99e736ddc4b6c0ae89dbccf773f59b509120b01ffcc2c0972469c27c1e6b51",
+        "start": 114,
+        "end": 151
+      }
+    },
+    "candidate:cc034f76445ba0d5b2d7f63d7bea5c7c3ed7c351199772ea756507a79c547c85": {
+      "perceive": {
+        "hash": "b5e5421cd15c2f82426964066635c05bd1584c19d2529175d367dfbd782caccf",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "91355dbdf24fb70299710ba67878845ecb7b9722065875a3e34d516d7877dbfe",
+        "start": 23,
+        "end": 83
+      },
+      "transport": {
+        "hash": "d6f86cd2e2153bc3e55b6f48e02a82c25b9b69ada45f9f2289a7cda3ae5eaff8",
+        "start": 86,
+        "end": 111
+      },
+      "place": {
+        "hash": "8c99e736ddc4b6c0ae89dbccf773f59b509120b01ffcc2c0972469c27c1e6b51",
+        "start": 114,
+        "end": 151
+      }
+    },
+    "candidate:3eeeb19e89fe38204964bffb5b8d4f37f0fdad3c92f0876c30c76d37b2574374": {
+      "perceive": {
+        "hash": "f0032cf5e3deaf6f9b2a021a332325b76155e77cd062436506a7e00d700bfd98",
+        "start": 1,
+        "end": 21
+      },
+      "grasp": {
+        "hash": "f5eae42861a59ca0521681ef158b68e86361f90c3c70e83bb840950789ee1e16",
+        "start": 24,
+        "end": 99
+      },
+      "transport": {
+        "hash": "87fc51b824f7c6911972a1e0544803a58228902730c5530240d4535d8c138b70",
+        "start": 102,
+        "end": 153
+      },
+      "place": {
+        "hash": "422de34abdafdf3fe426d1f98471e227fceed054559de7153483d27abb2159a4",
+        "start": 156,
+        "end": 201
+      }
+    },
+    "candidate:716bc790795a88ab12a1f5d4047813a992986d7112b3aa46b7fec119a21dccc1": {
+      "perceive": {
+        "hash": "d3e882129669f1f7eb29ed74afb208b18a682afa8402f779843998c6d904c5d4",
+        "start": 1,
+        "end": 30
+      },
+      "grasp": {
+        "hash": "199704759cc2403271fb96068f7f85847ab32fa4760a1b2a33b10510a2bfabe2",
+        "start": 33,
+        "end": 94
+      },
+      "transport": {
+        "hash": "4757d0032e0bcbcc6355d366a870270351b6efc056edb0fef67eabb1184ede8e",
+        "start": 97,
+        "end": 138
+      },
+      "place": {
+        "hash": "c08add3f060f11dd72191f8adb17af33226ac87131a130835eb8d819d17a266b",
+        "start": 141,
+        "end": 181
+      }
+    },
+    "candidate:64a77068501d6e16345afcd1dabbfcd92d631a54219f057da42790b65b0e4f71": {
+      "perceive": {
+        "hash": "57728626440ba426400af9f9d0cf11c139671d2aab4a65cd6859919c284e023a",
+        "start": 1,
+        "end": 22
+      },
+      "grasp": {
+        "hash": "33b5fc78ee99e914e23c8a92f8935acd9667ea3465555cb651f176a8fc4a7712",
+        "start": 25,
+        "end": 91
+      },
+      "transport": {
+        "hash": "ec3d761f8db140b594a84496889088650864cf6d357c41553dfe122852e7d353",
+        "start": 94,
+        "end": 136
+      },
+      "place": {
+        "hash": "07af07ef71c1dbe122ae465287f8c83bb9220c4936e60224ad74eefad125fc7c",
+        "start": 139,
+        "end": 179
+      }
+    },
+    "candidate:aace4c84e0c1471acdc6dc903dc81771617a1be27af4efa6d84a7f71b34d9fbd": {
+      "perceive": {
+        "hash": "fd1c6ca815d589076beb37c669c147c11c13c6ac7a29af6ee37ee8353e3cd362",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "8ad85e622428e4d912620b46ad0549e1a8c73acc708b16b42898590315c0a358",
+        "start": 23,
+        "end": 84
+      },
+      "transport": {
+        "hash": "625e6585e362e48805ecb9be5e4e95a230fa24bec827fed193e7946f53d17b3f",
+        "start": 87,
+        "end": 129
+      },
+      "place": {
+        "hash": "1995f5ead6cbf03101fab44d1b27ad2f7362fb44d8530ef336b850f50501a7a2",
+        "start": 132,
+        "end": 164
+      }
+    },
+    "candidate:6c0a0556f404c631f80afb96050f8ad11a45cf8d84127734ccbb54743313a74d": {
+      "perceive": {
+        "hash": "396dd1843afc133552ec718f34c1b3dd858add098fdb992fb6b7587413b8005c",
+        "start": 1,
+        "end": 31
+      },
+      "grasp": {
+        "hash": "ac20983bc98aa7fd75625a54a26856d48238b777b651c9398503fc111d1d5136",
+        "start": 34,
+        "end": 103
+      },
+      "transport": {
+        "hash": "2c248730c8c8a2386c5db60268d1c7d0378e2dea7d4545a57b044a5dcdef8d03",
+        "start": 106,
+        "end": 137
+      },
+      "place": {
+        "hash": "deb5a37ac4c867ba95f43ca0f6fcdebe7cfa00b53d5b9ada8d3f57f148cda5ff",
+        "start": 140,
+        "end": 181
+      }
+    },
+    "candidate:43c6ead3a19fcfe36d061588d87033c473d9cc3f6d71653332da8974b693430a": {
+      "perceive": {
+        "hash": "dd3a93a0348f7cc598d7c5d9b83bafcba66c907779e614d047215bc2405a2c99",
+        "start": 1,
+        "end": 25
+      },
+      "grasp": {
+        "hash": "ac20983bc98aa7fd75625a54a26856d48238b777b651c9398503fc111d1d5136",
+        "start": 28,
+        "end": 83
+      },
+      "transport": {
+        "hash": "7b152821867440535798250292b8d88b9eb97030ab11174368412abcf5fa1b7a",
+        "start": 86,
+        "end": 109
+      },
+      "place": {
+        "hash": "deb5a37ac4c867ba95f43ca0f6fcdebe7cfa00b53d5b9ada8d3f57f148cda5ff",
+        "start": 112,
+        "end": 141
+      }
+    },
+    "candidate:9a54327107752a23918c0efc889508f108d09b6adf7642e6e4569619ae3b58a1": {
+      "perceive": {
+        "hash": "dd3a93a0348f7cc598d7c5d9b83bafcba66c907779e614d047215bc2405a2c99",
+        "start": 1,
+        "end": 28
+      },
+      "grasp": {
+        "hash": "ac20983bc98aa7fd75625a54a26856d48238b777b651c9398503fc111d1d5136",
+        "start": 31,
+        "end": 100
+      },
+      "transport": {
+        "hash": "2c248730c8c8a2386c5db60268d1c7d0378e2dea7d4545a57b044a5dcdef8d03",
+        "start": 103,
+        "end": 134
+      },
+      "place": {
+        "hash": "deb5a37ac4c867ba95f43ca0f6fcdebe7cfa00b53d5b9ada8d3f57f148cda5ff",
+        "start": 137,
+        "end": 178
+      }
+    },
+    "candidate:d6456db20e42b0664a470095f3173b93f22fa07241f2823376e5364cfce36af9": {
+      "perceive": {
+        "hash": "3eaaa6b138a59d0bc1ee73eb5b6a29755a751e3e0e4f3d21ce250e7b7aa81352",
+        "start": 1,
+        "end": 33
+      },
+      "grasp": {
+        "hash": "ac20983bc98aa7fd75625a54a26856d48238b777b651c9398503fc111d1d5136",
+        "start": 36,
+        "end": 105
+      },
+      "transport": {
+        "hash": "3c1dc09bd3f21bfc0cbbefad8758e44ffc96fb80d527f320161617364db957e4",
+        "start": 108,
+        "end": 147
+      },
+      "place": {
+        "hash": "d6b4e7052be3177763bec59496967504b8517008a1191e38673a61e04fe58592",
+        "start": 150,
+        "end": 198
+      }
+    },
+    "candidate:d7ee0d35efbb1778af8eac32527a4195ff9fa99ff41b584fc30ab81832494211": {
+      "perceive": {
+        "hash": "57dfdca002554d63f4057521a3ac433629f77a065bde3dc4879c44895c5d036e",
+        "start": 1,
+        "end": 46
+      },
+      "grasp": {
+        "hash": "274ead375b92bf66ce8d092b0cd90687eceeb34200eb1a479f316528e083f6a0",
+        "start": 48,
+        "end": 113
+      },
+      "transport": {
+        "hash": "092d3e456774315f96845cdec66fed252528c476f6077f11c0f02dc4b1f281bc",
+        "start": 115,
+        "end": 161
+      },
+      "place": {
+        "hash": "74d10e1177a7f370ffe653f32892844a379b4762247f2a5bebcfb98533eb268f",
+        "start": 163,
+        "end": 201
+      }
+    },
+    "candidate:7b092285b36252ae81058b34af1710acb25d9ad50cb43c43ad3f3f668bd0a616": {
+      "perceive": {
+        "hash": "c9a8a0128b5faaab0204767647592ae764d0168100975b38d9ae83972f1ab87a",
+        "start": 1,
+        "end": 26
+      },
+      "grasp": {
+        "hash": "41ba9227a17d14f7636e4fc9c6c7b7502c1ddfdc02c9143bdaf963dc6c661fc7",
+        "start": 28,
+        "end": 90
+      },
+      "transport": {
+        "hash": "b550ed4088c96d8891882920c7c2c17359c8e4e424c98f3a954a38bf49eb5be5",
+        "start": 92,
+        "end": 121
+      },
+      "place": {
+        "hash": "74d10e1177a7f370ffe653f32892844a379b4762247f2a5bebcfb98533eb268f",
+        "start": 123,
+        "end": 157
+      }
+    },
+    "candidate:847e8d7108ab19ef4dc2749400a7e0bce1ca748a287ac14f04e168338e4dddfa": {
+      "perceive": {
+        "hash": "008d618f44acd770657229e4c46a7a1f6e5cae382e33a0c763252faf3ddf917a",
+        "start": 1,
+        "end": 31
+      },
+      "grasp": {
+        "hash": "d995f81d69375c27cda5cf6633f2f8c9e86c8cc54965edc3a4e4c3631b2e9622",
+        "start": 33,
+        "end": 94
+      },
+      "transport": {
+        "hash": "b550ed4088c96d8891882920c7c2c17359c8e4e424c98f3a954a38bf49eb5be5",
+        "start": 96,
+        "end": 124
+      },
+      "place": {
+        "hash": "74d10e1177a7f370ffe653f32892844a379b4762247f2a5bebcfb98533eb268f",
+        "start": 126,
+        "end": 162
+      }
+    },
+    "candidate:2dd502ea64ef9ac36b1f2918c3471c42fafc6ad53dd596335f46bed612590205": {
+      "perceive": {
+        "hash": "3038e15ed1417e7b9288874bfa17ea62ffecc671cd8fd0c2aa619992bc28a639",
+        "start": 1,
+        "end": 22
+      },
+      "grasp": {
+        "hash": "577d1ebd3ed255244872552817c7ca0c889536bf46d91f5a97b358955a0c5556",
+        "start": 24,
+        "end": 78
+      },
+      "transport": {
+        "hash": "9bbdf98904b2f0307c8e024e7b369c8ded3d22b0a83da08a2f4b5458dd220a39",
+        "start": 80,
+        "end": 104
+      },
+      "place": {
+        "hash": "177bb19832b74a918e259fb17ea97d7338647f04eaa6ed470dedba44e8fced3b",
+        "start": 106,
+        "end": 136
+      }
+    },
+    "candidate:310f3ad31924c5c77eb46cac02fbe81e4f7d8033ee692bcd4d5a65b223eb2883": {
+      "perceive": {
+        "hash": "5986de5e08016c3209074c1c607a4181f46316c16284d7f282dd71a644ef7990",
+        "start": 1,
+        "end": 76
+      },
+      "grasp": {
+        "hash": "a82f8caede05c0869b6196b11a9b0d5e3f6871393591edf11b91b09cd3c0a2ce",
+        "start": 79,
+        "end": 152
+      },
+      "transport": {
+        "hash": "2e21fb8e32bcc772dea21951945c070603eb9752d893a8a401bf5c43af6d4104",
+        "start": 155,
+        "end": 216
+      },
+      "place": {
+        "hash": "d29d00d88d8f21845b689004c2a0a4f8839f821b4018e4d48d1d1f7088c2232c",
+        "start": 219,
+        "end": 308
+      }
+    },
+    "candidate:7cf743366cff152ef9373b71dce72f37bdd565a5fafb4adcb3052cc04b54c860": {
+      "perceive": {
+        "hash": "0962e3b2b4e7e3bc19aa982033783c1b72d8238786d3aec2c8b937fd1227c38c",
+        "start": 1,
+        "end": 67
+      },
+      "grasp": {
+        "hash": "a82f8caede05c0869b6196b11a9b0d5e3f6871393591edf11b91b09cd3c0a2ce",
+        "start": 70,
+        "end": 141
+      },
+      "transport": {
+        "hash": "eb2365455abb6cda6462eec24657973fb76efd7f808c823483b98690a5ab300b",
+        "start": 144,
+        "end": 203
+      },
+      "place": {
+        "hash": "fd6ddd53e0d399715015b0ca37068ddb0c0adaa36f6df8bdce79c4ded5847117",
+        "start": 206,
+        "end": 293
+      }
+    },
+    "candidate:b46f3524d229a9cafeee1ef34e3b2cb246ad7f94e6465330e65abeb0092a2854": {
+      "perceive": {
+        "hash": "c9f3cce441cfbec03b35a18f7dc2c791d7d78de556be733017c7302c6415751b",
+        "start": 1,
+        "end": 67
+      },
+      "grasp": {
+        "hash": "a82f8caede05c0869b6196b11a9b0d5e3f6871393591edf11b91b09cd3c0a2ce",
+        "start": 70,
+        "end": 143
+      },
+      "transport": {
+        "hash": "2e21fb8e32bcc772dea21951945c070603eb9752d893a8a401bf5c43af6d4104",
+        "start": 146,
+        "end": 207
+      },
+      "place": {
+        "hash": "d29d00d88d8f21845b689004c2a0a4f8839f821b4018e4d48d1d1f7088c2232c",
+        "start": 210,
+        "end": 299
+      }
+    },
+    "candidate:f1b0a035b8ded76aaf2a1a9d368d2e5cac4a34e9c878df33b678904f655e0f0f": {
+      "perceive": {
+        "hash": "76fa978ac838ca1643139d22c4e1bc7d8b987c8492a590dfcbed9c96566eda82",
+        "start": 1,
+        "end": 59
+      },
+      "grasp": {
+        "hash": "6bb02099896c5cf25ce3eb8aa237a7606dd7e527c8d217dc57b6dec9ea2a694b",
+        "start": 62,
+        "end": 130
+      },
+      "transport": {
+        "hash": "93d44718f366d420dae4e8b23c1a43c53ad4033152391d1bf7412ff314b475e9",
+        "start": 133,
+        "end": 191
+      },
+      "place": {
+        "hash": "61281f360c0b1ba496a47c2ddd81da7ab841ad68e5853ecfc0a28bc22a3ceed0",
+        "start": 194,
+        "end": 280
+      }
+    },
+    "candidate:d9562c76515de4507bab45c150a6308e8e959359527bc820c81845de978050ee": {
+      "perceive": {
+        "hash": "fae241757be07c67a359b6c775de13bb13ff3afa2b3c6d3772be9e653b3cf2e2",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "4d80af8c7a632b2aec7268456b3ed13d9a5e71183fa29b95e8294988695b0306",
+        "start": 21,
+        "end": 106
+      },
+      "transport": {
+        "hash": "a7a0e95bc72561d9020dbf24b87f4bb4e719d8ffdd2ec243e60e756cfeed6598",
+        "start": 109,
+        "end": 169
+      },
+      "place": {
+        "hash": "ec0d0ed82623ec8c09387e8316ac521ea29b005b742c96d8dbb8b9bab81c0638",
+        "start": 172,
+        "end": 248
+      }
+    },
+    "candidate:de85d226849be794a04f3902496131e670e6797aa302ea0dcd70176bc0f9034e": {
+      "perceive": {
+        "hash": "81451efb392b03fa38cc8ab93145a38263e7067c7c6e7c3627fb2be3d3ebbc70",
+        "start": 1,
+        "end": 22
+      },
+      "grasp": {
+        "hash": "f98b538f2357c84ccf77b03495efc8a34aa8836c317eeb14d6a05eb01bfb8527",
+        "start": 25,
+        "end": 103
+      },
+      "transport": {
+        "hash": "c3ae01711a5f7f8bbf07628abd8d84ca6ada54148ad4d40b5a207e4b84919120",
+        "start": 106,
+        "end": 153
+      },
+      "place": {
+        "hash": "b61dd5326dc226da87aba05025c20c54de0b9672718cffd832693d6af1a21631",
+        "start": 156,
+        "end": 224
+      }
+    },
+    "candidate:6702a38418be1f419eb1a739fd5ca4798dbf86401f6bd7017fdad502051d4e49": {
+      "perceive": {
+        "hash": "fae241757be07c67a359b6c775de13bb13ff3afa2b3c6d3772be9e653b3cf2e2",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "b46e75b1b36b8df11cacd13f0634f580c5b788591738a32bfa1732893ba70ce9",
+        "start": 21,
+        "end": 98
+      },
+      "transport": {
+        "hash": "c0fe2c1a4b2d12df772dedc530dc4fc9d80686418d4ee05685c9852d9e740c10",
+        "start": 101,
+        "end": 148
+      },
+      "place": {
+        "hash": "ec0d0ed82623ec8c09387e8316ac521ea29b005b742c96d8dbb8b9bab81c0638",
+        "start": 151,
+        "end": 218
+      }
+    },
+    "candidate:b30893020c403b1bd611a75016fb2b1c983df759ababe8669a01d0066f3f80a6": {
+      "perceive": {
+        "hash": "cddedd71b481d62c073a1dbe762967baeeb48a6ce42a1fafbaf2807e67f60216",
+        "start": 1,
+        "end": 39
+      },
+      "grasp": {
+        "hash": "13f64b459cfba8315d14d08346574a96c5c45bc4b62bf222711767c4fa4e2bd3",
+        "start": 42,
+        "end": 149
+      },
+      "transport": {
+        "hash": "64c44f335418a6322bec24cd3ca5f089b1bbb52aa7e2c59cd17e2d187e0dfaf8",
+        "start": 152,
+        "end": 220
+      },
+      "place": {
+        "hash": "6d43ac131f8fbbf6c4000cfc48e422f1815f464c826b83f66f4bee361f83de90",
+        "start": 223,
+        "end": 321
+      }
+    },
+    "candidate:03a6be4a4227b9c5d8f186702196b4407bb0745867a26c458dad634582366a27": {
+      "perceive": {
+        "hash": "b0312032da2c99cb26805d0aaed460fffb7f1c3ab10c6635782b202a01260dc1",
+        "start": 1,
+        "end": 68
+      },
+      "grasp": {
+        "hash": "7ab24a4444cf72eeb8ef1c79eb0636b20392987d97d7f608a4f5a359478bd4ef",
+        "start": 71,
+        "end": 126
+      },
+      "transport": {
+        "hash": "5aac597f0d049598647e7c5b9b5745ab1df867c7afc790bb6b629ad0f4401d55",
+        "start": 129,
+        "end": 181
+      },
+      "place": {
+        "hash": "dca3456c15953f6265ccf10d76b1b84e4623788c32a57c756b76616de5b549f7",
+        "start": 184,
+        "end": 214
+      }
+    },
+    "candidate:68cee49896fd3b3a4a1042f8b285c8d3c51c46ecafe85c6649c099f53ce35ac3": {
+      "perceive": {
+        "hash": "484ee7c8f3cf7f4ffb32406e0bcbbf77fba5a757d1a5fb2aee44c7c886fb04ef",
+        "start": 1,
+        "end": 50
+      },
+      "grasp": {
+        "hash": "702420b726d13b912958899af39082c89f55cd13d9dd41e97095154c65368791",
+        "start": 53,
+        "end": 91
+      },
+      "transport": {
+        "hash": "993e7e70b37e70d5c9003671a5dfd739464813106e22a3fcdb469aeaa8436e29",
+        "start": 94,
+        "end": 139
+      },
+      "place": {
+        "hash": "5a19e7e5927b0da40f216feeb950c59d03204bfcf450adbe9cdd78c075bbfa8c",
+        "start": 142,
+        "end": 168
+      }
+    },
+    "candidate:631bedc04ac68f64f6632c46266956d03db71341069de7aef63d305847f800e2": {
+      "perceive": {
+        "hash": "81ecac2fa6d767bb7345d615d1c8a04d04a05d0a5ba99999b1239a7aa61e3031",
+        "start": 1,
+        "end": 22
+      },
+      "grasp": {
+        "hash": "b216df09f8141af15963bfdcb70d3735bd1fdc321711003fe2cf0506ad3d6063",
+        "start": 25,
+        "end": 91
+      },
+      "transport": {
+        "hash": "19c54aaba0a240f025e56835d22589f810ffc6bac5a7fe7015b2df91873a2364",
+        "start": 94,
+        "end": 133
+      },
+      "place": {
+        "hash": "eb6bd86229d921012d4e3077b2c72545976251e47bed7c7b671f406c6c0c0d70",
+        "start": 136,
+        "end": 161
+      }
+    },
+    "candidate:30fef5cd9c3c62a177e63340023f60c6304ed4209a81e008d0e02c2817d4fa5a": {
+      "perceive": {
+        "hash": "a08417703054283d7cdd30b652cd00b4cc4fde9f7c1594f66a60267d04a13e32",
+        "start": 1,
+        "end": 53
+      },
+      "grasp": {
+        "hash": "75a5519c3a861ac11db83f0085fabe5186f6d03ffb7aefb16c2105e43cd1fbc4",
+        "start": 56,
+        "end": 95
+      },
+      "transport": {
+        "hash": "9460b4409f3bfed7c8a2802b3aa7ed077524b6cdd2f13e3a6c554f01b4af1c82",
+        "start": 98,
+        "end": 136
+      },
+      "place": {
+        "hash": "5ce552387759e4a541db838fbb42fe6aff7e1b41089f56f020eb38f8f144c295",
+        "start": 139,
+        "end": 160
+      }
+    },
+    "candidate:4a7bfc99f73bab9fe78bde0da62a0b49f32328b3fcdc3100de7d59c703d1ca6a": {
+      "perceive": {
+        "hash": "51532b8eae92adceea10af31214a7a8af32dfe8d08eea768fcf23fa024e76d8d",
+        "start": 1,
+        "end": 19
+      },
+      "grasp": {
+        "hash": "2be44eb33c3ccbe2e93942d4d3946f8d7b357e82b5d965f17075da5502f8fe2d",
+        "start": 22,
+        "end": 67
+      },
+      "transport": {
+        "hash": "f639cedc711fc6da76174f8b5a32a1123f7a9a193c7e29b321a5588f07a0e2f3",
+        "start": 70,
+        "end": 119
+      },
+      "place": {
+        "hash": "f45e31fa9f8778f632a9ca752b3f166e7988a2d1c4a5062e6eb2b7d5193e494a",
+        "start": 122,
+        "end": 147
+      }
+    },
+    "candidate:98e798321e74ce36c44fe916b29b589ce9392cce82e909ac798b42843a25c833": {
+      "perceive": {
+        "hash": "75aef5f7b6dbc822995e580e4f9c8a3e6442fa885812c01e8df4d4cbcedebefe",
+        "start": 1,
+        "end": 23
+      },
+      "grasp": {
+        "hash": "481fcad6fe8eadbe82995457f134bccff685a7fa232fe9297e818adc92a3a7a6",
+        "start": 26,
+        "end": 66
+      },
+      "transport": {
+        "hash": "9f63cd70beac25eaa864fcc9fd41c9afaaa8ce45552a416e370afddf242a44b4",
+        "start": 69,
+        "end": 100
+      },
+      "place": {
+        "hash": "59e71399c4d4f72076d539fc4f40e65db1b395b7885665438edf6395d5206c3f",
+        "start": 103,
+        "end": 122
+      }
+    },
+    "candidate:5aad0ea81d833338b04c642f99fe3d79db0760c6fcaf08ede009ca712b3baeb1": {
+      "perceive": {
+        "hash": "9d01d5ff425f785d56c27baf7de1ace67b32e91b58eaf396222ac14474021ddc",
+        "start": 1,
+        "end": 16
+      },
+      "grasp": {
+        "hash": "4cd90ced38f9a51dccbe6d55d33f6bbc7ff6fbaa1235730957673718096ebbe8",
+        "start": 19,
+        "end": 58
+      },
+      "transport": {
+        "hash": "2ca403f3d96ada54e4af585563412aacf0e1501c237b13b9ab906aee935a11f0",
+        "start": 61,
+        "end": 91
+      },
+      "place": {
+        "hash": "9688ee0d1ae87567e3c99a009b3f169ed357713ff0e916772ca55e943e634d94",
+        "start": 94,
+        "end": 113
+      }
+    },
+    "candidate:51ecf7b5b4851db773215c34d4ab47003268dcfaf892ef5043f0d96f256f2ab6": {
+      "perceive": {
+        "hash": "9d01d5ff425f785d56c27baf7de1ace67b32e91b58eaf396222ac14474021ddc",
+        "start": 1,
+        "end": 16
+      },
+      "grasp": {
+        "hash": "5d794134bd69c5de7d8139962355c873ff50dc68cea78807b7b01b0bfbf36ca5",
+        "start": 19,
+        "end": 59
+      },
+      "transport": {
+        "hash": "589270d5b65788b031b7cf280e60f9ff53bc69f052f8994bc499a4a0c2d95b9b",
+        "start": 62,
+        "end": 98
+      },
+      "place": {
+        "hash": "da7a9af271abb111ecbcdd310d83fc65db01f2eae8d04d81ab42369663f2a172",
+        "start": 101,
+        "end": 120
+      }
+    },
+    "candidate:bdadc7b68ad14c6bab9f75595a7ea6c95e45cf8215fab2213724f124ce73911d": {
+      "perceive": {
+        "hash": "7275086447fbe0246e77ae30ba09fd631ad9b6cb5a8953e8547b7e8519200fde",
+        "start": 1,
+        "end": 61
+      },
+      "grasp": {
+        "hash": "2328b333e109ccd537933a8ab4ee4c4b3cf8358f7bdc80ff2c232fdc4128a331",
+        "start": 64,
+        "end": 128
+      },
+      "transport": {
+        "hash": "e2d77dbbabb409c54c049bacef081072e23fd2f2c3cc5e125492a3cb18007b85",
+        "start": 131,
+        "end": 194
+      },
+      "place": {
+        "hash": "4a890adf5bd17c1bc36de04624cb13e41d98d0c29354dbe1345566e483be25f3",
+        "start": 197,
+        "end": 249
+      }
+    },
+    "candidate:df5951d553f6bc456a2d5757c477a895f63d0e2aee38c6a704e7251d3a107f96": {
+      "perceive": {
+        "hash": "e13ea72ba6cbff9f980b898b89d624ca3f47491ffb747632ff9a2f24d9eacbca",
+        "start": 1,
+        "end": 54
+      },
+      "grasp": {
+        "hash": "e7f1eaaee78d578e81c4b49f57935cfd860ec9bf04329ccc06ee3e6e283eca47",
+        "start": 57,
+        "end": 112
+      },
+      "transport": {
+        "hash": "3cb52008085c0bb876290bc6eea56ebc586947da9bbf87225bf25b62ee52c4e2",
+        "start": 115,
+        "end": 167
+      },
+      "place": {
+        "hash": "6bd6e8f4c174d64279ac2309bf7b39317decfb2cd13357c89561c9483233551d",
+        "start": 170,
+        "end": 217
+      }
+    },
+    "candidate:42a09bafc7b20dd2c74a8973dcd05c742065b7691d11078a8abc7705626b82e7": {
+      "perceive": {
+        "hash": "9a425fe56ce085e1041d32ad8423d1231f50635f30ac8e683bdd92ec4780136b",
+        "start": 1,
+        "end": 47
+      },
+      "grasp": {
+        "hash": "e0ee3534803a08d72bfaadeba34d12b0c59d9eaf6f282a163bab3ebbcf345571",
+        "start": 50,
+        "end": 103
+      },
+      "transport": {
+        "hash": "724d29a83533e9b128f8428abbc748866418719b919d67fbad845e0284f3669a",
+        "start": 106,
+        "end": 155
+      },
+      "place": {
+        "hash": "35729d9b9dc82d88d87a5ec932dd4bccbe00b557ac4ef0a901973094963f335e",
+        "start": 158,
+        "end": 203
+      }
+    },
+    "candidate:8367a58892f213aeb1cec1e8efa4066792b890bff39351351d190cde34b0c0c7": {
+      "perceive": {
+        "hash": "abea3fa25b01428fcebfd07a3a15172a4c509fd6b23de086c4e8cd75f7e48f3a",
+        "start": 1,
+        "end": 55
+      },
+      "grasp": {
+        "hash": "a5b17d067f3b65590539ade860d08d16d2f3d0a1fee457e6f0f952dec60da1eb",
+        "start": 58,
+        "end": 109
+      },
+      "transport": {
+        "hash": "a4474a329a7f5f7d0afb0dc1ddac91d1b17adb2caed262637dbaec606182078d",
+        "start": 112,
+        "end": 161
+      },
+      "place": {
+        "hash": "a6dd45a74e01caee78ab0ecf3383b8e3c7d50d505663f67e32ca22dfceed5705",
+        "start": 164,
+        "end": 212
+      }
+    },
+    "candidate:67fee062e7d73c7b8cc8b498b2a5d5bda6d073d21f91bbf52bbcf4424b449a20": {
+      "perceive": {
+        "hash": "7b13159b6b0711a4f1e7f10c9685a2aeb6d25f136a942a7286f3b4fee86e8132",
+        "start": 1,
+        "end": 82
+      },
+      "grasp": {
+        "hash": "8a5a25fad001272f2572ac316e33ccd165800f1b301e3fc23423138efadd3773",
+        "start": 85,
+        "end": 127
+      },
+      "transport": {
+        "hash": "38c90847e5279a5b6f8f4f2295b2025f5668d3aa01c5b9be69870b66914e607e",
+        "start": 130,
+        "end": 184
+      },
+      "place": {
+        "hash": "c193fea4cffb1405e476821e1a6853547b843b225e371c1d48edffee7a7ea442",
+        "start": 187,
+        "end": 228
+      }
+    },
+    "candidate:b824f0c1c88e46b74bad05e8909fc0332c20f089aa068aa622eb8c1376640c47": {
+      "perceive": {
+        "hash": "9c2a1041d341d280b9a5d7936fb7df461124cb0688474824de819f72b154bd17",
+        "start": 1,
+        "end": 78
+      },
+      "grasp": {
+        "hash": "8a5a25fad001272f2572ac316e33ccd165800f1b301e3fc23423138efadd3773",
+        "start": 81,
+        "end": 123
+      },
+      "transport": {
+        "hash": "38c90847e5279a5b6f8f4f2295b2025f5668d3aa01c5b9be69870b66914e607e",
+        "start": 126,
+        "end": 172
+      },
+      "place": {
+        "hash": "c193fea4cffb1405e476821e1a6853547b843b225e371c1d48edffee7a7ea442",
+        "start": 175,
+        "end": 213
+      }
+    },
+    "candidate:65acb5b0bb313da8d1ef845c061c5a7c5a1e303a886377291d18dbd642e5aa18": {
+      "perceive": {
+        "hash": "31af3ca21d71a4b09de3cb4bb867dd381d4860b4a0bf61a043cefce751c9708b",
+        "start": 1,
+        "end": 66
+      },
+      "grasp": {
+        "hash": "843eaab3117449ec96279a67312b9bc8181948f8d109d99480d63876e0d8803d",
+        "start": 69,
+        "end": 101
+      },
+      "transport": {
+        "hash": "0ac3867d814befe7d6f0a460f919dcf30eac82786ebffaf4253d204cc594fb27",
+        "start": 104,
+        "end": 140
+      },
+      "place": {
+        "hash": "64286ad2e14ecd33188a8f35f2877ee507f0b88698e768db732fe3042fbb3de4",
+        "start": 143,
+        "end": 174
+      }
+    },
+    "candidate:505cedb0217153d21ad570957a2a98db520aca2a372d40e69f4f6212908a8d36": {
+      "perceive": {
+        "hash": "f48aa75c3545ef4636a24798dbfbbcc503cd364c72773699409013aec67e6259",
+        "start": 1,
+        "end": 66
+      },
+      "grasp": {
+        "hash": "e528b9996ff286d083611e3b3502ce60d7aab413cb5493c2e28fbb159afc0db3",
+        "start": 69,
+        "end": 102
+      },
+      "transport": {
+        "hash": "da68762f6af7f963b8d907ba634bf76c6212a2ea3d48f5165261d536354634eb",
+        "start": 105,
+        "end": 144
+      },
+      "place": {
+        "hash": "189d11faaca8b1e4f90c4566d1b52dcdae2aaa14957b5878401e427890728554",
+        "start": 147,
+        "end": 180
+      }
+    },
+    "candidate:f8f90aa61eb331112bd3d237c35f4688ba05d7f8a86825888865ae60e3578124": {
+      "perceive": {
+        "hash": "ccbdf7de8f67daeed04d6be002b8c62fe78c59f685af7c2d732d754ce9fcef0f",
+        "start": 1,
+        "end": 64
+      },
+      "grasp": {
+        "hash": "5ce9d1643ebd4e9978d473d8b479707c8e2397ffa1f0bff7e818ccf740ab767b",
+        "start": 67,
+        "end": 143
+      },
+      "transport": {
+        "hash": "8fdbeeccb24b6cabac1a6f9c53b65139a0ef959792b4e9003c600d7a4312bb4d",
+        "start": 146,
+        "end": 211
+      },
+      "place": {
+        "hash": "4e8cf8c990f45389b45aaacb911cdf1f636dabdcd39d95d180955fd09696c378",
+        "start": 214,
+        "end": 280
+      }
+    },
+    "candidate:c6775f1cc7c277bfa383d7737f595797bc855a7fffc654c4ad8636fab277dce1": {
+      "perceive": {
+        "hash": "7e8103952f4176b148702dfb2d5add33332492afe9414253349f7e16a8747c17",
+        "start": 1,
+        "end": 45
+      },
+      "grasp": {
+        "hash": "7b8107a6e1a6b1fb092ab9920d8692bd47652c5532a48759edbf9d3f974129c8",
+        "start": 48,
+        "end": 105
+      },
+      "transport": {
+        "hash": "09f47d2c69fad42efa1b53e4c831d457dff4af18360be969910352f5ae513fc2",
+        "start": 108,
+        "end": 155
+      },
+      "place": {
+        "hash": "74ae44ccebca93f83031c01c98af2f05fbe0037044565501d0a5c4acb50bdfc1",
+        "start": 158,
+        "end": 213
+      }
+    },
+    "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350": {
+      "perceive": {
+        "hash": "7e4a810035d4bbafa3889f810095d6f3ed99df725d0ba4a99610aef42dbf3dbb",
+        "start": 1,
+        "end": 42
+      },
+      "grasp": {
+        "hash": "b2450f15c33aa22cf5aab00bfb31718cad3e0f5c5c8c3ab55923cefdf06cfbe0",
+        "start": 45,
+        "end": 92
+      },
+      "transport": {
+        "hash": "60fd9e6ddbf3eac5ce9cd71833b8db679bd0e9b65ae1d11a086e5d19072c6bba",
+        "start": 95,
+        "end": 137
+      },
+      "place": {
+        "hash": "ca346082d2e5c3bb4c6c8df84f0188e89635e77f1ef21fc303ee0741bc019072",
+        "start": 140,
+        "end": 188
+      }
+    },
+    "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc": {
+      "perceive": {
+        "hash": "63044d628e1c8498016004fcee59ed9157614b3aed531f8ea0e981ca37b08906",
+        "start": 1,
+        "end": 46
+      },
+      "grasp": {
+        "hash": "88ce27b6d6d620424b2e6e09ccb426095ba19722a9e1e5bc378434c2423290b8",
+        "start": 49,
+        "end": 105
+      },
+      "transport": {
+        "hash": "09f47d2c69fad42efa1b53e4c831d457dff4af18360be969910352f5ae513fc2",
+        "start": 108,
+        "end": 155
+      },
+      "place": {
+        "hash": "74ae44ccebca93f83031c01c98af2f05fbe0037044565501d0a5c4acb50bdfc1",
+        "start": 158,
+        "end": 213
+      }
+    },
+    "candidate:60b715f0a6675f101611069bd41acdb96f10223f25d217b0a94f200464cd0e6f": {
+      "perceive": {
+        "hash": "8983dc52750775343f500c41a46a2e2776afb10cf4a13cb5a476bfbb82a1aa9c",
+        "start": 1,
+        "end": 76
+      },
+      "grasp": {
+        "hash": "83d5dcc8bdbccc35c57e432b89094a1a3675f46a376de9ca74f423bff90dc0ec",
+        "start": 79,
+        "end": 150
+      },
+      "transport": {
+        "hash": "9cc85c1a231edc3c165b1271e9aa7c872e173e74a42e1268e9c688d8cb40cfe0",
+        "start": 153,
+        "end": 204
+      },
+      "place": {
+        "hash": "a694075319f1ae2577bf53e65b3aed496ccd737c07a9f4e87c806a71d36fdd74",
+        "start": 207,
+        "end": 258
+      }
+    },
+    "candidate:8313dd6838e49533dd0d7a92f97a36d8354681ade25f77ef3b0318c55da76eca": {
+      "perceive": {
+        "hash": "e9078f0f40df963841c02befbe809735db77907537c1a3c523dead02ee8b03f4",
+        "start": 1,
+        "end": 58
+      },
+      "grasp": {
+        "hash": "1f5e5b07e0b48d4d9468adc2e52553bab9097036cd349c4c9741990c9a7d1ce2",
+        "start": 61,
+        "end": 104
+      },
+      "transport": {
+        "hash": "bb1b6499ae4b2817a2f3b2a0529c33c463e423db7f5184fdfbc66e1086bbaaa0",
+        "start": 107,
+        "end": 139
+      },
+      "place": {
+        "hash": "764417bca8d50a2ea75730ce5e34254fa32e393ee32cfd2474be89dfd3d2d4f6",
+        "start": 142,
+        "end": 176
+      }
+    },
+    "candidate:e0b8f33205db30ceda592538722da4eee69ebf9624729399099a3b06f001b1dc": {
+      "perceive": {
+        "hash": "5327739287039632232fe7f09add6b57fa624a7a5cb7849bd8608bdfbac2035d",
+        "start": 1,
+        "end": 63
+      },
+      "grasp": {
+        "hash": "1712d1d53f5eba116250c7d37b39153a3f3a349cd4011636429c994bd10581e0",
+        "start": 66,
+        "end": 123
+      },
+      "transport": {
+        "hash": "358d45909ddaeae10797df0f20c2d02f37dd2c913edc77120600d3990e5b3681",
+        "start": 126,
+        "end": 165
+      },
+      "place": {
+        "hash": "65d8f70072870988d8760cd5ecf77d0eba1d64bf7ecbf834a95721c8684a0072",
+        "start": 168,
+        "end": 210
+      }
+    },
+    "candidate:929a5e3140d3ad662340eb235c90c9dc6d60233efce0bbd69fd68f01e6c1c1a5": {
+      "perceive": {
+        "hash": "482e40a8f8d2207db653fdd5ff7c1d67d384ab6d44de34111d2c02cbe3392abe",
+        "start": 1,
+        "end": 64
+      },
+      "grasp": {
+        "hash": "586e64930a74e664da160e7cebdb3bd4fedc64af343872c73e0b98412b440d16",
+        "start": 67,
+        "end": 124
+      },
+      "transport": {
+        "hash": "7216d5817c4c105a5c8c97309844692edb1e9e77c1977ed3db4abe6ed42edcca",
+        "start": 127,
+        "end": 166
+      },
+      "place": {
+        "hash": "839c2606d94f56f1e9543bf94fa1b626ee1ecc661c2615619e9d664b7fd516d6",
+        "start": 169,
+        "end": 211
+      }
+    },
+    "candidate:45ddbf07555d96b503ab2ca4f2652d6142e7e72752f6c307776c7d53cda6d54c": {
+      "perceive": {
+        "hash": "f47322544dc147362462081b820d1379dba4e7bbfa735a28124c4e7fe5efc4e3",
+        "start": 1,
+        "end": 34
+      },
+      "grasp": {
+        "hash": "06f36b0c86f0aa0ebe07608b5b138a8146843d34bf04750c1cbafcc9f622e8cc",
+        "start": 37,
+        "end": 130
+      },
+      "transport": {
+        "hash": "883ef966d9f7a53e2470e011226048af8b1e448fa66c014b568c32d0757729ad",
+        "start": 133,
+        "end": 192
+      },
+      "place": {
+        "hash": "e3c9bfa92deea35b60a1e839c8e8d23f5edb1eaaf27bb59ab754e8e5e64e02b5",
+        "start": 195,
+        "end": 279
+      }
+    },
+    "candidate:36efc57a1e60fa389c7aeaec8a8ac2b71d26a23666d4eb7fc8cdeb49ec8c5fe8": {
+      "perceive": {
+        "hash": "896199c08d59a6da13681d369f150083397a391d7a93b20168a0048c712455a6",
+        "start": 1,
+        "end": 37
+      },
+      "grasp": {
+        "hash": "2fc6ff6b9cce76270abd62bbf31ea18e55aec0504f0a3f963a4bca859bbe383b",
+        "start": 40,
+        "end": 141
+      },
+      "transport": {
+        "hash": "e342070a62a893124494e5c98ccbfbd88ba1b82c30bcfbe47705e63f1865f917",
+        "start": 144,
+        "end": 209
+      },
+      "place": {
+        "hash": "de5c4ceb8db2273d222bb43d7b76bf82ede78d399a9491f1f6b2ccd5d5f67eee",
+        "start": 212,
+        "end": 293
+      }
+    },
+    "candidate:da67c24ba6cc7d06590e31848bbe82106b2ef2916a887ce8a5987c2f96c4fb24": {
+      "perceive": {
+        "hash": "1e776f0f1b171a0eaea87b370375f103adbe305ebe3ab1a753f06ef9b5c81cb5",
+        "start": 1,
+        "end": 28
+      },
+      "grasp": {
+        "hash": "76274c48940633bade6b9c8568423f717be3885aa882eb48a21c417ae60d5af5",
+        "start": 31,
+        "end": 113
+      },
+      "transport": {
+        "hash": "4f3734b3f18736d66a1b1ce3641bc6c38147c82c845640c689146b7c8167a6cb",
+        "start": 116,
+        "end": 166
+      },
+      "place": {
+        "hash": "9d8056ad0b059aea1d6ae73ae1d6d0ac2011c3ebc008d29e8fd90e2004b39947",
+        "start": 169,
+        "end": 247
+      }
+    },
+    "candidate:d9291d45a5e686b1f16ca83891df0d80e59d8f301c58717e76337fb57a033785": {
+      "perceive": {
+        "hash": "052830c685d05a390a92d3af7745dd0c0dae76a525c1ca88c5a2960f253608b9",
+        "start": 1,
+        "end": 34
+      },
+      "grasp": {
+        "hash": "9ffdb892aaa4d126d477c617da7ed284686751e1a4d25f399fb42a5eb6dc90c7",
+        "start": 37,
+        "end": 121
+      },
+      "transport": {
+        "hash": "5738db4699ed88a638d828e190ba4a8b9e3f370220e354deb0c52112897296c9",
+        "start": 124,
+        "end": 174
+      },
+      "place": {
+        "hash": "e3c9bfa92deea35b60a1e839c8e8d23f5edb1eaaf27bb59ab754e8e5e64e02b5",
+        "start": 177,
+        "end": 253
+      }
+    },
+    "candidate:94081ea879b821a356231fed41a9486b573e8fe3e3673e69cf0791f6c96b0eff": {
+      "perceive": {
+        "hash": "129aeefa3ad3661b554fe4e3a1395cd4fd878a96ad77777f0e3554d920547b98",
+        "start": 1,
+        "end": 28
+      },
+      "grasp": {
+        "hash": "a5d4e0d680e1c5349b69423541dab695dd9e2b9e9d2aef85f1f81850e4aaae22",
+        "start": 31,
+        "end": 95
+      },
+      "transport": {
+        "hash": "c0eb410913305066fea3f1facee485d2df9d0e7fb08ed1cec4e6515e6fe36e7a",
+        "start": 98,
+        "end": 128
+      },
+      "place": {
+        "hash": "377e9bdce9ad5a03aec6523ace997b752f984435aa738891151e6d6e3932f86b",
+        "start": 131,
+        "end": 185
+      }
+    },
+    "candidate:10de7cd674deed9fd6a9343d526026f9a048bcebba24c889f9a5b12131d385f3": {
+      "perceive": {
+        "hash": "76b18e43e6c08b164579781ce7c97b2882a759e98a668535fec6cabdc6681f7c",
+        "start": 1,
+        "end": 23
+      },
+      "grasp": {
+        "hash": "99d93cf4717436f4ea4f8396adc856506fa92ba60af4b1e31d08709597f358e6",
+        "start": 26,
+        "end": 76
+      },
+      "transport": {
+        "hash": "3fcdfa050caa05c59f795d587684ea1e0badfa0feab2586f81fc4eb3ca65b879",
+        "start": 79,
+        "end": 101
+      },
+      "place": {
+        "hash": "f29f99086edc4f06ae3b7cdaffe992c612a073f5effe1fad7ea0f05927e244d7",
+        "start": 104,
+        "end": 152
+      }
+    },
+    "candidate:9b5cfbc2afc5e46e8a6dcc44c9144c7bb566c3d1e18a8313426d1fa33c5e96b8": {
+      "perceive": {
+        "hash": "6d9a1e95d1b762a1097385bf5b3a3498922343b27cf002690527c249a96b45c7",
+        "start": 1,
+        "end": 24
+      },
+      "grasp": {
+        "hash": "b8619b923ec197ef4c2bd61d25245f0f1c4e4839476d2ecf6440fcfa15b04a0f",
+        "start": 27,
+        "end": 70
+      },
+      "transport": {
+        "hash": "d2f091806abffcd6db7dbc92b666445963aceb346b14e4b08877f02e81ce1164",
+        "start": 73,
+        "end": 93
+      },
+      "place": {
+        "hash": "377e9bdce9ad5a03aec6523ace997b752f984435aa738891151e6d6e3932f86b",
+        "start": 96,
+        "end": 140
+      }
+    },
+    "candidate:c3876dca909a35674eb7dd86f94e8d54188c763cdefa38705efaf7f29736368d": {
+      "perceive": {
+        "hash": "d64afb7e9a7ebbbc80608dc809ee8da0912ba710ab8a9aaa1b8fd0f501151d27",
+        "start": 1,
+        "end": 29
+      },
+      "grasp": {
+        "hash": "fa2ae6c68211a463eb9e3a77abd67b69538303374a50d4619467f6e87b883985",
+        "start": 32,
+        "end": 76
+      },
+      "transport": {
+        "hash": "5e4beb6ac8a0dc520e01f996a5f9c02f4089b71546ce0e8177e9d89918f86b04",
+        "start": 79,
+        "end": 99
+      },
+      "place": {
+        "hash": "3dc137ba5fd57e3f8d5aea060c118716280bbd2055ca755dc85833957f143de4",
+        "start": 102,
+        "end": 142
+      }
+    },
+    "candidate:c6f4b1daae4a3d615d572f171f891876e3f5808dc1452f37e0ae4d21ffb944f0": {
+      "perceive": {
+        "hash": "2e074e8a607cc11b5d343f51f07bcd3f33bffcd9dacf5ba1f60b71dfad78bdd1",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "c5be8a415805c024fd68ed87d9813967bd72483fe9a43958665b0a3f98cb1bbd",
+        "start": 22,
+        "end": 69
+      },
+      "transport": {
+        "hash": "fcda06671728c79cdedb68ea8572c1b0e6a1d13ea9187e9988df90c766f7c65f",
+        "start": 71,
+        "end": 99
+      },
+      "place": {
+        "hash": "b6a1dfa806e78279e706a7e6ae59b193436ad614bcfe99a39bb9b732ed5bacec",
+        "start": 101,
+        "end": 136
+      }
+    },
+    "candidate:3a23fc86446f0e07d2f02103569b43f2dc896862851033310b9096518f5b5d3d": {
+      "perceive": {
+        "hash": "633195ec286ea2eea87523dfce3d4c0d3afe4e7316947be5e24092b7b3df7dc9",
+        "start": 1,
+        "end": 19
+      },
+      "grasp": {
+        "hash": "c5be8a415805c024fd68ed87d9813967bd72483fe9a43958665b0a3f98cb1bbd",
+        "start": 21,
+        "end": 64
+      },
+      "transport": {
+        "hash": "65435dbd439410551af3a2fa2e2b34aa134c2ddb1cef13d3041ff99016512ea6",
+        "start": 66,
+        "end": 88
+      },
+      "place": {
+        "hash": "b6a1dfa806e78279e706a7e6ae59b193436ad614bcfe99a39bb9b732ed5bacec",
+        "start": 90,
+        "end": 123
+      }
+    },
+    "candidate:7429de7dc515ab2be9d37aba7cb7d4f2b3d7a603d72adddde0f4d24a14c2ea0f": {
+      "perceive": {
+        "hash": "474fc5c0fd1d32c10d30de360277303c869b2a0a75809bad5043944d38dfa875",
+        "start": 1,
+        "end": 21
+      },
+      "grasp": {
+        "hash": "c5be8a415805c024fd68ed87d9813967bd72483fe9a43958665b0a3f98cb1bbd",
+        "start": 23,
+        "end": 66
+      },
+      "transport": {
+        "hash": "65435dbd439410551af3a2fa2e2b34aa134c2ddb1cef13d3041ff99016512ea6",
+        "start": 68,
+        "end": 90
+      },
+      "place": {
+        "hash": "b6a1dfa806e78279e706a7e6ae59b193436ad614bcfe99a39bb9b732ed5bacec",
+        "start": 92,
+        "end": 125
+      }
+    },
+    "candidate:7f8389f59dd1d3c0cfb4f7e5da4e21be903fd80238505d2f28de70a48742796d": {
+      "perceive": {
+        "hash": "d02b899bbeab40ea56eac7ea32a1fc3c26904b9b8c6840d5b5759450decfb068",
+        "start": 1,
+        "end": 53
+      },
+      "grasp": {
+        "hash": "27fa2c56971941e71ff3d0782d1e6c677d97bcc3cd5716256acb56c0a09adcf6",
+        "start": 55,
+        "end": 118
+      },
+      "transport": {
+        "hash": "af8b315f8d31beeb9ad757b8f48990514bb51f43a44a3778f4869acadf6d3ea3",
+        "start": 120,
+        "end": 153
+      },
+      "place": {
+        "hash": "bc6527550c613439979aa1d01378a8348eaf908ba39449b452e2300d1f6f22e3",
+        "start": 155,
+        "end": 199
+      }
+    },
+    "candidate:5fc7397588aa3db5dc784aa4cef5a625b1ec82002b5afdc18f5b8da98f484e7f": {
+      "perceive": {
+        "hash": "9bb251fb01c21a8afcc6a657acaaf93da3d3bd02bcd992646a39334795f9bbb2",
+        "start": 1,
+        "end": 115
+      },
+      "grasp": {
+        "hash": "bea7e3f5cea0feb4980384e4e8c6f27b537ccfcb03632b9a518b9624675324b1",
+        "start": 118,
+        "end": 180
+      },
+      "transport": {
+        "hash": "957be83c5ff5ff9b635e9e937800c63d997f6b5c620f8d4a88e618f957f0a1b0",
+        "start": 183,
+        "end": 241
+      },
+      "place": {
+        "hash": "69e3ee470fc8dd7e3d74ddbef71a62e2a8a5aaa9494c287e697cbe6e2eb5dd71",
+        "start": 244,
+        "end": 316
+      }
+    },
+    "candidate:b5e85672baf42e4706490b8eff6b7621ef54a3b7698cb2d8e5d23f10805001dd": {
+      "perceive": {
+        "hash": "ed01d76306a45c34b2a605ad21efc4602502890aad5a8f097231beea2c78b987",
+        "start": 1,
+        "end": 86
+      },
+      "grasp": {
+        "hash": "05b4f5f1feb785ba06f0a8d5e3d95290f6302ea69fa8530e7a120a46b2d023ed",
+        "start": 89,
+        "end": 139
+      },
+      "transport": {
+        "hash": "dbcb5f27e93151ebae2a76b2f6309bfc09c2aba3fda72a01322506cebdbe5c9b",
+        "start": 142,
+        "end": 189
+      },
+      "place": {
+        "hash": "6b14391694051ad8713cabc18608cf88e54167af88b50b223e5d7ac04805fe6f",
+        "start": 192,
+        "end": 249
+      }
+    },
+    "candidate:9cebdb0cf373277c3a7409f3dd02364550e06d166ecde3c9a545bb669c7bd272": {
+      "perceive": {
+        "hash": "b522b0a5856e718bdfa7262645eb8bb32d16ac4af3a8673cbeb91bf3bbf08c6c",
+        "start": 1,
+        "end": 91
+      },
+      "grasp": {
+        "hash": "bea7e3f5cea0feb4980384e4e8c6f27b537ccfcb03632b9a518b9624675324b1",
+        "start": 94,
+        "end": 146
+      },
+      "transport": {
+        "hash": "957be83c5ff5ff9b635e9e937800c63d997f6b5c620f8d4a88e618f957f0a1b0",
+        "start": 149,
+        "end": 197
+      },
+      "place": {
+        "hash": "69e3ee470fc8dd7e3d74ddbef71a62e2a8a5aaa9494c287e697cbe6e2eb5dd71",
+        "start": 200,
+        "end": 259
+      }
+    },
+    "candidate:de93f979b3fad9a8329dbc72698508336dea2817db328159791ccf154a9a5c7e": {
+      "perceive": {
+        "hash": "e5af717418ec0a93092b1ac6f9c3fa9d804a73ac801a4fe3eb3dcc5e539ab79d",
+        "start": 1,
+        "end": 88
+      },
+      "grasp": {
+        "hash": "1858a3a7377cc58e203546c81eff6207c6be77727bd0fd24618fc17b13155116",
+        "start": 91,
+        "end": 136
+      },
+      "transport": {
+        "hash": "8f5425a181995895041059e069c85cbca12e60fee71073cbc5e0bd6f6c220d58",
+        "start": 139,
+        "end": 182
+      },
+      "place": {
+        "hash": "6abb3cae0364e415179952f97eeac61e84262fe60bc675f1d0719ab7c323faed",
+        "start": 185,
+        "end": 239
+      }
+    },
+    "candidate:b08a9b2b56cd88505f4d854b75f20d98e941648830f76b9d85a9908475bc0c99": {
+      "perceive": {
+        "hash": "31afa19d4a61c8706f90b5eb5b6726e3a082912e63d05155a57d07155e01b310",
+        "start": 1,
+        "end": 25
+      },
+      "grasp": {
+        "hash": "944870bb343ad44d1f1af2a04d32ca2dc926f9e74980d2ea6ace54e0e1a3bfed",
+        "start": 28,
+        "end": 82
+      },
+      "transport": {
+        "hash": "edb8f58c4c8238a3786d696a928fe70d464831bcc43e6c1900039c2db887f14e",
+        "start": 85,
+        "end": 133
+      },
+      "place": {
+        "hash": "098e0ddbc2325364b8137cf4402764b64c87755fcee65da31e0437422ef32dd0",
+        "start": 136,
+        "end": 184
+      }
+    },
+    "candidate:0873fe36e194b7e2be7a043649ee44705b2772f71c218c2e5e98600dc4a6a80f": {
+      "perceive": {
+        "hash": "a74b6fe170a953bfb3bf90e93e2e2bbb892113c50d736f990bf5e0dd153a6173",
+        "start": 1,
+        "end": 21
+      },
+      "grasp": {
+        "hash": "1febfc4a45d7301bd5f30164bf832623cac4b3b7a6595e614fe14df0437c5d13",
+        "start": 24,
+        "end": 67
+      },
+      "transport": {
+        "hash": "575571d02ebd6a0b7365d67e194320e5423fe3c2b40ae324342a21b8add2ed37",
+        "start": 70,
+        "end": 109
+      },
+      "place": {
+        "hash": "c5000bf484291c4da6078bb98fd44678bfc961f6aa2e165f0ff13f283886abb7",
+        "start": 112,
+        "end": 152
+      }
+    },
+    "candidate:9da136edae823eded81748b8877777c253129ad5e2beca6ece95841b0b979b56": {
+      "perceive": {
+        "hash": "cd042b5872caeb040aa57c70f86bf315bd66b0c72ff5bb93e62732e4f8a91690",
+        "start": 1,
+        "end": 23
+      },
+      "grasp": {
+        "hash": "e0ef8bd0bb711678c46f2ea2d22a7d6a1a5d50b2a7ce3620c13b8e2893368ab5",
+        "start": 26,
+        "end": 75
+      },
+      "transport": {
+        "hash": "1d5a7113f22e06c5289333a45800660b456eee415a189a7b4f756ff707328fd8",
+        "start": 78,
+        "end": 116
+      },
+      "place": {
+        "hash": "617d3408512f8db182a1b12b6e05a134f44f98e6f93189a766d091a4052ff62b",
+        "start": 119,
+        "end": 159
+      }
+    },
+    "candidate:57bf5c1681eb86206362f9d992aecb78bf9fb9ab676ec23f8643539fcf1aac24": {
+      "perceive": {
+        "hash": "1011b7fb65e7184d6ff128773d4220ad7a13711b4340b41b30e7cd875c743984",
+        "start": 1,
+        "end": 24
+      },
+      "grasp": {
+        "hash": "7776cc75582b63e677a57dc3970df93dfd41698acc60d1b2f488e5adcb72941a",
+        "start": 27,
+        "end": 71
+      },
+      "transport": {
+        "hash": "504b7b874b06a173c01d091df12e14f09c29b73437d81e70a66b0102f71ee77d",
+        "start": 74,
+        "end": 113
+      },
+      "place": {
+        "hash": "098e0ddbc2325364b8137cf4402764b64c87755fcee65da31e0437422ef32dd0",
+        "start": 116,
+        "end": 156
+      }
+    },
+    "candidate:23e0fc0f515b8737d9f7bfff7d324be5fbcdce141406e44af39946a79ec0dc1a": {
+      "perceive": {
+        "hash": "5d7efb88174f34e9464e84999257985dee63c28cc7ce2a2a0eb9f6e3181e2634",
+        "start": 1,
+        "end": 76
+      },
+      "grasp": {
+        "hash": "e5ebda8798580850831edd2a5e005fe920a49c036b7d9922c8d6ab2ce93c9eaf",
+        "start": 79,
+        "end": 162
+      },
+      "transport": {
+        "hash": "2a107587ee16cc616f2db0b2f6abfa0b4c7f587a68edcf472aa5aa9bb2d20e75",
+        "start": 165,
+        "end": 201
+      },
+      "place": {
+        "hash": "533ff1a7d02c08085bbf56a37da2681f7c2dd4906699c3ee5222e254078abf44",
+        "start": 204,
+        "end": 253
+      }
+    },
+    "candidate:fca5dd47dd353fa1a06629512bb25996cf5751c0381202203e9885c4e8f85f99": {
+      "perceive": {
+        "hash": "dbe3b3e91de50619560bcc72f7100b5fdb789ecad4fbd696778076e189245904",
+        "start": 1,
+        "end": 75
+      },
+      "grasp": {
+        "hash": "65111e9ad7311b55d7083b1a73d8de635e1ce70981751805a88421e027667849",
+        "start": 78,
+        "end": 160
+      },
+      "transport": {
+        "hash": "45471e8d8a85195c7c2e0ff31ee5f8536e58a7c158d9c6895717f4a2c4fd5408",
+        "start": 163,
+        "end": 198
+      },
+      "place": {
+        "hash": "0f2c56b0e976d99fd23bd60cd18c774e2bf1a76506cd420bc242092549040e45",
+        "start": 201,
+        "end": 247
+      }
+    },
+    "candidate:25473718d934838aaad19adb1588bcfdb7e23a7d03392d3a3b8e46ed0c246722": {
+      "perceive": {
+        "hash": "86e2e0ca87dd4dcfa87a54825d94827ffbdbf545492c3372c2c8442f75353d2d",
+        "start": 1,
+        "end": 73
+      },
+      "grasp": {
+        "hash": "e5ebda8798580850831edd2a5e005fe920a49c036b7d9922c8d6ab2ce93c9eaf",
+        "start": 76,
+        "end": 159
+      },
+      "transport": {
+        "hash": "2a107587ee16cc616f2db0b2f6abfa0b4c7f587a68edcf472aa5aa9bb2d20e75",
+        "start": 162,
+        "end": 198
+      },
+      "place": {
+        "hash": "533ff1a7d02c08085bbf56a37da2681f7c2dd4906699c3ee5222e254078abf44",
+        "start": 201,
+        "end": 248
+      }
+    },
+    "candidate:d54151bc4e9329fa516d53d24229ee99ea8e692885d5a367d3b3ed69ec78c789": {
+      "perceive": {
+        "hash": "0be0049570c83c58dfc98c963197ca9c577813dfb39892242d1f77d317fcee81",
+        "start": 1,
+        "end": 71
+      },
+      "grasp": {
+        "hash": "9d47ae205ee58873d6f1939dad22b0ab42460e9499ca0905eea383e608f748a5",
+        "start": 74,
+        "end": 158
+      },
+      "transport": {
+        "hash": "45471e8d8a85195c7c2e0ff31ee5f8536e58a7c158d9c6895717f4a2c4fd5408",
+        "start": 161,
+        "end": 196
+      },
+      "place": {
+        "hash": "0f2c56b0e976d99fd23bd60cd18c774e2bf1a76506cd420bc242092549040e45",
+        "start": 199,
+        "end": 245
+      }
+    },
+    "candidate:6952dddcf401cb740853e643b261b0a852f16187acfe50cb3e35b0f2afbdbf1c": {
+      "perceive": {
+        "hash": "7652676367ea80d8194331d87d40d43954916c22a9305db4f845cd75a9bc5b12",
+        "start": 1,
+        "end": 109
+      },
+      "grasp": {
+        "hash": "f8cb7ff3ca297823e7737f7cfc9cc2b877b4083cebf886bd24748243b4247603",
+        "start": 112,
+        "end": 201
+      },
+      "transport": {
+        "hash": "d44e76af010189233374ac14c8ac2eb9ee73f2acd0a520933f2c97423af081f9",
+        "start": 204,
+        "end": 260
+      },
+      "place": {
+        "hash": "e3f5e9af0b1691f041a26441f7ef2b170b5c742a44c777baaf562a715ce9309d",
+        "start": 263,
+        "end": 314
+      }
+    },
+    "candidate:8879ec5684ae5a256d156a625463afcb21654496a44a09a77f165c19c00d54f5": {
+      "perceive": {
+        "hash": "2845fafff0e22961d27fbf16292ac00ea5d4924541d943909fdbef071e283551",
+        "start": 1,
+        "end": 97
+      },
+      "grasp": {
+        "hash": "d3a0abfa0cb7d87cd39cea189971ef99efa97b5d8049a77e03ffa9862121cf02",
+        "start": 100,
+        "end": 164
+      },
+      "transport": {
+        "hash": "ee5bc4c2bb1a98468b91ae9175f2409db4d3179e28bd77f2509e5ee1406c63c2",
+        "start": 167,
+        "end": 208
+      },
+      "place": {
+        "hash": "3f6a82dde2b0265a1996b95fd85add7eec6842b5e3490dd88387834b6cd0ed9c",
+        "start": 211,
+        "end": 256
+      }
+    },
+    "candidate:1a2c9cd0f9819fe020bcdd9ffb26fa7161d552a1c28610c0072966077a429413": {
+      "perceive": {
+        "hash": "2845fafff0e22961d27fbf16292ac00ea5d4924541d943909fdbef071e283551",
+        "start": 1,
+        "end": 97
+      },
+      "grasp": {
+        "hash": "91f828a7bad20b1a16a5dc49bedc7e45c377117319002c0e2e46960314024f13",
+        "start": 100,
+        "end": 164
+      },
+      "transport": {
+        "hash": "614ca5c4a66900b9528cad6fc2a18a1dfac894cbbb7b1707aefaa550e80e1f78",
+        "start": 167,
+        "end": 210
+      },
+      "place": {
+        "hash": "9722c7c3c1ba399739b8a047bad6cf946c28802b23d724d0ce2d2574ab8897d7",
+        "start": 213,
+        "end": 258
+      }
+    },
+    "candidate:e3cd3a7ae2733f5345e89e6dac0bb7709dad214308b171d679dd94778337b21e": {
+      "perceive": {
+        "hash": "2845fafff0e22961d27fbf16292ac00ea5d4924541d943909fdbef071e283551",
+        "start": 1,
+        "end": 97
+      },
+      "grasp": {
+        "hash": "d9d37067d0f967e55369bbc58723f974b679de93aa52e884dd1293ffd1b850d7",
+        "start": 100,
+        "end": 156
+      },
+      "transport": {
+        "hash": "79909fad3ff588847380f580da2f53bffa74bd1710d5a1e9581488eeab17bc77",
+        "start": 159,
+        "end": 197
+      },
+      "place": {
+        "hash": "ac21349c4ac052eb1d535ac3ed5ce6a5fcd7967ccfc0275c83434f48f5c9cc05",
+        "start": 200,
+        "end": 243
+      }
+    },
+    "candidate:060ac5a3a12cbd32a2b0319bd8f4e58eb9b0df249bb9041c20575578f24d1713": {
+      "perceive": {
+        "hash": "c91e2e6de2843fedcdcf11877ad962d6f3450f171f97c818343f2800f96953fe",
+        "start": 1,
+        "end": 24
+      },
+      "grasp": {
+        "hash": "10ef91dd48013bb4daaa41bf4ebce18297d8daeaeb7da3bb73ee94c3e1eab715",
+        "start": 27,
+        "end": 92
+      },
+      "transport": {
+        "hash": "6edff56426637abf2eb9528181a0cf60de9e672b623a1eb9684d548b01c5d52a",
+        "start": 95,
+        "end": 133
+      },
+      "place": {
+        "hash": "24ca82713f5a4d5f597223dab1c5f22bb418edaa7e55257b6f89497be8318503",
+        "start": 136,
+        "end": 182
+      }
+    },
+    "candidate:d62a4b684942239124d776a8f6f0be56624e54d160e12943dbdd2ea954c1fa64": {
+      "perceive": {
+        "hash": "2f2040e57997946c03851ea43b0418676243eac9796caf19b1369a0c8522659d",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "72ec35c43e354e595bdaa848ca38a9344af87929d5fb70ede583602521d4f92f",
+        "start": 23,
+        "end": 82
+      },
+      "transport": {
+        "hash": "5b1feba10e61dd48b206408ace0700cbc9118a330d8d7587b0e697de999a7ae0",
+        "start": 85,
+        "end": 116
+      },
+      "place": {
+        "hash": "77eaf714befecfbf4943ff0725c83df44b36f70cee507dc04da215e803b47cf5",
+        "start": 119,
+        "end": 161
+      }
+    },
+    "candidate:897a87792730c462b80015ec6276037cc6729af36d531d2360b693239c673da9": {
+      "perceive": {
+        "hash": "83c66d949a28ea59ce45fc6747c0dfa50dd6e6efd0973013b9a41d7de0bb6256",
+        "start": 1,
+        "end": 17
+      },
+      "grasp": {
+        "hash": "fe10edd946fcaff169d0bd605fc03212420db459249bab00b269fe1a28d35830",
+        "start": 20,
+        "end": 81
+      },
+      "transport": {
+        "hash": "5b1feba10e61dd48b206408ace0700cbc9118a330d8d7587b0e697de999a7ae0",
+        "start": 84,
+        "end": 115
+      },
+      "place": {
+        "hash": "15c6153d950e6d9c24ba4238417f222a7748e5c1ea4cb4908c2ec72d5f724fd8",
+        "start": 118,
+        "end": 161
+      }
+    },
+    "candidate:8ab5959df5d09ecc2a828bbdacd8994f377e0621c6c6353f921330dfcf8c03f3": {
+      "perceive": {
+        "hash": "f21bc86c6fbdb5cdef495b7d11f4270cfe5ff6f0ed63f57041c3986969131e50",
+        "start": 1,
+        "end": 28
+      },
+      "grasp": {
+        "hash": "c1cf6c76cf0e299e289995ed44117da6f9a4a5609792dda469e059e2990e009e",
+        "start": 31,
+        "end": 97
+      },
+      "transport": {
+        "hash": "cbd9d9cb394f19c2493de1ad614b782caf04d75491cf3d685f888483d5732ba5",
+        "start": 100,
+        "end": 136
+      },
+      "place": {
+        "hash": "f6dcf2139ece9c28549a0d36b572aaafb7241ea2d0e5b5e95706822c21c1e1ae",
+        "start": 139,
+        "end": 186
+      }
+    },
+    "candidate:bbe29530ae7515a386a4cbf604b176dfe8c4969ca79d3418d9e8c0ed0e6cedf6": {
+      "perceive": {
+        "hash": "c19daa6388ee5b686229b30029df40468f43bd1714c07f89c9f12b80307b5838",
+        "start": 1,
+        "end": 31
+      },
+      "grasp": {
+        "hash": "956c21e7809780f015fc2115cbc9207098ecaac0eaaf7c2f09dfb735767f09aa",
+        "start": 34,
+        "end": 172
+      },
+      "transport": {
+        "hash": "838faabf9aaeaf4c6a90d10dd3fbf6277a6b4ad3c253c6dbeaaba52716e50c7c",
+        "start": 175,
+        "end": 246
+      },
+      "place": {
+        "hash": "ea46947b74ad12e4a03d575433fba7f240d222d3c5a2ad6a7cf5b488fb0c2f78",
+        "start": 249,
+        "end": 344
+      }
+    },
+    "candidate:8ea773c366810a61d763abdc2fa614acdda09315964e63ca0414d8a0934cd5ef": {
+      "perceive": {
+        "hash": "86656f2f35695e1fb339a1d5266560c58fc32d9598ad9b28fb7338c909d57606",
+        "start": 1,
+        "end": 30
+      },
+      "grasp": {
+        "hash": "6e4bf08ae86fa08e1565a64a75cab061d0f32ff41e2fbfbeb0eafd573417fa5b",
+        "start": 33,
+        "end": 150
+      },
+      "transport": {
+        "hash": "3d9a91f417c21068f05e88274ff16c97b39dd258591bb7c17cabec26fde3a035",
+        "start": 153,
+        "end": 215
+      },
+      "place": {
+        "hash": "0095b98b3b3185ff79be7c7fd22b9d8c7fcb5b209f55abdf0aa269b8c64dd1f4",
+        "start": 218,
+        "end": 297
+      }
+    },
+    "candidate:8170808a02ecb5322e1067e2b7f478a834c3086ef263e76d73646ced1b81c6c4": {
+      "perceive": {
+        "hash": "c19daa6388ee5b686229b30029df40468f43bd1714c07f89c9f12b80307b5838",
+        "start": 1,
+        "end": 31
+      },
+      "grasp": {
+        "hash": "0443efdf0bd3d26f30b28a0a99a62bc04259e755ac1b404356016eb181142416",
+        "start": 34,
+        "end": 160
+      },
+      "transport": {
+        "hash": "3d9a91f417c21068f05e88274ff16c97b39dd258591bb7c17cabec26fde3a035",
+        "start": 163,
+        "end": 224
+      },
+      "place": {
+        "hash": "0b3a211f88450a052148f6378fd850ca8e4a47e254447974e3e5e39586a63779",
+        "start": 227,
+        "end": 312
+      }
+    },
+    "candidate:ff3fc320e4227dad0406e412332f13237ff553c9a7c0d0e134e0702891a81c67": {
+      "perceive": {
+        "hash": "c19daa6388ee5b686229b30029df40468f43bd1714c07f89c9f12b80307b5838",
+        "start": 1,
+        "end": 31
+      },
+      "grasp": {
+        "hash": "d5d3ed9c71627e614c675e5342aa322ad7ca4d455202e0578631c8d52a2da297",
+        "start": 34,
+        "end": 153
+      },
+      "transport": {
+        "hash": "3d9a91f417c21068f05e88274ff16c97b39dd258591bb7c17cabec26fde3a035",
+        "start": 156,
+        "end": 218
+      },
+      "place": {
+        "hash": "0b3a211f88450a052148f6378fd850ca8e4a47e254447974e3e5e39586a63779",
+        "start": 221,
+        "end": 306
+      }
+    },
+    "candidate:66f4935964d5864b4081aa31c04ad06eedb91ffc36a1d3a8fc042e87085706bd": {
+      "perceive": {
+        "hash": "fb38fba695d69370682b1825f36b1002f45d1e1f002687e0cdadf42c415b7a6e",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "38bcd121b0b6ebae85e5c48ff725d66dfd720710039df452acdf3c96607f1bac",
+        "start": 23,
+        "end": 76
+      },
+      "transport": {
+        "hash": "5204deaf6781bc32c36fc0bfb4c10b85a02df5ce489e5ece4dc6819f821c70c0",
+        "start": 79,
+        "end": 108
+      },
+      "place": {
+        "hash": "c0ae5d7312751a3d79dcaab4b8d046111e2e9951d7063cdc5398242c44a3e6a1",
+        "start": 111,
+        "end": 132
+      }
+    },
+    "candidate:aa2515c5321afea03f89c4658662e46d94936efaee29b2252e18726d1be70f0c": {
+      "perceive": {
+        "hash": "31227482883f9b95a1956bcfb74f158c158ec2271bf1c19487864fcd0bf7dcfb",
+        "start": 1,
+        "end": 19
+      },
+      "grasp": {
+        "hash": "efe6f6026ca2c9fc791324b8a7439d72152bbf57658b5a2a543766da1a2af1d5",
+        "start": 22,
+        "end": 76
+      },
+      "transport": {
+        "hash": "28149d71eafe3c63a6e3cb03ef6ba687ac9618738ebaeea0b51de639b62f982a",
+        "start": 79,
+        "end": 107
+      },
+      "place": {
+        "hash": "90c01d317d364754ed8b8f59dc2e25e17d946c63f88b467ea64e846aa58f6364",
+        "start": 110,
+        "end": 129
+      }
+    },
+    "candidate:9b6e79905d129f71abbddb03b89623cc873ce196af54e1851b75d3f78d133b8a": {
+      "perceive": {
+        "hash": "376c516abb61bb4e2b2563895ae36f6e7ff3601f3bc99ab24f3fbf77b204aa5c",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "837696c00aa78912647aeb745837cf8f5e1d9bf374ecaa9d5fdfa3bc8381a7c7",
+        "start": 23,
+        "end": 79
+      },
+      "transport": {
+        "hash": "ce5e74d29a8b54acd86a6f4a6d4a2552ced90b47ecadf9f3a268e160797b6b7e",
+        "start": 82,
+        "end": 111
+      },
+      "place": {
+        "hash": "baa34ecf1f7acb612102f77050a0a54b16f384221b5e326ffc6dc84468cd2d51",
+        "start": 114,
+        "end": 136
+      }
+    },
+    "candidate:e99e8ebd614a77e1f25bc86e06fb24440bab5f4037b11826751cc385da5c56bf": {
+      "perceive": {
+        "hash": "8b5555f55e86da759a9d63bbf18d7666aa52a9e8d76312ba2d554277c74409af",
+        "start": 1,
+        "end": 24
+      },
+      "grasp": {
+        "hash": "187ec8912c3b64ec3a618c7c7492e2d08ebc0e2833df7520fb06fe04e2861e04",
+        "start": 27,
+        "end": 80
+      },
+      "transport": {
+        "hash": "5204deaf6781bc32c36fc0bfb4c10b85a02df5ce489e5ece4dc6819f821c70c0",
+        "start": 83,
+        "end": 110
+      },
+      "place": {
+        "hash": "d3fae26be132a4ffe5de874ad9e917852a90500e170fe3d73df9a974fe4b57f6",
+        "start": 113,
+        "end": 132
+      }
+    },
+    "candidate:ec3d34bc5c4838c34731fd3896ae9614becf744bc16186698240e16a55a87465": {
+      "perceive": {
+        "hash": "cd85fcd75601f5dfa231ce38fc21c9fb532efaacdb277c9ba87405e642970b9f",
+        "start": 1,
+        "end": 39
+      },
+      "grasp": {
+        "hash": "23fbaf055f8e3d4c9249ba3967e83558de7db5feb39d4a2872c77918a1916505",
+        "start": 42,
+        "end": 154
+      },
+      "transport": {
+        "hash": "c0affac1113ac3f41aaa09148badf9889f8181df0d16858246769e42a5785311",
+        "start": 157,
+        "end": 218
+      },
+      "place": {
+        "hash": "f86cf851d7b9b80297527e8f2a88cbb65a2d5eaa0aada41bb8c71979a3c81374",
+        "start": 221,
+        "end": 325
+      }
+    },
+    "candidate:284fbb33116e0c81ea18c3cdbb294d49e893a56ed8a55d5f789443d802590e64": {
+      "perceive": {
+        "hash": "9ba1c48f5f91890f9ab8eab7d5260f0beabf839750fba563508f74d131e51154",
+        "start": 1,
+        "end": 34
+      },
+      "grasp": {
+        "hash": "23fbaf055f8e3d4c9249ba3967e83558de7db5feb39d4a2872c77918a1916505",
+        "start": 37,
+        "end": 132
+      },
+      "transport": {
+        "hash": "c0affac1113ac3f41aaa09148badf9889f8181df0d16858246769e42a5785311",
+        "start": 135,
+        "end": 188
+      },
+      "place": {
+        "hash": "f86cf851d7b9b80297527e8f2a88cbb65a2d5eaa0aada41bb8c71979a3c81374",
+        "start": 191,
+        "end": 280
+      }
+    },
+    "candidate:d1a0ab71e7654726481043956ad6c774351f9c78131c2fdf5b7ee564e36ecdb5": {
+      "perceive": {
+        "hash": "d3f6b38333e06f32193b495d498b393f1133bc70fe3bb1410c08eecf465fe398",
+        "start": 1,
+        "end": 19
+      },
+      "grasp": {
+        "hash": "799d554637c05b26d3f140aef1073bcf5c15cd7d4de29b83d8849bac3f918f64",
+        "start": 22,
+        "end": 84
+      },
+      "transport": {
+        "hash": "cab36f43ac540cd6a23be8fa1c767c7d61e1370eb7eb5ea1dfb406874224ede5",
+        "start": 87,
+        "end": 124
+      },
+      "place": {
+        "hash": "179886e340c4744b28bf704df65ca55a28eb3db3db7f17eb3da4deb93e64a54f",
+        "start": 127,
+        "end": 175
+      }
+    },
+    "candidate:abc033fcf44209909acda791de0179c59f3df5c7ff11c41f7dd2192b38868ed2": {
+      "perceive": {
+        "hash": "a80c35e7e60cd5bff1932569846abcf0ea4b8d5a437d6fbcba32ae3c5d4fed00",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "96bc3a517d3412f45e5499cd395987b22c50fc42b1b0052688968493d350febf",
+        "start": 21,
+        "end": 78
+      },
+      "transport": {
+        "hash": "fd95171d7e2d2e8721e87623de10995bf2803e25af594950e5d5b348f25144a4",
+        "start": 81,
+        "end": 117
+      },
+      "place": {
+        "hash": "fc00d435cbb266ddc8811b53c78fe2af01bf582bc0f0eb76e7b3a7765e3a3cab",
+        "start": 120,
+        "end": 158
+      }
+    },
+    "candidate:a19d5e1d3b6bcb7642b16f5e43d870bee3d661a2e14636cc46c29b4e04a3a041": {
+      "perceive": {
+        "hash": "a80c35e7e60cd5bff1932569846abcf0ea4b8d5a437d6fbcba32ae3c5d4fed00",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "f6f2e7ce50f5185fb2f27928396577ee8f5a3c1e96141f8bf2712ac2a4f3b6c9",
+        "start": 21,
+        "end": 74
+      },
+      "transport": {
+        "hash": "2141efab43a017b75deb7cd4c141796924d61cfb3c320e6612c011f19adc43ac",
+        "start": 77,
+        "end": 107
+      },
+      "place": {
+        "hash": "0fd3008c84c6af162a57742acbc8bbee59886e077e02dda3d3f11993eb2df411",
+        "start": 110,
+        "end": 149
+      }
+    },
+    "candidate:6bf138f2da936b3fe9ef5fbe16ee707946dc0bcc0e76b5c3327d8186b31b28db": {
+      "perceive": {
+        "hash": "1ad95b20aaff3515b97757ae1541dc31a98b110fc3e89cc90f287732ef0da7f4",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "799d554637c05b26d3f140aef1073bcf5c15cd7d4de29b83d8849bac3f918f64",
+        "start": 21,
+        "end": 75
+      },
+      "transport": {
+        "hash": "54a2f395e9ec1dfa29fe896f5fccc6428f9fd2f6f713522afb001ae631dc87df",
+        "start": 78,
+        "end": 111
+      },
+      "place": {
+        "hash": "e2c09d2fb8241b47199b7cc7fb4e14f934d1046b4be7d2b6d5f7b63c1beafea8",
+        "start": 114,
+        "end": 155
+      }
+    },
+    "candidate:cea84dd04e6b78a272c9a13df5a9a29de52566d921d245f41596f2916bbf3150": {
+      "perceive": {
+        "hash": "58d12acad791b0e363ea57a309db4e3a08f35a6e45cfd162433ab4de2056f77d",
+        "start": 1,
+        "end": 27
+      },
+      "grasp": {
+        "hash": "7484b92ea923ba6713a91b4ea43e80327fce0889c76d13822b4f0eda92c4197b",
+        "start": 30,
+        "end": 93
+      },
+      "transport": {
+        "hash": "7ea0304f237e7423b41c937ae12027ac5be9137d4e80f18f50e177525445f419",
+        "start": 96,
+        "end": 140
+      },
+      "place": {
+        "hash": "4d32f290995e51f96ccf5b17d727cf553e29865343bb37f13ac39eca4e94651c",
+        "start": 143,
+        "end": 180
+      }
+    },
+    "candidate:c1a117916b8d68e13defe48705649d44b084f935b002f92c2f8378f4f9e5d1d6": {
+      "perceive": {
+        "hash": "70be2703d7b46c28f6454a4d403289bcfe1880f53b03abfe691610fef27c1dda",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "7484b92ea923ba6713a91b4ea43e80327fce0889c76d13822b4f0eda92c4197b",
+        "start": 23,
+        "end": 72
+      },
+      "transport": {
+        "hash": "77def513787d037819e9547cba76649e5715d4df3845c6ca00fc6032366c27f4",
+        "start": 75,
+        "end": 108
+      },
+      "place": {
+        "hash": "4d32f290995e51f96ccf5b17d727cf553e29865343bb37f13ac39eca4e94651c",
+        "start": 111,
+        "end": 140
+      }
+    },
+    "candidate:6ea8cb5e8e55d9cbdf9226e7d73fee69f28200d55690a89a4627446cbf4ab4d5": {
+      "perceive": {
+        "hash": "e27917e4ca2e07b50cab407aa298303f775f159379c9e7dd801be803c157ec11",
+        "start": 1,
+        "end": 16
+      },
+      "grasp": {
+        "hash": "099a1ea117afc12fb05cb976c42662115368d6c8abb6afdb276eddd1994bb6bf",
+        "start": 19,
+        "end": 70
+      },
+      "transport": {
+        "hash": "82173edbae98fa25ccfdf62537c4cf0870691f511b5e22544381521e4f6b9b44",
+        "start": 73,
+        "end": 109
+      },
+      "place": {
+        "hash": "e860f134e63d642a9684439d7d0b81e96bc532cb5fdc3f5fdce0ba13821f5d5b",
+        "start": 112,
+        "end": 141
+      }
+    },
+    "candidate:1f38694dd5cf2d24607a5334ce8c859e408451521271a360cd2206fba75ad5e0": {
+      "perceive": {
+        "hash": "303ec07bd2a68b4cc4d92804eabb29d9929f41c4de2f8e28c9ac3fc74405af61",
+        "start": 1,
+        "end": 35
+      },
+      "grasp": {
+        "hash": "7484b92ea923ba6713a91b4ea43e80327fce0889c76d13822b4f0eda92c4197b",
+        "start": 38,
+        "end": 87
+      },
+      "transport": {
+        "hash": "e05e3d949b52b02dc4797dea19eca42219a7bfd0b94097dd228fdba9486daea1",
+        "start": 90,
+        "end": 126
+      },
+      "place": {
+        "hash": "4d32f290995e51f96ccf5b17d727cf553e29865343bb37f13ac39eca4e94651c",
+        "start": 129,
+        "end": 158
+      }
+    },
+    "candidate:3c4d968ec0ea85486faf6c53c609d29057c7f0b557e51cdbd4e19b5d6d60956f": {
+      "perceive": {
+        "hash": "2639439e0f4adfcc23f60c54241345540d3bac935294c6aba639406c2593a84b",
+        "start": 1,
+        "end": 15
+      },
+      "grasp": {
+        "hash": "3d9a6a81be31e32119e435d2ae7711a9b5c3653cdf85ae9d35c09e1d2ff2c5d5",
+        "start": 18,
+        "end": 55
+      },
+      "transport": {
+        "hash": "a1d0876c251de48e6d25ebe745a029f45d4bad534d89ccc23efd0bce7ac6d32f",
+        "start": 58,
+        "end": 85
+      },
+      "place": {
+        "hash": "69d097b0f9c2b45050e524cf3fdf78d00669de7a87e6954903a8a115af98aa26",
+        "start": 88,
+        "end": 121
+      }
+    },
+    "candidate:db5046d943fa254cef976fff9b968c0ec141151e6003bed2b9356e33bbd9ee50": {
+      "perceive": {
+        "hash": "a13a2d6b2d1efbd3769369a44daa212912592900513f0ff14fc1d8dffb5c6076",
+        "start": 1,
+        "end": 12
+      },
+      "grasp": {
+        "hash": "8d70b018669d00398d52e80e269e599f16549b6d538fa774a57c4944fb1d65a6",
+        "start": 15,
+        "end": 48
+      },
+      "transport": {
+        "hash": "41cc204929d0ad8b7407279ebd6acef29e990e21570cae812e61063fa491288b",
+        "start": 51,
+        "end": 75
+      },
+      "place": {
+        "hash": "0b6869d1b7047fbd8027f416a7dce941860a2798fd5b497f12db1cad0dc21f09",
+        "start": 78,
+        "end": 108
+      }
+    },
+    "candidate:ebd0215d9204a9797edc803fd6a1cdf21f4828b9bdd65655b005ddbad8bb5129": {
+      "perceive": {
+        "hash": "1e0e19946f00bbd5174d11300c09c2ce2c1799e3868430465ba4c813212361de",
+        "start": 1,
+        "end": 13
+      },
+      "grasp": {
+        "hash": "3aed5b97d77a20de704994301cc214c3fd72a48d3de4b2b6cc4962490b176915",
+        "start": 16,
+        "end": 49
+      },
+      "transport": {
+        "hash": "d94d210ce7131a5fcd42ff2048903c3d0a576682654e3aad4231a735ff53e2b2",
+        "start": 52,
+        "end": 75
+      },
+      "place": {
+        "hash": "ffa8b7329bcac13311f67f8860c144368445022ddce24b07d1c49b3fe9452894",
+        "start": 78,
+        "end": 106
+      }
+    },
+    "candidate:ddadd0c4217b2c25e280dd991495dcc88b5ac6fcea48185eda45951cb8ab4244": {
+      "perceive": {
+        "hash": "2639439e0f4adfcc23f60c54241345540d3bac935294c6aba639406c2593a84b",
+        "start": 1,
+        "end": 15
+      },
+      "grasp": {
+        "hash": "e6f320ef79f4fce3425b1991e7e35887bc81db8d6d89e4dedb29825a95f651d0",
+        "start": 18,
+        "end": 51
+      },
+      "transport": {
+        "hash": "1a5add2c8fa637bd5cd17bd8f43a7ca6c96449184ebe454214847090e2190253",
+        "start": 54,
+        "end": 78
+      },
+      "place": {
+        "hash": "5b1b6aedce3bc1e7597ec2d6449102daf9362fe95b735e726c1b6983d5667341",
+        "start": 81,
+        "end": 112
+      }
+    },
+    "candidate:780c816d562ae2af0bf3afbd3238bb16b436c83d0e1d3683301af1494df911f0": {
+      "perceive": {
+        "hash": "a5af13ee7f21b2df7e1bc2c8cd9b0d5dbc6029edaaadbb7e2ecf852097c71d9a",
+        "start": 1,
+        "end": 14
+      },
+      "grasp": {
+        "hash": "956e4b3c6c0054dd138c9ec0d4949f437362a643af54ed6d036ba4fa0e374150",
+        "start": 17,
+        "end": 86
+      },
+      "transport": {
+        "hash": "de19120f7fab2726f20398e9135bf00204c954ee02bbee4bdfd0464789e48c32",
+        "start": 89,
+        "end": 127
+      },
+      "place": {
+        "hash": "f31916e23541387696c6e6561036e2524d518aa40f86445abb229b59dd1de32e",
+        "start": 130,
+        "end": 183
+      }
+    },
+    "candidate:ee9ce579b43d4b806c70096c7a4085b2029e9011df45e586d962f07634919b07": {
+      "perceive": {
+        "hash": "fe3c0dcfec50bc2c89dad6c7d0085c462c3b6cddf63b4db4406ee308b33d0949",
+        "start": 1,
+        "end": 14
+      },
+      "grasp": {
+        "hash": "c294dfd5bd565c9901f1e12cace78d8fb9dc5a1c2dda61552fa70f63a72b0513",
+        "start": 17,
+        "end": 83
+      },
+      "transport": {
+        "hash": "58462407afd741c7dd827dfd6dc27ad353b31934f2267cc735a3c83fecd38e6d",
+        "start": 86,
+        "end": 119
+      },
+      "place": {
+        "hash": "d890c10cbb98e59349861b6219ad43a1bd6804ded81c32a023488f83a0a9d7a1",
+        "start": 122,
+        "end": 170
+      }
+    },
+    "candidate:8abaf0df1df6b7804033a912759967aa6ce7d3c1b4ba15684d251a3adf11e75e": {
+      "perceive": {
+        "hash": "1da21345039c9d8766830cfe7f186fea67a50be2f152f8a39ba58516b89814df",
+        "start": 1,
+        "end": 14
+      },
+      "grasp": {
+        "hash": "092d6a17640d6eaed9827530f351650cda83a6110ea62b2a6ad7c4a63bd6663e",
+        "start": 17,
+        "end": 81
+      },
+      "transport": {
+        "hash": "abefa5ef37f549093cac2b0e87777911d4553a24b82575f4ca9186bc2538900e",
+        "start": 84,
+        "end": 117
+      },
+      "place": {
+        "hash": "8cfb019a1967084a43ec2dd6e1bd7425eb3ebc50d900009c918ad9053a3a5370",
+        "start": 120,
+        "end": 168
+      }
+    },
+    "candidate:7d3edce7d71cdc1007b3953ef59570c3e43e9c9888f1622d5389bc4e18ffc9ea": {
+      "perceive": {
+        "hash": "f5841cec16487893bb7e25134e236a5b2ca0d8890f67806030ea306069c0b8ce",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "7f1b7c2165625f0e646f5e504eee9f75709169c0786c0d713958c44a70a04221",
+        "start": 21,
+        "end": 85
+      },
+      "transport": {
+        "hash": "3acfb425accc0cb23c5bc4061a3b54668909b2dd895ea6f7055be89b811f4a25",
+        "start": 88,
+        "end": 123
+      },
+      "place": {
+        "hash": "c1b61b5c0ea383dafc482e1648882d2685227f7910c4d7f37a0c9dc2c3267b1f",
+        "start": 126,
+        "end": 176
+      }
+    },
+    "candidate:6777e73071276661fc56aaebd66497ded323c113b681b31e6b1923507e2e19d9": {
+      "perceive": {
+        "hash": "347ad86b8ef4064f0dc2329870ab8aa34e66c5bcf63463b37f0e0feb7633df3c",
+        "start": 1,
+        "end": 56
+      },
+      "grasp": {
+        "hash": "2da6202566d0b878f0e01a6054b2f8dda3466e3360144e271b768d7c41df6b16",
+        "start": 59,
+        "end": 98
+      },
+      "transport": {
+        "hash": "4aba733fe16ddd2de84b53ff1326f6d08d0f33bd33e0cefb08c7c11ab0891c65",
+        "start": 101,
+        "end": 138
+      },
+      "place": {
+        "hash": "c01a5f7e53ea0c6609e8dd59b76dafc0eee0b6588591a62fd49cb541ec9da27f",
+        "start": 141,
+        "end": 183
+      }
+    },
+    "candidate:b42a77218e0a9382f965293c8ae442f495e54c04c4ef954bb6112eeb234d7bfd": {
+      "perceive": {
+        "hash": "f788c0f30c8ad59061dded70817f9126c5854529e42ee158858f7d11ebf1d563",
+        "start": 1,
+        "end": 45
+      },
+      "grasp": {
+        "hash": "2da6202566d0b878f0e01a6054b2f8dda3466e3360144e271b768d7c41df6b16",
+        "start": 48,
+        "end": 83
+      },
+      "transport": {
+        "hash": "4aba733fe16ddd2de84b53ff1326f6d08d0f33bd33e0cefb08c7c11ab0891c65",
+        "start": 86,
+        "end": 111
+      },
+      "place": {
+        "hash": "efe95b88393e8006d6a70d9b02a0c6b3a8ea561c2bc726f6d78b441afe6ee9fa",
+        "start": 114,
+        "end": 145
+      }
+    },
+    "candidate:881c54f735e23a3c804ad136afd3add76c783aba24766e3e3fb63c434eaec643": {
+      "perceive": {
+        "hash": "b9f6f9ecc4acba618bfd682c2a417f5024d674190ee8c49f04437196d3ab834c",
+        "start": 1,
+        "end": 43
+      },
+      "grasp": {
+        "hash": "2da6202566d0b878f0e01a6054b2f8dda3466e3360144e271b768d7c41df6b16",
+        "start": 46,
+        "end": 80
+      },
+      "transport": {
+        "hash": "4aba733fe16ddd2de84b53ff1326f6d08d0f33bd33e0cefb08c7c11ab0891c65",
+        "start": 83,
+        "end": 108
+      },
+      "place": {
+        "hash": "efe95b88393e8006d6a70d9b02a0c6b3a8ea561c2bc726f6d78b441afe6ee9fa",
+        "start": 111,
+        "end": 142
+      }
+    },
+    "candidate:1b9b215c4ad20bda643b2c2f57d8b7b01bb1136679ead6c0042aabfd6b2ce450": {
+      "perceive": {
+        "hash": "3c45d6558aefa643ccc5d652a239e2e8a5fade6b88714c7b14f29fd265f9d74d",
+        "start": 1,
+        "end": 45
+      },
+      "grasp": {
+        "hash": "2da6202566d0b878f0e01a6054b2f8dda3466e3360144e271b768d7c41df6b16",
+        "start": 48,
+        "end": 82
+      },
+      "transport": {
+        "hash": "bcd758496a459093e00e7396fe9e15d321f51fb1ff05785c3f6d53bea82673ad",
+        "start": 85,
+        "end": 110
+      },
+      "place": {
+        "hash": "c37194c700dc10800f714a838b5738a4e029a477e91772e65ae5f525d0729909",
+        "start": 113,
+        "end": 144
+      }
+    },
+    "candidate:fccdc0a0b741b7404dd8506144badd0d1ec030982c12b79b813701f2085b9bae": {
+      "perceive": {
+        "hash": "17e46effbfaea3df37b8cb7e65b9618c39b2373379dab8215f954bd7eaacfab6",
+        "start": 1,
+        "end": 38
+      },
+      "grasp": {
+        "hash": "78d0a4c8b6e3aef0b62c22b0477cbd61f6643110f64425e2c8d49e2e58361c17",
+        "start": 41,
+        "end": 102
+      },
+      "transport": {
+        "hash": "fa5b3d62fb317e7d7d4edfd670587bf60f24832e76f779e0d67230a0bb94a43d",
+        "start": 105,
+        "end": 159
+      },
+      "place": {
+        "hash": "d1b90bc39d8711fed70509b7bdf87fa75df07157f9bee9ba1d82c80b83e4532e",
+        "start": 162,
+        "end": 210
+      }
+    },
+    "candidate:260027043bbda655b0d586cad18823606a67112d28dd0ff6fa7b47e66e2a2a7b": {
+      "perceive": {
+        "hash": "976152a76157e96deb1bd807138bb4f99a23f7971356a65ec2b0c8bf64eab33f",
+        "start": 1,
+        "end": 36
+      },
+      "grasp": {
+        "hash": "8ecd7f41447ad3277a98f7abb5b3549b4350add88d327bac72b18089ae653eb9",
+        "start": 39,
+        "end": 89
+      },
+      "transport": {
+        "hash": "799cdd2a09449fc31cb868225d560548a2f36e45db3e58e402cdcd72a286d3cc",
+        "start": 92,
+        "end": 131
+      },
+      "place": {
+        "hash": "c62d3c63bdbbfd19e388af3e188209852440e1fff0d3ffd5a11f2c31e4e45abc",
+        "start": 134,
+        "end": 170
+      }
+    },
+    "candidate:e325fe767adda689d48071b4ca6a4d57fb298ac2c1e42714572d5c7ec3c747a1": {
+      "perceive": {
+        "hash": "3e090014b3173cda4fe5eebd93b84fe22b5c2223d9798b75e0b8e67d4dd83514",
+        "start": 1,
+        "end": 28
+      },
+      "grasp": {
+        "hash": "6f6184781c4398a220aafea984bd78e8a07b6bf7b12f727a5131e1ef0bd71590",
+        "start": 31,
+        "end": 84
+      },
+      "transport": {
+        "hash": "4a5778819324e68639998431be919dcc59db21789adffa6d3a7a10a703da5d24",
+        "start": 87,
+        "end": 129
+      },
+      "place": {
+        "hash": "6a9dbbced2c023669bc425b8f8ba73c7c7077b5b9704953ca2facc3bb77ceff4",
+        "start": 132,
+        "end": 166
+      }
+    },
+    "candidate:7f62cf6ad389f274cb9fa7bfb7d8dd001829c36a92dc61efbc12ceee8b09abad": {
+      "perceive": {
+        "hash": "0493e91af6352ef3f6ceabef993c9c9f92fc7a583c06dd851a37997a2f93d5ff",
+        "start": 1,
+        "end": 24
+      },
+      "grasp": {
+        "hash": "ac0c7696980e46e8b4def6d948ac1d049394ac9924a20c64abc61ac5380463f0",
+        "start": 27,
+        "end": 68
+      },
+      "transport": {
+        "hash": "7448ade3ec494db0e00f1e40aefe0aceaa9a214d16667c912444aa5d53fe370b",
+        "start": 71,
+        "end": 107
+      },
+      "place": {
+        "hash": "93773ef527a7e51c8f9236f1dbca7472c0a53a1553b91721f477f73804c7df17",
+        "start": 110,
+        "end": 141
+      }
+    },
+    "candidate:397e639843f14e5931ebfff5cd7e2d3206192b93a68dd71c06d51f218d90e64c": {
+      "perceive": {
+        "hash": "0788345ad8b45cc2cdd5fa65bf09840bc37329403faad096b0d7809247f93b35",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "b4f810d0dab5f9521960dd971939aa79d81dbeb22214fbc984b0fb4c04b9723a",
+        "start": 21,
+        "end": 66
+      },
+      "transport": {
+        "hash": "50d51c1623ca6eecab0afb5658c0975522c3088947ff16d0c59627c50399b0c9",
+        "start": 69,
+        "end": 93
+      },
+      "place": {
+        "hash": "550db1f87d88c728e50ed7dd7019270ba335a598ab1762626d963d4efb0c0e99",
+        "start": 96,
+        "end": 116
+      }
+    },
+    "candidate:959949347ac5ba18d3977f12cdd23d6d2ceef83d59444e075cef2f35652b42e6": {
+      "perceive": {
+        "hash": "ee94b9d82abd77d3037e3619b99bc3e17d30ccc23ddbbacd9c98a97e10fde6fa",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "b4f810d0dab5f9521960dd971939aa79d81dbeb22214fbc984b0fb4c04b9723a",
+        "start": 21,
+        "end": 64
+      },
+      "transport": {
+        "hash": "50d51c1623ca6eecab0afb5658c0975522c3088947ff16d0c59627c50399b0c9",
+        "start": 67,
+        "end": 87
+      },
+      "place": {
+        "hash": "550db1f87d88c728e50ed7dd7019270ba335a598ab1762626d963d4efb0c0e99",
+        "start": 90,
+        "end": 110
+      }
+    },
+    "candidate:5ad84333ef150b1b18327191112cf5ec12dc2fc6855a57ddb0bb2e16e6b79a06": {
+      "perceive": {
+        "hash": "1869f3fcb2c481cab9717e55b2f4abca814555f79a619ddd9025cda86e45cd53",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "efe179f69e84c519bf359036ca2b65a81e55fad8d719749b01c111b89c55672e",
+        "start": 21,
+        "end": 63
+      },
+      "transport": {
+        "hash": "dc3153b577afb3e333944f3c681e70b345b33e4348268a36ebc8ad89db752ebe",
+        "start": 66,
+        "end": 89
+      },
+      "place": {
+        "hash": "7c3998137a7e7ef7cd0702430e4badf11717a65c4f781e52a9fb9093e65372cb",
+        "start": 92,
+        "end": 113
+      }
+    },
+    "candidate:c70bfe923936b2f2d533321948d72d5c669d2422a08a6d2ef792a015cc7f77b3": {
+      "perceive": {
+        "hash": "3f75090377656b472f581cfed5ec4ae324349c436b707b74ed48df4afbfeb8f6",
+        "start": 1,
+        "end": 14
+      },
+      "grasp": {
+        "hash": "dc2c37ce87ceeead2fbe71650bf0377a9a28b7044b38f8b597d625023c10d85e",
+        "start": 17,
+        "end": 67
+      },
+      "transport": {
+        "hash": "1493a30771b8c1bea79a39ea0b6605e02e9197dc4655044789ee2e49169d32d2",
+        "start": 70,
+        "end": 91
+      },
+      "place": {
+        "hash": "aef3a88c76aae85d654825e4f88af529762a0448f61387554d8fdc4d68f0d382",
+        "start": 94,
+        "end": 115
+      }
+    },
+    "candidate:897754be42129e3685a8bf4c146465d80e547e1d10b9c957f5f776b13d62a41a": {
+      "perceive": {
+        "hash": "3f75090377656b472f581cfed5ec4ae324349c436b707b74ed48df4afbfeb8f6",
+        "start": 1,
+        "end": 14
+      },
+      "grasp": {
+        "hash": "4bb63cd0c389b459eac34578475809d4bdc51dcafc110c41a9db1fc048997500",
+        "start": 17,
+        "end": 63
+      },
+      "transport": {
+        "hash": "b0c4e8e272be39d66e8d8122f0530c0c9a367c33c5ce669784e15cc98a75d884",
+        "start": 66,
+        "end": 83
+      },
+      "place": {
+        "hash": "e71dd7d8ce57c89978cdefffab05960855e5ba16df9d03ebeb0b2bbc92ce07b9",
+        "start": 86,
+        "end": 107
+      }
+    },
+    "candidate:d429fba3c00c99218b87cc36597cf6bd5b4ae01cfd8faa7bb1c1dae2bd11f327": {
+      "perceive": {
+        "hash": "3f75090377656b472f581cfed5ec4ae324349c436b707b74ed48df4afbfeb8f6",
+        "start": 1,
+        "end": 14
+      },
+      "grasp": {
+        "hash": "b802d3d4240b4978bcddbd7852c05e03e5d5e92fadc1210452fe09985256fd4a",
+        "start": 17,
+        "end": 61
+      },
+      "transport": {
+        "hash": "1493a30771b8c1bea79a39ea0b6605e02e9197dc4655044789ee2e49169d32d2",
+        "start": 64,
+        "end": 80
+      },
+      "place": {
+        "hash": "aef3a88c76aae85d654825e4f88af529762a0448f61387554d8fdc4d68f0d382",
+        "start": 83,
+        "end": 103
+      }
+    },
+    "candidate:54627caf670192c07eee7e70f89f4b4e03a1675d83da6ef782ebde8bc9853d14": {
+      "perceive": {
+        "hash": "daf5c5a361a904dd0e70ed593e888342f942a7ec5d72714342888ae0393c0840",
+        "start": 1,
+        "end": 16
+      },
+      "grasp": {
+        "hash": "6a0709b60c2d20beadbdbab4bfeac486582c9c11cb70b864b1aefa3d75e3ca83",
+        "start": 19,
+        "end": 63
+      },
+      "transport": {
+        "hash": "0f5d0e39a0e278ffafd5657a4200b39332a0bf94e610ad929a6bfa20df597d86",
+        "start": 66,
+        "end": 84
+      },
+      "place": {
+        "hash": "8d5de2008c72c99accda35385084fb84424d2c93dc3a278a199edffc2f8b278f",
+        "start": 87,
+        "end": 109
+      }
+    },
+    "candidate:3562b43db5d3b1184f000f2e8fd89b34ee09acf5c57716954a3ec662eef77b40": {
+      "perceive": {
+        "hash": "44e87333142e1c50dbab14f2d0889d04defe3f0912f7a82816065e4100830e7d",
+        "start": 1,
+        "end": 27
+      },
+      "grasp": {
+        "hash": "367aef53614d1c843d4193af91a990dc9ed53bae89f4a159c4239ecf3b89b1f0",
+        "start": 30,
+        "end": 126
+      },
+      "transport": {
+        "hash": "3ddbbd919bafa50be0d325928d02658534041bd674aad42d7f3ecb74ba9b30e0",
+        "start": 129,
+        "end": 191
+      },
+      "place": {
+        "hash": "6c9225a5f36f3f51aa9d16262516fa9b89463e240341e7c089b6104880fdb947",
+        "start": 194,
+        "end": 282
+      }
+    },
+    "candidate:61e6e5089fca276902390e285880ed145c08f258562c7074cd99f698ce9d2406": {
+      "perceive": {
+        "hash": "6619a8a58af71a590b2cc25c6092b82ed982f41bd1ef84d4b4ade4d9ffa29b55",
+        "start": 1,
+        "end": 16
+      },
+      "grasp": {
+        "hash": "48a6d4968b423ba30e4cf3851de71c82dabb2ec8658fc6f2e37efaf8cb94a336",
+        "start": 19,
+        "end": 105
+      },
+      "transport": {
+        "hash": "f6e9cd282d035ec6cdbdaec3e78d0c44243a6cab205dc4c64f8b93e588f29470",
+        "start": 108,
+        "end": 159
+      },
+      "place": {
+        "hash": "660179a40449a35928386c0d6f7d28f9696247b4d4195bea2decccbcacd87288",
+        "start": 162,
+        "end": 241
+      }
+    },
+    "candidate:aee8e446b480f79ec2a4845fc35759228ebed80160228934c2b68dae433dcd85": {
+      "perceive": {
+        "hash": "89e81c634946eb57b2c5f041f993ca6e8eae505343e525ebad0270eab70254ca",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "66373d619e01db21b5d92a740a064927be5ae0e08e79700587e7afe5ffa6b36d",
+        "start": 23,
+        "end": 101
+      },
+      "transport": {
+        "hash": "8764f7aa12fa4b5b8fdc3b6ec7abdff137ecbd6bc245d385de166dc92af9149d",
+        "start": 104,
+        "end": 148
+      },
+      "place": {
+        "hash": "33cccdbfeecf253aa4821e13b98df63e4aeef64b41ae9483abd4bdcbd648d319",
+        "start": 151,
+        "end": 224
+      }
+    },
+    "candidate:2246446812b7ac123770347f192c54e2ccec2624e6907e20707fd0bb759f1b47": {
+      "perceive": {
+        "hash": "59976d4f22872815bc3965a29e4b9241443a64e115c991fd811a3f237f9eefa9",
+        "start": 1,
+        "end": 26
+      },
+      "grasp": {
+        "hash": "3163f18da8a5a9c0fc347084d3818f29c2b8f0465ff333e7fed5693d13a684c8",
+        "start": 29,
+        "end": 123
+      },
+      "transport": {
+        "hash": "3ddbbd919bafa50be0d325928d02658534041bd674aad42d7f3ecb74ba9b30e0",
+        "start": 126,
+        "end": 188
+      },
+      "place": {
+        "hash": "6c9225a5f36f3f51aa9d16262516fa9b89463e240341e7c089b6104880fdb947",
+        "start": 191,
+        "end": 279
+      }
+    },
+    "candidate:7fc5d9f20aa4b7149aa3743e519f51ed8aa7a9269339c0170994546c07414bc0": {
+      "perceive": {
+        "hash": "19e307c627493a323fc58c5f79bcf359a29b4b0676f52584858786cbc0bcf199",
+        "start": 1,
+        "end": 34
+      },
+      "grasp": {
+        "hash": "224d15760b7227ddaaa81b308bf6787a4b01a6f2195922ef19a28bdc59a30bcf",
+        "start": 37,
+        "end": 80
+      },
+      "transport": {
+        "hash": "214ce522739f3009e004a0ba71cff1b4d5d5993d68c00c50ffc5e1183154db5d",
+        "start": 83,
+        "end": 129
+      },
+      "place": {
+        "hash": "488fe7c86274e8d8ea398c2abec319d449b220500727f6988b66b8fbfbc72dd7",
+        "start": 132,
+        "end": 175
+      }
+    },
+    "candidate:12af88106d63314c9bd48a2c0ad7fc854ad65822f053deda5255f52e2a7b8254": {
+      "perceive": {
+        "hash": "930126effe0d90c46fd0245efa026cbef504d4a7e5a71f5d22f80cd39c641cbb",
+        "start": 1,
+        "end": 33
+      },
+      "grasp": {
+        "hash": "d53ebc6e5f64968e460f953e1248879036d6bb59c2a945b868adefbed4e1eeb3",
+        "start": 36,
+        "end": 73
+      },
+      "transport": {
+        "hash": "249a3538a1eb9239140adc62afe46ba8dde86e4835cea63a3ee402b1ddbb0505",
+        "start": 76,
+        "end": 115
+      },
+      "place": {
+        "hash": "8cfcbe58bded8a415a053afe66751ced4243f4852bfa708f4059f5f1577700ed",
+        "start": 118,
+        "end": 162
+      }
+    },
+    "candidate:a4a70307cd894fcea7ead3db6f742026690a946e97bdf4bc298ee6ce819e4cda": {
+      "perceive": {
+        "hash": "bcd76861d8143fd26e0016058578436311b66f84f15b47e24b1ce7908485e02f",
+        "start": 1,
+        "end": 45
+      },
+      "grasp": {
+        "hash": "4f6b8b9a58baf3d17a22dc913c64555fc58651bcd273203bdcbe92c4eb2dc9b4",
+        "start": 48,
+        "end": 73
+      },
+      "transport": {
+        "hash": "5d654393f822373557efcf4b2c6cde1ac4caf5c2464af356337c9aae71eda75e",
+        "start": 76,
+        "end": 112
+      },
+      "place": {
+        "hash": "ffa309e8adf4ba699b91567e67bbe496bb42d50466d3edfe5784f1ac2a888872",
+        "start": 115,
+        "end": 147
+      }
+    },
+    "candidate:7d95a176a3d70c0fd686f571eed25440168f780e6725ab990c8d7829f0589e9b": {
+      "perceive": {
+        "hash": "71880cd08e2d99f2e3feb7d9da2849998837e74de492d760f13227e81b8431b2",
+        "start": 1,
+        "end": 23
+      },
+      "grasp": {
+        "hash": "beb4107da474f5bb93d578230d9f00e77dcb36bcb1e0df8afd37514866f0fbed",
+        "start": 26,
+        "end": 80
+      },
+      "transport": {
+        "hash": "70df945a4711d9f8f734bffd4f007873f099efec4f6a248b289e8e7e05b7de49",
+        "start": 83,
+        "end": 139
+      },
+      "place": {
+        "hash": "c2da10ff5f03f16defe5c29e5d1c379fe688a144a93dc228ac4298c9935e474a",
+        "start": 142,
+        "end": 196
+      }
+    },
+    "candidate:898344daa7e54f3b868665b3536abc71c46a86e1614d879af5bdba0e8a303e17": {
+      "perceive": {
+        "hash": "b2491c493d6b01864871ab6011c4d524e16b95bb167a70c1fd91c00be2be6d96",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "9ab40c3b98a34bde8569cf3da9d2d8bf61c721978d3461a03804311a2680ec5a",
+        "start": 23,
+        "end": 66
+      },
+      "transport": {
+        "hash": "60cfc713ee0aba78033d0275bf01c4d1cb685ba7dc19257bbf8f8aed1365ee30",
+        "start": 69,
+        "end": 114
+      },
+      "place": {
+        "hash": "c2da10ff5f03f16defe5c29e5d1c379fe688a144a93dc228ac4298c9935e474a",
+        "start": 117,
+        "end": 161
+      }
+    },
+    "candidate:e68ecd6225fb63137b2928a232e8968136708c7e3a93ac2780bb7816be94d101": {
+      "perceive": {
+        "hash": "527f43478d47a318344eb23aadb04010ab12b01748aafcf352fa83ee00974c90",
+        "start": 1,
+        "end": 21
+      },
+      "grasp": {
+        "hash": "9ab40c3b98a34bde8569cf3da9d2d8bf61c721978d3461a03804311a2680ec5a",
+        "start": 24,
+        "end": 67
+      },
+      "transport": {
+        "hash": "40cdc712b4f7bbe1fc88bf28cd5fa68ba43a2a91e8998a27c4c3a832d5897c96",
+        "start": 70,
+        "end": 108
+      },
+      "place": {
+        "hash": "935e930fc69cba1efdba82270b22160d5bdf8f32689a9f3ce95bd30df9e5f182",
+        "start": 111,
+        "end": 147
+      }
+    },
+    "candidate:f0e8f79d02a66839f461cbde02e6c8b712b010af582da12b3e1960ef34af17cd": {
+      "perceive": {
+        "hash": "86a22556a7fba931e87e6d3e626c5a1e05cf7a5dc3c49056129bc6b49d956029",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "7c8a158abd99b6ad24d5987c8d3c34ddcb3a9e7ab9ffeaeed166b7536c579ec2",
+        "start": 23,
+        "end": 63
+      },
+      "transport": {
+        "hash": "1b09aceb48a376ef374bfa9f17692aab969aaaa6d2de512097da64b66fe34840",
+        "start": 66,
+        "end": 108
+      },
+      "place": {
+        "hash": "75a485cf6515d6a473854a7b50e9933af2a1a6330eba9bf07b828ca984913648",
+        "start": 111,
+        "end": 149
+      }
+    },
+    "candidate:527103cf60ef00d79674d3feacb6dfa06042308cb8db660bd9bc1d264845de14": {
+      "perceive": {
+        "hash": "cbd8138d63667a6e371b56fa7de3d57f4942bff343e73d6261e74fa9f4fcdd87",
+        "start": 1,
+        "end": 21
+      },
+      "grasp": {
+        "hash": "a2b9b2c9afbb16ba3d995c3102bb85ad4ac87e7da2c8f6856cecf898323b0380",
+        "start": 24,
+        "end": 93
+      },
+      "transport": {
+        "hash": "70084adf61ea988613ac15c8ff2ce4e277063458bb4d2bccfc2f9be2ce137c6b",
+        "start": 96,
+        "end": 132
+      },
+      "place": {
+        "hash": "52b3971c131cea5ce58a2b91caefdd6379f603382c4c6c69270c2eb6675c1f23",
+        "start": 135,
+        "end": 205
+      }
+    },
+    "candidate:0a120c8b865bff7014850ea4d17256603142ea4ae9530a5530096058e715ad08": {
+      "perceive": {
+        "hash": "61104acacdad6469395fe160b23a8c2b0610595b04e0a0a473d14caa16ebbda9",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "9e7f6ea5925ade88b98de43de0a68b313f613826debb0e6086b4e0d19978d8a7",
+        "start": 23,
+        "end": 72
+      },
+      "transport": {
+        "hash": "c77c971de698a344c735acdfd9d2404a28f6a310dd850d980821103bf7bad9db",
+        "start": 75,
+        "end": 102
+      },
+      "place": {
+        "hash": "5b54dc6456872c3abd853c0ad8f22d518e42e9aa7be8abcc1814ecf1c357a84c",
+        "start": 105,
+        "end": 161
+      }
+    },
+    "candidate:23d144b3c21c720d89c67c1cae7523cd8ea37d561017a3563f726c62091a93b5": {
+      "perceive": {
+        "hash": "81d8e9c3097f93c3dbd7e7d300b61abbe7cc30019a2d0fc6d3fd4cf40257e86e",
+        "start": 1,
+        "end": 15
+      },
+      "grasp": {
+        "hash": "01f03c51b2af77a4aefaba98e4ccac2fb757a744a085468f7eeb5f18c4dcf7a2",
+        "start": 18,
+        "end": 65
+      },
+      "transport": {
+        "hash": "70084adf61ea988613ac15c8ff2ce4e277063458bb4d2bccfc2f9be2ce137c6b",
+        "start": 68,
+        "end": 95
+      },
+      "place": {
+        "hash": "422f9377873e41c89e6c6bd54fa4e4e0431cc309ad74c7bf31fccd5eadc130b4",
+        "start": 98,
+        "end": 152
+      }
+    },
+    "candidate:afe8f73bf409f3eb4823a1caee0254333b1c026981c88cb3d2d3bafc13e08a7e": {
+      "perceive": {
+        "hash": "0f59757d7fd48a5ab31a698897f0834b6e791198b031ebe57332d1c3cfaa87ee",
+        "start": 1,
+        "end": 42
+      },
+      "grasp": {
+        "hash": "7946657060d4fdeb61e54e4e193945bc0ea12b2e991f4a2c2c13281d79b27d5f",
+        "start": 45,
+        "end": 160
+      },
+      "transport": {
+        "hash": "c489533fe9b2f02ba91f86b1487b1dbc76f8a87c8414f4d4e73696165a5653a0",
+        "start": 163,
+        "end": 232
+      },
+      "place": {
+        "hash": "bc53123e357e53ca9ef82b6c2d9f784119e5100734de6feab61903f25dc34779",
+        "start": 235,
+        "end": 305
+      }
+    },
+    "candidate:64d9d49334422b3c0177aa4c763913a5ebf6e598fdf101a06a6b58f2804a697a": {
+      "perceive": {
+        "hash": "007611eace7cc796e031a3bd767124189e1557206b4eefbff7827f44d2bde6cc",
+        "start": 1,
+        "end": 36
+      },
+      "grasp": {
+        "hash": "bfd76ac19be96d1dbfbcb25788f2b6e94c152713a749043cb9a398834da55649",
+        "start": 39,
+        "end": 128
+      },
+      "transport": {
+        "hash": "2f2a477544df4269ac03b0b34c605c5dd4841730a5c017d01c96ce1e045fe5c4",
+        "start": 131,
+        "end": 183
+      },
+      "place": {
+        "hash": "dcc8550fbc40a616c9e7c827fe5bcf27ceaec2d16512900b899ec28a47c63bab",
+        "start": 186,
+        "end": 244
+      }
+    },
+    "candidate:6cdc9099f379b1c943e70877ebdd2b7a8f8bb1f7e8768c95cb0313e664f3430c": {
+      "perceive": {
+        "hash": "575cb701b0869dd6a3f61ed1b3ce27373d04d57bc1ac8900448a5be7f7a26984",
+        "start": 1,
+        "end": 40
+      },
+      "grasp": {
+        "hash": "100adc0e2cb974320347214f0fd85165ac1d7556ff7481238cecceffd11aa02a",
+        "start": 43,
+        "end": 141
+      },
+      "transport": {
+        "hash": "0f1fa6879d2614102e6a693c22f6cf1fa56872803c5bd517fe80bbbd8fe16a02",
+        "start": 144,
+        "end": 198
+      },
+      "place": {
+        "hash": "cb8865e4517edb1eed634a2f121d9f698eb22d13008616b9d04b6fd2427dba3e",
+        "start": 201,
+        "end": 266
+      }
+    },
+    "candidate:32695708b980d11e2873ef4a142d8b5db16dc9e0e99aeda59ecbf2a43a6bdbd4": {
+      "perceive": {
+        "hash": "f568d282cd555155b81bf38d553c4a4c904bd4732609ea2c95ac751a2bbf4cc8",
+        "start": 1,
+        "end": 39
+      },
+      "grasp": {
+        "hash": "b8f898dd9dda853bb088f60bfcffdf126dc1e6b07ecc7af2e2d9e349a9964918",
+        "start": 42,
+        "end": 129
+      },
+      "transport": {
+        "hash": "c9b2a613cc15e09e50b4bd5e8db1eb724bbd64fa0d6a7adc1e9984307a8cf3f9",
+        "start": 132,
+        "end": 185
+      },
+      "place": {
+        "hash": "e4c6f55a6147d0876b9274743dd1a6a2948a27ed4f3b6e242e37cc8171a42c60",
+        "start": 188,
+        "end": 253
+      }
+    },
+    "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7": {
+      "perceive": {
+        "hash": "5ad0a15ee2b214411015b3d1f0b5006511218351a6698203aa798fdc2a437962",
+        "start": 1,
+        "end": 79
+      },
+      "grasp": {
+        "hash": "259ac3e2389cc1e15fef26a4d39fa1535b8ccc13c073f17c8d512b45ee086ef3",
+        "start": 82,
+        "end": 139
+      },
+      "transport": {
+        "hash": "c871bb20372d088ebc5575de47640a6b6d0633d4ae113ba9874f6278717b7652",
+        "start": 142,
+        "end": 193
+      },
+      "place": {
+        "hash": "79c41eb8eb63204b36b23f8ef163a39b6fe933a822be74224a27a66ae33f7b15",
+        "start": 196,
+        "end": 271
+      }
+    },
+    "candidate:33e465d654b831d5615bdb693c358058e80b3cee98bfb1fac7787708372bf013": {
+      "perceive": {
+        "hash": "9537ac82a302f47a64d6d5059076488420d30027f2d947e0a9a97db5f268ea84",
+        "start": 1,
+        "end": 54
+      },
+      "grasp": {
+        "hash": "8b338b598ac80d43f940ecc1711d03a97aa3ca1e5272f4d469bcb9f9b473d8fa",
+        "start": 57,
+        "end": 102
+      },
+      "transport": {
+        "hash": "216cfdb3d09f62a14fce8b40fdde7f141efc4799102b00d37c5c69653e60b19c",
+        "start": 105,
+        "end": 145
+      },
+      "place": {
+        "hash": "79c41eb8eb63204b36b23f8ef163a39b6fe933a822be74224a27a66ae33f7b15",
+        "start": 148,
+        "end": 207
+      }
+    },
+    "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d": {
+      "perceive": {
+        "hash": "f3edd2ff7d0c66e8821a078e7fd859aa8b2ac0a5dc0af59dbffecb88f2e3f862",
+        "start": 1,
+        "end": 55
+      },
+      "grasp": {
+        "hash": "05ccfcc14025f0ba184ac9b8aa4eec4a5f26c4a29a2d3ed595cde7146beaf629",
+        "start": 58,
+        "end": 99
+      },
+      "transport": {
+        "hash": "535f45204e52b69755c9db38041f213cadc3a41983eb93a7999d9bfb20b6c15e",
+        "start": 102,
+        "end": 138
+      },
+      "place": {
+        "hash": "dd9b7518fad3b8fba775c861720c9bc8e1478ad24bcfc0f4cc2fc2f47a29e99b",
+        "start": 141,
+        "end": 183
+      }
+    },
+    "candidate:1699d0f5fa5a3ab943cd0b275a6f0d6d1ef71bb0d1a4d6c3041011a795e4947a": {
+      "perceive": {
+        "hash": "398adf0c094a4e5c07d37ce4649f4840b5130857d16f0252f5b02dadd8afc569",
+        "start": 1,
+        "end": 44
+      },
+      "grasp": {
+        "hash": "de56c11ace4fa98174bfe75d9d7469fd1ee97120601f1e93aa42f6315ecb6f99",
+        "start": 47,
+        "end": 91
+      },
+      "transport": {
+        "hash": "d7abcbe69963338922b957b62301fcc8cc8bd3d03f77212c2ce6b3761d540a52",
+        "start": 94,
+        "end": 131
+      },
+      "place": {
+        "hash": "7a35444964cb5cec45bd719657b678b1169e962ed350aef77640420f7cede783",
+        "start": 134,
+        "end": 184
+      }
+    },
+    "candidate:ee139a4904cf5ffdbb4e3349f65d8983418856e29652969aa23abfce0853a758": {
+      "perceive": {
+        "hash": "3e2895402e1683a203f22e3d40f35f2940f9d721aef43700cd619d4e4849d4c8",
+        "start": 1,
+        "end": 45
+      },
+      "grasp": {
+        "hash": "fcd634f8a5983f09c41ed3835d7fb97fc4f60e5821eea6195eeab375fb8bab2d",
+        "start": 48,
+        "end": 84
+      },
+      "transport": {
+        "hash": "d7abcbe69963338922b957b62301fcc8cc8bd3d03f77212c2ce6b3761d540a52",
+        "start": 87,
+        "end": 115
+      },
+      "place": {
+        "hash": "7a35444964cb5cec45bd719657b678b1169e962ed350aef77640420f7cede783",
+        "start": 118,
+        "end": 160
+      }
+    },
+    "candidate:838e3abf42ee9bbc2e3b52a0868c506916a97b7ccfdf324eb7fcbd73d9255af3": {
+      "perceive": {
+        "hash": "488d6abb294ec50c2a23b92720b40d97fd6b6c17ae99953f6044aeae69e5c833",
+        "start": 1,
+        "end": 35
+      },
+      "grasp": {
+        "hash": "1db7e1bfc8cbc6c7f087496ce50d22be2e51a579697bc0c0ef486daff479b436",
+        "start": 38,
+        "end": 83
+      },
+      "transport": {
+        "hash": "2b92706597e861e3e5c1d65a5caffdfbf2a1dcf29d61324158fa43942370fb74",
+        "start": 86,
+        "end": 119
+      },
+      "place": {
+        "hash": "fc4b80a644863dd9eb33e63aeb2850a71162be147a7cfcf93daacba2da781dec",
+        "start": 122,
+        "end": 165
+      }
+    },
+    "candidate:5a5a419ba1ea6d2def7d41f0fe90479af4db7944a3649ff601993311a68350fe": {
+      "perceive": {
+        "hash": "a801ae5b5c8de41a7ac141a18938354c43cd53227e93e403aa72f2a5b2bdd33d",
+        "start": 1,
+        "end": 32
+      },
+      "grasp": {
+        "hash": "7ee7fe92e7ff87ccbf09e0bab062feac0ad894e6cd112805d6bab09a4ee4c023",
+        "start": 35,
+        "end": 126
+      },
+      "transport": {
+        "hash": "a783154c106ca4bfd162eb3f7afb9b0aa53569b9c6950ce7e543aff2b3d39e4c",
+        "start": 129,
+        "end": 192
+      },
+      "place": {
+        "hash": "d91fac0ee8c74b913f5d4927d12660b52cb61ddbe03f4325f448415ba669c97f",
+        "start": 195,
+        "end": 240
+      }
+    },
+    "candidate:8dc26703867a120eee4498f90e80559a18faff278e67dcf335f6efea69b01917": {
+      "perceive": {
+        "hash": "f2564126a352da0b335bda7d525e22c2bab5bfa653a5b3e72c552ad2373439a9",
+        "start": 1,
+        "end": 26
+      },
+      "grasp": {
+        "hash": "355645e5a6579ccc6907e5bea15850f35e093d377a94d004530c84f0cc69e8db",
+        "start": 29,
+        "end": 80
+      },
+      "transport": {
+        "hash": "26423b82689196e8b0699802a873f71d5817b988bb9444fbca1d33697943f3f7",
+        "start": 83,
+        "end": 122
+      },
+      "place": {
+        "hash": "c76c5e927293b0017724ac5283cebcf2b20e63aa45b3cede7aece0586e34604f",
+        "start": 125,
+        "end": 153
+      }
+    },
+    "candidate:06a4f1f5e5739c1e60e768421f5b7a94982eb1c1192538a94921a813f64c7e30": {
+      "perceive": {
+        "hash": "4e9ce19cc39369ce4f490b403ddbd4e79128ea3c1bb12e4763edb9fa9b9f6adc",
+        "start": 1,
+        "end": 25
+      },
+      "grasp": {
+        "hash": "ba01022ec1b67389171ed0fd0eac5275e4cb427f94f75bcf0d83e1b4337c167b",
+        "start": 28,
+        "end": 72
+      },
+      "transport": {
+        "hash": "a43af45857fa8a7ededa1fd804a6db6bdc87e00b2dd3942dd74aa5224add18e7",
+        "start": 75,
+        "end": 112
+      },
+      "place": {
+        "hash": "1635c454e72a5a46969d1c1c4ee6951585405f2e8cb5dc89df66772111e9801c",
+        "start": 115,
+        "end": 142
+      }
+    },
+    "candidate:8b126529a3498e0660bd944721375af68bf8d99181c26ca5d2fc8aaf80e8ae03": {
+      "perceive": {
+        "hash": "829da160ca07a5c31cee2fb5a117a1a90dc9251d2ac532f7eb400cf3d278fa3d",
+        "start": 1,
+        "end": 29
+      },
+      "grasp": {
+        "hash": "04e3d9deff1df0fb2896c4cfe483072e9e9c81d0bc3368c84d45a85c9af926cc",
+        "start": 32,
+        "end": 81
+      },
+      "transport": {
+        "hash": "9dc50370c67ccabf3a377f11d3c8d0a474856e545bb7b8e343c802633aaaf884",
+        "start": 84,
+        "end": 129
+      },
+      "place": {
+        "hash": "8444f8fa42f3f667c88b7b147ac22e087c4050b72cec1c5b5ab9d80364bbf818",
+        "start": 132,
+        "end": 163
+      }
+    },
+    "candidate:2a57d55a7c747c9d19f1867cdbb5c98eec8fec6ad04d2023eb837757a5fa44c0": {
+      "perceive": {
+        "hash": "bf8c11bc36bc59e13b6c8baad05a150a6ad16ea2269de2c13b4decd3a6874b5b",
+        "start": 1,
+        "end": 16
+      },
+      "grasp": {
+        "hash": "0a56c97d71c71b1d56416a18360b02b1cb5b00ebc8a2394f0da9aa15561e240a",
+        "start": 19,
+        "end": 68
+      },
+      "transport": {
+        "hash": "14ed366ac8e510616bb2363a04b1457186c1e48e1617fc9ec54fbdaf1a042b4c",
+        "start": 71,
+        "end": 107
+      },
+      "place": {
+        "hash": "0b853c5d57171dd23f5d01d508205eb4cb29f2ffc3212f0976e7f91b015104e5",
+        "start": 110,
+        "end": 148
+      }
+    },
+    "candidate:1b87e9aeda92ebcba234ffb703db28e7623bf6a5793442a1d128004152d432bf": {
+      "perceive": {
+        "hash": "4449aa9bb67a43da482508d39051c06d87d7df0dc22a6a55679906fc40ff5f85",
+        "start": 1,
+        "end": 13
+      },
+      "grasp": {
+        "hash": "98f962f4171a5684a9d511af9069fc24481282d103bfb203a130be7d4848dd32",
+        "start": 16,
+        "end": 50
+      },
+      "transport": {
+        "hash": "fd9901bb1b3deb687bb75e13fb85034194dce186312f7d69bca5dbe2de25d844",
+        "start": 53,
+        "end": 87
+      },
+      "place": {
+        "hash": "f9f45ffa2559ad3aeadf03e75982b279a177d4282cfcd54cc6704703441d7023",
+        "start": 90,
+        "end": 121
+      }
+    },
+    "candidate:ca8ede91168ac1c0cb970b2afafd7e2450915632822430559b89c3e4db6f5b74": {
+      "perceive": {
+        "hash": "8f756b19ee8a89725ead72574d1e770f7de6bd347ec4c058c058bdf5d2eaa4da",
+        "start": 1,
+        "end": 14
+      },
+      "grasp": {
+        "hash": "1e4d897d6add1e19ca1abb3f3b00f0800ffc83775971c55c4df73d0f07c1e55e",
+        "start": 17,
+        "end": 61
+      },
+      "transport": {
+        "hash": "ff3548b0510a5e66070f921d931a94c8e0c8fe01566b298941c732ff1b13f54d",
+        "start": 64,
+        "end": 98
+      },
+      "place": {
+        "hash": "945ee8cb7fde64baed160b4be277adb38b7ce41b643ce8e3690ed8373a86ec42",
+        "start": 101,
+        "end": 133
+      }
+    },
+    "candidate:ac1007b8cae5c07112f85c58be066e3cade451ea7f357ef77edc6d35eecfebf5": {
+      "perceive": {
+        "hash": "063bea7e6e05857d3c5a72a83397552b4f08074e70eeebef6ea80c5c22577ec1",
+        "start": 1,
+        "end": 13
+      },
+      "grasp": {
+        "hash": "984bdee79f960c03d10124a38748c939b190cf1ef5889ef68ce61d2c0f894734",
+        "start": 16,
+        "end": 55
+      },
+      "transport": {
+        "hash": "6703d2a949ec39f1f6206cd0413b45b88c90ba1ed1fd1d0c359d782a85cbb30e",
+        "start": 58,
+        "end": 91
+      },
+      "place": {
+        "hash": "d980aad108985244021e85374ecb9e50b03217427b0c7053cb253d5ac8a7e9f9",
+        "start": 94,
+        "end": 123
+      }
+    },
+    "candidate:4442556ab9f5bbb92ea33967dd812f673dff327ccdca2138e2e1017942212080": {
+      "perceive": {
+        "hash": "9f711c82f0f478139e1bdf4ebee228f984225ae55c39123163673b2ae2b2d79e",
+        "start": 1,
+        "end": 44
+      },
+      "grasp": {
+        "hash": "5268f2c68d8f954aa740c7aed7b947fbb4d560087a3e0785be0b642bc4565055",
+        "start": 47,
+        "end": 132
+      },
+      "transport": {
+        "hash": "057b9f2e60751b7b89f89ca50bfc28efea56c1b0c19ad89913e847342ae73503",
+        "start": 135,
+        "end": 186
+      },
+      "place": {
+        "hash": "8a44893cdfe7648eb78b3e6f4aedfc752857a4c8c07465f3050540c0dd58ed69",
+        "start": 189,
+        "end": 267
+      }
+    },
+    "candidate:f1482da803d9922055fa7aa242b8cd602cea2824009033e78d10b1a2fa581905": {
+      "perceive": {
+        "hash": "0ba8f66d60f000096ac3e35e1466f310d45058bf5038e05f698f6019c7f6a43c",
+        "start": 1,
+        "end": 26
+      },
+      "grasp": {
+        "hash": "f042ebc4b8e2e0f51c899bbfcd221cbf12450d39d692129302a84d4f2912b690",
+        "start": 29,
+        "end": 104
+      },
+      "transport": {
+        "hash": "d755da1b3d167b26c1d4af8c9596043b33535e440ef54350d821240e6df950ab",
+        "start": 107,
+        "end": 150
+      },
+      "place": {
+        "hash": "b4b07136344811bbee2959af82a81728068641be32b1bdda9c3941a056c47975",
+        "start": 153,
+        "end": 221
+      }
+    },
+    "candidate:af4ca63d5833b93da331f84adcdfca92d7f52dbbaff9d76ae3768b050849f050": {
+      "perceive": {
+        "hash": "3e958cca7cf2249c808ad4c82f2ea73d0cd915d615757b775f5b6fbd388b8d48",
+        "start": 1,
+        "end": 27
+      },
+      "grasp": {
+        "hash": "0b34db3d7d5ef18374fbddcaa0d0fde068344a2498fb962325a964d2b3c3f41a",
+        "start": 30,
+        "end": 103
+      },
+      "transport": {
+        "hash": "e14d15b490efd3979494a481b476854ff96645016cefd6d4ce0696ff46397bd4",
+        "start": 106,
+        "end": 149
+      },
+      "place": {
+        "hash": "1d3d7eb3f5cd12fef6ff0c6f7db16c3ebba3c11dfad80c2ec58104a9d0ae50bf",
+        "start": 152,
+        "end": 219
+      }
+    },
+    "candidate:515a69a85d087b2cb4c705e1e1e7ee7d7f947b22c960b8f4dc6c677ea8e7fd52": {
+      "perceive": {
+        "hash": "9ecf13a816c46e0a637aef9d1fe46f6acf8ca674f342bb9475829e11ee1dc12e",
+        "start": 1,
+        "end": 35
+      },
+      "grasp": {
+        "hash": "8f88e4705424c740a569dbf518b6f36b2e7e1a6749ef2250084accf3212b6148",
+        "start": 38,
+        "end": 110
+      },
+      "transport": {
+        "hash": "c939f3187b4ba7247d63b0b61469db1c85fb2c0529ea0d0371a029be292a00d9",
+        "start": 113,
+        "end": 155
+      },
+      "place": {
+        "hash": "ea8e12ab5d28e96342bb9cdc9f5266ec8b575eaa2a8d3523268c3ca4208d2e06",
+        "start": 158,
+        "end": 225
+      }
+    },
+    "candidate:59573bee1f1fb8f88fd79694666a42972080b69d461cae7be7e1dd03b0dae32b": {
+      "perceive": {
+        "hash": "92884178d17d6b6f4955ca0c47caedd063beb9190b99835b0733088a33017dff",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "ddd44c2620eacc47d4cf1b5f4d13b762f9a0a2f9ea4793f22159241964b7cd0d",
+        "start": 23,
+        "end": 63
+      },
+      "transport": {
+        "hash": "ab2588318a62bc3ced3a736d277df5c2c8ab0e00dc030e46f491df2966bac6c1",
+        "start": 66,
+        "end": 97
+      },
+      "place": {
+        "hash": "93f143c69aad2821dea29f118d6c859bc89fde2d79594632a811b4071106ee2e",
+        "start": 100,
+        "end": 137
+      }
+    },
+    "candidate:06522bef6b60962628cabe48d06ff7b8f5b1898bc5c9fb71f0aa02343148e8ec": {
+      "perceive": {
+        "hash": "502752aae2277aa7528572121c57498187a731adf49a641e0332bd8c6e37b39a",
+        "start": 1,
+        "end": 17
+      },
+      "grasp": {
+        "hash": "551b5670949d8db6465edaeec44800cf4dda62ae9e50ff6e090cb0c84aef47fb",
+        "start": 20,
+        "end": 55
+      },
+      "transport": {
+        "hash": "50bdbf2d934bd83c745e7564ac876650ae9b8c3acfc2343089865f8ec87d33d0",
+        "start": 58,
+        "end": 85
+      },
+      "place": {
+        "hash": "55c92269560380a1325301817cfa4416611fac912b251e57ea5e76fcbf924cff",
+        "start": 88,
+        "end": 120
+      }
+    },
+    "candidate:ecad703c4911fe2d689174d034d804ddedcf31f3ea504e3750ebec1d4b293873": {
+      "perceive": {
+        "hash": "d4a9c79d3fcc4e705584411917ecf364f188a0044a37b8e59baf5d801d0decda",
+        "start": 1,
+        "end": 19
+      },
+      "grasp": {
+        "hash": "1d58130df7eddb2d39defd54cfa90e9cd0ed8049deba75960d29a209619c34f9",
+        "start": 22,
+        "end": 57
+      },
+      "transport": {
+        "hash": "50bdbf2d934bd83c745e7564ac876650ae9b8c3acfc2343089865f8ec87d33d0",
+        "start": 60,
+        "end": 87
+      },
+      "place": {
+        "hash": "22ab5999ef0ba2971040a384976e060d9f92493fd1484d2a39d494ef6188d1d2",
+        "start": 90,
+        "end": 122
+      }
+    },
+    "candidate:d06cfe73982448021ab14f5b0c87c7fcddbe964b80f51475b26dad738e76a8b3": {
+      "perceive": {
+        "hash": "e16fdab4f1051ea3888e819d2cb96fdde427c84bb42f83f8fd847cdf08e39bcc",
+        "start": 1,
+        "end": 19
+      },
+      "grasp": {
+        "hash": "ddd44c2620eacc47d4cf1b5f4d13b762f9a0a2f9ea4793f22159241964b7cd0d",
+        "start": 22,
+        "end": 55
+      },
+      "transport": {
+        "hash": "ab2588318a62bc3ced3a736d277df5c2c8ab0e00dc030e46f491df2966bac6c1",
+        "start": 58,
+        "end": 83
+      },
+      "place": {
+        "hash": "93f143c69aad2821dea29f118d6c859bc89fde2d79594632a811b4071106ee2e",
+        "start": 86,
+        "end": 118
+      }
+    },
+    "candidate:138419532a15ac8cb5a7ef90d01c21fe31caae1d08546599d7db07933f3bc95b": {
+      "perceive": {
+        "hash": "0e828e251f268fcd8ecd620e5ac33eda99c22a9f9d7f59d23a10a87e5386a347",
+        "start": 1,
+        "end": 57
+      },
+      "grasp": {
+        "hash": "0aa2c990ff7df14894f52e111bccb9972765b57d36e73000f2b312a08a89bca5",
+        "start": 60,
+        "end": 109
+      },
+      "transport": {
+        "hash": "25fb1c300f80a990ecb714475870edfa04a20eff58d491a4c38700242df63493",
+        "start": 112,
+        "end": 174
+      },
+      "place": {
+        "hash": "58ea7e749469f2656492788aa906f09e600a23c2e71c685a89555fd58284b2ae",
+        "start": 177,
+        "end": 215
+      }
+    },
+    "candidate:d5a6651ee6318ed1a4d080616cb653f31d04dd4c8808beac612897a483032d44": {
+      "perceive": {
+        "hash": "f4b51a5dabe5fdd34a5a3205638ee715096b4d778a697fbacaa5a3d39795e647",
+        "start": 1,
+        "end": 39
+      },
+      "grasp": {
+        "hash": "bf5cea75995f4dfbc60ffe69e96cd9c392a8687d896c256cb755f7290e6ece62",
+        "start": 42,
+        "end": 74
+      },
+      "transport": {
+        "hash": "fc1abae6c18e0b18ef760ddf9ac29658d35ecea740dd225fd693acf8da294cbe",
+        "start": 77,
+        "end": 130
+      },
+      "place": {
+        "hash": "cdd00cd084ad31eae15a55c9242f90421dd2aa63dfb0639174609dcc793b9967",
+        "start": 133,
+        "end": 162
+      }
+    },
+    "candidate:89b6a4c5b444e251cecf9c2e02bc72e410e8088fa2c57746b15ee2df21595c2d": {
+      "perceive": {
+        "hash": "2a8cb69a2b9327003d9e58c284f56c96937c86e7f91f2d00d41f27eac482574f",
+        "start": 1,
+        "end": 46
+      },
+      "grasp": {
+        "hash": "69f1561672e17fa6771efb8a51459da918c37f01e08436c34f946607fbd048fb",
+        "start": 49,
+        "end": 83
+      },
+      "transport": {
+        "hash": "b5f3a2ca2d55719f91fe5f9eeeffb50a6bc99e54a03f36844d753e764133b468",
+        "start": 86,
+        "end": 137
+      },
+      "place": {
+        "hash": "b1e118a6b7f7c7365abfbdc8f7bdba3f7d6976cdd780b19d8a9f2f4ebc173461",
+        "start": 140,
+        "end": 169
+      }
+    },
+    "candidate:fe9c38ff772ddc565d746cfd25a9dcb271b7835519e92e8d1bc7e10360e75a28": {
+      "perceive": {
+        "hash": "a2ae858fa5fce1f1d1cbbe0a716168eaf810c0359c208b91233f377b1faaab24",
+        "start": 1,
+        "end": 38
+      },
+      "grasp": {
+        "hash": "14b3ce5c476844c56ca2f4c9071463941fda2e21c5e511920cd2dceda43d9dd7",
+        "start": 41,
+        "end": 74
+      },
+      "transport": {
+        "hash": "5666c32053f737d1eeaa7399c1d2b090288c20e56488f2230465270dd1e57513",
+        "start": 77,
+        "end": 127
+      },
+      "place": {
+        "hash": "f7a2fb7ccc093bb5ed4a71e6f2ec36e5a7cfef3239d3cc790756367fe2df3a89",
+        "start": 130,
+        "end": 154
+      }
+    },
+    "candidate:92011a7cb8a134b52fa184879d242c0df69db7598df29074a372f08431a0c478": {
+      "perceive": {
+        "hash": "e51eed29a48467052513bcc281c39fca6ec39459082ddcb1252b0ca0cbf47db8",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "7226c22af3f7786431421414ccb75cd59c39fc80450bfb1a706a47583f8eabe5",
+        "start": 21,
+        "end": 88
+      },
+      "transport": {
+        "hash": "32f91e2c45edc92db7984552ba3febb8b97e3b8c1bd27848b782970df62124c3",
+        "start": 91,
+        "end": 121
+      },
+      "place": {
+        "hash": "51bb71c82bb6d7001fc42a8e04dbe8bd35396d0bde42c1ba9efbb3ff1b68c52a",
+        "start": 124,
+        "end": 163
+      }
+    },
+    "candidate:5cce8c0d4612d22fb3f3b0bab56f0b89e40c90b8c223d4085352120c0d76ea33": {
+      "perceive": {
+        "hash": "949c5b1114936f6995c2d8c27cecfc816988a0acb79030a96ec13a0180ca5b83",
+        "start": 1,
+        "end": 20
+      },
+      "grasp": {
+        "hash": "0ef0f0836706553c87a174da9418c20d0d64124849f97ac9619d9a746fcc2374",
+        "start": 23,
+        "end": 80
+      },
+      "transport": {
+        "hash": "1f0e86d9249f8a29052d23bb1fe2f8118be20b33d0e02e151aa6773e3f083719",
+        "start": 83,
+        "end": 107
+      },
+      "place": {
+        "hash": "813dcd5dd758f33d364976af7fbf2fc2b5dc0208ddf6fa2c178e7781d8586681",
+        "start": 110,
+        "end": 150
+      }
+    },
+    "candidate:29b8eef8c4e318e01ff5b1b848e17c6cf7b318af2fe0bfcd5e1deaadae5e5c20": {
+      "perceive": {
+        "hash": "ca53101057650ae9cab4cbe7bceb53b11bdf8332568bd1eeb8e06635623eca00",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "47daa15f5950fd3f6f52446ff11b683432493330c40069be72fc252fed44aaee",
+        "start": 21,
+        "end": 81
+      },
+      "transport": {
+        "hash": "5b8e1b56c79cf7e14d8c798ab5910ec66f53aac6dc7649a8a3e33a0c513cf83b",
+        "start": 84,
+        "end": 108
+      },
+      "place": {
+        "hash": "3de227b1e7c17636eee1dd51ec8c0ec98d8c6b76d3b4cca8f25cc7ccfa7b9ab9",
+        "start": 111,
+        "end": 150
+      }
+    },
+    "candidate:b1bef555ccf49b08bbbcb9834fc28afddfa0ea857cab62e863f54b11a969da07": {
+      "perceive": {
+        "hash": "5c0d4837bd86844e9d9856e5bbd2889feb9066626d5d494d873609f56ea57340",
+        "start": 1,
+        "end": 17
+      },
+      "grasp": {
+        "hash": "1691f9cda2524b0188d0ff9b628ef3202af0996b9e297a6a4685940b12b5cf34",
+        "start": 20,
+        "end": 77
+      },
+      "transport": {
+        "hash": "32f91e2c45edc92db7984552ba3febb8b97e3b8c1bd27848b782970df62124c3",
+        "start": 80,
+        "end": 102
+      },
+      "place": {
+        "hash": "c1a83fdf4a6048651721b947ed6bdfd2344e587d844ae2559c442be216ec2c51",
+        "start": 105,
+        "end": 136
+      }
+    },
+    "candidate:4b93add0e281bc9dd3dc59fbf4d746527108a8045413d61e3aaea65f3f529531": {
+      "perceive": {
+        "hash": "8b252b0f436263e9f1d81dcaca239b0dc1a3a04812c9cdf1f7d1fb79722359d9",
+        "start": 1,
+        "end": 95
+      },
+      "grasp": {
+        "hash": "99f0d81499c75957c1cfdbd305e21f0921d203e608caa8f3a0fde173e35dfab3",
+        "start": 98,
+        "end": 187
+      },
+      "transport": {
+        "hash": "81341aeac126d2953b39d9bb49b58fa919492d782cb7ba6a9cee6265615e372c",
+        "start": 190,
+        "end": 230
+      },
+      "place": {
+        "hash": "6fda45b1fbf4c702aa2fbf567b01b15011c132c960080551f666f7cff0ac219a",
+        "start": 233,
+        "end": 302
+      }
+    },
+    "candidate:93800b766e77c2ffa52017e4806a90c42f9dbebb5615ce6880ae86c546ebf359": {
+      "perceive": {
+        "hash": "5f2722f01dea2327912dcf813424637f962603640cac0877a3fb92c2dbb6976a",
+        "start": 1,
+        "end": 57
+      },
+      "grasp": {
+        "hash": "99f0d81499c75957c1cfdbd305e21f0921d203e608caa8f3a0fde173e35dfab3",
+        "start": 60,
+        "end": 131
+      },
+      "transport": {
+        "hash": "81341aeac126d2953b39d9bb49b58fa919492d782cb7ba6a9cee6265615e372c",
+        "start": 134,
+        "end": 172
+      },
+      "place": {
+        "hash": "6fda45b1fbf4c702aa2fbf567b01b15011c132c960080551f666f7cff0ac219a",
+        "start": 175,
+        "end": 238
+      }
+    },
+    "candidate:2b2ea091ef325bfc463aefcdca0f99410e5b348beab86a1094fa18020ff030e5": {
+      "perceive": {
+        "hash": "5576ef0806beb6f23bb2a3d4d709dc805184982331067804c2fedfdeae0a3b63",
+        "start": 1,
+        "end": 74
+      },
+      "grasp": {
+        "hash": "b0c77f50c5401401cefa775cd778488066bd869fc24f1fdde19c1a3ac90c02b0",
+        "start": 77,
+        "end": 132
+      },
+      "transport": {
+        "hash": "cd2c8537affc0f8ea9b21ae9646f3aaf29c8fad993f2a9c658dddd25edc835d2",
+        "start": 135,
+        "end": 153
+      },
+      "place": {
+        "hash": "de4c94366ce975a002226f59b9541d56eb74b6fbed220368953fa075ca7b7758",
+        "start": 156,
+        "end": 204
+      }
+    },
+    "candidate:9ab8b49555c1e7a2f12e6640298916fd6dafee57d9edfc2fc00ef93ab4808466": {
+      "perceive": {
+        "hash": "cbc1ac1e6b6952e43c6198ec10061c70a901e6e4dbfad9d64ba7873b64a8103d",
+        "start": 1,
+        "end": 92
+      },
+      "grasp": {
+        "hash": "1786a72c0e2e4b25c2fd13323d6dfe1136680c0645abce556546d5eab75e3145",
+        "start": 95,
+        "end": 150
+      },
+      "transport": {
+        "hash": "39ac3fa1df8c30b730ba85addd17f138b33a83bf937b1eb228c3914df18de17e",
+        "start": 153,
+        "end": 173
+      },
+      "place": {
+        "hash": "3d67e59dbce6aa8883948b01a37d9592f5653269a7fdc870a9ccc2839571b94c",
+        "start": 176,
+        "end": 226
+      }
+    },
+    "candidate:4926b3ff841c7ef9916c23480f0d683d28b26635b7dd8368aa38ff3f38f2b39e": {
+      "perceive": {
+        "hash": "48ba60a8d0016602aa588cd583185c5571e419f4ab185886a7da181820000743",
+        "start": 1,
+        "end": 15
+      },
+      "grasp": {
+        "hash": "7664db23b069f9974c752fff660b4998ec86b6164a39f7d52b339faed954f624",
+        "start": 18,
+        "end": 77
+      },
+      "transport": {
+        "hash": "ec5d90c4ee641d8e9c9ee5dbcf50d076bb276404edb66b7032eb34e4e7d29176",
+        "start": 80,
+        "end": 126
+      },
+      "place": {
+        "hash": "01f45703915b121b8a9e6a5a6c7560a93d6dd300eb353179ab4e1235577a37a6",
+        "start": 129,
+        "end": 171
+      }
+    },
+    "candidate:a0a0af7ff1935e88bcd88d2eb1b988469bfc39c99a6edc3c38d551bc1e831ce4": {
+      "perceive": {
+        "hash": "cb5f74aedbb1bb7b76388fa82818f23397e916b91d0a9167cca6d9669488cfa3",
+        "start": 1,
+        "end": 13
+      },
+      "grasp": {
+        "hash": "acc958f8f9f0b990d4a069159bfa768e314bb4506843fe14880605e8946cd679",
+        "start": 16,
+        "end": 59
+      },
+      "transport": {
+        "hash": "f5edecd5d9f53fcdc5841a6b61cc0644f362cbc429c62cdd01e7a0e253cf5e1e",
+        "start": 62,
+        "end": 98
+      },
+      "place": {
+        "hash": "e4398a1c5e7e2b1899d066c64fe72b3f062bbf9a692f916166229843f81798d5",
+        "start": 101,
+        "end": 129
+      }
+    },
+    "candidate:12d1c58a2f9e7ff00ff70872771eed0df393cbd5ca37ab0bfc84060ad175573e": {
+      "perceive": {
+        "hash": "1e5a741aca6b0d2c6dc96fef2da1d2764574dea254850d431792bed3a14f6a8d",
+        "start": 1,
+        "end": 13
+      },
+      "grasp": {
+        "hash": "acc958f8f9f0b990d4a069159bfa768e314bb4506843fe14880605e8946cd679",
+        "start": 16,
+        "end": 59
+      },
+      "transport": {
+        "hash": "7c543551491ac960930c8b076984dd667abe0bb6b74b772a72b8237018ec3823",
+        "start": 62,
+        "end": 95
+      },
+      "place": {
+        "hash": "e4398a1c5e7e2b1899d066c64fe72b3f062bbf9a692f916166229843f81798d5",
+        "start": 98,
+        "end": 126
+      }
+    },
+    "candidate:d3569b851c3dca05814b2ed9064398dec1ae5fcf96eb1fb338b5f7dab65b3918": {
+      "perceive": {
+        "hash": "ef372d9e88431375d0db3db8c625a38e2948009af72584590cf765b64eb3d562",
+        "start": 1,
+        "end": 21
+      },
+      "grasp": {
+        "hash": "fec0277e8d2a0e5c649f3a20172b80f85a60dd5dfb0ba45e108e5450df189ef3",
+        "start": 24,
+        "end": 76
+      },
+      "transport": {
+        "hash": "03e5f186d340e12c3aa161de6020800cd6b9e4bc9dcf5425172268ba11ec15b4",
+        "start": 79,
+        "end": 109
+      },
+      "place": {
+        "hash": "e81e86a845cb90d486343855977733720288cb2667611c59785b5ed31fc2fa25",
+        "start": 112,
+        "end": 156
+      }
+    },
+    "candidate:d0c49549c1dca35b56d918b33dc4ace90ee5a3360a59c8b111bbbd2f6684bcad": {
+      "perceive": {
+        "hash": "002e947946e526b4df1b96f581dd04f9109c549c13b078daa89c885e89c2c2ae",
+        "start": 1,
+        "end": 19
+      },
+      "grasp": {
+        "hash": "b337e56a19c7072ac34ed619416b3b54a18ebec27dba8099168f4f5881cf1a53",
+        "start": 22,
+        "end": 67
+      },
+      "transport": {
+        "hash": "f5bab009f2b06b2039fc2007984d7341bd804bf1cff3af0a658d752939ab97c0",
+        "start": 70,
+        "end": 91
+      },
+      "place": {
+        "hash": "e81e86a845cb90d486343855977733720288cb2667611c59785b5ed31fc2fa25",
+        "start": 94,
+        "end": 128
+      }
+    },
+    "candidate:6a47c02a1a1a2ba2ced107141692ecb4f6661dc8b4ca7b5eb6730d506e4e83e1": {
+      "perceive": {
+        "hash": "e758957bf4836db0172f5962ed99564960ce9cb5b08f3671c1a6c16df7d27ac0",
+        "start": 1,
+        "end": 18
+      },
+      "grasp": {
+        "hash": "bf69967fb9b93e5c22c740f3309f7d14da147166ae061e912a0c77af21ec59ae",
+        "start": 21,
+        "end": 59
+      },
+      "transport": {
+        "hash": "46db51caf3bce24cc00409603484b9ea39c3e1cd7e3ff83b53bc1f917e2035ea",
+        "start": 62,
+        "end": 81
+      },
+      "place": {
+        "hash": "f1b411388300c286ca90f6c955d4edcc2d094621e3ca2115b510fe348e3ae93c",
+        "start": 84,
+        "end": 113
+      }
+    },
+    "candidate:8af159917d18b91818b4cf86db83c57b3faf50dd5981eacf2c774041a008974e": {
+      "perceive": {
+        "hash": "8acb1ca7095d9a461b0c512696b60fb47419343ddf43daf6035d2226d7c3c9fb",
+        "start": 1,
+        "end": 28
+      },
+      "grasp": {
+        "hash": "b337e56a19c7072ac34ed619416b3b54a18ebec27dba8099168f4f5881cf1a53",
+        "start": 31,
+        "end": 77
+      },
+      "transport": {
+        "hash": "f5bab009f2b06b2039fc2007984d7341bd804bf1cff3af0a658d752939ab97c0",
+        "start": 80,
+        "end": 101
+      },
+      "place": {
+        "hash": "e81e86a845cb90d486343855977733720288cb2667611c59785b5ed31fc2fa25",
+        "start": 104,
+        "end": 138
+      }
+    }
+  }
+}
