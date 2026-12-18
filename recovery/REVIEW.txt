@@ -57,7 +57,15 @@ It covers all fault-to-clean transitions in the original comparison and every
 recorded insertion. Distances are from the peg head to the native success set
 in millimetres. The matched distance uses only the first K commands of the
 revision, where K is the parent's number of accepted commands. Empty prefixes
-have no such distance. See recovery/GEOMETRY.md in the Git checkout.
+have no such distance. The independently checked coordinate archive records
+peg head positions in metres. From the directory containing this file run
+
+    python3 -I -S distance_check.py
+
+The checker also shows the command of closest approach, the number of cases
+closest at the final command and improvements exceeding 1 or 10 mm. Those
+last scale checks were added after seeing the measured distances. See
+recovery/GEOMETRY.md in the Git checkout.
 
 The optional transfer folder covers two programs from earlier studies that had
 both an insertion and an exception in validation. Each proposed change copies

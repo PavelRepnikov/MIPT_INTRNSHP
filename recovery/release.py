@@ -19,6 +19,7 @@ from . import (
     changes,
     check,
     collect,
+    distance_check,
     evidence,
     export,
     geometry,
@@ -206,7 +207,18 @@ def review(path, *, subsets=False, transfer=False):
         from .subsets.release import REVIEW
 
         names.extend("subsets/" + name for name in REVIEW)
-        names.extend("geometry/" + name for name in ("summary.json", "episodes.csv", "pairs.csv"))
+        names.extend(("distance_check.py", "replication/summary.json"))
+        names.extend(
+            "geometry/" + name
+            for name in (
+                "summary.json",
+                "episodes.csv",
+                "pairs.csv",
+                "manifest.json",
+                "timing.json",
+                "trajectories.json.xz",
+            )
+        )
     if transfer:
         from .transfer.release import REVIEW as TRANSFER
 
@@ -258,6 +270,7 @@ def main():
     if args.with_subsets or args.with_transfer:
         from .subsets import release as phases
 
+        distance_check.verify()
         phases.verify(full=args.full)
     if args.with_transfer:
         from .transfer import release as preservation

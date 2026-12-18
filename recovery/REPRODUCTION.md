@@ -11,6 +11,12 @@ python3 -I -S recovery/check.py
 python3 -I -S recovery/rawcheck.py
 ```
 
+To check how close the recovered motions came to insertion, run the [independent distance checker](distance_check.py) in a full checkout or the combined review ZIP. It projects each saved 3D peg head position to the closest point in the native success region. It verifies the first successful command, aperture entry, matched prefixes and distance summaries. The full journal audit separately checks the original record digests. The positions supplied for this diagnostic cannot enter a model request.
+
+```sh
+python3 -I -S recovery/distance_check.py
+```
+
 The [phase follow-up](subsets/REPRODUCTION.md) and [preservation check](transfer/REPRODUCTION.md) each have an independent checker and a separate simulator budget. The combined review package includes all three studies.
 
 The compact review ZIP contains the first check and the necessary data, including all requests and responses. It omits the large raw archives. Extract it and run the first command above. Open `recovery/index.html` to browse the embedded records. Keep `videos/` beside the HTML to play the selected episodes.
