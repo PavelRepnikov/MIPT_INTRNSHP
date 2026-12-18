@@ -1,0 +1,117 @@
+{
+  "stages": {
+    "test": {
+      "executions_reserved": 3072,
+      "executions_completed": 3072,
+      "actions": 293143,
+      "elapsed_s_sum": 4280.110339722072,
+      "comparisons": 3072,
+      "classifications": {
+        "exact": 3072
+      },
+      "native_changed": 0,
+      "unique_native_changed": 0,
+      "original_only_wins": 0,
+      "repeat_only_wins": 0,
+      "changed": {
+        "actions": 0,
+        "state_hashes": 0,
+        "milestones": 0,
+        "reset_sensor_hash": 0,
+        "outcome": 0
+      },
+      "timing": {
+        "active_s": 1167.0578790130094,
+        "running": false,
+        "partial": false
+      },
+      "sha256": "e17a0fbdc5673d8a8498d226b3eb66c4dceba808f6c53f4bd3bb9b94e5e0afc6"
+    },
+    "screen": {
+      "executions_reserved": 27360,
+      "executions_completed": 27360,
+      "actions": 1449639,
+      "elapsed_s_sum": 22720.718622624176,
+      "comparisons": 27360,
+      "classifications": {
+        "exact": 27360
+      },
+      "native_changed": 0,
+      "unique_native_changed": 0,
+      "original_only_wins": 0,
+      "repeat_only_wins": 0,
+      "changed": {
+        "actions": 0,
+        "state_hashes": 0,
+        "milestones": 0,
+        "reset_sensor_hash": 0,
+        "outcome": 0
+      },
+      "timing": {
+        "active_s": 6447.9805942469975,
+        "running": false,
+        "partial": false
+      },
+      "sha256": "611f06bfda5f53dc19414d07989ee135c5b09ed0a14de3b6ed54106d3aa95e49"
+    }
+  },
+  "screen_assignment_check": {
+    "same": 8
+  },
+  "fresh_with_original_choices": {
+    "main": {
+      "recipient": {
+        "insertions": 9,
+        "faults": 75,
+        "missing": 0
+      },
+      "draft": {
+        "insertions": 9,
+        "faults": 29,
+        "missing": 0
+      },
+      "masked": {
+        "insertions": 9,
+        "faults": 29,
+        "missing": 0
+      },
+      "usual": {
+        "insertions": 9,
+        "faults": 29,
+        "missing": 0
+      },
+      "context": {
+        "insertions": 9,
+        "faults": 0,
+        "missing": 0
+      }
+    },
+    "allocation": {
+      "recipient": {
+        "insertions": 21,
+        "faults": 20,
+        "missing": 0
+      },
+      "draft": {
+        "insertions": 21,
+        "faults": 20,
+        "missing": 0
+      },
+      "masked": {
+        "insertions": 21,
+        "faults": 20,
+        "missing": 0
+      },
+      "usual": {
+        "insertions": 21,
+        "faults": 20,
+        "missing": 0
+      },
+      "context": {
+        "insertions": 21,
+        "faults": 20,
+        "missing": 0
+      }
+    }
+  }
+}
