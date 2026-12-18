@@ -30,6 +30,7 @@ from . import (
     view,
 )
 from . import protocol as p
+from .confirmation import view as case_view
 from .observations import Study
 from .protocol import require
 from .subsets import view as phase_view
@@ -56,6 +57,7 @@ def documents(summary, tables, raw):
         and value["budget"] == summary["budget"]
         and value["flow"] == summary["enrollment"]
         and value["interventions"] == phase_view.payload()
+        and value["caseStudy"] == case_view.payload()
         and value["preservation"] == transfer_view.payload(),
         "viewer summary",
     )
