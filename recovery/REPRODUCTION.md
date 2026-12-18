@@ -2,6 +2,18 @@
 
 Use the repository root as the working directory. Analysis, verification and video checks make no provider requests. The [study protocol](PROTOCOL.md) defines the primary comparison. The [additional checks](DIAGNOSTICS.md) describe exploratory measures of motion and the [replay plan](REPLAY.md) specifies how independent executions are compared.
 
+## Review all four studies with one command
+
+From the repository root or the parent of the extracted `recovery` folder, use Python 3.12. This check needs no installed packages.
+
+```sh
+python3 -I -S recovery/review.py
+```
+
+The [review command](review.py) verifies the four plans against their registrations and runs seven standalone checks. It shows the two main contrasts and the outcome of the selected case. Use `--verbose` to print the individual analyses. To recompute the resampling intervals, use `python3 -I recovery/review.py --intervals` with NumPy and SciPy installed.
+
+The combined review ZIP also has a `SHA256SUMS` list for the extracted files. This detects local changes to a listed file. Verify the ZIP digest separately against the copy supplied with the release. The original protocols are included verbatim. Links to implementation files, earlier studies and complete replay journals refer to the full checkout.
+
 ## Check the numbers without installing a simulator
 
 Python 3.12 with the standard library is enough for the first command. It checks hashes, randomization, model settings, exact prompt differences, a common assessment panel, the gate, counts and the exact paired test. It never imports generated programs. The second command reads the raw archive parts directly, checks the trial records, reconstructs the ordered hashes and binds them to the published receipts without extracting the files.
@@ -19,7 +31,7 @@ python3 -I -S recovery/distance_check.py
 
 The [phase follow-up](subsets/REPRODUCTION.md), [preservation check](transfer/REPRODUCTION.md) and [fixed-program replication](confirmation/REPRODUCTION.md) each have an independent checker and a separate simulator budget. The combined review package includes all four studies.
 
-The compact review ZIP contains the first check and the necessary data, including all requests and responses. It omits the large raw archives. Extract it and run the first command above. Open `recovery/index.html` to browse the embedded records. Keep `videos/`, `transfer/videos/` and `confirmation/videos/` in place to play the synchronized clips.
+The compact review ZIP contains the assessment check and the necessary data, including all requests and responses. It omits the large raw archives used by `rawcheck.py`. Open `recovery/index.html` to browse the embedded records. Keep `videos/`, `transfer/videos/` and `confirmation/videos/` in place to play the synchronized clips.
 
 Add NumPy and SciPy to recompute all intervals. The independent computation uses resampling frequencies. The original implementation indexes the paired matrices directly. The [tests](../tests/test_recovery_check.py) compare them with repeated values, missing observations and asymmetric sample sizes.
 
@@ -97,7 +109,7 @@ uv run --locked --offline python -m recovery.paper --style "$STYLE" --out runs/r
 uv run --locked --offline python -m recovery.release --with-confirmation --review runs/repair-review.zip
 ```
 
-The [ZIP builder](release.py) writes a new file from an explicit list of checked records. The package includes the report, portable checker, tables, standalone viewer, accepted source text for the clips and synchronized videos. Leave the raw archives and replay packets in the full checkout.
+The [ZIP builder](release.py) writes a new file from an explicit list of checked records. The combined package includes the report, protocols, human-readable summaries, portable checkers, tables, standalone viewer, accepted source text for the clips and synchronized videos. Leave the raw archives and replay packets in the full checkout.
 
 ## What is reproducible?
 

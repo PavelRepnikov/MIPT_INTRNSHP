@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 import lzma
 import re
@@ -37,6 +38,28 @@ from .subsets import view as phase_view
 from .transfer import view as transfer_view
 
 HERE = p.HERE
+READING = (
+    "review.py",
+    "README.md",
+    "NOTES.md",
+    "RESULTS.md",
+    "TABLES.md",
+    "PROTOCOL.md",
+    "DIAGNOSTICS.md",
+    "GEOMETRY.md",
+    "LOCATIONS.md",
+    "REPLAY.md",
+    "REPRODUCTION.md",
+    "confirmation/APPROACH.md",
+    "confirmation/SENSORS.md",
+    "subsets/PLAN.md",
+    "transfer/PLAN.md",
+    *(
+        f"{folder}/{doc}.md"
+        for folder in ("subsets", "transfer", "confirmation")
+        for doc in ("README", "REPRODUCTION")
+    ),
+)
 
 
 def documents(summary, tables, raw):
@@ -228,22 +251,32 @@ def review(path, *, subsets=False, transfer=False, confirmation=False):
     if confirmation:
         from .confirmation import release as case
 
+        names.extend(READING)
         names.extend("confirmation/" + name for name in case.REVIEW)
         names.extend(
             "confirmation/videos/" + name for name in case.recordings(HERE / "confirmation")
         )
+    require(len(names) == len(set(names)), "unique review filenames")
     with zipfile.ZipFile(path, "x") as archive:
+
+        def add(name, data):
+            info = zipfile.ZipInfo("recovery/" + name, (2026, 12, 18, 0, 0, 0))
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+
+        checksums = []
         for name in names:
             src = HERE / name
             require(
                 src.is_file() and not src.is_symlink() and src.resolve().is_relative_to(HERE),
                 "review file",
             )
-            info = zipfile.ZipInfo("recovery/" + name, (2026, 12, 18, 0, 0, 0))
-            info.external_attr = 0o100644 << 16
-            archive.writestr(
-                info, src.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=6
-            )
+            data = src.read_bytes()
+            add(name, data)
+            if confirmation:
+                checksums.append(f"{hashlib.sha256(data).hexdigest()}  {name}\n")
+        if confirmation:
+            add("SHA256SUMS", "".join(checksums).encode())
     with zipfile.ZipFile(path) as archive:
         require(archive.testzip() is None, "review ZIP")
     return records.file_hash(path)

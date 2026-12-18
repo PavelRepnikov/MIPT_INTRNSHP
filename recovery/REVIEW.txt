@@ -4,9 +4,23 @@ ManiSkill3 / PegInsertionSide-v1 / December 2026
 Extract the entire ZIP into a new directory. No API key, network connection or
 simulator is needed to review this comparison.
 
+In the complete four-study package, open README.md first. To check all four
+studies with Python 3.12, run this command from the folder containing this file.
+
+    python3 -I -S review.py
+
+This checks the file manifest, matches the four plans to their registrations
+and runs all seven analyses listed below. Add --verbose for the detailed
+tables. With NumPy and SciPy installed, use python3 -I review.py --intervals
+to recompute the bootstrap intervals. Verify the ZIP digest separately.
+
+The Markdown files are identical to the Git originals. Links to earlier
+projects, implementation modules and complete replay journals refer to the
+full checkout. The commands below work with the included review data.
+
 1. Read repair.pdf for the experiment and limitations. Open index.html in a
    browser to inspect matched programs and original public RGB frames. Keep the
-   videos folder beside index.html. Each paired clip begins at a common reset.
+   videos, transfer/videos and confirmation/videos folders in place. Each paired clip begins at a common reset.
    A held frame is explicitly labeled when one trajectory ends earlier.
 
 2. To check the schedule, treatment differences, selection, common assessment
