@@ -1,0 +1,35 @@
+Where should a robot repair run?
+Paired experiments on ManiSkill3 PegInsertionSide-v1
+
+Verify the ZIP checksum before unpacking it in a fresh directory. Open
+guard/README.md for the findings, guard/branch.pdf for the report and
+guard/index.html for interactive comparisons, examples and source changes.
+Keep the video directories in place. All viewer interactions work locally.
+
+For a standard-library verification, run this command with Python 3.12 from
+the directory containing SHA256SUMS.
+
+    python3 -I -S guard/review.py
+
+With NumPy installed, include the two computations of the crossed intervals.
+
+    python3 -I guard/review.py --intervals
+
+These commands check the file inventory, source and prompt comparisons,
+diagnostic selection, assigned test cases, matched outcomes, exact test,
+motion summaries, playback index and independent repetition counts. No
+model key, simulator, network or GPU is needed. The generated programs and
+reply strings are untrusted evidence. The checks read them only as data.
+
+The guard/case folder is one fixed edit on a separate sample of layouts.
+The primary comparison uses a different set of programs in guard. In each
+experiment, results/test.csv.xz contains one row per physical assignment.
+The deployment table in guard/deployment.json explains which policy digest
+a method uses on each parent program. Several methods can share one run.
+See guard/REPRODUCTION.md for the data boundaries and complete commands.
+
+This review package excludes the multipart raw journals. Links into earlier
+studies or implementation dependencies outside these folders refer to the
+full Git checkout. Use that checkout to verify publication chronology,
+recompute public sensor features, compare complete state histories and
+re-execute the original programs in isolation.
