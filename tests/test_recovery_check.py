@@ -63,3 +63,32 @@ def test_prompt_check_rejects_hint_or_hidden_field():
         other[arm]["messages"][-1]["content"] += "\nHidden extra"
         with pytest.raises(ValueError):
             check.prompts(other, parent, rows, flags)
+
+
+def test_invalid_action_can_have_a_null_exception_class():
+    row = {
+        "slot": "9",
+        "arm": "parent",
+        "index": "1",
+        "scene": "123",
+        "policy": "candidate",
+        "outcome": "invalid_action",
+        "steps": "0",
+        "fault": "1",
+        "exception": "",
+        "line": "",
+    }
+    key = 9, "parent"
+    fb = {"outcome": "invalid_action", "fault": {"exception": None}}
+
+    def verify():
+        check.check_series([row], {key: [123]}, {key: row}, {key: {"feedback": [fb]}})
+
+    verify()
+    row["exception"] = "TypeError"
+    with pytest.raises(ValueError, match="published exception"):
+        verify()
+    row["exception"] = ""
+    row["outcome"] = fb["outcome"] = "policy_error"
+    with pytest.raises(ValueError, match="published exception"):
+        verify()

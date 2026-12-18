@@ -277,6 +277,10 @@ def check_series(table, expected, policies, sources, *, test=False):
             )
             for r, t in zip(group, feedback, strict=False):
                 fault = t.get("fault", {})
+                # Invalid actions can have no worker exception. The public summary
+                # explicitly sends null and the CSV represents that as an empty cell.
+                if t["outcome"] == "invalid_action" and fault == {"exception": None}:
+                    fault = {}
                 require(
                     (r["exception"], r["line"])
                     == (fault.get("exception", ""), str(fault.get("line", ""))),
