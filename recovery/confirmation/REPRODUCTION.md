@@ -8,11 +8,14 @@ Run from the repository root or the directory containing the extracted `recovery
 
 ```sh
 python3 -I -S recovery/confirmation/check.py
+python3 -I -S recovery/confirmation/trajectories.py
 ```
 
 Keep the four study folders together. The checker uses the original registration, phase and transfer assessments, the four saved program texts, the case registration and receipt, and the compressed case table. It checks which programs were assigned, common resets, distinct starts, counts and paired outcomes. It computes the decision and the three conditional Wilson intervals for each program from the observed starts. The 64 earlier layouts are absent from this calculation.
 
 In each episode row, `index` is one-based within the panel. `scene` is the reset seed. `layout` identifies the physical start, `reset` identifies the public observation and `policy` identifies the entire source. `motion` hashes the sequence of accepted commands together with every state hash, including the initial state. For a parent that ran for `K` actions, `prefix` uses at most the first `K` actions and `K+1` states. A longer run counts as continuing the same motion only when its prefix matches the entire original motion and `K` is positive. Equality of motion does not require the two programs to have the same internal memory.
+
+The [trajectory check](trajectories.py) uses a post-result [extract](trajectories.json.xz). The extract contains the original records for all four programs on every layout where the perception change gained or lost a win. The checker identifies these rows from the complete paired table, verifies the record and motion hashes, and counts matching commands and state hashes up to the first difference. Its events are descriptive. A peg reaching the aperture (the `entered` event) can still fail the task.
 
 The compact checker compares the recorded digests. The full audit rederives the digests from the original journals, reconstructs the exact function replacements, verifies the scene generator and checks physical exclusions against the earlier studies. The portable check reads generated code as bytes and never executes it.
 
@@ -32,6 +35,7 @@ uv run --locked --offline python -m recovery.confirmation.evidence verify --agai
 uv run --locked --offline python -m recovery.confirmation audit
 uv run --locked --offline python -m recovery.confirmation.example --verify
 uv run --locked --offline python -m recovery.confirmation.export --verify
+python3 -I -S recovery/confirmation/trajectories.py --journal runs/peg-repair-case-v1
 uv run --locked --offline python -m recovery.confirmation.replay verify
 uv run --locked --offline python -m recovery.confirmation.movies --verify
 uv run --locked --offline python -m recovery.confirmation.sensors --verify
