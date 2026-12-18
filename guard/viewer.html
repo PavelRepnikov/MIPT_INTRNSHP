@@ -101,6 +101,7 @@ video{background:#102433;display:block;width:100%;aspect-ratio:3;margin:10px 0 1
 #raw{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
 #raw a{font-size:.92rem}
 #available{margin:8px 0}
+#initial .cameras{max-width:640px;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr))}
 #source{padding:21px 0}
 pre{margin:12px 0 0;overflow:auto;max-height:34rem;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);padding:17px;font:13px/1.6 var(--mono);tab-size:4}
 pre span{display:block;min-height:1.6em}
@@ -192,9 +193,18 @@ figcaption{font-size:.86rem;color:var(--muted);padding:6px 0}
   <div><h2 id="verdict"></h2><p id="finding"></p></div>
   <div id="stat"><span class="overline" id="effect-name"></span><strong id="effect"></strong><small id="range"></small></div>
  </div>
- <div class="row"><h3>Native results</h3><label>Initial default target<select id="coverage"><option value="all">All layouts</option><option value="present">Present</option><option value="missing">Missing</option></select></label></div>
+ <div class="row"><h3>Native results</h3><label>Initial estimates<select id="coverage">
+   <option value="all">All layouts</option>
+   <option value="present">Default present</option>
+   <option value="missing">Default missing</option>
+   <option value="default">Default only</option>
+   <option value="both">Both</option>
+   <option value="square">Square only</option>
+   <option value="neither">Neither</option>
+  </select></label></div>
  <p class="muted" id="denom"></p>
  <div id="counts" class="tablewrap"></div>
+ <p id="retention" aria-live="polite"></p>
  <p id="caution" class="foot"></p>
  <details class="breakdown" id="bridge"><summary>Separate dispatch, selection and prompting</summary>
   <p>Post places the Open winner behind the guard. Wrapped selects again among guarded versions of those same four replies. Focused changes the instruction under the same restriction. These follow-up comparisons use the same parent programs and layouts.</p>
@@ -212,15 +222,23 @@ figcaption{font-size:.86rem;color:var(--muted);padding:6px 0}
   <div class="controlrow"><label>First example<select id="example"></select></label><button id="inspect-clip" type="button">Inspect this layout ↓</button></div>
   <video id="film" controls muted playsinline preload="metadata" aria-label="Command-aligned comparison"></video>
   <div id="caption" aria-live="polite" class="lead"></div>
+  <p id="estimates"></p>
   <p class="foot">The cameras at right in each panel are the base and wrist views. The large view is for the observer. Each frame advances one command until the marked hold. Open any individual recording below.</p>
   <div id="raw"></div>
+  <details id="initial"><summary>Public camera views at reset</summary>
+   <div class="cameras">
+    <figure><img id="scene-base" alt="Base camera on the selected assessment start"><figcaption>Base camera</figcaption></figure>
+    <figure><img id="scene-wrist" alt="Wrist camera on the selected assessment start"><figcaption>Wrist camera</figcaption></figure>
+   </div>
+   <p class="foot">These are the RGB channels delivered to the controller. It also received depth, calibration and joint measurements. The external view in the movie was for playback only.</p>
+  </details>
  </div>
 </section>
 <section id="inspect">
  <span class="overline">All assessment starts</span>
  <h2>Inspect the outcomes</h2>
  <div id="parents">
-  <p>Select a parent. Each bar shows the net change in insertions for Focused versus Open on the full panel, with gains to the right of zero and losses to the left. Programs appear in the frozen assessment order.</p>
+  <p>Select a parent to compare all five deployments. The number beside each program gives the change in insertions from Open to Focused on the full panel. Programs appear in the frozen assessment order.</p>
   <div id="samples" class="controls" role="group" aria-label="Parent program"></div>
  </div>
  <div class="row">
@@ -232,7 +250,9 @@ figcaption{font-size:.86rem;color:var(--muted);padding:6px 0}
    <label>Show<select id="filter">
     <option value="wins">Any insertion</option>
     <option value="changed">Insertion changed</option>
+    <option value="editable">Win on editable branch</option>
     <option value="exception">Original fault</option>
+    <option value="unresolved">Fault became a miss</option>
     <option value="saved">Original fault became a win</option>
     <option value="all">All starts</option>
    </select></label>
@@ -279,7 +299,7 @@ figcaption{font-size:.86rem;color:var(--muted);padding:6px 0}
  </div>
 </section>
 </main>
-<footer><span class="muted">ManiSkill3 · PegInsertionSide-v1</span><nav aria-label="Evidence"><a href="PLAN.md">Plan</a><a href="branch.pdf">Research paper</a><a href="REPRODUCTION.md">Verification</a><a href="#outcomes">Back to results ↑</a></nav></footer>
+<footer><span class="muted">ManiSkill3 · PegInsertionSide-v1</span><nav aria-label="Evidence"><a href="PLAN.md">Plan</a><a href="RESULTS.md">Full results</a><a href="branch.pdf">Research paper</a><a href="REPRODUCTION.md">Verification</a><a href="#outcomes">Back to results ↑</a></nav></footer>
 <script id="data" type="application/json">__EVIDENCE_JSON__</script>
 <script>
 "use strict"
@@ -357,18 +377,18 @@ function head(){
   put("effect",fmt(g.fault_to_win)+" / "+fmt(g.original_faults))
   put("range",fmt(g.faults)+" guarded faults. "+fmt(t.matched_original+t.matched_edited)+" of "+fmt(n)+" runs matched the assigned branch. This is one program, with no significance test.")
  }else{
-  const e=r.estimates,f=e.success["focused-open"],d=r.transitions["focused-open"]
-  put("design","DeepSeek received up to four requests per instruction for each of "+e.parents+" programs. Open uses an edit everywhere. Focused may change behavior only if the initial camera estimate of the target is missing.")
-  put("verdict",p.focused.wins+" Focused and "+p.open.wins+" Open insertions in "+fmt(f.positions)+" attempts each")
-  put("finding","Comparing the same starts, Focused gained "+d.gain+" and lost "+d.loss+" insertions relative to Open. "+f.positive+" programs improved, "+f.negative+" declined and "+f.ties+" tied. The observed difference "+(f.observed_half_point?"reached":"fell below")+" the planned +0.50 point threshold.")
+  const e=r.estimates,f=e.success["focused-open"]
+  put("design","DeepSeek revised "+e.parents+" programs with four attempts per method. Open runs edits everywhere. Focused can change perception only when the default opening estimate is missing at reset.")
+  put("verdict","Focused cleared "+fmt(p.focused.cleared)+" faults and added "+fmt(p.focused.gained)+" insertions.")
+  put("finding","Focused kept "+fmt(p.focused.exact_wins)+" original insertions with identical motion. Open scored "+fmt(p.open.wins)+" insertions and left "+fmt(p.open.faults)+" faults. "+fmt(f.ties)+" of "+e.parents+" programs tied on success. The difference "+(f.observed_half_point?"reached":"fell below")+" the planned +0.50 point threshold.")
   put("effect-name","Focused minus Open")
   put("effect",signed(f.effect_pp,3)+" pp")
   put("range","95% descriptive interval in percentage points "+ci(f.crossed_95_pp)+". Exact two-sided p = "+pvalue(f.randomization.p)+".")
   const bridge=["post-open","wrapped-post","focused-wrapped"].map((k,i)=>{
    const a=e.success[k],v=r.transitions[k]
-   return [[ "Post − Open","Wrapped − Post","Focused − Wrapped"][i],signed(v.gain)+" / −"+v.loss,signed(a.effect_pp,3),ci(a.crossed_95_pp)]
+   return [[ "Post − Open","Wrapped − Post","Focused − Wrapped"][i],fmt(v.gain)+" / "+fmt(v.loss),signed(a.effect_pp,3),ci(a.crossed_95_pp),signed(e.faults[k].effect_pp,3)]
   })
-  table("components",["Contrast","Gains / losses","Change (pp)","95% interval (pp)"],bridge)
+  table("components",["Contrast","Gains / losses","Insertions (pp)","95% interval (pp)","Faults (pp)"],bridge)
   const s=f.sensitivity,lo=s.families[s.largest_absolute_contribution]
   const omit=lo.omitting_pp==null?"undefined":signed(lo.omitting_pp,3)+" points"
   put("sensitivity","The primary estimate weights parents equally. Equal weighting of the "+e.families+" source families gives "+signed(s.equal_family_pp,3)+" points. Omitting the family with the largest absolute contribution ("+s.largest_absolute_contribution+") gives "+omit+".")
@@ -385,7 +405,7 @@ function head(){
 function results(){
  const r=study.summary, basis=$("coverage").value
  const all=basis==="all"
- const strata=Object.keys(r.strata).filter(t=>all||present(t)===(basis==="present"))
+ const strata=Object.keys(r.strata).filter(t=>all||(basis==="present"?present(t):basis==="missing"?!present(t):t===basis))
  const total=(k,f)=>all?r.programs[k][f]:strata.reduce((a,t)=>a+r.strata[t][k][f],0)
  const denom=total("parent","assigned"),num=denom/study.groups.length
  put("denom",fmt(num)+" layouts × "+study.groups.length+" "+label("program",study.groups.length)+" per row. Gains and losses compare each method with Original.")
@@ -394,13 +414,19 @@ function results(){
   first.append(el("small",descriptions[k]))
   const n=total(k,"wins")
   return [first,el("strong",fmt(n)),percentage(n,denom),fmt(total(k,"faults")),
-   k==="parent"?"—":el("span","+"+fmt(total(k,"gained")),total(k,"gained")?"positive":""),
-   k==="parent"?"—":el("span","−"+fmt(total(k,"lost")),total(k,"lost")?"negative":""),
+   k==="parent"?"—":el("span",signed(total(k,"gained")),total(k,"gained")?"positive":""),
+   k==="parent"?"—":el("span",signed(-total(k,"lost")),total(k,"lost")?"negative":""),
    k==="parent"?"—":fmt(total(k,"fault_to_win"))]
  })
  table("counts",["Policy","Insertions","Rate","Faults","Gains","Losses","Fault to win"],rows,rows.length-1)
  const gaps=study.roles.reduce((a,k)=>a+total(k,"incomplete"),0)
- put("caution", (all?"Routing depends only on the default estimate at reset. The square fit is available to the controllers.":basis==="present"?"Guarded programs must keep the original motion here.":"This is where guarded edits can change the motion.")+" "+(gaps?"Some pairs are incomplete. See the full unknown-outcome bounds in the paper.":"All pairs in this view are observed.")+" The headline always uses all layouts.")
+ const role=fixed()?"guard":"focused"
+ const p=strata.filter(present).reduce((a,t)=>a+r.strata[t].parent.wins,0)
+ const m=total("parent","wins")-p
+ const loss=total(role,"lost"),changed=total(role,"kept")-total(role,"exact_wins")
+ const kept=loss||changed?fmt(loss)+" lost and "+fmt(changed)+" retained with changed motion.":"All winning motions matched exactly."
+ put("retention",p+m?titles[role]+" had "+fmt(p)+" original "+label("win",p)+" on protected starts and "+fmt(m)+" on starts open to repair. "+kept:"There were no original wins in this group. "+titles[role]+" cleared "+fmt(total(role,"cleared"))+" of "+fmt(total("parent","faults"))+" original faults.")
+ put("caution",(all?"Only the default estimate controls the guard.":strata.every(present)?"The guard keeps the original motion on these starts.":"Guarded edits can change the motion here.")+" "+(gaps?"Some pairs are incomplete. See the bounds in the paper.":"All pairs in this view are observed.")+" The headline uses all layouts.")
 }
 function costs(){
  const w=study.work,r=study.summary,dup=w.test.positions-w.test.assigned
@@ -426,7 +452,7 @@ function costs(){
 function examples(){
  const picks=study.summary.examples,clips=study.videos
  const absent=Object.keys(picks).filter(k=>!picks[k]).map(k=>reasons[k])
- put("available",absent.length?"No eligible example for "+absent.join(" or ").toLowerCase()+".":"Each clip is the first example of its kind in the registered order.")
+ put("available","Each clip shows the first qualifying start in the registered order."+(absent.length?" No example qualified for "+absent.map(x=>"“"+x+"”").join(", ")+".":""))
  $("movies").hidden=!clips.length
  if(!clips.length)return
  select("example",clips.map((r,i)=>[i,r.categories.map(k=>reasons[k]).join(" + ")]),clipIndex)
@@ -441,6 +467,16 @@ function movie(){
  film.load()
  const items=r.grid.roles.map(k=>titles[k]+" — "+outcomesFor(r.programs[k]))
  put("caption","Program "+r.slot+" · Layout "+r.index+" · "+conditions[r.stratum]+". "+items.join(". ")+".")
+ const frames=study.pictures[r.scene].images
+ $("scene-base").src=frames[0]
+ $("scene-wrist").src=frames[1]
+ const event=data.exposure.open_only
+ const explain=!fixed()&&r.slot===event.slot&&r.index===event.index
+ $("estimates").hidden=!explain
+ if(explain){
+  const z=1000*(event.default[2][3]-event.square[2][3])
+  put("estimates","Open kept the default opening estimate. The original replaced it with a square fit "+Math.abs(z).toFixed(3)+" mm "+(z>=0?"lower":"higher")+". Their first different command was "+event.differences.open.actions+". The guarded programs kept the original because the default estimate was present.")
+ }
  $("raw").replaceChildren(...study.roles.filter(k=>r.programs[k]).map(k=>{
   const a=el("a",titles[k]+" · "+r.programs[k].steps+" commands")
   a.href=prefix+r.programs[k].file
@@ -503,6 +539,7 @@ function positions(start=0,allowFallback=false){
  for(let i=0;i<study.scenes.length;i++){
   const vals=study.roles.map(k=>s[k].outcomes[i]),won=vals.includes("S")
   const isMatch=kind==="all"||(kind==="wins"&&won)||(kind==="changed"&&won&&vals.some(v=>!["S","?"].includes(v)))||
+   (kind==="editable"&&vals[0]==="S"&&!present(study.tags[i]))||(kind==="unresolved"&&fault(vals[0])&&["T","L","E"].includes(vals[vals.length-1]))||
    (kind==="exception"&&fault(vals[0]))||(kind==="saved"&&fault(vals[0])&&won)
   if(isMatch)indices.push(i)
  }
@@ -610,6 +647,12 @@ $("example").onchange=()=>{movie();url("examples")}
 $("inspect-clip").onclick=()=>{
  const r=study.videos[clipIndex]
  choose(study.groups.find(g=>g.slot===r.slot),r.index)
+ if(!fixed()&&r.categories.includes("blocked")&&group.choices.open){
+  $("round").value=String(group.choices.open)
+  $("arm").value="open"
+  challenge()
+  code()
+ }
  url("inspect");$("inspect").scrollIntoView()
 }
 $("filter").onchange=()=>{positions();url("inspect")}
