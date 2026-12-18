@@ -1,0 +1,361 @@
+{
+  "case": {
+    "assessment_wins": {
+      "parents": 1,
+      "with_win": 1,
+      "only_present": 1,
+      "any_missing": 0,
+      "present": 64,
+      "missing": 0
+    }
+  },
+  "main": {
+    "assessment_wins": {
+      "parents": 14,
+      "with_win": 14,
+      "only_present": 4,
+      "any_missing": 10,
+      "present": 802,
+      "missing": 41
+    },
+    "challenge_wins": {
+      "parents": 14,
+      "with_win": 14,
+      "only_present": 12,
+      "any_missing": 2,
+      "present": 15,
+      "missing": 3
+    },
+    "provider": {
+      "open": {
+        "accepted": 45,
+        "distinct": 44,
+        "order": [
+          {
+            "position": 1,
+            "slots": 29,
+            "accepted": 23,
+            "known": 29,
+            "input_tokens": 210584,
+            "output_tokens": 17456,
+            "seconds": 66.92537291778717,
+            "median_s": 1.9127572949510068
+          },
+          {
+            "position": 2,
+            "slots": 27,
+            "accepted": 22,
+            "known": 27,
+            "input_tokens": 194052,
+            "output_tokens": 16315,
+            "seconds": 65.15648362913635,
+            "median_s": 2.2200336429523304
+          }
+        ]
+      },
+      "focused": {
+        "accepted": 49,
+        "distinct": 49,
+        "order": [
+          {
+            "position": 1,
+            "slots": 27,
+            "accepted": 24,
+            "known": 27,
+            "input_tokens": 194052,
+            "output_tokens": 17473,
+            "seconds": 64.40635186492,
+            "median_s": 2.4026006230851635
+          },
+          {
+            "position": 2,
+            "slots": 29,
+            "accepted": 25,
+            "known": 29,
+            "input_tokens": 210584,
+            "output_tokens": 18751,
+            "seconds": 69.05798439099453,
+            "median_s": 2.070716932998039
+          }
+        ]
+      }
+    },
+    "curve": [
+      {
+        "rule": "open",
+        "opportunities": 0,
+        "requests": 0,
+        "live": 0,
+        "valid": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "positions": 0,
+        "adopted": 0,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 31,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 0
+      },
+      {
+        "rule": "open",
+        "opportunities": 1,
+        "requests": 14,
+        "live": 14,
+        "valid": 10,
+        "input_tokens": 101159,
+        "output_tokens": 7898,
+        "positions": 112,
+        "adopted": 7,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 13,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 80
+      },
+      {
+        "rule": "open",
+        "opportunities": 2,
+        "requests": 28,
+        "live": 28,
+        "valid": 23,
+        "input_tokens": 202318,
+        "output_tokens": 16716,
+        "positions": 224,
+        "adopted": 10,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 9,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 184
+      },
+      {
+        "rule": "open",
+        "opportunities": 3,
+        "requests": 42,
+        "live": 42,
+        "valid": 36,
+        "input_tokens": 303477,
+        "output_tokens": 25176,
+        "positions": 336,
+        "adopted": 11,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 7,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 288
+      },
+      {
+        "rule": "open",
+        "opportunities": 4,
+        "requests": 56,
+        "live": 56,
+        "valid": 45,
+        "input_tokens": 404636,
+        "output_tokens": 33771,
+        "positions": 448,
+        "adopted": 11,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 5,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 360
+      },
+      {
+        "rule": "wrapped",
+        "opportunities": 0,
+        "requests": 0,
+        "live": 0,
+        "valid": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "positions": 0,
+        "adopted": 0,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 31,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 0
+      },
+      {
+        "rule": "wrapped",
+        "opportunities": 1,
+        "requests": 14,
+        "live": 14,
+        "valid": 10,
+        "input_tokens": 101159,
+        "output_tokens": 7898,
+        "positions": 112,
+        "adopted": 7,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 13,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 80
+      },
+      {
+        "rule": "wrapped",
+        "opportunities": 2,
+        "requests": 28,
+        "live": 28,
+        "valid": 23,
+        "input_tokens": 202318,
+        "output_tokens": 16716,
+        "positions": 224,
+        "adopted": 10,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 9,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 184
+      },
+      {
+        "rule": "wrapped",
+        "opportunities": 3,
+        "requests": 42,
+        "live": 42,
+        "valid": 36,
+        "input_tokens": 303477,
+        "output_tokens": 25176,
+        "positions": 336,
+        "adopted": 11,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 7,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 288
+      },
+      {
+        "rule": "wrapped",
+        "opportunities": 4,
+        "requests": 56,
+        "live": 56,
+        "valid": 45,
+        "input_tokens": 404636,
+        "output_tokens": 33771,
+        "positions": 448,
+        "adopted": 11,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 5,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 360
+      },
+      {
+        "rule": "focused",
+        "opportunities": 0,
+        "requests": 0,
+        "live": 0,
+        "valid": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "positions": 0,
+        "adopted": 0,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 31,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 0
+      },
+      {
+        "rule": "focused",
+        "opportunities": 1,
+        "requests": 14,
+        "live": 14,
+        "valid": 12,
+        "input_tokens": 101159,
+        "output_tokens": 8996,
+        "positions": 112,
+        "adopted": 12,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 5,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 96
+      },
+      {
+        "rule": "focused",
+        "opportunities": 2,
+        "requests": 28,
+        "live": 28,
+        "valid": 25,
+        "input_tokens": 202318,
+        "output_tokens": 18250,
+        "positions": 224,
+        "adopted": 14,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 0,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 200
+      },
+      {
+        "rule": "focused",
+        "opportunities": 3,
+        "requests": 42,
+        "live": 42,
+        "valid": 37,
+        "input_tokens": 303477,
+        "output_tokens": 27237,
+        "positions": 336,
+        "adopted": 14,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 0,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 296
+      },
+      {
+        "rule": "focused",
+        "opportunities": 4,
+        "requests": 56,
+        "live": 56,
+        "valid": 49,
+        "input_tokens": 404636,
+        "output_tokens": 36224,
+        "positions": 448,
+        "adopted": 14,
+        "wins": 18,
+        "original_wins": 18,
+        "faults": 0,
+        "newly_inserted": 0,
+        "conversions": 0,
+        "episodes": 392
+      }
+    ],
+    "chosen": {
+      "open": {
+        "2": 3,
+        "0": 3,
+        "3": 1,
+        "4": 1,
+        "1": 6
+      },
+      "wrapped": {
+        "2": 3,
+        "0": 3,
+        "3": 1,
+        "4": 1,
+        "1": 6
+      },
+      "focused": {
+        "1": 11,
+        "2": 3
+      }
+    }
+  }
+}
