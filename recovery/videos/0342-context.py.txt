@@ -1,0 +1,216 @@
+def perceive(obs, mem, tick, cycle):
+    # Measure scene once; cache landmarks and geometry.
+    if 'lm' not in mem:
+        lm = robot.landmarks(obs, 'peg')
+        mem['lm'] = lm
+        mem['ok'] = lm is not None
+        if lm is not None:
+            mem['half'] = np.array(lm['half'], float)
+            mem['peg0'] = np.array(lm['pose'], float)
+            mem['target'] = None if lm['target'] is None else np.array(lm['target'], float)
+            mem['face'] = None if lm.get('face') is None else np.array(lm['face'], float)
+    # Refit opening if possible (only meaningful before peg moves; use early cycles).
+    if mem.get('ok') and mem.get('target') is not None and cycle == 0 and tick < 3:
+        t2 = robot.peg_opening(obs, mem['face'], mem['half'], square=True)
+        if t2 is not None:
+            mem['target'] = np.array(t2, float)
+    # If target missing, try peg_opening even if target was None initially.
+    if mem.get('ok') and mem.get('target') is None and mem.get('face') is not None and tick < 3:
+        t2 = robot.peg_opening(obs, mem['face'], mem['half'], square=True)
+        if t2 is not None:
+            mem['target'] = np.array(t2, float)
+    # Decide done quickly: move to grasp.
+    if not mem.get('ok'):
+        # Fallback: no landmarks; try to proceed with nominal guess.
+        if 'guess' not in mem:
+            mem['guess'] = True
+            mem['half'] = np.array([0.10, 0.02, 0.02])
+            p = np.eye(4); p[:3, 3] = [0.0, -0.15, 0.03]
+            mem['peg0'] = p
+            t = np.eye(4); t[:3, 3] = [0.0, 0.15, 0.05]
+            mem['target'] = t
+            mem['face'] = t.copy()
+    return (np.zeros(7), True)
+
+
+def grasp(obs, mem, tick, cycle):
+    # Grip the peg near its center, tool +Z down, fingers across local Y.
+    if 'grasp_ready' not in mem:
+        half = mem['half']
+        peg = mem['peg0']
+        # Grip at peg center, slightly toward orange end (+X) for balance.
+        center = peg[:3, 3].copy()
+        # Tool Z points down to table; tool X along peg +X (orange end).
+        x = peg[:3, 0].copy(); x[2] = 0.0
+        n = np.linalg.norm(x)
+        if n < 1e-6:
+            x = np.array([1.0, 0.0, 0.0])
+        else:
+            x = x / n
+        z = np.array([0.0, 0.0, -1.0])
+        y = np.cross(z, x); y /= np.linalg.norm(y)
+        x = np.cross(y, z)
+        R = np.column_stack([x, y, z])
+        # Equivalent rotation: negate X and Y together (same pinch).
+        R2 = np.column_stack([-x, -y, z])
+        q = obs.qpos
+        fk = robot.fk(q)
+        Rc = fk[:3, :3]
+        # Choose closer equivalent to current wrist.
+        d1 = np.linalg.norm(R - Rc); d2 = np.linalg.norm(R2 - Rc)
+        Rg = R if d1 <= d2 else R2
+        # Grip height: peg center z plus a bit above table.
+        grip_z = max(center[2], half[2] + 0.005)
+        mem['grip_pos'] = np.array([center[0], center[1], grip_z])
+        mem['grip_R'] = Rg
+        mem['grasp_ready'] = True
+        mem['t_close'] = None
+        mem['t_lift'] = None
+        mem['attached'] = False
+        mem['rel'] = None
+    q = obs.qpos
+    fk = robot.fk(q)
+    cur = fk[:3, 3]
+    Rg = mem['grip_R']
+    gp = mem['grip_pos']
+    # Approach from above.
+    pre = gp + np.array([0.0, 0.0, 0.06])
+    if tick < 12:
+        # Move to pre-grasp.
+        if np.linalg.norm(cur - pre) > 0.008:
+            return (robot.move(q, pre, Rg, grip=robot.OPEN), False)
+    # Descend to grip.
+    if tick < 24:
+        if np.linalg.norm(cur - gp) > 0.006:
+            return (robot.move(q, gp, Rg, grip=robot.OPEN), False)
+    # Close gripper and hold.
+    if tick < 32:
+        if mem['t_close'] is None:
+            mem['t_close'] = tick
+        return (robot.gripper(robot.CLOSE), False)
+    # Measure attachment at closure time: same-instant tool pose and peg pose.
+    if not mem['attached']:
+        # Use current fk and initial peg pose (peg hasn't lifted yet).
+        # Object pose in table = peg0; tool pose = fk.
+        # Relative transform T_tool_obj = inv(T_tool) * T_obj.
+        T = np.eye(4); T[:3, :3] = fk[:3, :3]; T[:3, 3] = fk[:3, 3]
+        Ti = np.eye(4); Ti[:3, :3] = T[:3, :3].T; Ti[:3, 3] = -T[:3, :3].T @ T[:3, 3]
+        mem['rel'] = Ti @ mem['peg0']
+        mem['attached'] = True
+    # Lift straight up.
+    lift = gp + np.array([0.0, 0.0, 0.10])
+    if tick < 48:
+        if np.linalg.norm(cur - lift) > 0.008:
+            return (robot.move(q, lift, Rg, grip=robot.CLOSE), False)
+    return (robot.gripper(robot.CLOSE), True)
+
+
+def transport(obs, mem, tick, cycle):
+    # Carry peg to pre-placement pose in front of opening.
+    if 'pre' not in mem:
+        target = mem['target']
+        half = mem['half']
+        if target is None:
+            # Fallback: use face if available, else nominal.
+            if mem.get('face') is not None:
+                target = mem['face'].copy()
+            else:
+                target = np.eye(4)
+                target[:3, 3] = [0.0, 0.15, 0.05]
+            mem['target'] = target
+        # Target frame: +X into hole, +Z up. Opening center is target translation.
+        # Peg orange end (+X in peg frame) must point into hole (+X target).
+        # Align peg +X with target +X, peg +Z with target +Z.
+        Rt = target[:3, :3].copy()
+        # Ensure right-handed.
+        if np.linalg.det(Rt) < 0:
+            Rt[:, 1] = -Rt[:, 1]
+        # Pre-placement: peg center offset back along -X by (half length + clearance).
+        back = half[0] + 0.05
+        pre_pos = target[:3, 3] - Rt[:, 0] * back
+        pre_pos[2] = target[:3, 3][2] + 0.0
+        mem['pre_pos'] = pre_pos
+        mem['pre_R'] = Rt
+        mem['pre'] = True
+    q = obs.qpos
+    fk = robot.fk(q)
+    cur = fk[:3, 3]
+    pre = mem['pre_pos']
+    R = mem['pre_R']
+    # Move to pre-placement with orientation.
+    if tick < 30:
+        if np.linalg.norm(cur - pre) > 0.01 or np.linalg.norm(fk[:3, :3] - R) > 0.05:
+            return (robot.move(q, pre, R, grip=robot.CLOSE), False)
+    # Settle.
+    if tick < 36:
+        return (robot.gripper(robot.CLOSE), False)
+    return (robot.gripper(robot.CLOSE), True)
+
+
+def place(obs, mem, tick, cycle):
+    # Insert peg horizontally into opening.
+    if 'ins' not in mem:
+        target = mem['target']
+        half = mem['half']
+        if target is None:
+            if mem.get('face') is not None:
+                target = mem['face'].copy()
+            else:
+                target = np.eye(4)
+                target[:3, 3] = [0.0, 0.15, 0.05]
+            mem['target'] = target
+        Rt = target[:3, :3].copy()
+        if np.linalg.det(Rt) < 0:
+            Rt[:, 1] = -Rt[:, 1]
+        # Insertion depth: halfway through block (block length = peg length = 2*half[0]).
+        # Peg center should advance so orange tip is halfway into block.
+        # Tip at peg center + half[0] along +X. Opening face at target translation.
+        # Desired tip depth = half[0] (half block length) beyond face.
+        # So desired peg center = face + (half[0] - half[0]) along X? Wait:
+        # Block length = 2*half[0]. Halfway through = half[0] from face.
+        # Tip = center + half[0]. Want tip = face + half[0] => center = face.
+        # So peg center at opening face translation.
+        ins_pos = target[:3, 3].copy()
+        mem['ins_pos'] = ins_pos
+        mem['ins_R'] = Rt
+        mem['ins'] = True
+        mem['ins_start'] = tick
+    q = obs.qpos
+    fk = robot.fk(q)
+    cur = fk[:3, 3]
+    ins = mem['ins_pos']
+    R = mem['ins_R']
+    # Approach insertion point slowly.
+    if tick < 20:
+        if np.linalg.norm(cur - ins) > 0.004:
+            return (robot.move(q, ins, R, grip=robot.CLOSE), False)
+    # Hold and settle.
+    if tick < 28:
+        return (robot.gripper(robot.CLOSE), False)
+    # Release.
+    if tick < 34:
+        return (robot.gripper(robot.OPEN), False)
+    # Retract slightly.
+    ret = ins - R[:, 0] * 0.05
+    if tick < 44:
+        if np.linalg.norm(cur - ret) > 0.008:
+            return (robot.move(q, ret, R, grip=robot.OPEN), False)
+    return (robot.gripper(robot.OPEN), True)
+
+_phases = (perceive, grasp, transport, place)
+_phase = _tick = _cycle = 0
+_memory = {}
+
+
+def act(obs):
+    global _phase, _tick, _cycle
+    action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+    if not isinstance(done, (bool, np.bool_)):
+        raise TypeError("expected a boolean transition")
+    if done:
+        _phase = (_phase + 1) % len(_phases)
+        _cycle += int(_phase == 0)
+        _tick = 0
+    else:
+        _tick += 1
+    return action
