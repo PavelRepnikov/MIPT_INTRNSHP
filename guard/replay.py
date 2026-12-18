@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from collections import Counter
+from pathlib import Path
 
 from recovery import replay as engine
 from search import logs
@@ -77,10 +78,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("study", choices=STUDIES)
     parser.add_argument("action", choices=("collect", "save", "verify"))
+    parser.add_argument(
+        "--output", type=Path, help="New comparison directory for save, or existing one for verify."
+    )
     args = parser.parse_args()
+    require(
+        args.output is None or args.action != "collect", "collect writes to the repetition cache"
+    )
     d = STUDIES[args.study]
     spec = schedule(d)
-    output = d.HERE / "replication"
+    output = args.output or d.HERE / "replication"
     cache = d.ROOT.with_name(d.ID + "-repeat")
     for name in (
         "OMP_NUM_THREADS",

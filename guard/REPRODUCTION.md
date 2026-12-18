@@ -80,9 +80,15 @@ unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 uv run --locked --offline python -m guard.replay case collect
 uv run --locked --offline python -m guard.replay main collect
+for study in case main
+do
+  output="runs/my-guard-$study-comparison"
+  uv run --locked --offline python -m guard.replay "$study" save --output "$output" || exit 1
+  uv run --locked --offline python -m guard.replay "$study" verify --output "$output" || exit 1
+done
 ```
 
-The `save` command in the original repetition checkouts wrote the packet deltas and comparisons into fresh `replication` directories. The `verify` action above checks those published results. The simulator must reproduce the registered reset configuration. The delivered public observations are exactly the saved bytes, after checking the new physical reset and restricting RGB deviations to at most eight channels by one level. No rounding is allowed in depth, joints or calibration.
+Choose an unused output path for the new comparison. Read the resulting `summary.json` and `comparisons.csv` for the match rates and any differing cases. Omitting `--output` from `verify` checks the published `replication` directory instead. The simulator must reproduce the registered reset configuration. The delivered public observations are exactly the saved bytes, after checking the new physical reset and restricting RGB deviations to at most eight channels by one level. No rounding is allowed in depth, joints or calibration.
 
 ## How collection was separated from verification
 
