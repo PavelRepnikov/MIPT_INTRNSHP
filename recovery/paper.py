@@ -15,6 +15,9 @@ from wrist.figures import STYLE
 
 from . import check, figures
 from . import protocol as p
+from .confirmation import check as case_check
+from .confirmation import example as case_example
+from .confirmation import release as case_release
 from .protocol import require
 from .subsets import check as phase_check
 from .subsets import release as phase_release
@@ -383,6 +386,81 @@ def transfer_values(summary, repeat):
     )
 
 
+def case_values(discovery, result, repeat):
+    labels = {"parent": "Original", "subset": "Perception", "full": "Full", "other": "Other"}
+    rows, rates = [], []
+    for label, study in (("Earlier", discovery), ("Fresh", result)):
+        for role, name in labels.items():
+            row = study["programs"][role]
+            require(
+                row["assigned"] == row["observed"] + row["incomplete"]
+                and row["kept"] + row["lost"] == row["original_wins"]
+                and row["kept"] + row["gained"] == row["wins"]
+                and row["fault_to_win"] + row["fault_to_miss"] == row["cleared"],
+                "case partitions",
+            )
+            fields = (
+                "wins",
+                "kept",
+                "kept_identical",
+                "lost",
+                "gained",
+                "faults",
+                "cleared",
+                "new_faults",
+                "continued",
+                "fault_to_win",
+                "fault_to_miss",
+                "incomplete",
+            )
+            baseline = ("wins", "faults", "incomplete")
+            rows.append(
+                [
+                    label if role == "parent" else "",
+                    name,
+                    *(
+                        count(row[k]) if role != "parent" or k in baseline else "---"
+                        for k in fields
+                    ),
+                ]
+            )
+            if label == "Earlier":
+                continue
+            values = [name]
+            for k, n in (
+                ("faults", "observed"),
+                ("kept", "original_wins"),
+                ("fault_to_win", "original_faults"),
+            ):
+                bounds = row[k + "_wilson_95_pct"]
+                if n != "observed" and role == "parent":
+                    values += ["---", "---"]
+                else:
+                    values += [
+                        f"{count(row[k])}/{count(row[n])}" if row[n] else "---",
+                        "$[" + ", ".join(pct(v) for v in bounds) + "]$" if bounds else "---",
+                    ]
+            rates.append(values)
+    stage = repeat["stages"]["test"]
+    quantities = {
+        "CaseEpisodes": result["cost"]["test"]["executions"]["episodes"],
+        "CaseKey": result["programs"]["subset"]["original_key_errors"],
+        "CaseRepeat": stage["executions_completed"],
+        "CaseExact": stage["classifications"].get("exact", 0),
+        "CaseChanged": stage["native_changed"],
+    }
+    decision = {True: "passed", False: "failed", None: "could not be assessed"}[result["primary"]]
+    require(result["programs"]["subset"]["complete_repair"] is result["primary"], "primary repair")
+    return (
+        table("CaseResults", rows)
+        + table("CaseIntervals", rates)
+        + "\\newcommand{\\CaseDecision}{"
+        + decision
+        + "}\n"
+        + "".join("\\newcommand{\\" + k + "}{" + count(v) + "}\n" for k, v in quantities.items())
+    )
+
+
 def materials(folder):
     check.verify(bootstrap=True)
     tables, summary, _, _ = check.files(HERE / "results")
@@ -398,10 +476,14 @@ def materials(folder):
     repeated = phase_release.verify_repeats(phases)
     transfers = transfer_check.verify()
     reproduction = transfer_release.verify_repeats(transfers)
+    discovery = case_example.verify()
+    case = case_check.verify()
+    case_repeat = case_release.verify_repeats(case)
     (folder / "values.tex").write_text(
         values(summary, replay)
         + phase_values(phases, intervals, repeated)
         + transfer_values(transfers, reproduction)
+        + case_values(discovery, case, case_repeat)
     )
     jobs = {
         "pipeline": (figures.pipeline, summary),

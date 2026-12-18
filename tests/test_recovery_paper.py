@@ -118,3 +118,54 @@ def test_transfer_macros_keep_recipients_and_fallbacks_separate():
     assert "Main & Draft & 192 & 181 & 12 & 10 & 0 & --- & ---" in result
     assert r"\newcommand{\TransferRepeats}{1,504}" in result
     assert r"\newcommand{\TransferScreen}{17,500}" in result
+
+
+def test_case_decision_uses_only_the_new_panel_and_separates_retention_from_conversion():
+    from recovery.confirmation import check as cc
+    from recovery.confirmation import example
+
+    discovery = example.verify()
+
+    def trial(value):
+        return {
+            "outcome": value,
+            "motion": "m",
+            "steps": "10",
+            "prefix": "m",
+            "exception": "KeyError",
+            "line": "151",
+        }
+
+    first = [trial("success"), trial("policy_error")]
+    after = [trial("truncated"), trial("success")]
+    result = {
+        "primary": False,
+        "programs": {k: cc.compare(first, first if k == "parent" else after) for k in cc.ROLES},
+        "cost": {"test": {"executions": {"episodes": 8}}},
+    }
+    repeat = {
+        "stages": {
+            "test": {
+                "executions_completed": 8,
+                "classifications": {"exact": 7},
+                "native_changed": 1,
+            }
+        }
+    }
+    macros = paper.case_values(discovery, result, repeat)
+    for name, n, k in [("CaseResults", 8, 14), ("CaseIntervals", 4, 7)]:
+        table = macros.split("\\" + name + "}{%\n")[1].split("\n}\n")[0]
+        assert len(table.splitlines()) == n
+        assert all(len(line.split(" & ")) == k for line in table.splitlines())
+    assert r"\newcommand{\CaseDecision}{failed}" in macros
+    assert r"\newcommand{\CaseChanged}{1}" in macros
+    assert "Perception & 1 & 1 & 1 & 0 & 0 & 0 & 10" in macros
+    assert "Perception & 1 & 0 & 0 & 1 & 1 & 0 & 1" in macros
+    assert "Perception & 0/2 & $[0.00, 65.76]$ & 0/1 & $[0.00, 79.35]$ & 1/1" in macros
+    result["programs"] = {
+        k: cc.compare(first, first[:1] + [trial("interrupted")]) for k in cc.ROLES
+    }
+    result["primary"] = None
+    assert r"\newcommand{\CaseDecision}{could not be assessed}" in paper.case_values(
+        discovery, result, repeat
+    )
