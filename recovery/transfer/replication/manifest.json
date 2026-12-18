@@ -1,0 +1,20 @@
+{
+  "study": "peg-repair-transfer-v1",
+  "registration": "10f6bcbb3ea08f267085646bbc2ea5de829c503f5cf1237525c871807e4eca14",
+  "receipts": {
+    "screen": "ad6d660ff29a97600e94757b620a66f82fd979d5a225fb224ac5b1b0e95be9e7",
+    "test": "ba5a42a070a9dfe855ba951339a4fa5373846b8523c2294191135c62b4333a2e"
+  },
+  "implementation": {
+    "recovery/replay.py": "b4afd86451278ee47f0649e31858d57f7c87c682ba973dd7b084c74be9d1b4d2",
+    "recovery/observations.py": "0f36f9bd4dbf3b271d26bcf0b91c7a1ed34788f94c939cd3e9ebc99dfa8df0a2",
+    "wrist/repeat.py": "b306e0ae343fe832fca9c57f93f9a76123f805b473cead191d9e265510ec813b",
+    "wrist/reproduce.py": "76543dbd66cb5b610e81325a6d0c686ba0da7917c7ca35b65fba88892b5fa493",
+    "report/repeatability.py": "c4b23e4572168e40942d3bff08816e4efb1de586f69cdaeb7b1fc0c4020bd366",
+    "report/replay.py": "556a77ed17df773ccda4b111392a3c4c1e3d8b98222f7c2d5ad6f79ffc254f26",
+    "recovery/transfer/observations.py": "84b50bf82bdea3a50bd84086e17cc64dfa0e958f1a49c688b981f383f6244579",
+    "recovery/transfer/replay.py": "3d5acfbd03ae84897cb4359c54062ef979cce03efbfc537b4d23d7b15e901c81"
+  },
+  "workers": 4,
+  "checksum": "771f9004461b0faf0171bcbebc2285520c083edeb6f428f25e5b2769f622fbdc"
+}
