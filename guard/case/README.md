@@ -1,0 +1,55 @@
+# A guard protected two insertions in one previously generated program
+
+**The fixed edit passed the [registered recovery criterion](../PLAN.md#experiment-1--one-fixed-repair).** On 8,192 new PegInsertionSide-v1 layouts, the guarded program retained all 64 original insertions with identical actions and states. It cleared 1,167 exceptions, two of which became insertions. The remaining 1,165 became misses. The absolute gain over the original was **0.0244 percentage points**.
+
+This case was selected because a previous [2,048-layout experiment](../../recovery/confirmation/README.md) found two recoveries and one regression. This time all three sources, the complete sequence of new layouts and execution order were [committed in advance](registration.json). There were no new model calls. The [other experiment](../PLAN.md#experiment-2--new-proposals-on-other-programs) excludes both successful sources from this family.
+
+## Why equal totals can be misleading
+
+| Deployment | Native insertions | Faults | Original wins kept | Kept with identical motion | Faults converted |
+|---|---:|---:|---:|---:|---:|
+| Original | 64 (0.781%) | 1,167 | 64 | 64 | 0 |
+| Open | 64 (0.781%) | 0 | 62 | 48 | 2 |
+| Guarded | 66 (0.806%) | 0 | 64 | 64 | 2 |
+
+Running the edit everywhere traded two original wins for two new ones. The guard prevented both losses and suppressed no gain. It matched the designated source on **every** start, including the terminal outcome and every command and simulator state hash. Of the 7,025 starts with a default target, Open changed 1,292 motions. All 16 original insertions with both fits available changed motion under Open, including the two it lost.
+
+| Initial estimates | Layouts | Original | Open | Guarded | Guarded source |
+|---|---:|---:|---:|---:|---|
+| Default only | 5,983 | 48 | 48 | 48 | Original |
+| Both | 1,042 | 16 | 14 | 16 | Original |
+| Square only | 645 | 0 | 2 | 2 | Edited |
+| Neither | 522 | 0 | 0 | 0 | Edited |
+
+The last three number columns count native insertions. The [assembler](../branch.py) checks for a default opening estimate once, from the first public RGB-D observation. It never uses the square fit, the quality of an estimate or a later exception to select the source. It leaves the three motion functions unchanged.
+
+In the [original](../../recovery/confirmation/programs/parent.py.txt), line 151 reads `mem['target0']` during transport. Every one of the 1,167 missing-target starts produced a `KeyError` there. The [edited perception function](../../recovery/confirmation/programs/subset.py.txt) tries a square opening fit given an estimated face and fills in a geometric guess if it still lacks a target. It also changes some initialization logic. Both edited versions reproduced the full original prefix at each exception and then acted for longer. The two recovered insertions both had the square fit available at reset. This observation alone cannot identify which line was responsible.
+
+## Four layouts changed success
+
+| Layout | Scene seed | Initial estimates | Original | Open | Guarded |
+|---:|---:|---|---|---|---|
+| 383 | 1521750073 | Both | Inserted at 54 | Miss | Inserted at 54 |
+| 3,904 | 1842110468 | Both | Inserted at 52 | Miss | Inserted at 52 |
+| 4,972 | 1376731051 | Square only | Fault after 28 | Inserted at 57 | Inserted at 57 |
+| 6,772 | 1516435123 | Square only | Fault after 35 | Inserted at 55 | Inserted at 55 |
+
+Steps count executed commands. A miss here used all 100. In both regressions Open reached the aperture but failed the native insertion test.
+
+## Uncertainty for these fixed programs
+
+| Quantity | Open, 95% Wilson interval | Guarded, 95% Wilson interval |
+|---|---:|---:|
+| Original insertion retained, 64 opportunities | 96.88% [89.30, 99.14] | 100% [94.34, 100] |
+| Controller fault, 8,192 opportunities | 0% [0, 0.047] | 0% [0, 0.047] |
+| Original fault converted, 1,167 opportunities | 0.171% [0.047, 0.623] | 0.171% [0.047, 0.623] |
+
+The intervals condition on this program and its observed opportunities. Zero observed faults cannot establish zero future risk. There is no significance test for this case. All original wins were on the protected branch. The two additional insertions measure what the existing change could achieve on the branch that remained open to repair.
+
+## Audit trail
+
+The [assessment](assessment.json) contains 24,576 complete executions, 2,367,804 commands and 2,392,380 state hashes. The three blocks ran in the registered order Guarded, Open, Original. Collection took 7,875.28 active seconds. Eight newly rendered observations differed from the saved reference by one RGB level in one channel. The simulator supplied the exact saved public observation in all runs.
+
+The guard adds one call to the default estimator. Compared with the motion-matched source for each start, observed policy time changed by a median of +0.024 ms and a mean of −0.125 ms per episode. These tiny differences include load variation between blocks. They do not measure the isolated time cost of the extra call.
+
+Read the [paired counts](results/summary.json), [program bytes](results/sources.json.xz), [reset flags](results/frames.csv.xz) and [trial records](results/test.csv.xz). The raw sequence of commands is retained separately from the compact tables. Use the [verification guide](../REPRODUCTION.md) to reproduce the measurements.
