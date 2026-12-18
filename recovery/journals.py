@@ -12,7 +12,7 @@ from study import register
 from .protocol import require
 
 
-def allowed(stage, name, job):
+def allowed(stage, name, job, *, offset=r"[0-9]{3}"):
     if stage not in ("screen", "test"):
         return False
     if name == "manifest.json":
@@ -25,7 +25,7 @@ def allowed(stage, name, job):
     if name == f"dispatch/{stage}/implementation.json":
         return True
     job = rf"{stage}/{task}/{job}"
-    if re.fullmatch(rf"dispatch/{job}/batch-[0-9]{{3}}/(?:intent|complete|[0-9]+)\.json", name):
+    if re.fullmatch(rf"dispatch/{job}/batch-{offset}/(?:intent|complete|[0-9]+)\.json", name):
         return True
     row = "panel" if stage == "test" else "decision"
     return bool(re.fullmatch(rf"{job}/(?:[0-9]+\.json|{row}\.json|program\.py)", name))
