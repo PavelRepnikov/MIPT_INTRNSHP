@@ -18,6 +18,7 @@ from . import check, panels
 from . import protocol as p
 from .protocol import require
 from .subsets import view as phase_view
+from .transfer import view as transfer_view
 
 TEMPLATE = p.HERE / "viewer.html"
 OUTPUT = p.HERE / "index.html"
@@ -156,6 +157,7 @@ def data(root=p.ROOT, *, results=None, demo=False):
         "clips": clips,
         "repeat": repeat,
         "interventions": None if demo else phase_view.payload(),
+        "preservation": None if demo else transfer_view.payload(),
         "pairs": sorted(pairs.values(), key=lambda r: r["pair"]),
         "layouts": cameras_by_scene,
     }

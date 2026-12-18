@@ -112,6 +112,15 @@ video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-r
 #subsets .panel h3+div{margin-top:12px}
 #phase-reason{min-height:4.7em}
 #phase-fresh th:nth-child(2),#phase-fresh td:nth-child(2){text-align:left}
+.validation{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.validation>div{display:grid;text-align:center;gap:4px}
+.validation span{font:600 .94rem var(--mono);padding-block:5px;border-radius:4px}
+.validation small{color:var(--muted)}
+#transfer-table td:nth-child(2){font-size:.89rem}
+#transfers label{display:grid;grid-template-columns:minmax(0,1fr)}
+#transfer-priority{width:20em}
+nav>div{display:flex;flex-wrap:wrap;row-gap:10px}
+@media (max-width:740px){.validation{grid-template-columns:repeat(10,minmax(0,1fr));row-gap:14px}}
 [hidden]{display:none!important}
 #demo{background:var(--peach);color:var(--red);padding:10px 0;text-align:center;font-weight:bold}
 @media (max-width:830px){
@@ -141,7 +150,7 @@ video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-r
 <div id="demo" hidden>Rehearsal with archived examples · No live estimates</div>
 <nav aria-label="Report">
   <strong><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 10h13v6H1zM19 5h6v16h-6zM16 13h6"/></svg> ManiSkill · Peg insertion</strong>
-  <div><a href="#overview">Results</a><a href="#inspect">Programs</a><a id="media-link" href="#replays">Replays</a><a id="subsets-link" href="#subsets">Functions</a><a href="#method">Method</a></div>
+  <div><a href="#overview">Results</a><a href="#inspect">Programs</a><a id="media-link" href="#replays">Replays</a><a id="subsets-link" href="#subsets">Functions</a><a id="preserve-link" href="#preserve">Preservation</a><a href="#method">Method</a></div>
 </nav>
 <main>
 <header>
@@ -268,6 +277,39 @@ video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-r
  <table class="wide" id="phase-fresh" aria-label="Fresh results under each phase selection rule"></table>
  <p class="note" id="phase-notes"></p>
  <p class="note"><strong>Full</strong> tests the complete revision. <strong>Site</strong> tests just the function reporting the error. <strong>Other</strong> takes all changes outside it. <strong>Subset</strong> tries every combination. Among those that pass the gate it favors more insertions, fewer faults and then fewer changes. Every rule keeps the parent when no candidate passes.</p>
+</section>
+<section id="preserve" hidden>
+ <div class="eyebrow">Separate experiment · two earlier programs</div>
+ <h2>Can a repair protect a working insertion?</h2>
+ <p class="note">None of the 48 new parents inserted on its challenge panel. We found two earlier programs that both inserted and threw an exception in validation. For each, we tried replacing a single function with one from the 48 drafts or their revisions. A change had to keep the original insertion on its exact layout and reduce faults.</p>
+ <div class="row padded">
+  <label>Recipient <select id="recipient"><option value="0">Main study · repetition 30</option><option value="1">Allocation study · set 25</option></select></label>
+  <div class="switch" id="preserve-basis" role="group" aria-label="Transfer comparison">
+   <button data-key="fresh" aria-pressed="true">512 fresh starts</button>
+   <button data-key="screen" aria-pressed="false">20 validation starts</button>
+  </div>
+ </div>
+ <p class="note" id="transfer-summary" aria-live="polite"></p>
+ <table class="wide" id="transfer-table" aria-label="One-function transfer results"></table>
+ <p id="transfer-note" class="note"></p>
+ <details id="transfers">
+  <summary>Inspect all 768 validation proposals for this program</summary>
+  <div class="controls padded">
+   <label>Donor <select id="transfer-arm">
+    <option value="draft">Original drafts</option><option value="masked">Masked error</option>
+    <option value="usual">Ordinary feedback</option><option value="context">Added context</option>
+   </select></label>
+   <label>Priority <select id="transfer-priority"></select></label>
+  </div>
+  <p class="note" id="transfer-gate" aria-live="polite"></p>
+  <div class="legend" id="transfer-legend"></div>
+  <div class="validation" id="transfer-trials"></div>
+  <p class="sub">Each column gives the start number, original result and proposed result in that order. Only the locked choices advanced to fresh starts.</p>
+  <div class="columns padded">
+   <div><h3>Original function</h3><pre id="from-function"></pre></div>
+   <div><h3>Donated function</h3><pre id="to-function"></pre></div>
+  </div>
+ </details>
 </section>
 <section id="method">
  <div class="eyebrow">Evidence</div><h2>How to read the comparison</h2>
@@ -538,6 +580,69 @@ D.clips.forEach((c,i)=>{
  const b=el("button",names[c.arm]+" · "+c.pair+" / "+c.index);b.onclick=()=>showClip(i);$("clips").append(b);
 });
 if(D.clips.length)showClip(position("clip",D.clips.length));
+$("preserve-link").hidden=!D.preservation;
+if(D.preservation){
+ $("preserve").hidden=false;
+ const donors={draft:"Original drafts",masked:names.masked,usual:names.usual,context:names.context};
+ const reasons={adopt:"Passed",lost_success:"Fewer faults, lost the win",no_reduction:"No fault reduction",incomplete:"Incomplete trial panel",unchanged:"Same function",unavailable:"No revised source",invalid:"Invalid assembly"};
+ const recipient=()=>D.preservation[Number($("recipient").value)];
+ const condition=()=>$("transfer-arm").value;
+ const chooser=$("transfer-priority");
+ let basis="fresh";
+ function display(){
+  const item=recipient(),selected=donors[condition()];
+  const used=Object.values(item.choices).filter(c=>c.priority!==null);
+  const win=item.before.indexOf("success");
+  text("transfer-summary","This program inserted on validation start "+(win+1)+" (seed "+item.scenes[win]+") and faulted on "+item.before.filter(fault).length+" of 20 starts. "+used.length+" of 4 donor conditions selected a change.");
+  const source=c=>c?.priority?c.function+" · pair "+c.pair:"Original";
+  if(basis==="fresh"){
+   table("transfer-table",["Donor","Used","Inserted","Kept","Lost","Gained","Faults","Cleared","New faults","Fault to win"],
+    Object.entries(item.fresh).map(([k,v])=>[donors[k]||"Recipient",source(item.choices[k]),v.wins,v.kept,v.lost,v.gained,v.faults,v.cleared,v.new_faults,v.fault_to_win]),selected);
+   const missing=Object.values(item.fresh).map(v=>v.incomplete_pairs);
+   text("transfer-note","Each row covers the same 512 starts. Kept, lost and gained compare insertions on the same layout. Cleared and new refer to controller faults. Identical programs reuse the same result. "+(missing.some(Boolean)?"Some pairs are incomplete. See the paired table for counts.":"All pairs were observed."));
+  }else{
+   table("transfer-table",["Donor","Valid","Distinct","Fewer faults","Lost win","Passed","Selected","Inserted","Faults"],
+    Object.entries(item.choices).map(([k,v])=>[donors[k],v.valid,v.distinct,v.reduced,v.lost_success,v.adopt,source(v),v.wins,v.faults]),selected);
+   text("transfer-note","Each donor condition had 192 opportunities. Lost win counts changes with fewer faults that lost the original insertion. Insertions and faults refer to the selected program on the 20 validation starts. Every choice was fixed before testing new starts.");
+  }
+ }
+ const excerpt=(source,span)=>source.split("\n").slice(span[0]-1,span[1]).join("\n");
+ const symbol=value=>fault(value)?"fault":gap(value)?"missing":value==="success"?"win":"other";
+ function inspectTransfer(){
+  const item=recipient(),arm=condition(),index=chooser.selectedIndex;
+  const proposal=item.options[arm][index],selected=item.choices[arm].priority===index+1;
+  const donor=D.pairs[proposal.pair-1].arms[arm==="draft"?"parent":arm];
+  const values=proposal.values;
+  const message=values.length?" · "+values.filter(fault).length+" faults · "+values.filter(v=>v==="success").length+" insertions.":".";
+  text("transfer-gate",(selected?"Selected. ":"")+reasons[proposal.result]+message);
+  text("from-function",excerpt(item.program,item.bounds[proposal.phase]));
+  text("to-function",proposal.span?excerpt(donor.source,proposal.span):"No revised source.");
+  $("transfer-trials").replaceChildren(...item.before.map((v,i)=>{
+   const node=el("div");
+   node.append(el("small",i+1));
+   for(const value of [v,values[i]||"unavailable"]){
+    const kind=symbol(value);
+    node.append(el("span",symbols[kind][0],kind));
+   }
+   node.setAttribute("role","img");
+   node.setAttribute("aria-label","Start "+(i+1)+", original "+labels[v]+", proposed "+labels[values[i]||"unavailable"]);
+   return node;
+  }));
+ }
+ function proposals(){
+  const item=recipient(),arm=condition(),chosen=item.choices[arm].priority;
+  chooser.replaceChildren(...item.options[arm].map((r,i)=>new Option((i+1)+" · Pair "+r.pair+" · "+r.phase+(chosen===i+1?" · Selected":""),i+1)));
+  chooser.selectedIndex=(chosen||1)-1;
+  display();inspectTransfer();
+ }
+ for(const [cl,[sign,desc]] of Object.entries(symbols)){
+  const node=el("span");node.append(el("i",sign,cl),document.createTextNode(desc));$("transfer-legend").append(node);
+ }
+ $("recipient").onchange=$("transfer-arm").onchange=proposals;
+ chooser.onchange=inspectTransfer;
+ controls("preserve-basis","fresh",value=>{basis=value;display()});
+ proposals();
+}
 const stream=D.flow.exceptions;
 text("eligibility",fmt(D.flow.by_arm.parent.assigned)+" fresh draft slots produced "+stream.eligible.parents+" distinct programs with a locatable exception. The sample uses the first "+R.parents+" in a shuffled priority list. Each challenge panel includes four starts without a default visual target.");
 text("inference","Each matched parent contributes one difference. "+R.primary.better+" favored added context, "+R.primary.worse+" favored ordinary feedback and "+R.primary.tied+" tied. The intervals resample parents and common layouts. With few differences, a wide interval or a tie cannot establish equivalence.");
