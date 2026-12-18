@@ -306,6 +306,10 @@ def verify(base, *, intervals=False):
             for score in estimates[kind].values():
                 score.pop("crossed_95_pp")
     require(actual == saved, "recomputed estimates")
+    if base == HERE:
+        from . import independent
+
+        independent.verify(intervals=intervals)
     return actual
 
 
