@@ -1,0 +1,456 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006952}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Can a Coding Agent Repair a Failing Robot Program?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Development study for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Can a Coding Agent Repair a Failing Robot Program?}
+\newcommand{\fn}[1]{\texttt{#1}}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Can a Coding Agent Repair a Failing Robot Program?}
+\begin{center}
+\small Matched revisions on peg insertion \quad $\cdot$ \quad MIPT development study \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip .14in
+]
+\raggedbottom
+\begin{abstract}
+A program that stops throwing exceptions can still fail every insertion. We test autonomous repair by asking DeepSeek Flash for three independent revisions of each of \Families{} failing robot programs. We randomize the feedback order and evaluate deployment on \Starts{} new layouts. Every condition scored the same three insertions in \Positions{} attempts, all from one retained parent. Adding camera estimate availability at reset and the failing code excerpt to ordinary diagnostics reduced controller faults by $\Reduction$ percentage points (pp), with a crossed 95\% interval of \SecondaryInterval{} pp. All 725 original faults that this policy cleared became completed misses. In a separate transfer experiment, replacing perception in an earlier program eliminated 75 errors while preserving all nine insertions on 512 layouts. On 2,048 new layouts for a selected program, one perception edit converted two errors into insertions but lost one of 15 original wins.
+\end{abstract}
+
+\section{Introduction}
+
+A robot may lift a peg successfully and then reach for a target that its cameras never located. A single missing value can interrupt a controller that succeeds on other layouts. A coding agent could avoid the exception by abandoning placement, or use another estimate and complete the task. This distinction matters for autonomous discovery.
+
+In an earlier peg experiment, six selected programs raised 63 exceptions. All occurred on the 21 evaluation starts that lacked a default visual target at reset. Two affected programs still produced five insertions. These observations motivated a new experiment with new programs, seeds and physical layouts. We ask whether surfacing a short, robot-specific diagnostic helps a coding agent fix its own failures without sacrificing insertions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{pipeline.pdf}
+\caption{One revision per arm. Every request starts with the same parent and receives no sibling reply. The ordinary report includes the exception class and line number. Context adds the code on that line and four availability checks for each initial camera observation. Each gate compares a single proposal with the parent. There is no competition between revisions.}
+\label{fig:design}
+\end{figure*}
+
+\section{Background}
+
+Code as Policies uses a language model to generate programs for embodied control \citep{cap}. FunSearch iterates by assessing and retaining candidate programs \citep{funsearch}. In robotics, actual execution introduces a distinction between an exception, an uneventful failure and task completion. Each can yield the same binary reward of zero up to the moment of insertion. A repair operator should be evaluated by its effect on task reward as well as reliability. Here we isolate one revision step from the longer evolutionary loop. The comparison controls which program the agent sees and which observations it can use.
+
+\section{Method}
+\subsection{Task and information}
+
+We use \fn{PegInsertionSide-v1} in ManiSkill3 \citep{maniskill}. A Panda has 100 commands at 20 Hz to insert a peg horizontally into an opening. Peg dimensions, object poses and the opening offset vary. Only native success counts. A program defines four Python functions for perception, grasping, transport and placement. A common driver advances the phases. The program can use calibrated RGB-D views from a fixed camera and the wrist, joint measurements, kinematics and the same public vision routines across conditions. Simulator poses, state hashes and private milestones stay in the evaluator.
+
+\subsection{Finding errors without choosing winners}
+
+Before generation, we reset 128 fresh challenge candidates. The default helper returned no target on 20. A separate square fit supplied an estimate on ten of those. From these readings we constructed four disjoint panels. Each contained four starts with a default target, two where only the alternate fit returned a target, and two with neither. Availability does not imply accuracy. A controller can ignore a helper entirely.
+
+We requested 600 complete programs in randomized blocks of three, one per existing initialization suggestion. Each block used one panel. We checked syntax and resource limits and admitted the first occurrence of each valid parent syntax tree. A complete eight-trial record qualified if at least one exception identified a permitted class and a line in the generated code. Timeouts and invalid actions alone could not qualify. We included parents that failed on all eight starts. There were \NEligible{} eligible parents. We took up to 72 by a random priority fixed before generation, with no ranking by wins or prospective repairability.
+
+\subsection{Three views of the same failure}
+
+Every revision request includes the full original program and eight public trial summaries. DeepSeek Flash may rewrite any of the four functions. We fix the temperature at 0.5, disable thinking, allow 4,096 completion tokens and cap the request at 65,536 bytes. No human repairs a source or resubmits a failed call.
+
+\textbf{Ordinary feedback} includes exception classes and line numbers when available. \textbf{Context} appends the first 180 characters of the failing source line and, for every trial, four booleans recording which estimates were available at reset. They concern the peg, socket face, default target and square fit. \textbf{Masked feedback} removes only the fault field from ordinary feedback. It preserves outcomes and other evidence including the fact that an exception occurred. We randomize the request order separately for each parent.
+
+\subsection{Committing the choice}
+
+The deployment rule accepts a revision only when it has a complete challenge record, reduces the number of controller faults, and preserves every individual insertion from the parent. Faults include policy exceptions, invalid commands and timeouts. Otherwise the condition uses the parent. This protects demonstrated challenge wins. A parent with zero wins has no such protection. We commit every choice before opening assessment layouts.
+
+\begin{table}[t]
+\caption{Deployment on \Positions{} common parent--layout positions per row. Used counts adopted revisions. Wins are native insertions. Faults exclude completed unsuccessful attempts.}
+\label{tab:main}
+\centering\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Feedback & Used & Wins & \% & Faults & \%\\
+\midrule
+\ArmRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Held-out comparison}
+
+We assign the same new, unfiltered starts to all four candidates, including rejected edits. Each runnable program executes on those starts. We use \Starts{} layouts from a separate 128-seed reserve. The count follows the registered cap in Appendix~\ref{sec:audit}. We randomize the four programs' order within each parent and match the effective public reset frame exactly.
+
+Let $d_i$ be the number of context deployment wins minus ordinary deployment wins for parent $i$. For $n$ parents and $m$ common layouts, the primary effect is
+\[
+  \widehat\Delta = \frac{100}{nm}\sum_{i=1}^{n}d_i .
+\]
+Our smallest useful difference is $+1$ pp. The secondary effect reverses the order and counts faults, so positive values mean fewer faults with context.
+
+Conditioning on the masked position leaves a fair assignment of the other two positions per parent. Under a sharp null of no assignment effect and no interference, we count all sign swaps of nonzero $d_i$, including ties with the observed absolute sum. This is the only confirmatory test, two-sided at 0.05. We also resample parents and common layouts independently in 10,000 paired bootstrap draws, keeping decisions fixed.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{assessment.pdf}
+\caption{Held-out changes after the deployment rule. Panels A and B compare each condition with its original parent on identical starts. Bar labels count episodes. A cleared fault can remain an unsuccessful episode. Panel C shows each parent in the registered comparison. The top row gives extra insertions, the bottom row gives faults prevented. Above zero favors context on either row.}
+\label{fig:test}
+\end{figure*}
+
+\section{Results}
+\subsection{Task completion}
+The registered effect was $\Effect$ pp. Every parent tied and the two-sided exact $p\Pvalue$. All observed differences were identical, leaving no informative resampling interval. We found no evidence of reaching the $+1$ pp target.
+
+All three insertions came from draft 201. This program faulted on five other assessment starts. All three of its revisions retained its three wins, but each still raised two exceptions on the challenge panel. All three deployments therefore reused draft 201. No accepted repair gained or lost an insertion (Figure~\ref{fig:test}).
+
+\subsection{Execution failures}
+The parent programs faulted on 1,660 of \Positions{} starts. Context reduced that count to 935 and ordinary feedback to 1,453. The secondary reduction was $\Reduction$ pp in favor of context. Its crossed 95\% interval was \SecondaryInterval{} pp. On 26 parents context had fewer faults than ordinary feedback, 21 tied and one had more.
+
+All 48 parents repeated their original diagnostic exception class and source line. These accounted for 1,657 of 1,660 faults. Of 29 deployed context revisions, 26 ran without any fault on all 71 starts. The other three still raised eight exceptions in total. No deployment introduced a fault on an originally clean assessment start.
+
+\subsection{An observed revision}
+In pair 4, start 10, the robot grasped at command 18 and lifted at 35. After command 38, transport tried to index a missing target matrix. DeepSeek added another attempt at fitting the opening and a fallback for an absent estimate. It kept the grasp function. All 38 commands and 39 state hashes matched through the error. The revision issued 50 further nonzero arm commands and ran out of time. This was the first context recovery in the prespecified order.
+
+\section{Discussion}
+On 433 of the 725 starts where context cleared a fault, the revised program repeated the entire nonempty original motion before taking further action. On 76 of those it issued no further nonzero arm command. Across the 725 starts, 364 episodes included a lift and 65 met the aperture milestone. None ended in insertion. Completion alone conflates these outcomes.
+
+\paragraph{How close did the robot get?} After seeing the aperture counts, we replayed 1,885 saved trajectories and verified the recorded states. We measured the peg head's closest Euclidean distance to the simulator's success region. Longer trajectories give the peg more chances to approach it. Table~\ref{tab:distance} holds the number of commands fixed, then allows each revision to finish.
+
+\begin{table}[ht]
+\caption{Closest approach after an execution fault was cleared. Each triple counts revisions closer than, tied with or farther from the goal than the original. $K$ is the original command count. The 71 zero-command failures per condition have no such comparison.}
+\label{tab:distance}
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Feedback & Starts & Through $K$ & Full revision \\
+\midrule
+\DistanceRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The median change for context over the full run was only $-0.35$ mm. Five programs accounted for the 65 aperture events, one with 45. Even while aligned, the best attempt was 20.97 mm short of the required depth. The median best shortfall was 81.16 mm.
+
+\paragraph{What can selection miss?} The gate discarded a change that improved placement. One masked revision, for draft 56, failed to reduce its two challenge exceptions. On assessment it inserted on two starts where the parent had run to the limit. Neither win came from a previously faulting episode. The observation is retrospective. It suggests that requiring fewer faults can exclude a better placement strategy.
+
+\paragraph{What did the edits preserve?} No selected parent inserted during diagnosis. The rule for preserving a known win could never reject a revision. In separate follow-ups we recombined generated functions, tested changes to earlier programs with demonstrated skills and replicated one selected case on new layouts. No further model calls or human edits were involved.
+
+Of the 29 context adoptions, 20 rewrote all four functions. Every adopted revision had a smaller alternative that did as well on the eight initial challenges. On 64 fresh layouts the smaller context changes preserved all five original insertions. They cleared 51 more faults than full edits but produced 63 fewer lifts. A single program accounted for 64 lost lifts (Appendix~\ref{sec:subsets}).
+
+We then transferred functions to two earlier programs with both a win and a fault in validation (Appendix~\ref{sec:preserve}). For one recipient a selected perception change eliminated 75 errors and kept all nine original insertions on 512 new starts. It added no wins. None of the 683 distinct changes to the other recipient passed validation.
+
+In a separate replication of one selected edit, the perception change alone cleared all 296 errors and converted two into insertions. It also lost one of 15 original wins. The full rewrite lost 11 (Appendix~\ref{sec:case}).
+
+\newpage
+\paragraph{Limitations.}
+Context adds information about the camera estimates and highlights an expression already visible in the source. It also makes the prompt longer. Our comparison cannot isolate those effects. With one call for each combination of parent and feedback, the estimates include variation between replies.
+
+We studied one model in one run. Provider drift, caching or influence of one call's duration on the next can affect the randomization interpretation. Parents share a small number of challenge panels. The crossed bootstrap conditions on these panels and on the observed decisions. Few distinct discoveries can leave all intervals unstable. A tie cannot establish equivalence. A single task and a sample selected for exceptions do not establish how often repair should replace new sampling in general.
+
+\paragraph{Cost and verification.}
+The experiment used \Calls{} model calls, \InputTokens{} input tokens and \OutputTokens{} output tokens. We recorded \Episodes{} executions and \Actions{} commands in \Minutes{} active minutes including generation and survey. Independent execution checks used \AllRepeats{} further runs. All matched under the prespecified comparison.
+
+\section{Conclusion}
+Providing more specific public diagnostics improved execution reliability in this sample. In the randomized comparison, no revision converted a fault into an insertion. Appendix~\ref{sec:preserve} tests two earlier programs with demonstrated wins and intermittent failures. A transfer protected all nine observed insertions for one of them. The selected case in Appendix~\ref{sec:case} shows why a repair test should count recovered and lost insertions separately. A future study could ask the agent to change only the branch that handles a missing estimate. This would test whether preserving the original behavior on other inputs protects demonstrated skills.
+
+\begingroup
+\raggedright
+\begin{thebibliography}{3}
+\bibitem[Liang et~al.(2023)]{cap}
+Liang, J., Huang, W., Xia, F., et~al.
+Code as policies: Language model programs for embodied control.
+In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+Mathematical discoveries from program search with large language models.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{\emph{Nature}, 625, 468--475, 2024}.
+\bibitem[Tao et~al.(2025)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+ManiSkill3: GPU parallelized robotics simulation and rendering for generalizable embodied AI.
+In \emph{Robotics: Science and Systems}, 2025. \href{https://arxiv.org/abs/2410.00425}{arXiv:2410.00425}.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\onecolumn
+\small
+\section{Selection, deployment and paired evidence}
+\label{sec:selection}
+The registered primary comparison includes every matched parent. These tables separate the original proposals, the decision made before assessment, and what happened afterward. A revision can avoid an exception while changing much of the original motion.
+
+\begin{center}
+\includegraphics[width=.94\textwidth]{effort.pdf}
+\end{center}
+\noindent\textbf{Challenge progress.} The first point counts each selected parent's wins on its eight challenge starts. The second takes the better win count after reserving one revision on those same starts. The dashed line shows controller faults under the gate, including any fallback. An unavailable proposal leaves the previous best unchanged. The solid line stays at zero in all arms. No selected parent or runnable revision achieved an insertion on its challenge panel. Each arm uses the same original eight positions. The 600-draft screening cost is shared. These selected challenge rates carry no independent evidence of generalization.
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Feedback & Complete & Adopt & Lost win & No reduction & Unavailable & All four changed\\
+\midrule
+\AdoptRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Gate.} Complete denotes accepted, changed code with all eight diagnostic executions. Losing a challenge insertion takes precedence over insufficient fault reduction. The last column counts adopted revisions with complete assessment records and syntax changes in all four functions.
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Program & Wins & Win rate (\%) & Faults & Unobserved & New wins & Lost wins\\
+\midrule
+\DirectRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Direct proposals.} Every assigned position enters the win denominator. Missing positions count as zero successes and have no observed fault. They can turn an original win into a loss. The direct counts therefore describe a different policy from the protected choice in Table~\ref{tab:main}.
+
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Contrast & pp & $+/{=}/-$ & Student & Parents & Crossed \\
+\midrule
+\ComparisonRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Inference.} The first six rows compare insertion success. The last subtracts context faults from ordinary faults. Signs compare within-parent counts. Student intervals condition on the observed layouts. Bootstrap intervals use paired draws of parents alone or parents crossed with the same draw of common layouts for every parent. All intervals are nominal 95\%. A dash marks an uninformative interval. Omitting one parent at a time gives a primary range of \OmitParent{} pp. Omitting one layout gives \OmitStart{} pp.
+
+\paragraph{Sensitivity.} Leaving out one parent at a time kept the secondary reduction between 13.40 and 17.65 pp. Omitting one layout gave 14.73 to 15.27 pp. Omitting the parents from each whole challenge panel in turn gave 16.98, 19.59, 7.38 and 17.55 pp. The primary difference stayed zero. The 17 parents that faulted on all eight challenges had a reduction of 29.25 pp. For the other 31 the reduction was 7.50 pp. These groups describe the sample and were not separate confirmatory tests.
+
+\clearpage
+\section{What counted as a repair?}
+A program can run to the horizon without ever contacting the peg. We therefore distinguish continuing a motion, retaining an insertion and converting a fault into a new insertion.
+
+\begin{center}
+\includegraphics[width=.97\textwidth]{transfers.pdf}
+\end{center}
+\noindent\textbf{Original fault starts.} Each row partitions the same \HeldFaults{} assessment positions. The right column repeats the count of insertions, which can be too small to see as a segment.
+
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Feedback & Inserted & Clean miss & Fault again & Missing & New fault & Wins gained & Wins lost\\
+\midrule
+\TransferRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Transitions.} The first four counts concern positions where the parent faulted. The New fault column counts previously fault-free starts that ended in a controller fault after the change. The final two columns compare insertions on all positions, including any missed attempts. All of these counts apply the gate first.
+
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Adopted & Complete & Fault & Both & Kept wins & No prior win & Converted & Full conversion\\
+\midrule
+\ProofRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Distinct programs.} Among complete adopted comparisons, Fault counts parents that faulted at least once on assessment. Both requires an additional original win. The next two columns require complete elimination of observed faults and no lost insertion, split by whether the parent had any insertion to protect. Converted requires a win on a previously faulting start. Full conversion also requires removal of all faults and retention of every win. These are overlapping descriptions.
+
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Clean outcome & Starts & No prefix & Continued & Idle suffix & Grasp & Lift & Aperture\\
+\midrule
+\BehaviorRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Motion on cleared starts.} No prefix means the original accepted zero commands. A continuation repeats at least one command, all previous commands and all corresponding simulator state hashes, then issues another command. An idle suffix has no further nonzero arm command. This still permits gripper actions and residual motion. A lift requires a grasp and a peg center more than 3 cm above rest. The aperture test checks the peg head's transverse coordinates against the opening and its longitudinal coordinate against minus half the peg length. It can hold without native success. The evaluator alone sees these milestones.
+
+\paragraph{What changed?} Of the 725 original faults cleared by context, 433 were continuations. Of those, 76 issued no further nonzero arm command. The rest of the 725 included 71 original faults before any command and 221 changed paths. The revisions achieved 143 previously absent lifts and lost 11. Seven of the 29 adopted context revisions never grasped or lifted on any of their 71 layouts. Their parents had not reached either milestone there.
+
+\paragraph{Public observations.} On 60 layouts with an initial default estimate, context cleared 482 of 1,245 original faults. On six with an alternate estimate only, it cleared 114 of 193. On the remaining five it cleared 129 of 222. The initial presence of an estimate cannot identify the cause of the exception.
+
+\clearpage
+\section{Budget and reproduction}
+\label{sec:audit}
+
+The prespecified ceiling was 816 requests and 19,776 simulator positions. With $n$ matched parents we reserve 128 survey resets, 4,800 original challenges, $24n$ edit challenges and $4nm$ assessment positions. We take
+\[
+ m=\min\left(128,\left\lfloor\frac{19{,}776-128-4{,}800-24n}{4n}\right\rfloor\right).
+\]
+This gave \Reserved{} reserved positions. Savings from an invalid or unavailable program cannot create more requests, additional starts or replacements. The three arms receive equal revision opportunities. Input and output lengths can differ.
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Requests & Slots & Dispatched & Known replies & Input tokens & Output tokens & Model minutes\\
+\midrule
+\CallRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Model cost.} The parent row covers all independent drafts, including those outside the matched sample. Token totals and elapsed request times are for recorded replies. The service does not provide a reproducible mapping from prompts to generated code. We store the exact prompts, raw replies and accepted program bytes.
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Stage & Reserved & Confirmed & Completed & Commands & Interrupted & Active min\\
+\midrule
+\TimeRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Collection.} Episodes stop at success, simulator stop, action limit or controller fault. The active times include generation, dispatch and record keeping. The survey is additional. Model minutes overlap these stage times. Prefix audits, recording, verification and pauses between stages are separate. One workstation ran eight workers with CPU physics and GPU rendering.
+
+\begin{center}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Stage & Originals & Reruns & Exact & Actions differ & States differ & Win differs & Active min\\
+\midrule
+\ReplayRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Verification.} Each distinct program and reset is executed once per stage in a separate cache. We compare that execution with every corresponding original. Exact agreement covers outcomes, accepted actions, simulator state hashes, diagnostics and the delivered reset frame. It excludes timing and raw capture metadata. We allow at most eight RGB channels to differ by one level during recapture. Depth, calibration and proprioception must agree. Each program receives the stored public frame. Verification took \RepeatMinutes{} additional active minutes.
+
+\paragraph{Reproduction.}
+The repository contains the dated registration, code and environment hashes, independent random streams, four ordered stage receipts, complete journals, a portable table checker and an interactive program viewer. From the repository root, \fn{python3 -I -S recovery/review.py} checks all four studies with the standard library, including the matched layouts, choices and exact primary test. The optional interval check uses NumPy and SciPy. Full journal reconstruction also checks syntax and raw simulator records. Re-executing the programs requires the isolated Linux evaluator. Reproducing the published analysis requires no provider credentials.
+
+\paragraph{Replay result.} The independent checkout reproduced all 17,858 executions, including all 1,305,577 accepted actions. Two fresh captures each differed from the stored reset in one RGB channel by one level. Both passed the original reset check. The repeated diagnostics recovered all 134 decisions for runnable revisions. The ten unchanged replies remained unavailable. The fixed deployments yielded the same registered analysis. This verifies replay with the same simulator and device. The model was never queried again.
+
+\paragraph{All four studies.} Including the three follow-ups, we recorded \StudyExecutions{} original episodes with \StudyCommands{} commands in \StudyHours{} active hours, including generation and 128 survey resets. Verification used \StudyRepeats{} further executions in \StudyRepeatHours{} hours. Identical program and start combinations shared a repeat within a stage. These totals exclude separate action playback for geometry and video. We keep the four performance estimates separate.
+
+\clearpage
+\section{Which of the generated changes were needed?}
+\label{sec:subsets}
+
+\textbf{Separate exploratory study.} Twenty of the 29 context revisions adopted at screening changed every function. We specified this follow-up after seeing that result, before inspecting any original assessment outcomes. It uses additional simulator work and no further model calls. All candidate functions come verbatim from the original program or its own revision. The original comparison is unchanged.
+
+\paragraph{Intervention.} For each of the 144 requests, keep the parent and the full revision as endpoints. Enumerate every proper nonempty subset of the functions with a changed syntax tree. Copy those whole definitions into the parent, revalidate the assembly and test on the same eight diagnostic starts. The functions share a dictionary. Recombination can break assumptions about its contents.
+
+\begin{center}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Feedback & Hybrids & Full & Site only & Other only & Both & Neither & Can omit & Smaller & New\\
+\midrule
+\MaskRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Challenge decisions.} The four middle columns partition the Full adoptions by whether the reporting function alone (Site) or all remaining changes together (Other) passed the same gate. Can omit counts Full adoptions with some passing variant retaining the reporting function. Smaller counts Full adoptions with a proper subset that did at least as well on insertions and faults. New counts parents for which Subset found a passing change despite the Full fallback.
+
+\paragraph{Selection.} Full uses the previously committed decision. Site and Other use a single candidate each. Subset searches all nonempty combinations including the complete revision. Among those passing the original gate it prefers more insertions, fewer faults, fewer changed functions and then the lower mask value. Each rule falls back to the original parent. We froze all decisions before exposing any of 64 additional unfiltered starts. Each row represents 48 programs with 3,072 assignments.
+
+\begin{center}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Feedback & Rule & Adopted & Wins & Gained & Lost & Faults & Grasped & Lifted\\
+\midrule
+\SubsetRows
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Fresh outcomes.} Gained and Lost count insertions relative to the Full rule under the same feedback. Grasped and Lifted count episodes reaching each private milestone. The diagnostic choices never use these measurements.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Feedback & Wins & 95\% interval & Faults & 95\% interval & Lifts & 95\% interval\\
+\midrule
+\PhaseEffects
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Subset minus Full.} Differences are in percentage points. Negative fault differences favor Subset. We show descriptive 95\% intervals from 10,000 paired resamples of parents crossed with shared layouts. A dash denotes no observed interval width.
+
+\paragraph{Interpretation.} Every adopted revision had a smaller passing combination that did at least as well on both outcomes in screening. None of the 1,430 intermediate programs inserted there. On the fresh starts the context Subset rule cleared 53 extra faults on draft 296 and added two on draft 147 relative to Full. No other parent changed fault count. On draft 249 Full lifted 64 times and Subset never did. Neither inserted. The screen could reward a program for avoiding an exception while overlooking a change that improves grasp. Draft 170 provides a direct test of preservation (Appendix~\ref{sec:case}).
+
+\paragraph{Additional cost.} The screen reserved 11,440 new positions. The 39,936 fresh assignments shared \FreshEpisodes{} executions when source bytes matched within a parent. In total the two stages recorded \ExtraEpisodes{} new episodes. Four workers repeated \ExtraRepeats{} distinct cases. Of \ExtraEpisodes{} original records, \ExtraExact{} matched exactly and \ExtraNative{} changed native success. See \fn{recovery/subsets/} for the choices, costs, physical replay checks and independent scoring code.
+\clearpage
+\section{Can an autonomous change preserve a working insertion?}
+\label{sec:preserve}
+
+\textbf{Separate post-result check.} None of the 48 parents inserted in diagnosis. We searched three earlier studies for peg programs with both a win and an exception in validation. Among 92, 101 and 113 distinct programs respectively, two qualified. We had seen their historical assessments before planning the transfers.
+
+\paragraph{Recipients and donors.} On their 20 original validation starts, the Main and Allocation recipients each inserted once and faulted twice and once respectively. The 48 drafts and their proposed edits supplied 192 opportunities per donor condition. Each opportunity copied one complete function. No human adjusted the motion or reconciled memory conventions. We validated each assembled source and made no new requests.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrrrrlrr}
+\toprule
+Recipient & Donor & Valid & Distinct & Reduced & Lost & Passed & Pair & Function & Wins & Faults\\
+\midrule
+\TransferChoices
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Validation.} Reduced counts changes with fewer faults. Lost and Passed split these by whether the original insertion was lost or retained. Among passing changes we preferred more wins, fewer faults, then earlier priority in a shared permutation. A dash indicates fallback. The last two columns describe the choice.
+
+\begin{center}
+\small
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Recipient & Donor & Wins & Kept & Lost & Gained & Faults & Cleared & New & To win & To miss\\
+\midrule
+\TransferResults
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Fresh outcomes.} We committed all eight choices before resetting 512 new starts. Kept, lost and gained compare insertions on each layout with the original recipient. The last four columns give cleared and added faults and split cleared faults by final outcome. A fallback provides no evidence of repair.
+
+\paragraph{Interpretation.} The 728 valid opportunities produced 683 distinct changes per recipient. For Main, 180 of 186 changes with fewer faults lost the only win. The six passing transfers all replaced perception and produced two sets of trajectories over validation. For Allocation none qualified and 488 variants faulted on all 20 starts.
+
+On new starts the selected context transfer kept all nine wins and eliminated all 75 faults. Every cleared fault became a miss. The other three choices matched each other exactly across the 512 starts. They kept the same nine wins and cleared 46 faults. No change reproduced a complete winning motion of the original exactly. Context retained all nine insertions three commands earlier. Its perception function advanced after one open-gripper command where the original used four.
+
+\paragraph{Exploratory explanation.} After assessment we checked the public camera fits at reset. All nine wins came among 436 starts with a default estimate. All transfers cleared 46 faults when only the square fit succeeded. On 30 starts with neither estimate the original and the three non-context transfers faulted 29 times each. The context transfer writes a fixed pose when estimates are missing. It ran to the limit on all 30 without inserting. Several other lines changed as well.
+
+\paragraph{Cost and scope.} The 30,760 screen positions and 5,120 fresh assignments used \TransferScreen{} and \TransferTest{} executions respectively after sharing identical programs. The four-worker repeat completed \TransferRepeats{} cases. Of the original records \TransferExact{} matched exactly and \TransferNative{} changed native success. Two recipients cannot support a population comparison. See \fn{recovery/transfer/} for the census, choices, videos and checks.
+
+\clearpage
+\section{Can a single upstream change preserve an insertion?}
+\label{sec:case}
+
+\textbf{Replication of a selected case.} Only two of 48 parents both inserted and faulted on the 64 layouts in Appendix~\ref{sec:subsets}. Draft 201 kept its original code. For draft 170, perception alone from the context revision preserved one insertion and cleared ten faults. We selected this case after seeing those results, then froze the four programs and a pass condition in Git before running them on 2,048 fresh layouts.
+
+\paragraph{What changed?} The original perception function only tried a square opening estimate if it already had a visual target. Without one, the key \fn{target0} could be missing when transport read it on line 151. The replacement tries the square estimate when the key is absent. If the estimate is still unavailable, it stores a pose derived from the face or peg. The function also changes grasp initialization. The \fn{grasp}, \fn{transport} and \fn{place} definitions remain fixed. This is a whole-function intervention. It does not isolate a particular line or prove that a fallback pose is accurate.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{llrrrrrrrrrrrr}
+\toprule
+Panel & Program & Wins & Kept & Exact & Lost & New & Faults & Cleared & Added & Ext. & To win & Miss & Gaps\\
+\midrule
+\CaseResults
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Paired starts.} The earlier and fresh panels have 64 and 2,048 starts per program, respectively. Kept, lost and new count insertions relative to the original on each start. Exact wins match all commands and state hashes. Ext. counts cleared faults that continued the original nonempty motion. To win and Miss partition cleared faults. Gaps count incomplete pairs. Full uses the entire revision. Other changes perception, grasp and placement.
+
+\paragraph{Original discovery.} On earlier start 9 the original and the perception change executed identical sequences of 59 commands and 60 states. The full rewrite inserted after 55 commands. Other lost the win. The perception change continued all ten original failing motions, each time without inserting.
+
+\paragraph{Prespecified decision.} On the fresh panel we require complete paired observations and at least one original win and one original \fn{KeyError} on line 151. The perception change must then have zero controller faults and retain every original win on the identical start. Gains cannot offset losses. We observed \CaseKey{} matching exceptions. \textbf{The primary repair \CaseDecision{}.} The two other changes are descriptive.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Program & Fault rate & 95\% interval & Retention & 95\% interval & Conversion & 95\% interval\\
+\midrule
+\CaseIntervals
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Fresh layouts only.} Wilson intervals are in percent, conditional on the fixed programs and observed starts, with no adjustment for multiple comparisons. The denominators are paired starts for fault rate, original wins for retention and original faults for conversion to insertion. A dash omits a reference contrast or a quantity without eligible trials.
+
+\paragraph{Two gains and a loss.} On starts 754 and 1737 the perception change matched all 31 and 35 original commands, respectively, and every intervening state. It then inserted at commands 51 and 57. On start 1002 it diverged after command 31. Both programs reached the aperture at 44. The original inserted at 47, while the revision missed at the 100-command limit. These were the only starts on which this edit changed success.
+
+\paragraph{Public estimates at reset.} We specified a descriptive check before measuring either panel. All 296 errors occurred without a default opening estimate. Both gains came on the 181 starts with only a square estimate. All 115 starts with neither estimate became misses. Every motion changed on the 272 starts with both estimates, including the lost win. All ten wins on the 1,480 starts with only a default estimate retained their exact trajectories.
+
+\paragraph{Post-result playback.} We measured the four programs on all 311 original faults and wins. On the 294 faults that became misses with perception alone, the closest approach to insertion had a median gap of 110.60 mm and a minimum of 69.98 mm. On the lost win the peg head met both transverse tolerances at its closest step but was 72.70 mm short of depth.
+
+\paragraph{Scope.} This estimates performance on new layouts for one selected case. How often a new model call produces such a repair remains unknown. We recorded \CaseEpisodes{} of 8,192 planned executions. The four-worker repeat completed \CaseRepeat{}, with \CaseExact{} exact matches and \CaseChanged{} changes in native success. See \fn{recovery/confirmation/} for programs, clips, records and checks.
+
+\end{document}
