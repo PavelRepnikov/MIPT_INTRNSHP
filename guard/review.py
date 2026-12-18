@@ -14,7 +14,7 @@ if not __package__:
 
 from guard import check, details, trajectory
 from guard.analysis import MISSING
-from guard.scoring import require
+from guard.scoring import GAP, KNOWN, WIN, require
 from guard.sourcecheck import HERE, compressed, digest, read
 
 
@@ -41,6 +41,34 @@ def inventory(root):
         if p.is_file() and p != listing and "__pycache__" not in p.parts
     }
     require(expected == actual, "review file inventory")
+
+
+def separation(base=HERE):
+    """Check disjoint sources, full seed reserves and realized layouts across experiments."""
+    case = base / "case"
+    fixed = read(case / "registration.json")
+    plan = read(base / "registration.json")["plan"]
+    catalogue = read(base / "catalogue.json")
+    reserved = "recovery/" + str(fixed["slot"])
+    parents, excluded = catalogue["parents"], catalogue["excluded"]
+    blocked = {r["policy"] for r in excluded} | set(fixed["policies"].values())
+    require(
+        fixed["policies"]["parent"] in {r["policy"] for r in excluded}
+        and all(r["family"] == reserved for r in excluded)
+        and all(r["policy"] not in blocked and r["family"] != reserved for r in parents),
+        "reserved fixed family",
+    )
+    seeds = [
+        *fixed["schedule"]["scenes"],
+        *map(int, plan["controls"]),
+        *plan["survey"],
+        *plan["test"],
+    ]
+    require(len(seeds) == len(set(seeds)), "overlapping seed reserves")
+    layouts = [r["layout"] for r in read(base / "panels.json")["data"]["measurements"]]
+    for root in (case, base):
+        layouts.extend(h for h in read(root / "assessment.json")["data"]["layouts"] if h)
+    require(len(layouts) == len(set(layouts)), "overlapping physical layouts")
 
 
 def media(base, summary):
@@ -90,6 +118,32 @@ def media(base, summary):
     return len(groups)
 
 
+FIELDS = ("actions", "state_hashes", "milestones", "reset_sensor_hash", "outcome")
+
+
+def check_change(row):
+    """Derive the native transition from the two outcomes before counting flags."""
+    old, new = row["before"], row["after"]
+    flags = [row[k + "_changed"] for k in FIELDS]
+    same = row["classification"] == "exact"
+    if not new:
+        require(
+            row["classification"] == "missing"
+            and not any([*flags, row["fresh_identity"], row["after_steps"], row["native_changed"]]),
+            "missing repetition",
+        )
+        return
+    require(
+        new in KNOWN - {GAP}
+        and row["classification"] in {"exact", "runtime", "unexplained"}
+        and row["native_changed"] == str((old == WIN) != (new == WIN))
+        and row["outcome_changed"] == str(old != new)
+        and set(flags) <= {"True", "False"}
+        and (not same or ("True" not in flags and row["before_steps"] == row["after_steps"])),
+        "repeated outcome and changes",
+    )
+
+
 def verify_stage(folder, base, stage, summary, rows):
     """Match comparisons to each original run and each first repetition, including duplicates."""
     by_path = {}
@@ -101,6 +155,7 @@ def verify_stage(folder, base, stage, summary, rows):
     path = folder / (stage + ".json.xz")
     packets = compressed(path)
     for r in rows:
+        check_change(r)
         first = by_path.pop(r["original"])
         key = digest([stage, check.SIMULATOR, first["policy"], int(first["scene"])])
         require(
@@ -118,14 +173,26 @@ def verify_stage(folder, base, stage, summary, rows):
             if "pending" in packet:
                 require(packet == {"pending": key} and not r["after"], "charged replay gap")
             else:
-                require(packet["original"] == first["record"], "replay base")
+                require(
+                    packet["original"] == first["record"]
+                    and ("record" in packet) == (r["classification"] != "exact")
+                    and r["after"],
+                    "replay base",
+                )
+                if "record" in packet:
+                    fresh = packet["record"]
+                    require(
+                        digest(fresh) == packet["digest"]
+                        and fresh["episode"]["outcome"] == r["after"]
+                        and len(fresh["episode"]["actions"]) == int(r["after_steps"]),
+                        "changed repetition",
+                    )
         require(
             (r["after"], r["after_steps"], r["fresh_identity"])
             == tuple(unique[key][k] for k in ("after", "after_steps", "fresh_identity"))
             and (r["classification"] == "exact") == (r["original_identity"] == r["fresh_identity"]),
             "repeat consistency",
         )
-    fields = ("actions", "state_hashes", "milestones", "reset_sensor_hash", "outcome")
     require(
         not by_path
         and unique.keys() == packets.keys()
@@ -135,7 +202,7 @@ def verify_stage(folder, base, stage, summary, rows):
         and summary["comparisons"] == len(rows)
         and summary["native_changed"] == sum(r["native_changed"] == "True" for r in rows)
         and summary["changed"]
-        == {k: sum(r[k + "_changed"] == "True" for r in rows) for k in fields}
+        == {k: sum(r[k + "_changed"] == "True" for r in rows) for k in FIELDS}
         and summary["classifications"] == dict(Counter(r["classification"] for r in rows))
         and summary["sha256"] == check.sha(path)
         and summary["timing"] == read(folder / (stage + "-timing.json")),
@@ -200,6 +267,7 @@ def main():
     fixed = verify(HERE / "case")
     print("Fixed skill-preserving recovery", fixed["skill_preserving_recovery"])
     study = verify(HERE, intervals=args.intervals)
+    separation()
     details.verify()
     primary = study["estimates"]["success"]["focused-open"]
     print(

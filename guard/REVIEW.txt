@@ -17,9 +17,11 @@ With NumPy installed, include the two computations of the crossed intervals.
 
 These commands check the file inventory, source and prompt comparisons,
 diagnostic selection, assigned test cases, matched outcomes, exact test,
-motion summaries, playback index and independent repetition counts. No
-model key, simulator, network or GPU is needed. The generated programs and
-reply strings are untrusted evidence. The checks read them only as data.
+motion summaries, playback index and independent repetition counts. They
+check the two experiments for overlap in the reserved seeds, realized
+layout hashes and fixed program family. No model key, simulator, network
+or GPU is needed. The generated programs and reply strings are untrusted
+evidence. The checks read them only as data.
 
 The guard/case folder is one fixed edit on a separate sample of layouts.
 The primary comparison uses a different set of programs in guard. In each
