@@ -1,0 +1,297 @@
+{
+  "receipt": "ba5a42a070a9dfe855ba951339a4fa5373846b8523c2294191135c62b4333a2e",
+  "clips": [
+    {
+      "slot": 1,
+      "index": 118,
+      "scene": 2050628925,
+      "before": "success",
+      "proposed": "success",
+      "available": "default",
+      "name": "kept",
+      "parent": {
+        "file": "kept-parent.mp4",
+        "program": "0001-parent.py.txt",
+        "policy": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "steps": 57,
+        "outcome": "success",
+        "fault": {},
+        "milestones": {
+          "near": 17,
+          "grasped": 20,
+          "lifted": 28,
+          "entered": 46
+        },
+        "record": "0021a49cd6956eddef59dcd30cc45889a4df27f6bc14c883143f9a716a0e105c",
+        "trace": "287ed81e67597f1d982c3b8eda3c2096109ac41f1d0748b15917504c76501f39",
+        "sha256": "161c5c8ef11e8e2d36a66302e54dfd7e6727530582cf17445a1697cf8db4d610"
+      },
+      "context": {
+        "file": "kept-revision.mp4",
+        "program": "0001-context.py.txt",
+        "policy": "candidate:6fd9701513b289167051c94e0a1ae4806e4a57e822fca123a6cc01f141a7785c",
+        "steps": 54,
+        "outcome": "success",
+        "fault": {},
+        "milestones": {
+          "near": 14,
+          "grasped": 17,
+          "lifted": 25,
+          "entered": 43
+        },
+        "record": "599c36771e04cafa0a484a1e3756dc4b61e7606b6cd9d963384abfd652b9cdaa",
+        "trace": "2db7b767a5be0f5c30135009d9f890fe021d0cabd126a49a23e1a4576360279d",
+        "sha256": "055a220e05ddfa3cc82b5217894d92dfdcde3d063061834c8194dd90f59ccee0"
+      },
+      "paired": {
+        "file": "kept.mp4",
+        "sha256": "376035ea020c5887d49e84965d8298dff97d12921f24d64d879281f4bc5cff28",
+        "frames": 78,
+        "end_hold": 20,
+        "fps": 20
+      }
+    },
+    {
+      "slot": 1,
+      "index": 4,
+      "scene": 925010117,
+      "before": "policy_error",
+      "proposed": "truncated",
+      "available": "neither",
+      "name": "fallback",
+      "parent": {
+        "file": "fallback-parent.mp4",
+        "program": "0001-parent.py.txt",
+        "policy": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "steps": 35,
+        "outcome": "policy_error",
+        "fault": {
+          "exception": "TypeError",
+          "line": 165
+        },
+        "milestones": {
+          "near": 16,
+          "grasped": 18,
+          "lifted": 26
+        },
+        "record": "108b28fd537a5c4000e1ead96aaacd50ea4988f7336c15ccd18629cc693bdf09",
+        "trace": "3298d014783212816309cd5680afe9bcf69cfa0b5dd6d47cf36093c8cb5917c4",
+        "sha256": "6cde6a791956ebfb1692b697adf9f90ae6dc3b009291d5690f7a698b615a0cfd"
+      },
+      "context": {
+        "file": "fallback-revision.mp4",
+        "program": "0001-context.py.txt",
+        "policy": "candidate:6fd9701513b289167051c94e0a1ae4806e4a57e822fca123a6cc01f141a7785c",
+        "steps": 100,
+        "outcome": "truncated",
+        "fault": {},
+        "milestones": {
+          "near": 13,
+          "grasped": 15,
+          "lifted": 23
+        },
+        "record": "6954ae86bd6387703bdbab837c8aedbfc0eaaaf99afe368dc633a470e7864f33",
+        "trace": "74b019728e1922fbb1e7b0b61a8fbcde2d5ebaa7e915e72fc991e9c70293e1f5",
+        "sha256": "5c50da73a36d5e98414c4bc3d78f43df6e8433269cfb59a887ec07ac807d4195"
+      },
+      "paired": {
+        "file": "fallback.mp4",
+        "sha256": "80cc7d59ebe101a819b320e53dbfb108d9787c83faf0a0ab1917e93a0e8be3fe",
+        "frames": 121,
+        "end_hold": 20,
+        "fps": 20
+      }
+    }
+  ],
+  "openings": {
+    "parent": {
+      "default": {
+        "truncated": 427,
+        "success": 9
+      },
+      "square_only": {
+        "policy_error": 46
+      },
+      "neither": {
+        "policy_error": 29,
+        "truncated": 1
+      }
+    },
+    "context": {
+      "default": {
+        "truncated": 427,
+        "success": 9
+      },
+      "square_only": {
+        "truncated": 46
+      },
+      "neither": {
+        "truncated": 30
+      }
+    },
+    "ordinary": {
+      "default": {
+        "truncated": 427,
+        "success": 9
+      },
+      "square_only": {
+        "truncated": 46
+      },
+      "neither": {
+        "policy_error": 29,
+        "truncated": 1
+      }
+    }
+  },
+  "motions": {
+    "screen": {
+      "main": {
+        "original": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "distinct_changes": 6,
+        "complete_changes": 6,
+        "distinct_complete_motions": 2,
+        "policies": {
+          "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d": {
+            "name": "policy000",
+            "panel_digest": "be715c454e233db45d4bb7bd878167caa0e363d8ff3346cb5255a48428a3e963",
+            "pairs": 20,
+            "identical": 20,
+            "retained": 1,
+            "same_win_motion": 1
+          },
+          "candidate:6fd9701513b289167051c94e0a1ae4806e4a57e822fca123a6cc01f141a7785c": {
+            "name": "policy195",
+            "panel_digest": "a23929c8baace42385c855bf681166aa673400ab0a6a3dccae37e4ad0427e88c",
+            "pairs": 20,
+            "identical": 0,
+            "retained": 1,
+            "same_win_motion": 0
+          },
+          "candidate:2ca166a2affd0180d4a86313ab4a6926e0a5216391ae41369a6e869e04d4f47b": {
+            "name": "policy316",
+            "panel_digest": "358210d6dca2f133d171d47f321c4b53010dc440d8366de3d55bbdcdf1a2bad1",
+            "pairs": 20,
+            "identical": 0,
+            "retained": 1,
+            "same_win_motion": 0
+          },
+          "candidate:39f3fd44208bf864d9222fa150da72155914a62afd79ada1faefb4bdc9b7f51b": {
+            "name": "policy317",
+            "panel_digest": "358210d6dca2f133d171d47f321c4b53010dc440d8366de3d55bbdcdf1a2bad1",
+            "pairs": 20,
+            "identical": 0,
+            "retained": 1,
+            "same_win_motion": 0
+          },
+          "candidate:fefa898c656896652f4856470d90e660da411f616d5233bddd53d039c7cbaff5": {
+            "name": "policy318",
+            "panel_digest": "358210d6dca2f133d171d47f321c4b53010dc440d8366de3d55bbdcdf1a2bad1",
+            "pairs": 20,
+            "identical": 0,
+            "retained": 1,
+            "same_win_motion": 0
+          },
+          "candidate:a615ba8572da399ba5271c64f368fd9787aed9537f9622b04e15ff110d4a3977": {
+            "name": "policy319",
+            "panel_digest": "358210d6dca2f133d171d47f321c4b53010dc440d8366de3d55bbdcdf1a2bad1",
+            "pairs": 20,
+            "identical": 0,
+            "retained": 1,
+            "same_win_motion": 0
+          },
+          "candidate:6b61c0589fabf14136bc121cc4b53716ff4d0d3f22bd3975e7ab308dd47b29f5": {
+            "name": "policy607",
+            "panel_digest": "a23929c8baace42385c855bf681166aa673400ab0a6a3dccae37e4ad0427e88c",
+            "pairs": 20,
+            "identical": 0,
+            "retained": 1,
+            "same_win_motion": 0
+          }
+        }
+      },
+      "allocation": {
+        "original": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+        "distinct_changes": 0,
+        "complete_changes": 0,
+        "distinct_complete_motions": 0,
+        "policies": {
+          "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde": {
+            "name": "policy000",
+            "panel_digest": "c914637afddfa9b04b828be7d699de7c85b687810f6971cca21af7bfbb317791",
+            "pairs": 20,
+            "identical": 20,
+            "retained": 1,
+            "same_win_motion": 1
+          }
+        }
+      }
+    },
+    "test": {
+      "main": {
+        "original": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+        "distinct_changes": 4,
+        "complete_changes": 4,
+        "distinct_complete_motions": 2,
+        "policies": {
+          "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d": {
+            "name": "policy00",
+            "panel_digest": "faab9aae694ad5e8b74b6d74e5433260e86d118dc87dbee9dc3a9e2a5cd17e50",
+            "pairs": 512,
+            "identical": 512,
+            "retained": 9,
+            "same_win_motion": 9
+          },
+          "candidate:2ca166a2affd0180d4a86313ab4a6926e0a5216391ae41369a6e869e04d4f47b": {
+            "name": "policy03",
+            "panel_digest": "e8f63bf6092a9bbaf40d943bf35109b9fddbfbd16bd2a6f1621546d20c094b16",
+            "pairs": 512,
+            "identical": 0,
+            "retained": 9,
+            "same_win_motion": 0
+          },
+          "candidate:39f3fd44208bf864d9222fa150da72155914a62afd79ada1faefb4bdc9b7f51b": {
+            "name": "policy02",
+            "panel_digest": "e8f63bf6092a9bbaf40d943bf35109b9fddbfbd16bd2a6f1621546d20c094b16",
+            "pairs": 512,
+            "identical": 0,
+            "retained": 9,
+            "same_win_motion": 0
+          },
+          "candidate:fefa898c656896652f4856470d90e660da411f616d5233bddd53d039c7cbaff5": {
+            "name": "policy04",
+            "panel_digest": "e8f63bf6092a9bbaf40d943bf35109b9fddbfbd16bd2a6f1621546d20c094b16",
+            "pairs": 512,
+            "identical": 0,
+            "retained": 9,
+            "same_win_motion": 0
+          },
+          "candidate:6fd9701513b289167051c94e0a1ae4806e4a57e822fca123a6cc01f141a7785c": {
+            "name": "policy01",
+            "panel_digest": "b832b8459be7b10bf6e83ab7b8e33ab7bb211604ffd4cb7e27fd05aafe2bf43d",
+            "pairs": 512,
+            "identical": 0,
+            "retained": 9,
+            "same_win_motion": 0
+          }
+        }
+      },
+      "allocation": {
+        "original": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+        "distinct_changes": 0,
+        "complete_changes": 0,
+        "distinct_complete_motions": 0,
+        "policies": {
+          "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde": {
+            "name": "policy00",
+            "panel_digest": "647973a2fcc4fb32c241ab8062337f8c8c673cab88ea422c7bccd7cef2c2a8f8",
+            "pairs": 512,
+            "identical": 512,
+            "retained": 21,
+            "same_win_motion": 21
+          }
+        }
+      }
+    }
+  },
+  "checksum": "cf07a0968766412fb8d343d0d0a27ff6673f5ce4e07a32aaabca47f3ad0d16be"
+}
