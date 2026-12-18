@@ -36,6 +36,16 @@ In the [original](../../recovery/confirmation/programs/parent.py.txt), line 151 
 
 Steps count executed commands. A miss here used all 100. In both regressions Open reached the aperture but failed the native insertion test.
 
+## Watch the same start under three policies
+
+These are the first examples in the [registered order](../PLAN.md#controls-and-verification). The left, middle and right views show the [original](videos/0170-parent.py.txt), [Open](videos/0170-open.py.txt) and [guarded](videos/0170-guard.py.txt) source respectively. Each frame after reset advances one command until the program stops. A hold label marks a frozen view.
+
+* [Conversion on layout 4,972](videos/0170-4972.mp4) shows both edits reach insertion at command 57 after matching the 28 commands preceding the original fault.
+* [Protected insertion on layout 383](videos/0170-0383.mp4) shows the original and the guarded program insert at command 54. Open uses all 100 commands without inserting.
+* [Cleared error on layout 1](videos/0170-0001.mp4) shows the most common result. The original stops at 79 commands. Both edited versions reach 100 without inserting.
+
+There was no example of an Open gain suppressed by the guard. The [playback index](videos/index.json) records this absence and includes the separate recordings, assigned sources and checksums for all three examples.
+
 ## Uncertainty for these fixed programs
 
 | Quantity | Open, 95% Wilson interval | Guarded, 95% Wilson interval |
