@@ -92,6 +92,7 @@ three original functions intact. PLAN.md gives the pass condition.
 
     python3 -I -S confirmation/check.py
     python3 -I -S confirmation/trajectories.py
+    python3 -I -S confirmation/approach.py
 
 The checker compares the exact source bytes, assignments, reset and motion
 digests and outcomes. Only the fresh results enter its decision. Keep
@@ -102,3 +103,9 @@ The trajectory check selects all starts where the perception edit gained or
 lost an insertion. It verifies all four original execution records on each
 of these starts against the full table and compares commands, physical state
 hashes and the recorded first events. The extract was made after analysis.
+
+The approach check uses all 311 layouts where the original program faulted
+or inserted. For each of the four programs it recomputes distance from the
+peg head to the success region after each command, checks the arrival times
+and verifies the measurements in confirmation/approach/. These coordinates
+were collected by replaying the recorded commands after seeing the results.
