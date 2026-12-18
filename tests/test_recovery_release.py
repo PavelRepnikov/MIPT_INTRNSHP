@@ -50,5 +50,19 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
         assert {k for k in z.namelist() if k.startswith("recovery/subsets/")} == {
             "recovery/subsets/" + name for name in REVIEW
         }
+    from recovery.transfer.release import REVIEW as TRANSFER
+
+    for name in TRANSFER:
+        dest = folder / "transfer" / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(name)
+    (folder / "transfer" / ".env").write_text("private")
+    final = tmp_path / "combined.zip"
+    release.review(final, transfer=True)
+    with zipfile.ZipFile(final) as z:
+        assert {k for k in z.namelist() if k.startswith("recovery/transfer/")} == {
+            "recovery/transfer/" + name for name in TRANSFER
+        }
+        assert "recovery/subsets/registration.json" in z.namelist()
     with pytest.raises(FileExistsError):
         release.review(a)
