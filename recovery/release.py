@@ -15,7 +15,19 @@ from experiments import records
 from report import release, standalone
 from search import logs
 
-from . import changes, check, collect, evidence, export, locations, movies, rawcheck, replay, view
+from . import (
+    changes,
+    check,
+    collect,
+    evidence,
+    export,
+    geometry,
+    locations,
+    movies,
+    rawcheck,
+    replay,
+    view,
+)
 from . import protocol as p
 from .observations import Study
 from .protocol import require
@@ -160,7 +172,8 @@ def full():
     export.build(study, verify=True)
     print("Tables reconstructed", flush=True)
     replay.verify(study)
-    print("Reruns checked", flush=True)
+    geometry.build(study, verify=True)
+    print("Reruns and post-result geometry checked", flush=True)
     movies.verify(study)
     view.build(verify=True)
     print("Clips and viewer checked", flush=True)
@@ -191,6 +204,7 @@ def review(path, *, subsets=False):
         from .subsets.release import REVIEW
 
         names.extend("subsets/" + name for name in REVIEW)
+        names.extend("geometry/" + name for name in ("summary.json", "episodes.csv", "pairs.csv"))
     with zipfile.ZipFile(path, "x") as archive:
         for name in names:
             src = HERE / name
