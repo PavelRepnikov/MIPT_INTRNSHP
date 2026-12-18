@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; img-src data:; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Where should a robot repair run?</title>
+<style>
+:root{
+ color-scheme:light;--bg:#f8f8f4;--ink:#172e3b;--muted:#49616d;--line:#c8d2d3;--faint:#e8edeb;
+ --paper:#fff;--green:#006654;--leaf:#d8f1e7;--rust:#993c1e;--clay:#fae3d8;--blue:#145c85;--sky:#e5f1f8;
+ --serif:Georgia,"DejaVu Serif",serif;--mono:"SFMono-Regular",Consolas,"DejaVu Sans Mono",monospace
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#12212a;--ink:#eff5f5;--muted:#b3c9ce;--line:#3d525d;--faint:#243844;
+ --paper:#172a34;--green:#89e9ca;--leaf:#113f38;--rust:#ffb696;--clay:#4a2d24;--blue:#93cdf4;--sky:#173b55}
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.53 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+button,input,select{font:inherit;color:inherit;background:var(--paper);min-height:42px;border:1px solid var(--line);border-radius:5px;padding:7px 12px;margin:0;max-width:100%}
+input{width:7em}
+select{padding-right:8px;min-width:0}
+button,select,summary{cursor:pointer}
+button:hover,a:hover,summary:hover{color:var(--green)}
+button:disabled,select:disabled{opacity:.59;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+summary{font-weight:620;color:var(--blue);padding:10px 0}
+summary::marker{font-size:.86em}
+h1,h2,h3,p{margin:0}
+p+p{margin-top:.7em}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(36px,4.3vw,60px)}
+h2{font-size:clamp(28px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:1.15rem;font-weight:625;margin:4px 0 8px;line-height:1.27}
+main,header,footer{width:min(1120px,93%);margin:0 auto}
+main>*{min-width:0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding:18px 0 15px;border-bottom:1px solid var(--line)}
+nav,.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;min-width:0}
+nav{column-gap:20px;font-size:.925rem;font-weight:550}
+footer{padding:25px 0 70px;border-top:1px solid var(--line)}
+section{padding:36px 0 44px;border-top:1px solid var(--line);scroll-margin-top:10px}
+section:first-child{border-top:none;padding-top:29px}
+section p{max-width:83ch}
+.brand,.overline{font:600 .79rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--green)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{height:28px;width:32px}
+.overline{display:block;margin:0 0 8px}
+.muted,.foot,small{color:var(--muted)}
+small,.foot{font-size:.893rem;line-height:1.5}
+.foot{margin-top:11px}
+.lead{font:1.22rem/1.48 var(--serif);max-width:67ch;letter-spacing:-.01em}
+.switch{margin:24px 0 10px}
+.switch button{font-weight:570;min-height:46px;padding:8px 17px}
+#design{max-width:none;color:var(--muted)}
+.headline{margin:24px 0 17px;display:grid;grid-template-columns:1.5fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:22px 0;gap:30px}
+#verdict{font-size:clamp(22px,2.4vw,29px);line-height:1.3}
+#effect{font:500 clamp(31px,3.1vw,43px)/1.16 var(--serif);letter-spacing:-.025em;display:block;margin:5px 0}
+#stat{padding-left:25px;border-left:1px solid var(--line)}
+.positive{color:var(--green)}.negative{color:var(--rust)}
+.tablewrap{overflow-x:auto;margin:15px 0 5px}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+td,th{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{font-weight:570;font-size:.87rem;background:var(--faint);line-height:1.3;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+tbody th{font-weight:640}
+tbody th small{display:block;font-weight:420;font-size:.84rem;margin-top:3px}
+tbody tr:hover{background:var(--faint)}
+.primary{background:var(--leaf)}
+.num{font-family:var(--mono);font-size:.95em}
+.breakdown{padding:16px 0 0}
+#counts td strong{font-size:1.05rem}
+#counts td:first-of-type{white-space:nowrap}
+#bridge strong{font-weight:600}
+#samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;margin:18px 0}
+#samples button{display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:42px}
+#samples .n{font:500 .88rem var(--mono)}
+.spark{display:flex;flex:1;align-items:center;justify-content:flex-end;min-width:36px;height:20px;position:relative}
+.spark:before{content:"";position:absolute;left:50%;top:1px;height:18px;width:1px;background:var(--muted);opacity:.7}
+.spark i{background:var(--green);height:8px;position:absolute;left:50%;min-width:2px}
+.spark .loss{left:auto;right:50%;background:var(--rust)}
+#samples [aria-pressed=true] .spark i,#samples [aria-pressed=true] .spark:before{background:var(--bg)}
+#samples [aria-pressed=true] .n{color:var(--bg)}
+label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.94rem;font-weight:570}
+label>*{font-weight:440}
+.slab{border:1px solid var(--line);background:var(--paper);padding:20px;margin-top:18px}
+#cohort{margin-top:25px}
+.pill{display:inline-block;font-size:.83rem;font-weight:640;background:var(--faint);color:var(--muted);padding:3px 8px;border-radius:4px;line-height:1.35}
+.win{background:var(--leaf);color:var(--green)}.fault{background:var(--clay);color:var(--rust)}.active{background:var(--sky);color:var(--blue)}
+#current,#log-title{overflow-wrap:anywhere}
+.readout{padding:19px 0 0}
+.separator{margin:20px 0;border:0;border-top:1px solid var(--line)}
+.controlrow{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:16px 0}
+.controlrow>*{min-width:0}
+.controlrow label{min-width:0}
+video{background:#102433;display:block;width:100%;aspect-ratio:3;margin:10px 0 15px;border-radius:4px}
+#raw{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+#raw a{font-size:.92rem}
+#available{margin:8px 0}
+#source{padding:21px 0}
+pre{margin:12px 0 0;overflow:auto;max-height:34rem;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);padding:17px;font:13px/1.6 var(--mono);tab-size:4}
+pre span{display:block;min-height:1.6em}
+pre .add{background:var(--leaf);color:var(--green)}
+pre .remove{background:var(--clay);color:var(--rust)}
+#challenge{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;margin-top:12px}
+#challenge-table td,#challenge-table th{padding:9px 5px}
+#challenge-table button{padding:3px 9px;min-height:36px}
+#challenge-table .pill{font-size:.81rem;padding:3px 6px}
+#challenge-table tr.selected{background:var(--sky)}
+.cameras{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
+.cameras img{width:100%;height:auto;display:block;background:var(--faint)}
+.cameras figure{margin:0}
+figcaption{font-size:.86rem;color:var(--muted);padding:6px 0}
+#limits{margin-top:22px}
+@media(max-width:870px){
+ #challenge,.headline{grid-template-columns:1fr;gap:14px}
+ #stat{border-left:0;padding:0;display:grid;gap:3px;grid-template-columns:1fr 1.7fr;align-items:center}
+ #stat .overline{grid-column:1/-1;margin:0}
+ #challenge{grid-template-columns:minmax(0,1fr)}
+ #frames{max-width:540px}
+ .slab{padding:14px}
+ #counts small{max-width:25ch}
+ td,th{padding:10px 7px}
+}
+@media(max-width:680px){
+ body{font-size:15px}
+ section,section:first-child{padding:25px 0 32px}
+ header{gap:14px}
+ nav{gap:8px 14px}
+ #stat{display:block}
+ #samples{grid-template-columns:1fr 1fr}
+ #samples button{padding:5px 8px;gap:4px}
+ input,select{font-size:16px}
+ .switch{gap:5px}.switch button{padding:7px 11px;font-size:14px}
+ .slab{padding:12px}
+ .wide thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(100%)}
+ .wide,.wide tbody,.wide th,.wide td,.wide tr{display:block}
+ .wide tr{padding:10px 8px;border-bottom:1px solid var(--line)}
+ .wide td,.wide tbody th{display:flex;align-items:baseline;gap:14px;justify-content:space-between;border:0;line-height:1.4;padding:3px 4px;overflow-wrap:anywhere}
+ .wide td::before{content:attr(data-col);font-size:.85rem;color:var(--muted);font-weight:450;text-align:left}
+ .wide th:first-child{display:block;text-align:left}
+ .wide th small,#counts small{display:inline;margin-left:8px}
+ .lead{font-size:1.1rem}
+ #challenge-table button{min-height:42px;min-width:40px}
+ #challenge-table th,#challenge-table td{padding:8px 3px}
+ #challenge-table .pill{font-size:.75rem;padding:3px}
+ #challenge-table thead th{font-size:.76rem}
+ button,summary,a,select,input{min-height:44px}
+ a{display:inline-flex;align-items:center}
+ #challenge{gap:6px}
+}
+@media(max-width:410px){
+ header nav{display:grid;grid-template-columns:repeat(5,auto);width:100%;gap:3px;justify-content:space-between;font-size:.81rem}
+ .brand{font-size:.7rem;letter-spacing:.03em}
+ #challenge-table thead th{font-size:.69rem}
+ #challenge-table th,#challenge-table td{padding:7px 2px}
+ #challenge-table .pill{font-size:.7rem;padding:3px 1px}
+ #challenge-table .pill.win{font-weight:550}
+ #challenge-table table{table-layout:fixed}
+ #challenge-table th:first-child{width:44px}
+ #challenge-table span{overflow-wrap:anywhere}
+ #samples button{font-size:.87rem}
+ .switch button{flex:1}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg aria-hidden="true" viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="2.3">
+   <path d="M1 11h20v6H1z" fill="currentColor"/><path d="M16 6V2h17v24H16v-4M25 9h3v10h-3"/>
+  </svg>
+  Robot programs · Peg insertion
+ </div>
+ <nav aria-label="Study sections">
+  <a href="#outcomes">Results</a><a href="#examples">Replays</a><a href="#inspect">Programs</a><a href="#edits">Edits</a><a href="branch.pdf">Paper</a>
+ </nav>
+</header>
+<main>
+<section id="outcomes">
+ <h1>Where should a robot repair run?</h1>
+ <div class="controls switch" id="switch" role="group" aria-label="Experiment">
+  <button type="button" data-part="main" aria-pressed="true">New proposals</button>
+  <button type="button" data-part="case" aria-pressed="false">One fixed edit</button>
+ </div>
+ <p id="design"></p>
+ <div class="headline" aria-live="polite">
+  <div><h2 id="verdict"></h2><p id="finding"></p></div>
+  <div id="stat"><span class="overline" id="effect-name"></span><strong id="effect"></strong><small id="range"></small></div>
+ </div>
+ <div class="row"><h3>Native results</h3><label>Initial default target<select id="coverage"><option value="all">All layouts</option><option value="present">Present</option><option value="missing">Missing</option></select></label></div>
+ <p class="muted" id="denom"></p>
+ <div id="counts" class="tablewrap"></div>
+ <p id="caution" class="foot"></p>
+ <details class="breakdown" id="bridge"><summary>Separate dispatch, selection and prompting</summary>
+  <p>Post places the Open winner behind the guard. Wrapped selects again among guarded versions of those same four replies. Focused changes the instruction under the same restriction. These follow-up comparisons use the same parent programs and layouts.</p>
+  <div id="components" class="tablewrap"></div><p class="foot" id="sensitivity"></p>
+ </details>
+ <details><summary>Search budget and independent checks</summary><p id="budget"></p><p id="checks"></p>
+  <div id="progress" class="tablewrap"></div><p id="curve-note" class="foot"></p>
+ </details>
+</section>
+<section id="examples">
+ <span class="overline">Recorded actions</span>
+ <h2>One start, three programs</h2>
+ <p id="available"></p>
+ <div id="movies">
+  <div class="controlrow"><label>First example<select id="example"></select></label><button id="inspect-clip" type="button">Inspect this layout ↓</button></div>
+  <video id="film" controls muted playsinline preload="metadata" aria-label="Command-aligned comparison"></video>
+  <div id="caption" aria-live="polite" class="lead"></div>
+  <p class="foot">The cameras at right in each panel are the base and wrist views. The large view is for the observer. Each frame advances one command until the marked hold. Open any individual recording below.</p>
+  <div id="raw"></div>
+ </div>
+</section>
+<section id="inspect">
+ <span class="overline">All assessment starts</span>
+ <h2>Inspect the outcomes</h2>
+ <div id="parents">
+  <p>Select a parent. Each bar shows the net change in insertions for Focused versus Open on the full panel, with gains to the right of zero and losses to the left. Programs appear in the frozen assessment order.</p>
+  <div id="samples" class="controls" role="group" aria-label="Parent program"></div>
+ </div>
+ <div class="row">
+  <h3 id="current"></h3><a href="#edits">Read this edit ↓</a>
+ </div>
+ <p id="slot-effect" class="muted"></p>
+ <div class="slab">
+  <div class="controlrow">
+   <label>Show<select id="filter">
+    <option value="wins">Any insertion</option>
+    <option value="changed">Insertion changed</option>
+    <option value="exception">Original fault</option>
+    <option value="saved">Original fault became a win</option>
+    <option value="all">All starts</option>
+   </select></label>
+   <div class="controls">
+    <button id="prev" aria-label="Previous matching start">←</button>
+    <output id="place"></output>
+    <button id="next" aria-label="Next matching start">→</button>
+   </div>
+   <form id="jump" class="controls"><label>Layout<input id="number" type="number" min="1" step="1" required></label><button>Go</button></form>
+  </div>
+  <div class="readout" aria-live="polite">
+   <h3 id="log-title"></h3>
+   <p id="route"></p>
+  </div>
+  <div id="log" class="tablewrap"></div>
+  <p id="log-note" class="foot">Motion compares actions, state hashes and final outcome with the original. The gap is the closest peg-head distance to the simulator’s success region. It is measured after execution on all original faults and wins, plus misses where some method inserted.</p>
+ </div>
+</section>
+<section id="edits">
+ <span class="overline">Model output and selection</span>
+ <h2 id="code-title"></h2>
+ <p id="choice"></p>
+ <div id="live">
+  <div id="cohort" class="row">
+   <h3>Eight diagnostic starts</h3>
+   <label>Pair<select id="round"></select></label>
+  </div>
+  <p>Each row is shared. Only the original program’s public feedback went into the paired requests. Select a row to inspect the reset images. The starred row was the historical insertion.</p>
+  <div id="challenge">
+   <div><div class="tablewrap" id="challenge-table"></div><p class="foot" id="proposed"></p></div>
+   <div id="frames"><div class="cameras">
+    <figure><img alt="Base camera at reset" id="base"><figcaption>Base camera</figcaption></figure>
+    <figure><img alt="Wrist camera at reset" id="hand"><figcaption>Wrist camera</figcaption></figure>
+   </div><p id="observation" class="foot" aria-live="polite"></p></div>
+  </div>
+ </div>
+ <div id="source">
+  <div class="row">
+   <label id="arm-label">Reply<select id="arm"><option value="open">Open</option><option value="focused">Focused</option></select></label>
+   <label>View<select id="view"></select></label>
+  </div>
+  <p class="foot" id="code-note"></p>
+  <pre id="snippet" aria-label="Selected source or prompt"></pre>
+ </div>
+</section>
+</main>
+<footer><span class="muted">ManiSkill3 · PegInsertionSide-v1</span><nav aria-label="Evidence"><a href="PLAN.md">Plan</a><a href="branch.pdf">Research paper</a><a href="REPRODUCTION.md">Verification</a><a href="#outcomes">Back to results ↑</a></nav></footer>
+<script id="data" type="application/json">__EVIDENCE_JSON__</script>
+<script>
+"use strict"
+
+const $ = id=>document.getElementById(id)
+const data=JSON.parse($("data").textContent)
+const titles={parent:"Original",open:"Open",post:"Post",wrapped:"Wrapped",focused:"Focused",guard:"Guarded"}
+const descriptions={parent:"Unmodified source",open:"Edit on every start",post:"Guard the Open choice",wrapped:"Select guarded Open replies",focused:"Request and select guarded edits",guard:"Same edit, missing targets only"}
+const outcomes={S:"Inserted",T:"Miss",L:"Miss",E:"Miss",P:"Timeout",F:"Fault",I:"Invalid", "?":"Unknown","-":"Unused"}
+const gates={adopt:"eligible",lost_success:"lost a win",no_reduction:"didn’t reduce faults",unavailable:"unavailable"}
+const reasons={recovery:"Fault to insertion",protected:"Original win protected",blocked:"New Open win missed",miss:"Fault to miss",lost:"Lost original win"}
+const conditions={both:"Both estimates present",default:"Default estimate only",square:"Square estimate only",neither:"Neither estimate present"}
+const fmt=n=>n.toLocaleString("en-US")
+const signed=(n,d=0)=>(n>0?"+":n<0?"−":"")+Math.abs(n).toFixed(d)
+const percentage=(x,n)=>n?(100*x/n).toFixed(2)+"%":"—"
+const present=x=>x==="both"||x==="default"
+const fault=x=>["F","P","I"].includes(x)
+const fixed=()=>part==="case"
+const label=(s,n)=>s+(n===1?"":"s")
+const count=(x,c)=>Array.from(x).filter(t=>t===c).length
+const wins=x=>count(x.outcomes,"S")
+const ci=x=>x?"["+signed(x[0],3)+", "+signed(x[1],3)+"]":"no variation in the resamples"
+const pvalue=p=>p<0.0001?p.toPrecision(3):p.toFixed(4)
+function put(id,v){$(id).textContent=v}
+function el(tag,txt,cls){
+ const a=document.createElement(tag)
+ if(txt!=null)a.textContent=txt
+ if(cls)a.className=cls
+ return a
+}
+function table(id,heads,rows,emphasis=-1,wide=true){
+ const t=el("table",null,wide?"wide":"")
+ const head=t.createTHead().insertRow()
+ heads.forEach(h=>{const c=el("th",h);c.scope="col";head.append(c)})
+ const body=t.createTBody()
+ rows.forEach((cols,i)=>{
+  const row=body.insertRow()
+  if(i===emphasis)row.classList.add("primary")
+  cols.forEach((item,j)=>{
+   const c=el(j?"td":"th")
+   if(j)c.dataset.col=heads[j]
+   else c.scope="row"
+   c.append(item)
+   row.append(c)
+  })
+ })
+ $(id).replaceChildren(t)
+}
+function select(id,options,current){
+ const node=$(id)
+ node.replaceChildren(...options.map(([k,v])=>new Option(v,k)))
+ if(options.some(([k,v])=>String(k)===String(current))) node.value=current
+}
+function badge(c){
+ return el("span",outcomes[c],"pill "+(c==="S"?"win":fault(c)?"fault":""))
+}
+const query=new URLSearchParams(location.search)
+let part=query.get("study")==="case"?"case":"main", study, group, at=0, indices=[], challengeIndex=0, clipIndex=0
+function url(anchor){
+ const q=new URLSearchParams({study:part,slot:group.slot,layout:at+1,clip:clipIndex+1})
+ if(!fixed()){
+  q.set("round",$("round").value)
+  q.set("arm",$("arm").value)
+ }
+ try{history.replaceState(null,"","?"+q+(anchor?"#"+anchor:location.hash))}catch(e){/* Read-only local browser */ }
+}
+function head(){
+ const r=study.summary, p=r.programs, n=study.scenes.length
+ if(fixed()){
+  const a=p.parent,b=p.open,g=p.guard,t=r.routing
+  put("design","Draft 170 · One previously generated perception change, with and without a guard, on "+fmt(n)+" fresh layouts. No new model calls.")
+  put("verdict",r.skill_preserving_recovery==null?"The fixed case cannot be assessed.":r.skill_preserving_recovery?"The guarded edit met all recovery criteria.":"The guarded edit fell short of full recovery.")
+  put("finding","The guard kept "+g.kept+" of "+a.wins+" original insertions, "+g.exact_wins+" with identical motion. It prevented "+t.prevented_loss+" of "+b.lost+" Open losses and blocked "+t.blocked_gain+" of "+b.gained+" Open gains.")
+  put("effect-name","Original faults converted to wins")
+  put("effect",fmt(g.fault_to_win)+" / "+fmt(g.original_faults))
+  put("range",fmt(g.faults)+" guarded faults. "+fmt(t.matched_original+t.matched_edited)+" of "+fmt(n)+" runs matched the assigned branch. This is one program, with no significance test.")
+ }else{
+  const e=r.estimates,f=e.success["focused-open"],d=r.transitions["focused-open"]
+  put("design","DeepSeek received up to four requests per instruction for each of "+e.parents+" programs. Open uses an edit everywhere. Focused may change behavior only if the initial camera estimate of the target is missing.")
+  put("verdict",p.focused.wins+" Focused and "+p.open.wins+" Open insertions in "+fmt(f.positions)+" attempts each")
+  put("finding","Comparing the same starts, Focused gained "+d.gain+" and lost "+d.loss+" insertions relative to Open. "+f.positive+" programs improved, "+f.negative+" declined and "+f.ties+" tied. The observed difference "+(f.observed_half_point?"reached":"fell below")+" the planned +0.50 point threshold.")
+  put("effect-name","Focused minus Open")
+  put("effect",signed(f.effect_pp,3)+" pp")
+  put("range","95% descriptive interval in percentage points "+ci(f.crossed_95_pp)+". Exact two-sided p = "+pvalue(f.randomization.p)+".")
+  const bridge=["post-open","wrapped-post","focused-wrapped"].map((k,i)=>{
+   const a=e.success[k],v=r.transitions[k]
+   return [[ "Post − Open","Wrapped − Post","Focused − Wrapped"][i],signed(v.gain)+" / −"+v.loss,signed(a.effect_pp,3),ci(a.crossed_95_pp)]
+  })
+  table("components",["Contrast","Gains / losses","Change (pp)","95% interval (pp)"],bridge)
+  const s=f.sensitivity,lo=s.families[s.largest_absolute_contribution]
+  const omit=lo.omitting_pp==null?"undefined":signed(lo.omitting_pp,3)+" points"
+  put("sensitivity","The primary estimate weights parents equally. Equal weighting of the "+e.families+" source families gives "+signed(s.equal_family_pp,3)+" points. Omitting the family with the largest absolute contribution ("+s.largest_absolute_contribution+") gives "+omit+".")
+ }
+ $("bridge").hidden=fixed()
+ $("parents").hidden=fixed()
+ $("live").hidden=fixed()
+ $("arm-label").hidden=fixed()
+ for(const b of $("switch").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.part===part)
+ $("coverage").value="all"
+ results()
+ costs()
+}
+function results(){
+ const r=study.summary, basis=$("coverage").value
+ const all=basis==="all"
+ const strata=Object.keys(r.strata).filter(t=>all||present(t)===(basis==="present"))
+ const total=(k,f)=>all?r.programs[k][f]:strata.reduce((a,t)=>a+r.strata[t][k][f],0)
+ const denom=total("parent","assigned"),num=denom/study.groups.length
+ put("denom",fmt(num)+" layouts × "+study.groups.length+" "+label("program",study.groups.length)+" per row. Gains and losses compare each method with Original.")
+ const rows=study.roles.map(k=>{
+  const first=el("span",titles[k])
+  first.append(el("small",descriptions[k]))
+  const n=total(k,"wins")
+  return [first,el("strong",fmt(n)),percentage(n,denom),fmt(total(k,"faults")),
+   k==="parent"?"—":el("span","+"+fmt(total(k,"gained")),total(k,"gained")?"positive":""),
+   k==="parent"?"—":el("span","−"+fmt(total(k,"lost")),total(k,"lost")?"negative":""),
+   k==="parent"?"—":fmt(total(k,"fault_to_win"))]
+ })
+ table("counts",["Policy","Insertions","Rate","Faults","Gains","Losses","Fault to win"],rows,rows.length-1)
+ const gaps=study.roles.reduce((a,k)=>a+total(k,"incomplete"),0)
+ put("caution", (all?"Routing depends only on the default estimate at reset. The square fit is available to the controllers.":basis==="present"?"Guarded programs must keep the original motion here.":"This is where guarded edits can change the motion.")+" "+(gaps?"Some pairs are incomplete. See the full unknown-outcome bounds in the paper.":"All pairs in this view are observed.")+" The headline always uses all layouts.")
+}
+function costs(){
+ const w=study.work,r=study.summary,dup=w.test.positions-w.test.assigned
+ const repeats=Object.values(study.repeat)
+ const rerun=repeats.reduce((a,s)=>a+s.executions_completed,0), exact=repeats.reduce((a,s)=>a+(s.classifications.exact||0),0)
+ const hours=Object.values(w).reduce((a,s)=>a+s.timing.active_s,0)/3600
+ const opening=fixed()?"No additional prompts.":fmt(w.survey.reset_attempts)+" survey resets and "+fmt(w.parents.observed)+" parent trials. "+fmt(r.calls.open.usage.calls+r.calls.focused.usage.calls)+" model calls and "+fmt(w.repairs.observed)+" revision trials."
+ put("budget",opening+" "+fmt(w.test.observed)+" physical assessment runs. "+fmt(dup)+" assigned positions shared a run with another method. Total active collection time was "+hours.toFixed(2)+" hours.")
+ put("checks",fmt(rerun)+" distinct four-worker repetitions produced "+fmt(exact)+" exact matches against "+fmt(repeats.reduce((a,s)=>a+s.comparisons,0))+" original recordings. Matching requires the same commands, simulator states and delivered reset image. Processing time can differ.")
+ $("progress").hidden=fixed()
+ $("curve-note").hidden=fixed()
+ if(!fixed()){
+  const d=data.progress.main.curve
+  const by=(rule,k)=>d.find(r=>r.rule===rule&&r.opportunities===k)
+  const cells=[0,1,2,3,4].map(k=>[k,...["open","wrapped","focused"].map(rule=>{
+   const r=by(rule,k)
+   return r.wins+" / "+r.faults
+  })])
+  table("progress",["Proposals per rule","Open","Wrapped","Focused"],cells)
+  put("curve-note","Each cell gives diagnostic wins / faults after selection at that point. These eight-start panels were used to choose the program. They cannot establish generalization. Open and Wrapped share their replies.")
+ }
+}
+function examples(){
+ const picks=study.summary.examples,clips=study.videos
+ const absent=Object.keys(picks).filter(k=>!picks[k]).map(k=>reasons[k])
+ put("available",absent.length?"No eligible example for "+absent.join(" or ").toLowerCase()+".":"Each clip is the first example of its kind in the registered order.")
+ $("movies").hidden=!clips.length
+ if(!clips.length)return
+ select("example",clips.map((r,i)=>[i,r.categories.map(k=>reasons[k]).join(" + ")]),clipIndex)
+ movie()
+}
+function movie(){
+ clipIndex=Number($("example").value)
+ const r=study.videos[clipIndex],prefix=fixed()?"case/videos/":"videos/"
+ const film=$("film")
+ film.pause()
+ film.src=prefix+r.grid.file
+ film.load()
+ const items=r.grid.roles.map(k=>titles[k]+" — "+outcomesFor(r.programs[k]))
+ put("caption","Program "+r.slot+" · Layout "+r.index+" · "+conditions[r.stratum]+". "+items.join(". ")+".")
+ $("raw").replaceChildren(...study.roles.filter(k=>r.programs[k]).map(k=>{
+  const a=el("a",titles[k]+" · "+r.programs[k].steps+" commands")
+  a.href=prefix+r.programs[k].file
+  return a
+ }))
+}
+function outcomesFor(item){
+ if(item.outcome==="success")return "inserted"
+ if(item.fault?.exception)return item.fault.exception+" on line "+item.fault.line
+ return item.outcome==="truncated"?"miss":item.outcome.replaceAll("_"," ")
+}
+
+function samples(){
+ const host=$("samples")
+ host.replaceChildren()
+ if(fixed())return
+ const values=study.groups.map(g=>wins(g.roles.focused)-wins(g.roles.open)),max=Math.max(1,...values.map(Math.abs))
+ study.groups.forEach((g,j)=>{
+  const v=values[j], b=el("button"),scale=el("span",null,"spark"),bar=el("i",null,v<0?"loss":"")
+  b.dataset.slot=g.slot
+  b.setAttribute("aria-label","Program "+g.slot+", "+signed(v)+" net insertions")
+  if(v){
+   bar.style.width=48*Math.abs(v)/max+"%"
+   scale.append(bar)
+  }
+  b.append(el("span","Nº "+g.slot),scale,el("span",signed(v),"n "+(v<0?"negative":v?"positive":"")))
+  b.onclick=()=>{choose(g);url("inspect")}
+  host.append(b)
+ })
+}
+function choose(next,layout,initial=false){
+ group=next
+ const k=fixed()?"guard":"focused"
+ for(const b of $("samples").querySelectorAll("button"))b.setAttribute("aria-pressed",Number(b.dataset.slot)===group.slot)
+ put("current","Program "+group.slot+" · "+group.family)
+ const s=group.roles, n=study.scenes.length
+ put("slot-effect","On "+fmt(n)+" layouts, Original inserted "+wins(s.parent)+" times, Open "+wins(s.open)+" and "+titles[k]+" "+wins(s[k])+".")
+ $("number").max=n
+ $("filter").value=layout?"all":"wins"
+ positions(layout?layout-1:0,true)
+ put("code-title",fixed()?"The archived perception change":"Program "+group.slot+" · Four request pairs")
+ if(fixed()){
+  put("choice","Open and Guarded use the same proposed perception function. Guarded keeps the original when the camera supplies a default target.")
+  select("view",[["diff","Perception changes"],["reply","Edited function"],["source","Original program"],["guard","Assembled guard"]])
+ }else{
+  const c=group.choices
+  put("choice",Object.keys(c).map(k=>titles[k]+(c[k]?" selected round "+c[k]:" kept the original")).join(". ")+". Post uses the Open decision.")
+  const round=initial?Number(query.get("round")):0
+  select("round",[1,2,3,4].map(i=>[i,"Round "+i]),round||c.focused||c.open||1)
+  $("arm").value=initial&&query.get("arm")==="open"?"open":"focused"
+  select("view",[["diff","Perception changes"],["reply","Unedited reply"],["source","Original program"],["prompt","Request messages"]])
+  challengeIndex=Math.max(0,group.challenge.findIndex(r=>fault(r.value)&&!present(study.pictures[r.scene].tag)))
+  challenge()
+ }
+ code()
+}
+function positions(start=0,allowFallback=false){
+ const kind=$("filter").value,s=group.roles
+ indices=[]
+ for(let i=0;i<study.scenes.length;i++){
+  const vals=study.roles.map(k=>s[k].outcomes[i]),won=vals.includes("S")
+  const isMatch=kind==="all"||(kind==="wins"&&won)||(kind==="changed"&&won&&vals.some(v=>!["S","?"].includes(v)))||
+   (kind==="exception"&&fault(vals[0]))||(kind==="saved"&&fault(vals[0])&&won)
+  if(isMatch)indices.push(i)
+ }
+ if(!indices.length&&allowFallback){
+  $("filter").value="all"
+  return positions(start)
+ }
+ at=indices.includes(start)?start:indices[0]??0
+ showLayout()
+}
+function showLayout(){
+ const index=indices.indexOf(at)
+ $("prev").disabled=index<=0
+ $("next").disabled=index<0||index>=indices.length-1
+ put("place",index<0?"0 matches":fmt(index+1)+" of "+fmt(indices.length))
+ $("number").value=at+1
+ $("log-note").hidden=!indices.length
+ if(!indices.length){
+  put("log-title","No matching layouts for this program.")
+  put("route","Choose another group of starts or go to a layout by number.")
+  $("log").replaceChildren()
+  return
+ }
+ const tag=study.tags[at], scene=study.scenes[at]
+ put("log-title","Layout "+(at+1)+" · Scene "+scene)
+ put("route",!tag?"No delivered reset was recorded.":conditions[tag]+". "+(present(tag)?"The guard keeps the original perception function.":"The guard allows the proposed perception function."))
+ const cells=study.roles.map(k=>{
+  const seq=group.roles[k],c=seq.outcomes[at]
+  const source=el("span",titles[k])
+  const same=seq.source==="parent"
+  if(!fixed()&&k!=="parent")source.append(el("small",same?"Kept original":titles[seq.source.slice(0,-1)]+" "+seq.source.slice(-1)))
+  const location=seq.errors[at+1], missing=seq.nearest[at+1]
+  const outcome=badge(c)
+  if(location)outcome.textContent=location[0]+(location[1]?" · "+location[1]:"")
+  return [source,outcome,seq.steps[at]??"—",k==="parent"?"Reference":
+   ({"=":same?"Shared":"Identical","+":"Continued","!":"Changed","?":"Unknown"})[seq.motion[at]],
+   missing==null?"—":missing>0&&missing<0.01?"<0.01":missing.toFixed(2)]
+ })
+ table("log",["Policy","Outcome","Commands","Motion","Gap (mm)"],cells)
+}
+function attempt(arm){
+ return group.attempts.find(a=>a.arm===arm&&a.round===Number($("round").value))
+}
+function challenge(){
+ const c={...attempt("open").candidates,...attempt("focused").candidates},order=["open","wrapped","focused"]
+ const rows=group.challenge.map((r,j)=>{
+  const b=el("button",String(j+1)+(r.scene===group.control?"*":""))
+  b.setAttribute("aria-label","Show images from diagnostic "+(j+1))
+  b.setAttribute("aria-pressed",j===challengeIndex)
+  b.onclick=()=>{challengeIndex=j;updateFrames()}
+  return [b,badge(r.value),...order.map(k=>badge(c[k].outcomes[j]))]
+ })
+ table("challenge-table",["Start","Original","Open","Wrapped","Focused"],rows,-1,false)
+ put("proposed",order.map(k=>titles[k]+" "+(c[k].picked?"selected":gates[c[k].gate])).join(" · ")+".")
+ updateFrames()
+}
+function updateFrames(){
+ const r=group.challenge[challengeIndex], frame=study.pictures[r.scene]
+ Array.from($("challenge-table").querySelectorAll("tbody tr")).forEach((row,i)=>{
+  row.querySelector("button").setAttribute("aria-pressed",i===challengeIndex)
+  row.classList.toggle("selected",i===challengeIndex)
+ })
+ $("base").src=frame.images[0];$("hand").src=frame.images[1]
+ put("observation","Start "+(challengeIndex+1)+" · Scene "+r.scene+" · "+conditions[frame.tag]+". "+(r.exception?r.exception+" on line "+r.line+".":"Original result — "+outcomes[r.value].toLowerCase()+"."))
+}
+function code(){
+ const pick=$("view").value,a=fixed()?null:attempt($("arm").value),host=$("snippet")
+ let content="",info=""
+ if(pick==="source"){
+  content=group.original.split("\n").map((s,i)=>String(i+1).padStart(3," ")+"  "+s).join("\n")
+  info="The original perception function spans lines "+group.span[0]+"–"+group.span[1]+"."
+ }else if(pick==="guard"){
+  content=group.guard
+  info="The evaluator checks the default target once on the very first frame. The decision holds through retries."
+ }else if(pick==="prompt"){
+  content=group.prompts[a.arm].map(m=>m.role.toUpperCase()+"\n\n"+m.content).join("\n\n")
+  info="Both requests in a pair have identical evidence. The final scope instruction differs."
+ }else{
+  if(fixed()){
+   info="Only perception changed. Grasp, transport and placement retain their original bytes."
+   content=pick==="diff"?group.delta:group.edit
+  }else{
+   info=titles[a.arm]+" · Round "+a.round+" · "+a.status+(a.tokens!=null?" · "+fmt(a.tokens)+" output tokens":"")+". "+a.reason
+   content=pick==="diff"?a.delta||"No accepted change. See the unedited reply.":a.text||"No response text was recorded."
+  }
+ }
+ put("code-note",info)
+ host.replaceChildren()
+ if(pick==="diff")for(const line of content.split("\n")){
+  const t=line[0]
+  host.append(el("span",line,t==="+"?"add":t==="-"?"remove":""))
+ }else host.textContent=content
+ host.scrollTop=0;host.scrollLeft=0
+}
+function openStudy(initial){
+ study=data[part]
+ const s=Number(query.get("slot")), target=initial&&study.groups.find(g=>g.slot===s)
+ const i=Number(query.get("layout"))
+ clipIndex=initial?Math.max(0,Math.min(study.videos.length-1,Number(query.get("clip")||1)-1)||0):0
+ head();examples();samples()
+ choose(target||study.groups[0],target&&Number.isInteger(i)&&i>=1&&i<=study.scenes.length?i:0,initial)
+}
+$("coverage").onchange=results
+$("example").onchange=()=>{movie();url("examples")}
+$("inspect-clip").onclick=()=>{
+ const r=study.videos[clipIndex]
+ choose(study.groups.find(g=>g.slot===r.slot),r.index)
+ url("inspect");$("inspect").scrollIntoView()
+}
+$("filter").onchange=()=>{positions();url("inspect")}
+$("prev").onclick=()=>{at=indices[indices.indexOf(at)-1];showLayout();url("inspect")}
+$("next").onclick=()=>{at=indices[indices.indexOf(at)+1];showLayout();url("inspect")}
+$("jump").onsubmit=e=>{
+ e.preventDefault()
+ $("filter").value="all"
+ positions($("number").valueAsNumber-1)
+ url("inspect")
+}
+$("round").onchange=()=>{challenge();code();url("edits")}
+$("arm").onchange=()=>{code();url("edits")}
+$("view").onchange=code
+for(const button of $("switch").querySelectorAll("button")){
+ button.onclick=()=>{
+  if(button.dataset.part===part)return
+  $("film").pause()
+  part=button.dataset.part
+  openStudy(false);url("outcomes")
+ }
+}
+openStudy(true)
+</script>
+</body>
+</html>
