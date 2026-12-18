@@ -80,3 +80,16 @@ records. It reconstructs the exact changed program bytes at the exported
 definition boundaries, the choices and the paired transitions. The full Git
 audit independently regenerates the source boundaries through the restricted
 validator and compares the underlying records and repeated trials.
+
+The confirmation folder follows one program from the phase experiment.
+It records the 64 layouts that led to selecting this case under example/
+and 2,048 new layouts under results/. Keep these panels separate. The
+primary repair uses the generated perception change and leaves the other
+three original functions intact. PLAN.md gives the pass condition.
+
+    python3 -I -S confirmation/check.py
+
+The checker compares the exact source bytes, assignments, reset and motion
+digests and outcomes. Only the fresh results enter its decision. Keep
+confirmation/videos/ in place to play the four-program clips in index.html.
+At a shared frame time, a held frame indicates that a program has ended.
