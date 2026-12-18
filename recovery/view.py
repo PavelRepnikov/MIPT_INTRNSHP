@@ -17,6 +17,7 @@ from search import logs
 from . import check, panels
 from . import protocol as p
 from .protocol import require
+from .subsets import view as phase_view
 
 TEMPLATE = p.HERE / "viewer.html"
 OUTPUT = p.HERE / "index.html"
@@ -154,6 +155,7 @@ def data(root=p.ROOT, *, results=None, demo=False):
         "budget": summary["budget"],
         "clips": clips,
         "repeat": repeat,
+        "interventions": None if demo else phase_view.payload(),
         "pairs": sorted(pairs.values(), key=lambda r: r["pair"]),
         "layouts": cameras_by_scene,
     }

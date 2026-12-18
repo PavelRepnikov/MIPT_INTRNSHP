@@ -98,6 +98,20 @@ pre mark{display:block;background:var(--peach);color:var(--red)}
 #clips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 #clips button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-radius:9px}
+.options{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:8px}
+.options label{font:500 .92rem var(--mono);cursor:pointer;min-height:44px}
+.options label:has(input:checked){color:var(--blue);text-decoration:underline;text-underline-offset:.35em}
+.options label:has(input:disabled){color:var(--muted);cursor:default}
+.options input{width:18px;height:18px;margin:0;accent-color:var(--blue)}
+.phase-strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:6px 0}
+.phase-strip span{text-align:center;border-radius:4px;padding-block:5px;font:600 .92rem var(--mono)}
+#phase-controls{flex-wrap:wrap;display:flex;gap:6px;margin-top:16px}
+#phase-controls button[aria-pressed=true]{color:var(--panel);background:var(--ink)}
+#phase-detail{font-weight:550;margin-top:10px}
+#phase-source{overflow-wrap:anywhere;white-space:pre-wrap;display:block;margin-top:9px}
+#subsets .panel h3+div{margin-top:12px}
+#phase-reason{min-height:4.7em}
+#phase-fresh th:nth-child(2),#phase-fresh td:nth-child(2){text-align:left}
 [hidden]{display:none!important}
 #demo{background:var(--peach);color:var(--red);padding:10px 0;text-align:center;font-weight:bold}
 @media (max-width:830px){
@@ -127,7 +141,7 @@ video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-r
 <div id="demo" hidden>Rehearsal with archived examples · No live estimates</div>
 <nav aria-label="Report">
   <strong><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 10h13v6H1zM19 5h6v16h-6zM16 13h6"/></svg> ManiSkill · Peg insertion</strong>
-  <div><a href="#overview">Results</a><a href="#inspect">Programs</a><a id="media-link" href="#replays">Replays</a><a href="#method">Method</a></div>
+  <div><a href="#overview">Results</a><a href="#inspect">Programs</a><a id="media-link" href="#replays">Replays</a><a id="subsets-link" href="#subsets">Functions</a><a href="#method">Method</a></div>
 </nav>
 <main>
 <header>
@@ -213,6 +227,47 @@ video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-r
  <div id="clips" role="group" aria-label="Recorded comparison"></div>
  <video id="film" controls muted playsinline preload="none" aria-label="Side by side trajectories without audio"></video>
  <div class="row padded"><p id="clip-caption"></p><button id="open-program">Inspect this pair ↑</button></div>
+</section>
+<section id="subsets" hidden>
+ <div class="eyebrow">Separate experiment · same model replies</div>
+ <h2>Which changes mattered?</h2>
+ <p class="note">We recombined the functions in each revision and measured every combination on its eight original challenges. This used 11,440 additional trial positions and no further model calls. We locked all four rules’ choices before opening 64 more layouts.</p>
+ <div class="row padded">
+  <div class="controls">
+   <label>Parent <select id="sub-pair"></select></label>
+   <label>Feedback <select id="sub-arm"></select></label>
+  </div>
+  <a href="#inspect">View this program ↑</a>
+ </div>
+ <div class="columns padded">
+  <div class="panel">
+   <h3>Use the revised definitions</h3>
+   <div class="options" id="phase-options" role="group" aria-label="Functions taken from the revision"></div>
+   <p class="sub" id="phase-site"></p>
+   <code id="phase-source"></code>
+   <p class="note">Select a rule to see what it used. Toggle functions to explore the other recorded combinations.</p>
+   <div id="phase-controls" role="group" aria-label="Show the combination selected by a rule"></div>
+  </div>
+  <div class="panel">
+   <h3>Eight challenge layouts</h3>
+   <div class="phase-strip" id="phase-labels" aria-hidden="true"></div>
+   <p class="sub">Parent</p><div class="phase-strip" id="phase-before"></div>
+   <p class="sub">Selected functions</p><div class="phase-strip" id="phase-after"></div>
+   <div class="legend" id="phase-legend"></div>
+   <div id="phase-detail" aria-live="polite"></div>
+   <p id="phase-reason" class="note"></p>
+  </div>
+ </div>
+ <div class="row padded">
+  <h3>Outcomes on 64 additional layouts</h3>
+  <div class="switch" id="phase-basis" role="group" aria-label="Phase study table scope">
+   <button data-key="pair" aria-pressed="true">This parent</button>
+   <button data-key="all" aria-pressed="false">All 48</button>
+  </div>
+ </div>
+ <table class="wide" id="phase-fresh" aria-label="Fresh results under each phase selection rule"></table>
+ <p class="note" id="phase-notes"></p>
+ <p class="note"><strong>Full</strong> tests the complete revision. <strong>Site</strong> tests just the function reporting the error. <strong>Other</strong> takes all changes outside it. <strong>Subset</strong> tries every combination. Among those that pass the gate it favors more insertions, fewer faults and then fewer changes. Every rule keeps the parent when no candidate passes.</p>
 </section>
 <section id="method">
  <div class="eyebrow">Evidence</div><h2>How to read the comparison</h2>
@@ -370,6 +425,7 @@ function grid(){
  inspect();
 }
 function update(){
+ if(D.interventions)interventions();
  $("pairs").value=String(pair.pair);$("arm").value=arm;
  $("prev").disabled=pair.pair===1;$("next").disabled=pair.pair===D.pairs.length;
  const err=diagnosticError(pair);
@@ -392,6 +448,80 @@ $("prev").onclick=()=>choose(pair.pair-1);$("next").onclick=()=>choose(pair.pair
 $("pairs").onchange=event=>choose(Number(event.target.value));
 $("arm").onchange=event=>{arm=event.target.value;update()};
 const setPhase=controls("phase",phase,key=>{if(phase!==key)start=0;phase=key;grid()});
+
+const phaseNames={1:"perceive",2:"grasp",4:"transport",8:"place"};
+const ruleNames={parent:"Parent",full:"Full",site:"Site",other:"Other",subset:"Subset"};
+const phaseKeys=Object.keys(phaseNames);
+const symbols={win:["✓","Insertion"],fault:["×","Fault"],other:["·","Miss"],missing:["–","Missing"]};
+let phaseMask=0,phaseScope="pair",shownRule="subset";
+const bits=k=>phaseKeys.filter(bit=>bit&k).map(bit=>phaseNames[bit]).join(", ")||"Parent";
+const currentStudy=()=>D.interventions.pairs[pair.slot];
+const proposal=()=>currentStudy().arms[arm];
+const deployed=key=>key==="parent"?0:proposal().used[key];
+const showMask=(k,key=null)=>{phaseMask=k;shownRule=key;phaseResults()};
+const outcomeRow=(id,values)=>{
+ $(id).replaceChildren(...values.map((outcome,i)=>{
+  const kind=fault(outcome)?"fault":gap(outcome)?"missing":outcome==="success"?"win":"other";
+  const item=el("span",symbols[kind][0],kind);
+  item.setAttribute("role","img");
+  item.setAttribute("aria-label","Start "+(i+1)+", "+labels[outcome]);
+  return item;
+ }));
+};
+function phaseResults(){
+ const plan=proposal(), k=phaseMask;
+ const original=pair.arms.parent.diagnostics.map(t=>t[0]);
+ const outcomes=k===0?original:k===plan.changed?pair.arms[arm].diagnostics.map(t=>t[0]):plan.challenges[k];
+ for(const input of $("phase-options").querySelectorAll("input"))input.checked=!!(k&Number(input.value));
+ for(const b of $("phase-controls").children)mark(b,b.dataset.rule===shownRule);
+ outcomeRow("phase-before",original);outcomeRow("phase-after",outcomes);
+ const applicable=Object.keys(ruleNames).slice(1).filter(rule=>deployed(rule)===k).map(rule=>ruleNames[rule]);
+ const wins=outcomes.filter(x=>x==="success").length;
+ const gaps=outcomes.filter(gap).length;
+ text("phase-detail","Faults "+outcomes.filter(fault).length+"/8 · Insertions "+wins+"/8"+(gaps?" · "+gaps+" missing":""));
+ let reason=k===0?(shownRule&&shownRule!=="parent"?ruleNames[shownRule]+" kept the parent. ":"Original program. "):plan.passing.includes(k)?"Passed the gate. ":"Did not pass the gate. ";
+ reason+=applicable.length?"Used by "+applicable.join(", ")+".":k===0?"The baseline always runs.":"No rule selected this combination for the fresh panel.";
+ text("phase-reason",reason);
+ const all=phaseScope==="all";
+ const rows=Object.entries(ruleNames).map(([rule,title])=>{
+   const label=rule==="parent"?"parent":arm+"_"+rule;
+   const values=all?D.interventions.total[label]:[rule==="parent"?"Original":bits(deployed(rule)),...currentStudy().fresh[label]];
+   return [title,...values.map(v=>typeof v==="number"?fmt(v):v)];
+ });
+ table("phase-fresh",["Rule",all?"Adopted":"Definitions used","Inserted","Faults","Grasped","Lifted","Gaps"],rows,all?null:ruleNames[shownRule]);
+ text("phase-notes",names[arm]+" · "+(all?"3,072 assignments per rule.":"64 starts per rule. Choose a rule above to highlight its result.")+" Gaps count pairs with a missing observation. Identical programs within each parent share the same execution.");
+}
+function interventions(){
+ $("sub-pair").value=String(pair.pair);$("sub-arm").value=arm;
+ const site=phaseNames[currentStudy().site], info=proposal();
+ const err=diagnosticError(pair);
+ text("phase-site",err.exception+" in "+site+" on line "+err.line+". "+(info.changed?"Only functions with changed syntax are available.":"No changed program was available. All rules used the parent."));
+ text("phase-source",err.expression);
+ for(const input of $("phase-options").querySelectorAll("input"))input.disabled=!(info.changed&Number(input.value));
+ showMask(deployed("subset"),"subset");
+}
+$("subsets-link").hidden=!D.interventions;
+if(D.interventions){
+ $("subsets").hidden=false;
+ for(const [to,from] of [["sub-arm","arm"],["sub-pair","pairs"]])
+  for(const opt of $(from).options)$(to).add(new Option(opt.text,opt.value));
+ $("sub-pair").onchange=event=>choose(Number(event.target.value));
+ $("sub-arm").onchange=event=>{arm=event.target.value;update()};
+ for(const bit of phaseKeys){
+  const node=el("label"), box=el("input");
+  box.type="checkbox";box.value=bit;box.onchange=()=>showMask(phaseMask^Number(bit));
+  node.append(box,document.createTextNode(phaseNames[bit]));$("phase-options").append(node);
+ }
+ for(const [key,name] of Object.entries(ruleNames)){
+  const b=el("button",name);b.dataset.rule=key;
+  b.onclick=()=>showMask(deployed(key),key);$("phase-controls").append(b);
+ }
+ for(let i=1;i<=8;i++)$("phase-labels").append(el("span",i));
+ for(const [cl,[sign,desc]] of Object.entries(symbols)){
+  const node=el("span");node.append(el("i",sign,cl),document.createTextNode(desc));$("phase-legend").append(node);
+ }
+ controls("phase-basis","pair",value=>{phaseScope=value;phaseResults()});
+}
 update();
 
 if(!D.clips.length){$("replays").hidden=true;$("media-link").hidden=true}
