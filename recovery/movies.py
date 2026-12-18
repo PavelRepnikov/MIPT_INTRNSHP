@@ -27,7 +27,7 @@ LIMIT = 100
 RATE = 20
 
 
-def clip(study, example, arm, base, env, dest):
+def clip(study, example, arm, base, env, dest, *, source_file=None):
     slot = example["slot"]
     series = study.series("test", slot, arm)
     scene = example["scene"]
@@ -51,10 +51,10 @@ def clip(study, example, arm, base, env, dest):
         "example scene",
     )
     name = base + ("-parent" if arm == "parent" else "-revision") + ".mp4"
-    raw = dest / f"{slot:04}-{arm}.py.txt"
+    raw = source_file or dest / f"{slot:04}-{arm}.py.txt"
     if env:
         recording.replay(env, ep, meta, dest / name)
-        if not raw.exists():
+        if source_file is None and not raw.exists():
             with raw.open("xb") as f:
                 f.write(source)
     require(
@@ -96,8 +96,12 @@ def label(item):
     return "No insertion", "dbe8f9"
 
 
-def align(folder, name, example, items, render):
+def align(folder, name, example, items, render, *, headings=None):
     """Align the original clips at reset. Clearly mark the display-only end holds."""
+    require(
+        len(items) == 2 if headings is None else len(headings) == len(items) == 4,
+        "two-program comparison or fixed four-program case",
+    )
     total = max(c["steps"] for c in items) + 1 + RATE
     if render:
         args = ["ffmpeg", "-v", "error", "-nostdin", "-n", "-filter_complex_threads", "1"]
@@ -106,12 +110,15 @@ def align(folder, name, example, items, render):
             args += ["-i", item["file"]]
             steps = item["steps"]
             pad = total - steps - 1
-            title = "Parent program" if i == 0 else TITLES[example["arm"]] + " revision"
-            extra = (
-                f"Slot {example['slot']:04}"
-                if i == 0
-                else ("Adopted" if example["gate"] == "adopt" else "Rejected proposal")
-            )
+            if headings is not None:
+                title, extra = headings[i]
+            else:
+                title = "Parent program" if i == 0 else TITLES[example["arm"]] + " revision"
+                extra = (
+                    f"Slot {example['slot']:04}"
+                    if i == 0
+                    else ("Adopted" if example["gate"] == "adopt" else "Rejected proposal")
+                )
             status, color = label(item)
             count = "1 command" if steps == 1 else f"{steps} commands"
             draw = "drawtext=font=DejaVu Sans"
@@ -127,7 +134,16 @@ def align(folder, name, example, items, render):
                 f"{draw}:text='Final frame held':fontsize=18:x=w-text_w-20:y=h-36"
                 f":fontcolor=0xb6d5e0:enable='gt(n,{steps})'[side{i}]"
             )
-        filters.append("[side0][side1]hstack=inputs=2:shortest=1")
+        if headings is None:
+            filters.append("[side0][side1]hstack=inputs=2:shortest=1")
+        else:
+            filters.extend(
+                (
+                    "[side0][side1]hstack=inputs=2:shortest=1[top]",
+                    "[side2][side3]hstack=inputs=2:shortest=1[bottom]",
+                    "[top][bottom]vstack=inputs=2:shortest=1",
+                )
+            )
         args += [
             "-filter_complex",
             ";".join(filters),
