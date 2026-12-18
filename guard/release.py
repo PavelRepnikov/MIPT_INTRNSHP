@@ -50,6 +50,7 @@ def validate(full):
         run("-m", "guard.replay", study, "verify")
         run("-m", "guard.positions", study, "--verify")
         run("-m", "guard.movies", study, "--verify")
+    run("-m", "guard.exposure", "--full")
     run("-m", "guard.view", "--verify")
 
 

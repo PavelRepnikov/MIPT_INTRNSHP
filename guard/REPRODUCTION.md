@@ -57,6 +57,8 @@ done
 
 The audits read stored results in the original order, bind the simulator configuration, reproduce the prompt bytes and validate the model responses with the original parser. The parser runs in a separate process. The audit never dispatches a provider request or simulator trial. The full audit checks the publication sequence in Git and the exact code that preceded each registration. An exported directory with no history supports the compact checks.
 
+The [post hoc layout counts](exposure.json) group parents by identical motions on all 680 layouts and record every change in the set of programs succeeding on a layout. Run `python3 -S -m guard.exposure` for these counts. With restored journals, `uv run --locked --offline python -m guard.exposure --full` also recomputes both public target estimates for the first Open-only gain and locates the first different action and state. No new controller runs or private poses are needed.
+
 The [repetition reader](replay.py) expands each committed four-worker result relative to the original and compares it against every matching execution in its stage. Results include native success, actions, states, milestones and reset images. The [coordinate reader](trajectory.py) separately checks recorded commands against peg-head positions. The [video checks](movies.py) require the registered first examples, the source checksums and the correct frame counts. Frame zero shows the common reset. Each following frame advances one command at 20 Hz. A held end frame has no extra command.
 
 ## Rehearse the repair loop without a key

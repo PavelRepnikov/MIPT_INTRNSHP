@@ -1,0 +1,206 @@
+{
+  "layouts": {
+    "default": {
+      "layouts": 489,
+      "changed_open_vs_original": 50,
+      "changed_focused_vs_wrapped": 0,
+      "changed_focused_vs_original": 0,
+      "any_fault": 0,
+      "all_fault": 0,
+      "any_win_parent": 251,
+      "any_win_open": 251,
+      "any_win_post": 251,
+      "any_win_wrapped": 251,
+      "any_win_focused": 251
+    },
+    "both": {
+      "layouts": 93,
+      "changed_open_vs_original": 93,
+      "changed_focused_vs_wrapped": 0,
+      "changed_focused_vs_original": 0,
+      "any_fault": 0,
+      "all_fault": 0,
+      "any_win_parent": 54,
+      "any_win_open": 54,
+      "any_win_post": 54,
+      "any_win_wrapped": 54,
+      "any_win_focused": 54
+    },
+    "square": {
+      "layouts": 51,
+      "changed_open_vs_original": 101,
+      "changed_focused_vs_wrapped": 0,
+      "changed_focused_vs_original": 101,
+      "original_faults": 101,
+      "focused_lift_on_original_faults": 76,
+      "focused_entry_on_original_faults": 10,
+      "any_fault": 51,
+      "all_fault": 0,
+      "any_win_parent": 19,
+      "any_win_open": 19,
+      "any_win_post": 19,
+      "any_win_wrapped": 19,
+      "any_win_focused": 19
+    },
+    "neither": {
+      "layouts": 47,
+      "original_faults": 600,
+      "focused_lift_on_original_faults": 549,
+      "focused_entry_on_original_faults": 1,
+      "changed_open_vs_original": 510,
+      "changed_focused_vs_wrapped": 561,
+      "changed_focused_vs_original": 651,
+      "any_fault": 47,
+      "all_fault": 25,
+      "any_win_parent": 0,
+      "any_win_open": 0,
+      "any_win_post": 0,
+      "any_win_wrapped": 0,
+      "any_win_focused": 0
+    }
+  },
+  "same_motion_on_every_start": {
+    "parent": [
+      [
+        74,
+        72
+      ],
+      [
+        93,
+        90,
+        76,
+        114
+      ]
+    ],
+    "open": [
+      [
+        93,
+        76
+      ]
+    ],
+    "post": [
+      [
+        93,
+        76
+      ]
+    ],
+    "wrapped": [
+      [
+        93,
+        76
+      ]
+    ],
+    "focused": []
+  },
+  "changed_winners": [
+    {
+      "index": 456,
+      "scene": 919140246,
+      "winners": {
+        "parent": [
+          74,
+          22,
+          72
+        ],
+        "open": [
+          74,
+          22,
+          21,
+          72
+        ],
+        "post": [
+          74,
+          22,
+          72
+        ],
+        "wrapped": [
+          74,
+          22,
+          72
+        ],
+        "focused": [
+          74,
+          22,
+          72
+        ]
+      }
+    }
+  ],
+  "open_only": {
+    "slot": 21,
+    "index": 456,
+    "scene": 919140246,
+    "sensor": "c8ef57b58ec707a7fc0e2b7ffc623055bf81023a5023cb66f0a17b1fe309bb9b",
+    "differences": {
+      "open": {
+        "actions": 29,
+        "state_hashes": 29
+      },
+      "post": {
+        "actions": null,
+        "state_hashes": null
+      },
+      "wrapped": {
+        "actions": null,
+        "state_hashes": null
+      },
+      "focused": {
+        "actions": null,
+        "state_hashes": null
+      }
+    },
+    "default": [
+      [
+        0.12404909061490078,
+        -0.9922760821049836,
+        0.0,
+        0.035002621309833
+      ],
+      [
+        0.9922760821049836,
+        0.12404909061490078,
+        0.0,
+        0.1543927394877961
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.07379388871367093
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "square": [
+      [
+        0.12404909061490078,
+        -0.9922760821049836,
+        0.0,
+        0.035002621309833
+      ],
+      [
+        0.9922760821049836,
+        0.12404909061490078,
+        0.0,
+        0.1543927394877961
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.07359126344131392
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "checksum": "2536b3c5d48a583c0bb1f194e0015fe31b592ee93ac36f9cffedb684194e9992"
+}

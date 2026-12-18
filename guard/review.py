@@ -12,7 +12,7 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from guard import check, details, trajectory
+from guard import check, details, exposure, trajectory
 from guard.analysis import MISSING
 from guard.scoring import GAP, KNOWN, WIN, require
 from guard.sourcecheck import HERE, compressed, digest, read
@@ -268,6 +268,7 @@ def main():
     print("Fixed skill-preserving recovery", fixed["skill_preserving_recovery"])
     study = verify(HERE, intervals=args.intervals)
     separation()
+    exposure.describe()
     details.verify()
     primary = study["estimates"]["success"]["focused-open"]
     print(
