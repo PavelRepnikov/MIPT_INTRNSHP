@@ -42,7 +42,17 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
         dest.write_text(name)
     (folder / "subsets" / ".env").write_text("private")
     (folder / "geometry").mkdir()
-    for name in ("summary.json", "episodes.csv", "pairs.csv"):
+    (folder / "replication").mkdir()
+    (folder / "replication" / "summary.json").write_text("{}")
+    (folder / "distance_check.py").write_text("pass")
+    for name in (
+        "summary.json",
+        "episodes.csv",
+        "pairs.csv",
+        "manifest.json",
+        "timing.json",
+        "trajectories.json.xz",
+    ):
         (folder / "geometry" / name).write_text(name)
     c = tmp_path / "both.zip"
     release.review(c, subsets=True)
