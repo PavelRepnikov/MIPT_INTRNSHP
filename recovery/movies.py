@@ -99,7 +99,9 @@ def label(item):
 def align(folder, name, example, items, render, *, headings=None):
     """Align the original clips at reset. Clearly mark the display-only end holds."""
     require(
-        len(items) == 2 if headings is None else len(headings) == len(items) == 4,
+        len(items) == 2
+        if headings is None
+        else len(headings) == len(items) and len(items) in (2, 4),
         "two-program comparison or fixed four-program case",
     )
     total = max(c["steps"] for c in items) + 1 + RATE
@@ -134,7 +136,7 @@ def align(folder, name, example, items, render, *, headings=None):
                 f"{draw}:text='Final frame held':fontsize=18:x=w-text_w-20:y=h-36"
                 f":fontcolor=0xb6d5e0:enable='gt(n,{steps})'[side{i}]"
             )
-        if headings is None:
+        if len(items) == 2:
             filters.append("[side0][side1]hstack=inputs=2:shortest=1")
         else:
             filters.extend(

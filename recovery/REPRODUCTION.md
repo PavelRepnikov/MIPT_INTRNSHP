@@ -19,7 +19,7 @@ python3 -I -S recovery/distance_check.py
 
 The [phase follow-up](subsets/REPRODUCTION.md), [preservation check](transfer/REPRODUCTION.md) and [fixed-program replication](confirmation/REPRODUCTION.md) each have an independent checker and a separate simulator budget. The combined review package includes all four studies.
 
-The compact review ZIP contains the first check and the necessary data, including all requests and responses. It omits the large raw archives. Extract it and run the first command above. Open `recovery/index.html` to browse the embedded records. Keep `videos/` and `confirmation/videos/` in place to play the synchronized clips.
+The compact review ZIP contains the first check and the necessary data, including all requests and responses. It omits the large raw archives. Extract it and run the first command above. Open `recovery/index.html` to browse the embedded records. Keep `videos/`, `transfer/videos/` and `confirmation/videos/` in place to play the synchronized clips.
 
 Add NumPy and SciPy to recompute all intervals. The independent computation uses resampling frequencies. The original implementation indexes the paired matrices directly. The [tests](../tests/test_recovery_check.py) compare them with repeated values, missing observations and asymmetric sample sizes.
 

@@ -98,6 +98,7 @@ pre mark{display:block;background:var(--peach);color:var(--red)}
 #clips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 #clips button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 video{width:100%;display:block;background:#10232e;aspect-ratio:1536/624;border-radius:9px}
+#transfer-film{margin:12px auto}
 #case-video{aspect-ratio:1536/1248;max-width:860px;margin:16px auto 0}
 #case-score{font-weight:550}
 #case-events{margin-top:24px}
@@ -347,12 +348,25 @@ nav>div{display:flex;flex-wrap:wrap;row-gap:10px}
  <p class="note" id="transfer-summary" aria-live="polite"></p>
  <table class="wide" id="transfer-table" aria-label="One-function transfer results"></table>
  <p id="transfer-note" class="note"></p>
+ <div id="transfer-replays" class="padded" hidden>
+  <div class="row">
+   <h3>One perception change preserved all nine wins</h3>
+   <div class="switch" id="transfer-recording" role="group" aria-label="Transfer example">
+    <button data-key="kept" aria-pressed="true">Retained win</button>
+    <button data-key="fallback" aria-pressed="false">Cleared fault</button>
+   </div>
+  </div>
+  <p class="note">The search chose the perception function from the context revision of draft 54. On 46 of the original 75 error starts a square opening estimate was available without a default estimate. The other 29 had neither. The transferred function supplies a fixed fallback pose if both fits fail. All 75 became misses.</p>
+  <p class="note" id="transfer-caption" aria-live="polite"></p>
+  <video id="transfer-film" controls muted playsinline preload="none" aria-label="Original main study recipient and its selected context transfer"></video>
+  <p class="sub">We selected these examples after seeing the results. They show the first retained insertion and the first cleared fault with neither estimate available. A held frame marks a finished program.</p>
+ </div>
  <details id="transfers">
   <summary>Inspect all 768 validation proposals for this program</summary>
   <div class="controls padded">
    <label>Donor <select id="transfer-arm">
     <option value="draft">Original drafts</option><option value="masked">Masked error</option>
-    <option value="usual">Ordinary feedback</option><option value="context">Added context</option>
+    <option value="usual">Ordinary feedback</option><option value="context" selected>Added context</option>
    </select></label>
    <label>Priority <select id="transfer-priority"></select></label>
   </div>
@@ -721,8 +735,15 @@ if(D.preservation){
  const condition=()=>$("transfer-arm").value;
  const chooser=$("transfer-priority");
  let basis="fresh";
+ controls("transfer-recording","kept",which=>{
+  const kept=which==="kept";
+  $("transfer-film").src="transfer/videos/"+(kept?"kept":"fallback")+".mp4";
+  text("transfer-caption",kept?"Start 118 · Seed 2050628925 · The two programs inserted after 57 and 54 commands.":"Start 4 · Seed 925010117 · Transport raised a TypeError after 35 commands. The changed program reached 100 without inserting.");
+ });
  function display(){
   const item=recipient(),selected=donors[condition()];
+  $("transfer-replays").hidden=basis!=="fresh"||$("recipient").value!=="0"||condition()!=="context";
+  if($("transfer-replays").hidden)$("transfer-film").pause();
   const used=Object.values(item.choices).filter(c=>c.priority!==null);
   const win=item.before.indexOf("success");
   text("transfer-summary","This program inserted on validation start "+(win+1)+" (seed "+item.scenes[win]+") and faulted on "+item.before.filter(fault).length+" of 20 starts. "+used.length+" of 4 donor conditions selected a change.");
