@@ -55,10 +55,9 @@ def test_phase_choices_and_separate_fresh_denominators(monkeypatch):
     choices = {"full": 3, "selected": dict.fromkeys(check.RULES, 1), "passing": [1, 3]}
     meta = [{"slot": 16, "site": 1, "arms": dict.fromkeys(check.ARMS, choices)}]
     summary = {
-        "screen": dict.fromkeys(check.ARMS, {"adoptions": dict.fromkeys(check.RULES, 1)}),
-        "fresh": dict.fromkeys(
-            check.LABELS,
-            {
+        "screen": {key: {"adoptions": dict.fromkeys(check.RULES, 1)} for key in check.ARMS},
+        "fresh": {
+            key: {
                 "parent": {
                     "all": {
                         "success": 1,
@@ -68,8 +67,9 @@ def test_phase_choices_and_separate_fresh_denominators(monkeypatch):
                         "incomplete": 0,
                     }
                 }
-            },
-        ),
+            }
+            for key in check.LABELS
+        },
     }
 
     def records(path):
