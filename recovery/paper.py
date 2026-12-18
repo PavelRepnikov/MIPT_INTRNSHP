@@ -477,6 +477,33 @@ def case_values(discovery, result, repeat):
     )
 
 
+def combined_cost(studies):
+    """Sum execution costs without pooling assessments or counting fallback assignments twice."""
+    executions = commands = repeated = 0
+    seconds = repeat_seconds = 0.0
+    for stages, verification in studies:
+        repeats = verification["stages"]
+        require(set(stages) - {"survey"} == set(repeats), "all studies verified")
+        for stage, record in stages.items():
+            seconds += record["timing"]["active_s"]
+            if stage == "survey":
+                continue
+            original, replay = record["executions"], repeats[stage]
+            require(original["episodes"] == replay["comparisons"], "verified record count")
+            executions += original["episodes"]
+            commands += original["actions"]
+            repeated += replay["executions_completed"]
+            repeat_seconds += replay["timing"]["active_s"]
+    quantities = {
+        "StudyExecutions": count(executions),
+        "StudyCommands": count(commands),
+        "StudyHours": pct(seconds / 3600),
+        "StudyRepeats": count(repeated),
+        "StudyRepeatHours": pct(repeat_seconds / 3600),
+    }
+    return "".join("\\newcommand{\\" + k + "}{" + v + "}\n" for k, v in quantities.items())
+
+
 def materials(folder):
     check.verify(bootstrap=True)
     tables, summary, _, _ = check.files(HERE / "results")
@@ -501,6 +528,14 @@ def materials(folder):
         + phase_values(phases, intervals, repeated)
         + transfer_values(transfers, reproduction)
         + case_values(discovery, case, case_repeat)
+        + combined_cost(
+            [
+                (summary["enrollment"]["stages"], replay),
+                (phases["cost"], repeated),
+                (transfers["cost"], reproduction),
+                (case["cost"], case_repeat),
+            ]
+        )
     )
     jobs = {
         "pipeline": (figures.pipeline, summary),

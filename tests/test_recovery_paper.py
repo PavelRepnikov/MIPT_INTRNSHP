@@ -184,3 +184,38 @@ def test_distance_rows_use_the_same_starts_for_both_comparisons():
     counts["matched"]["closer"] += 1
     with pytest.raises(ValueError, match="distance counts"):
         paper.distance_values(groups)
+
+
+def test_costs_include_survey_time_and_count_shared_executions_only_once():
+    import pytest
+
+    def original(n, seconds):
+        return {
+            "positions": 300,
+            "executions": {"episodes": n, "actions": n * 10},
+            "timing": {"active_s": seconds},
+        }
+
+    def repeat(n, seconds):
+        return {
+            "stages": {
+                "test": {
+                    "comparisons": n,
+                    "executions_completed": n - 1,
+                    "timing": {"active_s": seconds},
+                }
+            }
+        }
+
+    main = {"survey": {"timing": {"active_s": 900}}, "test": original(7, 1800)}
+    follow = {"test": original(5, 2700)}
+    totals = paper.combined_cost([(main, repeat(7, 1800)), (follow, repeat(5, 900))])
+    assert r"\newcommand{\StudyExecutions}{12}" in totals
+    assert r"\newcommand{\StudyCommands}{120}" in totals
+    assert r"\newcommand{\StudyHours}{1.50}" in totals
+    assert r"\newcommand{\StudyRepeats}{10}" in totals
+    assert r"\newcommand{\StudyRepeatHours}{0.75}" in totals
+    with pytest.raises(ValueError, match="verified record count"):
+        paper.combined_cost([(main, repeat(6, 90))])
+    with pytest.raises(ValueError, match="all studies verified"):
+        paper.combined_cost([(follow, {"stages": {}})])
