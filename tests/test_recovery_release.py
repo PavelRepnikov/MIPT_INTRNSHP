@@ -2,7 +2,7 @@ import zipfile
 
 import pytest
 
-from recovery import release
+from recovery import release, review
 from recovery.subsets.release import REVIEW
 
 
@@ -77,6 +77,10 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
     from recovery.confirmation import release as case
     from search import logs
 
+    for name in release.READING:
+        dest = folder / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(name)
     confirm = folder / "confirmation"
     for name in case.REVIEW:
         dest = confirm / name
@@ -92,9 +96,33 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
         assert "recovery/confirmation/videos/discovery-0006.mp4" in z.namelist()
         assert "recovery/transfer/assessment.json" in z.namelist()
         assert not any(".env" in name for name in z.namelist())
+        assert len(z.namelist()) == len(set(z.namelist()))
+        export = tmp_path / "extracted"
+        z.extractall(export)
+        assert review.check_files(export / "recovery") == len(z.namelist()) - 1
+        (export / "recovery/confirmation/approach/episodes.csv").write_bytes(b"edited")
+        with pytest.raises(ValueError, match="episodes.csv"):
+            review.check_files(export / "recovery")
+    assert release.review(tmp_path / "second.zip", confirmation=True) == review.sha(complete)
     record["grid"]["file"] = "../.env"
     logs.write(confirm / "videos" / "index.json", {"clips": [record]})
     with pytest.raises(ValueError, match="case clip"):
         release.review(tmp_path / "invalid.zip", confirmation=True)
     with pytest.raises(FileExistsError):
         release.review(a)
+
+
+def test_compact_check_compares_the_four_plans_to_the_frozen_inputs(tmp_path):
+    import shutil
+
+    for name in review.PLANS:
+        document = review.HERE / name
+        copied = tmp_path / name
+        copied.parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(document, copied)
+        shutil.copyfile(document.parent / "registration.json", copied.parent / "registration.json")
+    assert review.check_files(tmp_path) is None
+    review.check_plans(tmp_path)
+    (tmp_path / "confirmation/PLAN.md").write_text("Change the pass condition.")
+    with pytest.raises(ValueError, match="confirmation/PLAN.md"):
+        review.check_plans(tmp_path)
