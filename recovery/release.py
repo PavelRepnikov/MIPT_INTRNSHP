@@ -182,7 +182,7 @@ def full():
     print("Clips and viewer checked", flush=True)
 
 
-def review(path, *, subsets=False, transfer=False):
+def review(path, *, subsets=False, transfer=False, confirmation=False):
     """Provide one compact scope for offline reading. Full journals stay in Git."""
     names = [
         "REVIEW.txt",
@@ -203,7 +203,7 @@ def review(path, *, subsets=False, transfer=False):
             for f in sorted((HERE / folder).iterdir())
             if re.fullmatch(pattern, f.name)
         )
-    if subsets or transfer:
+    if subsets or transfer or confirmation:
         from .subsets.release import REVIEW
 
         names.extend("subsets/" + name for name in REVIEW)
@@ -219,10 +219,17 @@ def review(path, *, subsets=False, transfer=False):
                 "trajectories.json.xz",
             )
         )
-    if transfer:
+    if transfer or confirmation:
         from .transfer.release import REVIEW as TRANSFER
 
         names.extend("transfer/" + name for name in TRANSFER)
+    if confirmation:
+        from .confirmation import release as case
+
+        names.extend("confirmation/" + name for name in case.REVIEW)
+        names.extend(
+            "confirmation/videos/" + name for name in case.recordings(HERE / "confirmation")
+        )
     with zipfile.ZipFile(path, "x") as archive:
         for name in names:
             src = HERE / name
@@ -256,6 +263,11 @@ def main():
         action="store_true",
         help="Also verify and include the preservation study and phase experiment",
     )
+    parser.add_argument(
+        "--with-confirmation",
+        action="store_true",
+        help="Include all three follow-ups and the fixed-case videos",
+    )
     args = parser.parse_args()
     result = check.verify(bootstrap=True)
     print(json.dumps(result, indent=2), flush=True)
@@ -267,19 +279,28 @@ def main():
     require((HERE / "repair.pdf").read_bytes().startswith(b"%PDF-"), "paper")
     if args.full:
         full()
-    if args.with_subsets or args.with_transfer:
+    if args.with_subsets or args.with_transfer or args.with_confirmation:
         from .subsets import release as phases
 
         distance_check.verify()
         phases.verify(full=args.full)
-    if args.with_transfer:
+    if args.with_transfer or args.with_confirmation:
         from .transfer import release as preservation
 
         preservation.verify(full=args.full)
+    if args.with_confirmation:
+        from .confirmation import release as case
+
+        case.verify(full=args.full)
     if args.review:
         print(
             "Review SHA256",
-            review(args.review, subsets=args.with_subsets, transfer=args.with_transfer),
+            review(
+                args.review,
+                subsets=args.with_subsets,
+                transfer=args.with_transfer,
+                confirmation=args.with_confirmation,
+            ),
         )
     print("Verified", p.ID)
 

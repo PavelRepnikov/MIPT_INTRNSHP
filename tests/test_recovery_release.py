@@ -74,5 +74,27 @@ def test_compact_review_is_deterministic_and_does_not_copy_secrets(tmp_path, mon
             "recovery/transfer/" + name for name in TRANSFER
         }
         assert "recovery/subsets/registration.json" in z.namelist()
+    from recovery.confirmation import release as case
+    from search import logs
+
+    confirm = folder / "confirmation"
+    for name in case.REVIEW:
+        dest = confirm / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(name)
+    (confirm / "videos" / "discovery-0006.mp4").write_bytes(b"clip")
+    (confirm / "videos" / ".env").write_text("private")
+    record = {"panel": "discovery", "index": 6, "grid": {"file": "discovery-0006.mp4"}}
+    logs.write(confirm / "videos" / "index.json", {"clips": [record]})
+    complete = tmp_path / "case.zip"
+    release.review(complete, confirmation=True)
+    with zipfile.ZipFile(complete) as z:
+        assert "recovery/confirmation/videos/discovery-0006.mp4" in z.namelist()
+        assert "recovery/transfer/assessment.json" in z.namelist()
+        assert not any(".env" in name for name in z.namelist())
+    record["grid"]["file"] = "../.env"
+    logs.write(confirm / "videos" / "index.json", {"clips": [record]})
+    with pytest.raises(ValueError, match="case clip"):
+        release.review(tmp_path / "invalid.zip", confirmation=True)
     with pytest.raises(FileExistsError):
         release.review(a)
