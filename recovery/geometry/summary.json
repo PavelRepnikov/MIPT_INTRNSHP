@@ -1,0 +1,303 @@
+{
+  "assessment": "48d0fc54345d360bbe2d9111c01b1ceb8546ea06f52d7007fdc7f3531a421c2d",
+  "recordings": 1885,
+  "actions": 126522,
+  "outcomes": {
+    "policy_error": 796,
+    "truncated": 1075,
+    "success": 14
+  },
+  "cleared": {
+    "masked": {
+      "all": {
+        "starts": 141,
+        "programs": 4,
+        "zero_parent_actions": 71,
+        "nearest_mm": {
+          "count": 141,
+          "min": 78.9617970585823,
+          "median": 224.9677863054978,
+          "max": 486.1691988608892
+        },
+        "any_depth": 29,
+        "any_transverse": 19,
+        "both_but_separate": 7,
+        "neither": 100,
+        "entered": 0,
+        "entered_programs": 0,
+        "entered_nearest_mm": {
+          "count": 0
+        },
+        "aligned_gap_mm": {
+          "count": 0
+        },
+        "matched": {
+          "pairs": 70,
+          "closer": 52,
+          "tied": 8,
+          "farther": 10,
+          "change_mm": {
+            "count": 70,
+            "min": -99.26810046652082,
+            "median": -27.76922737278953,
+            "max": 8.333708741633728
+          }
+        },
+        "complete": {
+          "pairs": 70,
+          "closer": 60,
+          "tied": 7,
+          "farther": 3,
+          "change_mm": {
+            "count": 70,
+            "min": -114.45119615537871,
+            "median": -34.13434907328315,
+            "max": 0.0001988591179156174
+          }
+        }
+      },
+      "continued": {
+        "starts": 0,
+        "programs": 0,
+        "zero_parent_actions": 0,
+        "nearest_mm": {
+          "count": 0
+        },
+        "any_depth": 0,
+        "any_transverse": 0,
+        "both_but_separate": 0,
+        "neither": 0,
+        "entered": 0,
+        "entered_programs": 0,
+        "entered_nearest_mm": {
+          "count": 0
+        },
+        "aligned_gap_mm": {
+          "count": 0
+        },
+        "matched": {
+          "pairs": 0,
+          "closer": 0,
+          "tied": 0,
+          "farther": 0,
+          "change_mm": {
+            "count": 0
+          }
+        },
+        "complete": {
+          "pairs": 0,
+          "closer": 0,
+          "tied": 0,
+          "farther": 0,
+          "change_mm": {
+            "count": 0
+          }
+        }
+      }
+    },
+    "usual": {
+      "all": {
+        "starts": 207,
+        "programs": 4,
+        "zero_parent_actions": 71,
+        "nearest_mm": {
+          "count": 207,
+          "min": 62.58946843445301,
+          "median": 243.87642151669613,
+          "max": 559.7843792717061
+        },
+        "any_depth": 49,
+        "any_transverse": 25,
+        "both_but_separate": 19,
+        "neither": 152,
+        "entered": 0,
+        "entered_programs": 0,
+        "entered_nearest_mm": {
+          "count": 0
+        },
+        "aligned_gap_mm": {
+          "count": 0
+        },
+        "matched": {
+          "pairs": 136,
+          "closer": 30,
+          "tied": 82,
+          "farther": 24,
+          "change_mm": {
+            "count": 136,
+            "min": -101.16403700104013,
+            "median": 0.0,
+            "max": 44.27398484524268
+          }
+        },
+        "complete": {
+          "pairs": 136,
+          "closer": 86,
+          "tied": 45,
+          "farther": 5,
+          "change_mm": {
+            "count": 136,
+            "min": -140.86171623213042,
+            "median": -1.8375920944890822e-05,
+            "max": 21.391537834683675
+          }
+        }
+      },
+      "continued": {
+        "starts": 82,
+        "programs": 2,
+        "zero_parent_actions": 0,
+        "nearest_mm": {
+          "count": 82,
+          "min": 125.05462047116734,
+          "median": 345.5681030834262,
+          "max": 559.7843792717061
+        },
+        "any_depth": 0,
+        "any_transverse": 0,
+        "both_but_separate": 0,
+        "neither": 82,
+        "entered": 0,
+        "entered_programs": 0,
+        "entered_nearest_mm": {
+          "count": 0
+        },
+        "aligned_gap_mm": {
+          "count": 0
+        },
+        "matched": {
+          "pairs": 82,
+          "closer": 0,
+          "tied": 82,
+          "farther": 0,
+          "change_mm": {
+            "count": 82,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          }
+        },
+        "complete": {
+          "pairs": 82,
+          "closer": 37,
+          "tied": 45,
+          "farther": 0,
+          "change_mm": {
+            "count": 82,
+            "min": -1.956284825054695,
+            "median": 0.0,
+            "max": 0.0
+          }
+        }
+      }
+    },
+    "context": {
+      "all": {
+        "starts": 725,
+        "programs": 29,
+        "zero_parent_actions": 71,
+        "nearest_mm": {
+          "count": 725,
+          "min": 20.97012162208557,
+          "median": 226.9203985146676,
+          "max": 559.7843792717061
+        },
+        "any_depth": 59,
+        "any_transverse": 175,
+        "both_but_separate": 10,
+        "neither": 501,
+        "entered": 65,
+        "entered_programs": 5,
+        "entered_nearest_mm": {
+          "count": 65,
+          "min": 20.97012162208557,
+          "median": 81.1582362651825,
+          "max": 106.29464745521545
+        },
+        "aligned_gap_mm": {
+          "count": 65,
+          "min": 20.97012162208557,
+          "median": 81.1582362651825,
+          "max": 106.29464745521545
+        },
+        "matched": {
+          "pairs": 654,
+          "closer": 51,
+          "tied": 527,
+          "farther": 76,
+          "change_mm": {
+            "count": 654,
+            "min": -47.75593720850674,
+            "median": 0.0,
+            "max": 45.791558703215415
+          }
+        },
+        "complete": {
+          "pairs": 654,
+          "closer": 426,
+          "tied": 166,
+          "farther": 62,
+          "change_mm": {
+            "count": 654,
+            "min": -479.7211739848941,
+            "median": -0.3522074259815824,
+            "max": 39.8180658994424
+          }
+        }
+      },
+      "continued": {
+        "starts": 433,
+        "programs": 16,
+        "zero_parent_actions": 0,
+        "nearest_mm": {
+          "count": 433,
+          "min": 20.97012162208557,
+          "median": 277.80220630222067,
+          "max": 559.7843792717061
+        },
+        "any_depth": 0,
+        "any_transverse": 97,
+        "both_but_separate": 0,
+        "neither": 336,
+        "entered": 57,
+        "entered_programs": 4,
+        "entered_nearest_mm": {
+          "count": 57,
+          "min": 20.97012162208557,
+          "median": 80.52158415317535,
+          "max": 106.29464745521545
+        },
+        "aligned_gap_mm": {
+          "count": 57,
+          "min": 20.97012162208557,
+          "median": 80.52158415317535,
+          "max": 106.29464745521545
+        },
+        "matched": {
+          "pairs": 433,
+          "closer": 0,
+          "tied": 433,
+          "farther": 0,
+          "change_mm": {
+            "count": 433,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          }
+        },
+        "complete": {
+          "pairs": 433,
+          "closer": 286,
+          "tied": 147,
+          "farther": 0,
+          "change_mm": {
+            "count": 433,
+            "min": -479.7211739848941,
+            "median": -0.00018700313717090467,
+            "max": 0.0
+          }
+        }
+      }
+    }
+  }
+}
