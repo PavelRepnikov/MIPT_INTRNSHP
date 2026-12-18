@@ -47,3 +47,15 @@ uv run --locked --offline python -m recovery.transfer.replay verify --output run
 ```
 
 The repeat uses four fresh workers. It groups by stage, full program bytes and scene. It reconstructs the hypothetical validation choices separately and keeps the original assignments fixed on the new starts. The packets retain differences from the original records and bind each comparison to its initial program and layout. The repeat uses the same reset frames and simulator. It establishes local repeatability and cannot independently test generalization to a different simulator.
+
+## Check whether different sources made the same motions
+
+After inspecting the **validation** choices, we observed that the six passing source digests for the first recipient produced only two sets of trajectories. We specified the comparison below while fresh trials were running, before reading any fresh result. This additional description cannot change any deployment or endpoint.
+
+Compare the recipient with every passing source on the 20 validation starts, then with the locked sources on the 512 new starts. Keep both recipients separate. Count a source only once per recipient even when multiple conditions use it. Compare ordered lists of exact command and state sequences, including the initial state, across all starts in that panel. A missing trial precludes a complete match. Also report how often the changed program preserved the entire original motion, and how often the retained insertions used precisely the same motion. Two programs that agree on a finite sample can act differently elsewhere.
+
+After restoring the journals, run the following command. It reads recorded actions without launching a simulator.
+
+```sh
+uv run --locked --offline python -m recovery.transfer.motion
+```
