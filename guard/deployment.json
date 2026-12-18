@@ -1,0 +1,5037 @@
+{
+  "study": "peg-guard-v1",
+  "stage": "repairs",
+  "previous": "74b7593ab2c1f61067248cf1c723f2799a53b0191d7819d904593931f2cf29e9",
+  "seal": {
+    "head": "fde22e9499559c642d10fbdf8a8dd202bed9ae37c8cdaa4ed715403cdf7374b5",
+    "count": 1643,
+    "pending": null,
+    "summary": "2a7f929c46c97573894dc5da14c3bdd55419a433fde4b65b95b8e10f39dea741"
+  },
+  "data": {
+    "positions": 1344,
+    "decisions": [
+      {
+        "slot": 122,
+        "choices": {
+          "open": 2,
+          "wrapped": 2,
+          "focused": 1
+        },
+        "proposals": {
+          "focused1": {
+            "slot": 122,
+            "name": "focused1",
+            "policy": "candidate:9c8926407bbd2eca384e60beb3ead51cec5b4c409c05014997e933381ca67b58",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open1": {
+            "slot": 122,
+            "name": "open1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped1": {
+            "slot": 122,
+            "name": "wrapped1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "open2": {
+            "slot": 122,
+            "name": "open2",
+            "policy": "candidate:bc04e75d7d967ed9c555cb9d498474be56ca9e003b920de11aa1d57f5cc5c8f8",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 122,
+            "name": "wrapped2",
+            "policy": "candidate:a2695ef7fd6d78bc0ef683840e7fc416e995d180fe4d8260f4830cd718bfc59b",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 122,
+            "name": "focused2",
+            "policy": "candidate:4582b07e4f9788ba946d2b36329ac5ff1f2da5a21ccf2a58a10c73e15b364f9f",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "open3": {
+            "slot": 122,
+            "name": "open3",
+            "policy": "candidate:282c888a986ae8b8dc5a017a4816b41273549db730bc01ee749de94aa81cb48f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 122,
+            "name": "wrapped3",
+            "policy": "candidate:1863a6622b2dd52af99aa9d4e8d826f4013ff728b24f6fe1379ab37ab06d1ee3",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 122,
+            "name": "focused3",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "open4": {
+            "slot": 122,
+            "name": "open4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped4": {
+            "slot": 122,
+            "name": "wrapped4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused4": {
+            "slot": 122,
+            "name": "focused4",
+            "policy": "candidate:3ff4bca962ffdaaff4da399c13cb8d102baa4d81de24218d6738f2dde0110740",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 117,
+        "choices": {
+          "open": 0,
+          "wrapped": 0,
+          "focused": 2
+        },
+        "proposals": {
+          "open1": {
+            "slot": 117,
+            "name": "open1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped1": {
+            "slot": 117,
+            "name": "wrapped1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused1": {
+            "slot": 117,
+            "name": "focused1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "open2": {
+            "slot": 117,
+            "name": "open2",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped2": {
+            "slot": 117,
+            "name": "wrapped2",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused2": {
+            "slot": 117,
+            "name": "focused2",
+            "policy": "candidate:bf52a16b7ae6d716e74161efde76e9c199f3096467097fe0c08bab0605118b5f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 117,
+            "name": "open3",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped3": {
+            "slot": 117,
+            "name": "wrapped3",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused3": {
+            "slot": 117,
+            "name": "focused3",
+            "policy": "candidate:cd3a16c97f9c7a8bdf40343900173ae6c7f1222116bead433f270cf485099010",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 117,
+            "name": "focused4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "open4": {
+            "slot": 117,
+            "name": "open4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped4": {
+            "slot": 117,
+            "name": "wrapped4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          }
+        }
+      },
+      {
+        "slot": 72,
+        "choices": {
+          "open": 3,
+          "wrapped": 3,
+          "focused": 1
+        },
+        "proposals": {
+          "open1": {
+            "slot": 72,
+            "name": "open1",
+            "policy": "candidate:4b188461add5505aec126a5d09d57877e7f9c1b67314215beaaf04bb1535d51f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped1": {
+            "slot": 72,
+            "name": "wrapped1",
+            "policy": "candidate:b3968504e0de3e7cf6b4c94a85d59b37885d020d0feaf736fa17cc3ca2102893",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "focused1": {
+            "slot": 72,
+            "name": "focused1",
+            "policy": "candidate:1be4f912027295cbbef2fa8b774c108aa255e5adebb7417acd58aaba45ddb6cb",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 72,
+            "name": "focused2",
+            "policy": "candidate:f8efb1dbad33919e114bcdae5d1ba0e67bd46c4367661f7ec7840b31835e627a",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 72,
+            "name": "open2",
+            "policy": "candidate:56972dad608857be5c7ed1182c02e94c5595c3a3c01670b39552b5fd62371c86",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped2": {
+            "slot": 72,
+            "name": "wrapped2",
+            "policy": "candidate:bf0f507a9a83191ec287a0dcc6dbca79c44672394f9ba424b6ef4bab2a4f5828",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "focused3": {
+            "slot": 72,
+            "name": "focused3",
+            "policy": "candidate:2acf58899a48473fe1836fc6872ef057a3f3af9aea9d062963ed5fa2b4b3a685",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 72,
+            "name": "open3",
+            "policy": "candidate:cd753c0e68206b5616958c282c74a976bb36e0319ec73c410e36c8b5e923959a",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 72,
+            "name": "wrapped3",
+            "policy": "candidate:f4d077599b67ba8115a47c8fcdc0d135b224193a4e7bb2e2be24e68786b60580",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 72,
+            "name": "open4",
+            "policy": "candidate:4c78950e387802f03c0a8964e5da27df22da3058a60bad8395d8f017f8995bc4",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped4": {
+            "slot": 72,
+            "name": "wrapped4",
+            "policy": "candidate:0640675122b08832492cebda06d182a12e8a2d2d184b14b7d1e77edf2b5418ae",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 72,
+            "name": "focused4",
+            "policy": "candidate:5c550fe36994075463d9c42ac7f85a0eccc35f8c63c38ffe528031820d3a1557",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 31,
+        "choices": {
+          "open": 4,
+          "wrapped": 4,
+          "focused": 1
+        },
+        "proposals": {
+          "focused1": {
+            "slot": 31,
+            "name": "focused1",
+            "policy": "candidate:5c64c620a53f4f1e92e08bada0145941dd326237b666ff2e272c078e5bb44afc",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open1": {
+            "slot": 31,
+            "name": "open1",
+            "policy": "candidate:17132ab30af8a55013749f8fd208e4eef3d7d412b6db180007da25293fa2d224",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped1": {
+            "slot": 31,
+            "name": "wrapped1",
+            "policy": "candidate:f34c5c4a2a24183296f1cd8048b16eabbe6669e2bd05591c0461e4a1334d2b21",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 31,
+            "name": "focused2",
+            "policy": "candidate:24102c6d0136f8d11e298770ffae5c50fdf8e757a7aad13eed7b96b3f5bf8d1a",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 31,
+            "name": "open2",
+            "policy": "candidate:516d00d771141ee4a537081290ae165f76b18604abdfe98d340db92e058636da",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 31,
+            "name": "wrapped2",
+            "policy": "candidate:8f6e972d42b823d2f681532e13b5f5c0de82177687402e7f4eb2bcbe5bd1101b",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 31,
+            "name": "open3",
+            "policy": "candidate:2ebb8b40e7140f1f25a48eb643f138837e7f14f16bee42d4f0b975b2912765e4",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 31,
+            "name": "wrapped3",
+            "policy": "candidate:748098819eb6a609b9c14128dc0b29ea264711934054f9823bdfb1d1c97620ce",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 31,
+            "name": "focused3",
+            "policy": "candidate:a237e90540ddac64df7acc92969691a4b0ddf139087444d7c1a9bb122ebab536",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 31,
+            "name": "focused4",
+            "policy": "candidate:0c62b947a3f588c28fc1def193322dd1b901a60ef6a4de90cfe24217f04ff248",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 31,
+            "name": "open4",
+            "policy": "candidate:ad496ef31f105b0589a6feb41a16e06b4029fb1f2fa8ceba9e18e2a0e95600b2",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped4": {
+            "slot": 31,
+            "name": "wrapped4",
+            "policy": "candidate:e4647bdc8d9f0abc81333389dda8cc412e21d00ea7e8bb13b7344f4b660f3573",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 21,
+        "choices": {
+          "open": 1,
+          "wrapped": 1,
+          "focused": 2
+        },
+        "proposals": {
+          "open1": {
+            "slot": 21,
+            "name": "open1",
+            "policy": "candidate:cc089da1af39cf2e11cabff25ab7e5f9e870c3765f9a367d04359cf47f588c0f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped1": {
+            "slot": 21,
+            "name": "wrapped1",
+            "policy": "candidate:fd19be767e45706cc46b760b27eb5d3ee8b983091e1304218e4a8a788b3548d8",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused1": {
+            "slot": 21,
+            "name": "focused1",
+            "policy": "candidate:899652347d7efa3b87a931c476b097bf958fcde1600dbb80cb89cb293a8ff1b9",
+            "outcomes": [
+              "truncated",
+              "policy_error",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 21,
+            "name": "focused2",
+            "policy": "candidate:d0235d0aed994f09958af83917e0eaa2f1f2b303cd2b86ff06cf2cbcf88d9a7a",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 21,
+            "name": "open2",
+            "policy": "candidate:12b71ca8b976981fd13b1aa72caa8be14b4745569d8ceaff4a44c4268d83e78f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 21,
+            "name": "wrapped2",
+            "policy": "candidate:92811ef194c47de759b701be4a6106986e1d64572a3f5f8ea2a87e6e4b38713c",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 21,
+            "name": "focused3",
+            "policy": "candidate:ef658cdf7e3a277684d3f5c7ca7c701aa0c28625fbdd8a84a972b10013d58c51",
+            "outcomes": [
+              "truncated",
+              "policy_error",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 21,
+            "name": "open3",
+            "policy": "candidate:7b4d7d8764743337d21db79e509059beb7d3537ce6cbb4d4735a6d7ba47055c5",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 21,
+            "name": "wrapped3",
+            "policy": "candidate:d9bca4d4171706cc1e1eecc5f062eaabf6e375b4659f413aa6831964ce8cac6e",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 21,
+            "name": "focused4",
+            "policy": "candidate:8be94c0d94eaeeffe51e9f900712e90addae93736320f6d80f000ecdf68c0e9c",
+            "outcomes": [
+              "truncated",
+              "policy_error",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 21,
+            "name": "open4",
+            "policy": "candidate:d29d94001aa69f892d5b2d6529b5ebdb155396bc5cac112fab0e7a4cd11a8a2f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped4": {
+            "slot": 21,
+            "name": "wrapped4",
+            "policy": "candidate:31b50f095bf93891bd58add1b32b720764eebf23b4a095165e8ecf2db92a7bd0",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 68,
+        "choices": {
+          "open": 1,
+          "wrapped": 1,
+          "focused": 1
+        },
+        "proposals": {
+          "open1": {
+            "slot": 68,
+            "name": "open1",
+            "policy": "candidate:0bb907c8d81c091f92acb8da735cd20ceb3d18996fd3b08118672292e1efce87",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped1": {
+            "slot": 68,
+            "name": "wrapped1",
+            "policy": "candidate:7b42d481222b6af4122cf6487389e391c137cd5adbb61ac0395da29e8ba80f90",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused1": {
+            "slot": 68,
+            "name": "focused1",
+            "policy": "candidate:b40d1a27ec0b3de71e9251164e6056e8838418e45b4b757a8ecbde218a02ea89",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 68,
+            "name": "open2",
+            "policy": "candidate:be53f6bf6a15aecea848bce09f64b929d80c8b08ba262dac7ee4f65996b53ab0",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 68,
+            "name": "wrapped2",
+            "policy": "candidate:09e7c4581b091563255ebb6505e6d44137969c4ae918f1092eb541c1d20b9b05",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 68,
+            "name": "focused2",
+            "policy": "candidate:b5d504a6c45ddea3f27c6db05e66558190da551f0f9eaaa9d3bea6c3067ad21e",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 68,
+            "name": "focused3",
+            "policy": "candidate:1c90c2d28dbb0c9e479c1427f169cc38fe693b0c54adce636d4d48f8662f9f32",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 68,
+            "name": "open3",
+            "policy": "candidate:ab6b5a89448ec44e137b513733955ddcafffa6e5fe112192531764d85ec3d8ed",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 68,
+            "name": "wrapped3",
+            "policy": "candidate:1c529cde9ce7acf465778538da2f4dfbb73a807ee225243ec4c3d498e7442fc3",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 68,
+            "name": "open4",
+            "policy": "candidate:348274791c97ab80d72ab61b97d9bc54bc05cb3719a1c4445381c40c4eb50a6e",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped4": {
+            "slot": 68,
+            "name": "wrapped4",
+            "policy": "candidate:e361e81167fc47bf41e1f4e48e464f05ea59cf535bdbc621cdaa87a05b8e735c",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 68,
+            "name": "focused4",
+            "policy": "candidate:d036632560b0b899ecfefa128d919e42db0b6c22afc38eb8815a5ae5579e91f3",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 22,
+        "choices": {
+          "open": 2,
+          "wrapped": 2,
+          "focused": 1
+        },
+        "proposals": {
+          "open1": {
+            "slot": 22,
+            "name": "open1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped1": {
+            "slot": 22,
+            "name": "wrapped1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused1": {
+            "slot": 22,
+            "name": "focused1",
+            "policy": "candidate:d67ed46832b489c61827bd65d63f47aa4aac86379be46c7b428fb8ed1042f31b",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 22,
+            "name": "open2",
+            "policy": "candidate:b9552cd3329b211ebdf52232954e40ec13dd2722f8824bda8c24fb2ed2015b0f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 22,
+            "name": "wrapped2",
+            "policy": "candidate:6331d68529d6811c662767435efd422a348be72b87b4ff99315414c5a9efc3c3",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 22,
+            "name": "focused2",
+            "policy": "candidate:23dcfea70fd1dfedd82307f4994f6b33d51c52f7c4b138195f2b04a96df29df7",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 22,
+            "name": "focused3",
+            "policy": "candidate:ddac95bcb7c3f60842a3152c89ac8baddf501289984a9bc5720c2a60cda2e14f",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 22,
+            "name": "open3",
+            "policy": "candidate:252164ad442bbbd427222af21e9a37ab86fa45a2ac035236173a37ae02288a6e",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 22,
+            "name": "wrapped3",
+            "policy": "candidate:1e0d0b121eed141c43963d654ca526b0b3d34e0041a61929134fab91512e5924",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 22,
+            "name": "focused4",
+            "policy": "candidate:d224ef392adc39a05ff1144bb72c9abb0f0366a0c2b91013f51c4ce2f8b5db8e",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 22,
+            "name": "open4",
+            "policy": "candidate:9f6741999157b3a0bd479a46e3c8b2a8982b51b0f437366b9ef512486435408b",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped4": {
+            "slot": 22,
+            "name": "wrapped4",
+            "policy": "candidate:8537b9e9150485ba7b08a70f31076e36b0bfa83a479b28c510a9947ed63dbea8",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 90,
+        "choices": {
+          "open": 1,
+          "wrapped": 1,
+          "focused": 1
+        },
+        "proposals": {
+          "focused1": {
+            "slot": 90,
+            "name": "focused1",
+            "policy": "candidate:258773bae08d7755abf87179c20791448ddf4411044046b2f13115b89212b70c",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open1": {
+            "slot": 90,
+            "name": "open1",
+            "policy": "candidate:a735cf2d234b73a97c9f7b55ec13e669ab0b41e4855b19373d323c605cbbc33b",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped1": {
+            "slot": 90,
+            "name": "wrapped1",
+            "policy": "candidate:77963368d9f941c313163108c3729ad368829c01b44cc9cc582ec20ebd2a048b",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 90,
+            "name": "open2",
+            "policy": "candidate:c706160fa6da6bf9be18c8ea3b9009d1c6d7b09044b36236f86a21f9552b123e",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 90,
+            "name": "wrapped2",
+            "policy": "candidate:47be86fd94a35cae04e0145a66807ba51dad72973c7de0f87f6fb19b12dcc429",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 90,
+            "name": "focused2",
+            "policy": "candidate:de6a786c57d817726261957460b7d7a616a3df5a8ad56709c926708496b7126b",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 90,
+            "name": "focused3",
+            "policy": "candidate:b079a5d47d69321b6f8341d1f9b4a0cbcc9faa52e2838f8eba835fec194526a1",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 90,
+            "name": "open3",
+            "policy": "candidate:3cca6b6dd71c83dd456341c7ec4eee5c0eb54878e6a450af9b8125e267b735a1",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 90,
+            "name": "wrapped3",
+            "policy": "candidate:e5d516cedad877468b392ce7b346761286bac543af95c3ddf1f7c3fc9b0b1359",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 90,
+            "name": "focused4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "open4": {
+            "slot": 90,
+            "name": "open4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped4": {
+            "slot": 90,
+            "name": "wrapped4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          }
+        }
+      },
+      {
+        "slot": 76,
+        "choices": {
+          "open": 0,
+          "wrapped": 0,
+          "focused": 1
+        },
+        "proposals": {
+          "focused1": {
+            "slot": 76,
+            "name": "focused1",
+            "policy": "candidate:c100c8acaa7c8e477152bb30158b2a976959b4eb9eb58dc67a53fbc88f3629a6",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open1": {
+            "slot": 76,
+            "name": "open1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped1": {
+            "slot": 76,
+            "name": "wrapped1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "open2": {
+            "slot": 76,
+            "name": "open2",
+            "policy": "candidate:9fd4c5bae8bcbc70ac7a51a1b4124f1c3200c779d0726047fd2bcc5a26361c5e",
+            "outcomes": [
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "success",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped2": {
+            "slot": 76,
+            "name": "wrapped2",
+            "policy": "candidate:59dafe3b4dca2c262769e9cbcf89ee4a6549eb277c46dea69cf79c964b95da35",
+            "outcomes": [
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "success",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "focused2": {
+            "slot": 76,
+            "name": "focused2",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused3": {
+            "slot": 76,
+            "name": "focused3",
+            "policy": "candidate:4a66e9dc0df29c0fc1f54c097c05a5c9a4668791c4f1282dacc2682d47a892df",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 76,
+            "name": "open3",
+            "policy": "candidate:8fe6cad3be9728f6f3edc32a6447099455106226c854ec8a1823b438e5251434",
+            "outcomes": [
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "success",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped3": {
+            "slot": 76,
+            "name": "wrapped3",
+            "policy": "candidate:8d382d8abbcd0b2deacb7fa56a3e1a6ba414faa7ed87cd423a6aa9fddf265b68",
+            "outcomes": [
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "success",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "open4": {
+            "slot": 76,
+            "name": "open4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped4": {
+            "slot": 76,
+            "name": "wrapped4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused4": {
+            "slot": 76,
+            "name": "focused4",
+            "policy": "candidate:8775cbaa160b1aea8f0206347544c567721cc108d6d5ad2b287c151337073614",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 93,
+        "choices": {
+          "open": 0,
+          "wrapped": 0,
+          "focused": 2
+        },
+        "proposals": {
+          "open1": {
+            "slot": 93,
+            "name": "open1",
+            "policy": "candidate:e3a02348914a2477834ce23037447e0733b57c6ac3618020e912333b1eb7852c",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped1": {
+            "slot": 93,
+            "name": "wrapped1",
+            "policy": "candidate:68dfc52f543ae36eedf2cff6f7b659d814572413578115343f7b1f2f5253d0e4",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "focused1": {
+            "slot": 93,
+            "name": "focused1",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "focused2": {
+            "slot": 93,
+            "name": "focused2",
+            "policy": "candidate:78d6ac69903f271d67b954cdb1f3336086a0037e8709aeee93e6e5b322aae230",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 93,
+            "name": "open2",
+            "policy": "candidate:e3a02348914a2477834ce23037447e0733b57c6ac3618020e912333b1eb7852c",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped2": {
+            "slot": 93,
+            "name": "wrapped2",
+            "policy": "candidate:68dfc52f543ae36eedf2cff6f7b659d814572413578115343f7b1f2f5253d0e4",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "focused3": {
+            "slot": 93,
+            "name": "focused3",
+            "policy": "candidate:03a41b8d87ae781613e4ef024d5b1feb9213db2bbe2bae3dd6de81c14a61b7cf",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 93,
+            "name": "open3",
+            "policy": "candidate:ca49358272a5dd2e3985bc9f3c07512d9d6e2657dd2bca48e5a925b7abc9a446",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped3": {
+            "slot": 93,
+            "name": "wrapped3",
+            "policy": "candidate:cb4a6853929f8f114cd0044251e273cf545b9eeaebedfd64bb03f6a50b5f77bf",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "focused4": {
+            "slot": 93,
+            "name": "focused4",
+            "policy": "candidate:68dfc52f543ae36eedf2cff6f7b659d814572413578115343f7b1f2f5253d0e4",
+            "outcomes": [
+              "policy_error",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success"
+            ],
+            "gate": "no_reduction"
+          },
+          "open4": {
+            "slot": 93,
+            "name": "open4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "wrapped4": {
+            "slot": 93,
+            "name": "wrapped4",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          }
+        }
+      },
+      {
+        "slot": 50,
+        "choices": {
+          "open": 1,
+          "wrapped": 1,
+          "focused": 1
+        },
+        "proposals": {
+          "open1": {
+            "slot": 50,
+            "name": "open1",
+            "policy": "candidate:cda303f97bb577a3b37cf68a9cab285d630e16c86babae59aa14dd9c84558362",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped1": {
+            "slot": 50,
+            "name": "wrapped1",
+            "policy": "candidate:ae5ef6f1df478e852bb25fd74a84a67180287d99dde079c08c760edbdab6e808",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused1": {
+            "slot": 50,
+            "name": "focused1",
+            "policy": "candidate:15eb92c7d80d5aa5226cc4842d65187f542366c18966dec5e304a85a7cb85ae7",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 50,
+            "name": "focused2",
+            "policy": "candidate:eb0c792d4f4309652b79e71127e18b3b949e2ca48ad37d07b06efa1b157d5943",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 50,
+            "name": "open2",
+            "policy": "candidate:d5226060204f81965d058fb159a9f49b54d2988effb07484984243c7a2fa5d74",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 50,
+            "name": "wrapped2",
+            "policy": "candidate:3266ef4302162708b91852f84a4e9fd7bdad65d9b0b7be65cfa041848469611e",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 50,
+            "name": "open3",
+            "policy": "candidate:c7398a0a4ed88b55724c5a95cbcd27bd4e550a936619f7320b7527fc336a617e",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 50,
+            "name": "wrapped3",
+            "policy": "candidate:4f974a4ecfa689e5504de0212fb1d52067f1035a1df124a6f1f24064a688ab28",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 50,
+            "name": "focused3",
+            "policy": "candidate:75d6d1f7eded537a01f738f2b7666ebbb797e56970cf6423f6a8298bc706c9f9",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 50,
+            "name": "open4",
+            "policy": "candidate:130348157f79694122f4523a2f9c77735a1da8951b8e7d1361bfade00debac8d",
+            "outcomes": [
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped4": {
+            "slot": 50,
+            "name": "wrapped4",
+            "policy": "candidate:b50b8ddfa1b533921b870a9bcc944c55e0644b2900b0d6191b3f27142170ea00",
+            "outcomes": [
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "focused4": {
+            "slot": 50,
+            "name": "focused4",
+            "policy": "candidate:d887c34b5456a759dabd7a6ee5df5d989d41828b034058e23f24d344cf8a8770",
+            "outcomes": [
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 114,
+        "choices": {
+          "open": 1,
+          "wrapped": 1,
+          "focused": 1
+        },
+        "proposals": {
+          "open1": {
+            "slot": 114,
+            "name": "open1",
+            "policy": "candidate:8e4674db8b6b93c47c51a4d1bb91a5326146340e28a69631d80e32191426c319",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped1": {
+            "slot": 114,
+            "name": "wrapped1",
+            "policy": "candidate:606ba6ef701490de7a87ec7f7cc9c16222fd5b1acb4b16fe2c9748f37a454a81",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused1": {
+            "slot": 114,
+            "name": "focused1",
+            "policy": "candidate:33616357c90a6338d2061e81abae6325156c25dfcacbd288ff0a4bb48c0955c0",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 114,
+            "name": "focused2",
+            "policy": "candidate:5c46a14b482fb206446bf32699a6127e77d9b082fe9e4469d9e9072c8eeff280",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error"
+            ],
+            "gate": "no_reduction"
+          },
+          "open2": {
+            "slot": 114,
+            "name": "open2",
+            "policy": "candidate:dde04ddbf3eaa361448c26a44e552c2659cf611859002d3631a3c025802bd99e",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 114,
+            "name": "wrapped2",
+            "policy": "candidate:646cfc68c79a400a835c4ba64bdd086e9f134dce7cb2c3fe4fc777d9a0c36244",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 114,
+            "name": "focused3",
+            "policy": null,
+            "outcomes": [],
+            "gate": "unavailable"
+          },
+          "open3": {
+            "slot": 114,
+            "name": "open3",
+            "policy": "candidate:e96112af1f29e7f50374f32e95ced0f9c15ec06c8d87c04e2ef84120dbaaf2ed",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped3": {
+            "slot": 114,
+            "name": "wrapped3",
+            "policy": "candidate:68ab1ca19f2a2ae4a9d0a58807bd75e603fcad5ee8614151a896fbce66c16d3d",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "policy_error",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error"
+            ],
+            "gate": "no_reduction"
+          },
+          "open4": {
+            "slot": 114,
+            "name": "open4",
+            "policy": "candidate:763079d720b4b2924190931d995202c516c02bf96d89d9b5d506dc44928770a9",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped4": {
+            "slot": 114,
+            "name": "wrapped4",
+            "policy": "candidate:a6fed730e965a0af6e3c5c56d64e58b311ebd05c342368411a502ac7c30ac788",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 114,
+            "name": "focused4",
+            "policy": "candidate:a3aee018d21874a0d3e3d4617999c4f80510a706bbb37dee7085707ee7a7786e",
+            "outcomes": [
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          }
+        }
+      },
+      {
+        "slot": 54,
+        "choices": {
+          "open": 1,
+          "wrapped": 1,
+          "focused": 1
+        },
+        "proposals": {
+          "open1": {
+            "slot": 54,
+            "name": "open1",
+            "policy": "candidate:aece59ab077df08e8b5b11bdefad86ee058bfd9c343f868add9126afdfaad485",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped1": {
+            "slot": 54,
+            "name": "wrapped1",
+            "policy": "candidate:4b5d9eb2833a357f654b84ba88f17286b145931c57e825a8a5e49dc5cf9a79a8",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused1": {
+            "slot": 54,
+            "name": "focused1",
+            "policy": "candidate:6af7cf2a9a72dd82799d5b5a2188a97fce674ba92c5734720b53754907490fde",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 54,
+            "name": "focused2",
+            "policy": "candidate:17d5d3c81f881950769aaa9eacf4b87500c19dcacabb6bcf25bd387d4d26fcdf",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open2": {
+            "slot": 54,
+            "name": "open2",
+            "policy": "candidate:4e11e0887ec57b2cc381b8f6f50a70f27332f5ce3a8ccb01a30dd570477d8ebe",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 54,
+            "name": "wrapped2",
+            "policy": "candidate:4de2ac8071a11da4122be500e64debf18b1ea83a37cfc7cc66619cc2132db43e",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open3": {
+            "slot": 54,
+            "name": "open3",
+            "policy": "candidate:ba3c49399a4075c6b5573259bed1f58e60773dfb1dd5d7be95fe382c9d9b2240",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 54,
+            "name": "wrapped3",
+            "policy": "candidate:79501195136eee703864d4498273a70ce0d146ae8a1898b6dd32c089c56d953d",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 54,
+            "name": "focused3",
+            "policy": "candidate:99a7230b53c2d311484f432121535c5bb48e7f7a6a0d4899ef71aa494271b0f3",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 54,
+            "name": "focused4",
+            "policy": "candidate:64dbe3695325453579447c33579dd99a37e88ea3fda2242310772b3497c51f2e",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 54,
+            "name": "open4",
+            "policy": "candidate:ef4f9c322cb14e04924c93c21bbc5401a5b7c7f9d0099468e2321f5993b9132c",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped4": {
+            "slot": 54,
+            "name": "wrapped4",
+            "policy": "candidate:754d6e4d82aaa607441d792b32bb14271806c44489abb6ad26ee318438c5a4a5",
+            "outcomes": [
+              "truncated",
+              "truncated",
+              "policy_error",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "policy_error"
+            ],
+            "gate": "no_reduction"
+          }
+        }
+      },
+      {
+        "slot": 74,
+        "choices": {
+          "open": 2,
+          "wrapped": 2,
+          "focused": 1
+        },
+        "proposals": {
+          "focused1": {
+            "slot": 74,
+            "name": "focused1",
+            "policy": "candidate:37fa66734b6cb9e6ba90b3b5022804b22899c88964427776f90ee45c5d79f2e2",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open1": {
+            "slot": 74,
+            "name": "open1",
+            "policy": "candidate:60fd833d4a28a64035aa9de69bdace6ddc6d05009bc645fb8648753588d50705",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "policy_error",
+              "policy_error",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "wrapped1": {
+            "slot": 74,
+            "name": "wrapped1",
+            "policy": "candidate:d8b1ca1416d1409337ea291164286e27f2f08e13a728d5daaf8e4e40244b4f26",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "policy_error",
+              "policy_error",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "open2": {
+            "slot": 74,
+            "name": "open2",
+            "policy": "candidate:22b6fa8c497824fd876badb866912547e0f493a4e861ca5e8e331dcb3728be66",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped2": {
+            "slot": 74,
+            "name": "wrapped2",
+            "policy": "candidate:a987cc28a9c388067fc65f30eca07951c4901fc42bb08e56c9f827a695b6d04d",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused2": {
+            "slot": 74,
+            "name": "focused2",
+            "policy": "candidate:9ed546eeca34dcf6dfeddb726f60d65736307aca62dd7bfb3b761d74a3072ba0",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "policy_error",
+              "policy_error",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          },
+          "open3": {
+            "slot": 74,
+            "name": "open3",
+            "policy": "candidate:c7a47817ed2f4f26296f4bf8a49ffb5ef3b7d0cc658e64c73f14dd94c3f4877b",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped3": {
+            "slot": 74,
+            "name": "wrapped3",
+            "policy": "candidate:2a8c2454cd22b5e7f54a705559c341bba1728822bae6766b905049abbc05dc6d",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused3": {
+            "slot": 74,
+            "name": "focused3",
+            "policy": "candidate:6d2e254f19d02b6c75378a832fe1bdc416cc0c281c6247be7c18d25aff7071ae",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "open4": {
+            "slot": 74,
+            "name": "open4",
+            "policy": "candidate:3ffadd635ba08115cb4a864556de59144fb9fd91d48e7a305f3df479c03022f7",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "wrapped4": {
+            "slot": 74,
+            "name": "wrapped4",
+            "policy": "candidate:d166f51946064e0a4db5bc4956b8be633cde16c945254ed58cd565cd3bb53b16",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "truncated",
+              "truncated",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "adopt"
+          },
+          "focused4": {
+            "slot": 74,
+            "name": "focused4",
+            "policy": "candidate:6350cef40b6eae1e6971f457ef337e889db8729cedae47b14aaffe9c4b3fa8c5",
+            "outcomes": [
+              "success",
+              "success",
+              "truncated",
+              "policy_error",
+              "policy_error",
+              "success",
+              "success",
+              "truncated"
+            ],
+            "gate": "no_reduction"
+          }
+        }
+      }
+    ],
+    "calls": [
+      {
+        "slot": 76,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25450,
+        "request": "db026440dc5e2a4ff6214bc17ed6bbbab15e578d6b5c82a9e1999b56c0a9af7d",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 815,
+          "seconds": 2.9566591639304534
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:3c7e217d1934a729ca01f83d447bb3cccdf6c2b8ac254277c0230767d1942178",
+        "guarded": "candidate:c100c8acaa7c8e477152bb30158b2a976959b4eb9eb58dc67a53fbc88f3629a6"
+      },
+      {
+        "slot": 76,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25447,
+        "request": "c2f146de10f456fb742af997f6b81a113722ba3d249e54546426a1e1379b703e",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 646,
+          "seconds": 2.9043688849778846
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 22,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 22653,
+        "request": "2808bd2423747ff874c22e48ad235da5449adf4f66c6061aac09ac7b5c8f0133",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 238,
+          "seconds": 1.3791259349090979
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 22,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 22656,
+        "request": "8e338d3665f8182732a3d9fc1658f24a8001a44c0bf0b6a3daad94a60d6c0226",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 519,
+          "seconds": 1.6729236940154806
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:fc2ee4bda41a25a6afeff002ae054273ae4d11a710ca03d23809b5fc141e9772",
+        "guarded": "candidate:d67ed46832b489c61827bd65d63f47aa4aac86379be46c7b428fb8ed1042f31b"
+      },
+      {
+        "slot": 117,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29729,
+        "request": "d44af1d572eb147bd64c12c13b540456658f6a56d6861afa88f372f2cd5b3d72",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 540,
+          "seconds": 1.9127572949510068
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 117,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29732,
+        "request": "b4fe903dbd10f9c024a87c68dda615000fe1fb001cc381e311c55ebd877be2f7",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 540,
+          "seconds": 2.044341753004119
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 114,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28893,
+        "request": "8504cb4fd9802d8b9ff4fa34a561859ea266e91f8ba74bd8f964948f7886ec68",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 912,
+          "seconds": 2.6192027570214123
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:8e4674db8b6b93c47c51a4d1bb91a5326146340e28a69631d80e32191426c319",
+        "guarded": "candidate:606ba6ef701490de7a87ec7f7cc9c16222fd5b1acb4b16fe2c9748f37a454a81"
+      },
+      {
+        "slot": 114,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28896,
+        "request": "1ffd18a09c90498aa88dc89160077c5928e3641b39f345739e1c46f77170cfc6",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 1107,
+          "seconds": 4.850089437095448
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:a5620b248b2ca3376a6a3b46396658580cc18d601e97728deed8c8820e1bf7f7",
+        "guarded": "candidate:33616357c90a6338d2061e81abae6325156c25dfcacbd288ff0a4bb48c0955c0"
+      },
+      {
+        "slot": 31,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29282,
+        "request": "57aaa9a758a0dfdc77427359a79a2bea368eb3999f23332755cf83c6709886c2",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 625,
+          "seconds": 2.0597213270375505
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:08efb91a4e2033cee6864d53da4dd9ff8b0373abbae10de6c0974fb4e4591ae2",
+        "guarded": "candidate:5c64c620a53f4f1e92e08bada0145941dd326237b666ff2e272c078e5bb44afc"
+      },
+      {
+        "slot": 31,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29279,
+        "request": "59e30d7d6fd7fe668eb2ccdf422c95dae67ba55efc11e5747ecebc837be8626b",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 361,
+          "seconds": 1.766105738002807
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:17132ab30af8a55013749f8fd208e4eef3d7d412b6db180007da25293fa2d224",
+        "guarded": "candidate:f34c5c4a2a24183296f1cd8048b16eabbe6669e2bd05591c0461e4a1334d2b21"
+      },
+      {
+        "slot": 54,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26277,
+        "request": "b2d4bee89a1357966af9990775a6086b0b163e36fefa2f9ab7ae281105967873",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 411,
+          "seconds": 1.9366809569764882
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:aece59ab077df08e8b5b11bdefad86ee058bfd9c343f868add9126afdfaad485",
+        "guarded": "candidate:4b5d9eb2833a357f654b84ba88f17286b145931c57e825a8a5e49dc5cf9a79a8"
+      },
+      {
+        "slot": 54,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26280,
+        "request": "b26145226d1f47a6e1b24c3a73b290d251a35d7ab7eedf2f562013b46aba51e5",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 387,
+          "seconds": 1.9528458029963076
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:cfc4db704ebff7eea090fa2da81267a46e65a6e093b6684584c0c7c7a78172d2",
+        "guarded": "candidate:6af7cf2a9a72dd82799d5b5a2188a97fce674ba92c5734720b53754907490fde"
+      },
+      {
+        "slot": 122,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28715,
+        "request": "e2a302c5f141338ddc1693c234b997f940e16d387b83f5b291833f33d09e280b",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 753,
+          "seconds": 2.815847570076585
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:010964fbc043ad882a38bbd3a76cbb9bf3bccf4090b282d14297ae0f5dc4f59a",
+        "guarded": "candidate:9c8926407bbd2eca384e60beb3ead51cec5b4c409c05014997e933381ca67b58"
+      },
+      {
+        "slot": 122,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28712,
+        "request": "0a51135a8b4099dfbd5a8f79935d46bf35707bbfd78550cde2263654d710d9b8",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 540,
+          "seconds": 1.9420807500137016
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 68,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28562,
+        "request": "61fc84bd5ab3347bb4f64a0074e05cd24234b4b9bdbc80875b05f36decf165eb",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 931,
+          "seconds": 3.306608486105688
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:0bb907c8d81c091f92acb8da735cd20ceb3d18996fd3b08118672292e1efce87",
+        "guarded": "candidate:7b42d481222b6af4122cf6487389e391c137cd5adbb61ac0395da29e8ba80f90"
+      },
+      {
+        "slot": 68,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28565,
+        "request": "51d92c7f26a92a6504be6d8d42c3e9f8f8354f8f881408845f23e4efaff2d4e5",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 947,
+          "seconds": 2.9490277640288696
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:eef945f2704af62399a1077c86b3e2c93b6a18e610de5b5cecb0b879c5928ed8",
+        "guarded": "candidate:b40d1a27ec0b3de71e9251164e6056e8838418e45b4b757a8ecbde218a02ea89"
+      },
+      {
+        "slot": 50,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24062,
+        "request": "10f55fa60612bf74e78975a852badb1dbcaea519b46b8c558be207ba237df086",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 498,
+          "seconds": 1.6184625669848174
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:cda303f97bb577a3b37cf68a9cab285d630e16c86babae59aa14dd9c84558362",
+        "guarded": "candidate:ae5ef6f1df478e852bb25fd74a84a67180287d99dde079c08c760edbdab6e808"
+      },
+      {
+        "slot": 50,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24065,
+        "request": "9136aa3955fb327f666834a96fbdef216ac85b196891ab639da84afb8f778a68",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 587,
+          "seconds": 1.8832606759388
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:f505b1d1797331624edc41eab0b847557ce97a24297b73c72e8546f333be6932",
+        "guarded": "candidate:15eb92c7d80d5aa5226cc4842d65187f542366c18966dec5e304a85a7cb85ae7"
+      },
+      {
+        "slot": 72,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26783,
+        "request": "8ee31f8ba3c34369ed81ea6533798bdac9acb7c2eaf27cb4511380f73961f4e5",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 438,
+          "seconds": 1.8621979389572516
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:4b188461add5505aec126a5d09d57877e7f9c1b67314215beaaf04bb1535d51f",
+        "guarded": "candidate:b3968504e0de3e7cf6b4c94a85d59b37885d020d0feaf736fa17cc3ca2102893"
+      },
+      {
+        "slot": 72,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26786,
+        "request": "2f06eec28a4266799ac59b67e894e1c96c9d7fff12a31d515d33adc37e3d85df",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 484,
+          "seconds": 1.874900936963968
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:b33551c6fb02fde2cc1bdb74ffa7db468ba702ac37d2f0ca4e2365b52d520c73",
+        "guarded": "candidate:1be4f912027295cbbef2fa8b774c108aa255e5adebb7417acd58aaba45ddb6cb"
+      },
+      {
+        "slot": 90,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25880,
+        "request": "369239b13e6cd1f26e8dea3bd579ed4697d51ccbddb27202283115ff60fac56c",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 824,
+          "seconds": 2.4026006230851635
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:50d62cf84515a494cda61830231568d40b9bdaee248e5dee67107a7784fcf5ba",
+        "guarded": "candidate:258773bae08d7755abf87179c20791448ddf4411044046b2f13115b89212b70c"
+      },
+      {
+        "slot": 90,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25877,
+        "request": "168cbc71eebe3ecb177d846fdfbfb149e11fa3839ac96dfc72b82ab5fc96dd51",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 844,
+          "seconds": 2.5991210169158876
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:a735cf2d234b73a97c9f7b55ec13e669ab0b41e4855b19373d323c605cbbc33b",
+        "guarded": "candidate:77963368d9f941c313163108c3729ad368829c01b44cc9cc582ec20ebd2a048b"
+      },
+      {
+        "slot": 74,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26296,
+        "request": "7d657fe6570214b627bf7c296bed9cacf78d123dee515fda037fd6fcce0d0a82",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 457,
+          "seconds": 1.8081538040423766
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:47668b94b74e5749585f71b6bbe10237802e66c4fb0dd055faa3295c64b29c79",
+        "guarded": "candidate:37fa66734b6cb9e6ba90b3b5022804b22899c88964427776f90ee45c5d79f2e2"
+      },
+      {
+        "slot": 74,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26293,
+        "request": "9df332d363343c3c25338219d23f0ed027c2ab3bdd73e12e8937afe346a5589c",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 441,
+          "seconds": 1.855196965043433
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:60fd833d4a28a64035aa9de69bdace6ddc6d05009bc645fb8648753588d50705",
+        "guarded": "candidate:d8b1ca1416d1409337ea291164286e27f2f08e13a728d5daaf8e4e40244b4f26"
+      },
+      {
+        "slot": 93,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25891,
+        "request": "26ede9948dbb45a9c74ddbce8fc10eae4b8124e394dbe87717b0e224cf25c73a",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 695,
+          "seconds": 2.179515553987585
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:e3a02348914a2477834ce23037447e0733b57c6ac3618020e912333b1eb7852c",
+        "guarded": "candidate:68dfc52f543ae36eedf2cff6f7b659d814572413578115343f7b1f2f5253d0e4"
+      },
+      {
+        "slot": 93,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25894,
+        "request": "9aa0605c9f1e0a62dff8c14d9140570d3521a91d02cddc08d104c4e3c18f2252",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 695,
+          "seconds": 2.919182377983816
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 21,
+        "round": 1,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24134,
+        "request": "7c598c22ad8a44f91d08524ebc3d9ad617e5f09184d7d3f64179f6d957bd0f38",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 403,
+          "seconds": 1.8183436100371182
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:cc089da1af39cf2e11cabff25ab7e5f9e870c3765f9a367d04359cf47f588c0f",
+        "guarded": "candidate:fd19be767e45706cc46b760b27eb5d3ee8b983091e1304218e4a8a788b3548d8"
+      },
+      {
+        "slot": 21,
+        "round": 1,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24137,
+        "request": "01dac58046a27c469e6bd710f5e8f7b8b9ab998a26ea0c5202fc0201e48e2754",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 256,
+          "seconds": 1.5455105929868296
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:38d35ac67f78f4acc6b5aa11c73cef2b4bf9240237e6b8469b5d9ecc906901b5",
+        "guarded": "candidate:899652347d7efa3b87a931c476b097bf958fcde1600dbb80cb89cb293a8ff1b9"
+      },
+      {
+        "slot": 74,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26293,
+        "request": "db2be271a182ed42c136cf23548023425c3f42febffbfbba10ae99e2dba3915a",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 511,
+          "seconds": 1.9496673529502004
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:22b6fa8c497824fd876badb866912547e0f493a4e861ca5e8e331dcb3728be66",
+        "guarded": "candidate:a987cc28a9c388067fc65f30eca07951c4901fc42bb08e56c9f827a695b6d04d"
+      },
+      {
+        "slot": 74,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26296,
+        "request": "78a2b4380e75a921436be829b6cfd4a06cc52a3739c6137758430ad21e801a95",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 312,
+          "seconds": 2.070716932998039
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ad78fc1fa4f0ec3becfc99068ae0512508c4adf6d827948848020652c844f5bb",
+        "guarded": "candidate:9ed546eeca34dcf6dfeddb726f60d65736307aca62dd7bfb3b761d74a3072ba0"
+      },
+      {
+        "slot": 114,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28896,
+        "request": "e7bd75a310ff135d25db373e94d569f53d6d60107ff4816468616413fe179a82",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 933,
+          "seconds": 2.9399087119381875
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:a09a59c217139db6698c3ff651826c25c2b07d6e990bedf2f8cfb37cf5b5433a",
+        "guarded": "candidate:5c46a14b482fb206446bf32699a6127e77d9b082fe9e4469d9e9072c8eeff280"
+      },
+      {
+        "slot": 114,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28893,
+        "request": "117bfa7024fac5a1aa716a6e5903457a4476c3c1117e01a72e87820a8e1437e9",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 1102,
+          "seconds": 3.180012286058627
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:dde04ddbf3eaa361448c26a44e552c2659cf611859002d3631a3c025802bd99e",
+        "guarded": "candidate:646cfc68c79a400a835c4ba64bdd086e9f134dce7cb2c3fe4fc777d9a0c36244"
+      },
+      {
+        "slot": 21,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24137,
+        "request": "bc9afca229eea906874aec5e8db69817f6863f341c8ed2cf8ccb5f893e6a5761",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 411,
+          "seconds": 3.553568365983665
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:f90502e3d51a5146bd64e225011bb8edee8b0aeda1fce3a701a82f3965819f11",
+        "guarded": "candidate:d0235d0aed994f09958af83917e0eaa2f1f2b303cd2b86ff06cf2cbcf88d9a7a"
+      },
+      {
+        "slot": 21,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24134,
+        "request": "e3c40b69c4ea421424bea7b75c71e6b8056779d37176649ec7ce1dad13fe6d43",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 492,
+          "seconds": 1.8781673529883847
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:12b71ca8b976981fd13b1aa72caa8be14b4745569d8ceaff4a44c4268d83e78f",
+        "guarded": "candidate:92811ef194c47de759b701be4a6106986e1d64572a3f5f8ea2a87e6e4b38713c"
+      },
+      {
+        "slot": 54,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26280,
+        "request": "e24f1739da2685ad9432b603ba322c06793de272627f8722742b33880ce932df",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 494,
+          "seconds": 2.8661873949458823
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:610b13f357b8fd9fc9653f09346fb9e6a79762142a6e58ed18d761e262a2902d",
+        "guarded": "candidate:17d5d3c81f881950769aaa9eacf4b87500c19dcacabb6bcf25bd387d4d26fcdf"
+      },
+      {
+        "slot": 54,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26277,
+        "request": "bc8fb6bb042d326ae65326f78161c346301de11dbf46ab52461e19ee972f7492",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 469,
+          "seconds": 2.4556261739926413
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:4e11e0887ec57b2cc381b8f6f50a70f27332f5ce3a8ccb01a30dd570477d8ebe",
+        "guarded": "candidate:4de2ac8071a11da4122be500e64debf18b1ea83a37cfc7cc66619cc2132db43e"
+      },
+      {
+        "slot": 22,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 22653,
+        "request": "ac1a86211be625d7002d4bcff64d9dc8395ee02d9969f5efef665ba3b87ddc42",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 381,
+          "seconds": 1.6324862950714305
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:b9552cd3329b211ebdf52232954e40ec13dd2722f8824bda8c24fb2ed2015b0f",
+        "guarded": "candidate:6331d68529d6811c662767435efd422a348be72b87b4ff99315414c5a9efc3c3"
+      },
+      {
+        "slot": 22,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 22656,
+        "request": "2f9a6ae31b8713e48ca120d958af347c56fa5a68f418e683bfc9903d1dfa093c",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 365,
+          "seconds": 1.47206639603246
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:fdcf5bda51c87440d014b3d61bed53d58da374760712d50b92e7712c124f6a5b",
+        "guarded": "candidate:23dcfea70fd1dfedd82307f4994f6b33d51c52f7c4b138195f2b04a96df29df7"
+      },
+      {
+        "slot": 122,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28712,
+        "request": "b0eda413c98d5c02c6f50939b2e4abfbdd76a2038354bb67e3f13f1e0593ec28",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 668,
+          "seconds": 2.335906042950228
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:bc04e75d7d967ed9c555cb9d498474be56ca9e003b920de11aa1d57f5cc5c8f8",
+        "guarded": "candidate:a2695ef7fd6d78bc0ef683840e7fc416e995d180fe4d8260f4830cd718bfc59b"
+      },
+      {
+        "slot": 122,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28715,
+        "request": "d2a4e4c4abe1c5fe847ac9c58abb15df481991049a41613b390d6c4e72110ae5",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 448,
+          "seconds": 1.9758659100625664
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:225bc8c1a5a8f4309deeb48622fb38e8b92987b930d05df741c6592310eb757f",
+        "guarded": "candidate:4582b07e4f9788ba946d2b36329ac5ff1f2da5a21ccf2a58a10c73e15b364f9f"
+      },
+      {
+        "slot": 31,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29282,
+        "request": "b062f9be8ab9f2dfd300d25071993431c2d3a7cc1632cc4692e808ce6ccebd3c",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 670,
+          "seconds": 2.1674734079279006
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:37c7807f829669ec8fcd0ada10a2e81d8e8c7d22999615a472f1df3b32d362c0",
+        "guarded": "candidate:24102c6d0136f8d11e298770ffae5c50fdf8e757a7aad13eed7b96b3f5bf8d1a"
+      },
+      {
+        "slot": 31,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29279,
+        "request": "f457608a01b966d5550ab08fe86a28259d8a6c853fabd4e045f991e7b4ec4487",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 405,
+          "seconds": 2.72079205699265
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:516d00d771141ee4a537081290ae165f76b18604abdfe98d340db92e058636da",
+        "guarded": "candidate:8f6e972d42b823d2f681532e13b5f5c0de82177687402e7f4eb2bcbe5bd1101b"
+      },
+      {
+        "slot": 93,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25894,
+        "request": "dabd769ae68381a88de1a3d2348c4adb91757785f00d4526e34a3e13b0a135f5",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 961,
+          "seconds": 2.917555436026305
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ae8c73c188d0a7aed58b221aeff7ce7f90a40778e7b64ac9dcad71d152df4818",
+        "guarded": "candidate:78d6ac69903f271d67b954cdb1f3336086a0037e8709aeee93e6e5b322aae230"
+      },
+      {
+        "slot": 93,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25891,
+        "request": "80a9aa68e498277e908ad4e2c8d55128cd24fd55007a1077a805225e594a6e49",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 695,
+          "seconds": 2.124496060074307
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:e3a02348914a2477834ce23037447e0733b57c6ac3618020e912333b1eb7852c",
+        "guarded": "candidate:68dfc52f543ae36eedf2cff6f7b659d814572413578115343f7b1f2f5253d0e4"
+      },
+      {
+        "slot": 76,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25447,
+        "request": "ef854ba72e6636ef7780257a3f3f2afe1e8e736245e33685f31693f46789f0d4",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 653,
+          "seconds": 2.038239425048232
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:9fd4c5bae8bcbc70ac7a51a1b4124f1c3200c779d0726047fd2bcc5a26361c5e",
+        "guarded": "candidate:59dafe3b4dca2c262769e9cbcf89ee4a6549eb277c46dea69cf79c964b95da35"
+      },
+      {
+        "slot": 76,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25450,
+        "request": "710821b9752bf8d1e522202ea829fee1236ddc715e7bbf1c5cd067debfdf68a0",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 646,
+          "seconds": 1.8821529459673911
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 68,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28562,
+        "request": "00e2e5ace3b9adafd4a8375e303fee8bfcf8da27766255778f9832124b9adfa6",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 929,
+          "seconds": 2.984408057993278
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:be53f6bf6a15aecea848bce09f64b929d80c8b08ba262dac7ee4f65996b53ab0",
+        "guarded": "candidate:09e7c4581b091563255ebb6505e6d44137969c4ae918f1092eb541c1d20b9b05"
+      },
+      {
+        "slot": 68,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28565,
+        "request": "469077176398847a7643ca1250c5944db44d4a9d8870a27a806dd3f1ae4c8a47",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 1058,
+          "seconds": 3.2610076860291883
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:69c99428e403795e3fdbaffac81660c71667e7f99c5195da1e2d1ce0d13478f8",
+        "guarded": "candidate:b5d504a6c45ddea3f27c6db05e66558190da551f0f9eaaa9d3bea6c3067ad21e"
+      },
+      {
+        "slot": 117,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29729,
+        "request": "8d0c5a72b00e91540daab058e86cc86c4b5fef30999591b8157c50288cd29a92",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 540,
+          "seconds": 1.8616281320573762
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 117,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29732,
+        "request": "91c3fbd9dac96107b4fa851d2eafdf91ab1cb7c2b7d14e9116041e96e8303b5d",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 678,
+          "seconds": 2.2233057080302387
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:3078899ebd866b4ae729e4aaddedf029b2c8e9356bb17f8ca166aef00504d609",
+        "guarded": "candidate:bf52a16b7ae6d716e74161efde76e9c199f3096467097fe0c08bab0605118b5f"
+      },
+      {
+        "slot": 50,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24065,
+        "request": "6a3b596cd2af6042d526dc22fc64570905793674740ec5cbbd14bbe8009ca9f1",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 702,
+          "seconds": 2.1440012289676815
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ef05542cb6a8bb7c7ff58c9fe97aa02f007270804dcda62025efff21933a5c64",
+        "guarded": "candidate:eb0c792d4f4309652b79e71127e18b3b949e2ca48ad37d07b06efa1b157d5943"
+      },
+      {
+        "slot": 50,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24062,
+        "request": "0ae1dd81883005174f714351c712e4609e9bad8f68839bbaa7fd5acb85a7663f",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 560,
+          "seconds": 2.057016569073312
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:d5226060204f81965d058fb159a9f49b54d2988effb07484984243c7a2fa5d74",
+        "guarded": "candidate:3266ef4302162708b91852f84a4e9fd7bdad65d9b0b7be65cfa041848469611e"
+      },
+      {
+        "slot": 90,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25877,
+        "request": "af36dc3197249e98a297e31d7e38b432ee904d40ddc90b1e7a66382c4e266397",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 879,
+          "seconds": 6.723809238057584
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:c706160fa6da6bf9be18c8ea3b9009d1c6d7b09044b36236f86a21f9552b123e",
+        "guarded": "candidate:47be86fd94a35cae04e0145a66807ba51dad72973c7de0f87f6fb19b12dcc429"
+      },
+      {
+        "slot": 90,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25880,
+        "request": "2d2d97161d7b1baf6750996a6fea335064bc9ee90a7036c7e1ecde773d2c349f",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 823,
+          "seconds": 2.5542956050485373
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:a1f25b9779b3553543a50ae8b6303b455b6e9bed9ee28994c2cd9d3996465e35",
+        "guarded": "candidate:de6a786c57d817726261957460b7d7a616a3df5a8ad56709c926708496b7126b"
+      },
+      {
+        "slot": 72,
+        "round": 2,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26786,
+        "request": "808ed9e1600fbf906d45618c4d9429bb9876aad8b93e530f9a600d192a787646",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 753,
+          "seconds": 2.8360209909733385
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:802cccf907b5af028fe7079f83f79f3cac911fd8581911dd236360a238c304ff",
+        "guarded": "candidate:f8efb1dbad33919e114bcdae5d1ba0e67bd46c4367661f7ec7840b31835e627a"
+      },
+      {
+        "slot": 72,
+        "round": 2,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26783,
+        "request": "8aa070307baeb95a387ae0527f4c413a75e61686d418d55dae5563165f2dc316",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 534,
+          "seconds": 2.0396792569663376
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:56972dad608857be5c7ed1182c02e94c5595c3a3c01670b39552b5fd62371c86",
+        "guarded": "candidate:bf0f507a9a83191ec287a0dcc6dbca79c44672394f9ba424b6ef4bab2a4f5828"
+      },
+      {
+        "slot": 90,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25880,
+        "request": "f20ba7566ab6fc0ed348f4000e42106baa0306ae74c45042b1c50f2bd9b3c62b",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 898,
+          "seconds": 3.664589516003616
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:11c07cf121682aa8b37c917452af4224af926af4c12305e907d26f0880c16ead",
+        "guarded": "candidate:b079a5d47d69321b6f8341d1f9b4a0cbcc9faa52e2838f8eba835fec194526a1"
+      },
+      {
+        "slot": 90,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25877,
+        "request": "5551553e3bb38984de3d23dab6be80d0e6b14b8622928c052cbec9482e9ebc3e",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 891,
+          "seconds": 2.956688662059605
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:3cca6b6dd71c83dd456341c7ec4eee5c0eb54878e6a450af9b8125e267b735a1",
+        "guarded": "candidate:e5d516cedad877468b392ce7b346761286bac543af95c3ddf1f7c3fc9b0b1359"
+      },
+      {
+        "slot": 22,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 22656,
+        "request": "4a62450c4913b2176f91798ff0e8725484aab04a2bf1cbb15a75da62939cc989",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 413,
+          "seconds": 2.7058400199748576
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:73881c6ee3f7797fba11a01451b279fb39c721630d29ad628cc1992796f401c1",
+        "guarded": "candidate:ddac95bcb7c3f60842a3152c89ac8baddf501289984a9bc5720c2a60cda2e14f"
+      },
+      {
+        "slot": 22,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 22653,
+        "request": "ff6e7dbc9b93f8b469f77735eb20ecc995f0d66d8b5503b6cf24057a09b69760",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 257,
+          "seconds": 2.015513360965997
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:252164ad442bbbd427222af21e9a37ab86fa45a2ac035236173a37ae02288a6e",
+        "guarded": "candidate:1e0d0b121eed141c43963d654ca526b0b3d34e0041a61929134fab91512e5924"
+      },
+      {
+        "slot": 76,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25450,
+        "request": "ae9b5f2d8afb93f833d938fefea6e91606f677e86c09fa6928daa09faa39637e",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 745,
+          "seconds": 2.444585446966812
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:8c35da5481727cf27961b366e188aafd4a1349748c51591f94be3dce0de83c07",
+        "guarded": "candidate:4a66e9dc0df29c0fc1f54c097c05a5c9a4668791c4f1282dacc2682d47a892df"
+      },
+      {
+        "slot": 76,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25447,
+        "request": "05a9ebf802e9a4c7401ee20d3d518a15a2220cc95e08d02f116e46ff94dcd894",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 762,
+          "seconds": 3.3986717629013583
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:8fe6cad3be9728f6f3edc32a6447099455106226c854ec8a1823b438e5251434",
+        "guarded": "candidate:8d382d8abbcd0b2deacb7fa56a3e1a6ba414faa7ed87cd423a6aa9fddf265b68"
+      },
+      {
+        "slot": 54,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26277,
+        "request": "978560779bb122a60816188f524fbec9acdd5db34e1fb051fafc63a730aa1f80",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 458,
+          "seconds": 2.345062082982622
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ba3c49399a4075c6b5573259bed1f58e60773dfb1dd5d7be95fe382c9d9b2240",
+        "guarded": "candidate:79501195136eee703864d4498273a70ce0d146ae8a1898b6dd32c089c56d953d"
+      },
+      {
+        "slot": 54,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26280,
+        "request": "5a9cfa4e821a64167e1eb5cf73a792d34a7abcc7c95b7b9b9b26a5391c1140b3",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 600,
+          "seconds": 2.37721996800974
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:0aa8aaaf4cfd8dc9f3f8be1ba4fa5ac89793d2ef280ae425ea374e0830a5be13",
+        "guarded": "candidate:99a7230b53c2d311484f432121535c5bb48e7f7a6a0d4899ef71aa494271b0f3"
+      },
+      {
+        "slot": 122,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28712,
+        "request": "5a288b1a7bf98acc6438d7363701ed962b78542186ebbccc3b144704f7771555",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 912,
+          "seconds": 3.1996377740288153
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:282c888a986ae8b8dc5a017a4816b41273549db730bc01ee749de94aa81cb48f",
+        "guarded": "candidate:1863a6622b2dd52af99aa9d4e8d826f4013ff728b24f6fe1379ab37ab06d1ee3"
+      },
+      {
+        "slot": 122,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28715,
+        "request": "363a8ea7c9dc9226231e8b60d641ef657344b5e5eae98a4af04f0e7d5fcb95c6",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 540,
+          "seconds": 1.7748512249672785
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 68,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28565,
+        "request": "f623c0a7c0770f14215f5e68b0f4009c394b00aebbc8a2951ad3545eafc51248",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 997,
+          "seconds": 2.927287489059381
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:fca342653773c44d07e9eac75867e4a70dcdf64f70a226b1fe446b3da8cbb4c5",
+        "guarded": "candidate:1c90c2d28dbb0c9e479c1427f169cc38fe693b0c54adce636d4d48f8662f9f32"
+      },
+      {
+        "slot": 68,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28562,
+        "request": "7975d138ab102d90e358b9c25867d2eab85b6a332b32b63a454a75b3d58fe660",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 878,
+          "seconds": 3.0170924509875476
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ab6b5a89448ec44e137b513733955ddcafffa6e5fe112192531764d85ec3d8ed",
+        "guarded": "candidate:1c529cde9ce7acf465778538da2f4dfbb73a807ee225243ec4c3d498e7442fc3"
+      },
+      {
+        "slot": 114,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28896,
+        "request": "30fec3ee658be58692199b1857ef88fb568f494e82405efbf973273d19cf103e",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 893,
+          "seconds": 2.622434530989267
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 114,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28893,
+        "request": "e3e8e736a9804f88b4d6ea45425b11c46b14ce598f80764ff76fddc86cd320ba",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 922,
+          "seconds": 2.9722927120747045
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:e96112af1f29e7f50374f32e95ced0f9c15ec06c8d87c04e2ef84120dbaaf2ed",
+        "guarded": "candidate:68ab1ca19f2a2ae4a9d0a58807bd75e603fcad5ee8614151a896fbce66c16d3d"
+      },
+      {
+        "slot": 93,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25894,
+        "request": "f62bb11181847539929d1f1f6b8a9946d828e5d2d1642a65b32620f6a4eaac74",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 842,
+          "seconds": 2.302803092985414
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:fb47ef7699ca2233e4a5b0144de62d83932fe8054b0f204eb923aaaa8a025e91",
+        "guarded": "candidate:03a41b8d87ae781613e4ef024d5b1feb9213db2bbe2bae3dd6de81c14a61b7cf"
+      },
+      {
+        "slot": 93,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25891,
+        "request": "54ec30630837e6ef6ab1f4d6138a7bf67c82dbe87a3b34c2c17576c489440ff7",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 640,
+          "seconds": 4.079390179016627
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ca49358272a5dd2e3985bc9f3c07512d9d6e2657dd2bca48e5a925b7abc9a446",
+        "guarded": "candidate:cb4a6853929f8f114cd0044251e273cf545b9eeaebedfd64bb03f6a50b5f77bf"
+      },
+      {
+        "slot": 117,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29729,
+        "request": "2f5ae74e6ab95f4baf5377c99227a43bfe118512c9dd8520015d80c280f4d9c9",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 540,
+          "seconds": 1.8045099090086296
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 117,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29732,
+        "request": "6bad6908012ebafa47796b43818165626661a82cb920b951c61858f6d489d87b",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 811,
+          "seconds": 2.7563537129899487
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:f468982442780f6d6246d9cb4d40797d2a6ac62ba88345d63996288a3751ae0a",
+        "guarded": "candidate:cd3a16c97f9c7a8bdf40343900173ae6c7f1222116bead433f270cf485099010"
+      },
+      {
+        "slot": 21,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24137,
+        "request": "201fb491b4be0e7b07b040d8f6a5adb7551f6432b3fa95315cb9cc841c590045",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 284,
+          "seconds": 1.3137524880003184
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:630385b841bbb3698908f65527d9d0eb4b67a52eb80d663b49b1e503ee0b36a6",
+        "guarded": "candidate:ef658cdf7e3a277684d3f5c7ca7c701aa0c28625fbdd8a84a972b10013d58c51"
+      },
+      {
+        "slot": 21,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24134,
+        "request": "2cc979b9cb319936517b6d70189bef604fbf06268680a8816d35c3fe96dba91d",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 320,
+          "seconds": 1.8034476100001484
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:7b4d7d8764743337d21db79e509059beb7d3537ce6cbb4d4735a6d7ba47055c5",
+        "guarded": "candidate:d9bca4d4171706cc1e1eecc5f062eaabf6e375b4659f413aa6831964ce8cac6e"
+      },
+      {
+        "slot": 50,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24062,
+        "request": "10c52dafe91fe98db0aba868cb3a95cfa95d7892ffd6ccbac795c1519f69bdf0",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 458,
+          "seconds": 1.6571217379532754
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:c7398a0a4ed88b55724c5a95cbcd27bd4e550a936619f7320b7527fc336a617e",
+        "guarded": "candidate:4f974a4ecfa689e5504de0212fb1d52067f1035a1df124a6f1f24064a688ab28"
+      },
+      {
+        "slot": 50,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24065,
+        "request": "7817c54f77043710bfbdba2daaf638c7d5abe9894a82b9acec51ade8fd9bccbe",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 528,
+          "seconds": 1.6878877090057358
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:a99286569ef54062c21022dbce2b8ff30323cce39c9550fc74085301f1fd1220",
+        "guarded": "candidate:75d6d1f7eded537a01f738f2b7666ebbb797e56970cf6423f6a8298bc706c9f9"
+      },
+      {
+        "slot": 31,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29279,
+        "request": "7e2db802045434740db5ca037aac068ad1b39ca4a982b7e74ac65e58e70c722a",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 450,
+          "seconds": 1.5596082279225811
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:2ebb8b40e7140f1f25a48eb643f138837e7f14f16bee42d4f0b975b2912765e4",
+        "guarded": "candidate:748098819eb6a609b9c14128dc0b29ea264711934054f9823bdfb1d1c97620ce"
+      },
+      {
+        "slot": 31,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29282,
+        "request": "4baf31e6b509e31043d8a3b00bc989ce3961376852856a24f5c0cde670d3e4e2",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 596,
+          "seconds": 2.3876196109922603
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:81c1ff92980a0f60862128cb8beba259ee1c7a418e316e3aa2d8298e14f0450a",
+        "guarded": "candidate:a237e90540ddac64df7acc92969691a4b0ddf139087444d7c1a9bb122ebab536"
+      },
+      {
+        "slot": 74,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26293,
+        "request": "bf212e352e65144c7857dee3490bfce6558b870fd413b8209ba90ad64ae9712a",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 365,
+          "seconds": 1.8543334288988262
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:c7a47817ed2f4f26296f4bf8a49ffb5ef3b7d0cc658e64c73f14dd94c3f4877b",
+        "guarded": "candidate:2a8c2454cd22b5e7f54a705559c341bba1728822bae6766b905049abbc05dc6d"
+      },
+      {
+        "slot": 74,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26296,
+        "request": "066de8d88771d60c260d117eb1721c8c6710af0a54542785f7775176da514eb3",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 447,
+          "seconds": 1.9979679980315268
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:574f9fa8b381d66cc7ff1a59506233493d3014dccdb23c82ea38442387ee74ff",
+        "guarded": "candidate:6d2e254f19d02b6c75378a832fe1bdc416cc0c281c6247be7c18d25aff7071ae"
+      },
+      {
+        "slot": 72,
+        "round": 3,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26786,
+        "request": "6928623e4ce8766205c71c27c7f13fb5690776b6f94e5fd62e2cdc4a888f9020",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 393,
+          "seconds": 1.8931374850217253
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:52532c7ee23fe5c0c29c524db4682ba12ab4c9f6fc1885390a6df1ad515c20ae",
+        "guarded": "candidate:2acf58899a48473fe1836fc6872ef057a3f3af9aea9d062963ed5fa2b4b3a685"
+      },
+      {
+        "slot": 72,
+        "round": 3,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26783,
+        "request": "288a149faaa5e867e671a0950208dd4f7e7088a52fc3a4e7e9c8f0aef5cb42c2",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 607,
+          "seconds": 2.289462479064241
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:cd753c0e68206b5616958c282c74a976bb36e0319ec73c410e36c8b5e923959a",
+        "guarded": "candidate:f4d077599b67ba8115a47c8fcdc0d135b224193a4e7bb2e2be24e68786b60580"
+      },
+      {
+        "slot": 72,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26783,
+        "request": "e86c94fd6129b8219a221aa5ed604283cae286dc85bf66a795c192c20c9be07e",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 518,
+          "seconds": 2.2754631709540263
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:4c78950e387802f03c0a8964e5da27df22da3058a60bad8395d8f017f8995bc4",
+        "guarded": "candidate:0640675122b08832492cebda06d182a12e8a2d2d184b14b7d1e77edf2b5418ae"
+      },
+      {
+        "slot": 72,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26786,
+        "request": "fdb2f634cd72c4ec2a15d0b500bbec3c4c8c2dd1ad90aadc1d68d8e6700553f3",
+        "usage": {
+          "input_tokens": 7052,
+          "output_tokens": 655,
+          "seconds": 2.7581724079791456
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:cab75d93239fca241454e2ee73ad789b8c8e4008b7637ea39310e36ca0f7826e",
+        "guarded": "candidate:5c550fe36994075463d9c42ac7f85a0eccc35f8c63c38ffe528031820d3a1557"
+      },
+      {
+        "slot": 117,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29732,
+        "request": "3bd58713c8e40b6cf62e21781eb8220db7f8effb1d97d6e17072095c3463dec8",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 540,
+          "seconds": 1.7996999659808353
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 117,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29729,
+        "request": "b9ec38645681df2b3e2c6d1d633f3c63b3aa5f19d5761e386ea7c934ea405440",
+        "usage": {
+          "input_tokens": 8299,
+          "output_tokens": 540,
+          "seconds": 2.238400407950394
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 54,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26280,
+        "request": "7e07867e9dcd209c4067e44253145b5670fb1bd501d29d6055bf583800c9e549",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 454,
+          "seconds": 1.6805022140033543
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:c1738b30cc775db7be68ac59506f381793e498386152f43822f204750f692c98",
+        "guarded": "candidate:64dbe3695325453579447c33579dd99a37e88ea3fda2242310772b3497c51f2e"
+      },
+      {
+        "slot": 54,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26277,
+        "request": "8e1d5024c36e4f1ae64c1d2f42aac040be35e7d6d3350986a73b61b84ecd6780",
+        "usage": {
+          "input_tokens": 6963,
+          "output_tokens": 455,
+          "seconds": 2.2200336429523304
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ef4f9c322cb14e04924c93c21bbc5401a5b7c7f9d0099468e2321f5993b9132c",
+        "guarded": "candidate:754d6e4d82aaa607441d792b32bb14271806c44489abb6ad26ee318438c5a4a5"
+      },
+      {
+        "slot": 93,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25894,
+        "request": "d89cb0a3b97ed49ed399043f13ca4af50db58d08e4d16807af3fea0ff1b9e4da",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 695,
+          "seconds": 1.8971681189723313
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:e3a02348914a2477834ce23037447e0733b57c6ac3618020e912333b1eb7852c",
+        "guarded": "candidate:68dfc52f543ae36eedf2cff6f7b659d814572413578115343f7b1f2f5253d0e4"
+      },
+      {
+        "slot": 93,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25891,
+        "request": "c5d2ec39d2f6d234b005f8c1d97bf201827566471a0db3611099120c84722859",
+        "usage": {
+          "input_tokens": 7294,
+          "output_tokens": 695,
+          "seconds": 1.9810491249663755
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 50,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24062,
+        "request": "49acfc4a4d2ad89f036f3c240839a9ae5197eba0652b5d8dcb1fb5786e58961e",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 430,
+          "seconds": 1.520271259942092
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:130348157f79694122f4523a2f9c77735a1da8951b8e7d1361bfade00debac8d",
+        "guarded": "candidate:b50b8ddfa1b533921b870a9bcc944c55e0644b2900b0d6191b3f27142170ea00"
+      },
+      {
+        "slot": 50,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24065,
+        "request": "7f6e035cf1bef59100a261ad81ccf77c97b84cd50240cd063a09891d164d5f6f",
+        "usage": {
+          "input_tokens": 6332,
+          "output_tokens": 504,
+          "seconds": 1.7354019719641656
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:8da1a00b9f5ce8ddad5eabf4847ab93fafbbe24fdc1eaa08cdb2c7a8b7971de0",
+        "guarded": "candidate:d887c34b5456a759dabd7a6ee5df5d989d41828b034058e23f24d344cf8a8770"
+      },
+      {
+        "slot": 74,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 26293,
+        "request": "c5f2f40a748fe7dc78b155cc6be425cd84d72e2440056449bf7381cf7060d9d9",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 414,
+          "seconds": 1.820685644983314
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:3ffadd635ba08115cb4a864556de59144fb9fd91d48e7a305f3df479c03022f7",
+        "guarded": "candidate:d166f51946064e0a4db5bc4956b8be633cde16c945254ed58cd565cd3bb53b16"
+      },
+      {
+        "slot": 74,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 26296,
+        "request": "6ff66538a9e3f6849cc3e8e5edd511ed3fec8ffe21c415ffdd31b01cb31baaeb",
+        "usage": {
+          "input_tokens": 6889,
+          "output_tokens": 282,
+          "seconds": 1.3836112930439413
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:282b247b2481d36264fd9ccdcefe83571981769af72bca1418372f148012063b",
+        "guarded": "candidate:6350cef40b6eae1e6971f457ef337e889db8729cedae47b14aaffe9c4b3fa8c5"
+      },
+      {
+        "slot": 122,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28712,
+        "request": "320acb8551e2762ec4530afc65e2f370f2e38ac7c3b4e0d5857cb2fcb9eb3503",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 540,
+          "seconds": 1.761458397959359
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 122,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28715,
+        "request": "e94ad9a2ffb4918121b1278500c82ffb497276c2e3153339600c1675862bd0de",
+        "usage": {
+          "input_tokens": 7926,
+          "output_tokens": 908,
+          "seconds": 4.155569514958188
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:49c46393dd6cc69243cd6897bcfc9b3dc9d70e1d2943c628c1b7e958764265ae",
+        "guarded": "candidate:3ff4bca962ffdaaff4da399c13cb8d102baa4d81de24218d6738f2dde0110740"
+      },
+      {
+        "slot": 68,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28562,
+        "request": "90445d37738b32e11262cbe0eee86a2aa0360de81f491408a2f1b24b0d278ea0",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 1033,
+          "seconds": 3.0829264810308814
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:348274791c97ab80d72ab61b97d9bc54bc05cb3719a1c4445381c40c4eb50a6e",
+        "guarded": "candidate:e361e81167fc47bf41e1f4e48e464f05ea59cf535bdbc621cdaa87a05b8e735c"
+      },
+      {
+        "slot": 68,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28565,
+        "request": "e8013d2c9ead1754db330bcb618bca05a20b13ee47b72dcb619f008f699622c3",
+        "usage": {
+          "input_tokens": 7623,
+          "output_tokens": 1212,
+          "seconds": 3.5817002200055867
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:de21ee73c78854fde34fd9607ec24715dfb0f1f12679da7173e7b0e2613c1022",
+        "guarded": "candidate:d036632560b0b899ecfefa128d919e42db0b6c22afc38eb8815a5ae5579e91f3"
+      },
+      {
+        "slot": 114,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 28893,
+        "request": "0d0feb9011fe65952ffab40d069a1e1821b542ddb0719b066b24bd9e30590dbf",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 1065,
+          "seconds": 4.124686554074287
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:763079d720b4b2924190931d995202c516c02bf96d89d9b5d506dc44928770a9",
+        "guarded": "candidate:a6fed730e965a0af6e3c5c56d64e58b311ebd05c342368411a502ac7c30ac788"
+      },
+      {
+        "slot": 114,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 28896,
+        "request": "e09afe994d3910ddbc15c48eec7ae219fe48dc562475689d677ea80d6239fda4",
+        "usage": {
+          "input_tokens": 8061,
+          "output_tokens": 1031,
+          "seconds": 2.887959332903847
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:c224826568997c9a041b085cc4d1f0afb6573259c4857dce6019c0b57e528df6",
+        "guarded": "candidate:a3aee018d21874a0d3e3d4617999c4f80510a706bbb37dee7085707ee7a7786e"
+      },
+      {
+        "slot": 21,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 24137,
+        "request": "a76c6752b0e7058ba3c86b5def0f646b037160fee8381bd6f7d95286148fafc7",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 311,
+          "seconds": 1.338362816022709
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:83fe3392e160c231e9e26c7f6c731361211c99302bebb0b73126adee270a963f",
+        "guarded": "candidate:8be94c0d94eaeeffe51e9f900712e90addae93736320f6d80f000ecdf68c0e9c"
+      },
+      {
+        "slot": 21,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 24134,
+        "request": "cf75c262b4637116837ce65fff40596ca6ef8b5674d49e33ab55f4e4cf9ac9d2",
+        "usage": {
+          "input_tokens": 6336,
+          "output_tokens": 444,
+          "seconds": 1.9530837429920211
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:d29d94001aa69f892d5b2d6529b5ebdb155396bc5cac112fab0e7a4cd11a8a2f",
+        "guarded": "candidate:31b50f095bf93891bd58add1b32b720764eebf23b4a095165e8ecf2db92a7bd0"
+      },
+      {
+        "slot": 90,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25880,
+        "request": "0558586234e7212f8fcc5d9aa70a4d7919fe3740042576d10ec7cfc443ecccdd",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 679,
+          "seconds": 1.954821198945865
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 90,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25877,
+        "request": "c8b20a94b7d980300728ae6a59d56d3a5cea01c34d30889ab09502a693c98d88",
+        "usage": {
+          "input_tokens": 7287,
+          "output_tokens": 679,
+          "seconds": 1.8945017220685259
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 76,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 25447,
+        "request": "5b69b1b09ed29b24269bf84fd5eaef3ea44f6b68a3b47425b97ef6883e9c1c63",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 646,
+          "seconds": 1.7605686039896682
+        },
+        "status": "unchanged",
+        "reason": "Change only perceive. Changed phases: none.",
+        "plain": null,
+        "guarded": null
+      },
+      {
+        "slot": 76,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 25450,
+        "request": "047f2085c8ec9d48f0163259e7f56e52a309d60cf7149251794a213c4ad8ca24",
+        "usage": {
+          "input_tokens": 7186,
+          "output_tokens": 785,
+          "seconds": 2.4421752069611102
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:e21916a68949bdc4a532a78a3852597153a5c82c881e929630f448d2a3fc225c",
+        "guarded": "candidate:8775cbaa160b1aea8f0206347544c567721cc108d6d5ad2b287c151337073614"
+      },
+      {
+        "slot": 22,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 22656,
+        "request": "a7789f48c3cc14a03ce3de20d7a78309f688f991a3f6c80b696dc7a4a5c62492",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 462,
+          "seconds": 1.7154837530106306
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:d87459b114a533c01eb85c76341d8daa6979d5d7d3d45b55a918a290e5af8032",
+        "guarded": "candidate:d224ef392adc39a05ff1144bb72c9abb0f0366a0c2b91013f51c4ce2f8b5db8e"
+      },
+      {
+        "slot": 22,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 22653,
+        "request": "d5e556e5a097c6f3cab65f9f0d2c661abdad92e5355bf047d08eaf9d18896cf6",
+        "usage": {
+          "input_tokens": 6025,
+          "output_tokens": 266,
+          "seconds": 1.8265579260187224
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:9f6741999157b3a0bd479a46e3c8b2a8982b51b0f437366b9ef512486435408b",
+        "guarded": "candidate:8537b9e9150485ba7b08a70f31076e36b0bfa83a479b28c510a9947ed63dbea8"
+      },
+      {
+        "slot": 31,
+        "round": 4,
+        "arm": "focused",
+        "origin": "live",
+        "bytes": 29282,
+        "request": "49b38ef54a4196f41148f8197fde6a2e2885fb6b18a4cae3ce44682f7e1e89a4",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 469,
+          "seconds": 2.6781857040477917
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:5748701a46727979b0e758daa3435c7133f3f7ba1ba571bc0ec144d444a31eaf",
+        "guarded": "candidate:0c62b947a3f588c28fc1def193322dd1b901a60ef6a4de90cfe24217f04ff248"
+      },
+      {
+        "slot": 31,
+        "round": 4,
+        "arm": "open",
+        "origin": "live",
+        "bytes": 29279,
+        "request": "cfc98232cea0ca2afac33576e38c559bfe8caeb1adbbf2343c16042755cde2a7",
+        "usage": {
+          "input_tokens": 7886,
+          "output_tokens": 870,
+          "seconds": 2.9876347340177745
+        },
+        "status": "accepted",
+        "reason": "",
+        "plain": "candidate:ad496ef31f105b0589a6feb41a16e06b4029fb1f2fa8ceba9e18e2a0e95600b2",
+        "guarded": "candidate:e4647bdc8d9f0abc81333389dda8cc412e21d00ea7e8bb13b7344f4b660f3573"
+      }
+    ],
+    "assignments": [
+      {
+        "slot": 74,
+        "entries": {
+          "parent": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+          "open": "candidate:22b6fa8c497824fd876badb866912547e0f493a4e861ca5e8e331dcb3728be66",
+          "post": "candidate:a987cc28a9c388067fc65f30eca07951c4901fc42bb08e56c9f827a695b6d04d",
+          "wrapped": "candidate:a987cc28a9c388067fc65f30eca07951c4901fc42bb08e56c9f827a695b6d04d",
+          "focused": "candidate:37fa66734b6cb9e6ba90b3b5022804b22899c88964427776f90ee45c5d79f2e2"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open2",
+          "post": "wrapped2",
+          "wrapped": "wrapped2",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:a987cc28a9c388067fc65f30eca07951c4901fc42bb08e56c9f827a695b6d04d",
+            "source": "wrapped2",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:22b6fa8c497824fd876badb866912547e0f493a4e861ca5e8e331dcb3728be66",
+            "source": "open2",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:37fa66734b6cb9e6ba90b3b5022804b22899c88964427776f90ee45c5d79f2e2",
+            "source": "focused1",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+            "source": "parent",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 50,
+        "entries": {
+          "parent": "candidate:7b092285b36252ae81058b34af1710acb25d9ad50cb43c43ad3f3f668bd0a616",
+          "open": "candidate:cda303f97bb577a3b37cf68a9cab285d630e16c86babae59aa14dd9c84558362",
+          "post": "candidate:ae5ef6f1df478e852bb25fd74a84a67180287d99dde079c08c760edbdab6e808",
+          "wrapped": "candidate:ae5ef6f1df478e852bb25fd74a84a67180287d99dde079c08c760edbdab6e808",
+          "focused": "candidate:15eb92c7d80d5aa5226cc4842d65187f542366c18966dec5e304a85a7cb85ae7"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open1",
+          "post": "wrapped1",
+          "wrapped": "wrapped1",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:cda303f97bb577a3b37cf68a9cab285d630e16c86babae59aa14dd9c84558362",
+            "source": "open1",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:ae5ef6f1df478e852bb25fd74a84a67180287d99dde079c08c760edbdab6e808",
+            "source": "wrapped1",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:7b092285b36252ae81058b34af1710acb25d9ad50cb43c43ad3f3f668bd0a616",
+            "source": "parent",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:15eb92c7d80d5aa5226cc4842d65187f542366c18966dec5e304a85a7cb85ae7",
+            "source": "focused1",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 122,
+        "entries": {
+          "parent": "candidate:ff84f96dc5ec7c33ede569c20457c77bebcc51b76a0f9e477211489600f27d8c",
+          "open": "candidate:bc04e75d7d967ed9c555cb9d498474be56ca9e003b920de11aa1d57f5cc5c8f8",
+          "post": "candidate:a2695ef7fd6d78bc0ef683840e7fc416e995d180fe4d8260f4830cd718bfc59b",
+          "wrapped": "candidate:a2695ef7fd6d78bc0ef683840e7fc416e995d180fe4d8260f4830cd718bfc59b",
+          "focused": "candidate:9c8926407bbd2eca384e60beb3ead51cec5b4c409c05014997e933381ca67b58"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open2",
+          "post": "wrapped2",
+          "wrapped": "wrapped2",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:bc04e75d7d967ed9c555cb9d498474be56ca9e003b920de11aa1d57f5cc5c8f8",
+            "source": "open2",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:ff84f96dc5ec7c33ede569c20457c77bebcc51b76a0f9e477211489600f27d8c",
+            "source": "parent",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:a2695ef7fd6d78bc0ef683840e7fc416e995d180fe4d8260f4830cd718bfc59b",
+            "source": "wrapped2",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:9c8926407bbd2eca384e60beb3ead51cec5b4c409c05014997e933381ca67b58",
+            "source": "focused1",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 31,
+        "entries": {
+          "parent": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+          "open": "candidate:ad496ef31f105b0589a6feb41a16e06b4029fb1f2fa8ceba9e18e2a0e95600b2",
+          "post": "candidate:e4647bdc8d9f0abc81333389dda8cc412e21d00ea7e8bb13b7344f4b660f3573",
+          "wrapped": "candidate:e4647bdc8d9f0abc81333389dda8cc412e21d00ea7e8bb13b7344f4b660f3573",
+          "focused": "candidate:5c64c620a53f4f1e92e08bada0145941dd326237b666ff2e272c078e5bb44afc"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open4",
+          "post": "wrapped4",
+          "wrapped": "wrapped4",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:e4647bdc8d9f0abc81333389dda8cc412e21d00ea7e8bb13b7344f4b660f3573",
+            "source": "wrapped4",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:ad496ef31f105b0589a6feb41a16e06b4029fb1f2fa8ceba9e18e2a0e95600b2",
+            "source": "open4",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:5c64c620a53f4f1e92e08bada0145941dd326237b666ff2e272c078e5bb44afc",
+            "source": "focused1",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+            "source": "parent",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 117,
+        "entries": {
+          "parent": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+          "open": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+          "post": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+          "wrapped": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+          "focused": "candidate:bf52a16b7ae6d716e74161efde76e9c199f3096467097fe0c08bab0605118b5f"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "parent",
+          "post": "parent",
+          "wrapped": "parent",
+          "focused": "focused2"
+        },
+        "programs": [
+          {
+            "policy": "candidate:bf52a16b7ae6d716e74161efde76e9c199f3096467097fe0c08bab0605118b5f",
+            "source": "focused2",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+            "source": "parent",
+            "name": "policy1"
+          }
+        ]
+      },
+      {
+        "slot": 22,
+        "entries": {
+          "parent": "candidate:433ab5476e17a7ff83fc66d670e5005a1a61e321fdc6656a459214c02d609e83",
+          "open": "candidate:b9552cd3329b211ebdf52232954e40ec13dd2722f8824bda8c24fb2ed2015b0f",
+          "post": "candidate:6331d68529d6811c662767435efd422a348be72b87b4ff99315414c5a9efc3c3",
+          "wrapped": "candidate:6331d68529d6811c662767435efd422a348be72b87b4ff99315414c5a9efc3c3",
+          "focused": "candidate:d67ed46832b489c61827bd65d63f47aa4aac86379be46c7b428fb8ed1042f31b"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open2",
+          "post": "wrapped2",
+          "wrapped": "wrapped2",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:6331d68529d6811c662767435efd422a348be72b87b4ff99315414c5a9efc3c3",
+            "source": "wrapped2",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:d67ed46832b489c61827bd65d63f47aa4aac86379be46c7b428fb8ed1042f31b",
+            "source": "focused1",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:b9552cd3329b211ebdf52232954e40ec13dd2722f8824bda8c24fb2ed2015b0f",
+            "source": "open2",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:433ab5476e17a7ff83fc66d670e5005a1a61e321fdc6656a459214c02d609e83",
+            "source": "parent",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 21,
+        "entries": {
+          "parent": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+          "open": "candidate:cc089da1af39cf2e11cabff25ab7e5f9e870c3765f9a367d04359cf47f588c0f",
+          "post": "candidate:fd19be767e45706cc46b760b27eb5d3ee8b983091e1304218e4a8a788b3548d8",
+          "wrapped": "candidate:fd19be767e45706cc46b760b27eb5d3ee8b983091e1304218e4a8a788b3548d8",
+          "focused": "candidate:d0235d0aed994f09958af83917e0eaa2f1f2b303cd2b86ff06cf2cbcf88d9a7a"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open1",
+          "post": "wrapped1",
+          "wrapped": "wrapped1",
+          "focused": "focused2"
+        },
+        "programs": [
+          {
+            "policy": "candidate:cc089da1af39cf2e11cabff25ab7e5f9e870c3765f9a367d04359cf47f588c0f",
+            "source": "open1",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+            "source": "parent",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:fd19be767e45706cc46b760b27eb5d3ee8b983091e1304218e4a8a788b3548d8",
+            "source": "wrapped1",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:d0235d0aed994f09958af83917e0eaa2f1f2b303cd2b86ff06cf2cbcf88d9a7a",
+            "source": "focused2",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 93,
+        "entries": {
+          "parent": "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc",
+          "open": "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc",
+          "post": "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc",
+          "wrapped": "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc",
+          "focused": "candidate:78d6ac69903f271d67b954cdb1f3336086a0037e8709aeee93e6e5b322aae230"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "parent",
+          "post": "parent",
+          "wrapped": "parent",
+          "focused": "focused2"
+        },
+        "programs": [
+          {
+            "policy": "candidate:78d6ac69903f271d67b954cdb1f3336086a0037e8709aeee93e6e5b322aae230",
+            "source": "focused2",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc",
+            "source": "parent",
+            "name": "policy1"
+          }
+        ]
+      },
+      {
+        "slot": 90,
+        "entries": {
+          "parent": "candidate:c6775f1cc7c277bfa383d7737f595797bc855a7fffc654c4ad8636fab277dce1",
+          "open": "candidate:a735cf2d234b73a97c9f7b55ec13e669ab0b41e4855b19373d323c605cbbc33b",
+          "post": "candidate:77963368d9f941c313163108c3729ad368829c01b44cc9cc582ec20ebd2a048b",
+          "wrapped": "candidate:77963368d9f941c313163108c3729ad368829c01b44cc9cc582ec20ebd2a048b",
+          "focused": "candidate:258773bae08d7755abf87179c20791448ddf4411044046b2f13115b89212b70c"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open1",
+          "post": "wrapped1",
+          "wrapped": "wrapped1",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:a735cf2d234b73a97c9f7b55ec13e669ab0b41e4855b19373d323c605cbbc33b",
+            "source": "open1",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:258773bae08d7755abf87179c20791448ddf4411044046b2f13115b89212b70c",
+            "source": "focused1",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:77963368d9f941c313163108c3729ad368829c01b44cc9cc582ec20ebd2a048b",
+            "source": "wrapped1",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:c6775f1cc7c277bfa383d7737f595797bc855a7fffc654c4ad8636fab277dce1",
+            "source": "parent",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 68,
+        "entries": {
+          "parent": "candidate:9eec91f01c8e830648de9b1413c1a099ad99d7fc9b282b6f178890bd38ad4096",
+          "open": "candidate:0bb907c8d81c091f92acb8da735cd20ceb3d18996fd3b08118672292e1efce87",
+          "post": "candidate:7b42d481222b6af4122cf6487389e391c137cd5adbb61ac0395da29e8ba80f90",
+          "wrapped": "candidate:7b42d481222b6af4122cf6487389e391c137cd5adbb61ac0395da29e8ba80f90",
+          "focused": "candidate:b40d1a27ec0b3de71e9251164e6056e8838418e45b4b757a8ecbde218a02ea89"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open1",
+          "post": "wrapped1",
+          "wrapped": "wrapped1",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:0bb907c8d81c091f92acb8da735cd20ceb3d18996fd3b08118672292e1efce87",
+            "source": "open1",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:7b42d481222b6af4122cf6487389e391c137cd5adbb61ac0395da29e8ba80f90",
+            "source": "wrapped1",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:9eec91f01c8e830648de9b1413c1a099ad99d7fc9b282b6f178890bd38ad4096",
+            "source": "parent",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:b40d1a27ec0b3de71e9251164e6056e8838418e45b4b757a8ecbde218a02ea89",
+            "source": "focused1",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 72,
+        "entries": {
+          "parent": "candidate:a2e746a6872ba6fb73649cfc09ef8e5a4ae68103b713cc2dc006c9f37d3d2e61",
+          "open": "candidate:cd753c0e68206b5616958c282c74a976bb36e0319ec73c410e36c8b5e923959a",
+          "post": "candidate:f4d077599b67ba8115a47c8fcdc0d135b224193a4e7bb2e2be24e68786b60580",
+          "wrapped": "candidate:f4d077599b67ba8115a47c8fcdc0d135b224193a4e7bb2e2be24e68786b60580",
+          "focused": "candidate:1be4f912027295cbbef2fa8b774c108aa255e5adebb7417acd58aaba45ddb6cb"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open3",
+          "post": "wrapped3",
+          "wrapped": "wrapped3",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:cd753c0e68206b5616958c282c74a976bb36e0319ec73c410e36c8b5e923959a",
+            "source": "open3",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:1be4f912027295cbbef2fa8b774c108aa255e5adebb7417acd58aaba45ddb6cb",
+            "source": "focused1",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:f4d077599b67ba8115a47c8fcdc0d135b224193a4e7bb2e2be24e68786b60580",
+            "source": "wrapped3",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:a2e746a6872ba6fb73649cfc09ef8e5a4ae68103b713cc2dc006c9f37d3d2e61",
+            "source": "parent",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 76,
+        "entries": {
+          "parent": "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350",
+          "open": "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350",
+          "post": "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350",
+          "wrapped": "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350",
+          "focused": "candidate:c100c8acaa7c8e477152bb30158b2a976959b4eb9eb58dc67a53fbc88f3629a6"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "parent",
+          "post": "parent",
+          "wrapped": "parent",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:c100c8acaa7c8e477152bb30158b2a976959b4eb9eb58dc67a53fbc88f3629a6",
+            "source": "focused1",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350",
+            "source": "parent",
+            "name": "policy1"
+          }
+        ]
+      },
+      {
+        "slot": 54,
+        "entries": {
+          "parent": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+          "open": "candidate:aece59ab077df08e8b5b11bdefad86ee058bfd9c343f868add9126afdfaad485",
+          "post": "candidate:4b5d9eb2833a357f654b84ba88f17286b145931c57e825a8a5e49dc5cf9a79a8",
+          "wrapped": "candidate:4b5d9eb2833a357f654b84ba88f17286b145931c57e825a8a5e49dc5cf9a79a8",
+          "focused": "candidate:6af7cf2a9a72dd82799d5b5a2188a97fce674ba92c5734720b53754907490fde"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open1",
+          "post": "wrapped1",
+          "wrapped": "wrapped1",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:6af7cf2a9a72dd82799d5b5a2188a97fce674ba92c5734720b53754907490fde",
+            "source": "focused1",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:aece59ab077df08e8b5b11bdefad86ee058bfd9c343f868add9126afdfaad485",
+            "source": "open1",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+            "source": "parent",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:4b5d9eb2833a357f654b84ba88f17286b145931c57e825a8a5e49dc5cf9a79a8",
+            "source": "wrapped1",
+            "name": "policy3"
+          }
+        ]
+      },
+      {
+        "slot": 114,
+        "entries": {
+          "parent": "candidate:f8f90aa61eb331112bd3d237c35f4688ba05d7f8a86825888865ae60e3578124",
+          "open": "candidate:8e4674db8b6b93c47c51a4d1bb91a5326146340e28a69631d80e32191426c319",
+          "post": "candidate:606ba6ef701490de7a87ec7f7cc9c16222fd5b1acb4b16fe2c9748f37a454a81",
+          "wrapped": "candidate:606ba6ef701490de7a87ec7f7cc9c16222fd5b1acb4b16fe2c9748f37a454a81",
+          "focused": "candidate:33616357c90a6338d2061e81abae6325156c25dfcacbd288ff0a4bb48c0955c0"
+        },
+        "sources": {
+          "parent": "parent",
+          "open": "open1",
+          "post": "wrapped1",
+          "wrapped": "wrapped1",
+          "focused": "focused1"
+        },
+        "programs": [
+          {
+            "policy": "candidate:8e4674db8b6b93c47c51a4d1bb91a5326146340e28a69631d80e32191426c319",
+            "source": "open1",
+            "name": "policy0"
+          },
+          {
+            "policy": "candidate:606ba6ef701490de7a87ec7f7cc9c16222fd5b1acb4b16fe2c9748f37a454a81",
+            "source": "wrapped1",
+            "name": "policy1"
+          },
+          {
+            "policy": "candidate:33616357c90a6338d2061e81abae6325156c25dfcacbd288ff0a4bb48c0955c0",
+            "source": "focused1",
+            "name": "policy2"
+          },
+          {
+            "policy": "candidate:f8f90aa61eb331112bd3d237c35f4688ba05d7f8a86825888865ae60e3578124",
+            "source": "parent",
+            "name": "policy3"
+          }
+        ]
+      }
+    ],
+    "status": {
+      "accepted": 94,
+      "unchanged": 18
+    },
+    "usage": {
+      "slots": 112,
+      "calls": 112,
+      "request_bytes": 2980904,
+      "input_tokens": 809272,
+      "output_tokens": 69995,
+      "seconds": 265.54619280283805
+    },
+    "executions": {
+      "episodes": 1112,
+      "actions": 103062,
+      "state_hashes": 104174,
+      "native": 187
+    },
+    "dispatch": {
+      "batches": 139,
+      "complete": 139,
+      "seconds": 373.68753134971485,
+      "confirmed": 1112
+    },
+    "timing": {
+      "active_s": 790.7410222860053,
+      "running": false,
+      "partial": false
+    }
+  },
+  "checksum": "01ea2ed3287f665b53a7b1a5be31ccbd9e9f97ad05fba78663d6d3783de76ed4"
+}
