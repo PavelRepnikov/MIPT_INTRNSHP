@@ -61,3 +61,41 @@ def test_estimate_labels_match_exact_scene_and_position():
     assert panel["estimates"] == [["both", 0.02], ["square", None]]
     with pytest.raises(ValueError, match="camera start"):
         view.attach_estimates(panel, flags[::-1])
+
+
+def test_case_distances_use_exact_trials_and_skip_original_clean_misses():
+    sample = {
+        "episodes": [
+            [32, {k: ["success", 3] for k in view.d.ROLES}],
+            [45, {k: ["truncated", 100] for k in view.d.ROLES}],
+        ],
+        "estimates": [["square", None], ["neither", None]],
+    }
+    records = [
+        {
+            "index": "1",
+            "role": k,
+            "scene": "32",
+            "before": "success",
+            "outcome": "success",
+            "steps": "3",
+            "estimates": "square",
+            "entered": "2",
+            "nearest_step": "3",
+            "nearest_mm": "0",
+            "depth_mm": "0",
+            "lateral_mm": "0",
+            "vertical_mm": "0",
+        }
+        for k in view.d.ROLES
+    ]
+    view.attach_approach(sample, records)
+    assert set(sample["approach"]) == {"1"}
+    assert sample["approach"]["1"]["subset"] == [2, 3, 0, 0, 0, 0]
+    with pytest.raises(ValueError, match="distance start"):
+        view.attach_approach(sample, [*records, records[0]])
+    with pytest.raises(ValueError, match="all distance records"):
+        view.attach_approach(sample, records[1:])
+    records[0]["estimates"] = "default"
+    with pytest.raises(ValueError, match="case distance record"):
+        view.attach_approach(sample, records)
