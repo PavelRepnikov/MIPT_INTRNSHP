@@ -1,0 +1,9 @@
+contrast,left,right,effect_pp,better,tied,worse,endpoint,primary_p,student_95_pp_lo,student_95_pp_hi,parent_bootstrap_pp_lo,parent_bootstrap_pp_hi,crossed_bootstrap_pp_lo,crossed_bootstrap_pp_hi,omit_parent_pp_lo,omit_parent_pp_hi,omit_layout_pp_lo,omit_layout_pp_hi,interruption_bounds_pp_lo,interruption_bounds_pp_hi
+primary,context,usual,0.0,0,48,0,success,1.0,,,,,,,0.0,0.0,0.0,0.0,0.0,0.0
+secondary,usual,context,15.199530516431924,26,21,1,fault,,4.696943026481851,25.702118006381998,5.369718309859155,25.469483568075116,5.076291079812206,25.73356807511737,13.3952652082709,17.65058435720707,14.732142857142858,15.267857142857142,15.199530516431924,15.199530516431924
+ablation,usual,masked,0.0,0,48,0,success,,,,,,,,0.0,0.0,0.0,0.0,0.0,0.0
+ablation_fault_reduction,masked,usual,1.9366197183098592,2,44,2,fault,,-2.3722651453376358,6.245504581957354,-0.90962441314554,6.748826291079812,-0.8802816901408451,6.719483568075117,-0.14983518130056936,2.307461792028768,1.9345238095238098,1.9642857142857142,1.9366197183098592,1.9366197183098592
+direct_success,context,usual,0.0,0,48,0,success,,,,,,,,0.0,0.0,0.0,0.0,0.0,0.0
+masked_vs_parent,masked,parent,0.0,0,48,0,success,,,,,,,,0.0,0.0,0.0,0.0,0.0,0.0
+usual_vs_parent,usual,parent,0.0,0,48,0,success,,,,,,,,0.0,0.0,0.0,0.0,0.0,0.0
+context_vs_parent,context,parent,0.0,0,48,0,success,,,,,,,,0.0,0.0,0.0,0.0,0.0,0.0

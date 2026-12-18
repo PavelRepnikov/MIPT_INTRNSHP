@@ -1,0 +1,2389 @@
+{
+  "study": "peg-recovery-v1",
+  "registration": "69a66081f9e08616f8e169fb1ae86aea3f45240567faa367a5e8fdc7ab845c4c",
+  "receipts": {
+    "survey": "f582e6523d2bd9a9e4e7be06ff3dc040330759cad2e56f1ef676939eb84a5a65",
+    "parents": "0f8a412a6cc0a1f21a83cb66bc92a189504ccd549b2b1f8773d4e9272498a7e6",
+    "repairs": "3f74a0d8db5dc86af214c03e9b88d75c59836a8ee21c9f9c3f947465de848770",
+    "test": "48d0fc54345d360bbe2d9111c01b1ceb8546ea06f52d7007fdc7f3531a421c2d"
+  },
+  "budget": {
+    "selected": 48,
+    "held_out": 71,
+    "calls": 744,
+    "reset_only": 128,
+    "diagnostic": 5952,
+    "assessment": 13632,
+    "positions": 19712
+  },
+  "enrollment": {
+    "by_arm": {
+      "parent": {
+        "assigned": 600,
+        "dispatched": 600,
+        "known_replies": 600,
+        "status": {
+          "accepted": 483,
+          "invalid": 117
+        },
+        "finish": {
+          "stop": 503,
+          "length": 97
+        },
+        "changes": {},
+        "input_tokens": 1180000,
+        "output_tokens": 1847675,
+        "seconds": 5763.769078598998
+      },
+      "masked": {
+        "assigned": 48,
+        "dispatched": 48,
+        "known_replies": 48,
+        "status": {
+          "unchanged": 2,
+          "accepted": 46
+        },
+        "finish": {
+          "stop": 48
+        },
+        "changes": {
+          "perceive": 45,
+          "grasp": 38,
+          "transport": 41,
+          "place": 35
+        },
+        "input_tokens": 291354,
+        "output_tokens": 108583,
+        "seconds": 362.091812261031
+      },
+      "usual": {
+        "assigned": 48,
+        "dispatched": 48,
+        "known_replies": 48,
+        "status": {
+          "unchanged": 6,
+          "accepted": 42
+        },
+        "finish": {
+          "stop": 48
+        },
+        "changes": {
+          "perceive": 39,
+          "grasp": 34,
+          "transport": 34,
+          "place": 31
+        },
+        "input_tokens": 294438,
+        "output_tokens": 109396,
+        "seconds": 354.8416257779463
+      },
+      "context": {
+        "assigned": 48,
+        "dispatched": 48,
+        "known_replies": 48,
+        "status": {
+          "accepted": 46,
+          "unchanged": 2
+        },
+        "finish": {
+          "stop": 48
+        },
+        "changes": {
+          "perceive": 44,
+          "grasp": 41,
+          "transport": 40,
+          "place": 39
+        },
+        "input_tokens": 315637,
+        "output_tokens": 110024,
+        "seconds": 361.77100192796206
+      }
+    },
+    "screen": {
+      "idea": {
+        "balanced": {
+          "assigned": 200,
+          "accepted": 160,
+          "eligible": 19,
+          "selected": 19
+        },
+        "independent": {
+          "assigned": 200,
+          "accepted": 159,
+          "eligible": 12,
+          "selected": 12
+        },
+        "white_end": {
+          "assigned": 200,
+          "accepted": 164,
+          "eligible": 17,
+          "selected": 17
+        }
+      },
+      "panel": {
+        "1": {
+          "assigned": 150,
+          "accepted": 121,
+          "eligible": 14,
+          "selected": 14
+        },
+        "2": {
+          "assigned": 150,
+          "accepted": 120,
+          "eligible": 15,
+          "selected": 15
+        },
+        "3": {
+          "assigned": 150,
+          "accepted": 120,
+          "eligible": 10,
+          "selected": 10
+        },
+        "4": {
+          "assigned": 150,
+          "accepted": 122,
+          "eligible": 9,
+          "selected": 9
+        }
+      }
+    },
+    "exceptions": {
+      "eligible": {
+        "parents": 48,
+        "with_challenge_win": 0,
+        "exception_types": {
+          "AttributeError": 1,
+          "IndexError": 2,
+          "KeyError": 8,
+          "TypeError": 21,
+          "UnboundLocalError": 1,
+          "ValueError": 15
+        }
+      },
+      "selected": {
+        "parents": 48,
+        "with_challenge_win": 0,
+        "exception_types": {
+          "AttributeError": 1,
+          "IndexError": 2,
+          "KeyError": 8,
+          "TypeError": 21,
+          "UnboundLocalError": 1,
+          "ValueError": 15
+        }
+      }
+    },
+    "stages": {
+      "survey": {
+        "reset_attempts": 128,
+        "lost": 0,
+        "timing": {
+          "active_s": 18.514298180991318,
+          "running": false,
+          "partial": false
+        }
+      },
+      "parents": {
+        "usage": {
+          "slots": 600,
+          "positions": 4800,
+          "calls": 600,
+          "request_bytes": 5465600,
+          "input_tokens": 1180000,
+          "output_tokens": 1847675,
+          "seconds": 5763.769078598998
+        },
+        "status": {
+          "accepted": 483,
+          "invalid": 117
+        },
+        "executions": {
+          "episodes": 3864,
+          "actions": 367109,
+          "state_hashes": 370973,
+          "native": 7
+        },
+        "dispatch": {
+          "batches": 483,
+          "complete": 483,
+          "seconds": 1178.2921582465642,
+          "confirmed": 3864
+        },
+        "timing": {
+          "active_s": 7124.815904172021,
+          "running": false,
+          "partial": false
+        },
+        "outcomes": {
+          "truncated": 3613,
+          "unavailable": 936,
+          "invalid_action": 8,
+          "policy_error": 236,
+          "success": 7
+        }
+      },
+      "repairs": {
+        "usage": {
+          "slots": 144,
+          "positions": 1152,
+          "calls": 144,
+          "request_bytes": 3342213,
+          "input_tokens": 901429,
+          "output_tokens": 328003,
+          "seconds": 1078.7044399669394
+        },
+        "status": {
+          "unchanged": 10,
+          "accepted": 134
+        },
+        "executions": {
+          "episodes": 1072,
+          "actions": 68523,
+          "state_hashes": 69595,
+          "native": 0
+        },
+        "dispatch": {
+          "batches": 134,
+          "complete": 134,
+          "seconds": 234.40281781810336,
+          "confirmed": 1072
+        },
+        "timing": {
+          "active_s": 1339.3331449549878,
+          "running": false,
+          "partial": false
+        },
+        "outcomes": {
+          "unavailable": 80,
+          "policy_error": 489,
+          "truncated": 583
+        }
+      },
+      "test": {
+        "usage": {
+          "positions": 13632
+        },
+        "status": {},
+        "executions": {
+          "episodes": 12922,
+          "actions": 869945,
+          "state_hashes": 882867,
+          "native": 14
+        },
+        "dispatch": {
+          "batches": 1638,
+          "complete": 1638,
+          "seconds": 2760.302332505409,
+          "confirmed": 12922
+        },
+        "timing": {
+          "active_s": 2897.908315339999,
+          "running": false,
+          "partial": false
+        },
+        "outcomes": {
+          "policy_error": 5116,
+          "unavailable": 710,
+          "truncated": 7792,
+          "success": 14
+        }
+      }
+    }
+  },
+  "registered": {
+    "parents": 48,
+    "starts": 71,
+    "positions_per_arm": 3408,
+    "primary": {
+      "effect_pp": 0.0,
+      "better": 0,
+      "tied": 48,
+      "worse": 0,
+      "net_by_parent": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "student_95_pp": null,
+      "parent_bootstrap_pp": null,
+      "crossed_bootstrap_pp": null,
+      "omit_parent_pp": [
+        0.0,
+        0.0
+      ],
+      "omit_layout_pp": [
+        0.0,
+        0.0
+      ],
+      "two_sided_p": 1.0,
+      "extreme": 1,
+      "assignments_excluding_ties": 1,
+      "left": "context",
+      "right": "usual",
+      "interruption_bounds_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "secondary": {
+      "effect_pp": 15.199530516431924,
+      "better": 26,
+      "tied": 21,
+      "worse": 1,
+      "net_by_parent": [
+        0,
+        0,
+        0,
+        11,
+        5,
+        5,
+        71,
+        0,
+        11,
+        0,
+        11,
+        0,
+        5,
+        0,
+        1,
+        69,
+        0,
+        0,
+        71,
+        8,
+        0,
+        71,
+        0,
+        0,
+        5,
+        9,
+        0,
+        11,
+        5,
+        0,
+        0,
+        11,
+        71,
+        0,
+        11,
+        0,
+        5,
+        11,
+        71,
+        11,
+        -71,
+        13,
+        0,
+        5,
+        0,
+        0,
+        0,
+        11
+      ],
+      "student_95_pp": [
+        4.696943026481851,
+        25.702118006381998
+      ],
+      "parent_bootstrap_pp": [
+        5.369718309859155,
+        25.469483568075116
+      ],
+      "crossed_bootstrap_pp": [
+        5.076291079812206,
+        25.73356807511737
+      ],
+      "omit_parent_pp": [
+        13.3952652082709,
+        17.65058435720707
+      ],
+      "omit_layout_pp": [
+        14.732142857142858,
+        15.267857142857142
+      ],
+      "two_sided_p": 0.004580244421958923,
+      "extreme": 614750,
+      "assignments_excluding_ties": 134217728,
+      "left": "usual",
+      "right": "context",
+      "interruption_bounds_pp": [
+        15.199530516431924,
+        15.199530516431924
+      ]
+    },
+    "ablation": {
+      "effect_pp": 0.0,
+      "better": 0,
+      "tied": 48,
+      "worse": 0,
+      "net_by_parent": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "student_95_pp": null,
+      "parent_bootstrap_pp": null,
+      "crossed_bootstrap_pp": null,
+      "omit_parent_pp": [
+        0.0,
+        0.0
+      ],
+      "omit_layout_pp": [
+        0.0,
+        0.0
+      ],
+      "two_sided_p": 1.0,
+      "extreme": 1,
+      "assignments_excluding_ties": 1,
+      "left": "usual",
+      "right": "masked",
+      "interruption_bounds_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "ablation_fault_reduction": {
+      "effect_pp": 1.9366197183098592,
+      "better": 2,
+      "tied": 44,
+      "worse": 2,
+      "net_by_parent": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        -11,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        71,
+        0,
+        0,
+        -5,
+        11,
+        0,
+        0,
+        0
+      ],
+      "student_95_pp": [
+        -2.3722651453376358,
+        6.245504581957354
+      ],
+      "parent_bootstrap_pp": [
+        -0.90962441314554,
+        6.748826291079812
+      ],
+      "crossed_bootstrap_pp": [
+        -0.8802816901408451,
+        6.719483568075117
+      ],
+      "omit_parent_pp": [
+        -0.14983518130056936,
+        2.307461792028768
+      ],
+      "omit_layout_pp": [
+        1.9345238095238098,
+        1.9642857142857142
+      ],
+      "two_sided_p": 0.75,
+      "extreme": 12,
+      "assignments_excluding_ties": 16,
+      "left": "masked",
+      "right": "usual",
+      "interruption_bounds_pp": [
+        1.9366197183098592,
+        1.9366197183098592
+      ]
+    },
+    "vs_parent": {
+      "masked": {
+        "effect_pp": 0.0,
+        "better": 0,
+        "tied": 48,
+        "worse": 0,
+        "net_by_parent": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "student_95_pp": null,
+        "parent_bootstrap_pp": null,
+        "crossed_bootstrap_pp": null,
+        "omit_parent_pp": [
+          0.0,
+          0.0
+        ],
+        "omit_layout_pp": [
+          0.0,
+          0.0
+        ],
+        "two_sided_p": 1.0,
+        "extreme": 1,
+        "assignments_excluding_ties": 1,
+        "left": "masked",
+        "right": "parent",
+        "interruption_bounds_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "usual": {
+        "effect_pp": 0.0,
+        "better": 0,
+        "tied": 48,
+        "worse": 0,
+        "net_by_parent": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "student_95_pp": null,
+        "parent_bootstrap_pp": null,
+        "crossed_bootstrap_pp": null,
+        "omit_parent_pp": [
+          0.0,
+          0.0
+        ],
+        "omit_layout_pp": [
+          0.0,
+          0.0
+        ],
+        "two_sided_p": 1.0,
+        "extreme": 1,
+        "assignments_excluding_ties": 1,
+        "left": "usual",
+        "right": "parent",
+        "interruption_bounds_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "context": {
+        "effect_pp": 0.0,
+        "better": 0,
+        "tied": 48,
+        "worse": 0,
+        "net_by_parent": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "student_95_pp": null,
+        "parent_bootstrap_pp": null,
+        "crossed_bootstrap_pp": null,
+        "omit_parent_pp": [
+          0.0,
+          0.0
+        ],
+        "omit_layout_pp": [
+          0.0,
+          0.0
+        ],
+        "two_sided_p": 1.0,
+        "extreme": 1,
+        "assignments_excluding_ties": 1,
+        "left": "context",
+        "right": "parent",
+        "interruption_bounds_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "direct_success": {
+      "effect_pp": 0.0,
+      "better": 0,
+      "tied": 48,
+      "worse": 0,
+      "net_by_parent": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "student_95_pp": null,
+      "parent_bootstrap_pp": null,
+      "crossed_bootstrap_pp": null,
+      "omit_parent_pp": [
+        0.0,
+        0.0
+      ],
+      "omit_layout_pp": [
+        0.0,
+        0.0
+      ],
+      "two_sided_p": 1.0,
+      "extreme": 1,
+      "assignments_excluding_ties": 1,
+      "left": "context",
+      "right": "usual",
+      "interruption_bounds_pp": [
+        0.0,
+        0.0
+      ]
+    },
+    "deployed": {
+      "parent": {
+        "attempts": 3408,
+        "wins": 3,
+        "wins_percent": 0.0880281690140845,
+        "faults": 1660,
+        "faults_percent": 48.708920187793424,
+        "exceptions": 1660,
+        "no_observation": 0,
+        "parents_with_win": 1,
+        "parents_with_fault": 48,
+        "parents_observed_fault_free": 0,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 0,
+        "fault_persisted": 1660,
+        "parent_fault_unobserved": 0,
+        "new_fault": 0
+      },
+      "masked": {
+        "attempts": 3408,
+        "wins": 3,
+        "wins_percent": 0.0880281690140845,
+        "faults": 1519,
+        "faults_percent": 44.571596244131456,
+        "exceptions": 1519,
+        "no_observation": 0,
+        "parents_with_win": 1,
+        "parents_with_fault": 44,
+        "parents_observed_fault_free": 4,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 141,
+        "fault_persisted": 1519,
+        "parent_fault_unobserved": 0,
+        "new_fault": 0
+      },
+      "usual": {
+        "attempts": 3408,
+        "wins": 3,
+        "wins_percent": 0.0880281690140845,
+        "faults": 1453,
+        "faults_percent": 42.6349765258216,
+        "exceptions": 1453,
+        "no_observation": 0,
+        "parents_with_win": 1,
+        "parents_with_fault": 44,
+        "parents_observed_fault_free": 4,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 207,
+        "fault_persisted": 1453,
+        "parent_fault_unobserved": 0,
+        "new_fault": 0
+      },
+      "context": {
+        "attempts": 3408,
+        "wins": 3,
+        "wins_percent": 0.0880281690140845,
+        "faults": 935,
+        "faults_percent": 27.435446009389672,
+        "exceptions": 935,
+        "no_observation": 0,
+        "parents_with_win": 1,
+        "parents_with_fault": 22,
+        "parents_observed_fault_free": 26,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 725,
+        "fault_persisted": 935,
+        "parent_fault_unobserved": 0,
+        "new_fault": 0
+      }
+    },
+    "direct": {
+      "parent": {
+        "attempts": 3408,
+        "wins": 3,
+        "wins_percent": 0.0880281690140845,
+        "faults": 1660,
+        "faults_percent": 48.708920187793424,
+        "exceptions": 1660,
+        "no_observation": 0,
+        "parents_with_win": 1,
+        "parents_with_fault": 48,
+        "parents_observed_fault_free": 0,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 0,
+        "fault_persisted": 1660,
+        "parent_fault_unobserved": 0,
+        "new_fault": 0
+      },
+      "masked": {
+        "attempts": 3408,
+        "wins": 5,
+        "wins_percent": 0.1467136150234742,
+        "faults": 1462,
+        "faults_percent": 42.89906103286385,
+        "exceptions": 1462,
+        "no_observation": 142,
+        "parents_with_win": 2,
+        "parents_with_fault": 42,
+        "parents_observed_fault_free": 4,
+        "parents_with_net_win_gain": 1,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 2,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 147,
+        "fault_persisted": 1437,
+        "parent_fault_unobserved": 76,
+        "new_fault": 25
+      },
+      "usual": {
+        "attempts": 3408,
+        "wins": 3,
+        "wins_percent": 0.0880281690140845,
+        "faults": 1140,
+        "faults_percent": 33.45070422535211,
+        "exceptions": 1140,
+        "no_observation": 426,
+        "parents_with_win": 1,
+        "parents_with_fault": 38,
+        "parents_observed_fault_free": 4,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 215,
+        "fault_persisted": 1090,
+        "parent_fault_unobserved": 355,
+        "new_fault": 50
+      },
+      "context": {
+        "attempts": 3408,
+        "wins": 3,
+        "wins_percent": 0.0880281690140845,
+        "faults": 854,
+        "faults_percent": 25.058685446009388,
+        "exceptions": 854,
+        "no_observation": 142,
+        "parents_with_win": 1,
+        "parents_with_fault": 20,
+        "parents_observed_fault_free": 26,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 3,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 725,
+        "fault_persisted": 793,
+        "parent_fault_unobserved": 142,
+        "new_fault": 61
+      }
+    },
+    "diagnostic": {
+      "parent": {
+        "attempts": 384,
+        "wins": 0,
+        "wins_percent": 0.0,
+        "faults": 236,
+        "faults_percent": 61.458333333333336,
+        "exceptions": 236,
+        "no_observation": 0,
+        "parents_with_win": 0,
+        "parents_with_fault": 48,
+        "parents_observed_fault_free": 0,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 0,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 0,
+        "fault_persisted": 236,
+        "parent_fault_unobserved": 0,
+        "new_fault": 0
+      },
+      "masked": {
+        "attempts": 384,
+        "wins": 0,
+        "wins_percent": 0.0,
+        "faults": 209,
+        "faults_percent": 54.427083333333336,
+        "exceptions": 209,
+        "no_observation": 16,
+        "parents_with_win": 0,
+        "parents_with_fault": 42,
+        "parents_observed_fault_free": 4,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 0,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 18,
+        "fault_persisted": 208,
+        "parent_fault_unobserved": 10,
+        "new_fault": 1
+      },
+      "usual": {
+        "attempts": 384,
+        "wins": 0,
+        "wins_percent": 0.0,
+        "faults": 175,
+        "faults_percent": 45.572916666666664,
+        "exceptions": 175,
+        "no_observation": 48,
+        "parents_with_win": 0,
+        "parents_with_fault": 38,
+        "parents_observed_fault_free": 4,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 0,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 24,
+        "fault_persisted": 172,
+        "parent_fault_unobserved": 40,
+        "new_fault": 3
+      },
+      "context": {
+        "attempts": 384,
+        "wins": 0,
+        "wins_percent": 0.0,
+        "faults": 105,
+        "faults_percent": 27.34375,
+        "exceptions": 105,
+        "no_observation": 16,
+        "parents_with_win": 0,
+        "parents_with_fault": 19,
+        "parents_observed_fault_free": 27,
+        "parents_with_net_win_gain": 0,
+        "parents_with_net_win_loss": 0,
+        "wins_kept": 0,
+        "wins_gained": 0,
+        "wins_lost": 0,
+        "parent_fault_to_success": 0,
+        "parent_fault_to_clean_failure": 122,
+        "fault_persisted": 98,
+        "parent_fault_unobserved": 16,
+        "new_fault": 7
+      }
+    },
+    "policies": {
+      "masked": {
+        "gates": {
+          "adopt": 4,
+          "no_reduction": 42,
+          "unavailable": 2
+        },
+        "screen_clean": 4,
+        "test_clean_among_adopted": 4,
+        "test_parent_fault_recurred": 48,
+        "adopted_repaired_retaining_wins": 4,
+        "held_out_additional_win_and_no_loss": 0
+      },
+      "usual": {
+        "gates": {
+          "adopt": 4,
+          "no_reduction": 38,
+          "unavailable": 6
+        },
+        "screen_clean": 4,
+        "test_clean_among_adopted": 4,
+        "test_parent_fault_recurred": 48,
+        "adopted_repaired_retaining_wins": 4,
+        "held_out_additional_win_and_no_loss": 0
+      },
+      "context": {
+        "gates": {
+          "adopt": 29,
+          "no_reduction": 17,
+          "unavailable": 2
+        },
+        "screen_clean": 27,
+        "test_clean_among_adopted": 26,
+        "test_parent_fault_recurred": 48,
+        "adopted_repaired_retaining_wins": 26,
+        "held_out_additional_win_and_no_loss": 0
+      }
+    },
+    "strata": {
+      "missing_target_1": {
+        "parents": 28,
+        "deployed": {
+          "parent": {
+            "attempts": 1988,
+            "wins": 3,
+            "wins_percent": 0.15090543259557343,
+            "faults": 273,
+            "faults_percent": 13.732394366197184,
+            "exceptions": 273,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 28,
+            "parents_observed_fault_free": 0,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 0,
+            "fault_persisted": 273,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "masked": {
+            "attempts": 1988,
+            "wins": 3,
+            "wins_percent": 0.15090543259557343,
+            "faults": 257,
+            "faults_percent": 12.927565392354126,
+            "exceptions": 257,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 26,
+            "parents_observed_fault_free": 2,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 16,
+            "fault_persisted": 257,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "usual": {
+            "attempts": 1988,
+            "wins": 3,
+            "wins_percent": 0.15090543259557343,
+            "faults": 262,
+            "faults_percent": 13.179074446680081,
+            "exceptions": 262,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 27,
+            "parents_observed_fault_free": 1,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 11,
+            "fault_persisted": 262,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "context": {
+            "attempts": 1988,
+            "wins": 3,
+            "wins_percent": 0.15090543259557343,
+            "faults": 97,
+            "faults_percent": 4.879275653923541,
+            "exceptions": 97,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 9,
+            "parents_observed_fault_free": 19,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 176,
+            "fault_persisted": 97,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          }
+        }
+      },
+      "missing_target_0": {
+        "parents": 20,
+        "deployed": {
+          "parent": {
+            "attempts": 1420,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 1387,
+            "faults_percent": 97.67605633802818,
+            "exceptions": 1387,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 20,
+            "parents_observed_fault_free": 0,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 0,
+            "fault_persisted": 1387,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "masked": {
+            "attempts": 1420,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 1262,
+            "faults_percent": 88.87323943661971,
+            "exceptions": 1262,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 18,
+            "parents_observed_fault_free": 2,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 125,
+            "fault_persisted": 1262,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "usual": {
+            "attempts": 1420,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 1191,
+            "faults_percent": 83.87323943661971,
+            "exceptions": 1191,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 17,
+            "parents_observed_fault_free": 3,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 196,
+            "fault_persisted": 1191,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "context": {
+            "attempts": 1420,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 838,
+            "faults_percent": 59.014084507042256,
+            "exceptions": 838,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 13,
+            "parents_observed_fault_free": 7,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 549,
+            "fault_persisted": 838,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          }
+        }
+      },
+      "partial_1": {
+        "parents": 31,
+        "deployed": {
+          "parent": {
+            "attempts": 2201,
+            "wins": 3,
+            "wins_percent": 0.13630168105406634,
+            "faults": 453,
+            "faults_percent": 20.581553839164016,
+            "exceptions": 453,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 31,
+            "parents_observed_fault_free": 0,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 0,
+            "fault_persisted": 453,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "masked": {
+            "attempts": 2201,
+            "wins": 3,
+            "wins_percent": 0.13630168105406634,
+            "faults": 383,
+            "faults_percent": 17.4011812812358,
+            "exceptions": 383,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 28,
+            "parents_observed_fault_free": 3,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 70,
+            "fault_persisted": 383,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "usual": {
+            "attempts": 2201,
+            "wins": 3,
+            "wins_percent": 0.13630168105406634,
+            "faults": 388,
+            "faults_percent": 17.628350749659244,
+            "exceptions": 388,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 29,
+            "parents_observed_fault_free": 2,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 65,
+            "fault_persisted": 388,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "context": {
+            "attempts": 2201,
+            "wins": 3,
+            "wins_percent": 0.13630168105406634,
+            "faults": 223,
+            "faults_percent": 10.131758291685598,
+            "exceptions": 223,
+            "no_observation": 0,
+            "parents_with_win": 1,
+            "parents_with_fault": 11,
+            "parents_observed_fault_free": 20,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 3,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 230,
+            "fault_persisted": 223,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          }
+        }
+      },
+      "partial_0": {
+        "parents": 17,
+        "deployed": {
+          "parent": {
+            "attempts": 1207,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 1207,
+            "faults_percent": 100.0,
+            "exceptions": 1207,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 17,
+            "parents_observed_fault_free": 0,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 0,
+            "fault_persisted": 1207,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "masked": {
+            "attempts": 1207,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 1136,
+            "faults_percent": 94.11764705882354,
+            "exceptions": 1136,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 16,
+            "parents_observed_fault_free": 1,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 71,
+            "fault_persisted": 1136,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "usual": {
+            "attempts": 1207,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 1065,
+            "faults_percent": 88.23529411764706,
+            "exceptions": 1065,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 15,
+            "parents_observed_fault_free": 2,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 142,
+            "fault_persisted": 1065,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          },
+          "context": {
+            "attempts": 1207,
+            "wins": 0,
+            "wins_percent": 0.0,
+            "faults": 712,
+            "faults_percent": 58.98922949461475,
+            "exceptions": 712,
+            "no_observation": 0,
+            "parents_with_win": 0,
+            "parents_with_fault": 11,
+            "parents_observed_fault_free": 6,
+            "parents_with_net_win_gain": 0,
+            "parents_with_net_win_loss": 0,
+            "wins_kept": 0,
+            "wins_gained": 0,
+            "wins_lost": 0,
+            "parent_fault_to_success": 0,
+            "parent_fault_to_clean_failure": 495,
+            "fault_persisted": 712,
+            "parent_fault_unobserved": 0,
+            "new_fault": 0
+          }
+        }
+      }
+    }
+  },
+  "supplement": {
+    "omit_panel": [
+      {
+        "excluded_panel": 1,
+        "omitted": 14,
+        "remaining": 34,
+        "positions_per_arm": 2414,
+        "success_pp": 0.0,
+        "fault_reduction_pp": 16.984258492129246
+      },
+      {
+        "excluded_panel": 2,
+        "omitted": 15,
+        "remaining": 33,
+        "positions_per_arm": 2343,
+        "success_pp": 0.0,
+        "fault_reduction_pp": 19.590268886043535
+      },
+      {
+        "excluded_panel": 3,
+        "omitted": 10,
+        "remaining": 38,
+        "positions_per_arm": 2698,
+        "success_pp": 0.0,
+        "fault_reduction_pp": 7.3758339510748705
+      },
+      {
+        "excluded_panel": 4,
+        "omitted": 9,
+        "remaining": 39,
+        "positions_per_arm": 2769,
+        "success_pp": 0.0,
+        "fault_reduction_pp": 17.551462621885157
+      }
+    ],
+    "arms": {
+      "masked": {
+        "proposed": {
+          "transitions": {
+            "completed_failure": {
+              "completed_failure": 1652,
+              "fault": 25,
+              "success": 2,
+              "missing": 66
+            },
+            "fault": {
+              "missing": 76,
+              "fault": 1437,
+              "completed_failure": 147
+            },
+            "success": {
+              "success": 3
+            }
+          },
+          "changed_exception": 0,
+          "fault_to_success": {
+            "attempts": 0,
+            "zero_parent_steps": 0,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 0,
+            "near": 0,
+            "new_near": 0,
+            "lost_near": 0,
+            "grasped": 0,
+            "new_grasped": 0,
+            "lost_grasped": 0,
+            "lifted": 0,
+            "new_lifted": 0,
+            "lost_lifted": 0,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          },
+          "fault_to_completed_failure": {
+            "attempts": 147,
+            "zero_parent_steps": 71,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 147,
+            "near": 125,
+            "new_near": 78,
+            "lost_near": 0,
+            "grasped": 89,
+            "new_grasped": 32,
+            "lost_grasped": 0,
+            "lifted": 80,
+            "new_lifted": 23,
+            "lost_lifted": 0,
+            "entered": 1,
+            "new_entered": 0,
+            "lost_entered": 0
+          }
+        },
+        "deployed": {
+          "transitions": {
+            "completed_failure": {
+              "completed_failure": 1745
+            },
+            "fault": {
+              "fault": 1519,
+              "completed_failure": 141
+            },
+            "success": {
+              "success": 3
+            }
+          },
+          "changed_exception": 0,
+          "fault_to_success": {
+            "attempts": 0,
+            "zero_parent_steps": 0,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 0,
+            "near": 0,
+            "new_near": 0,
+            "lost_near": 0,
+            "grasped": 0,
+            "new_grasped": 0,
+            "lost_grasped": 0,
+            "lifted": 0,
+            "new_lifted": 0,
+            "lost_lifted": 0,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          },
+          "fault_to_completed_failure": {
+            "attempts": 141,
+            "zero_parent_steps": 71,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 141,
+            "near": 119,
+            "new_near": 76,
+            "lost_near": 0,
+            "grasped": 86,
+            "new_grasped": 32,
+            "lost_grasped": 0,
+            "lifted": 77,
+            "new_lifted": 23,
+            "lost_lifted": 0,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          }
+        },
+        "availability": {
+          "alternate": {
+            "layouts": 6,
+            "positions": 288,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 95
+              },
+              "fault": {
+                "fault": 181,
+                "completed_failure": 12
+              }
+            },
+            "parent_faults": 193,
+            "parent_success": 0,
+            "deployed_faults": 181,
+            "deployed_success": 0
+          },
+          "default": {
+            "layouts": 60,
+            "positions": 2880,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 1632
+              },
+              "fault": {
+                "fault": 1131,
+                "completed_failure": 114
+              },
+              "success": {
+                "success": 3
+              }
+            },
+            "parent_faults": 1245,
+            "parent_success": 3,
+            "deployed_faults": 1131,
+            "deployed_success": 3
+          },
+          "neither": {
+            "layouts": 5,
+            "positions": 240,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 18
+              },
+              "fault": {
+                "fault": 207,
+                "completed_failure": 15
+              }
+            },
+            "parent_faults": 222,
+            "parent_success": 0,
+            "deployed_faults": 207,
+            "deployed_success": 0
+          }
+        },
+        "retention": {
+          "adopted": {
+            "complete": 4,
+            "net_gains": 0,
+            "net_losses": 0,
+            "net_ties": 4,
+            "never_grasped": 2,
+            "parent_only_grasped": 0,
+            "never_lifted": 2,
+            "parent_only_lifted": 0
+          },
+          "rejected": {
+            "complete": 42,
+            "net_gains": 1,
+            "net_losses": 0,
+            "net_ties": 41,
+            "never_grasped": 18,
+            "parent_only_grasped": 0,
+            "never_lifted": 18,
+            "parent_only_lifted": 0
+          }
+        },
+        "challenge": {
+          "without_wins": {
+            "assigned": 48,
+            "accepted": 46,
+            "gates": {
+              "no_reduction": 42,
+              "adopt": 4
+            }
+          },
+          "with_wins": {
+            "assigned": 0,
+            "accepted": 0,
+            "gates": {}
+          }
+        }
+      },
+      "usual": {
+        "proposed": {
+          "transitions": {
+            "completed_failure": {
+              "completed_failure": 1624,
+              "fault": 50,
+              "missing": 71
+            },
+            "fault": {
+              "missing": 355,
+              "fault": 1090,
+              "completed_failure": 215
+            },
+            "success": {
+              "success": 3
+            }
+          },
+          "changed_exception": 0,
+          "fault_to_success": {
+            "attempts": 0,
+            "zero_parent_steps": 0,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 0,
+            "near": 0,
+            "new_near": 0,
+            "lost_near": 0,
+            "grasped": 0,
+            "new_grasped": 0,
+            "lost_grasped": 0,
+            "lifted": 0,
+            "new_lifted": 0,
+            "lost_lifted": 0,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          },
+          "fault_to_completed_failure": {
+            "attempts": 215,
+            "zero_parent_steps": 71,
+            "continued": 82,
+            "continued_no_arm": 11,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 215,
+            "near": 121,
+            "new_near": 74,
+            "lost_near": 5,
+            "grasped": 97,
+            "new_grasped": 30,
+            "lost_grasped": 0,
+            "lifted": 92,
+            "new_lifted": 26,
+            "lost_lifted": 1,
+            "entered": 1,
+            "new_entered": 0,
+            "lost_entered": 0
+          }
+        },
+        "deployed": {
+          "transitions": {
+            "completed_failure": {
+              "completed_failure": 1745
+            },
+            "fault": {
+              "fault": 1453,
+              "completed_failure": 207
+            },
+            "success": {
+              "success": 3
+            }
+          },
+          "changed_exception": 0,
+          "fault_to_success": {
+            "attempts": 0,
+            "zero_parent_steps": 0,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 0,
+            "near": 0,
+            "new_near": 0,
+            "lost_near": 0,
+            "grasped": 0,
+            "new_grasped": 0,
+            "lost_grasped": 0,
+            "lifted": 0,
+            "new_lifted": 0,
+            "lost_lifted": 0,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          },
+          "fault_to_completed_failure": {
+            "attempts": 207,
+            "zero_parent_steps": 71,
+            "continued": 82,
+            "continued_no_arm": 11,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 207,
+            "near": 116,
+            "new_near": 72,
+            "lost_near": 3,
+            "grasped": 93,
+            "new_grasped": 28,
+            "lost_grasped": 0,
+            "lifted": 88,
+            "new_lifted": 24,
+            "lost_lifted": 1,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          }
+        },
+        "availability": {
+          "alternate": {
+            "layouts": 6,
+            "positions": 288,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 95
+              },
+              "fault": {
+                "fault": 175,
+                "completed_failure": 18
+              }
+            },
+            "parent_faults": 193,
+            "parent_success": 0,
+            "deployed_faults": 175,
+            "deployed_success": 0
+          },
+          "default": {
+            "layouts": 60,
+            "positions": 2880,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 1632
+              },
+              "fault": {
+                "fault": 1071,
+                "completed_failure": 174
+              },
+              "success": {
+                "success": 3
+              }
+            },
+            "parent_faults": 1245,
+            "parent_success": 3,
+            "deployed_faults": 1071,
+            "deployed_success": 3
+          },
+          "neither": {
+            "layouts": 5,
+            "positions": 240,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 18
+              },
+              "fault": {
+                "fault": 207,
+                "completed_failure": 15
+              }
+            },
+            "parent_faults": 222,
+            "parent_success": 0,
+            "deployed_faults": 207,
+            "deployed_success": 0
+          }
+        },
+        "retention": {
+          "adopted": {
+            "complete": 4,
+            "net_gains": 0,
+            "net_losses": 0,
+            "net_ties": 4,
+            "never_grasped": 1,
+            "parent_only_grasped": 0,
+            "never_lifted": 1,
+            "parent_only_lifted": 0
+          },
+          "rejected": {
+            "complete": 38,
+            "net_gains": 0,
+            "net_losses": 0,
+            "net_ties": 38,
+            "never_grasped": 17,
+            "parent_only_grasped": 2,
+            "never_lifted": 17,
+            "parent_only_lifted": 2
+          }
+        },
+        "challenge": {
+          "without_wins": {
+            "assigned": 48,
+            "accepted": 42,
+            "gates": {
+              "no_reduction": 38,
+              "adopt": 4
+            }
+          },
+          "with_wins": {
+            "assigned": 0,
+            "accepted": 0,
+            "gates": {}
+          }
+        }
+      },
+      "context": {
+        "proposed": {
+          "transitions": {
+            "completed_failure": {
+              "completed_failure": 1684,
+              "fault": 61
+            },
+            "fault": {
+              "fault": 793,
+              "completed_failure": 725,
+              "missing": 142
+            },
+            "success": {
+              "success": 3
+            }
+          },
+          "changed_exception": 12,
+          "fault_to_success": {
+            "attempts": 0,
+            "zero_parent_steps": 0,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 0,
+            "near": 0,
+            "new_near": 0,
+            "lost_near": 0,
+            "grasped": 0,
+            "new_grasped": 0,
+            "lost_grasped": 0,
+            "lifted": 0,
+            "new_lifted": 0,
+            "lost_lifted": 0,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          },
+          "fault_to_completed_failure": {
+            "attempts": 725,
+            "zero_parent_steps": 71,
+            "continued": 433,
+            "continued_no_arm": 76,
+            "zero_arm_movement": 82,
+            "ran_to_limit": 725,
+            "near": 500,
+            "new_near": 290,
+            "lost_near": 13,
+            "grasped": 390,
+            "new_grasped": 152,
+            "lost_grasped": 11,
+            "lifted": 364,
+            "new_lifted": 143,
+            "lost_lifted": 11,
+            "entered": 65,
+            "new_entered": 63,
+            "lost_entered": 0
+          }
+        },
+        "deployed": {
+          "transitions": {
+            "completed_failure": {
+              "completed_failure": 1745
+            },
+            "fault": {
+              "fault": 935,
+              "completed_failure": 725
+            },
+            "success": {
+              "success": 3
+            }
+          },
+          "changed_exception": 7,
+          "fault_to_success": {
+            "attempts": 0,
+            "zero_parent_steps": 0,
+            "continued": 0,
+            "continued_no_arm": 0,
+            "zero_arm_movement": 0,
+            "ran_to_limit": 0,
+            "near": 0,
+            "new_near": 0,
+            "lost_near": 0,
+            "grasped": 0,
+            "new_grasped": 0,
+            "lost_grasped": 0,
+            "lifted": 0,
+            "new_lifted": 0,
+            "lost_lifted": 0,
+            "entered": 0,
+            "new_entered": 0,
+            "lost_entered": 0
+          },
+          "fault_to_completed_failure": {
+            "attempts": 725,
+            "zero_parent_steps": 71,
+            "continued": 433,
+            "continued_no_arm": 76,
+            "zero_arm_movement": 82,
+            "ran_to_limit": 725,
+            "near": 500,
+            "new_near": 290,
+            "lost_near": 13,
+            "grasped": 390,
+            "new_grasped": 152,
+            "lost_grasped": 11,
+            "lifted": 364,
+            "new_lifted": 143,
+            "lost_lifted": 11,
+            "entered": 65,
+            "new_entered": 63,
+            "lost_entered": 0
+          }
+        },
+        "availability": {
+          "alternate": {
+            "layouts": 6,
+            "positions": 288,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 95
+              },
+              "fault": {
+                "fault": 79,
+                "completed_failure": 114
+              }
+            },
+            "parent_faults": 193,
+            "parent_success": 0,
+            "deployed_faults": 79,
+            "deployed_success": 0
+          },
+          "default": {
+            "layouts": 60,
+            "positions": 2880,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 1632
+              },
+              "fault": {
+                "fault": 763,
+                "completed_failure": 482
+              },
+              "success": {
+                "success": 3
+              }
+            },
+            "parent_faults": 1245,
+            "parent_success": 3,
+            "deployed_faults": 763,
+            "deployed_success": 3
+          },
+          "neither": {
+            "layouts": 5,
+            "positions": 240,
+            "transitions": {
+              "completed_failure": {
+                "completed_failure": 18
+              },
+              "fault": {
+                "fault": 93,
+                "completed_failure": 129
+              }
+            },
+            "parent_faults": 222,
+            "parent_success": 0,
+            "deployed_faults": 93,
+            "deployed_success": 0
+          }
+        },
+        "retention": {
+          "adopted": {
+            "complete": 29,
+            "net_gains": 0,
+            "net_losses": 0,
+            "net_ties": 29,
+            "never_grasped": 7,
+            "parent_only_grasped": 0,
+            "never_lifted": 7,
+            "parent_only_lifted": 0
+          },
+          "rejected": {
+            "complete": 17,
+            "net_gains": 0,
+            "net_losses": 0,
+            "net_ties": 17,
+            "never_grasped": 10,
+            "parent_only_grasped": 1,
+            "never_lifted": 10,
+            "parent_only_lifted": 1
+          }
+        },
+        "challenge": {
+          "without_wins": {
+            "assigned": 48,
+            "accepted": 46,
+            "gates": {
+              "no_reduction": 17,
+              "adopt": 29
+            }
+          },
+          "with_wins": {
+            "assigned": 0,
+            "accepted": 0,
+            "gates": {}
+          }
+        }
+      }
+    }
+  },
+  "programs": {
+    "complete_parents": 48,
+    "parent_fault": 48,
+    "parent_fault_and_win": 1,
+    "arms": {
+      "masked": {
+        "direct": {
+          "programs": 48,
+          "complete": 46,
+          "changed_all_phases": 32,
+          "parent_fault": 46,
+          "parent_fault_and_win": 1,
+          "resolved_kept_positive": 0,
+          "resolved_no_prior_win": 4,
+          "any_fault_to_win": 0,
+          "resolved_with_conversion": 0
+        },
+        "adopted": {
+          "programs": 4,
+          "complete": 4,
+          "changed_all_phases": 4,
+          "parent_fault": 4,
+          "parent_fault_and_win": 0,
+          "resolved_kept_positive": 0,
+          "resolved_no_prior_win": 4,
+          "any_fault_to_win": 0,
+          "resolved_with_conversion": 0
+        }
+      },
+      "usual": {
+        "direct": {
+          "programs": 48,
+          "complete": 42,
+          "changed_all_phases": 29,
+          "parent_fault": 42,
+          "parent_fault_and_win": 1,
+          "resolved_kept_positive": 0,
+          "resolved_no_prior_win": 4,
+          "any_fault_to_win": 0,
+          "resolved_with_conversion": 0
+        },
+        "adopted": {
+          "programs": 4,
+          "complete": 4,
+          "changed_all_phases": 4,
+          "parent_fault": 4,
+          "parent_fault_and_win": 0,
+          "resolved_kept_positive": 0,
+          "resolved_no_prior_win": 4,
+          "any_fault_to_win": 0,
+          "resolved_with_conversion": 0
+        }
+      },
+      "context": {
+        "direct": {
+          "programs": 48,
+          "complete": 46,
+          "changed_all_phases": 31,
+          "parent_fault": 46,
+          "parent_fault_and_win": 1,
+          "resolved_kept_positive": 0,
+          "resolved_no_prior_win": 26,
+          "any_fault_to_win": 0,
+          "resolved_with_conversion": 0
+        },
+        "adopted": {
+          "programs": 29,
+          "complete": 29,
+          "changed_all_phases": 20,
+          "parent_fault": 29,
+          "parent_fault_and_win": 0,
+          "resolved_kept_positive": 0,
+          "resolved_no_prior_win": 26,
+          "any_fault_to_win": 0,
+          "resolved_with_conversion": 0
+        }
+      }
+    }
+  },
+  "examples": {
+    "selected": [
+      {
+        "pair": 4,
+        "slot": 342,
+        "arm": "context",
+        "index": 10,
+        "scene": 1869876523,
+        "gate": "adopt",
+        "before": "policy_error",
+        "proposed": "truncated",
+        "reasons": [
+          "context_fault_recovery"
+        ]
+      },
+      {
+        "pair": 5,
+        "slot": 56,
+        "arm": "masked",
+        "index": 14,
+        "scene": 1748141869,
+        "gate": "no_reduction",
+        "before": "truncated",
+        "proposed": "success",
+        "reasons": [
+          "masked_missed"
+        ]
+      }
+    ],
+    "absent": [
+      "context_gain",
+      "context_loss",
+      "context_missed",
+      "usual_gain",
+      "usual_loss",
+      "usual_missed",
+      "masked_gain",
+      "masked_loss"
+    ]
+  }
+}
