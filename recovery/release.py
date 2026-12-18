@@ -179,7 +179,7 @@ def full():
     print("Clips and viewer checked", flush=True)
 
 
-def review(path, *, subsets=False):
+def review(path, *, subsets=False, transfer=False):
     """Provide one compact scope for offline reading. Full journals stay in Git."""
     names = [
         "REVIEW.txt",
@@ -200,11 +200,15 @@ def review(path, *, subsets=False):
             for f in sorted((HERE / folder).iterdir())
             if re.fullmatch(pattern, f.name)
         )
-    if subsets:
+    if subsets or transfer:
         from .subsets.release import REVIEW
 
         names.extend("subsets/" + name for name in REVIEW)
         names.extend("geometry/" + name for name in ("summary.json", "episodes.csv", "pairs.csv"))
+    if transfer:
+        from .transfer.release import REVIEW as TRANSFER
+
+        names.extend("transfer/" + name for name in TRANSFER)
     with zipfile.ZipFile(path, "x") as archive:
         for name in names:
             src = HERE / name
@@ -233,6 +237,11 @@ def main():
         action="store_true",
         help="Also verify and include the separate phase experiment",
     )
+    parser.add_argument(
+        "--with-transfer",
+        action="store_true",
+        help="Also verify and include the preservation study and phase experiment",
+    )
     args = parser.parse_args()
     result = check.verify(bootstrap=True)
     print(json.dumps(result, indent=2), flush=True)
@@ -244,12 +253,19 @@ def main():
     require((HERE / "repair.pdf").read_bytes().startswith(b"%PDF-"), "paper")
     if args.full:
         full()
-    if args.with_subsets:
+    if args.with_subsets or args.with_transfer:
         from .subsets import release as phases
 
         phases.verify(full=args.full)
+    if args.with_transfer:
+        from .transfer import release as preservation
+
+        preservation.verify(full=args.full)
     if args.review:
-        print("Review SHA256", review(args.review, subsets=args.with_subsets))
+        print(
+            "Review SHA256",
+            review(args.review, subsets=args.with_subsets, transfer=args.with_transfer),
+        )
     print("Verified", p.ID)
 
 
