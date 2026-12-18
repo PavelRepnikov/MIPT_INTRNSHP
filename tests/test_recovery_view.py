@@ -46,3 +46,57 @@ def test_empty_slots_show_unvalidated_text_or_empty_string():
     )
     assert view.code({"definitions": None, "generation": None}) == ""
     assert "-one\n+two" in view.diff("one\n", "two\n")
+
+
+def test_phase_choices_and_separate_fresh_denominators(monkeypatch):
+    from recovery.subsets import check
+    from recovery.subsets import view as phases
+
+    choices = {"full": 3, "selected": dict.fromkeys(check.RULES, 1), "passing": [1, 3]}
+    meta = [{"slot": 16, "site": 1, "arms": dict.fromkeys(check.ARMS, choices)}]
+    summary = {
+        "screen": dict.fromkeys(check.ARMS, {"adoptions": dict.fromkeys(check.RULES, 1)}),
+        "fresh": dict.fromkeys(
+            check.LABELS,
+            {
+                "parent": {
+                    "all": {
+                        "success": 1,
+                        "fault": 451,
+                        "grasped": 935,
+                        "lifted": 516,
+                        "incomplete": 0,
+                    }
+                }
+            },
+        ),
+    }
+
+    def records(path):
+        if path.name == "screen.csv":
+            return [
+                {"arm": a, "slot": "16", "mask": str(i), "outcomes": " ".join(["truncated"] * 8)}
+                for a in check.ARMS
+                for i in [1, 2]
+            ]
+        return [
+            {
+                "deployment": k,
+                "reference": "parent",
+                "slot": "16",
+                "success": 0,
+                "fault": 3,
+                "grasped": 13,
+                "lifted": 5,
+                "incomplete": 0,
+            }
+            for k in check.LABELS
+        ]
+
+    monkeypatch.setattr(phases.check, "verify", lambda directory: summary)
+    monkeypatch.setattr(phases.check, "read", lambda path: {"data": {"decisions": meta}})
+    monkeypatch.setattr(phases.check, "records", records)
+    values = phases.payload()
+    assert values["total"]["usual_full"] == [1, 1, 451, 935, 516, 0]
+    assert values["pairs"]["16"]["fresh"]["context_full"] == [0, 3, 13, 5, 0]
+    assert values["pairs"]["16"]["arms"]["masked"]["challenges"]["2"] == ["truncated"] * 8

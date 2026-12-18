@@ -19,6 +19,7 @@ from . import changes, check, collect, evidence, export, locations, movies, rawc
 from . import protocol as p
 from .observations import Study
 from .protocol import require
+from .subsets import view as phase_view
 
 HERE = p.HERE
 
@@ -39,7 +40,8 @@ def documents(summary, tables, raw):
         and standalone.page(view.TEMPLATE.read_text(), value) == html
         and value["registered"] == summary["registered"]
         and value["budget"] == summary["budget"]
-        and value["flow"] == summary["enrollment"],
+        and value["flow"] == summary["enrollment"]
+        and value["interventions"] == phase_view.payload(),
         "viewer summary",
     )
     pairs = value["pairs"]
