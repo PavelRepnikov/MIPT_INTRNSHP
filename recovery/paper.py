@@ -13,7 +13,7 @@ import matplotlib as mpl
 from report import build
 from wrist.figures import STYLE
 
-from . import check, figures
+from . import check, distance_check, figures
 from . import protocol as p
 from .confirmation import check as case_check
 from .confirmation import example as case_example
@@ -257,6 +257,22 @@ def values(summary, replay):
     ) + "".join(table(k, v) for k, v in tables.items())
 
 
+def distance_values(checked):
+    """Use matched pairs for the two closest-approach comparisons."""
+    rows = []
+    for arm in p.ARMS:
+        group = checked[arm]["all"]
+        counts = [
+            [panel[k] for k in ("closer", "tied", "farther")]
+            for panel in (group["matched"], group["complete"])
+        ]
+        require(sum(counts[0]) == sum(counts[1]), "matched distance counts")
+        rows.append(
+            [DISPLAY[arm], sum(counts[0]), *(" / ".join(map(str, values)) for values in counts)]
+        )
+    return table("DistanceRows", rows)
+
+
 def phase_values(stats, intervals, repeat):
     """The extra simulator experiment is reported separately from the randomized study."""
     deployments, effects, diagnostic = [], [], []
@@ -481,6 +497,7 @@ def materials(folder):
     case_repeat = case_release.verify_repeats(case)
     (folder / "values.tex").write_text(
         values(summary, replay)
+        + distance_values(distance_check.verify())
         + phase_values(phases, intervals, repeated)
         + transfer_values(transfers, reproduction)
         + case_values(discovery, case, case_repeat)
