@@ -3,8 +3,8 @@
 from search import logs
 
 from .. import replay as engine
+from .. import verification
 from ..protocol import require
-from ..verification import verify_repeats
 from . import check, evidence, export, replay, run
 from . import design as d
 from .observations import Study
@@ -25,9 +25,13 @@ REVIEW = (
 )
 
 
+def verify_repeats(result):
+    return verification.verify_repeats(result, d, replay)
+
+
 def verify(*, full=False):
     result = check.verify()
-    verify_repeats(result, d, replay)
+    verify_repeats(result)
     if full:
         if d.ROOT.exists():
             evidence.verify(against=d.ROOT)

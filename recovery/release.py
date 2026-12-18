@@ -32,6 +32,7 @@ from . import protocol as p
 from .observations import Study
 from .protocol import require
 from .subsets import view as phase_view
+from .transfer import view as transfer_view
 
 HERE = p.HERE
 
@@ -53,7 +54,8 @@ def documents(summary, tables, raw):
         and value["registered"] == summary["registered"]
         and value["budget"] == summary["budget"]
         and value["flow"] == summary["enrollment"]
-        and value["interventions"] == phase_view.payload(),
+        and value["interventions"] == phase_view.payload()
+        and value["preservation"] == transfer_view.payload(),
         "viewer summary",
     )
     pairs = value["pairs"]

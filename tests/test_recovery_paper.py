@@ -61,3 +61,60 @@ def test_separate_intervention_tables_keep_deployment_and_cost_denominators():
     assert r"\newcommand{\ExtraNative}{1}" in result
     assert "Parent & --- & --- & 2 & --- & --- & 1,301" in result
     assert "Context & $0.00$ & --- & $0.00$ & $[-1.00, +1.00]$" in result
+
+
+def test_transfer_macros_keep_recipients_and_fallbacks_separate():
+    arms = ["draft", "masked", "usual", "context"]
+    sample = {
+        "valid": 192,
+        "distinct": 181,
+        "reduced": 12,
+        "lost_success": 10,
+        "adopt": 2,
+        "pair": 5,
+        "function": "transport",
+        "priority": 37,
+        "wins": 1,
+        "faults": 0,
+        "kept": 1,
+        "gained": 0,
+        "lost": 0,
+        "cleared": 5,
+        "new_faults": 1,
+        "fault_to_win": 0,
+        "fault_to_miss": 5,
+    }
+
+    def entries(labels):
+        return [
+            dict(sample, study=study, arm=a) for study in ("main", "allocation") for a in labels
+        ]
+
+    screen = entries(arms)
+    screen[0].update(priority=None, function=None, pair=None, adopt=0)
+    summary = {
+        "screen": screen,
+        "fresh": entries(["recipient", *arms]),
+        "cost": {
+            "screen": {"executions": {"episodes": 17500}},
+            "test": {"executions": {"episodes": 2560}},
+        },
+    }
+    repeat = {
+        "stages": {
+            "test": {
+                "executions_completed": 1504,
+                "native_changed": 0,
+                "classifications": {"exact": 1063},
+            }
+        }
+    }
+    result = paper.transfer_values(summary, repeat)
+    for name, n in (("TransferChoices", 8), ("TransferResults", 10)):
+        data = result.split("\\" + name + "}{%\n")[1].split("\n}\n")[0]
+        assert len(data.splitlines()) == n
+        assert all(len(line.split(" & ")) == 11 for line in data.splitlines())
+    assert r"Allocation & Ordinary & 192 & 181 & 12 & 10 & 2 & 5 & \fn{transport}" in result
+    assert "Main & Draft & 192 & 181 & 12 & 10 & 0 & --- & ---" in result
+    assert r"\newcommand{\TransferRepeats}{1,504}" in result
+    assert r"\newcommand{\TransferScreen}{17,500}" in result

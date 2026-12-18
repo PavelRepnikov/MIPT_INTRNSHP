@@ -18,6 +18,8 @@ from . import protocol as p
 from .protocol import require
 from .subsets import check as phase_check
 from .subsets import release as phase_release
+from .transfer import check as transfer_check
+from .transfer import release as transfer_release
 
 EPOCH = "1797542002"
 HERE = p.HERE
@@ -326,6 +328,61 @@ def phase_values(stats, intervals, repeat):
     )
 
 
+def transfer_values(summary, repeat):
+    labels = {**DISPLAY, "draft": "Draft", "recipient": "Original"}
+    studies = {"main": "Main", "allocation": "Allocation"}
+    screened = []
+    paired = []
+    for row in summary["screen"]:
+        choice = r"\fn{" + row["function"] + "}" if row["priority"] else "---"
+        screened.append(
+            [
+                studies[row["study"]],
+                labels[row["arm"]],
+                *(row[k] for k in ("valid", "distinct", "reduced", "lost_success", "adopt")),
+                row["pair"] or "---",
+                choice,
+                row["wins"],
+                row["faults"],
+            ]
+        )
+    for row in summary["fresh"]:
+        paired.append(
+            [
+                studies[row["study"]],
+                labels[row["arm"]],
+                *(
+                    row[k]
+                    for k in (
+                        "wins",
+                        "kept",
+                        "lost",
+                        "gained",
+                        "faults",
+                        "cleared",
+                        "new_faults",
+                        "fault_to_win",
+                        "fault_to_miss",
+                    )
+                ),
+            ]
+        )
+    require(len(paired) == 10 and len(screened) == 8, "preservation tables")
+    stages = repeat["stages"].values()
+    quantities = {
+        "TransferScreen": summary["cost"]["screen"]["executions"]["episodes"],
+        "TransferTest": summary["cost"]["test"]["executions"]["episodes"],
+        "TransferRepeats": sum(v["executions_completed"] for v in stages),
+        "TransferExact": sum(v["classifications"].get("exact", 0) for v in stages),
+        "TransferNative": sum(v["native_changed"] for v in stages),
+    }
+    return (
+        table("TransferChoices", screened)
+        + table("TransferResults", paired)
+        + "".join("\\newcommand{\\" + k + "}{" + count(v) + "}\n" for k, v in quantities.items())
+    )
+
+
 def materials(folder):
     check.verify(bootstrap=True)
     tables, summary, _, _ = check.files(HERE / "results")
@@ -339,8 +396,12 @@ def materials(folder):
     phases = phase_check.verify(intervals=True)
     intervals = json.loads((HERE / "subsets/results/intervals.json").read_bytes())
     repeated = phase_release.verify_repeats(phases)
+    transfers = transfer_check.verify()
+    reproduction = transfer_release.verify_repeats(transfers)
     (folder / "values.tex").write_text(
-        values(summary, replay) + phase_values(phases, intervals, repeated)
+        values(summary, replay)
+        + phase_values(phases, intervals, repeated)
+        + transfer_values(transfers, reproduction)
     )
     jobs = {
         "pipeline": (figures.pipeline, summary),
