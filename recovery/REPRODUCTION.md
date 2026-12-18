@@ -23,6 +23,14 @@ python3 -I -S recovery/check.py
 python3 -I -S recovery/rawcheck.py
 ```
 
+To check all nine raw stage journals from a full checkout or the standalone archive of the whole `recovery` folder, add the following command. No packages, Git history, GPU or model key are needed for this check.
+
+```sh
+python3 -I -S recovery/rawcheck.py --all-studies
+```
+
+The additional five checks cover every unique recorded job in phase screening, transfer screening and the three follow-up assessments. The reader verifies the program digests and recorded trial order, pairs each run with its worker output and public reset, checks the exported outcomes and motion digests where available, and recomputes the original journal seals. Transfer validation includes the copied reset bytes in its ordered records. The two screening commit identifiers are explicit inputs to the assessment chains. A full checkout additionally verifies those commits against Git history. Neither operation executes a stored program.
+
 To check how close the recovered motions came to insertion, run the [independent distance checker](distance_check.py) in a full checkout or the combined review ZIP. It projects each saved 3D peg head position to the closest point in the native success region. It verifies the first successful command, aperture entry, matched prefixes and distance summaries. The full journal audit separately checks the original record digests. The positions supplied for this diagnostic cannot enter a model request.
 
 ```sh
