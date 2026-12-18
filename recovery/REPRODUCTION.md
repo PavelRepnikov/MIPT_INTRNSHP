@@ -78,6 +78,26 @@ uv run --locked --offline python -m pytest -q tests/test_recovery*.py
 
 The registration binds the code, hardware, provider settings, random streams, independent seed lists and observation rules. Each stage receipt links the ordered records and stage summary. Survey, parent selection and deployment must already have been committed when audited by later stages. Git history supplies those boundaries. A file-only snapshot supports the standalone checks.
 
+## Try the repair process with archived responses
+
+For a small local rehearsal, use a checkout with the locked dependencies, Linux isolation and a working simulator GPU. The rehearsal substitutes archived source bytes for provider replies. It exercises prompt construction, validation, an unchanged reply, a truncated proposal and a rejected revision that would lose a win. Choose a new directory under `runs/`. These trials are separate from all reported studies.
+
+```sh
+unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+demo=runs/my-repair-rehearsal
+for stage in survey parents repairs test
+do
+  uv run --locked --offline python -m recovery rehearse "$stage" "$demo" || exit 1
+done
+uv run --locked --offline python -m recovery rehearse test "$demo" --audit
+uv run --locked --offline python -m recovery.export --rehearsal "$demo" --output "$demo-tables"
+python3 -I -S recovery/check.py --rehearsal "$demo" --results "$demo-tables"
+uv run --locked --offline python -m recovery.view --rehearsal "$demo" --results "$demo-tables" --output "$demo.html"
+```
+
+Open `runs/my-repair-rehearsal.html` to inspect the paired examples. To exercise resumption, run the parents or repairs step with `--stop-after 1` before its normal invocation. Repeating that step without the option checks the durable prefix and continues from the next slot.
+
 ## Re-execute the saved programs
 
 This optional check actually uses the GPU for rendering and Linux isolation for each candidate. It requires the restored journal, ManiSkill assets and the registered environment. It uses no provider access. Run on a suitable workstation with an idle GPU. Avoid sharing the GPU with other evaluations during timing checks. Run one coordinator and keep the cache and output separate from the published evidence.
