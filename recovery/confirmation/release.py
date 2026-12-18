@@ -11,7 +11,7 @@ from .. import replay as engine
 from .. import verification
 from ..protocol import require
 from ..subsets.observations import Study as PhaseStudy
-from . import check, evidence, example, export, movies, replay, run
+from . import check, evidence, example, export, movies, replay, run, sensors
 from . import design as d
 from .observations import Study
 
@@ -25,6 +25,9 @@ REVIEW = (
     "replication/summary.json",
     "example/episodes.csv",
     "example/summary.json",
+    "sensors/summary.json",
+    "sensors/discovery.csv",
+    "sensors/replication.csv",
     "videos/index.json",
     *(f"programs/{k}.py.txt" for k in d.ROLES),
 )
@@ -78,4 +81,5 @@ def verify(*, full=False):
         export.build(study, verify=True)
         replay.verify(study)
         movies.verify()
+    sensors.verify(frames=full)
     print("Verified", d.ID, flush=True)
