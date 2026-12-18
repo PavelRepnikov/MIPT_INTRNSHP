@@ -2,6 +2,12 @@
 
 Start in the repository root. Read the [plan](PLAN.md), [population correction](CENSUS.md) and [additional diagnostic questions](DIAGNOSTICS.md) before interpreting the comparisons. The fixed edit and new proposals have entirely separate registrations, samples and results.
 
+## Review both experiments at once
+
+In a full checkout or after unpacking the compact ZIP, run `python3 -I -S guard/review.py` with Python 3.12. This covers the compact checks, geometry, video checksums and independent repetition counts. With NumPy available, use `python3 -I guard/review.py --intervals`. The [review guide](REVIEW.txt) explains the included files and what requires the complete repository.
+
+With the project environment installed, use `uv run --locked --offline python -m guard.release --full` in the checkout to restore missing journals and perform the full audit below. The same command without `--full` checks the compact tables and Git registrations. Add `--review-zip runs/branch-review.zip` to create a new archive from a clean checkout.
+
 ## Verify the numbers without simulation
 
 Use Python 3.12. The following commands need only the standard library. The first pair reconstructs the registered scores from compact per-execution tables. The last two stream the complete archives without extracting them. They compare the published program bytes, model records, reset frames, actions, state hashes and worker outputs with the original ordered journals. Neither checker executes a generated program.
