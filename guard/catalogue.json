@@ -1,0 +1,1781 @@
+{
+  "counts": {
+    "main": {
+      "proposed": 644,
+      "programs": 627,
+      "observed": 627,
+      "winners": 32
+    },
+    "wrist": {
+      "proposed": 643,
+      "programs": 641,
+      "observed": 618,
+      "winners": 59
+    },
+    "allocation": {
+      "proposed": 681,
+      "programs": 680,
+      "observed": 680,
+      "winners": 23
+    },
+    "recovery": {
+      "proposed": 617,
+      "programs": 617,
+      "observed": 617,
+      "winners": 11
+    }
+  },
+  "excluded": [
+    {
+      "policy": "candidate:e602f0101ecb019695b8a338de0c181c73a05b41f9ec79fee2a770969dbaea4d",
+      "study": "recovery",
+      "family": "recovery/170",
+      "path": "peg-recovery-v1/repairs/PegInsertionSide-v1/0170/context/program.py",
+      "win": {
+        "table": "recovery/subsets/results/episodes.csv.xz",
+        "row": 7049,
+        "scene": 1598200673
+      },
+      "win_starts": 1,
+      "starts": 143
+    },
+    {
+      "policy": "candidate:fec32783460e77b2ead72898dc21a8c6e2edd978120dd899ee5a8ee1c8cec1f7",
+      "study": "recovery",
+      "family": "recovery/170",
+      "path": "peg-recovery-v1/parents/PegInsertionSide-v1/0170/parent/program.py",
+      "win": {
+        "table": "recovery/subsets/results/episodes.csv.xz",
+        "row": 7177,
+        "scene": 1598200673
+      },
+      "win_starts": 1,
+      "starts": 143
+    }
+  ],
+  "parents": [
+    {
+      "slot": 1,
+      "policy": "candidate:00f36c0ef1c05b51e31654293ff85e1046da11ae253e1217478663d53ecce9b0",
+      "study": "wrist",
+      "family": "wrist/121633935",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/121633935/fresh/slots/0005/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 4777,
+        "scene": 2135245457
+      },
+      "win_starts": 14,
+      "starts": 225
+    },
+    {
+      "slot": 2,
+      "policy": "candidate:01b195f3c4e2ba402a2faa66700faa61ca38ccabd8721d03dc9908c3337f2514",
+      "study": "recovery",
+      "family": "recovery/116",
+      "path": "peg-recovery-v1/parents/PegInsertionSide-v1/0116/parent/program.py",
+      "win": {
+        "table": "recovery/results/diagnostics.csv",
+        "row": 923,
+        "scene": 805095480
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 3,
+      "policy": "candidate:0289d0252dc3d62b6de74eb6112061bb8e7dde21f9102e53c634984979ba2434",
+      "study": "main",
+      "family": "main/202703",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202703/unrestricted/slots/0008/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 2303,
+        "scene": 2095632500
+      },
+      "win_starts": 1,
+      "starts": 128
+    },
+    {
+      "slot": 4,
+      "policy": "candidate:04e5ad8b802b5b8b26eb9044ea88b045cadeb18fcac9f06af9525642d6aae668",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/phase/slots/0004/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 15176,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 5,
+      "policy": "candidate:06d3bed708f17b311849295c08654ccc9fc0f9613c9e86851b41d14dda4eb78c",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/wrist/slots/0009/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 2207,
+        "scene": 308133035
+      },
+      "win_starts": 62,
+      "starts": 225
+    },
+    {
+      "slot": 6,
+      "policy": "candidate:090923de4215bda4e755f118860be9c980a43cb359e3657d332ea6e71064ff07",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/wrist/slots/0006/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 4385,
+        "scene": 938702705
+      },
+      "win_starts": 10,
+      "starts": 225
+    },
+    {
+      "slot": 7,
+      "policy": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "study": "main",
+      "family": "main/202707",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202707/clearance/slots/0007/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 10942,
+        "scene": 1887027487
+      },
+      "win_starts": 92,
+      "starts": 368
+    },
+    {
+      "slot": 8,
+      "policy": "candidate:0fc057cf310c98c306e5ee7232becea486d902442d6d8b19c493013c2a4ae2dc",
+      "study": "wrist",
+      "family": "wrist/93338112",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/93338112/fresh/slots/0008/program.py",
+      "win": {
+        "table": "wrist/deployment/results/trials.csv",
+        "row": 9530,
+        "scene": 1580014740
+      },
+      "win_starts": 4,
+      "starts": 225
+    },
+    {
+      "slot": 9,
+      "policy": "candidate:19b74e5509a7dbe0926d0f74538e4c9ac141502bae629bd77f3f05a8fab0aa2e",
+      "study": "allocation",
+      "family": "allocation/1709736382",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1709736382/wrist/slots/0005/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 242,
+        "scene": 857474555
+      },
+      "win_starts": 2,
+      "starts": 8
+    },
+    {
+      "slot": 10,
+      "policy": "candidate:1af4654e9ba6c09f4b36fe110d066dbaf6e604f3246943d3197d046cab188a4f",
+      "study": "wrist",
+      "family": "wrist/1128646722",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1128646722/wrist/slots/0006/program.py",
+      "win": {
+        "table": "wrist/deployment/results/trials.csv",
+        "row": 1943,
+        "scene": 1788314387
+      },
+      "win_starts": 3,
+      "starts": 225
+    },
+    {
+      "slot": 11,
+      "policy": "candidate:1d262f936de376082c7cb10475382f19cbfa2f1ca425782b7539918d6a30e877",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/wrist/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 19912,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 12,
+      "policy": "candidate:1da8151045a30b9bd0a1f05105195d5a8c4c6be49c571420a4a7097e7b2aa6e5",
+      "study": "wrist",
+      "family": "wrist/9968514",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/9968514/fresh/slots/0009/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 5094,
+        "scene": 181539701
+      },
+      "win_starts": 34,
+      "starts": 225
+    },
+    {
+      "slot": 13,
+      "policy": "candidate:235f74116006ac1c460e0c7705c7bb7708b91fc125c0840181550eb467c0388c",
+      "study": "main",
+      "family": "main/202703",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202703/unrestricted/slots/0010/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 2319,
+        "scene": 2095632500
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 14,
+      "policy": "candidate:30c6412abb6f8bdf043499e3fb1222fd40e5fdf1bce27e296a83584f541c5873",
+      "study": "main",
+      "family": "main/202721",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202721/phase/slots/0010/program.py",
+      "win": {
+        "table": "report/race/results/trials.csv",
+        "row": 5658,
+        "scene": 87418990
+      },
+      "win_starts": 3,
+      "starts": 48
+    },
+    {
+      "slot": 15,
+      "policy": "candidate:325f76338ccc57e66593189e0efb1cc593a1d4a4774444795fab027bbfad7350",
+      "study": "allocation",
+      "family": "allocation/1709736382",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1709736382/fresh/slots/0001/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 4,
+        "scene": 857474555
+      },
+      "win_starts": 2,
+      "starts": 114
+    },
+    {
+      "slot": 16,
+      "policy": "candidate:32891411b66d5e8f0b1a46630824264e73c38dbc620009864c3499efe51be069",
+      "study": "allocation",
+      "family": "allocation/678909734",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/678909734/wrist/slots/0005/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 16513,
+        "scene": 374829143
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 17,
+      "policy": "candidate:37746ec3535f5b447e24bb4a8ba2b9da2736be2be8ede1eced2c2b4df028cb4e",
+      "study": "main",
+      "family": "main/202717",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202717/fresh/slots/0007/program.py",
+      "win": {
+        "table": "report/race/results/trials.csv",
+        "row": 6339,
+        "scene": 1294107178
+      },
+      "win_starts": 7,
+      "starts": 248
+    },
+    {
+      "slot": 18,
+      "policy": "candidate:3822eb42a8eda5a9827e4a1c5334df6003013afaa3ec39a3c833abaa56006913",
+      "study": "wrist",
+      "family": "wrist/1847279160",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1847279160/fresh/slots/0008/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 5288,
+        "scene": 796650741
+      },
+      "win_starts": 2,
+      "starts": 225
+    },
+    {
+      "slot": 19,
+      "policy": "candidate:3cc6a65e0ac4a70d7439fd1ea04ad7daea4bb40171d435965d2fa2ff6c408ee6",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/phase/slots/0006/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 6408,
+        "scene": 961952725
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 20,
+      "policy": "candidate:3d7c4bc9f985205c6da9ebe91732b225491c57df8c9fbb4a58218c282a2ec112",
+      "study": "recovery",
+      "family": "recovery/489",
+      "path": "peg-recovery-v1/parents/PegInsertionSide-v1/0489/parent/program.py",
+      "win": {
+        "table": "recovery/results/diagnostics.csv",
+        "row": 3910,
+        "scene": 926856437
+      },
+      "win_starts": 2,
+      "starts": 8
+    },
+    {
+      "slot": 21,
+      "policy": "candidate:3fe24b37eff4eed4a0b1ae6e4ad73eb16d9166fa3620cb247ca4435515e385e4",
+      "study": "main",
+      "family": "main/202704",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202704/fresh/slots/0005/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 5250,
+        "scene": 1044013589
+      },
+      "win_starts": 9,
+      "starts": 368
+    },
+    {
+      "slot": 22,
+      "policy": "candidate:433ab5476e17a7ff83fc66d670e5005a1a61e321fdc6656a459214c02d609e83",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/fresh/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 6181,
+        "scene": 1092769127
+      },
+      "win_starts": 3,
+      "starts": 32
+    },
+    {
+      "slot": 23,
+      "policy": "candidate:44500bc69a8d0721b5dd5ed96897b87cd29dde2ecd732684deb1c1801cf04c81",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/phase/slots/0007/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 18498,
+        "scene": 2096503217
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 24,
+      "policy": "candidate:4760a98910852b495ac6a89dbd86286861e5c2f63f993df6fbd88dcb9d63c917",
+      "study": "main",
+      "family": "main/202707",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202707/clearance/slots/0010/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 6318,
+        "scene": 498685922
+      },
+      "win_starts": 17,
+      "starts": 48
+    },
+    {
+      "slot": 25,
+      "policy": "candidate:47fbdd7417b29a2e582362ed8407703dd129762f2f634608efe021cb45656c35",
+      "study": "wrist",
+      "family": "wrist/1581525076",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1581525076/fresh/slots/0007/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 153,
+        "scene": 550025186
+      },
+      "win_starts": 7,
+      "starts": 225
+    },
+    {
+      "slot": 26,
+      "policy": "candidate:4858fc3b4f5a297067141f24c348ff9bc5999e09e8fbdc141ce44516075dcaa6",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/phase/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 5474,
+        "scene": 2096503217
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 27,
+      "policy": "candidate:48c025ded4605377216c29f7e97f441fd4d41112f6fa2c940872f7a3c6efb8b6",
+      "study": "allocation",
+      "family": "allocation/1709493483",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1709493483/fresh/slots/0002/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 5026,
+        "scene": 1446341029
+      },
+      "win_starts": 1,
+      "starts": 114
+    },
+    {
+      "slot": 28,
+      "policy": "candidate:4e785b4aa4fba13df54248ff1591aa5418fa762f7ae3d120f52b7b245dcca84f",
+      "study": "wrist",
+      "family": "wrist/465392872",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/465392872/wrist/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 21122,
+        "scene": 2096503217
+      },
+      "win_starts": 5,
+      "starts": 32
+    },
+    {
+      "slot": 29,
+      "policy": "candidate:4eaa3c9175a78243a1d9b809cfa721aa7c41b5232ba17f2e978e1e75ec7c96c4",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/wrist/slots/0004/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 4136,
+        "scene": 961952725
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 30,
+      "policy": "candidate:4f317a4378af1b2249bdab241062a54b7d9ae8bd756632f829c9ec29624028b9",
+      "study": "recovery",
+      "family": "recovery/66",
+      "path": "peg-recovery-v1/parents/PegInsertionSide-v1/0066/parent/program.py",
+      "win": {
+        "table": "recovery/results/diagnostics.csv",
+        "row": 526,
+        "scene": 926856437
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 31,
+      "policy": "candidate:518e722ad190d14fd9d93a473c8eff49ed9cca72c031814d33c2da043373df3d",
+      "study": "main",
+      "family": "main/202730",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202730/phase/slots/0003/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 44812,
+        "scene": 1423888231
+      },
+      "win_starts": 3,
+      "starts": 368
+    },
+    {
+      "slot": 32,
+      "policy": "candidate:53405066d54321f36bd8decb29699d02482d9b06627c45665fec1f1c2032d48a",
+      "study": "main",
+      "family": "main/202708",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202708/fresh/slots/0007/program.py",
+      "win": {
+        "table": "report/race/results/trials.csv",
+        "row": 5487,
+        "scene": 2025238884
+      },
+      "win_starts": 15,
+      "starts": 268
+    },
+    {
+      "slot": 33,
+      "policy": "candidate:53d732c44dea1922936724f9de7c1afb8402c83bfa929b20385c18c88331bbb8",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/random/slots/0009/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 20229,
+        "scene": 954091763
+      },
+      "win_starts": 3,
+      "starts": 8
+    },
+    {
+      "slot": 34,
+      "policy": "candidate:54895e05db2f88831a57a9caede1fb6a1a32ca9f80b4931d143437a9eb213f10",
+      "study": "allocation",
+      "family": "allocation/678909734",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/678909734/wrist/slots/0007/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 16529,
+        "scene": 374829143
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 35,
+      "policy": "candidate:57740946cdc65ed46d5ad2e1f303dc51681e2556307f95d8aed0df175b3de9d2",
+      "study": "wrist",
+      "family": "wrist/1746986882",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1746986882/fresh/slots/0009/program.py",
+      "win": {
+        "table": "wrist/deployment/results/trials.csv",
+        "row": 2329,
+        "scene": 113070006
+      },
+      "win_starts": 4,
+      "starts": 225
+    },
+    {
+      "slot": 36,
+      "policy": "candidate:60b8511a679a9c225fbe619157813339094e0107992cedac99f767839e789c8a",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/fresh/slots/0002/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 4333,
+        "scene": 1439274326
+      },
+      "win_starts": 16,
+      "starts": 225
+    },
+    {
+      "slot": 37,
+      "policy": "candidate:63797fd20a75bf670f92b4a3840b2843c2d48f2497d5635867bdf52c3323fc67",
+      "study": "allocation",
+      "family": "allocation/678909734",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/678909734/wrist/slots/0003/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 16501,
+        "scene": 1615874722
+      },
+      "win_starts": 9,
+      "starts": 114
+    },
+    {
+      "slot": 38,
+      "policy": "candidate:63859aa6bc2f4ba4860078fd84ab3b76a9abae5a87e698656e3e898a7f18f9bf",
+      "study": "wrist",
+      "family": "wrist/465392872",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/465392872/phase/slots/0008/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 2347,
+        "scene": 2135245457
+      },
+      "win_starts": 26,
+      "starts": 225
+    },
+    {
+      "slot": 39,
+      "policy": "candidate:68645bdc903fbc146f8b623e4c64c535725c1cf65228e6b80cc366e5a93de8e2",
+      "study": "allocation",
+      "family": "allocation/650922286",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/650922286/wrist/slots/0010/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 4196,
+        "scene": 857474555
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 40,
+      "policy": "candidate:6aa2049c63525ee41aaadfb25671c59a108d60c5743895d66ba502203fdda7a8",
+      "study": "allocation",
+      "family": "allocation/1232496479",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1232496479/fresh/slots/0006/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 10965,
+        "scene": 1318071945
+      },
+      "win_starts": 4,
+      "starts": 114
+    },
+    {
+      "slot": 41,
+      "policy": "candidate:6af2975a4ab1e76d195f88aea168cd8c3278d45c46d38ec6da802934151070b1",
+      "study": "wrist",
+      "family": "wrist/43691543",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/43691543/wrist/slots/0006/program.py",
+      "win": {
+        "table": "wrist/deployment/results/trials.csv",
+        "row": 5270,
+        "scene": 885320393
+      },
+      "win_starts": 2,
+      "starts": 225
+    },
+    {
+      "slot": 42,
+      "policy": "candidate:6b535335ddbc2d6f6f0b31e10a97744df918b69139c48ce7ab655d86e8b95747",
+      "study": "allocation",
+      "family": "allocation/1709736382",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1709736382/wrist/slots/0010/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 282,
+        "scene": 857474555
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 43,
+      "policy": "candidate:6c9d0e79cb028acb6a2d8429379d83347c8cbb58866b43d13f9f8a558ae0e3fa",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/phase/slots/0005/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 6984,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 44,
+      "policy": "candidate:7040f6330d94278c2b8e65733929fa57b7fbe6a3fda4919363da59bc413b5ada",
+      "study": "allocation",
+      "family": "allocation/46329266",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/46329266/wrist/slots/0006/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 3488,
+        "scene": 1390948726
+      },
+      "win_starts": 1,
+      "starts": 114
+    },
+    {
+      "slot": 45,
+      "policy": "candidate:7350df671c4c319db6d149c59013833b6dfce110dd28f900db24e4e8b71cedfa",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/phase/slots/0004/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 11426,
+        "scene": 2096503217
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 46,
+      "policy": "candidate:74ae98bef924bfe7cb19d9aa94e88544cb004781f98b01ddc30d5b8cdb3d1d0b",
+      "study": "wrist",
+      "family": "wrist/1128646722",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1128646722/phase/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 12523,
+        "scene": 1005089503
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 47,
+      "policy": "candidate:78f4db38ee14b55f5bece00dd8be8ab7cc77eb77e0ba542a4fcd86391faeed32",
+      "study": "wrist",
+      "family": "wrist/43691543",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/43691543/phase/slots/0010/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 4796,
+        "scene": 932193722
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 48,
+      "policy": "candidate:795c9a0456fc4bc5bd62db90a4016e27910cb14d69b8e0ad0cb0e95490c139cc",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/phase/slots/0005/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 8360,
+        "scene": 961952725
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 49,
+      "policy": "candidate:7a5aa9e1dcacd3dca876b5cbd8b7db267f46838fe178c3d5ed611b531e0c431f",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/phase/slots/0006/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 2173,
+        "scene": 1439274326
+      },
+      "win_starts": 4,
+      "starts": 225
+    },
+    {
+      "slot": 50,
+      "policy": "candidate:7b092285b36252ae81058b34af1710acb25d9ad50cb43c43ad3f3f668bd0a616",
+      "study": "recovery",
+      "family": "recovery/56",
+      "path": "peg-recovery-v1/repairs/PegInsertionSide-v1/0056/masked/program.py",
+      "win": {
+        "table": "recovery/results/assessment.csv",
+        "row": 1190,
+        "scene": 1748141869
+      },
+      "win_starts": 2,
+      "starts": 79
+    },
+    {
+      "slot": 51,
+      "policy": "candidate:7fce1c31dabc614743b4d4e8155088789efd6d1490fe21bdfb8101391f2a0fd9",
+      "study": "main",
+      "family": "main/202721",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202721/phase/slots/0007/program.py",
+      "win": {
+        "table": "report/race/results/trials.csv",
+        "row": 15658,
+        "scene": 87418990
+      },
+      "win_starts": 1,
+      "starts": 48
+    },
+    {
+      "slot": 52,
+      "policy": "candidate:81cae0311d894948d044bb6ee93311cc480e1e04dac46f4c7d86d2d71c0175f7",
+      "study": "main",
+      "family": "main/202710",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202710/fresh/slots/0006/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 14475,
+        "scene": 1875899667
+      },
+      "win_starts": 13,
+      "starts": 388
+    },
+    {
+      "slot": 53,
+      "policy": "candidate:826754c1e0d74ae8585b9f76d9dc070c79dbb5f773377870c2aefc7bca7eff14",
+      "study": "main",
+      "family": "main/202707",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202707/random/slots/0006/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 10693,
+        "scene": 443149737
+      },
+      "win_starts": 6,
+      "starts": 168
+    },
+    {
+      "slot": 54,
+      "policy": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+      "study": "main",
+      "family": "main/202717",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202717/fresh/slots/0001/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 25466,
+        "scene": 1358893728
+      },
+      "win_starts": 2,
+      "starts": 168
+    },
+    {
+      "slot": 55,
+      "policy": "candidate:8b82d3f9a4d6e8697fd206f475c96c5a8d067cc9bf83e69d64fe31de9f6ebd24",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/wrist/slots/0006/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 2498,
+        "scene": 2096503217
+      },
+      "win_starts": 8,
+      "starts": 32
+    },
+    {
+      "slot": 56,
+      "policy": "candidate:8db0d8c71d25264b40774ce7ca25699ec0237edceaed290c39ce3a83a989825d",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/wrist/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 22319,
+        "scene": 6883792
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 57,
+      "policy": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+      "study": "main",
+      "family": "main/202707",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202707/fresh/slots/0002/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 10637,
+        "scene": 536047101
+      },
+      "win_starts": 1,
+      "starts": 368
+    },
+    {
+      "slot": 58,
+      "policy": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/clearance/slots/0006/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 20047,
+        "scene": 2095632500
+      },
+      "win_starts": 6,
+      "starts": 48
+    },
+    {
+      "slot": 59,
+      "policy": "candidate:8eedca8d06f4d42a415fe935f93c04f3b01b94ed53c738aafbfaecfad770e199",
+      "study": "wrist",
+      "family": "wrist/1096657564",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1096657564/phase/slots/0005/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 2439,
+        "scene": 181539701
+      },
+      "win_starts": 2,
+      "starts": 225
+    },
+    {
+      "slot": 60,
+      "policy": "candidate:90ac75e9072f1473f5e5c8238afdc62f85d523e1dbe2a9dd228a7bb64e00c313",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/phase/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 20706,
+        "scene": 2096503217
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 61,
+      "policy": "candidate:95f7abd1923b1ca0cff8a7d7dbdb26aa267b0de1b0384a5afc04a6299d5af803",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/phase/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 23458,
+        "scene": 2096503217
+      },
+      "win_starts": 4,
+      "starts": 32
+    },
+    {
+      "slot": 62,
+      "policy": "candidate:9752a808e0db5c94677ea678694593543c56e50822dc2285e54f8c3b23224bf6",
+      "study": "allocation",
+      "family": "allocation/2090017446",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/2090017446/fresh/slots/0005/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 12604,
+        "scene": 1478134074
+      },
+      "win_starts": 1,
+      "starts": 114
+    },
+    {
+      "slot": 63,
+      "policy": "candidate:987bade69189ee02fa55551d39506ddff7db5a21a4a77e1d4ddfdc5c98710f33",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/wrist/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 4392,
+        "scene": 961952725
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 64,
+      "policy": "candidate:98a81df3e60c80f213585ed86b245874e4f223870a83edd988eb00a508b79a36",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/phase/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 6056,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 65,
+      "policy": "candidate:991681a77dd303d6c657f0aad06c026b67e682ef4014dc7d49034c68303985d7",
+      "study": "main",
+      "family": "main/202719",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202719/unrestricted/slots/0010/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 15919,
+        "scene": 2095632500
+      },
+      "win_starts": 1,
+      "starts": 128
+    },
+    {
+      "slot": 66,
+      "policy": "candidate:9acb63b4b335d6c56a954920ca51ebe8ae5f9c619c98405dd5aa7ac334d3915c",
+      "study": "wrist",
+      "family": "wrist/43691543",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/43691543/wrist/slots/0010/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 16078,
+        "scene": 1950943733
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 67,
+      "policy": "candidate:9dbc17d1e82f750c52181c3b17a4e945009247c0fc54fa97a4e4f352d7cebfa6",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/phase/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 21832,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 68,
+      "policy": "candidate:9eec91f01c8e830648de9b1413c1a099ad99d7fc9b282b6f178890bd38ad4096",
+      "study": "allocation",
+      "family": "allocation/546583364",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/546583364/fresh/slots/0009/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 6042,
+        "scene": 857474555
+      },
+      "win_starts": 3,
+      "starts": 114
+    },
+    {
+      "slot": 69,
+      "policy": "candidate:a17b05cd4bbe257e416084dc9d4cad844ceb5d3d4b53af2b4dfff969d0406785",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/wrist/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 1857,
+        "scene": 1587593621
+      },
+      "win_starts": 10,
+      "starts": 32
+    },
+    {
+      "slot": 70,
+      "policy": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/clearance/slots/0007/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 35032,
+        "scene": 1423888231
+      },
+      "win_starts": 59,
+      "starts": 368
+    },
+    {
+      "slot": 71,
+      "policy": "candidate:a2771f4b8161275b251e47ab870609dcf2b7d3ec74275415b3978315d4bc27f2",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/wrist/slots/0007/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 23521,
+        "scene": 1587593621
+      },
+      "win_starts": 11,
+      "starts": 32
+    },
+    {
+      "slot": 72,
+      "policy": "candidate:a2e746a6872ba6fb73649cfc09ef8e5a4ae68103b713cc2dc006c9f37d3d2e61",
+      "study": "main",
+      "family": "main/202717",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202717/clearance/slots/0007/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 14613,
+        "scene": 954091763
+      },
+      "win_starts": 21,
+      "starts": 48
+    },
+    {
+      "slot": 73,
+      "policy": "candidate:a79451214e3550dfd9ceeea413c669bafddd49e9ac0789a183199d8ca3f88f2e",
+      "study": "wrist",
+      "family": "wrist/1678090566",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1678090566/fresh/slots/0008/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 1321,
+        "scene": 2021981248
+      },
+      "win_starts": 6,
+      "starts": 225
+    },
+    {
+      "slot": 74,
+      "policy": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+      "study": "main",
+      "family": "main/202717",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202717/clearance/slots/0005/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 25481,
+        "scene": 983241539
+      },
+      "win_starts": 166,
+      "starts": 368
+    },
+    {
+      "slot": 75,
+      "policy": "candidate:a8e1d6b4002a26c652fbb1c2b148396d423d499f8fca711c0c990171cc162963",
+      "study": "allocation",
+      "family": "allocation/1709736382",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1709736382/wrist/slots/0008/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 266,
+        "scene": 857474555
+      },
+      "win_starts": 2,
+      "starts": 8
+    },
+    {
+      "slot": 76,
+      "policy": "candidate:a990e39763a2ffd390bfe23c47d5baa76f24b5d1ae5e4e29e0f7dcd91dc1c350",
+      "study": "recovery",
+      "family": "recovery/201",
+      "path": "peg-recovery-v1/repairs/PegInsertionSide-v1/0201/usual/program.py",
+      "win": {
+        "table": "recovery/results/assessment.csv",
+        "row": 3191,
+        "scene": 2142378360
+      },
+      "win_starts": 3,
+      "starts": 79
+    },
+    {
+      "slot": 77,
+      "policy": "candidate:b217385d10aedf8b31390166c06eb25d9852a89313e4c394bf59a3034e83450e",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/clearance/slots/0010/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 20077,
+        "scene": 954091763
+      },
+      "win_starts": 10,
+      "starts": 48
+    },
+    {
+      "slot": 78,
+      "policy": "candidate:b3b029c2d2514f940ffed683d25ec1d895e3303727143a5ded479e0119cffd64",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/phase/slots/0006/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 16104,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 79,
+      "policy": "candidate:b4a6cf4a5fc3e27e4ceb0f17417ca18a1e24fd7d45e104703762c05fc75a9e1f",
+      "study": "recovery",
+      "family": "recovery/73",
+      "path": "peg-recovery-v1/parents/PegInsertionSide-v1/0073/parent/program.py",
+      "win": {
+        "table": "recovery/results/diagnostics.csv",
+        "row": 579,
+        "scene": 805095480
+      },
+      "win_starts": 3,
+      "starts": 8
+    },
+    {
+      "slot": 80,
+      "policy": "candidate:b521e1fe05f8f073d8a012df84582086109d609add9678e909e4e506da3103b4",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/random/slots/0007/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 35312,
+        "scene": 1423888231
+      },
+      "win_starts": 25,
+      "starts": 128
+    },
+    {
+      "slot": 81,
+      "policy": "candidate:b54058457adb09e34aabf853cf4debfcabfd57743687e9784724af0868129819",
+      "study": "wrist",
+      "family": "wrist/43691543",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/43691543/wrist/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 3374,
+        "scene": 1950943733
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 82,
+      "policy": "candidate:b643564f50270e243a174ad130f110326ac75acf40d27fcabb7a952e00ab2a92",
+      "study": "allocation",
+      "family": "allocation/1368801371",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1368801371/wrist/slots/0009/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 5755,
+        "scene": 624596312
+      },
+      "win_starts": 1,
+      "starts": 114
+    },
+    {
+      "slot": 83,
+      "policy": "candidate:b8a266ce87602654282856f56081530492193a6adbcc213ebe4d2487a71f6f3f",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/wrist/slots/0005/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 19560,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 84,
+      "policy": "candidate:b93d628de0f4c11a2e4ff7ad8a02cd95d592e78ae5781d9b74790d4df4088efc",
+      "study": "main",
+      "family": "main/202722",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202722/fresh/slots/0005/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 32632,
+        "scene": 1423888231
+      },
+      "win_starts": 2,
+      "starts": 168
+    },
+    {
+      "slot": 85,
+      "policy": "candidate:bde954fb331ae31921d0a5004e4720f64449ae37f9986fb55dd572f3c07df63b",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/wrist/slots/0004/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 10856,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 86,
+      "policy": "candidate:c25d2674099a15e13e74f11f473a46806488122656130376bf7ad08d939fa2ca",
+      "study": "wrist",
+      "family": "wrist/465392872",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/465392872/wrist/slots/0007/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 2302,
+        "scene": 2135245457
+      },
+      "win_starts": 21,
+      "starts": 225
+    },
+    {
+      "slot": 87,
+      "policy": "candidate:c32a7efdcb9cbb5e811f44c447577771916cef96213d7dc6029ee7601a4af241",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/wrist/slots/0010/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 2913,
+        "scene": 1587593621
+      },
+      "win_starts": 11,
+      "starts": 32
+    },
+    {
+      "slot": 88,
+      "policy": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+      "study": "main",
+      "family": "main/202721",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202721/phase/slots/0008/program.py",
+      "win": {
+        "table": "report/race/results/trials.csv",
+        "row": 14326,
+        "scene": 1119817141
+      },
+      "win_starts": 2,
+      "starts": 48
+    },
+    {
+      "slot": 89,
+      "policy": "candidate:c67040ba33492a3d9544c395376016dbfa8eb99cd894a065d2141e79c8a5272d",
+      "study": "wrist",
+      "family": "wrist/996010480",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/996010480/fresh/slots/0007/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 757,
+        "scene": 1207126004
+      },
+      "win_starts": 5,
+      "starts": 225
+    },
+    {
+      "slot": 90,
+      "policy": "candidate:c6775f1cc7c277bfa383d7737f595797bc855a7fffc654c4ad8636fab277dce1",
+      "study": "recovery",
+      "family": "recovery/201",
+      "path": "peg-recovery-v1/repairs/PegInsertionSide-v1/0201/masked/program.py",
+      "win": {
+        "table": "recovery/results/assessment.csv",
+        "row": 3190,
+        "scene": 2142378360
+      },
+      "win_starts": 3,
+      "starts": 79
+    },
+    {
+      "slot": 91,
+      "policy": "candidate:c7182b258b9023cfe9c984d8c63ec3c3e745ffc936e18d168cd5df482e7f828d",
+      "study": "wrist",
+      "family": "wrist/1128646722",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1128646722/fresh/slots/0008/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 916,
+        "scene": 2021981248
+      },
+      "win_starts": 9,
+      "starts": 225
+    },
+    {
+      "slot": 92,
+      "policy": "candidate:ccc78c3a2be92f4f023b544a66b517725e88a2530b29d9effc7e14818c368b09",
+      "study": "wrist",
+      "family": "wrist/465392872",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/465392872/phase/slots/0009/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 4898,
+        "scene": 2096503217
+      },
+      "win_starts": 6,
+      "starts": 32
+    },
+    {
+      "slot": 93,
+      "policy": "candidate:ce7c8170dbd96d0233e52aada8d7142db370ee7275c3d22a7f682a07eb76f7fc",
+      "study": "recovery",
+      "family": "recovery/201",
+      "path": "peg-recovery-v1/repairs/PegInsertionSide-v1/0201/context/program.py",
+      "win": {
+        "table": "recovery/results/assessment.csv",
+        "row": 3192,
+        "scene": 2142378360
+      },
+      "win_starts": 3,
+      "starts": 79
+    },
+    {
+      "slot": 94,
+      "policy": "candidate:d096491be5624f3e20290c1c5aa3677cafb25a20590fdec94b19d9338c71f637",
+      "study": "allocation",
+      "family": "allocation/650922286",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/650922286/wrist/slots/0003/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 4140,
+        "scene": 857474555
+      },
+      "win_starts": 4,
+      "starts": 114
+    },
+    {
+      "slot": 95,
+      "policy": "candidate:d46f24c3d96894b09ac69a24e537f11a04cb14fac19cc5b7e384fa2949eb2519",
+      "study": "main",
+      "family": "main/202705",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202705/fresh/slots/0007/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 7312,
+        "scene": 1423888231
+      },
+      "win_starts": 33,
+      "starts": 368
+    },
+    {
+      "slot": 96,
+      "policy": "candidate:d4b8f468eb2df7367106c50cf258ae61dccfe38a93d1570df6fbf12b2816ee93",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/wrist/slots/0005/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 22088,
+        "scene": 961952725
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 97,
+      "policy": "candidate:d914fb2a0f7c093fec338fae3addb9ce64fce032cea5ed243880eb36ceb0d7d6",
+      "study": "allocation",
+      "family": "allocation/648260723",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/648260723/wrist/slots/0004/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 9393,
+        "scene": 1127171207
+      },
+      "win_starts": 2,
+      "starts": 114
+    },
+    {
+      "slot": 98,
+      "policy": "candidate:d94721366b29e75a47e54148002b2306f95e7522b1ec226e02192a767939fd2f",
+      "study": "allocation",
+      "family": "allocation/650922286",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/650922286/fresh/slots/0004/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 4354,
+        "scene": 857474555
+      },
+      "win_starts": 8,
+      "starts": 114
+    },
+    {
+      "slot": 99,
+      "policy": "candidate:db223eb99c99334a08cd52087fb3ef96bdc16e5d1b363970784753144eef648e",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/random/slots/0008/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 20222,
+        "scene": 498685922
+      },
+      "win_starts": 2,
+      "starts": 8
+    },
+    {
+      "slot": 100,
+      "policy": "candidate:dd4cb12d59450c934a305fe90000829986604923405be50834c010e8a62f7598",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/wrist/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 14607,
+        "scene": 6883792
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 101,
+      "policy": "candidate:dfb76f1b4dee819b7f1b21eee5be2323fe93bb1d828063062aa6537347001801",
+      "study": "allocation",
+      "family": "allocation/301444690",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/301444690/fresh/slots/0006/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 17351,
+        "scene": 1318071945
+      },
+      "win_starts": 2,
+      "starts": 114
+    },
+    {
+      "slot": 102,
+      "policy": "candidate:e0e33246f11d724d36d5445aceecb639a5f798ae594906182d524033f8c6ac60",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/phase/slots/0007/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 8296,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 103,
+      "policy": "candidate:e13b9979f20ef474b0f0fdea71ef868b1547f7ba5d32e800a0ded45aa6548af0",
+      "study": "wrist",
+      "family": "wrist/748848799",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/748848799/fresh/slots/0004/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 3263,
+        "scene": 796650741
+      },
+      "win_starts": 4,
+      "starts": 225
+    },
+    {
+      "slot": 104,
+      "policy": "candidate:e20b76f54e274950cc83731da89a8e6e49e9b638c0aaaefcd5520f2e32666688",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/phase/slots/0007/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 3842,
+        "scene": 2096503217
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 105,
+      "policy": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "study": "main",
+      "family": "main/202721",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202721/phase/slots/0009/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 30830,
+        "scene": 1790194083
+      },
+      "win_starts": 103,
+      "starts": 368
+    },
+    {
+      "slot": 106,
+      "policy": "candidate:ec02eda3ee10399d11b574b8c79645d1f75f0d61936afe75fb952d75c504af3d",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/wrist/slots/0006/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 23816,
+        "scene": 961952725
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 107,
+      "policy": "candidate:ed01f527de85475a8bb23eee955c0e9f196a3ac09195ad5a11ac4a7d5b03c40b",
+      "study": "main",
+      "family": "main/202721",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202721/phase/slots/0004/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 30812,
+        "scene": 1423888231
+      },
+      "win_starts": 10,
+      "starts": 168
+    },
+    {
+      "slot": 108,
+      "policy": "candidate:ee01de8b65886071dd2adb4cabf665035fda64105eab10104b5a13ae31ac95c7",
+      "study": "main",
+      "family": "main/202707",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202707/clearance/slots/0008/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 6303,
+        "scene": 2095632500
+      },
+      "win_starts": 1,
+      "starts": 48
+    },
+    {
+      "slot": 109,
+      "policy": "candidate:ee7e1efed47229c92d2a25df2f78ae6e5f50a7958e26ca1362b39985e2a54f2c",
+      "study": "wrist",
+      "family": "wrist/43691543",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/43691543/wrist/slots/0008/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 17486,
+        "scene": 1950943733
+      },
+      "win_starts": 1,
+      "starts": 32
+    },
+    {
+      "slot": 110,
+      "policy": "candidate:ef02a97a94bd59249743abc2da09a12f98abd0f374d9ef3110770af38ef3f4d3",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/clearance/slots/0009/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 20069,
+        "scene": 954091763
+      },
+      "win_starts": 93,
+      "starts": 248
+    },
+    {
+      "slot": 111,
+      "policy": "candidate:f0e504ee8ea9d0797dccb25db7cebd5d511260bd0140cbd129110c5dc674971d",
+      "study": "allocation",
+      "family": "allocation/157394749",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/157394749/fresh/slots/0010/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 4609,
+        "scene": 1615874722
+      },
+      "win_starts": 4,
+      "starts": 114
+    },
+    {
+      "slot": 112,
+      "policy": "candidate:f488c1dadf136fb402cfa5d7b5c5452c98401e707337c1c1817bd801a5d20292",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/wrist/slots/0010/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 10767,
+        "scene": 6883792
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 113,
+      "policy": "candidate:f541aedac8fd2aeb4107e46ff3fa28e1826cb894e39ccf909c06594f69840f66",
+      "study": "main",
+      "family": "main/202724",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202724/clearance/slots/0008/program.py",
+      "win": {
+        "table": "report/results/diagnostics/search_trials.csv",
+        "row": 20062,
+        "scene": 498685922
+      },
+      "win_starts": 4,
+      "starts": 48
+    },
+    {
+      "slot": 114,
+      "policy": "candidate:f8f90aa61eb331112bd3d237c35f4688ba05d7f8a86825888865ae60e3578124",
+      "study": "recovery",
+      "family": "recovery/201",
+      "path": "peg-recovery-v1/parents/PegInsertionSide-v1/0201/parent/program.py",
+      "win": {
+        "table": "recovery/results/assessment.csv",
+        "row": 3189,
+        "scene": 2142378360
+      },
+      "win_starts": 7,
+      "starts": 143
+    },
+    {
+      "slot": 115,
+      "policy": "candidate:f9a52d9409005953434ed43a9d5e9c0e7bec72023e9e69f40a841b7ef802b37b",
+      "study": "wrist",
+      "family": "wrist/2048155644",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/2048155644/phase/slots/0010/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 5378,
+        "scene": 2096503217
+      },
+      "win_starts": 2,
+      "starts": 32
+    },
+    {
+      "slot": 116,
+      "policy": "candidate:f9faa43d70c4493ff3aba43b50c71a6b78177d22a02a1d1c4183e76d806e29b1",
+      "study": "wrist",
+      "family": "wrist/43691543",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/43691543/fresh/slots/0006/program.py",
+      "win": {
+        "table": "wrist/deployment/results/trials.csv",
+        "row": 5657,
+        "scene": 113070006
+      },
+      "win_starts": 6,
+      "starts": 225
+    },
+    {
+      "slot": 117,
+      "policy": "candidate:fa7afc825e920a8346ab9a4389e08a3b43be529491f5f04a07bb4dfb10c73cde",
+      "study": "allocation",
+      "family": "allocation/706304798",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/706304798/wrist/slots/0009/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 10160,
+        "scene": 1701373837
+      },
+      "win_starts": 7,
+      "starts": 114
+    },
+    {
+      "slot": 118,
+      "policy": "candidate:fd5298cba3fc5585d79986fd9d9691a871716cc8495749a33b6cd87de35c8415",
+      "study": "wrist",
+      "family": "wrist/1465335192",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1465335192/fresh/slots/0002/program.py",
+      "win": {
+        "table": "wrist/results/trials.csv",
+        "row": 4194,
+        "scene": 181539701
+      },
+      "win_starts": 8,
+      "starts": 225
+    },
+    {
+      "slot": 119,
+      "policy": "candidate:fd88ec9b0c96b33838a719cf7262efc0bcaa296c7729640dd39aba84b6afe936",
+      "study": "main",
+      "family": "main/202701",
+      "path": "autonomous-v1/search/PegInsertionSide-v1/202701/fresh/slots/0005/program.py",
+      "win": {
+        "table": "report/results/registered/panels.csv",
+        "row": 842,
+        "scene": 1887027487
+      },
+      "win_starts": 16,
+      "starts": 368
+    },
+    {
+      "slot": 120,
+      "policy": "candidate:fe819e86390e230b90b026bc3b9b376d8a47dc9103e5e423d7fb7a9e7d9bec8f",
+      "study": "allocation",
+      "family": "allocation/1709736382",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/1709736382/wrist/slots/0007/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 258,
+        "scene": 857474555
+      },
+      "win_starts": 2,
+      "starts": 8
+    },
+    {
+      "slot": 121,
+      "policy": "candidate:ff5d29a01656acc9019ddbba62d300bb805974999a494dbdf6da43fc1efb146a",
+      "study": "allocation",
+      "family": "allocation/678909734",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/678909734/wrist/slots/0010/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 16553,
+        "scene": 374829143
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 122,
+      "policy": "candidate:ff84f96dc5ec7c33ede569c20457c77bebcc51b76a0f9e477211489600f27d8c",
+      "study": "allocation",
+      "family": "allocation/706304798",
+      "path": "peg-quartets-v1/search/PegInsertionSide-v1/706304798/wrist/slots/0010/program.py",
+      "win": {
+        "table": "quartet/results/episodes.csv",
+        "row": 10170,
+        "scene": 857474555
+      },
+      "win_starts": 1,
+      "starts": 8
+    },
+    {
+      "slot": 123,
+      "policy": "candidate:ffd6adea49dd1016bce21584ce69f8cf7bed880e478bc76bbd4acf0de879ca17",
+      "study": "wrist",
+      "family": "wrist/1328193663",
+      "path": "peg-feedback-v1/search/PegInsertionSide-v1/1328193663/phase/slots/0010/program.py",
+      "win": {
+        "table": "wrist/archive/results/trials.csv",
+        "row": 17673,
+        "scene": 1402975049
+      },
+      "win_starts": 1,
+      "starts": 32
+    }
+  ],
+  "checksum": "952cf822beb7956db757e8f51c7bab01f7898c763a20713f669c9ca78c1adc87"
+}
