@@ -6,7 +6,7 @@ import lzma
 from search import logs
 
 from ..protocol import require
-from . import check, example, release
+from . import check, example, release, sensors
 from . import design as d
 
 
@@ -69,10 +69,24 @@ def panel(records, summary, clips):
     return {"results": summary["programs"], "videos": videos, "episodes": episodes}
 
 
+def attach_estimates(panel, rows):
+    values = []
+    for i, ((scene, _), row) in enumerate(zip(panel["episodes"], rows, strict=True), 1):
+        require((int(row["index"]), int(row["scene"])) == (i, scene), "case camera start")
+        values.append(
+            [
+                sensors.GROUPS[int(row["target"]), int(row["square"])],
+                float(row["separation_mm"]) if row["separation_mm"] else None,
+            ]
+        )
+    panel["estimates"] = values
+
+
 def payload(root=d.HERE):
     release.recordings(root)
     clips = logs.read(root / "videos" / "index.json")["clips"]
     result = {}
+    groups = sensors.verify(root / "sensors")
     for name, folder, reader, opener, filename in (
         ("discovery", "example", example.verify, open, "episodes.csv"),
         ("replication", "results", check.verify, lzma.open, "episodes.csv.xz"),
@@ -82,6 +96,9 @@ def payload(root=d.HERE):
         matches = [r for r in clips if r["panel"] == name]
         with opener(path / filename, "rt", newline="") as stream:
             result[name] = panel(csv.DictReader(stream), summary, matches)
+        with (root / "sensors" / (name + ".csv")).open(newline="") as stream:
+            attach_estimates(result[name], csv.DictReader(stream))
+        result[name]["groups"] = groups[name]
     function = {}
     for role in ("parent", "subset"):
         text = (root / "programs" / (role + ".py.txt")).read_text()

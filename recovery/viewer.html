@@ -300,6 +300,12 @@ nav>div{display:flex;flex-wrap:wrap;row-gap:10px}
  <table class="wide" id="case-table" aria-label="Matched results for four fixed programs"></table>
  <p class="note" id="case-meaning"></p>
  <p class="sub" id="case-uncertainty"></p>
+ <details id="case-sensors">
+  <summary>Did the motion change when both estimates were available?</summary>
+  <p class="note">These rows group the selected panel by the opening estimates available in the initial public camera frame. They compare perception only with the original. A missing key means the original threw the specific error at line 151. Exact motions match every command and state. No simulator target enters this measurement.</p>
+  <table class="wide" id="case-groups" aria-label="Availability of target estimates at reset"></table>
+  <p class="note" id="case-fit"></p>
+ </details>
  <details id="case-source">
   <summary>Compare the two perception functions</summary>
   <p class="note">The original only tries the square opening estimate when a target is already present. The revision tries it when a target is missing, then falls back to the face or peg pose. It also changes how it initializes the grasp. The other three functions retain their original definitions in the perception-only candidate.</p>
@@ -635,6 +641,7 @@ if(D.caseStudy){
  const terms={parent:"Original",subset:"Perception only",full:"Full revision",other:"All except transport"};
  const ids=Object.keys(terms), input=$("case-filter"), selector=$("case-start"), video=$("case-video");
  let sample;
+ const fits={both:"Both estimates",default:"Default only",square:"Square only",neither:"Neither estimate"};
  const status={identical:"Identical",continued:"Continued",different:"Different",missing:"No comparison"};
  const wilson=v=>v?v.map(x=>x.toFixed(2)+"%").join(" to "):"no eligible starts";
  const countOf=(a,b)=>fmt(a)+" of "+fmt(b);
@@ -647,7 +654,8 @@ if(D.caseStudy){
   $("case-example").hidden=!index;
   if(!index){text("case-caption","No matching layouts in this panel.");return}
   const [seed,item]=sample.episodes[index-1];
-  text("case-caption","Start "+fmt(index)+" · Seed "+seed+(clip?" · Video of "+clip.reasons.join(" and "):" · Measurements only"));
+  const [fit,mm]=sample.estimates[index-1];
+  text("case-caption","Start "+fmt(index)+" · Seed "+seed+" · "+fits[fit]+(mm===null?"":" ("+mm.toFixed(3)+" mm apart)")+(clip?" · Video of "+clip.reasons.join(" and "):" · Measurements only"));
   const rows=ids.map(k=>{
     const [result,n,issue,line,match]=item[k];
     const label=issue?(issue+(line?" at line "+line:"")):labels[result];
@@ -685,6 +693,13 @@ if(D.caseStudy){
   text("case-score",title+" To pass on the new starts, perception only had to keep every original insertion and end with zero controller faults. The original had to demonstrate both an insertion and the missing-key error.");
   text("case-meaning","The perception change kept "+countOf(a.kept,a.original_wins)+" original wins, with "+fmt(a.kept_identical)+" exact motion matches. It cleared "+countOf(a.cleared,a.original_faults)+" original faults and continued "+fmt(a.continued)+" of those motions. "+fmt(a.fault_to_win)+" faults became insertions. "+fmt(a.incomplete)+" pairs were incomplete.");
   text("case-uncertainty",mode==="discovery"?"We set aside all 64 starts when testing the fixed repair.":"Descriptive 95% Wilson intervals for this fixed change · Fault rate "+wilson(a.faults_wilson_95_pct)+" · Retention "+wilson(a.kept_wilson_95_pct)+" · Conversion "+wilson(a.fault_to_win_wilson_95_pct)+".");
+  const grouped=Object.entries(fits).map(([k,name])=>{
+    const g=sample.groups[k];
+    return [name,...[g.observed,g.original_key_errors,g.identical,g.continued,g.kept,g.lost,g.gained].map(fmt)];
+  });
+  table("case-groups",["Opening at reset","Paired","Missing key","Exact motion","Continued","Kept","Lost","Gained"],grouped);
+  const both=sample.groups.both;
+  text("case-fit",both.distances?"On "+fmt(both.distances)+" starts both estimates were available. Their median separation was "+both.median_mm.toFixed(3)+" mm and the maximum was "+both.max_mm.toFixed(3)+" mm. Separation measures disagreement. It cannot tell which estimate was closer to the physical target.":"The two estimates were never available together.");
   input.value=Object.keys(sample.videos).length?"videos":"all";
   selector.replaceChildren();
   options();

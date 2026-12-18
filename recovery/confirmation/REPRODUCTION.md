@@ -34,9 +34,12 @@ uv run --locked --offline python -m recovery.confirmation.example --verify
 uv run --locked --offline python -m recovery.confirmation.export --verify
 uv run --locked --offline python -m recovery.confirmation.replay verify
 uv run --locked --offline python -m recovery.confirmation.movies --verify
+uv run --locked --offline python -m recovery.confirmation.sensors --verify
 ```
 
 The `example` command reconstructs the earlier 64 starts from the phase study. The `export` command checks the 2,048 new starts. The [video selector](example.py) takes the first complete example of each requested event within each panel, merging labels for the same start. It uses only the parent and the perception-only candidate to choose the events. All four programs appear in each comparison. The other two help interpret the change. They cannot change the primary decision.
+
+The [camera diagnostic](SENSORS.md) reads the original public reset buffers in the phase and case journals. It checks every delivered reset digest against the tables, reconstructs the two camera estimates and verifies their translation separation in millimetres. It never advances the simulator. The files `sensors/discovery.csv` and `sensors/replication.csv` join to the corresponding episode tables on start number and scene. Blank separation means the two estimates were unavailable together. The grouped summary uses only the original and the perception-only candidate. It has no role in the decision.
 
 ## Repeat the executions
 

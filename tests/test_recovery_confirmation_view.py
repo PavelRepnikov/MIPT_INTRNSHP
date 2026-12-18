@@ -49,3 +49,15 @@ def test_case_never_counts_a_gap_or_an_empty_prefix_as_continuation():
     assert view.motion(a, {**b, "outcome": "interrupted"}) == "missing"
     assert view.motion({**a, "steps": "25"}, b) == "continued"
     assert view.motion({**a, "steps": "100"}, b) == "different"
+
+
+def test_estimate_labels_match_exact_scene_and_position():
+    panel = {"episodes": [[42, {}], [32, {}]]}
+    flags = [
+        {"index": 1, "scene": 42, "target": "1", "square": "1", "separation_mm": "0.02"},
+        {"index": 2, "scene": 32, "target": "0", "square": "1", "separation_mm": ""},
+    ]
+    view.attach_estimates(panel, flags)
+    assert panel["estimates"] == [["both", 0.02], ["square", None]]
+    with pytest.raises(ValueError, match="camera start"):
+        view.attach_estimates(panel, flags[::-1])
