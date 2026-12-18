@@ -1,0 +1,547 @@
+{
+  "study": "peg-guard-case-v1",
+  "registration": "71ca0fc2b6477b80eb05646aa9dd691ff6a0a4740ae0beeb55cb340dfcfaa42b",
+  "receipts": {
+    "test": "0c41cc64f3e4340575d2a2b33ca0d2cc16f1ba5c2045b36cf6cd7ef51ed6ef07"
+  },
+  "inputs": {
+    "frames.csv.xz": "16fe7b8e37b52df9f26117ebee1ac3128e2fa1afeb11a8fa2bd41e12a5047ded",
+    "sources.json.xz": "869d07d244f3987d28be1187712fc8e8413dfec96d1e6672695c7d6bf873e8bd",
+    "test.csv.xz": "c9cd4a5059f1eb9bec208202a8f1e2b0ea9abd4beac2fe66ab9ddda0df40d955"
+  },
+  "work": {
+    "test": {
+      "assigned": 24576,
+      "observed": 24576,
+      "actions": 2367804,
+      "outcomes": {
+        "policy_error": 1167,
+        "truncated": 23215,
+        "success": 194
+      },
+      "milestones": {
+        "near": 23712,
+        "grasped": 24459,
+        "lifted": 24285,
+        "entered": 3872
+      },
+      "episodes_with_rounding": 8,
+      "max_rounded": 1,
+      "policy_s": 6173.41701222898,
+      "elapsed_s": 53467.982031855034,
+      "positions": 24576,
+      "dispatch": {
+        "batches": 3072,
+        "complete": 3072,
+        "seconds": 7498.6854910306865,
+        "confirmed": 24576
+      },
+      "timing": {
+        "active_s": 7875.278926691972,
+        "running": false,
+        "partial": false
+      }
+    }
+  },
+  "missing_layouts": 0,
+  "results": {
+    "skill_preserving_recovery": true,
+    "complete_repair": true,
+    "programs": {
+      "parent": {
+        "assigned": 8192,
+        "observed": 8192,
+        "incomplete": 0,
+        "wins": 64,
+        "faults": 1167,
+        "identical": 8192,
+        "original_wins": 64,
+        "original_faults": 1167,
+        "key_errors": 1167,
+        "kept": 64,
+        "lost": 0,
+        "exact_wins": 64,
+        "gained": 0,
+        "fault_to_win": 0,
+        "miss_to_win": 0,
+        "cleared": 0,
+        "continued": 0,
+        "fault_to_miss": 0,
+        "new_faults": 0,
+        "complete_repair": false,
+        "with_conversion": false,
+        "faults_wilson_95_pct": [
+          13.505484866173157,
+          15.019242833441082
+        ],
+        "kept_wilson_95_pct": [
+          94.33759402071946,
+          100
+        ],
+        "fault_to_win_wilson_95_pct": [
+          0,
+          0.3280938500899476
+        ]
+      },
+      "open": {
+        "assigned": 8192,
+        "observed": 8192,
+        "incomplete": 0,
+        "wins": 64,
+        "faults": 0,
+        "identical": 5733,
+        "original_wins": 64,
+        "original_faults": 1167,
+        "key_errors": 1167,
+        "kept": 62,
+        "lost": 2,
+        "exact_wins": 48,
+        "gained": 2,
+        "fault_to_win": 2,
+        "miss_to_win": 0,
+        "cleared": 1167,
+        "continued": 1167,
+        "fault_to_miss": 1165,
+        "new_faults": 0,
+        "complete_repair": false,
+        "with_conversion": false,
+        "faults_wilson_95_pct": [
+          0,
+          0.046870828822094784
+        ],
+        "kept_wilson_95_pct": [
+          89.30270822904168,
+          99.13878616538283
+        ],
+        "fault_to_win_wilson_95_pct": [
+          0.04701105738010903,
+          0.6227174324695989
+        ]
+      },
+      "guard": {
+        "assigned": 8192,
+        "observed": 8192,
+        "incomplete": 0,
+        "wins": 66,
+        "faults": 0,
+        "identical": 7025,
+        "original_wins": 64,
+        "original_faults": 1167,
+        "key_errors": 1167,
+        "kept": 64,
+        "lost": 0,
+        "exact_wins": 64,
+        "gained": 2,
+        "fault_to_win": 2,
+        "miss_to_win": 0,
+        "cleared": 1167,
+        "continued": 1167,
+        "fault_to_miss": 1165,
+        "new_faults": 0,
+        "complete_repair": true,
+        "with_conversion": true,
+        "faults_wilson_95_pct": [
+          0,
+          0.046870828822094784
+        ],
+        "kept_wilson_95_pct": [
+          94.33759402071946,
+          100
+        ],
+        "fault_to_win_wilson_95_pct": [
+          0.04701105738010903,
+          0.6227174324695989
+        ]
+      }
+    },
+    "routing": {
+      "original": 7025,
+      "matched_original": 7025,
+      "edited": 1167,
+      "matched_edited": 1167,
+      "different_fault_location": 0,
+      "incomplete": 0,
+      "prevented_loss": 2,
+      "blocked_gain": 0
+    },
+    "strata": {
+      "default": {
+        "parent": {
+          "assigned": 5983,
+          "observed": 5983,
+          "incomplete": 0,
+          "wins": 48,
+          "faults": 0,
+          "identical": 5983,
+          "original_wins": 48,
+          "original_faults": 0,
+          "key_errors": 0,
+          "kept": 48,
+          "lost": 0,
+          "exact_wins": 48,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "open": {
+          "assigned": 5983,
+          "observed": 5983,
+          "incomplete": 0,
+          "wins": 48,
+          "faults": 0,
+          "identical": 5733,
+          "original_wins": 48,
+          "original_faults": 0,
+          "key_errors": 0,
+          "kept": 48,
+          "lost": 0,
+          "exact_wins": 48,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "guard": {
+          "assigned": 5983,
+          "observed": 5983,
+          "incomplete": 0,
+          "wins": 48,
+          "faults": 0,
+          "identical": 5983,
+          "original_wins": 48,
+          "original_faults": 0,
+          "key_errors": 0,
+          "kept": 48,
+          "lost": 0,
+          "exact_wins": 48,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        }
+      },
+      "both": {
+        "parent": {
+          "assigned": 1042,
+          "observed": 1042,
+          "incomplete": 0,
+          "wins": 16,
+          "faults": 0,
+          "identical": 1042,
+          "original_wins": 16,
+          "original_faults": 0,
+          "key_errors": 0,
+          "kept": 16,
+          "lost": 0,
+          "exact_wins": 16,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "open": {
+          "assigned": 1042,
+          "observed": 1042,
+          "incomplete": 0,
+          "wins": 14,
+          "faults": 0,
+          "identical": 0,
+          "original_wins": 16,
+          "original_faults": 0,
+          "key_errors": 0,
+          "kept": 14,
+          "lost": 2,
+          "exact_wins": 0,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "guard": {
+          "assigned": 1042,
+          "observed": 1042,
+          "incomplete": 0,
+          "wins": 16,
+          "faults": 0,
+          "identical": 1042,
+          "original_wins": 16,
+          "original_faults": 0,
+          "key_errors": 0,
+          "kept": 16,
+          "lost": 0,
+          "exact_wins": 16,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        }
+      },
+      "square": {
+        "parent": {
+          "assigned": 645,
+          "observed": 645,
+          "incomplete": 0,
+          "wins": 0,
+          "faults": 645,
+          "identical": 645,
+          "original_wins": 0,
+          "original_faults": 645,
+          "key_errors": 645,
+          "kept": 0,
+          "lost": 0,
+          "exact_wins": 0,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "open": {
+          "assigned": 645,
+          "observed": 645,
+          "incomplete": 0,
+          "wins": 2,
+          "faults": 0,
+          "identical": 0,
+          "original_wins": 0,
+          "original_faults": 645,
+          "key_errors": 645,
+          "kept": 0,
+          "lost": 0,
+          "exact_wins": 0,
+          "gained": 2,
+          "fault_to_win": 2,
+          "miss_to_win": 0,
+          "cleared": 645,
+          "continued": 645,
+          "fault_to_miss": 643,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "guard": {
+          "assigned": 645,
+          "observed": 645,
+          "incomplete": 0,
+          "wins": 2,
+          "faults": 0,
+          "identical": 0,
+          "original_wins": 0,
+          "original_faults": 645,
+          "key_errors": 645,
+          "kept": 0,
+          "lost": 0,
+          "exact_wins": 0,
+          "gained": 2,
+          "fault_to_win": 2,
+          "miss_to_win": 0,
+          "cleared": 645,
+          "continued": 645,
+          "fault_to_miss": 643,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        }
+      },
+      "neither": {
+        "parent": {
+          "assigned": 522,
+          "observed": 522,
+          "incomplete": 0,
+          "wins": 0,
+          "faults": 522,
+          "identical": 522,
+          "original_wins": 0,
+          "original_faults": 522,
+          "key_errors": 522,
+          "kept": 0,
+          "lost": 0,
+          "exact_wins": 0,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 0,
+          "continued": 0,
+          "fault_to_miss": 0,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "open": {
+          "assigned": 522,
+          "observed": 522,
+          "incomplete": 0,
+          "wins": 0,
+          "faults": 0,
+          "identical": 0,
+          "original_wins": 0,
+          "original_faults": 522,
+          "key_errors": 522,
+          "kept": 0,
+          "lost": 0,
+          "exact_wins": 0,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 522,
+          "continued": 522,
+          "fault_to_miss": 522,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        },
+        "guard": {
+          "assigned": 522,
+          "observed": 522,
+          "incomplete": 0,
+          "wins": 0,
+          "faults": 0,
+          "identical": 0,
+          "original_wins": 0,
+          "original_faults": 522,
+          "key_errors": 522,
+          "kept": 0,
+          "lost": 0,
+          "exact_wins": 0,
+          "gained": 0,
+          "fault_to_win": 0,
+          "miss_to_win": 0,
+          "cleared": 522,
+          "continued": 522,
+          "fault_to_miss": 522,
+          "new_faults": 0,
+          "complete_repair": null,
+          "with_conversion": null
+        }
+      }
+    },
+    "examples": {
+      "recovery": 4972,
+      "protected": 383,
+      "blocked": null,
+      "miss": 1
+    },
+    "work": {
+      "parent": {
+        "assigned": 8192,
+        "observed": 8192,
+        "actions": 735492,
+        "outcomes": {
+          "policy_error": 1167,
+          "truncated": 6961,
+          "success": 64
+        },
+        "milestones": {
+          "near": 7546,
+          "grasped": 8153,
+          "lifted": 8095,
+          "entered": 1254
+        },
+        "episodes_with_rounding": 4,
+        "max_rounded": 1,
+        "policy_s": 1929.5818974493304,
+        "elapsed_s": 16442.742240945925
+      },
+      "open": {
+        "assigned": 8192,
+        "observed": 8192,
+        "actions": 816203,
+        "outcomes": {
+          "truncated": 8128,
+          "success": 64
+        },
+        "milestones": {
+          "near": 8083,
+          "grasped": 8153,
+          "lifted": 8095,
+          "entered": 1307
+        },
+        "episodes_with_rounding": 4,
+        "max_rounded": 1,
+        "policy_s": 2095.6265974027338,
+        "elapsed_s": 18950.16210188833
+      },
+      "guard": {
+        "assigned": 8192,
+        "observed": 8192,
+        "actions": 816109,
+        "outcomes": {
+          "truncated": 8126,
+          "success": 66
+        },
+        "milestones": {
+          "near": 8083,
+          "grasped": 8153,
+          "lifted": 8095,
+          "entered": 1311
+        },
+        "episodes_with_rounding": 0,
+        "max_rounded": 0,
+        "policy_s": 2148.2085173769156,
+        "elapsed_s": 18075.077689020778
+      }
+    },
+    "routing_cost": {
+      "paired": 8192,
+      "mean_change_ms": -0.12463438068266441,
+      "median_change_ms": 0.02448732266202569
+    },
+    "transitions": {
+      "open": {
+        "matched": 8192,
+        "incomplete": 0,
+        "both": 62,
+        "gain": 2,
+        "loss": 2,
+        "neither": 8126,
+        "present": -2,
+        "missing": 2
+      },
+      "guard": {
+        "matched": 8192,
+        "incomplete": 0,
+        "both": 64,
+        "gain": 2,
+        "loss": 0,
+        "neither": 8126,
+        "present": 0,
+        "missing": 2
+      }
+    }
+  }
+}
