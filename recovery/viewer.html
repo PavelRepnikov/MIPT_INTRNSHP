@@ -332,6 +332,12 @@ nav>div{display:flex;flex-wrap:wrap;row-gap:10px}
  <p class="note" id="case-caption" aria-live="polite"></p>
  <video id="case-video" controls muted playsinline preload="none" aria-label="Original and perception only above, full revision and all except transport below"></video>
  <table class="wide" id="case-example" aria-label="Motion on the selected start"></table>
+ <details id="case-approach" hidden>
+  <summary>How far was the peg from insertion?</summary>
+  <p class="note">The gap is the shortest distance from the peg head to the success region over all accepted commands. The last three columns give the depth, lateral and vertical shortfalls at that closest command. Distances are in millimetres. Aperture gives the first command that reached the shallower opening milestone.</p>
+  <table class="wide" id="case-distances" aria-label="Closest approach and its three components in millimetres"></table>
+  <p class="sub">We measured saved commands after the test on the 311 new starts where the original program faulted or inserted. Errors cut a motion short. Longer runs have more chances to approach the goal. The controller never saw these measurements.</p>
+ </details>
  <p class="sub">Lost and new wins compare perception only with the original. Matching a motion requires identical commands and state hashes. A continuation follows the entire nonempty original motion, then adds commands. Video examples show the first eligible start for each event at 20 commands per second. A held frame marks a finished program.</p>
 </section>
 <section id="preserve" hidden>
@@ -666,6 +672,16 @@ if(D.caseStudy){
   if(clip)video.src="confirmation/videos/"+clip.file;
   else if(video.hasAttribute("src")){video.removeAttribute("src");video.load()}
   $("case-example").hidden=!index;
+  const measured=sample.approach?.[index];
+  $("case-approach").hidden=!measured;
+  if(measured){
+    const show=x=>x>0&&x<.001?"<0.001":x.toFixed(3);
+    const distances=ids.map(k=>{
+      const [entered,closest,...gaps]=measured[k];
+      return [terms[k],entered,closest,...gaps.map(show)];
+    });
+    table("case-distances",["Program","Aperture","Closest command","Gap","Depth","Lateral","Vertical"],distances,terms.subset);
+  }
   if(!index){text("case-caption","No matching layouts in this panel.");return}
   const [seed,item]=sample.episodes[index-1];
   const [fit,mm]=sample.estimates[index-1];
@@ -673,7 +689,9 @@ if(D.caseStudy){
   const rows=ids.map(k=>{
     const [result,n,issue,line,match]=item[k];
     const label=issue?(issue+(line?" at line "+line:"")):labels[result];
-    return [terms[k],label,n,k==="parent"?"Reference":status[match]];
+    const trace=sample.changes?.[index]?.[k];
+    const shared=trace&&match==="different"?" after "+trace.commands_in_common+" commands":"";
+    return [terms[k],label,n,k==="parent"?"Reference":status[match]+shared];
   });
   table("case-example",["Program","Outcome","Commands","Motion vs original"],rows,terms.subset);
  }
@@ -725,6 +743,12 @@ if(D.caseStudy){
   sourceLines("case-after",D.caseStudy.perception.subset,new Set([21,22,23,24,25,26,27,28,29,30,31,32,33]));
  };
  controls("case-basis","replication",display);
+ const requested=Number(query.get("case"));
+ if(Number.isInteger(requested)&&requested>0&&requested<=sample.episodes.length){
+   if(!sample.videos[requested]){input.value="all";options()}
+   selector.value=String(requested);describe();
+   if(sample.approach?.[requested])$("case-approach").open=true;
+ }
 }
 $("preserve-link").hidden=!D.preservation;
 if(D.preservation){

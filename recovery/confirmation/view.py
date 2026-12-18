@@ -6,7 +6,7 @@ import lzma
 from search import logs
 
 from ..protocol import require
-from . import check, example, release, sensors
+from . import approach, check, example, release, sensors, trajectories
 from . import design as d
 
 
@@ -82,6 +82,33 @@ def attach_estimates(panel, rows):
     panel["estimates"] = values
 
 
+def attach_approach(panel, readings):
+    selected = {
+        str(i): {}
+        for i, (_, outcomes) in enumerate(panel["episodes"], 1)
+        if outcomes["parent"][0] in check.FAULTS | {check.WIN}
+    }
+    for row in readings:
+        index, role = row["index"], row["role"]
+        require(index in selected and role not in selected[index], "case distance start")
+        scene, trials = panel["episodes"][int(index) - 1]
+        require(
+            int(row["scene"]) == scene
+            and row["before"] == trials["parent"][0]
+            and row["outcome"] == trials[role][0]
+            and int(row["steps"]) == trials[role][1]
+            and row["estimates"] == panel["estimates"][int(index) - 1][0],
+            "case distance record",
+        )
+        selected[index][role] = [
+            int(row["entered"]) if row["entered"] else None,
+            int(row["nearest_step"]),
+            *[float(row[k]) for k in ("nearest_mm", "depth_mm", "lateral_mm", "vertical_mm")],
+        ]
+    require(all(set(group) == set(d.ROLES) for group in selected.values()), "all distance records")
+    panel["approach"] = selected
+
+
 def payload(root=d.HERE):
     release.recordings(root)
     clips = logs.read(root / "videos" / "index.json")["clips"]
@@ -99,6 +126,10 @@ def payload(root=d.HERE):
         with (root / "sensors" / (name + ".csv")).open(newline="") as stream:
             attach_estimates(result[name], csv.DictReader(stream))
         result[name]["groups"] = groups[name]
+    approach.verify(root, root / "approach")
+    with (root / "approach/episodes.csv").open(newline="") as stream:
+        attach_approach(result["replication"], csv.DictReader(stream))
+    result["replication"]["changes"] = trajectories.verify(root)
     function = {}
     for role in ("parent", "subset"):
         text = (root / "programs" / (role + ".py.txt")).read_text()
