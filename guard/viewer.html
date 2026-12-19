@@ -98,6 +98,24 @@ label>*{font-weight:440}
 .controlrow>*{min-width:0}
 .controlrow label{min-width:0}
 video{background:#102433;display:block;width:100%;aspect-ratio:3;margin:10px 0 15px;border-radius:4px}
+#distance{margin-bottom:20px}
+#command{font:500 .9rem var(--mono);color:var(--muted)}
+#tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%;margin:7px 0 6px}
+.track{--trace:var(--blue)}
+.track.open{--trace:var(--rust)}
+.track.guard,.track.focused{--trace:var(--green)}
+.track svg{display:block;width:100%;height:105px;margin:2px 0}
+.track text{fill:var(--muted);font:11px system-ui,sans-serif}
+.track polyline,.track circle{stroke:var(--trace);stroke-width:2;fill:none}
+.track .cursor{fill:var(--trace)}
+.track .end{fill:var(--paper)}
+.track line{stroke:var(--line)}
+.track .row{gap:0 6px;font-size:.95rem;color:var(--trace)}
+.track .value{font-family:var(--mono);font-size:.92em;white-space:nowrap}
+.nearest{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;color:var(--blue);font-size:.88rem;gap:0 6px;padding:5px}
+.nearest span{white-space:nowrap}
+.nearest span+span{color:var(--muted)}
+.nearest:hover{background:var(--sky)}
 #raw{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
 #raw a{font-size:.92rem}
 #available{margin:8px 0}
@@ -129,6 +147,9 @@ figcaption{font-size:.86rem;color:var(--muted);padding:6px 0}
 }
 @media(max-width:680px){
  body{font-size:15px}
+ #tracks .row{flex-direction:column;align-items:flex-start;font-size:.92rem}
+ .nearest{font-size:.82rem;flex-direction:column;padding:4px 1px}
+ #command{font-size:.8rem}
  section,section:first-child{padding:25px 0 32px}
  header{gap:14px}
  nav{gap:8px 14px}
@@ -221,6 +242,11 @@ figcaption{font-size:.86rem;color:var(--muted);padding:6px 0}
  <div id="movies">
   <div class="controlrow"><label>First example<select id="example"></select></label><button id="inspect-clip" type="button">Inspect this layout ↓</button></div>
   <video id="film" controls muted playsinline preload="metadata" aria-label="Command-aligned comparison"></video>
+  <div id="distance">
+   <div class="row"><strong>Gap to insertion (mm)</strong><span id="command"></span></div>
+   <div id="tracks"></div>
+   <p class="foot">Select a minimum to pause all views at that command. Each line traces the gap by command and ends when that program stopped. The vertical scale uses log(1 + gap). Zero means the peg head reached the insertion region. These measurements came after scoring.</p>
+  </div>
   <div id="caption" aria-live="polite" class="lead"></div>
   <p id="estimates"></p>
   <p class="foot">The cameras at right in each panel are the base and wrist views. The large view is for the observer. Each frame advances one command until the marked hold. Open any individual recording below.</p>
@@ -468,10 +494,10 @@ function examples(){
 function movie(){
  clipIndex=Number($("example").value)
  const r=study.videos[clipIndex],prefix=fixed()?"case/videos/":"videos/"
- const film=$("film")
  film.pause()
  film.src=prefix+r.grid.file
  film.load()
+ plotGaps(r)
  const items=r.grid.roles.map(k=>titles[k]+" — "+outcomesFor(r.programs[k]))
  put("caption","Program "+r.slot+" · Layout "+r.index+" · "+conditions[r.stratum]+". "+items.join(". ")+".")
  const frames=study.pictures[r.scene].images
@@ -490,6 +516,92 @@ function movie(){
   return a
  }))
 }
+const film=$("film")
+let showCommand=()=>{}
+function followFrame(now,frame){
+ showCommand(frame.mediaTime)
+ film.requestVideoFrameCallback(followFrame)
+}
+if(film.requestVideoFrameCallback)film.requestVideoFrameCallback(followFrame)
+else film.addEventListener("timeupdate",()=>showCommand(film.currentTime))
+film.addEventListener("seeked",()=>showCommand(film.currentTime))
+function shape(name,attrs){
+ const s=document.createElementNS("http://www.w3.org/2000/svg",name)
+ for(const [k,v] of Object.entries(attrs))s.setAttribute(k,v)
+ return s
+}
+function gapText(mm){
+ if(mm===0)return "0"
+ if(mm<.0005)return "<0.001"
+ return mm.toFixed(mm<10?3:2)
+}
+function plotGaps(clip){
+ const {roles,fps,frames,end_hold}=clip.grid
+ const last=frames-end_hold-1, host=$("tracks")
+ host.replaceChildren()
+ const top=Math.max(600,...Object.values(clip.gaps).flat())
+ const y=d=>80-73*Math.log1p(d)/Math.log1p(top)
+ const tracks=roles.map(role=>{
+  const gaps=clip.gaps[role],best=Math.min(...gaps),step=gaps.indexOf(best)+1
+  const box=el("div",null,"track "+role), head=el("div",null,"row")
+  const value=el("span","—","value"), svg=shape("svg",{"aria-hidden":true})
+  const jump=el("button",null,"nearest")
+  head.append(el("strong",titles[role]),value)
+  box.append(head,svg,jump)
+  host.append(box)
+  if(!gaps.length){
+   jump.disabled=true
+   jump.textContent="No commands"
+   return ()=>{}
+  }
+  jump.append(el("span","Min "+gapText(best)),el("span","at "+step))
+  jump.setAttribute("aria-label","Pause at command "+step+", "+titles[role]+" minimum gap "+gapText(best)+" mm")
+  jump.onclick=()=>{
+   film.pause()
+   film.currentTime=(step+.5)/fps
+   showCommand(film.currentTime)
+  }
+  const marker=shape("circle",{r:3,class:"cursor"})
+  const x=i=>27+(svg.clientWidth-34)*i/last
+  for(const d of [0,10,100]){
+   const label=shape("text",{x:22,y:y(d)+4,"text-anchor":"end"})
+   label.textContent=d
+   svg.append(label,shape("line",{x1:27,x2:x(last),y1:y(d),y2:y(d)}))
+  }
+  const ticks=svg.clientWidth>=200?[1,Math.round(last/2),last]:[1,last]
+  for(const i of new Set(ticks)){
+   const anchor=i===1?"start":i===last?"end":"middle"
+   const tick=shape("text",{x:x(i),y:99,"text-anchor":anchor})
+   tick.textContent=i
+   svg.append(tick)
+  }
+  const points=gaps.map((v,i)=>x(i+1)+","+y(v)).join(" ")
+  svg.append(shape("polyline",{points}),shape("circle",{class:"end",cx:x(gaps.length),cy:y(gaps.at(-1)),r:3}),marker)
+  return frame=>{
+   const i=Math.min(gaps.length,frame)
+   marker.style.display=i?"":"none"
+   if(i){
+    marker.setAttribute("cx",x(i))
+    marker.setAttribute("cy",y(gaps[i-1]))
+   }
+   value.textContent=i?gapText(gaps[i-1])+(frame>i?" held":""):"—"
+  }
+ })
+ showCommand=seconds=>{
+  const index=Math.max(0,Math.floor(seconds*fps+1e-6))
+  put("command",index?"Command "+Math.min(last,index)+" of "+last+(index>last?" · Hold":""):"Reset")
+  tracks.forEach(update=>update(index))
+ }
+ showCommand(film.currentTime)
+}
+let chartWidth
+new ResizeObserver(([entry])=>{
+ const width=entry.contentRect.width
+ if(width&&width!==chartWidth&&study.videos.length){
+  chartWidth=width
+  plotGaps(study.videos[clipIndex])
+ }
+}).observe($("tracks"))
 function outcomesFor(item){
  if(item.outcome==="success")return "inserted"
  if(item.fault?.exception)return item.fault.exception+" on line "+item.fault.line
