@@ -9,7 +9,7 @@ from pathlib import Path
 from recovery.view import cameras
 from report import standalone
 
-from . import check, details, exposure, planning
+from . import check, details, exposure, planning, trajectory
 from .case import design as case
 from .evidence import STUDIES
 from .scoring import GAP, WIN, motion, require
@@ -164,6 +164,31 @@ def context(base):
     return details_by_slot, frames
 
 
+def movie_gaps(clip, episodes, coordinates):
+    """Keep one physical measurement per command. Reset and held frames have no samples."""
+    grid = clip["grid"]
+    tracks = {}
+    for role in grid["roles"]:
+        program = clip["programs"][role]
+        row = episodes[clip["slot"], clip["index"], role]
+        gaps = trajectory.distances(coordinates[row["key"]])
+        require(
+            row["record"] == program["record"]
+            and int(row["scene"]) == clip["scene"]
+            and row["outcome"] == program["outcome"]
+            and len(gaps) == program["steps"] == int(row["steps"])
+            and (not gaps or (min(gaps) == 0) == (program["outcome"] == WIN)),
+            "video trajectory",
+        )
+        tracks[role] = gaps
+    require(
+        grid["fps"] == 20
+        and grid["frames"] == 1 + max(map(len, tracks.values())) + grid["end_hold"],
+        "video command clock",
+    )
+    return tracks
+
+
 def payload(d):
     base = d.HERE
     fixed = d is case
@@ -192,9 +217,14 @@ def payload(d):
             pictures[str(s)] = {"images": cameras(path, frame["sensor"]), "tag": tags[s]}
     require(set(pictures) == set(map(str, inputs)), "public frame coverage")
     distances = defaultdict(dict)
+    episodes = {}
     for r in check.table(base / "approach/episodes.csv.xz"):
+        episodes[int(r["slot"]), int(r["index"]), r["role"]] = r
         if r["nearest_mm"]:
             distances[int(r["slot"]), r["role"]][r["index"]] = float(r["nearest_mm"])
+    coordinates = compressed(base / "approach/coordinates.json.xz")
+    for clip in videos["clips"]:
+        clip["gaps"] = movie_gaps(clip, episodes, coordinates)
     groups = []
     for slot, roles in details.assessed(base):
         groups.append(
@@ -224,6 +254,7 @@ def payload(d):
 def build(output=OUTPUT, *, verify=False):
     for d in STUDIES.values():
         check.verify(d.HERE)
+        trajectory.verify(d.HERE)
     data = {name: payload(d) for name, d in STUDIES.items()}
     data["progress"] = details.verify()
     data["exposure"] = exposure.describe()
