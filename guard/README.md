@@ -16,7 +16,7 @@ Focused minus Open was **−0.0105 percentage points**. The 95% descriptive inte
 
 The controller checks for a default visual estimate of the opening on its first public RGB-D frame. When present, it keeps the original perception function. When absent, it uses the proposed replacement for the whole episode. The choice holds through retries. No human specifies a fallback target. The original grasp, transport and placement functions remain byte-identical. See the [assembler](branch.py) and [matched request instructions](requests.py).
 
-We also placed the selected Open edit behind the guard (**Post**) and allowed selection among guarded versions of the same four replies (**Wrapped**). The choices always agreed. Both variants scored 843 wins with 122 errors. The switch itself blocked the one extra Open insertion. The additional 122 errors cleared by Focused came from three programs that had no qualifying Open edit.
+We also placed the selected Open edit behind the guard (**Post**) and allowed selection among guarded versions of the same four replies (**Wrapped**). The choices always agreed. Both variants scored 843 wins with 122 errors. The switch itself [blocked the one extra Open insertion](videos/0021-0456.mp4). The additional 122 errors cleared by Focused came from three programs that had no qualifying Open edit.
 
 **The distinction between protected and editable starts matters.** The guard protected 802 of the original 843 wins automatically. The 41 on the editable branch spanned ten parents, and Focused preserved their complete motions too. All 701 original errors became completed misses. The resulting programs took 47,473 extra commands.
 
