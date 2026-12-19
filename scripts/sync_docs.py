@@ -42,6 +42,7 @@ SECTIONS = {
     "quartet": "Search allocation",
     "recovery": "Autonomous failure repair",
     "guard": "Branch-restricted repair",
+    "rewind": "Recovery during insertion",
     "references": "Literature",
 }
 TITLES = {
@@ -143,7 +144,14 @@ def inventory(tracked):
     }
     # Keep the byte-preserving rule for recorded programs. The native StackCube
     # guide links the saved replies alongside its two movies.
-    files.update(public & {Path("wrist/.gitattributes"), Path("benchmarks/search/stack.json")})
+    files.update(
+        public
+        & {
+            Path("wrist/.gitattributes"),
+            Path("rewind/.gitattributes"),
+            Path("benchmarks/search/stack.json"),
+        }
+    )
     links = set()
     for path in sorted(public):
         if path.suffix != ".html":

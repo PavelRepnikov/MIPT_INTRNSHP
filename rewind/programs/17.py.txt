@@ -1,0 +1,218 @@
+def perceive(obs, mem, tick, cycle):
+    def seg(rgb, lo, hi):
+        r, g, b = rgb[..., 0].astype(float), rgb[..., 1].astype(float), rgb[..., 2].astype(float)
+        return (r >= lo[0]) & (r <= hi[0]) & (g >= lo[1]) & (g <= hi[1]) & (b >= lo[2]) & (b <= hi[2])
+
+    cam = obs.cameras['base_camera']
+    rgb = cam.rgb
+    if 'lm' not in mem or cycle == 0:
+        lm = robot.landmarks(obs, 'peg')
+        if lm is not None:
+            mem['lm'] = lm
+            mem['half'] = np.array(lm['half'], float)
+            mem['peg0'] = np.array(lm['pose'], float)
+            mem['target0'] = None if lm['target'] is None else np.array(lm['target'], float)
+            mem['face0'] = None if lm.get('face') is None else np.array(lm['face'], float)
+        else:
+            # fallback: orange mask
+            m = seg(rgb, (180, 60, 0), (255, 160, 80))
+            if m.sum() > 30:
+                pc = robot.point_cloud(cam, m)
+                if len(pc) > 10:
+                    c = pc.mean(0)
+                    mem['peg0'] = np.eye(4); mem['peg0'][:3, 3] = c
+                    mem['half'] = np.array([0.105, 0.02, 0.02])
+    if 'target0' in mem and mem['target0'] is not None and mem.get('face0') is not None and 'half' in mem:
+        t = robot.peg_opening(obs, mem['face0'], mem['half'], square=True)
+        if t is not None:
+            mem['target'] = np.array(t, float)
+        elif 'target' not in mem:
+            mem['target'] = mem['target0']
+    if 'target' not in mem and 'target0' in mem and mem['target0'] is not None:
+        mem['target'] = mem['target0']
+    mem.setdefault('grasp_done', False)
+    return np.zeros(7), True
+
+
+def grasp(obs, mem, tick, cycle):
+    def rot_from_xz(x, z):
+        x = x / (np.linalg.norm(x) + 1e-9)
+        z = z - x * np.dot(z, x)
+        z = z / (np.linalg.norm(z) + 1e-9)
+        y = np.cross(z, x)
+        R = np.eye(3); R[:, 0] = x; R[:, 1] = y; R[:, 2] = z
+        return R
+
+    q = obs.qpos
+    fk = robot.fk(q)
+    half = mem.get('half', np.array([0.105, 0.02, 0.02]))
+    peg0 = mem.get('peg0', np.eye(4))
+    px = peg0[:3, 0]; px = px / (np.linalg.norm(px) + 1e-9)
+    # grip near orange end but inside: offset along +X from center
+    grip_off = max(0.0, half[0] - 0.055)
+    grip_pos = peg0[:3, 3] + px * grip_off
+    grip_pos[2] = max(0.03, peg0[2, 3])
+
+    # tool +Z points down toward table; tool Y across peg (perpendicular to peg X, horizontal)
+    z_tool = np.array([0.0, 0.0, -1.0])
+    y_cand = np.cross(z_tool, px); y_cand /= (np.linalg.norm(y_cand) + 1e-9)
+    x_tool = np.cross(y_cand, z_tool)
+    R1 = np.eye(3); R1[:, 0] = x_tool; R1[:, 1] = y_cand; R1[:, 2] = z_tool
+    R2 = R1.copy(); R2[:, 0] = -R1[:, 0]; R2[:, 1] = -R1[:, 1]
+    cur = fk[:3, :3]
+    c1 = np.trace(cur.T @ R1); c2 = np.trace(cur.T @ R2)
+    R = R1 if c1 >= c2 else R2
+
+    pre = grip_pos + np.array([0, 0, 0.10])
+    stage = mem.get('g_stage', 0)
+    if stage == 0:
+        pos = pre
+        if tick >= 25 or np.linalg.norm(fk[:3, 3] - pre) < 0.012:
+            mem['g_stage'] = 1
+        return robot.move(q, pos, R, grip=robot.OPEN), False
+    if stage == 1:
+        pos = grip_pos
+        if tick >= 30 or np.linalg.norm(fk[:3, 3] - grip_pos) < 0.008:
+            mem['g_stage'] = 2
+            mem['g_close_tick'] = tick
+        return robot.move(q, pos, R, grip=robot.OPEN), False
+    if stage == 2:
+        if tick - mem.get('g_close_tick', tick) >= 8:
+            mem['g_stage'] = 3
+        return robot.gripper(robot.CLOSE), False
+    if stage == 3:
+        # attachment at closure: T_tool_obj = inv(T_tool) @ T_obj (same instant, peg still on table)
+        fk_now = robot.fk(q)
+        T_tool = np.eye(4); T_tool[:3, :3] = fk_now[:3, :3]; T_tool[:3, 3] = fk_now[:3, 3]
+        T_obj = np.eye(4); T_obj[:3, :3] = peg0[:3, :3]; T_obj[:3, 3] = peg0[:3, 3]
+        T_to = np.linalg.inv(T_tool) @ T_obj
+        mem['T_tool_obj'] = T_to
+        mem['grasp_R'] = fk_now[:3, :3].copy()
+        lift = grip_pos + np.array([0, 0, 0.12])
+        if tick >= 12 or np.linalg.norm(fk_now[:3, 3] - lift) < 0.01:
+            mem['g_stage'] = 4
+            mem['grasp_done'] = True
+            return robot.move(q, lift, R, grip=robot.CLOSE), True
+        return robot.move(q, lift, R, grip=robot.CLOSE), False
+    return robot.gripper(robot.CLOSE), True
+
+
+def transport(obs, mem, tick, cycle):
+    q = obs.qpos
+    fk = robot.fk(q)
+    target = mem.get('target', None)
+    half = mem.get('half', np.array([0.105, 0.02, 0.02]))
+    T_to = mem.get('T_tool_obj', np.eye(4))
+    if target is None:
+        return robot.gripper(robot.CLOSE), True
+    # target +X points into hole; peg +X (orange end) must align with target +X
+    tx = target[:3, 0]; tx = tx / (np.linalg.norm(tx) + 1e-9)
+    tpos = target[:3, 3]
+    # desired peg pose: orange end (peg +X) at target mouth, slightly in front
+    pre_dist = 0.06
+    peg_des = np.eye(4)
+    peg_des[:3, 0] = tx
+    # keep peg +Z up-ish
+    z_up = np.array([0.0, 0.0, 1.0])
+    y = np.cross(z_up, tx); y /= (np.linalg.norm(y) + 1e-9)
+    z = np.cross(tx, y)
+    peg_des[:3, 1] = y; peg_des[:3, 2] = z
+    # peg center such that leading tip (center + half[0]*tx) is at tpos - pre_dist*tx
+    tip_des = tpos - tx * pre_dist
+    peg_des[:3, 3] = tip_des - tx * half[0]
+    T_tool_des = peg_des @ np.linalg.inv(T_to)
+    R_des = T_tool_des[:3, :3]
+    # pick equivalent rotation closest to current
+    R_alt = R_des.copy(); R_alt[:, 0] = -R_des[:, 0]; R_alt[:, 1] = -R_des[:, 1]
+    cur = fk[:3, :3]
+    if np.trace(cur.T @ R_alt) > np.trace(cur.T @ R_des):
+        R_des = R_alt
+    pos_des = T_tool_des[:3, 3]
+    # waypoint above to avoid collision
+    above = pos_des + np.array([0, 0, 0.08])
+    if tick < 20 and np.linalg.norm(fk[:3, 3] - above) > 0.015:
+        return robot.move(q, above, R_des, grip=robot.CLOSE), False
+    if tick >= 45 or np.linalg.norm(fk[:3, 3] - pos_des) < 0.012:
+        mem['transport_done'] = True
+        return robot.move(q, pos_des, R_des, grip=robot.CLOSE), True
+    return robot.move(q, pos_des, R_des, grip=robot.CLOSE), False
+
+
+def place(obs, mem, tick, cycle):
+    q = obs.qpos
+    fk = robot.fk(q)
+    target = mem.get('target', None)
+    half = mem.get('half', np.array([0.105, 0.02, 0.02]))
+    T_to = mem.get('T_tool_obj', np.eye(4))
+    if target is None:
+        return robot.gripper(robot.CLOSE), True
+    tx = target[:3, 0]; tx = tx / (np.linalg.norm(tx) + 1e-9)
+    tpos = target[:3, 3]
+    # insertion depth: advance tip halfway through block; block length ~ peg length
+    depth = 0.5 * (2.0 * half[0]) * 0.5
+    tip_goal = tpos + tx * depth
+    peg_goal = np.eye(4)
+    peg_goal[:3, 0] = tx
+    z_up = np.array([0.0, 0.0, 1.0])
+    y = np.cross(z_up, tx); y /= (np.linalg.norm(y) + 1e-9)
+    z = np.cross(tx, y)
+    peg_goal[:3, 1] = y; peg_goal[:3, 2] = z
+    peg_goal[:3, 3] = tip_goal - tx * half[0]
+    T_tool_goal = peg_goal @ np.linalg.inv(T_to)
+    R_goal = T_tool_goal[:3, :3]
+    R_alt = R_goal.copy(); R_alt[:, 0] = -R_goal[:, 0]; R_alt[:, 1] = -R_goal[:, 1]
+    cur = fk[:3, :3]
+    if np.trace(cur.T @ R_alt) > np.trace(cur.T @ R_goal):
+        R_goal = R_alt
+    pos_goal = T_tool_goal[:3, 3]
+
+    # wrist check for attachment
+    if tick == 0:
+        try_pose = mem.get('peg_pred', None)
+        if try_pose is not None:
+            fit = robot.track_peg(obs, try_pose, half)
+            if fit is not None:
+                mem['peg_fit'] = np.array(fit, float)
+    # staged insertion
+    stage = mem.get('p_stage', 0)
+    if stage == 0:
+        # align at mouth
+        if tick >= 12 or np.linalg.norm(fk[:3, 3] - pos_goal) < 0.01:
+            mem['p_stage'] = 1
+        return robot.move(q, pos_goal, R_goal, grip=robot.CLOSE), False
+    if stage == 1:
+        # advance in steps
+        if tick >= 18:
+            mem['p_stage'] = 2
+        return robot.move(q, pos_goal, R_goal, grip=robot.CLOSE), False
+    if stage == 2:
+        # release
+        if tick >= 6:
+            mem['p_stage'] = 3
+        return robot.gripper(robot.OPEN), False
+    if stage == 3:
+        retreat = pos_goal - tx * 0.05 + np.array([0, 0, 0.05])
+        if tick >= 8:
+            mem['p_stage'] = 4
+            return robot.move(q, retreat, R_goal, grip=robot.OPEN), True
+        return robot.move(q, retreat, R_goal, grip=robot.OPEN), False
+    mem['p_stage'] = 0
+    return robot.gripper(robot.OPEN), True
+
+_phases = (perceive, grasp, transport, place)
+_phase = _tick = _cycle = 0
+_memory = {}
+
+
+def act(obs):
+    global _phase, _tick, _cycle
+    action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+    if not isinstance(done, (bool, np.bool_)):
+        raise TypeError("expected a boolean transition")
+    if done:
+        _phase = (_phase + 1) % len(_phases)
+        _cycle += int(_phase == 0)
+        _tick = 0
+    else:
+        _tick += 1
+    return action
