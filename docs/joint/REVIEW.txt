@@ -10,18 +10,19 @@ First, follow a search in section 2. Compare the first joint trial after the
 common start with trial 3 of the one-stage search in the same group. These
 programs share a model proposal. Then go to section 3 and expand the tuning
 history to see how the program chosen for deployment evolved. Section 4 covers
-the extra camera-based selection experiment.
+the extra camera-based selection experiment. Section 5 shows how the robot
+inferred the center of a partly visible opening from the camera rays.
 
 To check the results, open a terminal in the extracted directory and use
 Python 3.12. This reads the experiment records without executing the robot
 programs, calling DeepSeek or running simulation.
 
-    python3 -I -S joint/check.py --route
+    python3 -I -S joint/check.py --route --aperture
 
-If this copy includes both joint/evidence and joint/route/evidence, you can
-also stream and recount the individual simulator records.
+If this copy includes the evidence subdirectories under joint, joint/route
+and joint/aperture, you can also stream the individual simulator records.
 
-    python3 -I -S joint/check.py --route --raw
+    python3 -I -S joint/check.py --route --aperture --raw
 
 SHA256SUMS lists the files in this copy. On Linux, run the following command
 from the same directory to check for accidental damage after extraction.

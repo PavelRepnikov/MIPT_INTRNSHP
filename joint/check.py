@@ -219,8 +219,8 @@ def paired(pairs, expected):
     )
 
 
-def check_stage(stage, plan, receipt, earlier, raw, frames=None):
-    runs = records(stage, receipt, frames=frames) if raw else None
+def check_stage(stage, plan, receipt, earlier, raw, frames=None, signatures=None):
+    runs = records(stage, receipt, frames=frames, signatures=signatures) if raw else None
     used = set()
     assignments = 0
 
@@ -485,22 +485,174 @@ def route_check(earlier, layouts, primary_frames, raw):
     )
 
 
+def aperture_tallies(groups, attempts):
+    """Recount search trials and conditional controls, charging cached attempts."""
+    used = set()
+    assigned = 0
+    for scenes, rows in groups:
+        for r in rows:
+            marks = r["outcomes"]
+            require(
+                len(marks) == len(scenes) == r["starts"]
+                and set(marks) <= set("-WE")
+                and marks.count("W") == r["wins"]
+                and marks.count("E") == r["errors"],
+                "aperture totals",
+            )
+            assigned += len(marks)
+            if attempts is not None:
+                keys = [(s, r["policy"]) for s in scenes]
+                used.update(keys)
+                require(
+                    "".join(attempts[k][0] for k in keys) == marks
+                    and sum(attempts[k][1] for k in keys if attempts[k][0] == "W")
+                    == r["win_steps"],
+                    "aperture replay",
+                )
+    if attempts is not None:
+        require(used == set(attempts), "aperture coverage")
+    return assigned
+
+
+def aperture_check(primary_frames, dev_frames, parent_hashes, raw):
+    folder = HERE / "aperture"
+    lock = read((folder / "registration.json").read_bytes())
+    for name, value in lock["inputs"].items():
+        require(sha256((HERE.parent / name).read_bytes()).hexdigest() == value, name)
+    training = read((folder / "selection.json").read_bytes())
+    test = read((folder / "assessment.json").read_bytes())
+    primary = read((HERE / "assessment.json").read_bytes())
+    report = read((folder / "results/summary.json").read_bytes())
+    require(
+        lock["refinement"] == primary["previous"]
+        and training["previous"] == digest(lock) == report["registration"]
+        and test["previous"] == digest([digest(training), digest(primary)])
+        and report["assessment"] == digest(test)
+        and report["training"] == digest(training)
+        and report["primary"] == digest(primary),
+        "aperture order",
+    )
+    panel = lock["plan"]["groups"][0]
+    scenes = lock["plan"]["assessment"]
+    chosen, data = training["data"], test["data"]
+    eligible = data["eligible"]
+    require(
+        not training["calls"]
+        and not test["calls"]
+        and len(panel["screen"]) == 16
+        and len(panel["validate"]) == 25
+        and set(map(str, panel["screen"] + panel["validate"]))
+        == set(lock["cases"])
+        == set(training["layouts"])
+        and len(lock["cases"]) == 41
+        and test["layouts"] == primary["layouts"]
+        and scenes == read((HERE / "registration.json").read_bytes())["plan"]["assessment"]
+        and [s for s in scenes if s in eligible] == eligible,
+        "aperture panels",
+    )
+    for stage in ("search", "refine"):
+        previous = read((HERE / (stage + ".json")).read_bytes())
+        for s, case in lock["cases"].items():
+            require(case["stage"] in ("search", "refine"), "opening source")
+            if case["stage"] == stage:
+                require(training["layouts"][s] == previous["layouts"][s], "same development layout")
+    screen, checked = chosen["screen"], chosen["validate"]
+    require(
+        [r["slot"] for r in screen] == list(range(24))
+        and [r["fit"]["rule"] for r in screen[:2]] == [0, 1]
+        and len({r["policy"] for r in screen}) == 24
+        and len(checked) == 6
+        and best(checked, 1) == [chosen["choice"]]
+        and report["choice"] == chosen["choice"]
+        and chosen["choice"]["policy"] == chosen["patched"]["selected"],
+        "aperture ranking",
+    )
+    for a, b in zip(screen[:2] + best(screen[2:], 4), checked, strict=True):
+        require(all(a[k] == b[k] for k in ("fit", "policy", "slot", "parent")), "aperture finalist")
+    controls, programs = data["controls"], data["policies"]
+    base = primary["data"]["policies"]
+    require(
+        set(programs) == {"selected", "incumbent"}
+        and set(controls) == ({"retry", "center"} if eligible else set())
+        and report["controls"] == controls
+        and report["eligible"] == len(eligible)
+        and report["paired"] == data["paired"]
+        and report["against_prior"] == data["against_prior"],
+        "aperture tables",
+    )
+    for i, k in enumerate(("retry", "center")):
+        if eligible:
+            require(controls[k]["policy"] == screen[i]["policy"], "fixed opening policies")
+    train_runs = test_runs = None
+    hashes = {}
+    if raw:
+        archive_dir = folder / "evidence"
+        dev, frames = {}, {}
+        train_runs = records("search", training, archive_dir, frames=dev)
+        test_runs = records("assessment", test, archive_dir, signatures=hashes, frames=frames)
+        require(frames == primary_frames, "identical opening test frames")
+        for s, case in lock["cases"].items():
+            require(
+                dev[int(s)] == dev_frames[int(s)] == tuple(case["reset"]),
+                "identical development frames",
+            )
+    a = aperture_tallies([(panel["screen"], screen), (panel["validate"], checked)], train_runs)
+    b = aperture_tallies([(scenes, programs.values()), (eligible, controls.values())], test_runs)
+    require(
+        training["assignments"] == a == 534
+        and test["assignments"] == b == 1024 + 2 * len(eligible),
+        "aperture attempts",
+    )
+    for k, item in programs.items():
+        prior = base[k]
+        require(
+            item["policy"] == chosen["patched"][k] and prior["policy"] == lock["bases"][k],
+            "opening parents",
+        )
+        paired([(item, prior)], data["paired"][k])
+        row = report["outcomes"][k]
+        require(
+            prior["wins"] == row["original"]
+            and item["wins"] == row["repaired"]
+            and row["eligible_original"]
+            == sum(prior["outcomes"][j] == "W" for j, s in enumerate(scenes) if s in eligible)
+            and row["eligible_repaired"]
+            == sum(item["outcomes"][j] == "W" for j, s in enumerate(scenes) if s in eligible),
+            "opening scores",
+        )
+        if raw:
+            mismatches = sum(
+                hashes[s, item["policy"]] != parent_hashes[s, prior["policy"]]
+                for s in scenes
+                if s not in eligible
+            )
+            require(mismatches == row["outside_mismatches"], "untouched trajectories")
+        print(
+            f"opening repair · {k} · {prior['wins']} to {item['wins']}/512 · {len(eligible)} eligible"
+        )
+    paired([(programs["selected"], base["incumbent"])], data["against_prior"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", choices=STAGES, default="assessment")
     parser.add_argument("--route", action="store_true", help="also check the camera selector")
     parser.add_argument(
+        "--aperture", action="store_true", help="also check the guarded opening repair"
+    )
+    parser.add_argument(
         "--raw", action="store_true", help="also recount all archived commands and native successes"
     )
     args = parser.parse_args()
-    if args.route and args.through != "assessment":
-        parser.error("--route requires the complete primary study")
+    if (args.route or args.aperture) and args.through != "assessment":
+        parser.error("supplements require the complete primary study")
     lock = read((HERE / "registration.json").read_bytes())
     for name, expected in lock["inputs"].items():
         require(sha256((HERE.parent / name).read_bytes()).hexdigest() == expected, name)
     prior = digest(lock)
     earlier = {}
     frames = {}
+    dev_frames, parent_hashes = {}, {}
     layouts = set()
     for stage, total in zip(STAGES, (0, 12000, 2272, 9472), strict=True):
         receipt = read((HERE / f"{stage}.json").read_bytes())
@@ -520,7 +672,8 @@ def main():
             receipt,
             earlier,
             args.raw,
-            frames if stage == "assessment" else None,
+            frames if stage == "assessment" else dev_frames if args.aperture else None,
+            parent_hashes if args.aperture and stage == "assessment" else None,
         )
         earlier[stage] = receipt["data"]
         prior = digest(receipt)
@@ -540,6 +693,8 @@ def main():
             print(f"{name} · {r['wins']}/512")
     if args.route:
         route_check(earlier, layouts, frames, args.raw)
+    if args.aperture:
+        aperture_check(frames, dev_frames, parent_hashes, args.raw)
 
 
 if __name__ == "__main__":

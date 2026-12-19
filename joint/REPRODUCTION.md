@@ -1,17 +1,19 @@
 # Verify the peg searches or try a new one
 
-[Joint search plan](PLAN.md) · [Camera choice plan](route/PLAN.md) · [Project setup](../README.md#install)
+[Joint search plan](PLAN.md) · [Camera choice plan](route/PLAN.md) · [Opening repair plan](aperture/PLAN.md) · [Project setup](../README.md#install)
 
 Run these commands from the **repository root**, including when reading the copy under `docs/`. The commands below need no DeepSeek key. The only commands that can send a model request are the two historical collection stages with an explicit `--live` flag. Neither can overwrite the sealed study.
 
 ## Recount the results with standard Python
 
 ```sh
-python3 -I -S joint/check.py --route
-python3 -I -S joint/check.py --route --raw
+python3 -I -S joint/check.py --route --aperture
+python3 -I -S joint/check.py --route --aperture --raw
 ```
 
-The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It also walks the fitted camera rules and recounts the choices on the validation folds. The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint, recounts insertion from the observed tip coordinates and compares the camera program with the chosen strategy run separately. Omit `--route` to check just the original comparison.
+The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It also walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. Omit `--route` or `--aperture` to skip the corresponding supplement.
+
+The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.
 
 The [independent checker](check.py) trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.
 
@@ -36,27 +38,31 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_TH
 work=$(mktemp -d)
 uv run --locked --offline python -m joint verify
 uv run --locked --offline python -m joint.route verify
+uv run --locked --offline python -m joint.aperture verify
 uv run --locked --offline python -m pytest -q tests/test_joint*.py
 ```
 
-The last command runs the unit tests. Simulator tests are a separate step. The [main registration](registration.json) records the package versions, machine, controller identities, random streams and excluded panels. The [selector design](route/design.py) binds its ten controllers to the earlier confirmation result.
+The last command runs the unit tests. Simulator tests are a separate step. The [main registration](registration.json) records the package versions, machine, controller identities, random streams and excluded panels. The [selector design](route/design.py) binds its ten controllers to the earlier confirmation result. The [opening repair design](aperture/design.py) fixes the two parent programs and the split of the 41 development layouts that lacked a target.
 
-## Restore and reconstruct both searches
+## Restore and reconstruct all three searches
 
 ```sh
 uv run --locked --offline python -m joint.evidence verify
 uv run --locked --offline python -m joint.evidence --route verify
+uv run --locked --offline python -m joint.evidence --aperture verify
 uv run --locked --offline python -m joint.evidence restore "$work/main"
 uv run --locked --offline python -m joint.evidence --route restore "$work/selector"
+uv run --locked --offline python -m joint.evidence --aperture restore "$work/repair"
 uv run --locked --offline python -m joint audit --root "$work/main"
 uv run --locked --offline python -m joint.route audit --root "$work/selector" --primary "$work/main"
+uv run --locked --offline python -m joint.aperture audit --root "$work/repair" --primary "$work/main"
 ```
 
 Restoration requires fresh destination directories. Each part has a byte count and hash. The reader checks the file names, sizes, content digests and complete experiment before publishing the directory. For an existing restoration, use `verify --against "$work/main"` or `--route verify --against "$work/selector"` instead of restoring over it.
 
-The [runner](runner.py) rebuilds the prompts, parses the recorded replies, compiles each program and reconstructs every change, cache hit and ranking. It also recomputes the paired intervals. The [camera audit](route/run.py) remeasures the public starting frames and refits the tree. Passing `--primary` checks that each of the 512 original test starts was reused byte for byte.
+The [runner](runner.py) rebuilds the prompts, parses the recorded replies, compiles each program and reconstructs every change, cache hit and ranking. It also recomputes the paired intervals. The [camera audit](route/run.py) remeasures the public starting frames and refits the tree. The [opening audit](aperture/run.py) reruns the original target checks, rebuilds the choice of estimator and compares the two repaired programs with their parents. Passing `--primary` checks that each of the 512 original test starts was reused byte for byte.
 
-For a source export without the Git graph, skip the two `verify` commands that check publication history. Add `--no-history` to both `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
+For a source export without the Git graph, skip the three `verify` commands that check publication history. Add `--no-history` to all three `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
 
 ## Follow one complete search
 
@@ -71,13 +77,17 @@ This produces `joint.py`, `staged.py` and `blind.py`. Choose any group from 1 th
 
 ## Export and execute the chosen controllers
 
-Exporting from the committed choices requires the repository history. You can also copy the saved programs under `joint/results/` and `joint/route/results/`. Keep their bytes intact. Use the evaluator sandbox to run them.
+Exporting from the committed choices requires the repository history. You can also copy the saved programs under `joint/results/`, `joint/route/results/` and `joint/aperture/results/`. Keep their bytes intact. Use the evaluator sandbox to run them.
 
 ```sh
 uv run --locked --offline python -m joint deploy --out "$work/selected.py"
 uv run --locked --offline python -m joint.route deploy --out "$work/camera.py"
+uv run --locked --offline python -m joint.aperture deploy --out "$work/repaired.py"
+uv run --locked --offline python -m joint.aperture deploy --parent incumbent --out "$work/transfer.py"
 cmp "$work/selected.py" joint/results/controller.py.txt
 cmp "$work/camera.py" joint/route/results/adaptive.py.txt
+cmp "$work/repaired.py" joint/aperture/results/selected.py.txt
+cmp "$work/transfer.py" joint/aperture/results/incumbent.py.txt
 ```
 
 The remaining simulation examples require the [GPU and sandbox setup](../README.md#local-evaluator-check). Layouts 20 and 37 are old development examples. These checks do not contribute to any test score.
@@ -92,6 +102,10 @@ uv run --locked --offline python -m evaluator run \
     --tasks PegInsertionSide-v1 --seeds 20 37 --candidate "$work/camera.py" \
     --output "$work/camera-run" --video
 uv run --locked --offline python -m evaluator replay "$work/camera-run"
+uv run --locked --offline python -m evaluator run \
+    --tasks PegInsertionSide-v1 --seeds 20 37 --candidate "$work/repaired.py" \
+    --output "$work/repaired-run" --video
+uv run --locked --offline python -m evaluator replay "$work/repaired-run"
 ```
 
 ## Start an independent search on new layouts
@@ -111,11 +125,20 @@ The output directory holds the input identity, reset frames, actions, outcomes, 
 ```sh
 uv run --locked --offline python -m joint.export --root "$work/main" --verify
 uv run --locked --offline python -m joint.route.publish --verify
-uv run --locked --offline python -m joint.movies --root "$work/main" --verify
+uv run --locked --offline python -m joint.aperture.publish \
+    --root "$work/repair" --primary "$work/main" --verify
+uv run --locked --offline python -m joint.movies --root "$work/main" \
+    --aperture-root "$work/repair" --verify
 uv run --locked --offline python -m joint.view --verify
 ```
 
-The movie check compares identities, hashes, durations and frame counts. To render again in the simulator, run `uv run --locked --offline python -m joint.movies --root "$work/main" --out "$work/new-videos"`. Rendering verifies every action, physics state, milestone and native outcome. Video encoding can differ across platforms.
+The movie check compares identities, hashes, durations and frame counts. The following two additional checks require the simulator. The first replays each eligible test attempt by the repaired challenger and compares the camera readings with `joint/aperture/rays.json`. The second renders the clips again and verifies every action, physics state, milestone and native outcome. Video encoding can differ across platforms.
+
+```sh
+uv run --locked --offline python -m joint.aperture.trace --root "$work/repair" --verify
+uv run --locked --offline python -m joint.movies --root "$work/main" \
+    --aperture-root "$work/repair" --out "$work/new-videos"
+```
 
 The paper uses Tectonic and the ICML 2025 archive pinned by [the project report builder](../report/build.py). With a populated Tectonic cache and a local style archive, compare every generated PDF and PNG byte with the release.
 
@@ -134,4 +157,5 @@ For a fresh build, omit `--check` and choose new `--out` and `--plots` paths. If
 - `refine.json` records the eleven-entry pool, four feedback-informed suggestions, numerical variants and confirmation choice. Its slot numbers start at zero.
 - `assessment.json` contains the test outcomes and uncertainty estimates for the primary study. A `W` marks an insertion, `-` a normal miss and `E` a program fault. Empty fields for group winners beyond the first 128 layouts in the CSV mean the layout was outside that comparison.
 - `route/selection.json` and `route/assessment.json` contain the training decisions, fitted cutoffs, shared test choices and trajectory agreement. Library index zero is the prior controller with recovery. It differs from slot zero of the original searches.
+- `aperture/selection.json` and `aperture/assessment.json` hold the opening rules, validation rankings, eligible test layouts, fixed comparisons and transfer results. `aperture/rays.json` records the camera evidence the viewer displays for each eligible layout.
 - `cost.csv` in each results directory distinguishes assignments from physical executions. Active time sums collection sessions. Concurrent worker seconds overlap and cannot be added to wall time.

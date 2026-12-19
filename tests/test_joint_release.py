@@ -65,7 +65,11 @@ def test_review_includes_dynamic_clips_and_only_declared_journal_parts(tmp_path,
     (tmp_path / "joint/videos").mkdir(parents=True)
     (tmp_path / "joint/index.html").write_text('<a href="results/test.csv">test</a>')
     logs.write(tmp_path / "joint/videos/index.json", {"videos": {"a": {"file": "clip.mp4"}}})
-    for key, prefix in [("design", "joint"), ("route", "joint/route")]:
+    for key, prefix in [
+        ("design", "joint"),
+        ("route", "joint/route"),
+        ("aperture", "joint/aperture"),
+    ]:
         folder = tmp_path / prefix
         study = SimpleNamespace(
             HERE=folder,
@@ -100,7 +104,7 @@ def test_review_includes_dynamic_clips_and_only_declared_journal_parts(tmp_path,
     } <= small
     assert all("evidence" not in p.parts for p in small)
     assert not any("unused" in p.name for p in large)
-    assert small < large and len(large) == len(small) + 4
+    assert small < large and len(large) == len(small) + 6
     names.remove("joint/route/evidence/search-001.tar.xz")
     with pytest.raises(ValueError, match="published review files"):
         release.members(raw=True)

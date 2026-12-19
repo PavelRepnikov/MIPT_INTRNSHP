@@ -16,6 +16,7 @@ from search.resets import MatchedStarts
 
 from . import design as d
 from . import diagnose, summary
+from .aperture import design as aperture
 from .policy import require
 
 OUT = d.HERE / "videos"
@@ -62,7 +63,37 @@ def examples(plan, final):
                 break
 
 
+def repairs(plan, final, patched):
+    """Keep opening examples distinct from the original motion comparisons."""
+    eligible = set(patched["eligible"])
+    for parent, suffix in (("selected", "challenger"), ("incumbent", "prior")):
+        remaining = {"-W": "gain", "W-": "loss"}
+        if parent == "selected":
+            remaining["--"] = "miss"
+        for i, seed in enumerate(plan["assessment"]):
+            if seed not in eligible:
+                continue
+            pattern = "".join(
+                "W" if data["policies"][parent]["outcomes"][i] == "W" else "-"
+                for data in (final, patched)
+            )
+            if pattern in remaining:
+                match = remaining.pop(pattern)
+                title = {"gain": "New insertion", "loss": "Lost insertion", "miss": "Both miss"}[
+                    match
+                ]
+                yield (
+                    "opening-" + suffix + "-" + match,
+                    f"Opening repair · {suffix} · {title}",
+                    i,
+                    parent,
+                    "patched_" + parent,
+                )
+
+
 def label(name):
+    if name.startswith("patched_"):
+        return summary.LABEL[name.removeprefix("patched_")] + " + opening repair"
     if name in summary.LABEL:
         return summary.LABEL[name]
     return summary.METHOD[name.split("/")[1]]
@@ -96,20 +127,28 @@ def clip(folder, env, position, name, result):
     }
 
 
-def describe(root, folder, env=None):
+def describe(root, folder, env=None, *, aperture_root=aperture.ROOT):
     plan = logs.read(d.LOCK)["plan"]
     receipt = logs.read(d.RECEIPTS["assessment"])
     final = receipt["data"]
-    policies = {**final["policies"], **final["groups"]}
+    extra = logs.read(aperture.RECEIPTS["assessment"])
+    require(extra["layouts"] == receipt["layouts"], "matched aperture replays")
+    policies = {
+        **final["policies"],
+        **final["groups"],
+        **{"patched_" + k: v for k, v in extra["data"]["policies"].items()},
+    }
     clips = {}
     cases = []
-    for tag, title, i, left, right in examples(plan, final):
+    selected = [*examples(plan, final), *repairs(plan, final, extra["data"])]
+    for tag, title, i, left, right in selected:
         seed = plan["assessment"][i]
         trials = []
         files = []
         for name in (left, right):
             program = policies[name]["policy"]
-            r = diagnose.trajectory(root / "assessment", seed, program)
+            base = aperture_root if name.startswith("patched_") else root
+            r = diagnose.trajectory(base / "assessment", seed, program)
             trials.append(r)
             if (i, name) not in clips:
                 clips[i, name] = clip(folder, env, i + 1, name, r)
@@ -130,12 +169,13 @@ def describe(root, folder, env=None):
     require({c["file"] for c in clips.values()} == {p.name for p in folder.glob("*.mp4")}, "clips")
     return {
         "assessment": logs.digest(receipt),
+        "aperture": logs.digest(extra),
         "pairs": cases,
         "videos": {c["file"]: c for c in clips.values()},
     }
 
 
-def build(root, folder):
+def build(root, folder, *, aperture_root=aperture.ROOT):
     require(not folder.exists(), "new video directory")
     folder.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
@@ -143,7 +183,7 @@ def build(root, folder):
         path.mkdir()
         with closing(sim.make_env(sim.PEG, False)) as raw:
             env = MatchedStarts(raw, root / "assessment", replay=True)
-            data = describe(root, path, env)
+            data = describe(root, path, env, aperture_root=aperture_root)
         logs.write(path / "index.json", data)
         path.rename(folder)
     return data
@@ -152,14 +192,15 @@ def build(root, folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=d.ROOT)
+    parser.add_argument("--aperture-root", type=Path, default=aperture.ROOT)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     if args.verify:
-        data = describe(args.root, args.out)
+        data = describe(args.root, args.out, aperture_root=args.aperture_root)
         require(data == logs.read(args.out / "index.json"), "video manifest")
     else:
-        data = build(args.root, args.out)
+        data = build(args.root, args.out, aperture_root=args.aperture_root)
     print(f"{len(data['videos'])} clips in {len(data['pairs'])} comparisons")
 
 

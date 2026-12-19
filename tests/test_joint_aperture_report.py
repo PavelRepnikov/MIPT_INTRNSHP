@@ -1,0 +1,97 @@
+"""Independent counts, honest conditional controls and replayed camera observations."""
+
+from contextlib import closing
+
+import numpy as np
+import pytest
+
+from evaluator import recording, rollout
+from evaluator import simulator as sim
+from joint import check, measure, movies
+from joint.aperture import fit, publish, trace
+from joint.policy import incumbent
+from search import logs
+
+
+def test_conditional_controls_charge_duplicates_but_reuse_identical_replays():
+    row = {"policy": "a", "outcomes": "-W", "win_steps": 100, "wins": 1, "errors": 0, "starts": 2}
+    attempts = {(7, "a"): ("-", 100), (9, "a"): ("W", 100)}
+    counted = [([7, 9], [row]), ([7, 9], [row])]
+    assert check.aperture_tallies(counted, attempts) == 4
+    attempts[9, "a"] = ("W", 98)
+    with pytest.raises(ValueError, match="aperture replay"):
+        check.aperture_tallies(counted, attempts)
+
+
+def test_opening_examples_only_use_the_eligible_subset_in_order():
+    plan = {"assessment": [97, 3, 5, 6, 8, 10]}
+    base = {"policies": {k: {"outcomes": "----W-"} for k in ("incumbent", "selected")}}
+    updated = {
+        "eligible": [3, 5, 6, 8],
+        "policies": {"incumbent": {"outcomes": "--WWW-"}, "selected": {"outcomes": "W-WW--"}},
+    }
+    items = {name: j for name, _, j, _, _ in movies.repairs(plan, base, updated)}
+    assert items == {
+        "opening-challenger-gain": 2,
+        "opening-challenger-miss": 1,
+        "opening-challenger-loss": 4,
+        "opening-prior-gain": 2,
+    }
+
+
+def test_hidden_opening_summary_reports_unexpected_changes_separately():
+    rows = [
+        {
+            "eligible": index > 0,
+            "a": "-",
+            "a_patched": "W" if index == 2 else "-",
+            "a_first_change": [3, None, 47][index],
+            "a_prefix_match": index > 0,
+            "a_identical": index == 1,
+        }
+        for index in range(3)
+    ]
+    assert publish.indicators(rows, "a") == {
+        "original": 0,
+        "repaired": 1,
+        "eligible_original": 0,
+        "eligible_repaired": 1,
+        "changed": 1,
+        "earliest": 47,
+        "prefix_mismatches": 1,
+        "outside_mismatches": 1,
+    }
+
+
+def test_projection_rounds_for_display_only_and_handles_no_depth():
+    empty = np.empty((0, 2))
+    hits = np.array([[-0.31, 123.04], [12.071, 126.08]])
+    example = trace.display([(1, empty, empty), (7, hits, empty)], None, [0.11, 0.02])
+    assert example["aim"] is None and example["radius"] == 23
+    assert example["frames"][0]["passing"] == []
+    assert example["frames"][1]["passing"] == [-3, 1230, 121, 1261]
+    assert hits[0, 0] == -0.31
+
+
+@pytest.mark.sim
+def test_observer_reproduces_older_hidden_opening_without_changing_actions(tmp_path):
+    spec = fit.Fit(2)
+    raw = fit.compile_policy(incumbent(), spec)
+    with closing(sim.make_env(sim.PEG, False)) as env:
+        from evaluator import sandbox
+
+        original = measure.Instrument(env, tmp_path)
+        episode = sandbox.run_candidate(original, raw, seed=37)
+        assert episode.outcome in ("success", "truncated")
+        observed = trace.Observed(env, tmp_path, replay=True)
+        observed.observer = trace.Readings(spec)
+        recording.replay(
+            observed,
+            rollout.Episode(**original.packet(episode)["episode"]),
+            sim.metadata(env, False),
+        )
+        result = observed.observer.packet()
+    assert result["frames"][0]["step"] == 1
+    assert result["frames"][-1]["step"] in fit.WINDOWS[spec.window]
+    logs.write(tmp_path / "rays.json", result)
+    assert logs.read(tmp_path / "rays.json") == result
