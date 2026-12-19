@@ -7,6 +7,7 @@ import pytest
 
 from joint import diagnose, movies, summary, view
 from joint.policy import START
+from joint.route import publish
 
 
 def attempt(actions):
@@ -112,3 +113,39 @@ def test_viewer_safely_embeds_model_text():
     assert rb"\u003c/script\u003e" in html
     assert b"__JOINT_STUDY__" not in html and b"fetch(" not in html
     assert Path(view.TEMPLATE).read_bytes().count(b"__JOINT_STUDY__") == 1
+
+
+def test_report_counts_the_branches_separately_even_for_repeated_controllers():
+    rule = [0, 1000, [1, 200, 3, 5], 3]
+    outcome = {
+        "features": [[1000, 200], [999, 201], [1001, 199], [1150, 220]],
+        "routed": [3, 5, 3, 3],
+        "adaptive": {"outcomes": "W-W-"},
+        "fixed": {"outcomes": "-WW-"},
+    }
+    a, b, c = publish.leaves(rule, outcome)
+    assert a["conditions"] == [[0, "<=", 1000], [1, "<=", 200]]
+    assert (a["program"], a["starts"], a["adaptive"], a["gains"], a["losses"]) == (3, 1, 1, 1, 0)
+    assert (b["program"], b["starts"], b["fixed"], b["gains"], b["losses"]) == (5, 1, 1, 0, 1)
+    assert (c["program"], c["starts"], c["adaptive"], c["gains"], c["losses"]) == (3, 2, 1, 0, 0)
+    outcome["routed"][1] = 3
+    with pytest.raises(ValueError, match="observed decision"):
+        publish.leaves(rule, outcome)
+    (single,) = publish.leaves(3, outcome)
+    assert single["conditions"] == [] and single["starts"] == 4
+    assert single["gains"] == single["losses"] == 1
+
+
+def test_selector_report_preserves_signed_tenths_and_the_original_layout():
+    assert publish.frame(10, 982, [2001, 398, -65, 110, 175, 1180, 148, -91]) == {
+        "layout": 10,
+        "seed": 982,
+        "length": 200.1,
+        "width": 39.8,
+        "pickup": -6.5,
+        "fixture": 11.0,
+        "turn": 17.5,
+        "travel": 118.0,
+        "height": 14.8,
+        "side": -9.1,
+    }
