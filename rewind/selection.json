@@ -1,0 +1,872 @@
+{
+  "stage": "search",
+  "previous": "695c043df162b9806c51fb837be728cb0fe13ee3120e003d3dc7abf5142820df",
+  "head": "a2d6d469d6e8416c7e286d516899580d5a68c8ab8618503b78c501b2db993957",
+  "layouts": {},
+  "executions": 1320,
+  "commands": 129828,
+  "interrupted": 0,
+  "rounded_resets": 1,
+  "worker_episode_seconds": 2998.6961481977487,
+  "timing": {
+    "active_s": 1037.6333419720177,
+    "running": false,
+    "partial": false
+  },
+  "data": {
+    "selected": 22,
+    "scores": [
+      {
+        "move": 0,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 1,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 2,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 3,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 4,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 5,
+        "wins": 3,
+        "parents": 2,
+        "commands_after_warning": 85
+      },
+      {
+        "move": 6,
+        "wins": 2,
+        "parents": 2,
+        "commands_after_warning": 28
+      },
+      {
+        "move": 7,
+        "wins": 5,
+        "parents": 4,
+        "commands_after_warning": 118
+      },
+      {
+        "move": 8,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 9,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 10,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 11,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 12,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 13,
+        "wins": 1,
+        "parents": 1,
+        "commands_after_warning": 21
+      },
+      {
+        "move": 14,
+        "wins": 5,
+        "parents": 3,
+        "commands_after_warning": 94
+      },
+      {
+        "move": 15,
+        "wins": 3,
+        "parents": 2,
+        "commands_after_warning": 95
+      },
+      {
+        "move": 16,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 17,
+        "wins": 9,
+        "parents": 6,
+        "commands_after_warning": 207
+      },
+      {
+        "move": 18,
+        "wins": 2,
+        "parents": 1,
+        "commands_after_warning": 22
+      },
+      {
+        "move": 19,
+        "wins": 3,
+        "parents": 1,
+        "commands_after_warning": 36
+      },
+      {
+        "move": 20,
+        "wins": 7,
+        "parents": 4,
+        "commands_after_warning": 137
+      },
+      {
+        "move": 21,
+        "wins": 1,
+        "parents": 1,
+        "commands_after_warning": 30
+      },
+      {
+        "move": 22,
+        "wins": 10,
+        "parents": 5,
+        "commands_after_warning": 168
+      },
+      {
+        "move": 23,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 24,
+        "wins": 3,
+        "parents": 2,
+        "commands_after_warning": 37
+      },
+      {
+        "move": 25,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 26,
+        "wins": 2,
+        "parents": 1,
+        "commands_after_warning": 45
+      },
+      {
+        "move": 27,
+        "wins": 4,
+        "parents": 3,
+        "commands_after_warning": 133
+      },
+      {
+        "move": 28,
+        "wins": 7,
+        "parents": 5,
+        "commands_after_warning": 100
+      },
+      {
+        "move": 29,
+        "wins": 6,
+        "parents": 5,
+        "commands_after_warning": 157
+      },
+      {
+        "move": 30,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      },
+      {
+        "move": 31,
+        "wins": 0,
+        "parents": 0,
+        "commands_after_warning": 0
+      }
+    ],
+    "cases": [
+      {
+        "parent": 1,
+        "scene": 129757379,
+        "trigger": 67,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 93.503968,
+        "best_mm": 7.228912,
+        "distinct": 32
+      },
+      {
+        "parent": 1,
+        "scene": 357303740,
+        "trigger": 68,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 73.692129,
+        "best_mm": 16.833827,
+        "distinct": 32
+      },
+      {
+        "parent": 1,
+        "scene": 366096858,
+        "trigger": 68,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 90.885626,
+        "best_mm": 65.513269,
+        "distinct": 32
+      },
+      {
+        "parent": 1,
+        "scene": 1626030268,
+        "trigger": 72,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 89.419306,
+        "best_mm": 6.75656,
+        "distinct": 32
+      },
+      {
+        "parent": 2,
+        "scene": 236246229,
+        "trigger": 56,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 95.088833,
+        "best_mm": 95.088833,
+        "distinct": 32
+      },
+      {
+        "parent": 2,
+        "scene": 319086487,
+        "trigger": 43,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 6,
+        "rescued": 1,
+        "winners": [
+          5,
+          6,
+          15,
+          17,
+          22,
+          28
+        ],
+        "original_mm": 97.140596,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 2,
+        "scene": 334221528,
+        "trigger": 59,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 3,
+        "rescued": 1,
+        "winners": [
+          5,
+          14,
+          20
+        ],
+        "original_mm": 91.230199,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 2,
+        "scene": 638499698,
+        "trigger": 42,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 6,
+        "rescued": 1,
+        "winners": [
+          7,
+          14,
+          17,
+          20,
+          22,
+          29
+        ],
+        "original_mm": 78.690246,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 3,
+        "scene": 707733892,
+        "trigger": 59,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 98.976733,
+        "best_mm": 94.899104,
+        "distinct": 32
+      },
+      {
+        "parent": 3,
+        "scene": 1067431022,
+        "trigger": 59,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 5,
+        "rescued": 1,
+        "winners": [
+          7,
+          17,
+          27,
+          28,
+          29
+        ],
+        "original_mm": 91.82869,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 3,
+        "scene": 1112152724,
+        "trigger": 59,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 1,
+        "rescued": 1,
+        "winners": [
+          5
+        ],
+        "original_mm": 95.553741,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 3,
+        "scene": 1197229499,
+        "trigger": 61,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 69.986448,
+        "best_mm": 14.351354,
+        "distinct": 32
+      },
+      {
+        "parent": 4,
+        "scene": 124653135,
+        "trigger": 48,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 5,
+        "rescued": 1,
+        "winners": [
+          14,
+          17,
+          20,
+          22,
+          29
+        ],
+        "original_mm": 99.916906,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 4,
+        "scene": 463959544,
+        "trigger": 46,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 2,
+        "rescued": 1,
+        "winners": [
+          22,
+          29
+        ],
+        "original_mm": 86.870775,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 4,
+        "scene": 502154099,
+        "trigger": 51,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 3,
+        "rescued": 1,
+        "winners": [
+          17,
+          24,
+          28
+        ],
+        "original_mm": 81.912682,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 4,
+        "scene": 1950161916,
+        "trigger": 46,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 107.407604,
+        "best_mm": 106.150061,
+        "distinct": 32
+      },
+      {
+        "parent": 5,
+        "scene": 460962537,
+        "trigger": 76,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 87.218866,
+        "best_mm": 52.656547,
+        "distinct": 32
+      },
+      {
+        "parent": 5,
+        "scene": 627919504,
+        "trigger": 75,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 100.080252,
+        "best_mm": 48.634634,
+        "distinct": 32
+      },
+      {
+        "parent": 5,
+        "scene": 1739170750,
+        "trigger": 77,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 72.479323,
+        "best_mm": 55.740461,
+        "distinct": 32
+      },
+      {
+        "parent": 5,
+        "scene": 2036957115,
+        "trigger": 75,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 102.08568,
+        "best_mm": 48.0119,
+        "distinct": 32
+      },
+      {
+        "parent": 6,
+        "scene": 131268724,
+        "trigger": 36,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 95.393738,
+        "best_mm": 11.522577,
+        "distinct": 32
+      },
+      {
+        "parent": 6,
+        "scene": 733286585,
+        "trigger": 48,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 109.438398,
+        "best_mm": 27.892694,
+        "distinct": 32
+      },
+      {
+        "parent": 6,
+        "scene": 1179003520,
+        "trigger": 47,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 77.40073,
+        "best_mm": 32.669336,
+        "distinct": 32
+      },
+      {
+        "parent": 6,
+        "scene": 2037057478,
+        "trigger": 45,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 99.747494,
+        "best_mm": 98.851845,
+        "distinct": 32
+      },
+      {
+        "parent": 7,
+        "scene": 157144730,
+        "trigger": 71,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 29.273674,
+        "best_mm": 23.291335,
+        "distinct": 32
+      },
+      {
+        "parent": 7,
+        "scene": 1071580621,
+        "trigger": 71,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 4,
+        "rescued": 1,
+        "winners": [
+          14,
+          17,
+          20,
+          22
+        ],
+        "original_mm": 79.377443,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 7,
+        "scene": 1821019354,
+        "trigger": 71,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 88.068829,
+        "best_mm": 86.726025,
+        "distinct": 32
+      },
+      {
+        "parent": 7,
+        "scene": 1846546444,
+        "trigger": 71,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 1,
+        "rescued": 1,
+        "winners": [
+          14
+        ],
+        "original_mm": 71.807311,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 8,
+        "scene": 649390878,
+        "trigger": 39,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 9,
+        "rescued": 1,
+        "winners": [
+          7,
+          18,
+          19,
+          20,
+          22,
+          24,
+          26,
+          27,
+          29
+        ],
+        "original_mm": 82.364262,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 8,
+        "scene": 830979906,
+        "trigger": 50,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 5,
+        "rescued": 1,
+        "winners": [
+          17,
+          19,
+          20,
+          22,
+          28
+        ],
+        "original_mm": 90.033085,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 8,
+        "scene": 915452601,
+        "trigger": 38,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 2,
+        "rescued": 1,
+        "winners": [
+          17,
+          22
+        ],
+        "original_mm": 94.690547,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 8,
+        "scene": 1492533372,
+        "trigger": 67,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 9,
+        "rescued": 1,
+        "winners": [
+          7,
+          13,
+          18,
+          19,
+          20,
+          21,
+          24,
+          26,
+          28
+        ],
+        "original_mm": 91.210232,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 9,
+        "scene": 146881325,
+        "trigger": 37,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 7,
+        "rescued": 1,
+        "winners": [
+          7,
+          15,
+          17,
+          22,
+          27,
+          28,
+          29
+        ],
+        "original_mm": 85.606054,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 9,
+        "scene": 1222836283,
+        "trigger": 39,
+        "straight": 0,
+        "center": 0,
+        "selected": 1,
+        "draw_wins": 5,
+        "rescued": 1,
+        "winners": [
+          6,
+          15,
+          22,
+          27,
+          28
+        ],
+        "original_mm": 98.885194,
+        "best_mm": 0.0,
+        "distinct": 32
+      },
+      {
+        "parent": 9,
+        "scene": 1235548230,
+        "trigger": 34,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 87.75133,
+        "best_mm": 83.5066,
+        "distinct": 32
+      },
+      {
+        "parent": 9,
+        "scene": 1583464259,
+        "trigger": 40,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 88.126109,
+        "best_mm": 76.03667,
+        "distinct": 32
+      },
+      {
+        "parent": 10,
+        "scene": 459747336,
+        "trigger": 66,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 85.167349,
+        "best_mm": 53.862572,
+        "distinct": 32
+      },
+      {
+        "parent": 10,
+        "scene": 1339067600,
+        "trigger": 67,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 79.949976,
+        "best_mm": 56.670339,
+        "distinct": 32
+      },
+      {
+        "parent": 10,
+        "scene": 1426174305,
+        "trigger": 66,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 90.542228,
+        "best_mm": 54.249287,
+        "distinct": 32
+      },
+      {
+        "parent": 10,
+        "scene": 1476304752,
+        "trigger": 66,
+        "straight": 0,
+        "center": 0,
+        "selected": 0,
+        "draw_wins": 0,
+        "rescued": 0,
+        "winners": [],
+        "original_mm": 66.713676,
+        "best_mm": 20.577178,
+        "distinct": 32
+      }
+    ],
+    "rescued": 16,
+    "controllers": 6,
+    "numerical": 16,
+    "numerical_controllers": 6,
+    "beyond_references": 16,
+    "total_wins": 73,
+    "single_uniform_numerical": 0.060833333333333336
+  },
+  "checksum": "50b8108a4fbccb79e6f318bfc87ad6680d2182eab3647ec337ec9762b3792abc"
+}
