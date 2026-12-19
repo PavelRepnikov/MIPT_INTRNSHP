@@ -46,6 +46,21 @@ These are the first examples in the [registered order](../PLAN.md#controls-and-v
 
 There was no example of an Open gain suppressed by the guard. The [playback index](videos/index.json) records this absence and includes the separate recordings, assigned sources and checksums for all three examples.
 
+## Why reaching the aperture was insufficient
+
+We [replayed the recorded commands](approach/summary.json) for all 1,167 original faults and 64 wins. The [distance measurement](../../recovery/GEOMETRY.md#measurement) uses the peg head's depth and lateral and vertical violations at the same instant. It uses private coordinates only after scoring.
+
+On every original exception the edit reproduced the complete original approach. Stopping both at the shorter duration left their minimum distances identical. Over the full repaired trajectories, 1,147 got closer and 20 tied. Median nearest distance was 372.95 mm for the original and 113.58 mm for the repair. Of the 57 repaired trajectories that reached the aperture, just two reached native depth. All 57 had a square fit. None of the 522 starts with neither estimate reached the aperture.
+
+| Layout | Result being explained | Closest gap | Command | Remaining violation |
+|---:|---|---:|---:|---|
+| 383 | Open lost an original win | 8.86 mm | 90 | Depth only |
+| 3,904 | Open lost an original win | 9.66 mm | 54 | Depth only |
+| 4,972 | Original raised an exception | 368.15 mm | 23 | All three axes |
+| 6,772 | Original raised an exception | 524.37 mm | 30 | All three axes |
+
+The guarded program reached zero on these four layouts. The [per-execution measurements](approach/episodes.csv.xz) include the first nearest step and axis violations. The replay deduplicated equal motions at each address and checked 156,903 commands in 2,414 recordings.
+
 ## Uncertainty for these fixed programs
 
 | Quantity | Open, 95% Wilson interval | Guarded, 95% Wilson interval |
