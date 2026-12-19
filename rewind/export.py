@@ -167,6 +167,32 @@ def gaps(root, rows):
     return paths, diagnostic
 
 
+def patience(diagnostics):
+    """Had a reduction in private gap been required by tick k, which successes survive?
+
+    This is an offline sensitivity analysis. No trial was stopped using this metric.
+    """
+    draws = [r for r in diagnostics if r["move"] in scoring.DRAWS]
+    original_hits = [r for r in draws if r["win"]]
+    d.require(all(r["first_closer"] for r in original_hits), "all hits close the gap")
+    rows = []
+    for k in range(1, 21):
+        kept = [r for r in draws if r["first_closer"] and r["first_closer"] <= k]
+        wins = [r for r in kept if r["win"]]
+        scores = Counter(r["move"] for r in wins)
+        rows.append(
+            {
+                "commands": k,
+                "trials_kept": len(kept),
+                "wins_kept": len(wins),
+                "wins_lost": len(original_hits) - len(wins),
+                "cases_retaining_win": len({(r["parent"], r["scene"]) for r in wins}),
+                "best_single_count": max(scores.values(), default=0),
+            }
+        )
+    return rows
+
+
 def development(root, out, search, branches, menu):
     _csv(out / "movements.csv", menu)
     cases = [{**r, "winners": " ".join(map(str, r["winners"]))} for r in search["cases"]]
@@ -176,6 +202,7 @@ def development(root, out, search, branches, menu):
     _json(out / "warnings.json", windows(root, cases))
     paths, diagnostic = gaps(root, branches)
     _csv(out / "distance_checks.csv", diagnostic)
+    _csv(out / "patience.csv", patience(diagnostic))
     with lzma.open(out / "distances.json.xz", "xb", preset=3) as f:
         f.write(json.dumps(paths, allow_nan=False, separators=(",", ":")).encode())
 
