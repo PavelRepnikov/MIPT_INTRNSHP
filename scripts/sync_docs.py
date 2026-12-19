@@ -43,6 +43,7 @@ SECTIONS = {
     "recovery": "Autonomous failure repair",
     "guard": "Branch-restricted repair",
     "rewind": "Recovery during insertion",
+    "joint": "Joint grasp and alignment",
     "references": "Literature",
 }
 TITLES = {

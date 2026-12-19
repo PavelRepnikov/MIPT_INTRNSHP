@@ -4,7 +4,7 @@
 
 The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
 
-[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Literature](#literature)
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Literature](#literature)
 
 ## Project guide
 
@@ -221,6 +221,10 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Can a stalled peg recover? · Rewind study](rewind/index.html) · `rewind/index.html`
 - [Can a Stalled Peg Insertion Recover?](rewind/rewind.pdf) · `rewind/rewind.pdf`
 - [Paper source](rewind/rewind.tex) · `rewind/rewind.tex`
+
+## Joint grasp and alignment
+
+- [Can joint search discover a better grasp and approach?](joint/PLAN.md) · `joint/PLAN.md`
 
 ## Literature
 
