@@ -31,10 +31,10 @@ def allowed(stage, name):
     )
 
 
-def identity(stage, _=None):
-    receipt = logs.read(d.RECEIPTS[stage])
+def identity(stage, _=None, *, study=d):
+    receipt = logs.read(study.RECEIPTS[stage])
     return {
-        "study": d.ID,
+        "study": study.ID,
         "stage": stage,
         "receipt": logs.digest(receipt),
         "executions": receipt["executions"],
@@ -58,8 +58,8 @@ def names(root, stage):
         yield name
 
 
-def pack(root, stage, directory=ARCHIVE):
-    runner.verify_stage(root, stage)
+def pack(root, stage, directory=ARCHIVE, *, study=d, audit=runner.verify_stage):
+    audit(root, stage)
     directory.mkdir(parents=True, exist_ok=True)
     index = f"{stage}.json"
     d.require(
@@ -79,15 +79,16 @@ def pack(root, stage, directory=ARCHIVE):
                 batch, size = [], 0
         if batch:
             bundle._write(root, stage, tmp, batch, parts)
-        logs.write(tmp / index, {**identity(stage), "parts": parts})
-        result = check(stage, tmp, against=root)
+        logs.write(tmp / index, {**identity(stage, study=study), "parts": parts})
+        result = check(stage, tmp, against=root, study=study)
         for name in [p["name"] for p in parts] + [index]:
             with (directory / name).open("xb") as file:
                 file.write((tmp / name).read_bytes())
     return result
 
 
-def check(stage, directory=ARCHIVE, *, out=None, against=None):
+def check(stage, directory=ARCHIVE, *, out=None, against=None, study=d):
+    d.require(stage in study.STAGES, "archive stage")
     index = directory / f"{stage}.json"
     d.require(
         not directory.is_symlink()
@@ -99,7 +100,7 @@ def check(stage, directory=ARCHIVE, *, out=None, against=None):
     parts = head.pop("parts")
     expected = [f"{stage}-{i + 1:03}.tar.xz" for i in range(len(parts))]
     d.require(
-        head == identity(stage)
+        head == identity(stage, study=study)
         and parts
         and [p["name"] for p in parts] == expected
         and set(expected) == {p.name for p in directory.glob(f"{stage}-*")},
@@ -121,35 +122,47 @@ def check(stage, directory=ARCHIVE, *, out=None, against=None):
     return bundle._totals(parts)
 
 
-def restore(dest, directory=ARCHIVE):
+def restore(dest, directory=ARCHIVE, *, study=d, audit=runner.verify_stage):
     if dest.exists() or dest.is_symlink():
         raise FileExistsError("Choose a fresh restoration directory")
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         folder = Path(tmp) / "journals"
-        for stage in d.STAGES:
-            check(stage, directory, out=folder)
-            runner.verify_stage(folder, stage, history=False)
+        for stage in study.STAGES:
+            check(stage, directory, out=folder, study=study)
+            audit(folder, stage, history=False)
         folder.rename(dest)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--route", action="store_true", help="use the independent strategy selection study"
+    )
     cli = parser.add_subparsers(dest="action", required=True)
     cli.add_parser("pack").add_argument("stage", choices=d.STAGES)
     verify = cli.add_parser("verify")
     verify.add_argument("--against", type=Path)
     verify.add_argument("--stage", choices=d.STAGES)
-    cli.add_parser("restore").add_argument("destination", type=Path, nargs="?", default=d.ROOT)
+    cli.add_parser("restore").add_argument("destination", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.action == "pack":
-        print(pack(d.ROOT, args.stage))
-    elif args.action == "verify":
-        for stage in (args.stage,) if args.stage else d.STAGES:
-            print(stage, check(stage, against=args.against))
+    if args.route:
+        from .route import design as study
+        from .route.run import verify_stage
     else:
-        restore(args.destination)
-        print("Restored and verified", args.destination)
+        study, verify_stage = d, runner.verify_stage
+    directory = study.HERE / "evidence"
+    if getattr(args, "stage", None) and args.stage not in study.STAGES:
+        parser.error("Choose a stage in the selected experiment")
+    if args.action == "pack":
+        print(pack(study.ROOT, args.stage, directory, study=study, audit=verify_stage))
+    elif args.action == "verify":
+        for stage in (args.stage,) if args.stage else study.STAGES:
+            print(stage, check(stage, directory, against=args.against, study=study))
+    else:
+        dest = args.destination or study.ROOT
+        restore(dest, directory, study=study, audit=verify_stage)
+        print("Restored and verified", dest)
 
 
 if __name__ == "__main__":
