@@ -1,0 +1,2671 @@
+{
+  "stages": {
+    "test": {
+      "executions_reserved": 34000,
+      "executions_completed": 34000,
+      "actions": 3311309,
+      "elapsed_s_sum": 46319.17994818627,
+      "comparisons": 34000,
+      "classifications": {
+        "exact": 34000
+      },
+      "native_changed": 0,
+      "unique_native_changed": 0,
+      "original_only_wins": 0,
+      "repeat_only_wins": 0,
+      "changed": {
+        "actions": 0,
+        "state_hashes": 0,
+        "milestones": 0,
+        "reset_sensor_hash": 0,
+        "outcome": 0
+      },
+      "timing": {
+        "active_s": 12584.346833167016,
+        "running": false,
+        "partial": false
+      },
+      "sha256": "2329731f19fab3b663c6a4c8dc23bca7de325de86af5ef98de54abd9fdd3c392"
+    },
+    "repairs": {
+      "executions_reserved": 1088,
+      "executions_completed": 1088,
+      "actions": 101031,
+      "elapsed_s_sum": 1493.138776237145,
+      "comparisons": 1112,
+      "classifications": {
+        "exact": 1112
+      },
+      "native_changed": 0,
+      "unique_native_changed": 0,
+      "original_only_wins": 0,
+      "repeat_only_wins": 0,
+      "changed": {
+        "actions": 0,
+        "state_hashes": 0,
+        "milestones": 0,
+        "reset_sensor_hash": 0,
+        "outcome": 0
+      },
+      "timing": {
+        "active_s": 409.77925192797557,
+        "running": false,
+        "partial": false
+      },
+      "sha256": "db2e400050ea086dea9906495f058a35e447f6afcd190fc6948247d7e3b8edc9"
+    },
+    "parents": {
+      "executions_reserved": 984,
+      "executions_completed": 984,
+      "actions": 92668,
+      "elapsed_s_sum": 1403.7182865404757,
+      "comparisons": 984,
+      "classifications": {
+        "exact": 984
+      },
+      "native_changed": 0,
+      "unique_native_changed": 0,
+      "original_only_wins": 0,
+      "repeat_only_wins": 0,
+      "changed": {
+        "actions": 0,
+        "state_hashes": 0,
+        "milestones": 0,
+        "reset_sensor_hash": 0,
+        "outcome": 0
+      },
+      "timing": {
+        "active_s": 385.57568911195267,
+        "running": false,
+        "partial": false
+      },
+      "sha256": "d65cf0f2ad807128005b1a4a5788689267c1333f2c05d78f568b469e7322cbea"
+    }
+  },
+  "diagnostics": {
+    "gates": {
+      "match": 139,
+      "unavailable": 29
+    },
+    "choices": {
+      "match": 42
+    }
+  },
+  "original_deployments_with_repeated_tests": {
+    "parents": 14,
+    "families": 8,
+    "layouts": 680,
+    "primary": "focused-open",
+    "draws": null,
+    "success": {
+      "focused-open": {
+        "first": "focused",
+        "second": "open",
+        "positions": 9520,
+        "difference": -1,
+        "effect_pp": -0.01050420168067227,
+        "lower_pp": -0.01050420168067227,
+        "upper_pp": -0.01050420168067227,
+        "positive": 0,
+        "ties": 13,
+        "negative": 1,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.012254901960784314
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": -1,
+              "effect_pp": -0.14705882352941177,
+              "contribution_pp": -0.01050420168067227,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.013368983957219251
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.014705882352941176
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            }
+          },
+          "equal_family_pp": -0.01838235294117647,
+          "largest_absolute_contribution": "main/202704",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": -1,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            }
+          ]
+        },
+        "randomization": {
+          "tail": 2,
+          "assignments": 2,
+          "p": 1.0
+        },
+        "observed_half_point": false
+      },
+      "post-open": {
+        "first": "post",
+        "second": "open",
+        "positions": 9520,
+        "difference": -1,
+        "effect_pp": -0.01050420168067227,
+        "lower_pp": -0.01050420168067227,
+        "upper_pp": -0.01050420168067227,
+        "positive": 0,
+        "ties": 13,
+        "negative": 1,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.012254901960784314
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": -1,
+              "effect_pp": -0.14705882352941177,
+              "contribution_pp": -0.01050420168067227,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.013368983957219251
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.014705882352941176
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -0.011312217194570135
+            }
+          },
+          "equal_family_pp": -0.01838235294117647,
+          "largest_absolute_contribution": "main/202704",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": -1,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -0.011312217194570135
+            }
+          ]
+        }
+      },
+      "wrapped-post": {
+        "first": "wrapped",
+        "second": "post",
+        "positions": 9520,
+        "difference": 0,
+        "effect_pp": 0.0,
+        "lower_pp": 0.0,
+        "upper_pp": 0.0,
+        "positive": 0,
+        "ties": 14,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            }
+          },
+          "equal_family_pp": 0.0,
+          "largest_absolute_contribution": "allocation/546583364",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            }
+          ]
+        }
+      },
+      "focused-wrapped": {
+        "first": "focused",
+        "second": "wrapped",
+        "positions": 9520,
+        "difference": 0,
+        "effect_pp": 0.0,
+        "lower_pp": 0.0,
+        "upper_pp": 0.0,
+        "positive": 0,
+        "ties": 14,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            }
+          },
+          "equal_family_pp": 0.0,
+          "largest_absolute_contribution": "allocation/546583364",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            }
+          ]
+        }
+      },
+      "open-parent": {
+        "first": "open",
+        "second": "parent",
+        "positions": 9520,
+        "difference": 1,
+        "effect_pp": 0.01050420168067227,
+        "lower_pp": 0.01050420168067227,
+        "upper_pp": 0.01050420168067227,
+        "positive": 1,
+        "ties": 13,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.011312217194570135
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.012254901960784314
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 1,
+              "effect_pp": 0.14705882352941177,
+              "contribution_pp": 0.01050420168067227,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.013368983957219251
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.011312217194570135
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.014705882352941176
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.011312217194570135
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.011312217194570135
+            }
+          },
+          "equal_family_pp": 0.01838235294117647,
+          "largest_absolute_contribution": "main/202704",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 1,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.011312217194570135
+            }
+          ]
+        }
+      },
+      "post-parent": {
+        "first": "post",
+        "second": "parent",
+        "positions": 9520,
+        "difference": 0,
+        "effect_pp": 0.0,
+        "lower_pp": 0.0,
+        "upper_pp": 0.0,
+        "positive": 0,
+        "ties": 14,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            }
+          },
+          "equal_family_pp": 0.0,
+          "largest_absolute_contribution": "allocation/546583364",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            }
+          ]
+        }
+      },
+      "wrapped-parent": {
+        "first": "wrapped",
+        "second": "parent",
+        "positions": 9520,
+        "difference": 0,
+        "effect_pp": 0.0,
+        "lower_pp": 0.0,
+        "upper_pp": 0.0,
+        "positive": 0,
+        "ties": 14,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            }
+          },
+          "equal_family_pp": 0.0,
+          "largest_absolute_contribution": "allocation/546583364",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            }
+          ]
+        }
+      },
+      "focused-parent": {
+        "first": "focused",
+        "second": "parent",
+        "positions": 9520,
+        "difference": 0,
+        "effect_pp": 0.0,
+        "lower_pp": 0.0,
+        "upper_pp": 0.0,
+        "positive": 0,
+        "ties": 14,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            }
+          },
+          "equal_family_pp": 0.0,
+          "largest_absolute_contribution": "allocation/546583364",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            }
+          ]
+        }
+      }
+    },
+    "faults": {
+      "focused-open": {
+        "first": "focused",
+        "second": "open",
+        "positions": 9520,
+        "difference": -122,
+        "effect_pp": -1.281512605042017,
+        "lower_pp": -1.281512605042017,
+        "upper_pp": -1.281512605042017,
+        "positive": 0,
+        "ties": 11,
+        "negative": 3,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": -28,
+              "effect_pp": -2.0588235294117645,
+              "contribution_pp": -0.29411764705882354,
+              "omitting_pp": -1.1519607843137254
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.6310160427807487
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": -94,
+              "effect_pp": -3.4558823529411766,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -0.4117647058823529
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            }
+          },
+          "equal_family_pp": -0.6893382352941176,
+          "largest_absolute_contribution": "recovery/201",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": -28,
+              "omitting_pp": -1.0633484162895928
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -0.8484162895927602
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -0.8484162895927602
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            }
+          ]
+        }
+      },
+      "post-open": {
+        "first": "post",
+        "second": "open",
+        "positions": 9520,
+        "difference": 0,
+        "effect_pp": 0.0,
+        "lower_pp": 0.0,
+        "upper_pp": 0.0,
+        "positive": 0,
+        "ties": 14,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            }
+          },
+          "equal_family_pp": 0.0,
+          "largest_absolute_contribution": "allocation/546583364",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            }
+          ]
+        }
+      },
+      "wrapped-post": {
+        "first": "wrapped",
+        "second": "post",
+        "positions": 9520,
+        "difference": 0,
+        "effect_pp": 0.0,
+        "lower_pp": 0.0,
+        "upper_pp": 0.0,
+        "positive": 0,
+        "ties": 14,
+        "negative": 0,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": 0.0
+            }
+          },
+          "equal_family_pp": 0.0,
+          "largest_absolute_contribution": "allocation/546583364",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": 0.0
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": 0.0
+            }
+          ]
+        }
+      },
+      "focused-wrapped": {
+        "first": "focused",
+        "second": "wrapped",
+        "positions": 9520,
+        "difference": -122,
+        "effect_pp": -1.281512605042017,
+        "lower_pp": -1.281512605042017,
+        "upper_pp": -1.281512605042017,
+        "positive": 0,
+        "ties": 11,
+        "negative": 3,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": -28,
+              "effect_pp": -2.0588235294117645,
+              "contribution_pp": -0.29411764705882354,
+              "omitting_pp": -1.1519607843137254
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.6310160427807487
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": -94,
+              "effect_pp": -3.4558823529411766,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -0.4117647058823529
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": 0,
+              "effect_pp": 0.0,
+              "contribution_pp": 0.0,
+              "omitting_pp": -1.3800904977375565
+            }
+          },
+          "equal_family_pp": -0.6893382352941176,
+          "largest_absolute_contribution": "recovery/201",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": -28,
+              "omitting_pp": -1.0633484162895928
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -0.8484162895927602
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -0.8484162895927602
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -1.3800904977375565
+            }
+          ]
+        }
+      },
+      "open-parent": {
+        "first": "open",
+        "second": "parent",
+        "positions": 9520,
+        "difference": -579,
+        "effect_pp": -6.081932773109243,
+        "lower_pp": -6.081932773109243,
+        "upper_pp": -6.081932773109243,
+        "positive": 0,
+        "ties": 3,
+        "negative": 11,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": -43,
+              "effect_pp": -6.323529411764706,
+              "contribution_pp": -0.45168067226890757,
+              "omitting_pp": -6.0633484162895925
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": -28,
+              "effect_pp": -2.0588235294117645,
+              "contribution_pp": -0.29411764705882354,
+              "omitting_pp": -6.752450980392157
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": -98,
+              "effect_pp": -14.411764705882353,
+              "contribution_pp": -1.0294117647058822,
+              "omitting_pp": -5.4411764705882355
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": -141,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -1.48109243697479,
+              "omitting_pp": -5.855614973262032
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": -94,
+              "effect_pp": -13.823529411764707,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -5.486425339366516
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": -94,
+              "effect_pp": -3.4558823529411766,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -7.132352941176471
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": -47,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -0.49369747899159666,
+              "omitting_pp": -6.018099547511312
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": -34,
+              "effect_pp": -5.0,
+              "contribution_pp": -0.35714285714285715,
+              "omitting_pp": -6.165158371040724
+            }
+          },
+          "equal_family_pp": -7.362132352941177,
+          "largest_absolute_contribution": "main/202717",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": -28,
+              "omitting_pp": -6.233031674208145
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": -94,
+              "omitting_pp": -5.486425339366516
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": -34,
+              "omitting_pp": -6.165158371040724
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": -98,
+              "omitting_pp": -5.4411764705882355
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": -43,
+              "omitting_pp": -6.0633484162895925
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            }
+          ]
+        }
+      },
+      "post-parent": {
+        "first": "post",
+        "second": "parent",
+        "positions": 9520,
+        "difference": -579,
+        "effect_pp": -6.081932773109243,
+        "lower_pp": -6.081932773109243,
+        "upper_pp": -6.081932773109243,
+        "positive": 0,
+        "ties": 3,
+        "negative": 11,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": -43,
+              "effect_pp": -6.323529411764706,
+              "contribution_pp": -0.45168067226890757,
+              "omitting_pp": -6.0633484162895925
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": -28,
+              "effect_pp": -2.0588235294117645,
+              "contribution_pp": -0.29411764705882354,
+              "omitting_pp": -6.752450980392157
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": -98,
+              "effect_pp": -14.411764705882353,
+              "contribution_pp": -1.0294117647058822,
+              "omitting_pp": -5.4411764705882355
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": -141,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -1.48109243697479,
+              "omitting_pp": -5.855614973262032
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": -94,
+              "effect_pp": -13.823529411764707,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -5.486425339366516
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": -94,
+              "effect_pp": -3.4558823529411766,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -7.132352941176471
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": -47,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -0.49369747899159666,
+              "omitting_pp": -6.018099547511312
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": -34,
+              "effect_pp": -5.0,
+              "contribution_pp": -0.35714285714285715,
+              "omitting_pp": -6.165158371040724
+            }
+          },
+          "equal_family_pp": -7.362132352941177,
+          "largest_absolute_contribution": "main/202717",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": -28,
+              "omitting_pp": -6.233031674208145
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": -94,
+              "omitting_pp": -5.486425339366516
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": -34,
+              "omitting_pp": -6.165158371040724
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": -98,
+              "omitting_pp": -5.4411764705882355
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": -43,
+              "omitting_pp": -6.0633484162895925
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            }
+          ]
+        }
+      },
+      "wrapped-parent": {
+        "first": "wrapped",
+        "second": "parent",
+        "positions": 9520,
+        "difference": -579,
+        "effect_pp": -6.081932773109243,
+        "lower_pp": -6.081932773109243,
+        "upper_pp": -6.081932773109243,
+        "positive": 0,
+        "ties": 3,
+        "negative": 11,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": -43,
+              "effect_pp": -6.323529411764706,
+              "contribution_pp": -0.45168067226890757,
+              "omitting_pp": -6.0633484162895925
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": -28,
+              "effect_pp": -2.0588235294117645,
+              "contribution_pp": -0.29411764705882354,
+              "omitting_pp": -6.752450980392157
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": -98,
+              "effect_pp": -14.411764705882353,
+              "contribution_pp": -1.0294117647058822,
+              "omitting_pp": -5.4411764705882355
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": -141,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -1.48109243697479,
+              "omitting_pp": -5.855614973262032
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": -94,
+              "effect_pp": -13.823529411764707,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -5.486425339366516
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": -94,
+              "effect_pp": -3.4558823529411766,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -7.132352941176471
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": -47,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -0.49369747899159666,
+              "omitting_pp": -6.018099547511312
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": -34,
+              "effect_pp": -5.0,
+              "contribution_pp": -0.35714285714285715,
+              "omitting_pp": -6.165158371040724
+            }
+          },
+          "equal_family_pp": -7.362132352941177,
+          "largest_absolute_contribution": "main/202717",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": -28,
+              "omitting_pp": -6.233031674208145
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": -94,
+              "omitting_pp": -5.486425339366516
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": -34,
+              "omitting_pp": -6.165158371040724
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": -98,
+              "omitting_pp": -5.4411764705882355
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": -43,
+              "omitting_pp": -6.0633484162895925
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": 0,
+              "omitting_pp": -6.549773755656108
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -6.018099547511312
+            }
+          ]
+        }
+      },
+      "focused-parent": {
+        "first": "focused",
+        "second": "parent",
+        "positions": 9520,
+        "difference": -701,
+        "effect_pp": -7.36344537815126,
+        "lower_pp": -7.36344537815126,
+        "upper_pp": -7.36344537815126,
+        "positive": 0,
+        "ties": 0,
+        "negative": 14,
+        "sensitivity": {
+          "families": {
+            "allocation/546583364": {
+              "parents": 1,
+              "difference": -43,
+              "effect_pp": -6.323529411764706,
+              "contribution_pp": -0.45168067226890757,
+              "omitting_pp": -7.4434389140271495
+            },
+            "allocation/706304798": {
+              "parents": 2,
+              "difference": -56,
+              "effect_pp": -4.117647058823529,
+              "contribution_pp": -0.5882352941176471,
+              "omitting_pp": -7.904411764705882
+            },
+            "main/202704": {
+              "parents": 1,
+              "difference": -98,
+              "effect_pp": -14.411764705882353,
+              "contribution_pp": -1.0294117647058822,
+              "omitting_pp": -6.821266968325792
+            },
+            "main/202717": {
+              "parents": 3,
+              "difference": -141,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -1.48109243697479,
+              "omitting_pp": -7.4866310160427805
+            },
+            "main/202730": {
+              "parents": 1,
+              "difference": -94,
+              "effect_pp": -13.823529411764707,
+              "contribution_pp": -0.9873949579831933,
+              "omitting_pp": -6.866515837104072
+            },
+            "recovery/201": {
+              "parents": 4,
+              "difference": -188,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -1.9747899159663866,
+              "omitting_pp": -7.544117647058823
+            },
+            "recovery/56": {
+              "parents": 1,
+              "difference": -47,
+              "effect_pp": -6.911764705882353,
+              "contribution_pp": -0.49369747899159666,
+              "omitting_pp": -7.398190045248869
+            },
+            "wrist/1328193663": {
+              "parents": 1,
+              "difference": -34,
+              "effect_pp": -5.0,
+              "contribution_pp": -0.35714285714285715,
+              "omitting_pp": -7.54524886877828
+            }
+          },
+          "equal_family_pp": -8.051470588235293,
+          "largest_absolute_contribution": "recovery/201",
+          "parents": [
+            {
+              "slot": 74,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            },
+            {
+              "slot": 50,
+              "family": "recovery/56",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            },
+            {
+              "slot": 122,
+              "family": "allocation/706304798",
+              "difference": -28,
+              "omitting_pp": -7.613122171945701
+            },
+            {
+              "slot": 31,
+              "family": "main/202730",
+              "difference": -94,
+              "omitting_pp": -6.866515837104072
+            },
+            {
+              "slot": 117,
+              "family": "allocation/706304798",
+              "difference": -28,
+              "omitting_pp": -7.613122171945701
+            },
+            {
+              "slot": 22,
+              "family": "wrist/1328193663",
+              "difference": -34,
+              "omitting_pp": -7.54524886877828
+            },
+            {
+              "slot": 21,
+              "family": "main/202704",
+              "difference": -98,
+              "omitting_pp": -6.821266968325792
+            },
+            {
+              "slot": 93,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            },
+            {
+              "slot": 90,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            },
+            {
+              "slot": 68,
+              "family": "allocation/546583364",
+              "difference": -43,
+              "omitting_pp": -7.4434389140271495
+            },
+            {
+              "slot": 72,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            },
+            {
+              "slot": 76,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            },
+            {
+              "slot": 54,
+              "family": "main/202717",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            },
+            {
+              "slot": 114,
+              "family": "recovery/201",
+              "difference": -47,
+              "omitting_pp": -7.398190045248869
+            }
+          ]
+        }
+      }
+    }
+  }
+}

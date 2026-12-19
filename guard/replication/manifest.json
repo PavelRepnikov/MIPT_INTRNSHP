@@ -1,0 +1,22 @@
+{
+  "study": "peg-guard-v1",
+  "registration": "f21edec30a906f9ed51b772371cee0d80936ee2baf87521d4cffa1a7646a2a66",
+  "receipts": {
+    "survey": "7f5a8aa5b63f5b33715d2f4ed81740de373f7c4eb5eb4566bbc60ca47ecaae68",
+    "parents": "4a50d35f76613037c00bafdd0fc1ada967fe6e4b155d67b76bf680d368b3b252",
+    "repairs": "01ea2ed3287f665b53a7b1a5be31ccbd9e9f97ad05fba78663d6d3783de76ed4",
+    "test": "052466d59a26d5b0c6a4f69a458f4dcfedd8dac5b510cfd4394efe3f8192840c"
+  },
+  "implementation": {
+    "recovery/replay.py": "b4afd86451278ee47f0649e31858d57f7c87c682ba973dd7b084c74be9d1b4d2",
+    "recovery/observations.py": "0f36f9bd4dbf3b271d26bcf0b91c7a1ed34788f94c939cd3e9ebc99dfa8df0a2",
+    "wrist/repeat.py": "b306e0ae343fe832fca9c57f93f9a76123f805b473cead191d9e265510ec813b",
+    "wrist/reproduce.py": "76543dbd66cb5b610e81325a6d0c686ba0da7917c7ca35b65fba88892b5fa493",
+    "report/repeatability.py": "c4b23e4572168e40942d3bff08816e4efb1de586f69cdaeb7b1fc0c4020bd366",
+    "report/replay.py": "556a77ed17df773ccda4b111392a3c4c1e3d8b98222f7c2d5ad6f79ffc254f26",
+    "guard/observations.py": "2f0e89aa1af328707ac8e48b1eca3150885d3505f9ddd3412ca52a25de2a5312",
+    "guard/replay.py": "6f51ad1f7c9d05e109ccb89174492993bfb820303f61920d947d3120ce885dd4"
+  },
+  "workers": 4,
+  "checksum": "0e8da692a0430e8c6dc87372c4b5532a66b3b4e93a7095f7cbf8824cbb8cb8ff"
+}
