@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from guard import planning, protocol, replay
+from guard import planning, protocol, replay, review
 from guard.case import design
 from guard.observations import Study
 from guard.scoring import GAP, WIN
@@ -23,6 +23,7 @@ def test_repetition_scope_and_recomputed_fixed_counts():
         )
     }
     counts = replay.estimates(study, data)["paired_outcomes"]
+    assert review.repeat_results(None, data) == {"paired_outcomes": counts}
     assert counts["open"] == {"paired": 2, "wins": 1, "faults": 0, "converted": 1, "lost": 1}
     assert counts["guard"] == {"paired": 3, "wins": 2, "faults": 0, "converted": 1, "lost": 0}
 
@@ -46,16 +47,18 @@ def test_repetition_of_candidate_gates_cannot_override_actual_deployment():
         "gates": {"match": 3, "unavailable": 9},
         "choices": {"match": 3},
     }
+    assert review.diagnostics([row], repeated) == replay.decisions(study, repeated)
     repeated["repairs"][47, "open1"] = before
     repeated["repairs"][47, "wrapped1"] = [GAP] * 8
     assert replay.decisions(study, repeated) == {
         "gates": {"match": 1, "unverified": 1, "unavailable": 9, "changed": 1},
         "choices": {"match": 1, "unverified": 1, "changed": 1},
     }
+    assert review.diagnostics([row], repeated) == replay.decisions(study, repeated)
     assert row["choices"] == {"open": 1, "wrapped": 1, "focused": 1}
 
 
-def test_shared_policy_has_one_outcome_per_layout(tmp_path):
+def test_shared_policy_has_one_outcome_per_layout(tmp_path, monkeypatch):
     study = Study.__new__(Study)
     entries = dict.fromkeys(planning.LABELS, "draft")
     entries["open"] = "proposal"
@@ -90,6 +93,22 @@ def test_shared_policy_has_one_outcome_per_layout(tmp_path):
     assert fresh["parent"] == fresh["post"] == [WIN, GAP]
     assert fresh["open"] == [WIN, WIN]
     assert study.blocks()[0]["outcomes"] == original
+    # The reviewer can reconstruct this result without simulator imports or journals.
+    records = {
+        "deployment.json": {"data": {"decisions": [], "assignments": [group]}},
+        "catalogue.json": {"parents": [{"slot": 1, "family": "source/2"}]},
+    }
+    monkeypatch.setattr(review, "read", lambda path: records[path.name])
+    repeated = {
+        "test": {(1, "policy0"): [WIN, WIN], (1, "policy1"): [WIN, GAP]},
+        "parents": {},
+    }
+    result = review.repeat_results(tmp_path, repeated)["original_deployments_with_repeated_tests"]
+    primary = result["success"]["focused-open"]
+    assert primary["difference"] == -1
+    assert (primary["lower_pp"], primary["upper_pp"]) == (-50, 0)
+    shared = result["success"]["wrapped-post"]
+    assert shared["lower_pp"] == shared["upper_pp"] == 0
     group["programs"].append({"name": "policy1", "policy": "draft"})
     with pytest.raises(ValueError, match="shared policy"):
         study.blocks()

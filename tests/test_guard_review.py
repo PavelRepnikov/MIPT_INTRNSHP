@@ -117,3 +117,77 @@ def test_missing_repetition_remains_unknown():
     row["native_changed"] = "False"
     with pytest.raises(ValueError, match="missing repetition"):
         review.check_change(row)
+
+
+def test_repeated_source_charges_one_execution_but_rechecks_both_uses(tmp_path, monkeypatch):
+    stage, task = "repairs", review.check.SIMULATOR
+    key = review.digest([stage, task, "program", 33])
+    original = {
+        "slot": "4",
+        "index": "1",
+        "scene": "33",
+        "policy": "program",
+        "steps": "12",
+        "outcome": "success",
+        "record": "episode",
+    }
+    names = ("open1", "open2")
+    records = [{**original, "role": name} for name in names]
+    monkeypatch.setattr(review.check, "table", lambda _: records)
+    packet = {
+        "original": "episode",
+        "capture": {"rounded_channels": 1},
+        "clock": {"elapsed_s": 0.3},
+    }
+    monkeypatch.setattr(review, "compressed", lambda _: {key: packet})
+    monkeypatch.setattr(review, "read", lambda _: {"running": False, "active_s": 0.5})
+    monkeypatch.setattr(review.check, "sha", lambda _: "sha")
+    one = {
+        "key": key,
+        "policy": "program",
+        "scene": "33",
+        "first": "True",
+        "original_identity": "physical",
+        "fresh_identity": "physical",
+        "classification": "exact",
+        "before": "success",
+        "after": "success",
+        "before_steps": "12",
+        "after_steps": "12",
+        "native_changed": "False",
+        "rounded_channels": "1",
+        "elapsed_s": "0.3",
+        **{f + "_changed": "False" for f in review.FIELDS},
+    }
+    rows = [{**one, "original": f"{stage}/{task}/0004/{name}/33.json"} for name in names]
+    rows[1].update(first="False", elapsed_s="")
+    summary = {
+        "executions_reserved": 1,
+        "executions_completed": 1,
+        "actions": 12,
+        "elapsed_s_sum": 0.3,
+        "comparisons": 2,
+        "native_changed": 0,
+        "unique_native_changed": 0,
+        "original_only_wins": 0,
+        "repeat_only_wins": 0,
+        "changed": dict.fromkeys(review.FIELDS, 0),
+        "classifications": {"exact": 2},
+        "sha256": "sha",
+        "timing": review.read(None),
+    }
+
+    def check():
+        return review.verify_stage(tmp_path, tmp_path, stage, summary, rows)
+
+    assert check() == {(4, name): ["success"] for name in names}
+    rows[1]["elapsed_s"] = "0.3"
+    with pytest.raises(ValueError, match="duplicate execution time"):
+        check()
+    rows[1].update(elapsed_s="", rounded_channels="0")
+    with pytest.raises(ValueError, match="repeat consistency"):
+        check()
+    rows[1]["rounded_channels"] = "1"
+    summary["original_only_wins"] = 1
+    with pytest.raises(ValueError, match="repetition counts"):
+        check()

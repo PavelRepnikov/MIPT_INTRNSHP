@@ -17,9 +17,10 @@ With NumPy installed, include the two computations of the crossed intervals.
 
 These commands check the file inventory, source and prompt comparisons,
 diagnostic selection, assigned test cases, matched outcomes, exact test,
-motion summaries, playback index and independent repetition counts. They
-check the two experiments for overlap in the reserved seeds, realized
-layout hashes and fixed program family. No model key, simulator, network
+motion summaries and playback index. They use the repeated outcomes to
+verify eligibility, round choices and scores under the original deployment.
+The checks also look for overlap in reserved seeds, physical layouts
+and the family of the fixed program. No model key, simulator, network
 or GPU is needed. The generated programs and reply strings are untrusted
 evidence. The checks read them only as data.
 

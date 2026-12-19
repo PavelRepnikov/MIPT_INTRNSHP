@@ -4,7 +4,7 @@ Start in the repository root. Read the [plan](PLAN.md), [population correction](
 
 ## Review both experiments at once
 
-In a full checkout or after unpacking the compact ZIP, run `python3 -I -S guard/review.py` with Python 3.12. This covers the compact checks, geometry, video checksums and independent repetition counts. With NumPy available, use `python3 -I guard/review.py --intervals`. The [review guide](REVIEW.txt) explains the included files and what requires the complete repository.
+In a full checkout or after unpacking the compact ZIP, run `python3 -I -S guard/review.py` with Python 3.12. This covers the compact checks, geometry and video checksums. The checker uses the four-worker repetitions to reconstruct proposal eligibility, round choices and the fixed-case transitions. It scores the repeated assessment under the original deployment, even if a repeated choice were to differ. With NumPy available, use `python3 -I guard/review.py --intervals`. The [review guide](REVIEW.txt) explains the included files and what requires the complete repository.
 
 With the project environment installed, use `uv run --locked --offline python -m guard.release --full` in the checkout to restore missing journals and perform the full audit below. The same command without `--full` checks the compact tables and Git registrations. Add `--review-zip runs/branch-review.zip` to create a new archive from a clean checkout.
 
@@ -97,6 +97,22 @@ done
 ```
 
 Choose an unused output path for the new comparison. Read the resulting `summary.json` and `comparisons.csv` for the match rates and any differing cases. Omitting `--output` from `verify` checks the published `replication` directory instead. The simulator must reproduce the registered reset configuration. The delivered public observations are exactly the saved bytes, after checking the new physical reset and restricting RGB deviations to at most eight channels by one level. No rounding is allowed in depth, joints or calibration.
+
+## Rebuild the viewer and paper
+
+Restore the two journals first so the builder can read the original reset images. The [interactive viewer](view.py) embeds the tables, code, camera frames and prompt comparisons. Keep the two relative video folders beside the published page, at `videos/` and `case/videos/`. Open the published `guard/index.html` directly. A copy built under `runs/` needs these same relative assets for movie playback. The verifier checks the original page byte for byte.
+
+```sh
+uv run --locked --offline python -m guard.view --verify
+uv run --locked --offline python -m guard.view --output runs/branch-copy.html
+```
+
+The paper builder uses the project plotting dependencies and Tectonic 0.17. Set `STYLE` to a local copy of the [ICML 2025 archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip). The installer checks its pinned SHA-256. Tectonic may need network access to fill its own cache on first use. Matching the published bytes requires the same fonts, TeX bundle and tools. The first command checks the PDF and plots, and the second writes new files to unused paths.
+
+```sh
+uv run --locked --offline python -m guard.paper --style "$STYLE" --check
+uv run --locked --offline python -m guard.paper --style "$STYLE" --out runs/branch-copy.pdf --plots runs/branch-plots
+```
 
 ## How collection was separated from verification
 
