@@ -32,8 +32,7 @@ def read(blob):
     return item
 
 
-def archive(stage, receipt):
-    folder = HERE / "evidence"
+def archive(stage, receipt, folder=HERE / "evidence"):
     manifest = read((folder / f"{stage}.json").read_bytes())
     require(
         manifest["receipt"] == digest(receipt) and manifest["stage"] == stage, "archive binding"
@@ -106,14 +105,14 @@ def outcome(r, scene):
     return mark, steps
 
 
-def records(stage, receipt):
+def records(stage, receipt, folder=HERE / "evidence", *, signatures=None, frames=None):
     attempts = {}
     resets = {}
     starts = {}
     calls = set()
     spent = 0
     timed = False
-    for name, raw in archive(stage, receipt):
+    for name, raw in archive(stage, receipt, folder):
         if name.endswith(".bin"):
             require(sha256(raw[32:]).digest() == raw[:32], "frame digest")
             scene = int(Path(name).stem)
@@ -161,6 +160,10 @@ def records(stage, receipt):
         expected = (physical, ep["reset_sensor_hash"])
         require(resets.setdefault(scene, expected) == expected, "matched initial state")
         attempts[scene, program] = outcome(result, scene)
+        if signatures is not None:
+            signatures[scene, program] = digest(
+                {k: v for k, v in ep.items() if k not in ("elapsed_s", "policy_s")}
+            )
         spent += item["interruptions"]
     require(starts == resets and len(resets) == len(receipt["layouts"]), "all matched starts")
     require(calls == set(receipt["calls"]) and timed, "all metadata")
@@ -171,6 +174,8 @@ def records(stage, receipt):
         and sum(mark == "E" for mark, _ in attempts.values()) == receipt["errors"],
         "execution totals",
     )
+    if frames is not None:
+        frames.update(starts)
     return attempts
 
 
@@ -214,8 +219,8 @@ def paired(pairs, expected):
     )
 
 
-def check_stage(stage, plan, receipt, earlier, raw):
-    runs = records(stage, receipt) if raw else None
+def check_stage(stage, plan, receipt, earlier, raw, frames=None):
+    runs = records(stage, receipt, frames=frames) if raw else None
     used = set()
     assignments = 0
 
@@ -332,18 +337,170 @@ def check_stage(stage, plan, receipt, earlier, raw):
         require(set(runs) == used, "complete journal")
 
 
+def follow(tree, features):
+    for _ in range(2):
+        if type(tree) is int:
+            break
+        j, threshold, left, right = tree
+        require(type(j) is int and 0 <= j < 8 and type(threshold) is int, "tree split")
+        tree = left if features[j] <= threshold else right
+    require(type(tree) is int and 0 <= tree < 10, "tree leaf")
+    return tree
+
+
+def route_check(earlier, layouts, primary_frames, raw):
+    folder = HERE / "route"
+    archive_dir = folder / "evidence"
+    lock = read((folder / "registration.json").read_bytes())
+    for name, value in lock["inputs"].items():
+        require(sha256((HERE.parent / name).read_bytes()).hexdigest() == value, name)
+    prior = read((HERE / "refine.json").read_bytes())
+    main_test = read((HERE / "assessment.json").read_bytes())
+    training = read((folder / "selection.json").read_bytes())
+    test = read((folder / "assessment.json").read_bytes())
+    require(
+        lock["refinement"] == digest(prior)
+        and training["previous"] == digest(lock)
+        and test["previous"] == digest([digest(training), digest(main_test)]),
+        "routing order",
+    )
+    require(
+        (training["assignments"], test["assignments"]) == (2560, 1536)
+        and not training["calls"]
+        and not test["calls"],
+        "additional budget",
+    )
+    require(
+        len(set(training["layouts"].values())) == 256
+        and layouts.isdisjoint(training["layouts"].values())
+        and test["layouts"] == main_test["layouts"],
+        "extra calibration and shared test",
+    )
+    data = training["data"]
+    selection = data["selection"]
+    library = [r["policy"] for r in earlier["refine"]["confirm"]]
+    require(
+        library == [r["policy"] for r in lock["library"]] == [r["policy"] for r in data["programs"]]
+        and len(set(library)) == 10,
+        "confirmation library",
+    )
+    seeds = lock["plan"]["groups"][0]["screen"]
+    train_runs = records("search", training, archive_dir) if raw else {}
+    for program, results in zip(library, data["programs"], strict=True):
+        require(
+            len(results["outcomes"]) == len(seeds) == 256
+            and results["outcomes"].count("W") == results["wins"]
+            and results["outcomes"].count("E") == results["errors"],
+            "calibration results",
+        )
+        if raw:
+            scores = [train_runs[s, program] for s in seeds]
+            require(
+                "".join(m for m, n in scores) == results["outcomes"]
+                and sum(n for m, n in scores if m == "W") == results["win_steps"],
+                "calibration recount",
+            )
+    require(len(train_runs) == (2560 if raw else 0), "training coverage")
+
+    def score(i):
+        r = data["programs"][i]
+        return -r["wins"], r["errors"], r["win_steps"], i
+
+    require(selection["fixed"] == min(range(10), key=score), "best constant")
+    for item in selection["candidates"]:
+        for split in ("held", "fit"):
+            labels = [
+                follow(item["tree"] if split == "fit" else item["folds"][i % 4], x)
+                for i, x in enumerate(data["features"])
+            ]
+            result = "".join(data["programs"][j]["outcomes"][i] for i, j in enumerate(labels))
+            require(
+                len(result) == 256
+                and result.count("W") == item[split]["wins"]
+                and result.count("E") == item[split]["errors"],
+                "fitted and cross-validated outcomes",
+            )
+            if raw:
+                require(
+                    sum(
+                        train_runs[s, library[j]][1]
+                        for i, (s, j) in enumerate(zip(seeds, labels, strict=True))
+                        if result[i] == "W"
+                    )
+                    == item[split]["win_steps"],
+                    "winning commands",
+                )
+
+    def rank(row):
+        t = row["held"]
+        return -t["wins"], t["errors"], t["win_steps"], row["depth"]
+
+    best_rule = min(selection["candidates"][1:], key=rank)
+    require(
+        (selection["tree"], selection["depth"]) == (best_rule["tree"], best_rule["depth"]),
+        "chosen depth",
+    )
+    measured = test["data"]
+    labels = [follow(selection["tree"], x) for x in measured["features"]]
+    require(labels == measured["routed"] and len(labels) == 512, "all decisions")
+    fixed = measured["fixed"]
+    adaptive = measured["adaptive"]
+    require(
+        fixed["policy"] == data["reference"] == library[selection["fixed"]]
+        and adaptive["policy"] == data["adaptive"],
+        "frozen controllers",
+    )
+    for k, r in (
+        ("fixed", fixed),
+        ("prior", earlier["assessment"]["policies"]["incumbent"]),
+        ("challenger", earlier["assessment"]["policies"]["selected"]),
+    ):
+        paired([(adaptive, r)], measured["comparisons"][k])
+    if raw:
+        hashes, frames = {}, {}
+        attempts = records("assessment", test, archive_dir, signatures=hashes, frames=frames)
+        require(frames == primary_frames, "identical main and routing reset bytes")
+        mismatched = []
+        used = set()
+        direct = []
+        for i, s in enumerate(lock["plan"]["assessment"]):
+            leaf = library[labels[i]]
+            for r in (adaptive, fixed):
+                key = s, r["policy"]
+                used.add(key)
+                require(attempts[key][0] == r["outcomes"][i], "selector test")
+            used.add((s, leaf))
+            direct.append(attempts[s, leaf][0])
+            if hashes[s, leaf] != hashes[s, adaptive["policy"]]:
+                mismatched.append(s)
+        require(
+            used == set(attempts)
+            and mismatched == measured["mismatched"]
+            and direct.count("W") == measured["direct_wins"]
+            and direct.count("E") == measured["direct_errors"],
+            "direct strategy replay",
+        )
+    print(
+        f"conditional choice · {adaptive['wins']}/512 · fixed {fixed['wins']}/512 · {len(measured['mismatched'])} mismatches"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", choices=STAGES, default="assessment")
+    parser.add_argument("--route", action="store_true", help="also check the camera selector")
     parser.add_argument(
         "--raw", action="store_true", help="also recount all archived commands and native successes"
     )
     args = parser.parse_args()
+    if args.route and args.through != "assessment":
+        parser.error("--route requires the complete primary study")
     lock = read((HERE / "registration.json").read_bytes())
     for name, expected in lock["inputs"].items():
         require(sha256((HERE.parent / name).read_bytes()).hexdigest() == expected, name)
     prior = digest(lock)
     earlier = {}
+    frames = {}
     layouts = set()
     for stage, total in zip(STAGES, (0, 12000, 2272, 9472), strict=True):
         receipt = read((HERE / f"{stage}.json").read_bytes())
@@ -357,7 +514,14 @@ def main():
         for layout in receipt["layouts"].values():
             require(layout not in layouts, "distinct layouts")
             layouts.add(layout)
-        check_stage(stage, lock["plan"], receipt, earlier, args.raw)
+        check_stage(
+            stage,
+            lock["plan"],
+            receipt,
+            earlier,
+            args.raw,
+            frames if stage == "assessment" else None,
+        )
         earlier[stage] = receipt["data"]
         prior = digest(receipt)
         print(
@@ -374,6 +538,8 @@ def main():
             print(f"{m} · {wins}/1280")
         for name, r in results["policies"].items():
             print(f"{name} · {r['wins']}/512")
+    if args.route:
+        route_check(earlier, layouts, frames, args.raw)
 
 
 if __name__ == "__main__":
