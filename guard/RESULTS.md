@@ -58,7 +58,7 @@ The 701 faults spanned only 98 distinct layouts. On 25 of the 47 with neither es
 
 ### One extra insertion at the final command
 
-[Watch program 21 on layout 456](videos/0021-0456.mp4), scene seed **919140246**. It was the only change in success. The [video index](videos/index.json) records the three other registered example categories as absent. Both visual estimates were present. In the [original code](videos/0021-parent.py.txt) a successful square fit overwrites the default when the default already exists. The [first Open reply](videos/0021-open.py.txt) tries the square fit only if the default is missing. In the initial observation the default height was 73.794 mm and the square height 73.591 mm. The target frames differed by about 0.203 mm vertically. These are estimates from public RGB-D.
+[Watch program 21 on layout 456](videos/0021-0456.mp4), scene seed **919140246**, or [inspect the command distances](index.html?study=main&slot=21&layout=456&round=1&arm=open#examples) and [the selected reply](index.html?study=main&slot=21&layout=456&round=1&arm=open#edits). It was the only change in success. The [video index](videos/index.json) records the three other registered example categories as absent. Both visual estimates were present. In the [original code](videos/0021-parent.py.txt) a successful square fit overwrites the default when the default already exists. The [first Open reply](videos/0021-open.py.txt) tries the square fit only if the default is missing. In the initial observation the default height was 73.794 mm and the square height 73.591 mm. The target frames differed by about 0.203 mm vertically. These are estimates from public RGB-D.
 
 All versions reached the aperture criterion by command 48. Open first differed from the original in command and state at step 29. It inserted at step 100. Every guarded deployment followed the original for all 100 commands and missed by 0.534 mm in depth. [Post](videos/0021-post.py.txt) uses exactly the Open proposal behind the guard, which isolates the cost of the restriction here. The data cannot establish which estimator is generally more accurate.
 
@@ -90,3 +90,9 @@ Round numbers identify a selected response. A dash means the original was retain
 | 114 | recovery/201 | 1 | 1 | 32 | 1 | 32 | 32 | 47 | 0 | 0 |
 
 The [full estimates](results/summary.json) include per-parent transitions and every omission. Use the [selection curve](progress.csv), [sources and responses](results/sources.json.xz), [frames](results/frames.csv.xz) and [executions](results/test.csv.xz) with the [offline checker](REPRODUCTION.md).
+
+## Did the same programs reproduce the result?
+
+Yes. From a separate offline checkout we used four workers to rerun all 34,000 unseen trials, 984 screening trials and 1,088 distinct diagnostic trials. These gave **36,096 exact comparisons** against the original executions, including the 24 repeated uses of identical programs on diagnostic starts. The delivered initial observations, commands, state hashes, milestones and outcomes matched throughout.
+
+The repeated results reproduced all 139 evaluated eligibility decisions and all 42 selections across Open, Wrapped and Focused. The other 29 candidate positions were unavailable because the reply made no change. No new request went to DeepSeek. The [comparison table](replication/comparisons.csv) and [summary](replication/summary.json) verify these executions on the same machine and layouts. This check leaves variation in newly generated proposals unresolved.

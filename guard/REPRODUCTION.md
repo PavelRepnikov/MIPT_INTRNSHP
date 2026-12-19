@@ -100,14 +100,14 @@ Choose an unused output path for the new comparison. Read the resulting `summary
 
 ## Rebuild the viewer and paper
 
-Restore the two journals first so the builder can read the original reset images. The [interactive viewer](view.py) embeds the tables, code, camera frames and prompt comparisons. Keep the two relative video folders beside the published page, at `videos/` and `case/videos/`. Open the published `guard/index.html` directly. A copy built under `runs/` needs these same relative assets for movie playback. The verifier checks the original page byte for byte.
+Restore the two journals first so the builder can read the original reset images. The [viewer builder](view.py) matches the recordings to their verified trajectories and embeds the measured gaps, tables, code, camera frames and prompt comparisons. Keep the two relative video folders beside the published page, at `videos/` and `case/videos/`. Open the published [viewer](index.html) directly. A copy built under `runs/` needs these same relative assets for movie playback. The verifier checks the original page byte for byte.
 
 ```sh
 uv run --locked --offline python -m guard.view --verify
 uv run --locked --offline python -m guard.view --output runs/branch-copy.html
 ```
 
-The paper builder uses the project plotting dependencies and Tectonic 0.17. Set `STYLE` to a local copy of the [ICML 2025 archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip). The installer checks its pinned SHA-256. Tectonic may need network access to fill its own cache on first use. Matching the published bytes requires the same fonts, TeX bundle and tools. The first command checks the PDF and plots, and the second writes new files to unused paths.
+The [paper builder](paper.py) uses the project plotting dependencies and Tectonic 0.17. Set `STYLE` to a local copy of the [ICML 2025 archive](https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip). The installer checks its pinned SHA-256. Tectonic may need network access to fill its own cache on first use. Matching the published bytes requires the same fonts, TeX bundle and tools. The first command checks the PDF and plots, and the second writes new files to unused paths.
 
 ```sh
 uv run --locked --offline python -m guard.paper --style "$STYLE" --check

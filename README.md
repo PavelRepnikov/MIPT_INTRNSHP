@@ -1,16 +1,22 @@
 # Evolutionary discovery of robot motion planners
 
-[Research paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Peg pilot](wrist/README.md) · [Allocation replication](quartet/README.md) · [Autonomous repair](recovery/README.md) · [Paired peg replays](report/refit/index.html) · [Validation choices](report/race/index.html) · [Reproduce the results](report/REPRODUCTION.md) · [What to try next](report/IMPROVEMENTS.md)
+[Research paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Peg pilot](wrist/README.md) · [Allocation replication](quartet/README.md) · [Autonomous repair](recovery/README.md) · [Branch restriction](guard/README.md) · [Paired peg replays](report/refit/index.html) · [Validation choices](report/race/index.html) · [Reproduce the results](report/REPRODUCTION.md) · [What to try next](report/IMPROVEMENTS.md)
 
 DeepSeek writes and revises robot programs in a [search loop](search/README.md). Each proposal controls a Panda arm from RGB-D and joint measurements in an [isolated evaluator](evaluator/). The question for the [MIPT assignment](test_task_evolve%20%283%29.pdf) is whether a placement failure should lead the coding agent to change its grasp. The proposed [clearance check](search/REPAIR.md) tests that decision with geometry estimated from the robot's own sensors.
 
-> **Latest experiment · [Can a coding agent repair a failing robot program?](recovery/repair.pdf)**
+> **Latest experiment · [Where should a robot repair run?](guard/branch.pdf)**
+>
+> On [14 programs and 680 new layouts](guard/README.md), we restricted DeepSeek's perception edits to starts missing a default estimate of the opening. The restricted repairs cleared **701 errors**, kept all **843 insertions** with identical motion and added none. Equally funded unrestricted repairs scored **844 insertions** and left 122 errors. The one extra insertion [came on the last command](guard/index.html?study=main&slot=21&layout=456&round=1&arm=open#examples).
+>
+> [One earlier edit](guard/case/README.md) did benefit from the restriction on a separate 8,192 layouts. The guard prevented two losses and kept both gains. [Compare the motions](guard/index.html?study=case&slot=170&layout=383&clip=2#examples), [inspect the new proposals](guard/index.html#edits) or [verify the experiments offline](guard/REPRODUCTION.md).
+
+> **Earlier experiment · [Can a coding agent repair a failing robot program?](recovery/repair.pdf)**
 >
 > We gave DeepSeek three independent attempts to revise each of 48 failing programs, one per feedback condition. Adding camera availability and the failing expression to ordinary diagnostics reduced controller faults by **15.20 percentage points**. All conditions kept the same **3 insertions in 3,408 attempts**. All 725 original faults cleared by the context revisions still ended in a miss.
 >
 > In a [separate test of one selected edit](recovery/confirmation/README.md), replacing perception alone cleared 296 errors on 2,048 new layouts. It [recovered two insertions](recovery/index.html?case=754#case-events) and [lost one of 15 original wins](recovery/index.html?case=1002#case-events). That failed the requirement to keep every win. [Explore the code and videos](recovery/index.html) or [verify all four comparisons offline](recovery/REPRODUCTION.md).
 
-> **Previous experiment · [When should a robot coding agent keep editing?](quartet/quartets.pdf)**
+> **Earlier experiment · [When should a robot coding agent keep editing?](quartet/quartets.pdf)**
 >
 > We tested a rule that offers edits when an early program reaches placement. In [12 new groups of four searches](quartet/README.md), it scored **0.775%** expected insertion success against **0.912%** for the same number of editing opportunities assigned at random. Ten groups tied and two favored random assignment. [Inspect the decisions and videos](quartet/index.html) or [recompute the estimates](quartet/REPRODUCTION.md).
 
