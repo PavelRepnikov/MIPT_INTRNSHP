@@ -7,7 +7,7 @@ import pytest
 
 from evaluator import recording, rollout
 from evaluator import simulator as sim
-from joint import check, measure, movies
+from joint import check, figures, measure, movies
 from joint.aperture import fit, publish, trace
 from joint.policy import incumbent
 from search import logs
@@ -71,6 +71,64 @@ def test_projection_rounds_for_display_only_and_handles_no_depth():
     assert example["frames"][0]["passing"] == []
     assert example["frames"][1]["passing"] == [-3, 1230, 121, 1261]
     assert hits[0, 0] == -0.31
+
+
+def test_opening_figure_takes_first_example_of_each_kind_including_abstentions():
+    empty = np.empty((0, 2))
+    readings = []
+    for n, (outcome, method) in enumerate(
+        [("-", "none"), ("W", "edges"), ("W", "square"), ("-", "edges"), ("W", "full")]
+    ):
+        point = np.array([3, 104])
+        ray = np.array([point]) if n else empty
+        data = trace.display([(7, ray, empty)], point if n else None, [0.11, 0.02])
+        readings.append({"layout": n + 1, "method": method, "repaired": outcome, **data})
+    assert [r["layout"] for r in figures.opening_examples(readings)] == [3, 2, 1]
+    fig = figures.opening(readings)
+    assert [len(ax.patches) for ax in fig.axes] == [2, 2, 1]
+    assert len(figures.opening(readings[:1]).axes) == 1
+    assert not figures.opening([]).axes
+
+
+def test_camera_example_is_bound_to_the_corresponding_parent_and_repair(tmp_path, monkeypatch):
+    results = tmp_path / "results"
+    results.mkdir()
+    lock = {"plan": {"assessment": [4, 7]}}
+    choice = {"fit": {"rule": 2}}
+    train = {"data": {"choice": choice}}
+    main = {"data": {"policies": {"selected": {"outcomes": "W-"}}}}
+    data = {
+        "eligible": [7],
+        "controls": {},
+        "paired": {},
+        "policies": {"selected": {"policy": "with-repair", "outcomes": "WW"}},
+    }
+    test = {"data": data}
+    monkeypatch.setattr(publish, "content", lambda: (lock, train, main, test))
+    videos = {"aperture": logs.digest(test), "assessment": logs.digest(main)}
+    report = {
+        "primary": logs.digest(main),
+        "assessment": logs.digest(test),
+        "training": logs.digest(train),
+        "choice": choice,
+        "eligible": 1,
+        "controls": {},
+        "paired": {},
+    }
+    row = {"layout": 2, "seed": 7, "original": "-", "repaired": "W"}
+    rays = {
+        "examples": [row],
+        "assessment": logs.digest(test),
+        "spec": choice["fit"],
+        "program": "with-repair",
+    }
+    logs.write(results / "summary.json", report)
+    logs.write(tmp_path / "rays.json", rays)
+    assert publish.materials(tmp_path, videos) == {"report": report, "rays": [row]}
+    row["layout"] = 1
+    logs.write(tmp_path / "rays.json", rays)
+    with pytest.raises(ValueError, match="same opening example"):
+        publish.materials(tmp_path, videos)
 
 
 @pytest.mark.sim

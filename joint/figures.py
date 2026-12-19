@@ -5,7 +5,7 @@ from hashlib import sha256
 import imageio_ffmpeg
 import numpy as np
 from matplotlib.figure import Figure
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Rectangle
 from matplotlib.ticker import PercentFormatter
 
 from wrist.figures import INK, LINE, SLATE, WIDTH
@@ -268,4 +268,73 @@ def endings(videos, folder):
             fig.text(
                 x + 0.487, y + 0.462, f"{outcome} at {trial['steps']}", fontsize=7.6, ha="right"
             )
+    return fig
+
+
+def opening_examples(rays):
+    """Take the first win by each kind of estimator and the first miss."""
+    examples = {}
+    for row in rays:
+        category = "miss"
+        if row["repaired"] == "W":
+            category = "retry" if row["method"] in ("full", "square") else "geometry"
+        examples.setdefault(category, row)
+    return [examples[k] for k in ("retry", "geometry", "miss") if k in examples]
+
+
+def opening(rays):
+    """Plot final public depth samples in the plane of the fixture, in mm."""
+    methods = {
+        "full": "Four edges",
+        "square": "Lower edge",
+        "center": "Visible center",
+        "edges": "Edge transitions",
+        "bounds": "Center bounds",
+        "votes": "Square votes",
+        "none": "No target",
+    }
+    fig = Figure(figsize=(WIDTH, 2.15))
+    cases = opening_examples(rays)
+    if not cases:
+        fig.text(0.5, 0.5, "No test layout required a repair.", ha="center")
+    for i, row in enumerate(cases):
+        x = 0.02 + (i + (3 - len(cases)) / 2) / 3
+        ax = fig.add_axes((x, 0.098, 0.292, 0.751))
+        ax.set_aspect("equal", adjustable="box")
+        ax.axis("off")
+        frame = row["frames"][-1]
+        center = np.asarray(row["center"])
+        limit = row["half_view"]
+        ax.set(xlim=(-limit, limit), ylim=(-limit, limit))
+        ax.add_patch(Rectangle((-limit, -limit), 2 * limit, 2 * limit, color="#f4f6f5"))
+        for key, color, size in (("surface", "#84949a", 0.9), ("passing", "#ae400d", 1.6)):
+            points = np.reshape(frame[key], (-1, 2)) / 10 - center
+            ax.scatter(*points.T, s=size, marker="o", c=color, linewidths=0)
+        if row["aim"] is not None:
+            target = np.asarray(row["aim"]) - center
+            radius = row["radius"]
+            ax.add_patch(
+                Rectangle(target - radius, 2 * radius, 2 * radius, fill=False, lw=1.1, ec=TEAL)
+            )
+            ax.plot(*target, "+", markersize=7, markeredgewidth=1.3, color=TEAL)
+        win = row["repaired"] == "W"
+        fig.text(x, 0.913, f"Layout {row['layout']}", fontsize=8.2, fontweight="bold")
+        fig.text(
+            x + 0.29,
+            0.913,
+            "Inserted" if win else "Missed",
+            ha="right",
+            fontsize=7.6,
+            color=TEAL if win else RUST,
+        )
+        fig.text(
+            x + 0.146,
+            0.017,
+            f"{methods[row['method']]}   /   Frame {frame['step']}",
+            ha="center",
+            fontsize=7.25,
+        )
+        left, low = -0.94 * limit, -0.92 * limit
+        ax.plot([left, left + 20], [low, low], lw=3, color="white", solid_capstyle="butt")
+        ax.plot([left, left + 20], [low, low], lw=1.4, color=INK, solid_capstyle="butt")
     return fig

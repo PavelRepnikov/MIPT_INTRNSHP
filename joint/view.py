@@ -56,19 +56,8 @@ def content(folder):
     conditional = publish.content()
     routing, route_tables = publish.tables(*conditional)
     require(routing == logs.read(folder / "route/results/summary.json"), "camera choice results")
-    _, selection, primary, repair = aperture.content()
-    extra = logs.read(folder / "aperture/results/summary.json")
-    rays = logs.read(folder / "aperture/rays.json")
-    require(
-        extra["assessment"] == logs.digest(repair) == rays["assessment"] == videos["aperture"]
-        and extra["training"] == logs.digest(selection)
-        and extra["primary"] == logs.digest(primary) == videos["assessment"]
-        and [row["seed"] for row in rays["examples"]] == repair["data"]["eligible"]
-        and rays["program"] == repair["data"]["policies"]["selected"]["policy"],
-        "same guarded estimator",
-    )
     return {
-        "opening": {"report": extra, "rays": rays["examples"]},
+        "opening": aperture.materials(folder / "aperture", videos),
         "selector": {
             "report": routing,
             "library": route_tables["library"],

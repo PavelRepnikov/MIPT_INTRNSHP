@@ -13,6 +13,8 @@ from search import logs
 
 from . import design as d
 from . import figures, summary
+from .aperture import fit
+from .aperture import publish as aperture
 from .policy import require
 from .route import geometry, publish
 
@@ -286,6 +288,57 @@ def routing_values(report):
     }
 
 
+def repair_values(repair):
+    report, rays = repair["report"], repair["rays"]
+    chosen, costs = report["choice"], report["cost"]
+    results = []
+    for k, label in (("selected", "Challenger"), ("incumbent", "Prior")):
+        counts = report["outcomes"][k]
+        pair = report["paired"][k]
+        results.append(
+            [
+                label,
+                counts["original"],
+                counts["repaired"],
+                pair["gains"],
+                pair["losses"],
+                effect(pair),
+                interval(pair),
+            ]
+        )
+    a, b = (report["outcomes"][k] for k in ("selected", "incumbent"))
+    method = (
+        "retry the existing estimators",
+        "aim at the visible center",
+        "estimate edge transitions",
+        "bound the square center",
+        "vote on candidate squares",
+    )[chosen["fit"]["rule"]]
+    return {
+        "ApertureRows": rows(results),
+        "GuardCount": len(rays),
+        "Unguarded": 512 - len(rays),
+        "GuardMatchA": 512 - len(rays) - a["outside_mismatches"],
+        "GuardMatchB": 512 - len(rays) - b["outside_mismatches"],
+        "RepairSlot": chosen["slot"],
+        "RepairRule": method,
+        "RepairWindows": ", ".join(map(str, fit.WINDOWS[chosen["fit"]["window"]])),
+        "RepairValidation": chosen["wins"],
+        "GuardWins": a["eligible_repaired"],
+        "GuardPriorWins": b["eligible_repaired"],
+        "GuardRetry": report["controls"].get("retry", {}).get("wins", 0),
+        "GuardCenter": report["controls"].get("center", {}).get("wins", 0),
+        "RepairWins": a["repaired"],
+        "RepairDelta": effect(report["paired"]["selected"]),
+        "RepairCI": interval(report["paired"]["selected"]),
+        "RepairVsPrior": effect(report["against_prior"]),
+        "RepairVsPriorCI": interval(report["against_prior"]),
+        "ApertureAssigned": f"{sum(x['assigned'] for x in costs):,}",
+        "ApertureActual": f"{sum(x['executions'] for x in costs):,}",
+        "ApertureMinutes": minutes(costs),
+    }
+
+
 def materials(folder):
     plan, stages = summary.load()
     report = logs.read(d.HERE / "results" / "summary.json")
@@ -299,10 +352,12 @@ def materials(folder):
     supplemental, _ = publish.tables(*publish.content())
     require(supplemental == logs.read(d.HERE / "route/results/summary.json"), "camera comparison")
     numbers.update(routing_values(supplemental))
-    write(folder, numbers, info, stages["assessment"]["data"], videos)
+    repair = aperture.materials(d.HERE / "aperture", videos)
+    numbers.update(repair_values(repair))
+    write(folder, numbers, info, stages["assessment"]["data"], videos, repair["rays"])
 
 
-def write(folder, numbers, info, data, videos, movie_dir=d.HERE / "videos"):
+def write(folder, numbers, info, data, videos, rays, movie_dir=d.HERE / "videos"):
     (folder / "values.tex").write_text(commands(numbers))
     shutil.copyfile(d.HERE / "joint.tex", folder / "joint.tex")
     figures_to(
@@ -313,6 +368,7 @@ def write(folder, numbers, info, data, videos, movie_dir=d.HERE / "videos"):
             "ablations": (figures.ablations, (data,)),
             "traces": (figures.traces, (videos,)),
             "endings": (figures.endings, (videos, movie_dir)),
+            "opening": (figures.opening, (rays,)),
         },
     )
 

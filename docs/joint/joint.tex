@@ -253,7 +253,7 @@ Stage & Assigned & Executed & Commands & Calls & Input tokens & Output tokens & 
 \end{table}
 
 \paragraph{Access to the evidence.}
-The offline viewer at \texttt{joint/index.html} includes paired video, setting histories and all 512 matched outcomes. From the repository root, \texttt{python3 joint/check.py --raw} streams the compressed evidence and verifies the counts and rankings using the standard library. The reproduction guide also describes full offline search reconstruction, Git checks, simulator replay and exporting the selected controller.
+The offline viewer at \texttt{joint/index.html} includes paired video, setting histories and all 512 matched outcomes. From the repository root, \texttt{python3 joint/check.py --route --aperture --raw} streams the compressed evidence and verifies the counts and rankings for all three studies using the standard library. The reproduction guide describes full offline search reconstruction, Git checks, simulator replay and exporting each selected controller.
 
 \clearpage
 \section{Matched examples}
@@ -323,5 +323,40 @@ Reference & Gains & Losses & Difference (pp) & 95\% interval (pp)\\
 
 \paragraph{Extra cost.}
 This study used no new model requests. Its 2,560 calibration and 1,536 test assignments required \Additional{} new executions in \Minutes{} active minutes, with \ExtraRestarts{} restarts of unfinished attempts. The test reuses the main panel and evaluates one trained rule. The intervals reflect uncertainty over layouts conditional on that rule.
+
+\clearpage
+\section{Can the robot recover a missing target during pickup?}
+
+All ten confirmation programs missed the same 13 of 64 layouts. On five of these, neither of the existing camera checks could locate the opening. Across all 576 development starts, the four-edge estimator succeeded on 496 and a lower-edge check supplied another 39 targets. On the remaining 41 the robot saw the peg and fixture but lacked a target. We designed this follow-up after observing those failures. We fixed the rule and both programs before the first test episode in any of the three studies.
+
+\paragraph{Measurement during pickup.}
+Only a missing target activates the repair. The robot can inspect the base camera again while picking up the peg. It needs the target for transport at command 47. At each scheduled retry, it accepts the first successful estimate from the existing checks. If these fail, a camera ray that passes through the front plane of the fixture constrains the location of the opening. A ray that stops at the plane can help place a boundary. We know the half width of the square to within the error of our peg measurement and the assumed 3\,mm clearance.
+
+\paragraph{Selection.}
+People specified the geometry, candidate estimators and limits. Numerical search varied the measurement times, combination of frames, depth threshold, square size and center corrections. On the challenger we screened 24 rules on 16 of the 41 starts. Four finalists joined two fixed controls on the remaining 25. One control only retries the original checks. The other also tries the midpoint of the passing rays' extents. Both use six frames. We ranked by native insertions, breaking ties by faults, commands on wins and earlier position. The chosen rule, slot \RepairSlot{}, scored \RepairValidation{}/25. Its instructions were to inspect the images before commands \RepairWindows{} and, if needed, \RepairRule{}.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.94\textwidth]{opening.pdf}
+\caption{Last image inspected in each example. Gray rays stop at the fitted face and orange rays pass through it. The green cross and square show the final estimate and nominal opening when available. Earlier frames can contribute. Each bar spans 20\,mm. We show the first insertion using a retry, the first insertion using a new geometric estimate and the first miss, when present.}
+\end{figure}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Same measurement code applied to two frozen parents. Before and after count insertions on the same 512 starts. The primary comparison is the first row. Intervals use 10,000 paired bootstrap draws over layouts.}
+\begin{tabular*}{.97\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Parent & Before & After & Gains & Losses & Difference (pp) & 95\% interval (pp)\\
+\midrule
+\ApertureRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Where did the changes occur?}
+The check activated on \GuardCount{} test layouts. There the repaired challenger completed \GuardWins{} insertions, compared with \GuardRetry{} for retries alone and \GuardCenter{} for the midpoint control. The prior controller with the same repair completed \GuardPriorWins{}. On the other \Unguarded{} layouts, every command, physical state and outcome agreed with the original on \GuardMatchA{} runs for the challenger and \GuardMatchB{} for the prior. Against the original prior, the repaired challenger changed the overall success rate by \RepairVsPrior{} points, with interval \RepairVsPriorCI{}.
+
+\paragraph{Scope.}
+The extension used \ApertureAssigned{} additional assignments, \ApertureActual{} executions and \ApertureMinutes{} active minutes with no new model requests. Its test reuses the main layouts. The two parents are different programs on one task, and the same failures motivated this repair.
 
 \end{document}

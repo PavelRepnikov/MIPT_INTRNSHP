@@ -33,6 +33,37 @@ def content():
     return lock, choice, primary, tested
 
 
+def materials(folder, videos):
+    """Bind the camera examples and summaries to both sealed test panels."""
+    lock, selection, primary, tested = content()
+    extra = logs.read(folder / "results/summary.json")
+    rays = logs.read(folder / "rays.json")
+    data = tested["data"]
+    require(
+        extra["assessment"] == logs.digest(tested) == rays["assessment"] == videos["aperture"]
+        and extra["training"] == logs.digest(selection)
+        and extra["primary"] == logs.digest(primary) == videos["assessment"]
+        and extra["choice"] == selection["data"]["choice"]
+        and extra["paired"] == data["paired"]
+        and extra["controls"] == data["controls"]
+        and extra["eligible"] == len(data["eligible"])
+        and [row["seed"] for row in rays["examples"]] == data["eligible"]
+        and rays["program"] == data["policies"]["selected"]["policy"]
+        and rays["spec"] == extra["choice"]["fit"],
+        "same guarded estimator",
+    )
+    for row in rays["examples"]:
+        i = row["layout"] - 1
+        require(
+            0 <= i < len(lock["plan"]["assessment"])
+            and lock["plan"]["assessment"][i] == row["seed"]
+            and primary["data"]["policies"]["selected"]["outcomes"][i] == row["original"]
+            and data["policies"]["selected"]["outcomes"][i] == row["repaired"],
+            "same opening example",
+        )
+    return {"report": extra, "rays": rays["examples"]}
+
+
 def trials(chosen):
     for panel in ("screen", "validate"):
         for r in chosen[panel]:
