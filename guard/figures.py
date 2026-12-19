@@ -226,9 +226,54 @@ def contrasts(estimates):
                 weight="bold" if not i else "regular",
             )
         ax.margins(x=0.105)
-        ax.xaxis.set_major_locator(MaxNLocator(nbins=5, min_n_ticks=3))
+        if kind == "success":
+            ax.set_xticks([0, 0.25, 0.50])
+        else:
+            ax.xaxis.set_major_locator(MaxNLocator(nbins=5, min_n_ticks=3))
     fig.text(0.246, 0.04, "Higher favors first method", fontsize=7.4, color=SLATE)
     fig.text(
         axes[1].get_position().x0, 0.04, "Lower favors first method", fontsize=7.4, color=SLATE
+    )
+    return fig
+
+
+def paths(examples):
+    """Draw the two distinct recorded peg-head histories at each registered address."""
+    import numpy as np
+
+    fig = Figure(figsize=(WIDTH, 2.24))
+    axes = fig.subplots(1, len(examples), sharey=True)
+    fig.subplots_adjust(left=0.095, right=0.984, bottom=0.2, top=0.68, wspace=0.16)
+    levels = [0, 1, 10, 100, 500]
+    for ax, (title, branch, original, edit) in zip(axes, examples, strict=True):
+        ax.set_title(title, fontsize=8, loc="left", weight="bold", pad=16)
+        ax.text(0, 1.05, branch, transform=ax.transAxes, color=SLATE, fontsize=7.1)
+        ax.set_yscale("function", functions=(np.log1p, np.expm1))
+        ax.set_yticks(levels, labels=list(map(str, levels)))
+        ax.set_ylim(-0.19, 900)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.set_xlim(-1, 103)
+        ax.set_xlabel("Command", labelpad=3)
+        ax.grid(axis="y", color=LINE, lw=0.6)
+        ax.tick_params(length=0, pad=3, labelsize=7, labelcolor=SLATE)
+        for values, name, c, ls, marker in (
+            (edit, "Open", RUST, "-", "s"),
+            (original, "Original", BLUE, "--", "o"),
+        ):
+            ax.plot(range(1, len(values) + 1), values, color=c, label=name, ls=ls, lw=1.22)
+            ax.plot(len(values), values[-1], color=c, marker=marker, ms=3, mew=0)
+    axes[0].set_ylabel("Distance (mm)", labelpad=4)
+    handles = [
+        Line2D([], [], color=BLUE, ls="--", marker="o", ms=3.1, lw=1.2, label="Original"),
+        Line2D([], [], color=RUST, ls="-", marker="s", ms=3.1, lw=1.2, label="Open"),
+    ]
+    fig.legend(
+        handles=handles,
+        ncol=2,
+        loc="upper center",
+        frameon=False,
+        bbox_to_anchor=(0.5, 1.01),
+        fontsize=7.5,
+        columnspacing=2,
     )
     return fig
