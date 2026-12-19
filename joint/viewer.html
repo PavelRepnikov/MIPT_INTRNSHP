@@ -153,7 +153,7 @@ th:last-child,td:last-child {padding-right:2px}
 #filters .active {background:var(--ink);border-color:var(--ink)}
 #layoutInfo {margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
 #layoutInfo p {font-size:.93rem}
-#layoutInput {width:78px}
+#layoutInput,#treeInput {width:78px}
 #compare .small {margin-top:12px}
 #difference {font:normal clamp(2.7rem,5vw,4.6rem)/1.1 var(--serif);letter-spacing:-.045em}
 #compareChoice {max-width:100%}
@@ -218,7 +218,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
   </a>
   <nav aria-label="On this page">
     <a href="#replays">Replays</a><a href="#search">Search</a><a href="#layouts">Test layouts</a>
-    <a href="#files">Evidence</a><a href="joint.pdf">Paper ↗</a>
+    <a href="#routing">Camera choice</a><a href="#files">Evidence</a><a href="joint.pdf">Paper ↗</a>
   </nav>
 </header>
 <main>
@@ -349,8 +349,36 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     </article>
   </div>
 </section>
+<section id="routing">
+  <div class="eyebrow">04 &nbsp; Separate camera experiment</div>
+  <h2>Can the camera choose a strategy?</h2>
+  <p class="lead">Ten confirmed programs each tried the same 256 additional training layouts. One rule always picks the strongest program. A second rule can make up to two decisions from the first camera view. Both rules were locked before testing.</p>
+  <div class="split">
+    <article>
+      <h3 class="title">Same 512 test layouts</h3>
+      <p id="routeScore"></p><p id="routeNote" class="small"></p>
+      <div class="tableWrap"><table><thead><tr><th>Path</th><th>Program</th><th>Starts</th><th>Camera wins</th><th>Fixed wins</th></tr></thead><tbody id="routeLeaves"></tbody></table></div>
+      <p class="small">Each row counts the layouts assigned to one branch. The fixed program gets the same layouts. For a missing estimate the robot supplies eight zeros.</p>
+    </article>
+    <article class="frame">
+      <h3>Trace a decision from the camera</h3>
+      <div class="toolbar" style="margin-top:12px">
+        <label for="treeInput">Layout</label><input id="treeInput" type="number" min="1" max="512" value="1">
+        <button id="ruleGain">First gain</button><button id="ruleLoss">First loss</button>
+      </div>
+      <div aria-live="polite">
+        <p id="ruleResult" style="margin-top:12px"></p>
+        <ol id="ruleSteps"></ol>
+      </div>
+      <p id="ruleProgram" class="small"></p>
+      <div class="row"><a href="route/results/adaptive.py.txt" download="camera-choice.py">Camera program ↓</a>
+      <a href="route/results/fixed.py.txt" download="fixed.py">Fixed program ↓</a></div>
+    </article>
+  </div>
+  <p class="small" style="margin-top:18px">This experiment had additional training. <a href="route/README.md">Read the findings</a> or check the <a href="route/PLAN.md">design</a>, <a href="route/results/library.csv">programs</a>, <a href="route/results/calibration.csv">training data</a>, <a href="route/results/test.csv">decisions</a>, <a href="route/results/cost.csv">costs</a> and <a href="route/results/summary.json">rule</a>.</p>
+</section>
 <section id="files">
-  <div class="eyebrow">04 &nbsp; Evidence</div>
+  <div class="eyebrow">05 &nbsp; Evidence</div>
   <h2>Check the experiment</h2>
   <p class="lead" id="costNote"></p>
   <div class="tableWrap">
@@ -741,6 +769,43 @@ const duration=seconds=>seconds<60?Math.round(seconds)+" s":seconds<3600?Math.ro
 for(const r of D.cost)tr("costRows",[names[r.stage],fmt(r.assigned),fmt(r.executions),r.model_slots,fmt(r.input_tokens),fmt(r.output_tokens),(r.lower_bound?"≥ ":"")+duration(r.active_s)]);
 tr("costRows",["Total",fmt(sum("assigned")),fmt(sum("executions")),sum("model_slots"),fmt(sum("input_tokens")),fmt(sum("output_tokens")),(sum("lower_bound")?"≥ ":"")+duration(sum("active_s"))],true);
 set("costNote",`The simulator ran ${fmt(sum("executions"))} distinct attempts across ${fmt(sum("layouts"))} layouts. ${sum("parsed")} of ${sum("model_slots")} DeepSeek replies supplied valid settings. We counted ${sum("policy_faults")} program faults as failed attempts.`);
+</script>
+<script>
+const routing=D.selector, R=routing.report, direct=R.comparisons.fixed;
+const symbol=k=>String.fromCharCode(65+k);
+function pathFor(x){
+  return R.leaves.findIndex(r=>r.conditions.every(([k,op,cut])=>op==="<="?x[k]<=cut:x[k]>cut));
+}
+set("routeScore",`The camera rule won ${R.adaptive.wins} times. Always using program ${R.selection.fixed} won ${R.fixed.wins} times. The change was ${pp(direct)} percentage points (95% interval ${interval(direct)}), with ${direct.gains} gains and ${direct.losses} losses.`);
+set("routeNote",`Replaying the chosen program directly reproduced all commands, physical states and outcomes on ${512-R.mismatches} of 512 layouts.`);
+R.leaves.forEach((v,i)=>tr("routeLeaves",[symbol(i),v.program,v.starts,v.adaptive,v.fixed]));
+function inspectRule(i,update=true){
+  if(!Number.isInteger(i)||i<0||i>511)i=0;
+  $("treeInput").value=i+1;
+  const x=routing.inputs[i],branch=pathFor(x),leaf=R.leaves[branch],row=routing.library[leaf.program];
+  const victory=m=>m.outcomes[i]==="W"?"success":"miss";
+  set("ruleResult",`Path ${symbol(branch)} · Seed ${D.seeds[i]}. Camera choice ${victory(R.adaptive)}. Fixed choice ${victory(R.fixed)}.`);
+  const steps=$("ruleSteps");steps.replaceChildren();
+  leaf.conditions.forEach(([k,op,cut])=>{
+    const f=R.features[k],node=document.createElement("li");
+    node.textContent=`${f[1]} · ${x[k]/10} ${op==="<="?"≤":">"} ${cut/10} ${f[2]}`;
+    steps.append(node);
+  });
+  const result=document.createElement("li");
+  result.textContent=`Run program ${leaf.program} for the attempt.`; steps.append(result);
+  set("ruleProgram",`Program ${leaf.program} pinches ${row.rear_pct}% of the half length behind the center with a ${row.floor_mm} mm minimum, approaches to ${row.gap_mm} mm and schedules ${row.looks} late wrist ${row.looks===1?"measurement":"measurements"}.`);
+  if(update)remember({decision:i+1});
+}
+function pairRule(k,gain){
+  const n=D.seeds.findIndex((s,i)=>(R.adaptive.outcomes[i]==="W")===gain&&(R.fixed.outcomes[i]==="W")!==gain);
+  $(k).disabled=n<0;
+  $(k).onclick=()=>inspectRule(n);
+  return n;
+}
+const sample=pairRule("ruleGain",true);
+pairRule("ruleLoss",false);
+$("treeInput").onchange=e=>inspectRule(Number(e.target.value)-1);
+inspectRule(params.has("decision")?Number(params.get("decision"))-1:Math.max(0,sample),false);
 </script>
 </body>
 </html>

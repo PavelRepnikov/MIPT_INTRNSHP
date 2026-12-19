@@ -11,6 +11,7 @@ from search import logs
 from . import design as d
 from . import diagnose, summary
 from .policy import require
+from .route import publish
 
 TEMPLATE = d.HERE / "viewer.html"
 MARK = "__JOINT_STUDY__"
@@ -51,7 +52,16 @@ def content(folder):
                 value("camera_last5"),
             ]
     require(list(map(int, layout)) == plan["assessment"], "layout order")
+    conditional = publish.content()
+    routing, route_tables = publish.tables(*conditional)
+    require(routing == logs.read(folder / "route/results/summary.json"), "camera choice results")
     return {
+        "selector": {
+            "report": routing,
+            "library": route_tables["library"],
+            "inputs": conditional[2]["data"]["features"],
+            "routed": conditional[2]["data"]["routed"],
+        },
         "labels": summary.LABEL,
         "methodNames": summary.METHOD,
         "failure": diagnose.FAILURE,

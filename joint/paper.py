@@ -14,6 +14,7 @@ from search import logs
 from . import design as d
 from . import figures, summary
 from .policy import require
+from .route import geometry, publish
 
 NAMES = {"joint": "Joint", "staged": "One stage", "blind": "Numerical"}
 CONTROLS = {
@@ -228,6 +229,54 @@ def values(plan, stages, report):
     return results, info
 
 
+def routing_values(report):
+    selection = report["selection"]
+
+    def rule(conditions):
+        labels = []
+        for k, op, cut in conditions:
+            _, label, unit = geometry.FEATURES[k]
+            relation = r"\leq" if op == "<=" else ">"
+            unit = r"^\circ" if unit == "degrees" else r"\,\mathrm{mm}"
+            labels.append(f"{label} " + f"${relation} {cut / 10:g}{unit}$")
+        return " and ".join(labels) if labels else "All layouts"
+
+    leaves = rows(
+        [
+            [rule(r["conditions"]), r["program"], r["starts"], r["adaptive"], r["fixed"]]
+            for r in report["leaves"]
+        ]
+    )
+    fits = rows(
+        [
+            [r["depth"], r["splits"], r["fit"]["wins"], r["held"]["wins"]]
+            for r in selection["candidates"]
+        ]
+    )
+    differences = []
+    for k, title in [
+        ("fixed", "Fitted constant"),
+        ("challenger", "Main challenger"),
+        ("prior", "Prior"),
+    ]:
+        r = report["comparisons"][k]
+        differences.append([title, r["gains"], r["losses"], effect(r), interval(r)])
+    return {
+        "TreeRows": leaves,
+        "FitRows": fits,
+        "RuleRows": rows(differences),
+        "UsedDepth": selection["depth"],
+        "UsedSplits": len(report["leaves"]) - 1,
+        "AnyWin": selection["any_training_win"],
+        "ConstantID": selection["fixed"],
+        "RoutedWins": report["adaptive"]["wins"],
+        "ConstantWins": report["fixed"]["wins"],
+        "Matches": 512 - report["mismatches"],
+        "Additional": f"{sum(r['executions'] for r in report['cost']):,}",
+        "Minutes": f"{sum(r['active_s'] for r in report['cost']) / 60:.1f}",
+    }
+
+
 def materials(folder):
     plan, stages = summary.load()
     report = logs.read(d.HERE / "results" / "summary.json")
@@ -238,6 +287,9 @@ def materials(folder):
         "paper sources",
     )
     numbers, info = values(plan, stages, report)
+    supplemental, _ = publish.tables(*publish.content())
+    require(supplemental == logs.read(d.HERE / "route/results/summary.json"), "camera comparison")
+    numbers.update(routing_values(supplemental))
     write(folder, numbers, info, stages["assessment"]["data"], videos)
 
 

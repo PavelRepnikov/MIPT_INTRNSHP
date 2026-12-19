@@ -266,4 +266,60 @@ The offline viewer at \texttt{joint/index.html} includes paired video, setting h
 \label{fig:motion}
 \end{figure}
 
+\clearpage
+\section{Can an initial camera view help choose a strategy?}
+
+We specified a separate experiment after seeing the first group's development results and part of the second group's search. We committed its learned choices before opening either test. The additional training cannot change any of the preceding decisions.
+
+\paragraph{Matched training.}
+We take all ten confirmed strategies, including the prior with recovery. Each has one attempt on each of 256 further layouts. On \AnyWin{} of these layouts at least one strategy succeeds. This is a training ceiling for selecting from the library with hindsight. A deployable rule must choose before seeing an outcome.
+
+\paragraph{Choices.}
+One competitor uses the best fixed program on this panel. The other learns a small decision tree. Its eight inputs are measured peg length and width, pickup and fixture headings, required turn, planar travel, opening height and lateral offset along the fixture. The first public RGB-D frame supplies all inputs. Measurements are rounded to tenths of a millimeter or degree. If the geometry cannot be estimated, the input is eight zeros.
+
+\paragraph{Fitting.}
+At each node, consider inclusive thresholds at observed eighths of each feature. Require at least one eighth of the full fitting sample in each leaf. Optimize the whole tree by maximizing wins with a penalty of one win per 128 fitting examples per split. Break ties in favor of fewer splits, then fewer errors and shorter successful attempts. Choose a depth limit of one or two by four-fold cross-validation and refit on all 256 layouts. Depth zero is the independent constant comparison.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Additional training. The adaptive procedure chose a maximum depth of \UsedDepth{} and retained \UsedSplits{} splits. The final fitted rule and the held-out predictions can come from different trees.}
+\begin{tabular*}{.78\textwidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+Depth limit & Final splits & Fitting wins & Cross-validation wins\\
+\midrule
+\FitRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Paired test.}
+The deployed camera rule completed \RoutedWins{} of the same 512 test layouts. Always running program \ConstantID{} completed \ConstantWins{}. We also ran each chosen component directly on the same initial camera image and physical reset. The full command, state and outcome record matched in \Matches{} cases.
+
+\begin{table}[!ht]
+\centering\small
+\caption{How the camera rule partitioned the test panel. Each row compares the chosen program with the same constant competitor on the indicated starts.}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{.46\textwidth}rrrr@{}}
+\toprule
+Condition at reset & Program & Starts & Camera wins & Fixed wins\\
+\midrule
+\TreeRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Camera rule minus each reference on the same 512 layouts. Only the first row gives the two competitors identical additional evidence.}
+\begin{tabular*}{.90\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Reference & Gains & Losses & Difference (pp) & 95\% interval (pp)\\
+\midrule
+\RuleRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Extra cost.}
+This study used no new model requests. Its 2,560 calibration and 1,536 test assignments required \Additional{} new executions in \Minutes{} active minutes. The test reuses the main panel and evaluates one trained rule. The intervals reflect uncertainty over layouts conditional on that rule.
+
 \end{document}

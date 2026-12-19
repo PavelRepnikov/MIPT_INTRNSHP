@@ -150,6 +150,7 @@ def inventory(tracked):
         & {
             Path("wrist/.gitattributes"),
             Path("rewind/.gitattributes"),
+            Path("joint/.gitattributes"),
             Path("benchmarks/search/stack.json"),
         }
     )
