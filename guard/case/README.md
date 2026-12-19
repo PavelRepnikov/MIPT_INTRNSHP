@@ -63,3 +63,5 @@ The [assessment](assessment.json) contains 24,576 complete executions, 2,367,804
 The guard adds one call to the default estimator. Compared with the motion-matched source for each start, observed policy time changed by a median of +0.024 ms and a mean of −0.125 ms per episode. These tiny differences include load variation between blocks. They do not measure the isolated time cost of the extra call.
 
 Read the [paired counts](results/summary.json), [program bytes](results/sources.json.xz), [reset flags](results/frames.csv.xz) and [trial records](results/test.csv.xz). The raw sequence of commands is retained separately from the compact tables. Use the [verification guide](../REPRODUCTION.md) to reproduce the measurements.
+
+A [clean offline repetition](replication/summary.json) reran all 24,576 sources and starts with four workers in 9,615.60 active seconds. Every comparison matched, including the delivered reset, 2,367,804 commands, state hashes, milestones and native results. The [comparison table](replication/comparisons.csv) records a row per original execution. This verifies the recorded behavior on these layouts. It adds no new layouts to the estimate.
