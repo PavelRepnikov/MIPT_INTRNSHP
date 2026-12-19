@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Robot motion planning · Documentation</title>
+  <link rel="stylesheet" href="_reader/style.css">
+  <script defer src="_reader/read.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#README.md">Robot motion planning</a>
+    <a href="#CATALOG.md">Catalog</a>
+    <button id="browse" aria-controls="library" aria-expanded="false">Search</button>
+  </header>
+  <noscript>Open the <a href="README.md">Markdown guide</a> or enable JavaScript to search offline.</noscript>
+  <div class="workspace">
+    <aside id="library">
+      <label class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path>
+        </svg>
+        <input type="search" id="query" placeholder="Search guides" aria-label="Search guides, paths and text" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <p class="eyebrow" id="matches" role="status"></p>
+      <nav id="results" aria-label="Documentation"></nav>
+    </aside>
+    <main>
+      <div class="trail">
+        <span class="eyebrow" id="section"></span>
+        <a id="raw" title="Open the Markdown file"></a>
+      </div>
+      <article id="page" tabindex="-1"></article>
+      <footer><a href="#README.md">Start here</a><a href="#CATALOG.md">Full catalog</a></footer>
+    </main>
+    <nav id="outline" aria-label="On this page"></nav>
+  </div>
+  <!-- PAGES -->
+</body>
+</html>

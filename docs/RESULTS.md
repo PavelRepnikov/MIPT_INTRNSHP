@@ -1,33 +1,33 @@
 # Project results
 
-[Code tour](CODE_TOUR.md) · [Main paper](../report/final.pdf) · [Steps 7–11](#steps-711) · [Steps 1–6](#development-results-through-step-6) · [Main study verification](../report/REPRODUCTION.md)
+[Code tour](CODE_TOUR.md) · [Main paper](report/final.pdf) · [Steps 7–11](#steps-711) · [Steps 1–6](#development-results-through-step-6) · [Main study verification](report/REPRODUCTION.md)
 
 ## Which results answer my question?
 
 The original study compared **whole searches** across tasks. The later studies isolate specific decisions on peg insertion. Compare methods within a row. The studies use different programs, budgets and layouts.
 
-The [original protocol](PROTOCOL.md), [preflight review](PREFLIGHT.md) and [recommendations after Step 11](../report/IMPROVEMENTS.md) describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.
+The [original protocol](PROTOCOL.md), [preflight review](PREFLIGHT.md) and [recommendations after Step 11](report/IMPROVEMENTS.md) describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.
 
 | Question | Experiment | What happened |
 |---|---|---|
-| Does geometry help the agent choose which function to edit? | [Main study](../report/results/README.md) · [325 searches](../report/results/index.html) | Geometry changed one edit decision. Geometry and phase-only editing each averaged 2.45% test success across peg and kits. ToolHang was scored separately. |
-| Does camera feedback improve placement edits? | [Wrist pilot](../wrist/README.md) · [40 matched groups](../wrist/index.html) | Wrist feedback scored 18/1,800 against 10/1,800 for phase-only editing. One group supplied the difference. |
-| Can early progress tell us when to spend more calls editing? | [Allocation replication](../quartet/README.md) · [12 groups of four](../quartet/index.html) | The rule achieved 0.775% expected success against 0.912% for the same number of editing opportunities assigned at random. |
-| Can DeepSeek repair programs that raise exceptions? | [Failure repair](../recovery/README.md) · [48 programs](../recovery/index.html) | Extra diagnostic context reduced faults by 15.20 percentage points. All four conditions scored 3/3,408. A [selected edit tested separately](../recovery/confirmation/README.md) gained two insertions and lost one. |
-| Can we protect working behavior for that selected edit? | [Fixed case](../guard/case/README.md) · [8,192 new layouts](../guard/index.html?study=case&slot=170&layout=383&clip=2#examples) | Running the edit only when the default target was missing kept all 64 original insertions, prevented two losses and added two wins. |
-| Does restricting new repairs help on other programs? | [Branch restriction](../guard/README.md) · [14 programs × 680 layouts](../guard/index.html) | Focused cleared all 701 exceptions and kept all 843 wins with identical motion. Open scored 844 with 122 exceptions. Neither method converted an exception into a win. |
+| Does geometry help the agent choose which function to edit? | [Main study](report/results/README.md) · [325 searches](report/results/index.html) | Geometry changed one edit decision. Geometry and phase-only editing each averaged 2.45% test success across peg and kits. ToolHang was scored separately. |
+| Does camera feedback improve placement edits? | [Wrist pilot](wrist/README.md) · [40 matched groups](wrist/index.html) | Wrist feedback scored 18/1,800 against 10/1,800 for phase-only editing. One group supplied the difference. |
+| Can early progress tell us when to spend more calls editing? | [Allocation replication](quartet/README.md) · [12 groups of four](quartet/index.html) | The rule achieved 0.775% expected success against 0.912% for the same number of editing opportunities assigned at random. |
+| Can DeepSeek repair programs that raise exceptions? | [Failure repair](recovery/README.md) · [48 programs](recovery/index.html) | Extra diagnostic context reduced faults by 15.20 percentage points. All four conditions scored 3/3,408. A [selected edit tested separately](recovery/confirmation/README.md) gained two insertions and lost one. |
+| Can we protect working behavior for that selected edit? | [Fixed case](guard/case/README.md) · [8,192 new layouts](guard/index.html?study=case&slot=170&layout=383&clip=2#examples) | Running the edit only when the default target was missing kept all 64 original insertions, prevented two losses and added two wins. |
+| Does restricting new repairs help on other programs? | [Branch restriction](guard/README.md) · [14 programs × 680 layouts](guard/index.html) | Focused cleared all 701 exceptions and kept all 843 wins with identical motion. Open scored 844 with 122 exceptions. Neither method converted an exception into a win. |
 
-The last two rows are [separate experiments](../guard/PLAN.md). The earlier edit motivated the restriction. Its family was excluded from the new comparison. [Check both studies offline](../guard/REPRODUCTION.md) or inspect the [one layout where success differed](../guard/RESULTS.md#one-extra-insertion-at-the-final-command).
+The last two rows are [separate experiments](guard/PLAN.md). The earlier edit motivated the restriction. Its family was excluded from the new comparison. [Check both studies offline](guard/REPRODUCTION.md) or inspect the [one layout where success differed](guard/RESULTS.md#one-extra-insertion-at-the-final-command).
 
 ## Steps 7–11
 
 | Step | Evidence | Finding |
 |---|---|---|
-| 7 · Feasibility | [Peg pilots](../experiments/FEASIBILITY.md) and [object discovery](../experiments/OBJECTS.md) | Five peg pilots preceded the independent comparisons. Separate trials tested kits, ToolHang and Three Piece Assembly D2. |
-| 8 · Development | [24 independent searches](../experiments/MECHANISM.md) and [transfer](../experiments/TRANSFER.md) | Three searches produced a peg insertion. One lineage accounted for 59 of 64 additional wins on 104 further development layouts. In a separate comparison of 18 selected parents, neither edit permission recovered a failed layout. |
-| 9 · Study design | [Registration](../study/registration.json), [protocol](PROTOCOL.md) and [power](../study/POWER.md) | Fix 30 matched repetitions per primary task and five external repetitions. Keep a fresh-sampling control. Treat the results as exploratory. |
-| 10 · Collection | [Search proposals](../report/results/registered/proposals.csv), [choice receipt](../study/selection.json) and [scored trials](../report/results/registered/panels.csv) | Complete 325 searches and 32,500 test assignments. Preserve 10 missing test attempts as losses. See [all deviations](../study/DEVIATIONS.md). |
-| 11 · Analysis | [Registered estimates](../report/results/registered/summary.json), [matched examples](../report/results/videos/index.json) and [follow-up studies](../report/IMPROVEMENTS.md) | Geometry and phase methods each averaged 2.45% across the two ManiSkill tasks. Fresh draws averaged 1.40%. The proposed rule changed one decision. None of the 2,500 ToolHang assignments reached assembly. |
+| 7 · Feasibility | [Peg pilots](experiments/FEASIBILITY.md) and [object discovery](experiments/OBJECTS.md) | Five peg pilots preceded the independent comparisons. Separate trials tested kits, ToolHang and Three Piece Assembly D2. |
+| 8 · Development | [24 independent searches](experiments/MECHANISM.md) and [transfer](experiments/TRANSFER.md) | Three searches produced a peg insertion. One lineage accounted for 59 of 64 additional wins on 104 further development layouts. In a separate comparison of 18 selected parents, neither edit permission recovered a failed layout. |
+| 9 · Study design | [Registration](../study/registration.json), [protocol](PROTOCOL.md) and [power](study/POWER.md) | Fix 30 matched repetitions per primary task and five external repetitions. Keep a fresh-sampling control. Treat the results as exploratory. |
+| 10 · Collection | [Search proposals](report/results/registered/proposals.csv), [choice receipt](../study/selection.json) and [scored trials](report/results/registered/panels.csv) | Complete 325 searches and 32,500 test assignments. Preserve 10 missing test attempts as losses. See [all deviations](study/DEVIATIONS.md). |
+| 11 · Analysis | [Registered estimates](report/results/registered/summary.json), [matched examples](../report/results/videos/index.json) and [follow-up studies](report/IMPROVEMENTS.md) | Geometry and phase methods each averaged 2.45% across the two ManiSkill tasks. Fresh draws averaged 1.40%. The proposed rule changed one decision. None of the 2,500 ToolHang assignments reached assembly. |
 
 The primary comparison is the matched difference across independent searches. Its estimate of zero and the single change of edit permission point to a lack of exposure to the proposed geometry mechanism. The high scores of individual development controllers below are useful feasibility checks. Mixing them into the main study would change both the information given to the coding agent and the sampling budget.
 
@@ -35,9 +35,9 @@ The primary comparison is the matched difference across independent searches. It
 
 **Snapshot of code and evidence at `7ae0df9`, 13 December 2026.** DeepSeek evolved a StackCube controller that succeeded on all six warm-up layouts. On the harder tasks, the best observed peg program lifted the object on all eight development layouts. No generated program completed a hard task in the trials through Step 6.
 
-**Later development work.** A [controlled grip and wrist experiment](../experiments/HOUSING.md#matched-results) completed 14/16 peg insertions. The [numerical searches](../experiments/NUMERIC.md) and [single-edit comparison](../experiments/EDITS.md) start from manually designed derivatives of one generated controller. Their results and costs are separate from this snapshot. The [five peg pilots](../experiments/FEASIBILITY.md) and [three other tasks](../experiments/OBJECTS.md) return to independent DeepSeek searches. The [new Step 8 cohort](../experiments/MECHANISM.md) then produced the first autonomous peg insertions and supplied 18 independent parents for paired edits. [Compare the first win](../experiments/results/discovery/insertions/1112-6-43.mp4) with [its parent](../experiments/results/discovery/insertions/1112-4-43.mp4). The official panels were still reserved at this point.
+**Later development work.** A [controlled grip and wrist experiment](experiments/HOUSING.md#matched-results) completed 14/16 peg insertions. The [numerical searches](experiments/NUMERIC.md) and [single-edit comparison](experiments/EDITS.md) start from manually designed derivatives of one generated controller. Their results and costs are separate from this snapshot. The [five peg pilots](experiments/FEASIBILITY.md) and [three other tasks](experiments/OBJECTS.md) return to independent DeepSeek searches. The [new Step 8 cohort](experiments/MECHANISM.md) then produced the first autonomous peg insertions and supplied 18 independent parents for paired edits. [Compare the first win](experiments/results/discovery/insertions/1112-6-43.mp4) with [its parent](experiments/results/discovery/insertions/1112-4-43.mp4). The official panels were still reserved at this point.
 
-All results in this historical section use development layouts. The [study protocol](PROTOCOL.md) separates them from the registered panels. The [project plan](../PLAN.md) explains the task choices.
+All results in this historical section use development layouts. The [study protocol](PROTOCOL.md) separates them from the registered panels. The [project plan](PLAN.md) explains the task choices.
 
 [Implementation](#what-was-built) · [Task results](#what-the-robot-did) · [Controls](#sensor-checks-and-handwritten-controls) · [Matched pilot](#matched-autonomous-peg-pilot) · [Costs](#development-cost) · [Verification](#verify-the-evidence)
 
@@ -45,12 +45,12 @@ All results in this historical section use development layouts. The [study proto
 
 | Step and commit | Implementation | Evidence |
 |---|---|---|
-| 1 · `6a947f4` | Compared the 11 [assignment references](../references/README.md) with eight related studies. The question narrowed to using downstream clearance across scenes to decide which function to edit. | [Literature review and competing approaches](../references/REVIEW.md) |
-| 2 · `244eb87` | Added seeded ManiSkill resets, calibrated RGB-D, native stopping rules, action recording, videos and state-hash replay. | [Warm-up diagnostics](../README.md#local-evaluator-check) replayed 2,032 actions in 16 episodes. |
-| 3 · `5787577` | Isolated each generated policy in a fresh worker. Exposed cameras, joints and robot helpers. Kept simulator state, private poses, contacts and the model key outside. Added ToolHang to the benchmark design. | [Worker boundary](../README.md#worker-boundary), [sandbox tests](../tests/test_sandbox.py) and [sensor checks](../README.md#offline-geometry-check) |
-| 4 · `0b2c6be` | Implemented the three hard tasks, including the robosuite adapter and a procedural kit variant. Matched initial layouts and observations across policies. | [Pilot](../benchmarks/PILOT.md), [task tests](../tests/test_hard_tasks.py) and [scene allocation](../benchmarks/splits.json) |
-| 5 · `51022a4` | Automated proposals, validation, execution, ranking, parent selection, mutation, checkpoint recovery and replay. Kept distinct behaviors and charged rejected edits. | [Search histories](../search/README.md#results-on-development-scenes) and [saved responses](../benchmarks/search/) |
-| 6 · `7ae0df9` | Added sensor-based phase diagnosis, estimates of finger clearance and reachability, and enforcement of edit permissions A–C. | [Rule and limitations](../search/REPAIR.md), [controls](../benchmarks/repair/controls.json) and [matched pilot](../benchmarks/repair/comparison.json) |
+| 1 · `6a947f4` | Compared the 11 [assignment references](references/README.md) with eight related studies. The question narrowed to using downstream clearance across scenes to decide which function to edit. | [Literature review and competing approaches](references/REVIEW.md) |
+| 2 · `244eb87` | Added seeded ManiSkill resets, calibrated RGB-D, native stopping rules, action recording, videos and state-hash replay. | [Warm-up diagnostics](PROJECT.md#local-evaluator-check) replayed 2,032 actions in 16 episodes. |
+| 3 · `5787577` | Isolated each generated policy in a fresh worker. Exposed cameras, joints and robot helpers. Kept simulator state, private poses, contacts and the model key outside. Added ToolHang to the benchmark design. | [Worker boundary](PROJECT.md#worker-boundary), [sandbox tests](../tests/test_sandbox.py) and [sensor checks](PROJECT.md#offline-geometry-check) |
+| 4 · `0b2c6be` | Implemented the three hard tasks, including the robosuite adapter and a procedural kit variant. Matched initial layouts and observations across policies. | [Pilot](benchmarks/PILOT.md), [task tests](../tests/test_hard_tasks.py) and [scene allocation](../benchmarks/splits.json) |
+| 5 · `51022a4` | Automated proposals, validation, execution, ranking, parent selection, mutation, checkpoint recovery and replay. Kept distinct behaviors and charged rejected edits. | [Search histories](search/README.md#results-on-development-scenes) and [saved responses](../benchmarks/search/) |
+| 6 · `7ae0df9` | Added sensor-based phase diagnosis, estimates of finger clearance and reachability, and enforcement of edit permissions A–C. | [Rule and limitations](search/REPAIR.md), [controls](../benchmarks/repair/controls.json) and [matched pilot](../benchmarks/repair/comparison.json) |
 
 ## What the robot did
 
@@ -72,28 +72,28 @@ The official AssemblingKits assets were unavailable. [ProceduralKits](../evaluat
 
 | Search | Proposals | Episodes | Result |
 |---|---:|---:|---|
-| [StackCube](../benchmarks/search/stack.json) | 8 | 48 | Both founders scored 0/6. Slot 5 scored 6/6 after three successive mutations. Slot 6 repeated its actions. |
+| [StackCube](benchmarks/search/stack.json) | 8 | 48 | Both founders scored 0/6. Slot 5 scored 6/6 after three successive mutations. Slot 6 repeated its actions. |
 | [PegInsertionSide](../benchmarks/search/peg.json) | 6 | 48 | 0/48 insertions and no lifts. The monitor missed two brief grasps on the same scene. |
 
-The [StackCube parent](../benchmarks/search/stack-4-scene-3.mp4) ran out of time before releasing the cube. Its [successful child](../benchmarks/search/stack-5-scene-3.mp4) changed timing and grasp height together. The [peg failure](../benchmarks/search/peg-1-scene-17.mp4) happened before the clearance rule could matter.
+The [StackCube parent](benchmarks/search/stack-4-scene-3.mp4) ran out of time before releasing the cube. Its [successful child](benchmarks/search/stack-5-scene-3.mp4) changed timing and grasp height together. The [peg failure](benchmarks/search/peg-1-scene-17.mp4) happened before the clearance rule could matter.
 
 ### Sensor checks and handwritten controls
 
-The [calibration audit](../benchmarks/repair/calibration.json) accepted complete reset fits on 58/64 pegs, 53/64 kits and 12/12 ToolHang scenes. It abstained on the remaining layouts. The [error measurements](../search/REPAIR.md#calibration-on-development-scenes) informed the perturbations. They describe the accepted views only.
+The [calibration audit](../benchmarks/repair/calibration.json) accepted complete reset fits on 58/64 pegs, 53/64 kits and 12/12 ToolHang scenes. It abstained on the remaining layouts. The [error measurements](search/REPAIR.md#calibration-on-development-scenes) informed the perturbations. They describe the accepted views only.
 
 The [reference controller](../benchmarks/repair_pilot.py) varied the grip or lateral alignment on the same eight peg scenes. Each scene could cast one vote for changing the grasp. The rule combined those votes into one decision for each controller.
 
 | Handwritten condition and video | Native insertions | Finger contacted the fixture first | Grasp votes / placement failures | Edit selected by C |
 |---|---:|---:|---:|---|
-| [Forward grip](../benchmarks/repair/forward.mp4) | 0/8 | 6/8 | 6/8 | `grasp` |
-| [Lateral miss](../benchmarks/repair/lateral.mp4) | 0/8 | 0/8 | 0/8 | `place` |
-| [Aligned](../benchmarks/repair/aligned.mp4) | 6/8 | 0/8 | 0/2 | `place` |
+| [Forward grip](benchmarks/repair/forward.mp4) | 0/8 | 6/8 | 6/8 | `grasp` |
+| [Lateral miss](benchmarks/repair/lateral.mp4) | 0/8 | 0/8 | 0/8 | `place` |
+| [Aligned](benchmarks/repair/aligned.mp4) | 6/8 | 0/8 | 0/2 | `place` |
 
 Five forward-grip scenes had both a vote and a finger-first contact. The two sets of six differed on scenes 1 and 2. A prediction at the target pose and the first physical contact measure different events. All six successful insertions came from the handwritten reference. Its code and demonstrations stayed outside the search.
 
 ### Matched autonomous peg pilot
 
-The [three conditions](../search/REPAIR.md#three-edit-conditions) shared two independently generated founders, eight resets and one search seed (`202601`). Each proposed one edit to founder 1. This pilot added the same RGB-D helpers to every condition, so the improvement in lifting since Step 5 cannot be attributed to redirection.
+The [three conditions](search/REPAIR.md#three-edit-conditions) shared two independently generated founders, eight resets and one search seed (`202601`). Each proposed one edit to founder 1. This pilot added the same RGB-D helpers to every condition, so the improvement in lifting since Step 5 cannot be attributed to redirection.
 
 | Condition and transcript | Edit | Charged scene slots | Executions | Native insertions |
 |---|---|---:|---:|---:|
@@ -103,9 +103,9 @@ The [three conditions](../search/REPAIR.md#three-edit-conditions) shared two ind
 
 **Counting the evidence.** Nine proposal slots across conditions cost 72 scene slots. One rejection consumed eight slots without simulation. The 64 executions include the two founders evaluated once per condition. Four distinct runnable programs on eight layouts give **32 distinct program–scene pairs**. This is one matched search group.
 
-Founder 1 lifted the peg on 8/8 layouts but spent its 100 actions on perception (2), grasp (58) and transport (40). It never called `place`. B and C sent identical transport requests and received different replies. The [unrestricted edit](../benchmarks/repair/autonomous.mp4) reached the opening on scene 0 at step 80. Across the two runnable edits, 12 trials reached placement. Nine had incomplete views and three showed possible slip. None supported a grasp change.
+Founder 1 lifted the peg on 8/8 layouts but spent its 100 actions on perception (2), grasp (58) and transport (40). It never called `place`. B and C sent identical transport requests and received different replies. The [unrestricted edit](benchmarks/repair/autonomous.mp4) reached the opening on scene 0 at step 80. Across the two runnable edits, 12 trials reached placement. Nine had incomplete views and three showed possible slip. None supported a grasp change.
 
-**What changed during debugging.** Phase tags exposed edits to code that had never run. A [replay audit](../search/REPAIR.md#costs-and-replay-audit) also corrected the interpretation of seven releases after occlusion. The published terminal diagnoses reflect that correction. Prompts, actions, scores and rankings stayed the same. No autonomous edit was redirected, so the pilot cannot establish whether the rule improves success.
+**What changed during debugging.** Phase tags exposed edits to code that had never run. A [replay audit](search/REPAIR.md#costs-and-replay-audit) also corrected the interpretation of seven releases after occlusion. The published terminal diagnoses reflect that correction. Prompts, actions, scores and rankings stayed the same. No autonomous edit was redirected, so the pilot cannot establish whether the rule improves success.
 
 ## Development cost
 
@@ -113,10 +113,10 @@ These counts cover the reported generation and evaluation runs, including docume
 
 | Work | Distinct DeepSeek requests | Input + output tokens | Simulator episodes |
 |---|---:|---:|---:|
-| [Step 4 · Initial pilot](../benchmarks/PILOT.md#design) | 3 | 9,151 | 48 |
-| [Step 5 · Published searches](../search/README.md#results-on-development-scenes) | 14 | 63,178 | 96 |
+| [Step 4 · Initial pilot](benchmarks/PILOT.md#design) | 3 | 9,151 | 48 |
+| [Step 5 · Published searches](search/README.md#results-on-development-scenes) | 14 | 63,178 | 96 |
 | Step 5 · Earlier debugging runs | 7 | 25,523 | 23 |
-| [Step 6 · Preliminary search, including founders](../search/REPAIR.md#costs-and-replay-audit) | 4 | 26,267 | 32 |
+| [Step 6 · Preliminary search, including founders](search/REPAIR.md#costs-and-replay-audit) | 4 | 26,267 | 32 |
 | Step 6 · Three fresh edits and reevaluation of shared founders | 3 | 22,632 | 64 |
 | **Total for these runs** | **31** | **146,751** | **263** |
 
@@ -126,7 +126,7 @@ The per-condition [comparison](../benchmarks/repair/comparison.json) charges the
 
 At `7ae0df9`, a separate checkout without an API key reused the locked Python environment on an RTX 3060 Ti. All 201 tests passed with 20 upstream logging deprecation warnings. Both Step 5 transcripts and all three Step 6 transcripts reproduced byte for byte. Comparing runs matched 7,228 and 6,464 simulator state hashes respectively, including resets. Replaying a recorded model reply does not measure variation across fresh generations.
 
-After [installation](../README.md#install), run these checks from the repository root without a GPU or API key. They validate the split manifest and rebuild the published counts, requests and decisions.
+After [installation](PROJECT.md#install), run these checks from the repository root without a GPU or API key. They validate the split manifest and rebuild the published counts, requests and decisions.
 
 ```bash
 uv run --locked python -m benchmarks.splits
@@ -157,4 +157,4 @@ print(len(pairs), "executions,", len(set(pairs)), "pairs,", len({p for p, _ in p
 PY
 ```
 
-For the full GPU checks, follow the [hard-task pilot](../README.md#reproduce-the-hard-task-pilot), [Step 5 searches](../search/README.md#reproduce-without-a-key), [calibration and controls](../search/REPAIR.md#reproduce-the-checks) and [Step 6 searches](../search/REPAIR.md#replay-all-three-conditions-without-a-key) in sequence. Use fresh output paths. The repository includes transcripts and summary records. Local per-episode logs under `runs/` are regenerated by those commands.
+For the full GPU checks, follow the [hard-task pilot](PROJECT.md#reproduce-the-hard-task-pilot), [Step 5 searches](search/README.md#reproduce-without-a-key), [calibration and controls](search/REPAIR.md#reproduce-the-checks) and [Step 6 searches](search/REPAIR.md#replay-all-three-conditions-without-a-key) in sequence. Use fresh output paths. The repository includes transcripts and summary records. Local per-episode logs under `runs/` are regenerated by those commands.

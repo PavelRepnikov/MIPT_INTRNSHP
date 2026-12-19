@@ -1,0 +1,249 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006952}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={When Should a Robot Coding Agent Keep Editing?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Development study for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{When Should a Robot Coding Agent Keep Editing?}
+\newcommand{\fn}[1]{\texttt{#1}}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{When Should a Robot Coding Agent Keep Editing?}
+\begin{center}
+\small Replication on new programs \quad $\cdot$ \quad Peg insertion in ManiSkill3 \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip .14in
+]
+\begin{abstract}
+A robot coding agent can spend its next call improving a promising controller or starting over. We tested whether observing the first three programs helps it choose. The agent edits if one of those programs reaches placement on at least two of eight starts. Otherwise it writes new programs. We generated 48 new sets of initial programs, ran both continuations and formed 12 disjoint groups of four. Each group deployed one program by validation. The rule achieved \RuleRate{}\% native success on 86 new layouts. Assigning the same number of searches to editing at random gave \MatchedRate{}\%. The paired difference was \PrimaryDelta{} percentage points, with nominal 95\% interval \PrimaryCI{}.
+Ten groups tied and two favored random assignment. The earlier advantage did not replicate. In eight groups all four finalists under the rule scored zero.
+\end{abstract}
+
+\section{Introduction}
+
+A candidate program can grasp a peg on every attempt and never insert it. Replacing the grasp may discard a useful skill. Repeatedly adjusting the final approach may waste the budget if the robot never reaches the opening. The coding agent needs a decision it can make before seeing the outcome of either continuation.
+
+Our decision uses a public observation of how far the robot gets. We call the first three candidate programs the \emph{founders}. If any founder reaches placement on two or more of eight search starts, we invest in seven more proposals with feedback. Otherwise we draw seven fresh programs. Four such searches compete on validation. The practical outcome is how often their chosen controller inserts the peg on unseen layouts.
+
+An earlier experiment in this project suggested a benefit. Reanalyzing all 91,390 groups of four drawn from 40 sets of founders gave a gain of 1.57 percentage points (pp) over a random allocation with the same edit count. Two discoveries accounted for much of the difference. Removing both reduced the gain to 0.25 pp. These groups reuse the same programs. We test the rule on new ones.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{example.pdf}
+\caption{Group 3, which contributed most to the primary difference. The rows identify sets 9--12. One founder reaching placement at least twice qualifies a set for editing (W). A dash marks an ineligible founder. We run both continuations and preserve their validation scores. The matched reference averages all six ways to assign two W searches. Under the rule (outlined), set 12 wins validation 2 to 0 and solves one assessment start. Assessment scores are shown only for interpretation.}
+\label{fig:design}
+\end{figure*}
+
+\section{Background}
+
+Code as Policies uses a language model to write executable robot programs \citep{cap}. FunSearch retains useful programs and asks for variants \citep{funsearch}. These decisions draw on different evidence. A public observation during execution could help identify a candidate worth revising before it ever solves a complete task.
+
+Our earlier peg pilot compared two kinds of edit feedback with independent sampling. It then reused the selected programs on a new set of 128 layouts. The present experiment changes both the programs and all layouts. It also matches the number of edits inside each group. The primary question is where to offer editing, given how often the rule requests it.
+
+\section{Method}
+\subsection{Task and information}
+
+In \fn{PegInsertionSide-v1} in ManiSkill3 \citep{maniskill}, a Panda has 100 commands to insert a peg horizontally. Object poses, peg dimensions and socket offsets vary across starts. We use the environment's binary success flag. A grasp, a lift or arrival close to the opening earns no partial success.
+
+Each generated Python program defines perception, grasp, transport and placement functions for a common driver. Isolated workers receive calibrated RGB-D views and joint measurements. The same helpers provide vision estimates, kinematics and motion commands in both branches. The coding agent receives no example solution. Object poses and simulator state stay inside the evaluator.
+
+\subsection{Paired continuations}
+
+DeepSeek Flash generates three complete programs per set. We run those same replies separately in two searches (Figure~\ref{fig:design}). The rule uses the public observer on the editing side. On unsuccessful runs the observer looks for evidence of lift, transport and arrival near the opening. Calling the placement function alone is insufficient. A successful insertion counts as arrival. Ineligible programs contribute no arrivals.
+
+\paragraph{Edit (W).}
+The search keeps at most two distinct behaviors ranked by native wins, observed arrivals, earlier task progress and slot order. The generator can edit a parent, repair a failed proposal or initialize when no parent is available. If feedback singles out a phase, only that function may change. In placement edits the parent report includes the transverse discrepancy between the wrist estimate of the tip and its prediction from the pickup grip and robot motion. The measurement uses the frame just before the first placement command. Missing observations include their reason.
+
+\paragraph{Fresh (E).}
+Every request asks for a full program without access to earlier outcomes. The two branches share only the three initial replies. The search schedule is fixed. The model service remains stochastic.
+
+\subsection{Freeze decisions before assessment}
+
+Both searches spend ten proposal slots. Every slot costs eight search positions, including rejected programs and duplicates. At slots 5 and 10 we score the current leader on a common 20-start validation panel. Native wins decide between available checkpoints. A tie favors the later one. An empty selection gets validation score $-1$ and zero assessment wins.
+
+Before validation we committed the 48 W or E decisions. Before assessment we committed the 96 checkpoint choices and the probability of deploying each program. We evaluated every branch selection on the same 86 new starts. This provides both potential continuations for every founder set without choosing any program by its assessment outcomes.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4.2pt}
+\caption{One deployment after four searches. Mean is expected success on a held-out start. Zero and five or more count wins in the entire 86-start panel. These probabilities integrate over assignments and ties. Median is measured in wins.}
+\label{tab:main}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Mean \% & Zero \% & $\ge 5$ \% & Median\\
+\midrule
+\MethodRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental design}
+
+The independent unit is a group of four founder sets. Twelve groups each contribute eight searches. We fixed the panels, thresholds, order, stopping rule and primary analysis at commit \fn{e89a50c} before the first model call. In each group we ran W first twice and E first twice. Within each six-group block we used each such order once. All three panels are disjoint from one another and from the previous study.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{effects.pdf}
+\caption{Group differences in native insertion success. The left columns give group number and count of W decisions. Circles show paired differences and squares show ties. The bottom diamond and line give the mean and nominal 95\% Student interval. The dashed line marks the one-point benefit of interest.}
+\label{fig:effects}
+\end{figure*}
+
+For a group let $m$ be its number of W decisions. The primary comparison assigns exactly $m$ edits uniformly among those four sets. The secondary comparison always draws fresh programs. Every assignment deploys the finalist with the most validation wins. A tie divides the probability equally among the tied searches. We average over every assignment and tie exactly. One deployment means a single program for all layouts.
+
+Let $y_{gj}$ be the number of assessment wins by branch $j$ in group $g$. If $p_{gj}$ and $q_{gj}$ are deployment probabilities under the founder rule and the reference, the group difference in pp is
+\[
+  D_g=\frac{100}{86}\sum_{j=1}^{8}(p_{gj}-q_{gj})\,y_{gj}.
+\]
+We average all 12 differences, including the structural zeros for the primary comparison when $m$ is zero or four. The registered interval uses a two-sided Student critical value with 11 degrees of freedom. We set a useful benefit of 1 pp and a precision goal of 1 pp half-width. We also resample groups and common starts for sensitivity (Appendix~\ref{app:uncertainty}).
+
+\section{Results}
+
+The founder rule chose W in \EditedCount{} of 48 sets. It scored \PrimaryDelta{} pp against matched random assignment and \SecondaryDelta{} pp against always fresh (Table~\ref{tab:main}, Figure~\ref{fig:effects}).
+
+\paragraph{Ten groups tied.}
+Two favored the matched reference. In group 3 (Figure~\ref{fig:design}) the fresh branch of set 11 scored 1/20 in validation and 5/86 on assessment. The founder rule excluded it. Two of six random assignments deployed it. The six assignments averaged 2.29 wins against the rule's one. In group 6 all validation scores were zero. Only one repair had any assessment wins, and only the matched reference gave it a nonzero chance.
+
+The advantage over always drawing fresh programs came entirely from group 7. All four searches used W. Set 25's revision tried to refit the opening, aligned from a standoff and could retreat on lateral error. Its parent solved none of the eight search starts. The revision solved three, then 1/20 on validation and 3/86 on assessment. A fresh finalist also solved three assessment starts, but tied with three others on validation. Its deployment chance was one quarter.
+
+\paragraph{Where does the difference arise?}
+With equal chances of deploying any of the four finalists the primary difference was \BeforeChoice{} pp. Validation competition added \AfterChoice{} pp to the difference. This decomposition is descriptive. All four finalists tied at zero validation wins in eight groups. Using search wins to break ties changed one decision and no group score.
+
+\paragraph{Few groups had a useful finalist.}
+Only three deployed sources contributed to the rule's expected eight successes in $12\times86$ positions. A shared founder accounted for four. The fresh program in group 3 and the mutation in group 7 supplied the rest. In eight groups all four available finalists scored zero. Even with hindsight the rule's mean could reach only 1.16\% (Figure~\ref{fig:efficiency}).
+
+At slot ten, eight fresh searches and four editing searches had found an eligible program with a search win. More executable programs did not ensure more discoveries. W had 415 eligible proposals and E had 359, each out of 480. Six searches in each branch produced a finalist with an assessment win. Using the other execution of each founder changed no choices.
+
+\paragraph{What failed?}
+Under the rule, 68.1\% of assessment positions ended after a lift without reaching the entrance and 25.9\% reached it without success. In the illustrated failure of set 25 the peg reached the entrance at command 45. It had 55 commands left but never achieved insertion. On its illustrated success, entry at 89 preceded success by only two commands.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{efficiency.pdf}
+\caption{Left, mean best eligible search score by budget. Each proposal costs eight positions. The shaded region covers the shared founders. Right, average over the four finalists, validation selection and best observed finalist in hindsight. The latter is a diagnostic of missed opportunities. Search and assessment use separate layouts.}
+\label{fig:efficiency}
+\end{figure*}
+
+\paragraph{Cost.}
+The experiment used \CallsMade{} provider calls, \InputTokens{} input and \OutputTokens{} output tokens. It completed \CountEpisodes{} episodes in \HoursUsed{} active hours on a single RTX 3060 Ti. A single deployment needs 40 proposals, 320 search positions and 160 validation positions before testing (Appendix~\ref{app:choices}).
+Of 480 full-program requests, \ClipCount{} hit the length limit. All were invalid. They used \ClipTokens{} output tokens, 21.0\% of the total.
+
+\section{Discussion}
+
+\paragraph{What does the interval establish?}
+The primary interval includes zero and excludes our target of $+1$ pp. Its 0.27 pp half-width reflects ten ties.
+Before inspecting these outcomes, we simulated 50,000 experiments from the earlier pool. Only 83.4\% of 49,999 defined intervals covered the known mean. Among the 9,263 intervals meeting our width goal, coverage fell to 17.2\%. A sample that misses rare discoveries can look precise. The true coverage here is unknown.
+
+\paragraph{Scope.}
+W gets prior code and outcomes along with wrist feedback. We cannot isolate the effect of the wrist measurement. We used one model, one simulated task and a shared validation panel. The model service could change during serial collection.
+
+\paragraph{Two checks after assessment.}
+Averaging all 194,580 possible groups gave $-0.044$ pp against matched assignment and $-0.164$ pp against fresh. The latter changed sign. These overlapping groups reuse the same programs.
+
+Of 157 placement revisions, 151 ran and 132 changed a command. Against their parents on the same starts they gained seven wins and lost eight.
+
+\paragraph{Could the robot detect a stalled approach?}
+We checked five consecutive placement commands near the estimated opening using only robot observations. We flagged an interval if three commands or more requested at least 10~mm forward but the maximum measured advance was at most 5~mm. Actual peg motion confirmed 138 of 143 first warnings in the same window, covering 138 of 203 parent trials with such an event.
+
+We never sent these warnings. Parents could receive several edits. Across 424 paired trials with a confirmed warning on the parent, the revision showed the same event on 372 trials. Of the other 52, half missed the entrance, 20 entered without success and six succeeded. These six gains came from four parent trials in two founder sets.
+
+\paragraph{Next experiment.}
+The same output cap cut short 80 of 400 full programs in the pilot. We propose asking for all four functions in about 3,000 tokens under the same 4,096-token limit. Across 408 new pairs of replies we would compare eligibility first, then measure held-out insertion. Shorter answers might omit useful control logic.
+
+\section{Conclusion}
+The earlier advantage did not replicate. The small gain over fresh sampling depended on one group. Most groups needed a stronger candidate before selection could help.
+\begin{thebibliography}{4}
+\bibitem[Liang et~al.(2023)]{cap}
+Liang, J., Huang, W., Xia, F., et~al.
+Code as policies: Language model programs for embodied control.
+In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
+
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+Mathematical discoveries from program search with large language models.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{\emph{Nature}, 625, 468--475, 2024}.
+
+\bibitem[Tao et~al.(2025)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+ManiSkill3: GPU parallelized robotics simulation and rendering for generalizable embodied AI.
+In \emph{Robotics: Science and Systems}, 2025. \href{https://arxiv.org/abs/2410.00425}{arXiv:2410.00425}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\onecolumn
+\small
+\setcounter{totalnumber}{6}
+\setlength{\intextsep}{5pt}
+\section{Deployment outcomes and budget}\label{app:choices}
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Native rates and search costs per group. Single averages all four finalists. Selected uses validation. Hindsight uses the best individual on assessment. Available and deployed give the probabilities of at least one success in 86 starts for any finalist and for the selected program. The final columns give mean attributed token counts across all four searches.}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Method & Single \% & Selected \% & Hindsight \% & Available \% & Deployed \% & Input & Output\\
+\midrule
+\DecisionRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{5.3pt}
+\caption{Study and verification costs. Positions include incomplete proposals and absent selections. Active hours exclude later checks. Reruns count distinct stage, program and layout combinations. Exact compares each completed study episode with the corresponding fresh execution. Flips count changes in native success.}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Stage & Positions & Executed & Commands & Hours & Reruns & Exact & Flips\\
+\midrule
+\CostRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Uncertainty and sensitivity}\label{app:uncertainty}
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Differences in pp. Signs count positive, zero and negative groups. E view uses the fresh branch's public counts of the same founders. The exploratory tie check uses search wins to break validation ties and subtracts the original founder rule.}
+\begin{tabular}{lrrrrr}
+\toprule
+Reference & Difference & Signs & Student 95\% & Groups 95\% & Crossed 95\%\\
+\midrule
+\ContrastRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{4.4pt}
+\caption{Sensitivity in pp. The first three ranges give all estimates after dropping the indicated observations. Missing varies interrupted assessment outcomes between zero and one with their net signed weight. The last column uses only the bounded range of independent group differences.}
+\begin{tabular}{lrrrrr}
+\toprule
+Reference & One group & Two groups & One layout & Missing & Hoeffding 95\%\\
+\midrule
+\OmitRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+We used 10,000 paired resamples of the groups and, separately, crossed those same draws with replacement samples of the common layouts. We retained the original validation decisions. Every bootstrap interval uses the 2.5th and 97.5th percentiles. The conservative bound uses Hoeffding's inequality with range $[-100,100]$ pp.
+
+The fixed quotas permit \Combos{} equally likely joint assignments. Averaging over top ties within each assignment, \AsGood{}\% match or exceed the founder rule. This describes these programs only. We did not randomize the rule.
+
+\section{Reproducibility}
+
+The registration, choices, tables, clips and checks are in \fn{quartet/}. The portable command \fn{python -m quartet.check} reconstructs the decision and statistical calculations. The journal audit additionally reconstructs requests and simulator summaries from the original replies. The agent used DeepSeek Flash with temperature 0.5, thinking disabled, a 4,096-token limit and a 65,536-byte request cap. Replaying all \ObservationCount{} recorded search sequences checks the public observations. We also ran \ReplayCount{} independent program executions outside the discovery budget.
+All readings or missing reasons and all \CountEpisodes{} behavioral fingerprints agreed. The fingerprints exclude clocks and raw capture data. For 289 comparable parent trials, median transverse tip error was 1.27~mm from the wrist, 6.39~mm under a rigid grip model and 3.84~mm after correcting that model by the median discrepancy on other starts of the same slot. We used true poses only to score the estimates offline.
+
+The exploratory tie calculation was specified during generation. It changed one of eight tied decisions and no group score. The motion and regrouping analyses were specified after seeing results. No supplemental calculation changed the primary choices.
+\end{document}

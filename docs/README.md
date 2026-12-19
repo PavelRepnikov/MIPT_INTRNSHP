@@ -1,0 +1,53 @@
+# Robot motion planning
+
+**[Search offline](index.html)** · [Full catalog](CATALOG.md) · [Project overview](PROJECT.md) · [Assignment PDF](test_task_evolve%20%283%29.pdf) · [Plan](PLAN.md)
+
+DeepSeek writes a controller, the simulator runs it, and the search chooses what to try next. To see the loop in action, [step through two StackCube attempts](stackcube.html). At command 44, the edited program opens its fingers. The parent is still positioning the cube.
+
+## Understand the code
+
+1. **[Follow one edit from Python to motion](CODE_TOUR.md).** See what the robot observes, which function runs on each command and who decides whether the stack succeeded.
+2. **[Read the evaluator contract](PROJECT.md#evaluation-contract)** and the [worker boundary](PROJECT.md#worker-boundary). See what a generated program can access and how the evaluator treats failures.
+3. **[Trace a search](search/README.md).** Follow parent selection, feedback and ranking. The [repair rule](search/REPAIR.md) explains how the search chooses which function to change.
+4. **[Compare studies](RESULTS.md).** Separate the early tests, the registered study and the follow-up experiments. The [latest comparison](guard/RESULTS.md) asks when a perception repair should take over.
+
+## Explore the experiments
+
+| Study | Findings | Interactive replay or analysis | Paper | Verification |
+|---|---|---|---|---|
+| Branch-restricted repair | [When to apply a fix](guard/README.md) | [Compare guarded and unrestricted edits](guard/index.html) | [PDF](guard/branch.pdf) | [Steps](guard/REPRODUCTION.md) |
+| Autonomous failure repair | [Which errors cleared](recovery/README.md) | [Inspect edits and motions](recovery/index.html) | [PDF](recovery/repair.pdf) | [Steps](recovery/REPRODUCTION.md) |
+| Search allocation | [When to keep editing](quartet/README.md) | [Compare groups of four](quartet/index.html) | [PDF](quartet/quartets.pdf) | [Steps](quartet/REPRODUCTION.md) |
+| Wrist camera feedback | [Peg insertion pilot](wrist/README.md) | [Inspect the camera readings](wrist/index.html) | [PDF](wrist/pilot.pdf) | [Steps](wrist/REPRODUCTION.md) |
+| Main study | [Transfer to new layouts](report/README.md) | [Browse 325 searches](report/results/index.html) | [PDF](report/final.pdf) | [Steps](report/REPRODUCTION.md) |
+| Development | [Changing the grasp](experiments/MECHANISM.md) | [Compare paired edits](experiments/results/discovery/paired/index.html) | [PDF](report/development.pdf) | [Manager](experiments/README.md) |
+
+The [full catalog](CATALOG.md) also lists the individual diagnostics, study plans, review instructions, paper sources and remaining viewers.
+
+## Run or review the project
+
+- **Get started** with [installation](PROJECT.md#install), the [local evaluator check](PROJECT.md#local-evaluator-check) and [tests](PROJECT.md#tests).
+- **Run a search** using the [experiment manager](experiments/README.md). Read about [parallel scene collection](collection/README.md) and [the registered study runner](study/README.md).
+- **Check the design** against the [protocol](PROTOCOL.md), [power analysis](study/POWER.md), [preflight review](PREFLIGHT.md) and [deviations](study/DEVIATIONS.md).
+- **Read the background** in the [literature review](references/REVIEW.md), [bibliography](references/README.md), [hard-task pilot](benchmarks/PILOT.md) and [assembly benchmark](benchmarks/ASSEMBLY.md).
+
+## Use this folder offline
+
+Open `docs/index.html` in a browser from your checkout. Press `/` to search the text of the guides or look up a paper or viewer by title or file name. Press `Esc` to clear the search. You can also open any Markdown file directly.
+
+The reader and recorded examples work without a server, GPU or model key. The [references folder](references/) holds any papers downloaded locally. Git excludes those third-party PDFs. The bibliography links to their public sources.
+
+Run example commands from the **repository root**. Links to source code, raw data and experiment archives can point outside `docs/`. The copies preserve the original command paths. Build the papers using the verification instructions for each study, which also generate the figures and data used by the TeX files.
+
+## Keep the copies current
+
+Edit the original document beside its code. For example, edit `guard/RESULTS.md` to update `docs/guard/RESULTS.md`. The root `README.md` appears here as `PROJECT.md`. This guide, the code tour, the study protocol, the preflight review, the results overview and the StackCube comparison live directly in `docs/`. The registered protocol must retain its original bytes.
+
+The [sync script](../scripts/sync_docs.py) uses Python 3, Git and `cmark-gfm` with its GitHub Markdown extensions. These tools are only needed to rebuild or check the library. Stage new documents with `git add` so the script can discover them. After editing a guide or [downloading the papers](references/README.md), run these commands from the repository root.
+
+```sh
+python3 scripts/sync_docs.py
+python3 scripts/sync_docs.py --check
+```
+
+The first command updates the copies, catalog and browser reader. The second reports missing, changed or obsolete copies without writing files. Review obsolete paths before removing them. The script leaves the originals and the experiment records in place.

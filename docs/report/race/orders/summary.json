@@ -1,0 +1,137 @@
+{
+  "seed": 2026121601,
+  "draws": 10000,
+  "overall": {
+    "decisions": 240,
+    "assessments": 4800,
+    "variable": 61,
+    "two": 113,
+    "original": 134,
+    "expected": 132.6697385620915,
+    "original_pp": 0.4375,
+    "expected_pp": 0.4097862200435731,
+    "mean_pp": 0.4073125,
+    "percentiles_pp": [
+      0.14583333333333334,
+      0.4166666666666667,
+      0.6875
+    ],
+    "positive": 9984,
+    "zero": 9,
+    "negative": 7
+  },
+  "same": {
+    "decisions": 128,
+    "assessments": 2560,
+    "variable": 24,
+    "two": 50,
+    "original": 60,
+    "expected": 58.115980392156864,
+    "original_pp": 0.390625,
+    "expected_pp": 0.3170304840686275,
+    "mean_pp": 0.31301953125,
+    "percentiles_pp": [
+      -0.0390625,
+      0.3125,
+      0.6640625
+    ],
+    "positive": 9401,
+    "zero": 231,
+    "negative": 368
+  },
+  "different": {
+    "decisions": 112,
+    "assessments": 2240,
+    "variable": 37,
+    "two": 63,
+    "original": 74,
+    "expected": 74.55375816993464,
+    "original_pp": 0.49107142857142855,
+    "expected_pp": 0.5157927754435108,
+    "mean_pp": 0.5150758928571428,
+    "percentiles_pp": [
+      0.17857142857142858,
+      0.5357142857142857,
+      0.8482142857142857
+    ],
+    "positive": 9984,
+    "zero": 16,
+    "negative": 0
+  },
+  "PegInsertionSide-v1/phase": {
+    "decisions": 60,
+    "assessments": 1200,
+    "variable": 2,
+    "two": 54,
+    "original": 63,
+    "expected": 60.75361197110423,
+    "original_pp": 0.75,
+    "expected_pp": 0.562800997592019,
+    "mean_pp": 0.5607666666666666,
+    "percentiles_pp": [
+      0.0,
+      0.75,
+      0.75
+    ],
+    "positive": 9381,
+    "zero": 619,
+    "negative": 0
+  },
+  "PegInsertionSide-v1/fresh": {
+    "decisions": 60,
+    "assessments": 1200,
+    "variable": 4,
+    "two": 6,
+    "original": 10,
+    "expected": 8.794736842105262,
+    "original_pp": 0.3333333333333333,
+    "expected_pp": 0.2328947368421052,
+    "mean_pp": 0.232175,
+    "percentiles_pp": [
+      0.0,
+      0.25,
+      0.4166666666666667
+    ],
+    "positive": 9673,
+    "zero": 327,
+    "negative": 0
+  },
+  "ProceduralKits-v1/phase": {
+    "decisions": 60,
+    "assessments": 1200,
+    "variable": 27,
+    "two": 22,
+    "original": 21,
+    "expected": 22.441013071895426,
+    "original_pp": -0.08333333333333333,
+    "expected_pp": 0.03675108932461887,
+    "mean_pp": 0.03453333333333333,
+    "percentiles_pp": [
+      -0.4166666666666667,
+      0.08333333333333333,
+      0.5
+    ],
+    "positive": 5018,
+    "zero": 1217,
+    "negative": 3765
+  },
+  "ProceduralKits-v1/fresh": {
+    "decisions": 60,
+    "assessments": 1200,
+    "variable": 28,
+    "two": 31,
+    "original": 40,
+    "expected": 40.68037667698658,
+    "original_pp": 0.75,
+    "expected_pp": 0.8066980564155486,
+    "mean_pp": 0.8017749999999999,
+    "percentiles_pp": [
+      -0.08333333333333333,
+      0.75,
+      1.75
+    ],
+    "positive": 9525,
+    "zero": 199,
+    "negative": 276
+  }
+}

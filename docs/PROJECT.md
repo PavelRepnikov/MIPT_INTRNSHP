@@ -1,0 +1,421 @@
+# Evolutionary discovery of robot motion planners
+
+**[All documentation](README.md)** · [Search and read offline](index.html) · [Compare two StackCube programs](stackcube.html)
+
+**[Start with the code tour](CODE_TOUR.md)** · [Results by study](RESULTS.md) · [Main paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Installation](#install) · [Reproduce the main study](report/REPRODUCTION.md)
+
+The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes Python between attempts. During each attempt, the [isolated program](#worker-boundary) controls a Panda arm from color, depth and joint measurements. The [search loop](search/README.md) ranks the programs and chooses which ones to revise.
+
+The [code tour](CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a peg repair takes over. You can inspect both examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
+
+> **Latest experiment · [Where should a robot repair run?](guard/branch.pdf)**
+>
+> On [14 programs and 680 new layouts](guard/README.md), we restricted DeepSeek's perception edits to starts missing a default estimate of the opening. The restricted repairs cleared **701 errors**, kept all **843 insertions** with identical motion and added none. Equally funded unrestricted repairs scored **844 insertions** and left 122 errors. The one extra insertion [came on the last command](guard/index.html?study=main&slot=21&layout=456&round=1&arm=open#examples).
+>
+> [One earlier edit](guard/case/README.md) did benefit from the restriction on a separate 8,192 layouts. The guard prevented two losses and kept both gains. [Compare the motions](guard/index.html?study=case&slot=170&layout=383&clip=2#examples), [inspect the new proposals](guard/index.html#edits) or [verify the experiments offline](guard/REPRODUCTION.md).
+
+> **Earlier experiment · [Can a coding agent repair a failing robot program?](recovery/repair.pdf)**
+>
+> We gave DeepSeek three independent attempts to revise each of 48 failing programs, one per feedback condition. Adding camera availability and the failing expression to ordinary diagnostics reduced controller faults by **15.20 percentage points**. All conditions kept the same **3 insertions in 3,408 attempts**. All 725 original faults cleared by the context revisions still ended in a miss.
+>
+> In a [separate test of one selected edit](recovery/confirmation/README.md), replacing perception alone cleared 296 errors on 2,048 new layouts. It [recovered two insertions](recovery/index.html?case=754#case-events) and [lost one of 15 original wins](recovery/index.html?case=1002#case-events). That failed the requirement to keep every win. [Explore the code and videos](recovery/index.html) or [verify all four comparisons offline](recovery/REPRODUCTION.md).
+
+> **Earlier experiment · [When should a robot coding agent keep editing?](quartet/quartets.pdf)**
+>
+> We tested a rule that offers edits when an early program reaches placement. In [12 new groups of four searches](quartet/README.md), it scored **0.775%** expected insertion success against **0.912%** for the same number of editing opportunities assigned at random. Ten groups tied and two favored random assignment. [Inspect the decisions and videos](quartet/index.html) or [recompute the estimates](quartet/REPRODUCTION.md).
+
+## What transferred to unseen layouts?
+
+The [registered exploratory study](PROTOCOL.md) ran 325 searches. Each method received ten proposal slots per search and the same simulator budget. The table gives native successes of the selected programs on 100 test layouts per repetition. The final column weights peg and kits equally. ToolHang is a separate replication in robosuite.
+
+| Search method | Peg insertion / 3,000 | Procedural kits / 3,000 | ToolHang / 500 | ManiSkill mean |
+|---|---:|---:|---:|---:|
+| A · Unrestricted edits | 11 | 43 | 0 | 0.90% |
+| B · Phase-only edits | 110 | 37 | 0 | 2.45% |
+| C · Geometry-guided edits | 110 | 37 | 0 | 2.45% |
+| D · Random redirection | 54 | 45 | 0 | 1.65% |
+| E · Fresh samples | 28 | 56 | 0 | 1.40% |
+
+**The geometry rule changed just one edit.** The resulting child won no search layout and did not survive selection. C and B tied on mean test success. Their paired 95% interval was [−0.07, +0.07] percentage points. The small difference reflects how often these methods made the same decisions.
+
+**Autonomous placement edits sometimes worked.** In B, four independently generated placement changes accounted for 109 of 110 peg wins. The best solved 41 of 100 layouts. E did better on kits. B minus E averaged +1.05 points with a paired 95% interval of [−0.83, +2.93]. We cannot conclude that evolution reliably improves on spending those calls on independent programs. No selected program assembled the first frame in ToolHang.
+
+![Native successes across all matched searches. Four repetitions account for almost all peg insertions in B and C, kit results are more diffuse, and ToolHang remains at zero.](report/results/overview.png)
+
+Each column is a matched repetition. Read [all 325 scores](report/results/registered/searches.csv) or inspect the [individual searches](report/results/index.html). A blank cell means the selected program solved none of its 100 assigned layouts.
+
+Open the HTML viewers from a checkout. For a direct look, compare the [first successful peg trial](report/results/videos/peg-B-success.mp4) with its [generated code](report/results/videos/peg-B-success.py.txt), a [failed kit placement](report/results/videos/kits-B-failure.mp4) and the [ToolHang failure](report/results/videos/toolhang-B-failure.mp4). All videos use recorded actions.
+
+## Evidence and limits
+
+The [released data](report/results/README.md) include all proposals, checkpoints, assignment rows, stage seals and the [pre-test choices](../study/selection.json). There were 1,690 distinct model requests, 67,735 recorded simulator episodes and 15.46 active hours in the main study. Identical replies were charged to each participating arm. A [runtime amendment](collection/README.md) retained time-limited executions with differing lengths after verifying their common physical prefixes. [GPU interruptions](study/DEVIATIONS.md) cost 32 assignments, including ten kit tests. Missing attempts were charged without replacement. See the [preflight review](PREFLIGHT.md), [power analysis](study/POWER.md) and [sensitivity tables](../report/results/interruptions/contrasts.csv).
+
+An [independent repeat](report/REPRODUCTION.md#check-every-distinct-recorded-input) of all 33,439 distinct stage, task, program and layout combinations reproduced every recorded native outcome. Of the 67,735 original records, 67,379 matched exactly and 356 had different stopping points consistent with the worker limits.
+
+**What the robot measured mattered on peg insertion.** On [recorded approaches](report/PEG_RESULTS.md), the wrist image reduced median peg-tip error relative to the opening from 6.47 to 1.52 mm across 259 measurable cases. On [108 development layouts](report/refit/RESULTS.md) for all 30 phase-only selections, hiding the held-peg estimate during placement cut wins from 120 to 27. Four searches accounted for the difference. See [a trajectory where the estimate helped](report/refit/index.html?run=17&layout=0&other=hide_peg) and [one where it hurt](report/refit/index.html?run=17&layout=57&other=hide_peg).
+
+In a [separate development experiment](report/routing/RESULTS.md), switching to another program from the same search prevented 274 runtime errors when the camera could not locate a target. The backups lifted 150 pieces and seated none. In ToolHang the strict observer missed even sustained frame lifts. [Inspect the measured motion](report/cues/index.html) alongside the recorded commands.
+
+**A new peg experiment tested camera feedback during revision.** In [40 new matched groups](wrist/README.md), 17 reached a placement edit where DeepSeek could see the discrepancy between wrist and pickup estimates. Across all 40 groups this method won 18/1,800 positions, compared with 10/1,800 under phase-only editing and 20/1,800 under fresh sampling. One group supplied the entire advantage over phase-only editing. Both editing methods succeeded at least once in the same five groups. The [paired difference](wrist/RESULTS.md) was +0.44 percentage points with a 95% interval of [−0.70, +1.58]. See the [pilot paper](wrist/pilot.pdf), [generated code](wrist/index.html?rep=17&arm=wrist&slot=9#proposal), [paired videos](wrist/index.html?film=full-only#replay) and [audit guide](wrist/REPRODUCTION.md).
+
+**Better selection helped a few of the earlier searches.** With 40 validation assignments per search, screening every program before narrowing to two increased success from 2.02% to 2.44% on [additional development starts](report/portability/RESULTS.md). Two searches supplied 148 of 199 net gains. A separate [rule using the three initial programs](report/branch/RESULTS.md) chose whether to spend the remaining slots on edits or fresh draws. It scored 3.16% against 2.48% expected for the same mix assigned at random. This reused complete, previously generated searches. See [the decision for each search](report/race/index.html?branch=1#branch) and [the original pilot budget calculation](report/next/results/index.html).
+
+**Two programs drove the pilot's allocation result.** In the camera pilot, the [founder rule](wrist/RESULTS.md#decide-between-editing-and-fresh-generation) chose edits when an initial program reached placement on at least two of eight starts. Otherwise it chose fresh generation. Selecting one program from [four searches](wrist/index.html?k=4#budget) by validation gave **5.26%** expected success on [128 new layouts](wrist/index.html?spend=4#deployment), compared with **3.19%** for the same mix of methods allocated randomly. Two groups account for 91% of the difference. The [planned independent replication](wrist/planning/README.md) matched the edit count within each group. Its [newly generated programs](quartet/RESULTS.md) did not reproduce the advantage.
+
+**Which failures can the agent diagnose?** A [fresh installation with four GPU workers](quartet/verification/README.md) reproduced every assessment decision. All 63 controller exceptions fell on [21 layouts with no initial target estimate](quartet/verification/inspection/README.md). Two of the six affected programs also produced five insertions. These observations motivated the [autonomous repair experiment](recovery/RESULTS.md), which tests whether feedback from public sensors helps DeepSeek revise its own programs.
+
+**Can DeepSeek finish more of its drafts?** Of 480 requests for complete programs in the replication, 95 hit the output limit. In a [follow-up across all three studies](quartet/drafts/README.md), 12 of 16 drafts with a search win used more than 3,000 tokens. We propose testing a reminder to finish all four functions within the existing limit. Its effect on discovery is unknown.
+
+[Install](#install) · [Audit offline](#inspect-the-registered-study) · [Replay an insertion](#replay-a-held-out-insertion) · [Run a development experiment](#run-a-development-experiment) · [Benchmarks](#selected-benchmarks) · [Plan](PLAN.md) · [Prior work](references/REVIEW.md)
+
+<details>
+<summary>Earlier development experiments and controls</summary>
+
+
+**Autonomous peg insertion.** DeepSeek generated successful programs in **3 of 24 fresh searches**. In [one lineage](experiments/MECHANISM.md#how-one-success-grew-to-four) three placement edits took a founder from 1/8 to 4/8 on the layouts used for evolution. On 104 other development layouts the same programs went from **6 to 65 wins**. [Compare their motions](experiments/results/transfer/index.html#1116-16), [read the generated source](experiments/results/discovery/insertions/1116-10.py.txt) or [run it locally](#run-an-autonomously-discovered-program).
+
+**Transfer across all 24 searches.** The [frozen final leaders](experiments/TRANSFER.md) kept all 20 founder wins and gained 64, moving from 20/2,496 to **84/2,496**. One search contributed 59 gains. These programs had seven more requests per search than the founding population. This comparison cannot determine whether seven more fresh proposals would have done as well.
+
+**Step 8 selection.** All validation checkpoints tied at zero on four layouts. The earlier leader always advanced. The [selected programs](experiments/MECHANISM.md#what-transferred-to-different-layouts) scored **2/96** on the separate development research panel. Both successes came from original founders on layout 11.
+
+**Does the clearance rule choose a better edit?** We [compared two grasp edits and two placement edits](experiments/MECHANISM.md#did-a-grasp-edit-help-when-recommended) from each of 18 independently selected programs. Neither edit type solved a layout for the four flagged parents. Every success in the other group repeated a parent’s success on layout 60. The estimated interaction was **−0.89 percentage points**, driven by one parent.
+
+**Where the robot held the peg.** All 20 reachable alternatives in the flagged prompts pointed toward the white end. In [replays of the generated programs](experiments/GRIP_AUDIT.md#what-the-robot-actually-did), five of eight grasp edits held the peg toward the orange tip. Only one shifted the median grip at least 40% of the half length toward the white end.
+
+**Three Piece Assembly D2.** On the [MimicGen port](benchmarks/ASSEMBLY.md), a generated program [released the insert over the ring and lifted the cap](experiments/results/discovery/assembly-801-5-23.mp4). On [one validation layout](experiments/results/discovery/assembly-801-5-4.mp4) the insert foot [fit inside the opening and stayed below the rim](benchmarks/ASSEMBLY.md#did-the-insert-fit-inside-the-ring). No program completed the assembly. The [other benchmark pilots](experiments/OBJECTS.md) also cover ProceduralKits and ToolHang.
+
+**Controlled studies.** A [controlled comparison](experiments/HOUSING.md#matched-results) combined a rear grip with a wrist measurement and completed **14/16 peg insertions**. The other three combinations each scored 0/16.
+
+A [human-designed perception change](experiments/SQUARE.md#matched-results) raised one selected controller from **83/112 to 93/112** on reused peg layouts. Inferring the opening from its visible lower edge recovered ten insertions with no losses. [Run the controller](#try-a-selected-peg-controller) or watch [the original failure](experiments/results/peg-square-original-20.mp4) and [the successful repair](experiments/results/peg-square-retry-20.mp4).
+
+In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guided edits averaged **77.5%** insertion success, phase-only edits **43.75%** and random redirection **90%**. A [follow-up with 48 searches](experiments/EXPLORATION.md#paired-results) tested whether to vary grip more often after a first success. The revision tied random at **75.8%**. Strict clearance reached **79.7%**, with its entire advantage on one layout. Both studies use modified versions of one generated program. Their seeds and scoring panels differ. The [registered comparison](report/results/README.md) starts each search from fresh programs and reports its own held-out evaluation.
+
+</details>
+
+## Development evidence and project guide
+
+| Development material | What it covers |
+|---|---|
+| [Branch-restricted repair](guard/README.md) | [Follow a perception edit](guard/index.html#edits), compare the [five deployments](guard/RESULTS.md) or [verify the saved evidence](guard/REPRODUCTION.md) |
+| [Autonomous failure repair](recovery/README.md) | [Registered test](recovery/PROTOCOL.md), [results](recovery/RESULTS.md), [budgets](recovery/NOTES.md) and a [small local rehearsal](recovery/REPRODUCTION.md#try-the-repair-process-with-archived-responses) |
+| [Autonomous search dashboard](experiments/results/discovery/searches.html) | Open locally to inspect every proposal and the first eligible parent from each search. [Verify the journals offline](report/README.md#autonomous-discovery-journals). |
+| [Insertion viewer](experiments/results/discovery/insertions/index.html) | Open from a checkout to step through matched recordings, compare sources and inspect each trajectory. [Reproduce a win without an API key](report/README.md#successful-peg-programs). |
+| [Transfer viewer](experiments/results/transfer/index.html#1116-16) | Compare founders, validation selections and final leaders across 104 layouts. Follow the first change in each recorded pair. |
+| [Three Piece Assembly D2 replays](experiments/results/discovery/assembly.html) | Step through the four first placements and compare the camera views, check and actual height. |
+| [Paired study](experiments/MECHANISM.md) | [Compare grasp and placement edits](experiments/results/discovery/paired/index.html) on 18 independent parents. [Read the prospective plan](experiments/MECHANISM_PLAN.md). |
+| [Development paper (PDF)](report/development.pdf) | Method, figures, paired results, ablations, costs and limitations. [Rebuild the PDF](report/README.md) |
+| [Verify the evidence](report/README.md#autonomous-discovery-journals) | Rebuild requests and scores without a key, [replay the paired programs](report/README.md#matched-peg-edits) or [check the earlier 78 numerical searches](report/README.md#verify-the-numbers-without-simulation). |
+| [Partly hidden openings](experiments/SQUARE.md) | [Camera measurements](experiments/SQUARE.md#check-the-measurements-offline), [paired results](../experiments/results/peg-square.json) and [what happened in each trial](../experiments/results/peg-square-events.csv) |
+| [Single edits](experiments/EDITS.md#results-of-the-original-assignments) | Why the better first move differs from the better search strategy |
+| [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |
+| [Earlier dashboard](experiments/results/development.html) | Download and open locally to filter nine development runs, inspect decisions and export CSV |
+| [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |
+| [Results by study](RESULTS.md) | The eleven assignment steps, follow-up experiments and the original development records |
+| [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |
+| [Study protocol](PROTOCOL.md#step-9-preregistration) | [Check the registration](study/README.md#check-the-registration), [inspect power and budgets](study/POWER.md) or [rehearse all five methods locally](study/README.md#rehearse-on-development-scenes) |
+| [Literature review](references/REVIEW.md) | Prior work and the specific contribution under investigation |
+
+## Selected benchmarks
+
+The [hard-task pilot](benchmarks/PILOT.md) uses three tasks. [MimicGen Three Piece Assembly D2](benchmarks/ASSEMBLY.md) adds a fourth development benchmark for autonomous discovery. All run through the same isolated worker and replay system. See the [experiment plan](PLAN.md#benchmark-selection) for the selection rationale.
+
+| Task | Simulator | Steps | Challenge |
+|---|---|---:|---|
+| `PegInsertionSide-v1` | ManiSkill | 100 | Insert an orange peg tip into a horizontal socket with 3 mm clearance per side. |
+| `ProceduralKits-v1` | ManiSkill, modified task | 200 | Select the right recess among three openings and align one of 20 shapes. |
+| `ToolHang` | robosuite | 1,000 | Assemble the hook frame, hang the wrench and let go without dislodging the frame. |
+| `ThreePieceAssembly_D2` | MimicGen port to robosuite | 1,000 | Fit a finned insert into a moving ring and slot a second part over the fin with 3 mm clearance per side. [Research and evaluation use](../evaluator/mimicgen/LICENSE). |
+
+**Kit assets.** The original `AssemblingKits-v1` archive was unavailable during the pilot. The [procedural variant](../evaluator/kits.py) generates separate pieces and boards using the same placement and success code. Its scores apply only to that variant. The original task has a separate CLI option and requires its [official archive](https://github.com/haosulab/ManiSkill/blob/v3.0.1/mani_skill/utils/assets/data.py). When the host is available, install it with `uv run --locked python -m mani_skill.utils.download_asset assembling_kits`. Missing assets stop the run.
+
+## Install
+
+Use Linux x86-64 with [uv](https://docs.astral.sh/uv/), Python 3.12 and a CUDA-capable NVIDIA driver with Vulkan and EGL support. The [ManiSkill installation guide](https://maniskill.readthedocs.io/en/latest/user_guide/getting_started/installation.html) covers Vulkan setup. The first sync downloads several GB of PyTorch and CUDA libraries.
+
+```bash
+uv sync --locked --python 3.12
+uv run --locked python -c "import torch; print(torch.__version__, torch.cuda.get_device_name(0))"
+vulkaninfo --summary
+```
+
+The warm-ups and all four selected tasks need no external mesh downloads. Evaluation, replay and the saved pilot require no DeepSeek credentials. The [standalone ToolHang check](../benchmarks/check_toolhang.py) remains available via `uv run --locked --script benchmarks/check_toolhang.py` for diagnosing EGL independently of the project environment.
+
+For isolated candidates, install [Bubblewrap](https://github.com/containers/bubblewrap) and [libseccomp](https://github.com/seccomp/libseccomp) through the system package manager. The worker needs unprivileged user namespaces and `libseccomp.so.2`. Local checks used Bubblewrap 0.13.1 on Linux x86-64. The following test starts real workers without loading ManiSkill.
+
+```bash
+bwrap --version
+uv run --locked python -m pytest -q tests/test_sandbox.py
+```
+
+## Inspect the registered study
+
+Install the locked dependencies first. The offline checks require a full clone for the Git history and work without a model key or GPU. The first verifies the statistical results and archive hashes. The second restores the journals under `runs/` and audits every scored decision. Read the [verification guide](report/REPRODUCTION.md) for storage, component checks, simulator replay and the report build.
+
+```bash
+uv run --locked --offline python -m report.release
+uv run --locked --offline python -m report.release --full
+```
+
+To reproduce the original planning calculations separately, use the commands below. The [study runbook](study/README.md) also documents the development rehearsal.
+
+```bash
+uv run --locked python -m study verify --history
+uv run --locked python -m study plan
+uv run --locked python -m study.power
+```
+
+## Replay a held-out insertion
+
+The first published phase-only success came from [slot 7 of repetition 7](../report/results/videos/peg-B-success.json). The evaluator accepts `.py` files inside a fresh isolated worker. Copy the archived text to a new directory, run the program on its recorded example and verify the resulting action stream. This demonstration needs the GPU and worker setup above. It needs no model key or journal restoration.
+
+```bash
+mkdir -p runs
+mkdir runs/published-peg
+cp report/results/videos/peg-B-success.py.txt runs/published-peg/program.py
+uv run --locked python -m evaluator run --tasks PegInsertionSide-v1 \
+  --candidate runs/published-peg/program.py --seeds 1524802586 \
+  --video --output runs/published-peg/execution
+uv run --locked python -m evaluator replay runs/published-peg/execution
+```
+
+The [original movie](report/results/videos/peg-B-success.mp4) has 73 frames including reset. Native success occurred after 72 commands. Use a fresh directory for another run. A replay earns no study credit.
+
+## Run a development experiment
+
+The [experiment manager](experiments/README.md) runs a matrix of tasks, methods and search seeds. It checks budget ceilings and separates search, checkpoint validation and research scenes. All three panels use development seeds. Only the separate study runner can use the official evaluation scenes.
+
+Try a [recorded warm-up](../experiments/configs/stack-replay.json) with no API key. The first command only prints the plan. The second runs the simulator, selects a program by validation success and writes a report with plots at `runs/experiments/stack-replay/report.md`. Use a fresh output directory for a new run.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m experiments plan experiments/configs/stack-replay.json
+uv run --locked python -m experiments run experiments/configs/stack-replay.json
+uv run --locked python -m experiments history
+uv run --locked python -m experiments dashboard
+```
+
+Open `runs/experiments/index.html` in a browser to explore the results. See the [examples and cost ceilings](experiments/README.md#design-an-iteration) for a three-method peg replay and live development designs. Live experiments require the explicit `--live` flag.
+
+## Check the published numerical results
+
+Run `uv run --locked python -m report.verify` to regenerate proposal hashes and recompute selection, paired scores and intervals from the published evidence. This [offline check](report/README.md#verify-the-numbers-without-simulation) needs no GPU, model key or local experiment journals.
+
+## Run an autonomously discovered program
+
+The [final leader in search 1116](experiments/results/discovery/insertions/1116-10.py.txt) combines DeepSeek’s original generated functions with the fixed phase driver. It needs no API key. The checkout stores it as text. Use a new directory and run the copy inside the isolated evaluator.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+mkdir -p runs
+mkdir runs/peg-demo
+cp experiments/results/discovery/insertions/1116-10.py.txt runs/peg-demo/leader.py
+uv run --locked python -m evaluator run --candidate runs/peg-demo/leader.py \
+  --tasks PegInsertionSide-v1 --seeds 16 20 --video --output runs/peg-demo/evaluation
+uv run --locked python -m evaluator replay runs/peg-demo/evaluation
+```
+
+On this stack, layout 16 succeeds at action 98. Layout 20 runs to the 100-command limit. These examples come from the [supplementary transfer check](experiments/TRANSFER.md). [Compare the founder with the final program](experiments/results/transfer/index.html#1116-16) or [rebuild the entire comparison](report/README.md#transfer-to-the-other-development-layouts).
+
+## Try a selected peg controller
+
+The [published tables](experiments/NUMERIC.md#forward-start) let you rebuild a selected controller without rerunning the optimization. Clearance seed 804 is a successful example. The example uses its original eight development scoring layouts. Restore the policy with the first command, then run it inside the isolated evaluator. The export needs no GPU. Evaluation and replay use the simulator.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m experiments export experiments/results/peg-forward-runs.csv \
+  --job PegInsertionSide-v1/804/clearance --output runs/peg-controller.py
+uv run --locked python -m evaluator run --candidate runs/peg-controller.py \
+  --tasks PegInsertionSide-v1 --seeds 44 45 46 47 48 49 50 51 --output runs/peg-example
+uv run --locked python -m evaluator replay runs/peg-example
+```
+
+The controller scored 8/8 on those layouts. The mean over the five clearance seeds was 80%. These numbers come from local numerical evolution of one modified controller.
+
+For the [lower-edge estimate](experiments/SQUARE.md), export the modified program and try layout 20 alongside three other development cases. The new estimate only runs when the standard measurement cannot locate the opening. The last command shows the estimates on all 17 difficult camera frames and works without simulation.
+
+```bash
+uv run --locked python -m benchmarks.peg_reobserve --square --export runs/peg-square.py
+uv run --locked python -m evaluator run --candidate runs/peg-square.py \
+  --tasks PegInsertionSide-v1 --seeds 20 44 81 111 --output runs/example-square
+uv run --locked python -m evaluator replay runs/example-square
+uv run --locked python -m report.occlusions
+```
+
+On the recorded machine this example solved layouts 20, 44 and 81. On layout 111 the camera provided too little information for the estimate and the controller timed out. The [full matched comparison](experiments/SQUARE.md#reproduce-the-comparison) checks both controllers on the same 112 layouts.
+
+## Reproduce a search
+
+These commands use [recorded DeepSeek replies](benchmarks/search/stack.json) and need no key. They pause after three proposals, resume to eight, then verify the selected controller by action replay and by running its source in fresh workers. Use a new directory and video filename.
+
+```bash
+uv run --locked python -m search reproduce benchmarks/search/stack.json \
+  --output runs/stack-search --stop-after 3
+uv run --locked python -m search resume runs/stack-search
+uv run --locked python -m search replay runs/stack-search
+uv run --locked python -m search replay runs/stack-search --scene 3 --video runs/stack-search/scene-3.mp4
+```
+
+Inspect `runs/stack-search/slots/0005/program.py` for the first successful program. Treat generated source as untrusted and run it only through the isolated evaluator. Compare [its parent](benchmarks/search/stack-4-scene-3.mp4) with [its successful release](benchmarks/search/stack-5-scene-3.mp4) on the same scene. The [search guide](search/README.md) covers billed runs, the peg failure, the scoring rule, budgets and recovery.
+
+## Check the repair rule
+
+The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The controls are handwritten. The Step 6 search pilot compared three edit conditions. The [main study](#what-transferred-to-unseen-layouts) added [random redirection](experiments/README.md#edit-methods) and fresh sampling.
+
+```bash
+export OPENBLAS_NUM_THREADS=1
+uv run --locked python -m benchmarks.repair_pilot --output runs/repair-check \
+  --video-scene 0 --reference benchmarks/repair/controls.json
+```
+
+The [matched DeepSeek pilot](search/REPAIR.md#matched-deepseek-pilot) produced a program that lifted the peg on all eight layouts. None of the three conditions solved insertion. The shared parent exhausted its horizon before calling `place`, so both restricted conditions targeted transport. The [replay commands](search/REPAIR.md#replay-all-three-conditions-without-a-key) reproduce the individual edits and verify the comparison without a key.
+
+## Reproduce the hard-task pilot
+
+Choose new output directories. Run the GPU checks sequentially. The [scene audit](../benchmarks/audit.py) measures depth support and robot calibration. The [split checker](../benchmarks/splits.py) reconstructs the frozen manifests without running any policies. The [pilot](../benchmarks/pilot.py) uses the [three saved model responses](../benchmarks/initial/) and a fixed [random action stream](../examples/random_control.py).
+
+```bash
+uv run --locked python -m benchmarks.audit
+uv run --locked python -m benchmarks.splits
+uv run --locked python -m benchmarks.pilot --output runs/pilot --reference benchmarks/pilot.json
+uv run --locked python -m evaluator replay \
+  runs/pilot/PegInsertionSide-v1/initial/PegInsertionSide-v1/17.json \
+  --video runs/peg-replay.mp4
+```
+
+The runner writes `pilot.json` only after all 48 development episodes replay and every pair matches on simulator metadata, initial geometry, state and public sensor bytes. The optional `--reference` check then compares every field except timings with [the recorded results](../benchmarks/pilot.json). This includes exact hashes of images and actions, which can differ on other hardware. Omit the option for a new hardware baseline. See [the pilot report](benchmarks/PILOT.md) for the results and limitations. No held-out episodes are part of this check.
+
+To sample fresh programs, set `DEEPSEEK_API_KEY` in the ignored `.env` file using [the example](../.env.example). Only the first command below calls [DeepSeek](https://api-docs.deepseek.com/). It makes one billed request per task, with no retries, and stores the public prompt, settings, model, usage, elapsed time and source as JSON. New samples can differ from the saved initial programs.
+
+```bash
+uv run --locked python -m benchmarks.generate --output runs/proposals
+uv run --locked python -m benchmarks.pilot --proposals runs/proposals --output runs/fresh-pilot
+```
+
+## Isolated candidates
+
+Use `--candidate` for generated Python. The [example](../examples/stack_cube.py) is a handwritten check of the public interface. Choose a fresh output directory for each run.
+
+```bash
+uv run --locked python -m evaluator prompt --task StackCube-v1
+uv run --locked python -m evaluator run --candidate examples/stack_cube.py \
+  --tasks StackCube-v1 --seeds 0 1 2 3 4 5 --output runs/isolated-multiview --video
+uv run --locked python -m evaluator replay runs/isolated-multiview
+```
+
+Supply one UTF-8 Python file up to 64 KiB defining `act(obs)`. NumPy is available as `np` and the [robot API](../evaluator/robot.py) as `robot`. Module globals persist until the episode ends. RGB-D frames, calibration and joint arrays are read-only. The optional `--physics-only` mode sends joints and an empty camera mapping. The example requires both cameras.
+
+| Helper | Result |
+|---|---|
+| `robot.point_cloud(camera, mask=None)` | N × 3 table coordinates from positive optical depth, optionally filtered by a boolean pixel mask |
+| `robot.box_pose(camera, mask, size, support_z=0)` | 4 × 4 center pose of an upright box of known dimensions on a horizontal support, or `None` if the visible top is insufficient |
+| `robot.landmarks(obs, name)` | [Measured geometry](../evaluator/vision/__init__.py) of a `peg`, `piece`, `frame`, `wrench`, `insert` or `cap` on its support. Returns a dictionary with `pose`, `half`, `target` and task-specific fields, or `None` if unseen. A visible object can still have `target=None`. |
+| `robot.peg_opening(obs, face, half, *, square=False)` | [Measure the opening](../evaluator/vision/peg.py) from current base-camera depth, the earlier face pose and peg dimensions. Set `square=True` to try the [lower-edge estimate](experiments/SQUARE.md). Either method can return a 4 × 4 target pose or `None`. |
+| `robot.track_peg(obs, expected, half)`, `robot.track_piece(obs, expected, grid)` | Refit a raised object near a predicted 4 × 4 pose using the measured dimensions or outline. Weak evidence returns `None`. |
+| `robot.hook(obs, rim_position)` | Two 3D endpoints of a visible arm over the measured stand, or `None` |
+| `robot.fk(qpos)` | 4 × 4 tool pose from joint positions and fixed Panda geometry |
+| `robot.ik(qpos, position, rotation=None)` | Seven joint angles or `None` from a local, joint-limited solver. Collision and path checks remain separate. |
+| `robot.move(qpos, position, rotation=None, grip=robot.OPEN)` | One bounded Cartesian action. Omit the rotation to preserve orientation. |
+| `robot.gripper(robot.OPEN)`, `robot.gripper(robot.CLOSE)` | One finger command with zero arm deltas |
+
+Use meters and radians. Poses map local column vectors into the table frame. The worker selects the calibrated Panda profile for the task. ToolHang and Three Piece Assembly D2 use the raised pedestal, a different gripper transform and OSC scaling. In both profiles, positive commands open the gripper and both finger positions increase as it opens.
+
+### Worker boundary
+
+1. The [launcher](../evaluator/sandbox.py) starts a new process per episode with separate process, mount and network namespaces. It clears the environment, closes inherited descriptors, drops capabilities and mounts the runtime read-only. The project directory, `.env`, logs, host processes, GPU and simulator stay outside. Only the trusted bootstrap needs the random device during startup.
+2. The [bootstrap](../evaluator/_worker.py) applies [resource limits](https://man7.org/linux/man-pages/man2/getrlimit.2.html) and a [seccomp](https://docs.kernel.org/userspace-api/seccomp_filter.html) system call allowlist. It verifies that opening a file and creating a socket are denied. The evaluator sends source only after this check. Setup failure stops the run. There is no in-process fallback.
+3. The [wire format](../evaluator/protocol.py) contains only numeric fields. A two-camera frame uses 917,744 bytes and a joint-only frame uses 72 bytes. The parent accepts a fixed 29-byte reply, checks the status and independently validates all seven actions. In phase-guided searches the status also identifies the active function. The parent checks its sequence. The worker cannot invoke simulator methods through this channel.
+4. The parent applies a five-second default deadline per call and a 30-second cumulative policy budget. The first call includes compilation. Worker limits include 10 CPU seconds per episode, 512 MiB of virtual address space, 16 file descriptors and no new processes. Errors, invalid replies and timeouts consume one attempt. A worker killed without a response is recorded as `CandidateExited`.
+5. Logs identify the source by SHA-256. The worker discards print output and exception messages. For repair, two fields of an error reply can encode an exception category and source line. The parent checks both against fixed bounds. Evaluator replay uses only saved actions. The [task prompt](../evaluator/prompts.py) uses fixed public text. The [search prompt](../search/model.py) adds the previous proposal and bounded trial feedback.
+
+This design assumes trusted host code, dependencies and Linux kernel. Python introspection is possible inside the worker. Isolation relies on the operating system and the limited protocol. It does not cover kernel vulnerabilities or timing side channels. Keep generated files separate from the evaluator package and its imports.
+
+## Run and replay
+
+From the repository root, choose a **new output directory** for each run. Default evaluation uses both warm-ups with seeds 0 and 1.
+
+```bash
+uv run --locked python -m evaluator run --output runs/warmup --video
+uv run --locked python -m evaluator replay runs/warmup
+uv run --locked python -m evaluator run --policy rgbd-check --seeds 0 1 2 3 4 5 \
+  --output runs/rgbd-check --video
+uv run --locked python -m evaluator replay runs/rgbd-check
+uv run --locked python -m evaluator replay runs/rgbd-check/StackPyramid-v1/0.json \
+  --video runs/replay.mp4
+```
+
+For a quick check without rendering, use the joint-only path. This mode cannot record video.
+
+```bash
+uv run --locked python -m evaluator run --tasks StackCube-v1 --seeds 42 \
+  --policy hold --physics-only --max-steps 5 --output runs/physics
+uv run --locked python -m evaluator replay runs/physics
+```
+
+- `smoke` moves the wrist sideways and back while exercising the fingers. `hold` issues zero arm deltas and opens the gripper. Expect these diagnostic policies to time out on an unstacked scene.
+- [`rgbd-check`](../evaluator/diagnostic.py) is a handwritten positive control. It estimates the top of each cube from base-camera color and depth, then moves the gripper using wrist-camera calibration and fixed robot geometry. It can miss grasps or dislodge a cube. It stays out of program search and benchmark scores.
+- `summary.json` reports successes, attempt counts, stopping reasons, simulator steps and unique layout counts per task. The total wall time includes simulator setup and any video encoding.
+- `<task>/<seed>.json` records settings, package versions, seed, outcome, timings, actions and SHA-256 digests. Keep these records on the evaluator side. A failed policy still counts as one attempt.
+- `<task>/<seed>.mp4` shows the scene on the left and the base and wrist views on the right. It includes the reset and every executed control step. The recorder verifies the frame count before renaming a `.partial.mp4` file.
+- Replay resets the task and executes only saved actions. It checks the initial layout, the public reset frame, exact simulator state after reset and every action, private milestones, episode length and native termination flags. Earlier schema 1 logs lack the public frame digest. A mismatch fails the command. For policy errors it can check only the executed prefix. Exact matches across different hardware or library versions are not assumed.
+
+## Local evaluator check
+
+These are warm-up diagnostics on an RTX 3060 Ti. Each row used a fresh policy per seed. The two policies produced matching initial state digests on their shared seeds. Every action replayed exactly in a separate process.
+
+| Policy | Seeds | StackCube successes | StackPyramid successes | Actions replayed |
+|---|---|---:|---:|---:|
+| `smoke` | 0, 1 | 0/2 | 0/2 | 600 |
+| `rgbd-check` | 0 through 5 | 6/6 | 2/6 | 1,432 |
+
+For examples, inspect StackPyramid seed 0 for a success and seed 1 for a failure where all three cubes finish on the table. The other unsuccessful episodes also reached their native horizons. The RGB-D run took 20.5 seconds including video recording on this machine.
+
+One earlier batch stopped with Vulkan `ErrorDeviceLost`. Running evaluations one at a time completed the full batch and replay. If rendering fails, treat the batch as incomplete. A finished run has a `summary.json`. Individual completed episodes remain replayable, and a new output directory keeps the original evidence intact.
+
+## Evaluation contract
+
+| Setting | ManiSkill | ToolHang and Three Piece Assembly D2 |
+|---|---|---|
+| Engine | ManiSkill 3.0.1 with SAPIEN 3.0.3, PhysX CPU at 100 Hz | robosuite 1.5.2 with MuJoCo 3.3.7 at 500 Hz |
+| Controller | `panda_wristcam`, `pd_ee_delta_pose` | Panda, `OSC_POSE` |
+| Cameras | Base and wrist, Vulkan minimal shader | `agentview` and `robot0_eye_in_hand`, EGL with offscreen multisampling disabled |
+| Reset | Reconfigure every time with enhanced determinism | New environment per seed, reuse its renderer on reset |
+
+Both simulators use 20 Hz control, seven normalized actions in [−1, 1] and two calibrated 256 × 256 RGB-D views. The warm-up horizons are 50 steps for StackCube and 250 for StackPyramid. Native success scores one and ends the attempt, including on the last allowed step. All other outcomes score zero. The [ToolHang adapter](../evaluator/toolhang.py) checks joint assembly and hanging separately from the native timeout.
+
+A shorter `--max-steps` cap produces `step_limit`. Native time limits produce `truncated`. The evaluator separately reports unsuccessful termination, malformed actions, callback exceptions and per-action timeouts. The default `--policy-timeout` is 5 seconds. Simulator and recording failures propagate so an infrastructure problem cannot silently lower a policy score.
+
+The Python API is [run_episode](../evaluator/rollout.py). Construct a new trusted callable for each episode. It receives an [Observation](../evaluator/policy.py) with copied joint positions and velocities, RGB, metric depth and OpenCV intrinsics and extrinsics. Return three translation deltas, three rotation commands and one gripper target. Positive gripper commands open the fingers. The evaluator withholds raw task extras, segmentation, ground-truth object poses, rewards, seeds and simulator handles.
+
+Reserve `run_episode` for trusted callbacks. It runs on the Linux main thread, where a blocked native call may delay the timer. Use [run_candidate](../evaluator/sandbox.py) for candidate bytes. It keeps candidate execution in the child process while the parent enforces the deadline.
+
+## Offline geometry check
+
+This check renders the warm-up scenes in ManiSkill, so it needs the simulator and GPU. It makes no model calls. For a CPU-only introduction, use the [saved examples](CODE_TOUR.md#offline-checks).
+
+```bash
+uv run --locked python -m tests.audit_geometry
+```
+
+The [offline check](../tests/audit_geometry.py) compares estimates to private simulator poses at reset on development seeds 0 through 15. It prints only aggregate errors. The base camera provided 74 of 80 estimates. The wrist camera recovered the other six when the base view was insufficient. Yaw error accounts for the square top's fourfold symmetry.
+
+| Task | Estimates | Wrist retries | Median / max center error | Median / max yaw error |
+|---|---:|---:|---:|---:|
+| StackCube | 32/32 | 5 | 0.77 / 4.54 mm | 2.03° / 16.62° |
+| StackPyramid | 48/48 | 1 | 0.79 / 2.48 mm | 0.93° / 6.99° |
+
+On StackCube seeds 0 through 5, the isolated example succeeded on five layouts with the base camera alone. The target was partially occluded on seed 3. Trying the wrist view recovered that layout and left the other five action sequences unchanged. The resulting six episodes replayed exactly across 231 actions. These checks use colored boxes of known size on a flat table. They measure warm-up sensor and control behavior and provide no evidence of autonomous discovery or performance on harder tasks.
+
+## Tests
+
+```bash
+uv run --locked python -m pytest -q
+uv run --locked python -m pytest -q -m sim
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+```
+
+The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. [Search tests](../tests/test_search.py) reconstruct the recorded requests, validate the programs, check ranking and simulate interruptions without any API calls. The second suite runs both warm-ups and all four [selected hard tasks](#selected-benchmarks), including [Three Piece Assembly D2](../tests/test_assembly.py). It checks camera calibration, randomized layouts, motion, replay, video length, native horizons and the search driver. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.
+
+To check the transition between Vulkan and EGL on a headless machine, run the simulation suite with `DISPLAY` and `WAYLAND_DISPLAY` unset. The [regression test](../tests/test_hard_tasks.py) compares reset frames and states before and after switching simulators.
+
+ManiSkill 3.0.1 emits a warning about the initial articulation pose while constructing StackPyramid. The integration tests check that the reset places the Panda base at its expected table position before the first action.

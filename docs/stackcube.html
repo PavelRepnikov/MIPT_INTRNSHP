@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StackCube · Two programs on layout 3</title>
+  <link rel="stylesheet" href="_reader/style.css">
+  <style>
+    main { max-width: 1160px; margin: auto; padding: 2rem 1.25rem 0 }
+    .controls, .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem }
+    .controls { position: sticky; top: var(--bar); background: var(--bg); padding: 1rem 0; z-index: 1 }
+    .controls label { font-weight: 650 }
+    .controls div { display: flex; gap: .5rem }
+    .controls input { flex: 1 1 100%; margin: 0; accent-color: var(--accent); min-height: 36px }
+    button:disabled { opacity: .5; cursor: default }
+    .pair { display: grid; gap: 1.6rem; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    h2 { margin: 0; font-size: 1.15rem }
+    .pair, .controls { font-variant-numeric: tabular-nums }
+    .line { font-size: .94rem }
+    .line + .line { margin-top: .2rem }
+    video { display: block; width: 100%; aspect-ratio: 3 / 2; background: var(--surface); margin: .7rem 0; border-radius: .6rem }
+    [data-outcome] { font-weight: 600; color: var(--dim) }
+    [data-outcome].win { color: var(--accent) }
+    [data-outcome].limit { color: var(--warm) }
+    .explanation { max-width: 82ch; margin-top: 1.75rem }
+    @media (max-width: 730px) {
+      main { padding: 1.1rem 1rem 0 }
+      .pair { grid-template-columns: minmax(0, 1fr) }
+      .controls { padding: .5rem 0 .1rem }
+      .controls input { min-height: 44px }
+      .controls div { gap: .25rem }
+      button { min-width: 44px; padding: .4rem .68rem }
+      .line { font-size: .87rem }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">Robot motion planning</a>
+    <a href="index.html#CODE_TOUR.md">Code tour</a>
+  </header>
+  <main>
+    <p class="eyebrow">StackCube · Layout 3 · 20 commands per second</p>
+    <h1>When do the fingers open?</h1>
+    <p>Move the slider to compare the same command in both recordings. Frame 0 shows the initial observation.</p>
+    <div class="controls">
+      <label for="command">Command <output id="position" for="command">44</output> of 50</label>
+      <div>
+        <button id="prev" aria-label="Previous command">−1</button>
+        <button id="next" aria-label="Next command">+1</button>
+        <button id="release">Jump to 44</button>
+      </div>
+      <input id="command" type="range" min="0" max="50" value="44" step="1">
+    </div>
+    <div class="pair" aria-live="polite">
+      <section>
+        <div class="line"><h2>Parent · slot 4</h2><span data-outcome></span></div>
+        <video playsinline muted preload="auto" aria-label="Parent recording with external, base and wrist views" src="benchmarks/search/stack-4-scene-3.mp4"></video>
+        <div class="line"><code data-phase></code><code data-done></code></div>
+        <div class="line"><span data-action></span><span data-grip></span></div>
+      </section>
+      <section>
+        <div class="line"><h2>Child · slot 5</h2><span data-outcome></span></div>
+        <video playsinline muted preload="auto" aria-label="Child recording with external, base and wrist views" src="benchmarks/search/stack-5-scene-3.mp4"></video>
+        <div class="line"><code data-phase></code><code data-done></code></div>
+        <div class="line"><span data-action></span><span data-grip></span></div>
+      </section>
+    </div>
+    <p id="unavailable" hidden role="alert">This browser cannot play one of the recordings. The command readouts still work. You can also use the MP4 links below.</p>
+    <noscript>Enable JavaScript for synchronized playback or use the individual MP4 links below.</noscript>
+    <div class="explanation">
+      <p>The child reaches <code>place</code> at command 34. Ten ticks later it opens the gripper and the simulator reports success. Its recording ends there. The parent starts placing at command 42 and would first open at 54, four commands beyond the time limit.</p>
+      <p><code>done</code> tells the driver when to move to the next function. The simulator checks success after every command, including commands with <code>done = False</code>. The edit also changed heights, so this example alone cannot isolate the effect of timing.</p>
+      <p><a href="index.html#CODE_TOUR.md#why-command-44-matters">Read the code tour</a> · <a href="benchmarks/search/stack.json">Saved program sources</a> · <a href="benchmarks/search/stack-4-scene-3.mp4">Parent MP4</a> · <a href="benchmarks/search/stack-5-scene-3.mp4">Child MP4</a></p>
+    </div>
+  </main>
+  <script>
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const slider = byId("command");
+    const grip = {1: "Gripper +1 · open", 0: "Gripper 0", "-1": "Gripper −1 · close"};
+
+    // Each row describes a consecutive run of commands in turns 4 and 5 of
+    // stack.json. A transition consumes one command with a zero action.
+    function schedule(approach, lower, lift, carry, place, end) {
+      const steps = [{action: "Initial observation"}];
+      function phase(name, rows) {
+        let tick = 0;
+        for (const [count, action, signal, done = false] of rows) {
+          for (let i = 0; i < count; i++) steps.push({name, tick: tick++, done, action, signal});
+        }
+      }
+      phase("perceive", [[1, "Locate cubes", 0, true]]);
+      phase("grasp", [
+        [approach, "Approach red cube", 1], [lower, "Lower fingers", 1],
+        [6, "Grip red cube", -1], [lift, "Lift red cube", -1], [1, "Finish grasp", 0, true]
+      ]);
+      phase("transport", [[carry, "Carry to target", -1], [1, "Finish transport", 0, true]]);
+      phase("place", [[place, "Approach stack", -1], [place, "Lower onto stack", -1], [1, "Release cube", 1]]);
+      return steps.slice(0, end + 1);
+    }
+    const programs = [schedule(8, 8, 8, 8, 6, 50), schedule(6, 6, 6, 6, 5, 44)];
+    const panels = document.querySelectorAll(".pair section");
+
+    function show(command) {
+      slider.value = command;
+      byId("position").value = command;
+      byId("prev").disabled = command === 0;
+      byId("next").disabled = command === 50;
+      panels.forEach((panel, i) => {
+        const last = programs[i].length - 1;
+        const frame = Math.min(command, last);
+        const step = programs[i][frame];
+        const video = panel.querySelector("video");
+        if (video.readyState >= 1 && !video.error) {
+          const time = (frame + 0.4) / 20;
+          if (Math.abs(video.currentTime - time) > 0.002) video.currentTime = time;
+        }
+        const label = panel.querySelector("[data-outcome]");
+        label.className = frame < last ? "" : i ? "win" : "limit";
+        label.textContent = !frame ? "Reset" : frame < last ? "In progress" :
+          !i ? "Time limit" : command > frame ? "Success · held at 44" : "Stack succeeded";
+        panel.querySelector("[data-phase]").textContent = frame ? step.name + " · tick " + step.tick : "Before act(obs)";
+        panel.querySelector("[data-done]").textContent = frame ? "done = " + (step.done ? "True" : "False") : "";
+        panel.querySelector("[data-action]").textContent = step.action;
+        panel.querySelector("[data-grip]").textContent = frame ? grip[step.signal] : "";
+      });
+    }
+    for (const clip of document.querySelectorAll("video")) {
+      clip.addEventListener("loadedmetadata", () => show(slider.valueAsNumber));
+      clip.addEventListener("error", () => { byId("unavailable").hidden = false; });
+      if (clip.error) byId("unavailable").hidden = false;
+    }
+    slider.addEventListener("input", () => show(slider.valueAsNumber));
+    byId("prev").onclick = () => show(slider.valueAsNumber - 1);
+    byId("next").onclick = () => show(slider.valueAsNumber + 1);
+    byId("release").onclick = () => show(44);
+    show(44);
+  </script>
+</body>
+</html>

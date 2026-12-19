@@ -1,0 +1,24 @@
+# Which searches discovered useful corrections before selection?
+
+**Separate diagnostic extension, 16 December 2026 UTC.** Proposed during generation, after the [pilot registration](../PROTOCOL.md) and before reviewing the new programs or their scores. Progress checks have read operational counts, timings, model names and token usage. The motivation is the concentration seen in the [original archive](../../report/uptake/RESULTS.md). A search can discover a useful correction and lose it at either ranking step. In the new pilot the 45 assessment starts remain reserved for the committed selections.
+
+## Freeze the catalogue
+
+After the search seal and before validation, list every program with status `evaluated` from all 120 jobs, including the three shared founders, repeated sources across jobs, and programs outside the final elite pair. Preserve every search in the denominator even if it has no eligible proposal. Bind each source and slot to the original search journal. Apply the same [direct-call transformation](../../../wrist/probe.py) as in the separate selected-program check. Commit the catalogue before using any diagnostic layouts. Code, evidence, budget and ranking in the original pilot are unchanged.
+
+First score the registered selections on 45 starts and complete the registered removal check on 32 disjoint diagnostic starts. The extension then uses those **same 32 diagnostic starts** for the complete catalogue. It must not affect choices, claims on the 45 starts or removal assignments for the selected programs.
+
+## Simulate only the missing cases
+
+Every eligible program contributes an original run on each diagnostic start. Where `place` calls `robot.track_peg` directly, also run the version in which those calls still execute but return `None`. Where there is no such call the original also supplies the structurally unchanged outcome. Identify unsupported transformations separately. Never invent a motion. Keep the time limits, isolated workers, camera inputs and reset checks fixed.
+
+Compare exact source hashes. Reuse **every** original or transformed execution already recorded in the selected-program removal check, even a lost one. Schedule the difference of the two source sets in a fixed randomized order and commit it before starting this extension. Charge interruptions without replacement. Verify identical physical and public reset references in the two journals. Attribute each outcome to every job and slot that uses the same source. Count actual simulator work only once. The combined ceiling across both diagnostic checks is 61,440 assignments, based on the 960 distinct model reservations, two versions and 32 starts. There are no additional model requests.
+
+## Questions to report
+
+1. **Discovery.** For each arm, count how many of the 40 searches contained a program winning at least once on these layouts. Also count searches with at least one program winning on five or more layouts. For each measure, show the founder count, the count among either validation candidate, the selected count and which searches lost an opportunity. Report the first slot of discovery. Include ties and failures. Seeing a win somewhere among ten candidates cannot establish that the agent could recognize it.
+2. **Useful camera dependence.** For each eligible program compare full and hidden wins, losses to faults, lifts and actual changed commands. Count each search with a strictly positive net gain once and report how often the gain survives to a checkpoint or final selection. Show the number of searches in which a useful program first appears in a placement edit that newly introduces a direct call, including edits that never become leaders. This probes dependence on the helper. It does not show that the extra feedback caused a particular revision.
+3. **Selection headroom.** Report wins of the selected program and the largest number of wins anywhere in each archive on these starts. An empty set contributes zero. The maximum uses hindsight, is sensitive to the number of available proposals and is unattainable as an unbiased selection rule. Treat these numbers as diagnostics only. Never apply the resulting hindsight choice to the assessment set.
+4. **Sensitivity.** Pair all three arms by repetition. Show differences in the counts of searches with discoveries, the corresponding discordant pairs, and the number of programs affected by missing outcomes. Check whether a positive camera effect survives counting all interrupted hidden trials as successes. Repeat that count treating hidden faults as potential successes to distinguish geometric improvements from dependence on the presence of a return value. The selected-program comparison is a subset of this same evidence.
+
+This extension is descriptive. All programs share the diagnostic starts. The primary evidence remains the comparison over all matched, independently generated searches in the pilot.

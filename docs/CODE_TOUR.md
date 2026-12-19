@@ -1,8 +1,10 @@
 # From a DeepSeek reply to a robot action
 
+[All documentation](README.md) · [Step through both StackCube clips together](stackcube.html)
+
 **DeepSeek writes Python between attempts. The Python program drives the arm during an attempt.** What evolves is the source code. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
 
-Start with two short clips of the same StackCube layout. Watch the fingers at the end of [the parent program](../benchmarks/search/stack-4-scene-3.mp4) and [its edited child](../benchmarks/search/stack-5-scene-3.mp4). Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.
+Start with two short clips of the same StackCube layout. Watch the fingers at the end of [the parent program](benchmarks/search/stack-4-scene-3.mp4) and [its edited child](benchmarks/search/stack-5-scene-3.mp4). Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.
 
 ## 1. Follow one command
 
@@ -56,7 +58,7 @@ For a single search, read [`search/engine.py`](../search/engine.py) from `advanc
 
 ### Read the evidence without running generated code
 
-From the repository root, this reads the [saved transcript](../benchmarks/search/stack.json) as data with the Python standard library. The list starts at index zero. Slot numbers start at one.
+From the repository root, this reads the [saved transcript](benchmarks/search/stack.json) as data with the Python standard library. The list starts at index zero. Slot numbers start at one.
 
 ```bash
 python3 -I -S - <<'PY'
@@ -76,9 +78,9 @@ print(source[source.index("def place("):])
 PY
 ```
 
-Look for the same `behavior` prefix on rows 5 and 6. The archive compares the full digest of actions and outcomes across the six layouts. To inspect the entire reply, print `child["generation"]["source"]`. Keep generated source as text. Use the [isolated evaluator](../README.md#isolated-candidates) for execution.
+Look for the same `behavior` prefix on rows 5 and 6. The archive compares the full digest of actions and outcomes across the six layouts. To inspect the entire reply, print `child["generation"]["source"]`. Keep generated source as text. Use the [isolated evaluator](PROJECT.md#isolated-candidates) for execution.
 
-The compact transcript stores a fingerprint in `request`, the reply in `generation` and scored observations in `decision`. After a [local reproduction](../README.md#reproduce-a-search), open `runs/stack-search/slots/0005/` to see the full `request.json`, `response.json`, assembled `program.py` and action log `3.json`. The [checkpoint](../search/logs.py) records which programs survived.
+The compact transcript stores a fingerprint in `request`, the reply in `generation` and scored observations in `decision`. After a [local reproduction](PROJECT.md#reproduce-a-search), open `runs/stack-search/slots/0005/` to see the full `request.json`, `response.json`, assembled `program.py` and action log `3.json`. The [checkpoint](../search/logs.py) records which programs survived.
 
 ## 3. What changes in a research experiment?
 
@@ -88,34 +90,34 @@ The compact transcript stores a fingerprint in `request`, the reply in `generati
 | How did we compare five methods? | [`study/design.py`](../study/design.py) fixes budgets and layouts. [`study/searches.py`](../study/searches.py) reuses the request and validation code inside its own loop. [`collection/pool.py`](../collection/pool.py) runs different layouts of a fixed program in parallel. |
 | Which code reaches the test set? | [`study/workflow.py`](../study/workflow.py) compares the leaders after slots 5 and 10 on 20 validation layouts. A tie favors the later eligible checkpoint. The [saved choices](../study/selection.json) precede scoring on 100 test layouts. |
 
-The original study asks **which function should change?** [`rules.review`](../search/repair/rules.py) finds the earliest phase blamed on at least two layouts. If that phase is `place`, the geometry rule can redirect the edit to `grasp` when it predicts the fingers would obstruct insertion and another grip would clear the fixture. It takes at least two supporting layouts and a strict majority of placement failures. This changed [one decision in the main study](../report/results/README.md). The StackCube example predates this rule.
+The original study asks **which function should change?** [`rules.review`](../search/repair/rules.py) finds the earliest phase blamed on at least two layouts. If that phase is `place`, the geometry rule can redirect the edit to `grasp` when it predicts the fingers would obstruct insertion and another grip would clear the fixture. It takes at least two supporting layouts and a strict majority of placement failures. This changed [one decision in the main study](report/results/README.md). The StackCube example predates this rule.
 
 ## 4. How the latest repair works
 
-The [branch experiment](../guard/README.md) asks **when should a replacement function run?** It starts with programs that can already insert the peg and sometimes raise an exception. Only `perceive` can change. The three motion functions keep their original bytes, though different values in `mem` can still change their actions.
+The [branch experiment](guard/README.md) asks **when should a replacement function run?** It starts with programs that can already insert the peg and sometimes raise an exception. Only `perceive` can change. The three motion functions keep their original bytes, though different values in `mem` can still change their actions.
 
 * [`requests.bodies`](../guard/requests.py) prepares two instructions for each parent. **Open** runs the replacement everywhere. **Focused** runs it only when the first camera observation lacks a default target for the hole. [`Search.repairs`](../guard/collect.py) gets four replies per instruction from the same parent. A reply never becomes the next prompt's parent here.
 * [`branch.restrict`](../guard/branch.py) combines both definitions. On the first command, the driver checks [`robot.landmarks(obs, 'peg')`](../evaluator/vision/peg.py). If the estimate or its target is absent, it swaps in the replacement for the whole episode. It makes this choice before any exception and keeps it through retries.
-* [`planning.gate` and `choose`](../guard/planning.py) require fewer faults and every original win on the same eight diagnostic starts. Among eligible replies they prefer more insertions, fewer faults, then the earliest reply. Otherwise they keep the parent. [Assessment](../guard/RESULTS.md) uses 680 different layouts shared by all 14 parents.
+* [`planning.gate` and `choose`](../guard/planning.py) require fewer faults and every original win on the same eight diagnostic starts. Among eligible replies they prefer more insertions, fewer faults, then the earliest reply. Otherwise they keep the parent. [Assessment](guard/RESULTS.md) uses 680 different layouts shared by all 14 parents.
 
 **Why are there five rows of scores for two prompts?** [`planning.deploy`](../guard/planning.py) includes the parent, Open and Focused plus two controls. **Post** puts the selected Open edit behind the guard. **Wrapped** guards all Open candidates before selecting among them. Comparing these rows helps distinguish the effect of the guard from the effects of selection and new model replies.
 
-**Try to predict the result.** On [program 21, layout 456](../guard/index.html?study=main&slot=21&layout=456&round=1&arm=open#examples), both visual estimates were available. Which function will Focused run?
+**Try to predict the result.** On [program 21, layout 456](guard/index.html?study=main&slot=21&layout=456&round=1&arm=open#examples), both visual estimates were available. Which function will Focused run?
 
 <details>
 <summary>Check the decision and inspect the two functions</summary>
 
-The guard keeps the [original](../guard/videos/0021-parent.py.txt). It overwrites the default target with a second estimate. The [Open edit](../guard/videos/0021-open.py.txt) tries the second estimate only if the default is missing. Open inserted at command 100. The original and guarded programs missed. Putting the very same Open edit behind the guard also blocked this gain. [Watch the comparison](../guard/videos/0021-0456.mp4).
+The guard keeps the [original](guard/videos/0021-parent.py.txt). It overwrites the default target with a second estimate. The [Open edit](guard/videos/0021-open.py.txt) tries the second estimate only if the default is missing. Open inserted at command 100. The original and guarded programs missed. Putting the very same Open edit behind the guard also blocked this gain. [Watch the comparison](guard/videos/0021-0456.mp4).
 
 </details>
 
-This explains why the project counts **faults, completed misses and native successes** separately. Focused cleared all 701 exceptions on the new panel. Every one became a completed miss. A [separate earlier edit](../guard/case/README.md) did recover two insertions on its own panel.
+This explains why the project counts **faults, completed misses and native successes** separately. Focused cleared all 701 exceptions on the new panel. Every one became a completed miss. A [separate earlier edit](guard/case/README.md) did recover two insertions on its own panel.
 
 ## Where to go next
 
 * **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
-* **Check the saved decisions** with the [offline commands](#offline-checks) below. They use the installed [project environment](../README.md#install) and make no provider calls.
-* **Run the simulator** with the [recorded StackCube replies](../README.md#reproduce-a-search) or the [small repair rehearsal](../guard/REPRODUCTION.md#rehearse-the-repair-loop-without-a-key). Both require the simulator and isolation setup. Only start a [live search](../search/README.md#start-a-billed-search) when you intend to spend API credits.
+* **Check the saved decisions** with the [offline commands](#offline-checks) below. They use the installed [project environment](PROJECT.md#install) and make no provider calls.
+* **Run the simulator** with the [recorded StackCube replies](PROJECT.md#reproduce-a-search) or the [small repair rehearsal](guard/REPRODUCTION.md#rehearse-the-repair-loop-without-a-key). Both require the simulator and isolation setup. Only start a [live search](search/README.md#start-a-billed-search) when you intend to spend API credits.
 
 ### Offline checks
 
