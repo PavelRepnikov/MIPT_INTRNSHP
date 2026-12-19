@@ -225,6 +225,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 ## Joint grasp and alignment
 
 - [Can joint search discover a better grasp and approach?](joint/PLAN.md) · `joint/PLAN.md`
+- [Paper source](joint/joint.tex) · `joint/joint.tex`
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`
 
 ## Literature

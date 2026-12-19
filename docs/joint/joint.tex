@@ -1,0 +1,269 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006858}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Searching Grasp and Alignment Together for Robotic Insertion},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Research report for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Searching Grasp and Alignment Together for Robotic Insertion}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Searching Grasp and Alignment Together for Robotic Insertion}
+\begin{center}
+\small Autonomous program discovery in ManiSkill 3 \quad $\cdot$ \quad MIPT follow-up study \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip .14in
+]
+\raggedbottom
+
+\begin{abstract}
+A grasp can leave too little clearance for the camera housing. A different grasp may clear the fixture but change how the peg sits between the fingers. We tested whether robot program search benefits from changing the grasp, approach and visual alignment together. Across ten paired searches, the joint strategy completed \JointHits{} insertions in 1,280 test attempts. A one-stage strategy using the same model proposals completed \StagedHits{}, and a numerical search completed \BlindHits{}. A separate search with additional resources selected one program before testing. It completed \SelectedHits{} of 512 new layouts, compared with \PriorHits{} for our strongest prior controller. We distinguish the effect of a search method from the performance of a selected program in a designed family.
+\end{abstract}
+
+\section{Introduction}
+
+A robot must carry a long peg to a square opening and push it deep into a fixture. The clearance on each side is only 3\,mm. A small angular error between the peg and the tool can move the leading tip by more than this tolerance. The wrist camera can detect the error, but its housing can also collide with the fixture.
+
+In an earlier development experiment we varied two parts of one program on 16 layouts. Changing the grip alone and updating the wrist estimate alone both scored zero. The combination solved 14 layouts. This observation suggested a search problem. A useful grasp might disappear from the population before the search tries a compatible measurement.
+
+We test whether it helps to explore complete strategies early. A strong comparison installs the same proposed strategy one stage at a time and keeps intermediate edits even when their score is zero. Both methods can reach the same complete proposal. They differ in how they spend the remaining positions.
+
+\paragraph{Related work.}
+Code as Policies uses executable programs to connect language models to robot perception and action \citep{policies}. FunSearch pairs generated programs with an external evaluator \citep{funsearch}. Our earlier experiments used DeepSeek to write and modify Python functions. Here the model proposes settings in a restricted motion program. A compiler constructs the Python variant, a numerical optimizer varies the settings, and physical simulation in ManiSkill 3 \citep{maniskill} determines success.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.pdf}
+\caption{Two questions share a controller family. A compares search methods at equal episode budgets. B gives the joint results an extra search and access to a strong reference. Both sets of choices are sealed before testing. The 128 layouts in A are the first 128 in B.}
+\label{fig:design}
+\end{figure*}
+
+\section{Robot and search}
+
+\paragraph{Information boundary.}
+Each program starts from a fresh reset. It receives calibrated base and wrist RGB-D images, joint measurements and the project's public robot helpers. The program can issue up to 100 commands. Its isolated process has no access to the simulator, layout number, score or earlier trials. The success flag comes from the native task. The evaluator checks the leading tip position independently after every command. There is no reward for a near miss.
+
+\paragraph{Program family.}
+We start from a previously generated controller with subsequent engineering changes. Its perception stage can infer a partially occluded opening from the visible lower edge and an estimate of the square's size. Its initial grasp pinches 30\% of the measured half length behind the center. The initial strategy carries forward the object-to-tool estimate at closure.
+
+A proposal chooses 13 integers. Three control the rearward grasp fraction, minimum offset and grip height. Six govern the gap before insertion, height of the waypoint, durations of carrying, settling and driving, and final depth. Four choose zero, one or two wrist measurements, the lead time of the first measurement and two target corrections. A second reading, when requested, occurs two commands before settling ends. A failed fit leaves the last accepted estimate in place.
+
+All entrants inherit a recovery movement selected in the previous study. A qualifying warning by command 80 can replace the rest of the trajectory with a retreat, a realignment and another drive. This fallback uses the same camera rule and the same remaining commands as before.
+
+\paragraph{Selection.}
+Every screening position sees all 16 layouts in its group. Rank by more insertions, fewer program faults, fewer total commands on successes and finally earlier position. Program faults count as losses. Rank the best three distinct sources again on a separate validation panel of 32 layouts. Each method spends $19\times16+3\times32=400$ assigned attempts per group. No test result enters a decision.
+
+\paragraph{Paired design.}
+Each of ten groups has independent screening and validation panels. Three DeepSeek Flash requests emphasize clearance, timing and slip. The joint and one-stage methods share the exact three replies within a group. The numerical method samples three settings from a domain-informed distribution. The model never writes executable text in this experiment.
+
+After the common start, joint search spends three positions per proposal. It tries the complete proposal and two mutations, each changing a setting in every stage. The numerical control follows the same schedule. The one-stage method spends those positions introducing the proposal one stage at a time from the initial policy in a shuffled order. In the last nine positions each method samples parents from its three best distinct sources with weights $3,2,1$. Joint and numerical search mutate all three stages. The one-stage method changes one stage with balanced coverage. All three reduce mutation size near the end.
+
+\paragraph{Extra search.}
+We also want one strong program to run. The second row of Figure~\ref{fig:design} starts from the ten joint choices and the prior controller with recovery. We test those 11 on 32 new layouts. Four model requests receive settings and aggregate results. We try each proposal and five nearby mutations, followed by 16 more numerical changes, for 51 positions. We confirm the nine highest ranked distinct challengers and the prior controller on 64 further layouts. The best challenger advances regardless of the prior controller's score.
+
+\paragraph{Analysis.}
+Every group winner faces the same 128 new layouts. For each comparison, subtract the outcome indicators within a group and layout, then average the resulting matrix. We resample whole groups and layout columns independently with replacement, keeping the methods paired. For a fixed policy comparison on all 512 test layouts we resample the paired layouts alone. Reported 95\% intervals use the 2.5th and 97.5th percentiles over 10,000 seeded replicates. Differences are in percentage points.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{search.pdf}
+\caption{Screening and generalization. A averages the best success rate seen so far on each group's screening panel. B shows all 30 validation winners on the same 128 unseen layouts. The initial controller occupies position zero.}
+\label{fig:search}
+\end{figure*}
+
+\section{Results}
+
+\subsection{Which search finds better programs?}
+
+Table~\ref{tab:methods} reports outcomes after equal budgets. The joint difference relative to changing one stage at a time was \JointDelta{} points with a 95\% interval of \JointCI{}. The corresponding difference relative to numerical proposals was \NumericDelta{} points \NumericCI{}.
+
+\begin{table}[h]
+\centering\small
+\caption{Unique screening sources summed over groups (out of 190), validation wins of the chosen programs (320 starts) and new test wins (1,280 starts).}
+\label{tab:methods}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Unique & Valid. & Test & Test \%\\
+\midrule
+\MethodRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Joint search minus each comparison. W, T and L count groups with more, equal and fewer test wins.}
+\label{tab:pairs}
+\begin{tabular}{@{}lrrccc@{}}
+\toprule
+Comparison & Change & 95\% interval & W & T & L\\
+\midrule
+\PairRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The early parts of the curves in Figure~\ref{fig:search} reflect how the methods spend their first nine positions. They all reuse the same 16 screening layouts within each group. The spread on new layouts matters when a user can afford only one search.
+
+\subsection{How well does the selected robot perform?}
+
+The extra search selected position \ChoiceSlot{} with \Confirmed{} confirmation wins. The locked challenger completed \SelectedHits{} of 512 new layouts (\Pct\%). Our strongest prior development controller completed \PriorHits{} (\PriorPct\%). Switching programs converted \Gained{} losses into wins and gave up \Lost{} previous wins. The paired change was \MainDelta{} points \MainCI{}.
+
+The initial program completed \StartHits{} layouts. Comparing with this start includes the opportunity to recover a previously known combination of rear grip and wrist sensing. Comparing with the prior controller checks whether the extra search adds value beyond that combination.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{ablations.pdf}
+\caption{Each row compares the locked challenger with the displayed controller on all 512 test layouts. Positive values favor the challenger. Gains and losses count the two directions of change. A reference can match the overall total and still succeed on different layouts.}
+\label{fig:effects}
+\end{figure*}
+
+\subsection{What matters to insertion?}
+
+Figure~\ref{fig:effects} varies the chosen program one component at a time. Restoring the initial grasp produced \InitialGrasp{} wins. Suppressing late measurements produced \NoFit{}. To measure whether these two changes combine additively, let $p_{ij}$ be success with the selected ($i=1$) or initial ($i=0$) grasp and with the chosen wrist schedule ($j=1$) or no late fit ($j=0$). We hold the approach and target corrections fixed. The difference
+\[
+  100 [(p_{11}-p_{01})-(p_{10}-p_{00})]
+\]
+was \Interaction{} points \InteractionCI{}.
+
+The recovery rule had \Switches{} opportunities in the selected program. Removing the wrapper gave \NoSwitch{} completions. A camera warning is an opportunity to change the movement. Its presence does not establish that the alternative would have failed.
+
+\section{Discussion}
+
+\paragraph{Scope.}
+The model and numerical search can choose motion parameters and when to update the pose. The opening estimator, recovery behavior, permitted transformations and prompts embody prior engineering. The model was told about the physical clearance problem. Our numerical comparison also receives a geometry-informed sampling distribution. Its performance is a check on how much the language model adds given that knowledge.
+
+\paragraph{Limits.}
+Ten searches provide limited precision. Groups share a test panel and a provider, and each set of three methods shares screening and validation layouts. The bootstrap represents variability over the sampled groups and layouts. It cannot represent different robot families, simulator versions or providers. The ablations are exploratory comparisons with no multiplicity adjustment. They describe the selected program on one simulated task. Physical transfer remains untested.
+
+\paragraph{Reproducibility.}
+We committed the controller family, random streams, prompt rules, scoring and analysis before the first model response. We then committed the replies, method choices and final selection in separate stages. All \Calls{} paid request slots are accounted for. \Parsed{} replies supplied bounded settings. Deduplication reduced 23,744 assigned attempts to \Executed{} executions. The recorded program fault count was \Errors{}.
+
+\section{Conclusion}
+
+A search method must be judged across independent runs. A controller intended for use must also beat strong existing alternatives on the same starts. Our design measures these two outcomes separately and preserves the cases in which an edit loses an earlier success.
+
+\begin{thebibliography}{3}
+\small
+\bibitem[Liang et~al.(2023)]{policies}
+Liang, J., Huang, W., Xia, F., Xu, P., Hausman, K., Ichter, B., Florence, P., and Zeng, A.
+\href{https://arxiv.org/abs/2209.07753}{Code as Policies: Language Model Programs for Embodied Control}. ICRA, 2023.
+
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{Mathematical discoveries from program search with large language models}. \emph{Nature}, 625, 2024.
+
+\bibitem[Tao et~al.(2024)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+\href{https://arxiv.org/abs/2410.00425}{Demonstrating GPU Parallelized Robot Simulation and Rendering for Generalizable Embodied AI with ManiSkill3}. arXiv:2410.00425, 2024.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\onecolumn
+
+\section{The complete paired search}
+
+Table~\ref{tab:groups} shows every validation choice. Search seeds start at 2026121910 and increase by one across rows. The screening panel has 16 layouts per group, validation has 32 and the shared test has 128. The validation count is a selection statistic. Position zero is the common initial policy. A later position may descend from any of the leading candidates.
+
+\begin{table}[h]
+\centering\small
+\caption{Selected position and wins on screening (S), validation (V) and test (T) layouts.}
+\label{tab:groups}
+\begin{tabular*}{.96\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Joint} & \multicolumn{4}{c}{One stage} & \multicolumn{4}{c}{Numerical}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+Group & Pos. & S & V & T & Pos. & S & V & T & Pos. & S & V & T\\
+\midrule
+\CombinedRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Controller settings}
+
+The offset is the larger of the fraction of half length and the specified minimum, limited to 80\% of half length. The wrist measurement schedule is relative to the end of settling. When a measurement is accepted, the program uses the new peg-to-hand transform to recompute the desired wrist pose. It retains the preceding estimate if the crop or fit fails. The minimum grasp offset can be inactive, so distinct sources may produce identical movements.
+
+\begin{table}[h]
+\centering\small
+\caption{The starting point, the previous strong program and the selected challenger. The start and challenger include recovery. We test the prior with and without recovery.}
+\begin{tabular*}{.91\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Setting & Start & Prior & Selected\\
+\midrule
+\SettingRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\section{Paired tests and failure diagnostics}
+
+We replay the same initial state and reference sensor image for every program on a layout. During each subsequent step the controller receives live camera and joint observations. The private checks below never enter any strategy request, ranking decision or robot command.
+
+\begin{table}[h]
+\centering\small
+\caption{Selected challenger (\SelectedHits{} wins) versus each fixed reference on 512 starts. Positive differences favor the selected challenger. The last two references are earlier generated programs with different control logic.}
+\begin{tabular*}{.95\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Reference & Wins & Gained & Lost & Difference (pp) & 95\% interval (pp)\\
+\midrule
+\PanelRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Mutually exclusive endpoints through the success column. No lift includes a recorded grasp. No entry includes a lift. Short means the leading tip reached the opening without completing insertion. Contact separately counts failures with camera housing force against the fixture above 1\,N on each of the last five command boundaries.}
+\begin{tabular*}{.98\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Program & Fault & No grasp & No lift & No entry & Short & Success & Contact\\
+\midrule
+\FailureRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Compute and accounting}
+
+\begin{table}[h]
+\centering\small
+\caption{Each method pays its full assignment. Exact repeats within a stage share one recorded execution. Time includes active collection and excludes pauses between stages and publication work. Tokens are reported by the provider.}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Stage & Assigned & Executed & Commands & Calls & Input tokens & Output tokens & Minutes\\
+\midrule
+\BudgetRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Access to the evidence.}
+The offline viewer at \texttt{joint/index.html} includes paired video, setting histories and all 512 matched outcomes. From the repository root, \texttt{python3 joint/check.py --raw} streams the compressed evidence and verifies the counts and rankings using the standard library. The reproduction guide also describes full offline search reconstruction, Git checks, simulator replay and exporting the selected controller.
+
+\clearpage
+\section{Matched examples}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.90\textwidth]{endings.pdf}
+\caption{Final frames of matched attempts. Each column keeps the layout fixed. The top row uses the prior controller and the bottom row uses the selected program. Frames show the external camera beside the base and wrist views. Each replay matched every recorded physical state and native outcome.}
+\par\medskip
+\includegraphics[width=.90\textwidth]{traces.pdf}
+\caption{The remaining Euclidean distance of the leading tip to the native success region, measured after each action. Dashed vertical lines mark the first different command. End markers show termination. The example rule takes the first gain and first loss against the prior controller when available, then fills missing examples from shared outcomes.}
+\label{fig:motion}
+\end{figure}
+
+\end{document}

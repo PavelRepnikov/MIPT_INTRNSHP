@@ -1,0 +1,271 @@
+"""Figures for the joint search report. No smoothing or fitted trajectories."""
+
+from hashlib import sha256
+
+import imageio_ffmpeg
+import numpy as np
+from matplotlib.figure import Figure
+from matplotlib.patches import FancyBboxPatch
+from matplotlib.ticker import PercentFormatter
+
+from wrist.figures import INK, LINE, SLATE, WIDTH
+
+from . import summary
+from .policy import require
+
+TEAL, RUST, BLUE = "#006858", "#a13e1d", "#25558b"
+PALE, MINT, SAND = "#edf2f1", "#def2e9", "#fff1df"
+METHODS = [
+    ("joint", "Joint", TEAL, "o", "-"),
+    ("staged", "One stage", RUST, "s", "--"),
+    ("blind", "Numerical", BLUE, "^", ":"),
+]
+
+
+def pipeline():
+    """Separate the two experimental endpoints and show the shared choices."""
+    fig = Figure(figsize=(WIDTH, 2.14))
+    ax = fig.add_axes((0, 0, 1, 1), xlim=(0, 484), ylim=(154, 0))
+    ax.axis("off")
+
+    def box(x, y, w, h, top, second, face=PALE, ink=INK):
+        ax.add_patch(
+            FancyBboxPatch(
+                (x, y), w, h, boxstyle="round,pad=0,rounding_size=2", facecolor=face, linewidth=0
+            )
+        )
+        ax.text(
+            x + w / 2, y + h / 2 - 5, top, ha="center", va="center", fontweight="bold", color=ink
+        )
+        ax.text(x + w / 2, y + h / 2 + 5, second, ha="center", va="center", fontsize=7.1)
+
+    def arrow(a, b, y):
+        ax.annotate(
+            "",
+            xy=(b - 1, y),
+            xytext=(a + 1, y),
+            arrowprops={"arrowstyle": "-|>", "shrinkA": 0, "shrinkB": 0, "lw": 0.9, "color": SLATE},
+        )
+
+    ax.text(0, 8, "A   Compare search methods", fontweight="bold", fontsize=8.3)
+    ax.text(484, 8, "10 groups  ×  3 methods  ×  400 attempts", ha="right", color=SLATE)
+    box(0, 16, 96, 32, "DeepSeek", "3 shared proposals", MINT, TEAL)
+    box(0, 52, 96, 28, "Numerical prior", "3 random samples")
+    box(114, 16, 113, 32, "Joint or one stage", "Same 3 full strategies", MINT, TEAL)
+    box(114, 52, 113, 28, "Numerical only", "Joint mutations")
+    arrow(96, 114, 32)
+    arrow(96, 114, 66)
+    ax.plot([227, 234, 234, 227], [32, 32, 66, 66], lw=0.9, color=SLATE)
+    arrow(233, 247, 49)
+    box(247, 24, 109, 50, "Choose one per run", "19 × 16, then 3 × 32")
+    arrow(356, 373, 49)
+    box(373, 24, 111, 50, "30 test programs", "128 shared layouts", SAND, RUST)
+    ax.axhline(89, color=LINE, lw=0.8)
+    ax.text(
+        0, 103, "B   Select one controller with extra attempts", fontweight="bold", fontsize=8.3
+    )
+    ax.text(484, 103, "Lock the choice before either test", ha="right", color=SLATE)
+    box(0, 112, 96, 39, "10 joint choices", "Plus the prior policy", MINT, TEAL)
+    box(114, 112, 113, 39, "4 new proposals", "51 policies × 32 layouts")
+    box(247, 112, 109, 39, "9 challengers + prior", "64 new layouts each")
+    box(373, 112, 111, 39, "1 test challenger", "512 paired layouts", SAND, RUST)
+    for a, b in [(96, 114), (227, 247), (356, 373)]:
+        arrow(a, b, 131)
+    return fig
+
+
+def grid(ax):
+    ax.tick_params(axis="both", length=0, labelsize=7.1, pad=4, colors=SLATE)
+    ax.grid(axis="y", lw=0.58, color=LINE)
+    ax.set_ylim(-0.023, 1.03)
+    ax.set_yticks(np.arange(5) / 4)
+    ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+
+
+def search(methods):
+    fig = Figure(figsize=(WIDTH, 2.64))
+    a = fig.add_axes((0.069, 0.26, 0.4, 0.59))
+    b = fig.add_axes((0.57, 0.26, 0.417, 0.59))
+    for ax, title in [
+        (a, "A   Best so far on screening layouts"),
+        (b, "B   Winners on 128 new layouts"),
+    ]:
+        grid(ax)
+        ax.set_title(title, loc="left", fontsize=8.1, fontweight="bold", pad=8)
+    a.set_xlim(-0.4, 18.42)
+    a.set_xticks(np.arange(0, 19, 3))
+    a.set_xlabel("Search position, including the initial policy")
+    b.set_xlim(0.43, 10.57)
+    b.set_xticks(range(1, 11))
+    b.set_xlabel("Search group")
+    b.spines["bottom"].set_visible(False)
+    a.spines["bottom"].set_visible(False)
+    for i in [3.5, 6.5, 9.5]:
+        a.axvline(i, color=LINE, ls="--", lw=0.62)
+    series = []
+    for i, (m, label, color, marker, style) in enumerate(METHODS):
+        info = methods[m]
+        (line,) = a.plot(
+            range(19),
+            np.array(info["screen_front"]) / 160,
+            color=color,
+            linestyle=style,
+            linewidth=1.35,
+            marker=marker,
+            ms=3.0,
+            markevery=3,
+            label=label,
+            alpha=0.94,
+        )
+        series.append(line)
+        b.scatter(
+            np.arange(1, 11) + (i - 1) * 0.201,
+            np.array(info["per_group"]) / 128,
+            s=17,
+            marker=marker,
+            c=color,
+            linewidths=0.35,
+            edgecolors="white",
+            zorder=4,
+        )
+    fig.legend(
+        handles=series,
+        loc="lower center",
+        frameon=False,
+        ncol=3,
+        fontsize=7.5,
+        bbox_to_anchor=(0.5, -0.001),
+    )
+    return fig
+
+
+def ablations(data):
+    fig = Figure(figsize=(WIDTH, 2.78))
+    ax = fig.add_axes((0.328, 0.155, 0.486, 0.713))
+    labels = [
+        ("incumbent", "Prior controller"),
+        ("incumbent_rescue", "Prior with recovery"),
+        ("start_approach", "Initial approach"),
+        ("start_grasp", "Initial grasp"),
+        ("no_refit", "No wrist refit"),
+        ("start_grasp_no_refit", "Initial grasp, no fit"),
+        ("no_rescue", "No recovery"),
+    ]
+    delta = data["contrasts"]["selected_minus"]
+    ax.set_ylim(len(labels) - 0.5, -0.5)
+    ax.set_yticks([])
+    ax.tick_params(length=0, pad=4, labelsize=6.9, colors=SLATE)
+    ax.grid(axis="x", lw=0.48, color=LINE)
+    ax.axvline(0, color=SLATE, lw=0.95, ls=(0, (2, 2)))
+    ax.set_xlabel("Selected minus reference (percentage points)", fontsize=7, labelpad=1.7)
+    ax.spines["bottom"].set_visible(False)
+    lower = 100 * min(delta[k]["interval"][0] for k, _ in labels)
+    upper = 100 * max(delta[k]["interval"][1] for k, _ in labels)
+    ax.set_xlim(min(-6, lower - 3), max(6, upper + 3))
+
+    def title(x, text, align):
+        fig.text(x, 0.921, text, ha=align, va="center", fontweight="bold", fontsize=7.45)
+
+    title(0.003, "Reference", "left")
+    title(0.296, "Wins", "right")
+    title(0.57, "Paired change and 95% interval", "center")
+    title(0.895, "Gain", "right")
+    title(0.998, "Loss", "right")
+    for j, (k, label) in enumerate(labels):
+        y = 0.155 + 0.713 * (1 - (j + 0.5) / len(labels))
+        r = delta[k]
+        value = r["delta"] / r["n"] * 100
+        low, high = np.asarray(r["interval"]) * 100
+        color = TEAL if low > 0 else RUST if high < 0 else INK
+        if j % 2 == 0:
+            ax.axhspan(j - 0.5, j + 0.5, facecolor="#f4f6f5", zorder=-1)
+        fig.text(0.003, y, label, va="center", fontsize=7.1)
+        fig.text(0.296, y, str(data["policies"][k]["wins"]), ha="right", va="center")
+        ax.plot([low, high], [j, j], lw=1.6, color=color, solid_capstyle="round")
+        ax.plot(value, j, marker="o", ms=4.2, mec="white", mew=0.35, mfc=color)
+        fig.text(0.895, y, str(r["gains"]), ha="right", va="center", color=TEAL)
+        fig.text(0.998, y, str(r["losses"]), ha="right", va="center", color=RUST)
+    return fig
+
+
+def examples(videos):
+    pairs = videos["pairs"]
+    # Prefer opposite changes relative to the prior policy, in panel order.
+    lookup = {p["tag"]: p for p in pairs}
+    return [lookup[t] for t in ("gain", "loss", "miss", "agree", "refit", "grasp") if t in lookup][
+        :2
+    ]
+
+
+def traces(videos):
+    choices = examples(videos)
+    selected = len(choices)
+    fig = Figure(figsize=(WIDTH, 2.48))
+    for i, item in enumerate(choices):
+        ax = fig.add_axes((0.083 + 0.493 * i, 0.25, 0.399 if selected > 1 else 0.82, 0.58))
+        ax.set_title(
+            f"{'AB'[i]}   Layout {item['layout']}",
+            loc="left",
+            fontsize=8.2,
+            fontweight="bold",
+            pad=9,
+        )
+        ax.tick_params(length=0, pad=4, labelsize=6.9, colors=SLATE)
+        ax.grid(axis="y", lw=0.5, color=LINE)
+        if i == 0:
+            ax.set_ylabel("Remaining distance (mm)")
+        ax.set(xlim=(0, 103), xlabel="Command")
+        ax.set_xticks([0, 20, 40, 60, 80, 100])
+        if item["first_change"]:
+            ax.axvline(item["first_change"], lw=0.85, color=SLATE, linestyle=(0, (3, 3)))
+        for j, key in enumerate(item["files"]):
+            trial = videos["videos"][key]
+            label = summary.LABEL[trial["name"]].replace("Selected challenger", "Selected")
+            gap = trial["gap_mm"]
+            color = [RUST, TEAL][j]
+            ax.plot(range(1, len(gap) + 1), gap, color=color, lw=1.4, ls=["-", "--"][j])
+            ax.plot(len(gap), gap[-1], marker=["s", "o"][j], ms=3.8, mfc=color, mew=0)
+            fig.text(
+                0.083 + 0.493 * i + 0.202 * j,
+                0.949,
+                label,
+                fontsize=7.0,
+                fontweight="bold",
+                color=color,
+            )
+        ax.set_ylim(bottom=-12)
+    return fig
+
+
+def endpoint(path, record):
+    """Decode the actual final frame and check the movie length and identity."""
+    require(sha256(path.read_bytes()).hexdigest() == record["sha256"], "frame source")
+    frames = imageio_ffmpeg.read_frames(str(path), input_params=["-threads", "1"])
+    w, h = next(frames)["size"]
+    total = 0
+    last = None
+    for frame in frames:
+        total += 1
+        last = frame
+    require(last is not None and total == record["steps"] + 1, "ending frame")
+    return np.frombuffer(last, dtype=np.uint8).reshape((h, w, 3))
+
+
+def endings(videos, folder):
+    fig = Figure(figsize=(WIDTH, 4.99))
+    for i, pair in enumerate(examples(videos)):
+        for j, key in enumerate(pair["files"]):
+            trial = videos["videos"][key]
+            x = 0.002 + i * 0.509
+            y = 0.505 - j * 0.5
+            ax = fig.add_axes((x, y, 0.489, 0.44))
+            ax.axis("off")
+            ax.imshow(endpoint(folder / key, trial), interpolation="none")
+            title = summary.LABEL[trial["name"]].replace("Selected challenger", "Selected")
+            text = f"{'AB'[i]}   {title}"
+            outcome = "Inserted" if trial["outcome"] == "success" else "Missed"
+            fig.text(x, y + 0.462, text, fontsize=8, fontweight="bold", color=[RUST, TEAL][j])
+            fig.text(
+                x + 0.487, y + 0.462, f"{outcome} at {trial['steps']}", fontsize=7.6, ha="right"
+            )
+    return fig

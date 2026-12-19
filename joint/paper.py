@@ -1,0 +1,315 @@
+"""Build the ICML-style study and plots from the committed results."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from report import build
+from rewind.paper import commands, figures_to
+from search import logs
+
+from . import design as d
+from . import figures, summary
+from .policy import require
+
+NAMES = {"joint": "Joint", "staged": "One stage", "blind": "Numerical"}
+CONTROLS = {
+    "incumbent": "Prior",
+    "incumbent_rescue": "Prior + recovery",
+    "start_grasp": "Initial grasp",
+    "start_approach": "Initial approach",
+    "no_refit": "No wrist refit",
+    "start_grasp_no_refit": "Initial grasp, no fit",
+    "no_rescue": "No recovery",
+    "start": "Initial policy",
+    "rewind": "P08 + recovery",
+    "step8": "Search 1116-10",
+}
+EPOCH = "1797674400"
+
+
+def rows(lines):
+    return "\n".join(" & ".join(map(str, row)) + r" \\" for row in lines)
+
+
+def signed(rate):
+    return f"{100 * rate:+.1f}"
+
+
+def effect(item):
+    return "$" + signed(item["delta"] / item["n"]) + "$"
+
+
+def interval(item):
+    return "$[" + ", ".join(signed(x) for x in item["interval"]) + "]$"
+
+
+def comparisons(final):
+    result = []
+    for name, label in NAMES.items():
+        if name == "joint":
+            continue
+        row = final["contrasts"]["joint_minus"][name]
+        pos = sum(x > 0 for x in row["by_group"])
+        neg = sum(x < 0 for x in row["by_group"])
+        result.append(
+            [label, effect(row), interval(row), pos, len(row["by_group"]) - pos - neg, neg]
+        )
+    return rows(result)
+
+
+def methods(info):
+    study = []
+    for name, label in NAMES.items():
+        scores = info[name]
+        study.append(
+            [
+                label,
+                scores["screen_unique"],
+                scores["validation_wins"],
+                scores["wins"],
+                f"{100 * scores['wins'] / scores['starts']:.1f}",
+            ]
+        )
+    return rows(study)
+
+
+def group_rows(table):
+    answer = []
+    for j in range(1, 11):
+        entries = [r for r in table if r["group"] == j]
+        require([r["method"] for r in entries] == list(NAMES), "all three methods")
+        answer.append(
+            [
+                j,
+                *[
+                    r[key]
+                    for r in entries
+                    for key in ("slot", "screen_wins", "validation_wins", "wins")
+                ],
+            ]
+        )
+    return rows(answer)
+
+
+def effects(final):
+    rows_out = []
+    for name, label in CONTROLS.items():
+        left = final["policies"][name]
+        gap = final["contrasts"]["selected_minus"][name]
+        rows_out.append(
+            [label, left["wins"], gap["gains"], gap["losses"], effect(gap), interval(gap)]
+        )
+    return rows(rows_out)
+
+
+def costs(items):
+    def entry(label, r):
+        return [
+            label,
+            f"{r['assigned']:,}",
+            f"{r['executions']:,}",
+            f"{r['commands']:,}",
+            r["model_slots"],
+            f"{r['input_tokens']:,}",
+            f"{r['output_tokens']:,}",
+            (r"$\geq$" if r["lower_bound"] else "") + f"{r['active_s'] / 60:.1f}",
+        ]
+
+    names = ["Proposals", "Search", "Extra search", "Test"]
+    result = [entry(label, row) for label, row in zip(names, items, strict=True)]
+    total = {k: sum(r[k] for r in items) for k in items[0] if k != "stage"}
+    return rows(result) + "\n" + r"\midrule" + "\n" + rows([entry("Total", total)])
+
+
+def failures(diagnostic):
+    result = []
+    for name, label in (
+        ("selected", "Selected"),
+        ("incumbent", "Prior"),
+        ("start", "Initial"),
+        ("no_refit", "No wrist refit"),
+        ("start_grasp", "Initial grasp"),
+    ):
+        row = diagnostic[name]
+        counts = row["counts"]
+        result.append(
+            [
+                label,
+                *[
+                    counts[k]
+                    for k in ("fault", "no_grasp", "no_lift", "no_entry", "short", "success")
+                ],
+                row["camera_last5_misses"],
+            ]
+        )
+    return rows(result)
+
+
+def settings(plan, choice):
+    sets = [plan["start"], plan["incumbent"], choice["recipe"]]
+    names = [
+        ("rear_pct", "Grasp offset (\\% half length)", 1),
+        ("floor_mm", "Minimum offset (mm)", 1),
+        ("height10", "Grip height change (mm)", 10),
+        ("gap_mm", "Tip gap (mm)", 1),
+        ("via_mm", "Waypoint height (mm)", 1),
+        ("carry", "Carry commands", 1),
+        ("settle", "Settle commands", 1),
+        ("ramp", "Drive commands", 1),
+        ("extra_mm", "Extra final depth (mm)", 1),
+        ("looks", "Late wrist measurements", 1),
+        ("lead", "First measurement lead", 1),
+        ("side10", "Lateral correction (mm)", 10),
+        ("up10", "Vertical correction (mm)", 10),
+    ]
+
+    def values(k, mult):
+        for r in sets:
+            if k == "lead" and r["looks"] == 0:
+                yield "---"
+            else:
+                yield f"{r[k] / mult:g}"
+
+    return rows([[label, *values(k, mult)] for k, label, mult in names])
+
+
+def values(plan, stages, report):
+    tables, info = summary.tables(plan, stages)
+    final = stages["assessment"]["data"]
+    chosen = stages["refine"]["data"]["choice"]
+    control = final["policies"]
+    contrast = final["contrasts"]
+    primary = contrast["joint_minus"]["staged"]
+    numerical = contrast["joint_minus"]["blind"]
+    practical = contrast["selected_minus"]["incumbent"]
+    selected = control["selected"]
+    mechanics = report["diagnostics"]["programs"]
+    results = {
+        "MethodRows": methods(info),
+        "PairRows": comparisons(final),
+        "PanelRows": effects(final),
+        "CombinedRows": group_rows(tables["finalists"]),
+        "BudgetRows": costs(tables["cost"]),
+        "FailureRows": failures(mechanics),
+        "SettingRows": settings(plan, chosen),
+        "JointHits": info["joint"]["wins"],
+        "StagedHits": info["staged"]["wins"],
+        "BlindHits": info["blind"]["wins"],
+        "JointDelta": effect(primary),
+        "JointCI": interval(primary),
+        "NumericDelta": effect(numerical),
+        "NumericCI": interval(numerical),
+        "MainDelta": effect(practical),
+        "MainCI": interval(practical),
+        "Gained": practical["gains"],
+        "Lost": practical["losses"],
+        "PriorHits": control["incumbent"]["wins"],
+        "StartHits": control["start"]["wins"],
+        "SelectedHits": selected["wins"],
+        "Pct": f"{100 * selected['wins'] / selected['starts']:.1f}",
+        "PriorPct": f"{100 * control['incumbent']['wins'] / selected['starts']:.1f}",
+        "NoFit": control["no_refit"]["wins"],
+        "InitialGrasp": control["start_grasp"]["wins"],
+        "NoSwitch": control["no_rescue"]["wins"],
+        "ChoiceSlot": chosen["slot"],
+        "Confirmed": chosen["wins"],
+        "Switches": mechanics["selected"]["warning"],
+        "Interaction": effect(contrast["grasp_by_refit"]),
+        "InteractionCI": interval(contrast["grasp_by_refit"]),
+        "Errors": sum(t["policy_faults"] for t in tables["cost"]),
+        "Executed": f"{sum(t['executions'] for t in tables['cost']):,}",
+        "Calls": sum(t["model_slots"] for t in tables["cost"]),
+        "Parsed": sum(t["parsed"] for t in tables["cost"]),
+    }
+    return results, info
+
+
+def materials(folder):
+    plan, stages = summary.load()
+    report = logs.read(d.HERE / "results" / "summary.json")
+    videos = logs.read(d.HERE / "videos" / "index.json")
+    require(
+        report["receipts"] == {k: logs.digest(r) for k, r in stages.items()}
+        and videos["assessment"] == report["receipts"]["assessment"],
+        "paper sources",
+    )
+    numbers, info = values(plan, stages, report)
+    write(folder, numbers, info, stages["assessment"]["data"], videos)
+
+
+def write(folder, numbers, info, data, videos, movie_dir=d.HERE / "videos"):
+    (folder / "values.tex").write_text(commands(numbers))
+    shutil.copyfile(d.HERE / "joint.tex", folder / "joint.tex")
+    figures_to(
+        folder,
+        {
+            "pipeline": (figures.pipeline, ()),
+            "search": (figures.search, (info,)),
+            "ablations": (figures.ablations, (data,)),
+            "traces": (figures.traces, (videos,)),
+            "endings": (figures.endings, (videos, movie_dir)),
+        },
+    )
+
+
+def compile_pdf(folder, style, cached):
+    build.install_style(folder, style)
+    subprocess.run(
+        [
+            "tectonic",
+            "--untrusted",
+            "--keep-logs",
+            *(["--only-cached"] if cached else []),
+            "joint.tex",
+        ],
+        cwd=folder,
+        check=True,
+        env={**os.environ, "SOURCE_DATE_EPOCH": EPOCH},
+    )
+    for line in (folder / "joint.log").read_text(errors="replace").splitlines():
+        if any(
+            s in line
+            for s in (
+                "Overfull",
+                "Missing character:",
+                "undefined references",
+                "Citation " + chr(96),
+                "multiply defined",
+            )
+        ):
+            raise ValueError(line)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--style", type=Path, help="Local copy of the ICML 2025 archive")
+    parser.add_argument("--out", type=Path, default=d.HERE / "joint.pdf")
+    parser.add_argument("--plots", type=Path, default=d.HERE / "plots")
+    parser.add_argument("--only-cached", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        materials(folder)
+        compile_pdf(folder, args.style, args.only_cached)
+        jobs = [(folder / "joint.pdf", args.out)] + [
+            (s, args.plots / s.name) for s in sorted((folder / "plots").iterdir())
+        ]
+        if not args.check:
+            require(not any(p.exists() or p.is_symlink() for _, p in jobs), "new output paths")
+        for src, dst in jobs:
+            if args.check:
+                require(src.read_bytes() == dst.read_bytes(), "regenerated " + dst.name)
+            else:
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                with dst.open("xb") as file:
+                    file.write(src.read_bytes())
+    print("Verified" if args.check else "Built", args.out)
+
+
+if __name__ == "__main__":
+    main()
