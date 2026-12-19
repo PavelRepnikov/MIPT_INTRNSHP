@@ -12,9 +12,9 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from guard import check, details, exposure, trajectory
+from guard import check, details, exposure, metrics, planning, trajectory
 from guard.analysis import MISSING
-from guard.scoring import GAP, KNOWN, WIN, require
+from guard.scoring import FAULTS, GAP, KNOWN, WIN, require
 from guard.sourcecheck import HERE, compressed, digest, read
 
 
@@ -147,7 +147,9 @@ def check_change(row):
 def verify_stage(folder, base, stage, summary, rows):
     """Match comparisons to each original run and each first repetition, including duplicates."""
     by_path = {}
+    panels = defaultdict(list)
     for r in check.table(base / "results" / (stage + ".csv.xz")):
+        panels[int(r["slot"]), r["role"]].append(r["outcome"])
         if r["outcome"] not in MISSING:
             path = f"{stage}/{check.SIMULATOR}/{int(r['slot']):04}/{r['role']}/{r['scene']}.json"
             by_path[path] = r
@@ -157,6 +159,8 @@ def verify_stage(folder, base, stage, summary, rows):
     for r in rows:
         check_change(r)
         first = by_path.pop(r["original"])
+        panel = panels[int(first["slot"]), first["role"]]
+        panel[int(first["index"]) - 1] = r["after"] or GAP
         key = digest([stage, check.SIMULATOR, first["policy"], int(first["scene"])])
         require(
             key == r["key"]
@@ -164,20 +168,33 @@ def verify_stage(folder, base, stage, summary, rows):
             and r["before_steps"] == first["steps"]
             and first["scene"] == r["scene"]
             and r["policy"] == first["policy"]
-            and (r["first"] == "True") == (key not in unique),
+            and r["first"] == str(key not in unique),
             "replay address",
         )
         packet = packets[key]
         if key not in unique:
             unique[key] = r
             if "pending" in packet:
-                require(packet == {"pending": key} and not r["after"], "charged replay gap")
+                require(
+                    packet == {"pending": key}
+                    and not any((r["after"], r["elapsed_s"], r["rounded_channels"])),
+                    "charged replay gap",
+                )
             else:
                 require(
                     packet["original"] == first["record"]
                     and ("record" in packet) == (r["classification"] != "exact")
                     and r["after"],
                     "replay base",
+                )
+                capture = packet.get("record", packet)["capture"]
+                clock = packet["record"]["episode"] if "record" in packet else packet["clock"]
+                require(
+                    r["rounded_channels"] == str(capture["rounded_channels"])
+                    and 0 <= capture["rounded_channels"] <= 8
+                    and r["elapsed_s"] == str(clock["elapsed_s"])
+                    and 0 <= clock["elapsed_s"] < float("inf"),
+                    "repeated reset and clock",
                 )
                 if "record" in packet:
                     fresh = packet["record"]
@@ -187,20 +204,29 @@ def verify_stage(folder, base, stage, summary, rows):
                         and len(fresh["episode"]["actions"]) == int(r["after_steps"]),
                         "changed repetition",
                     )
+        else:
+            require(not r["elapsed_s"], "duplicate execution time")
         require(
-            (r["after"], r["after_steps"], r["fresh_identity"])
-            == tuple(unique[key][k] for k in ("after", "after_steps", "fresh_identity"))
+            all(
+                r[k] == unique[key][k]
+                for k in ("after", "after_steps", "fresh_identity", "rounded_channels")
+            )
             and (r["classification"] == "exact") == (r["original_identity"] == r["fresh_identity"]),
             "repeat consistency",
         )
+    changed = [r for r in rows if r["native_changed"] == "True"]
     require(
         not by_path
         and unique.keys() == packets.keys()
         and summary["executions_reserved"] == len(unique)
         and summary["executions_completed"] == sum(bool(r["after"]) for r in unique.values())
         and summary["actions"] == sum(int(r["after_steps"] or "0") for r in unique.values())
+        and summary["elapsed_s_sum"] == sum(float(r["elapsed_s"] or "0") for r in unique.values())
         and summary["comparisons"] == len(rows)
-        and summary["native_changed"] == sum(r["native_changed"] == "True" for r in rows)
+        and summary["native_changed"] == len(changed)
+        and summary["unique_native_changed"] == len({r["key"] for r in changed})
+        and summary["original_only_wins"] == sum(r["before"] == WIN for r in changed)
+        and summary["repeat_only_wins"] == sum(r["after"] == WIN for r in changed)
         and summary["changed"]
         == {k: sum(r[k + "_changed"] == "True" for r in rows) for k in FIELDS}
         and summary["classifications"] == dict(Counter(r["classification"] for r in rows))
@@ -208,6 +234,69 @@ def verify_stage(folder, base, stage, summary, rows):
         and summary["timing"] == read(folder / (stage + "-timing.json")),
         "repetition counts",
     )
+    return dict(panels)
+
+
+def paired(before, after):
+    observed = [(x, y) for x, y in zip(before, after, strict=True) if GAP not in (x, y)]
+    return {
+        "paired": len(observed),
+        "wins": sum(y == WIN for x, y in observed),
+        "faults": sum(y in FAULTS for x, y in observed),
+        "lost": sum(x == WIN and y != WIN for x, y in observed),
+        "converted": sum(x in FAULTS and y == WIN for x, y in observed),
+    }
+
+
+def diagnostics(decisions, repeated):
+    """Reconstruct eligibility and each round choice from the repeated eight-start panels."""
+    gates, choices = Counter(), Counter()
+    for row in decisions:
+        s = row["slot"]
+        before = repeated["parents"][s, "parent"]
+        candidates, uncertain = {}, set()
+        for rule in planning.RULES:
+            for i in range(1, planning.ROUNDS + 1):
+                name = f"{rule}{i}"
+                original = row["proposals"][name]
+                after = repeated["repairs"][s, name]
+                candidates[name] = {"policy": original["policy"], "outcomes": after}
+                if not original["policy"]:
+                    gates["unavailable"] += 1
+                elif GAP in before or GAP in after:
+                    gates["unverified"] += 1
+                    uncertain.add(rule)
+                else:
+                    same = planning.gate(before, after) == original["gate"]
+                    gates["match" if same else "changed"] += 1
+        selected = planning.choose(before, candidates)
+        for rule, chosen in row["choices"].items():
+            status = "match" if chosen == selected[rule] else "changed"
+            choices["unverified" if rule in uncertain else status] += 1
+    return {"gates": dict(gates), "choices": dict(choices)}
+
+
+def repeat_results(base, repeated):
+    """Keep deployment fixed for the test even if a repeated selection would change."""
+    test = repeated["test"]
+    if "parents" not in repeated:
+        return {
+            "paired_outcomes": {
+                role: paired(test[slot, "parent"], seq) for (slot, role), seq in test.items()
+            }
+        }
+    data = read(base / "deployment.json")["data"]
+    families = {r["slot"]: r["family"] for r in read(base / "catalogue.json")["parents"]}
+    blocks = []
+    for group in data["assignments"]:
+        slot = group["slot"]
+        files = {p["policy"]: test[slot, p["name"]] for p in group["programs"]}
+        outcomes = {role: files[policy] for role, policy in group["entries"].items()}
+        blocks.append({**group, "outcomes": outcomes, "family": families[slot]})
+    return {
+        "diagnostics": diagnostics(data["decisions"], repeated),
+        "original_deployments_with_repeated_tests": metrics.estimate(blocks, intervals=False),
+    }
 
 
 def replication(base, summary):
@@ -224,14 +313,18 @@ def replication(base, summary):
     with (folder / "comparisons.csv").open(newline="") as stream:
         for row in csv.DictReader(stream):
             by_stage[row["stage"]].append(row)
-    report = json.loads((folder / "summary.json").read_bytes())["stages"]
+    outcomes = json.loads((folder / "summary.json").read_bytes())
+    report = outcomes.pop("stages")
     require(
         report.keys() == set(summary["receipts"]) - {"survey"}
         and not by_stage.keys() - report.keys(),
         "repetition stages",
     )
-    for stage, values in report.items():
-        verify_stage(folder, base, stage, values, by_stage[stage])
+    repeated = {
+        stage: verify_stage(folder, base, stage, values, by_stage[stage])
+        for stage, values in report.items()
+    }
+    require(outcomes == repeat_results(base, repeated), "repeated decisions and assessment")
     return sum(r["executions_completed"] for r in report.values())
 
 
