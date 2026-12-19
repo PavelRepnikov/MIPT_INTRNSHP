@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file: data:">
+<title>Before the push · A peg insertion experiment</title>
+<style>
+:root {
+  --ink:#142e38; --muted:#49606a; --green:#00695b; --bright:#16a587; --blue:#385b98;
+  --rust:#9c4529; --amber:#f7b467; --paper:#f8f8f4; --rule:#cdd7d6; --light:#e9efeb;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+}
+* {box-sizing:border-box}
+body {margin:0; color:var(--ink); background:var(--paper); font:16px/1.55 system-ui,sans-serif}
+html {scroll-padding:22px}
+header,footer,main {max-width:1220px; margin:auto; padding:0 clamp(16px,4.4vw,60px)}
+header,nav,.line,.row,.toolbar,.players h3,.choice,.legend {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header {justify-content:space-between; padding-block:21px; border-bottom:1px solid var(--rule)}
+nav {gap:clamp(10px,2.2vw,28px);font-size:.89rem}
+a {color:var(--green);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover {text-decoration-thickness:2px}
+nav a,.wordmark {text-decoration:none;font-weight:650;color:var(--ink)}
+nav a:hover,.wordmark:hover {color:var(--green);text-decoration:underline}
+.wordmark {display:inline-flex;align-items:center;gap:11px;font-size:1.04rem;letter-spacing:-.025em}
+.wordmark svg {width:39px;height:33px}
+h1,h2,h3,p,figure {margin:0}
+h1,h2 {font:normal clamp(2.2rem,4.3vw,3.8rem)/1.07 var(--serif);letter-spacing:-.038em;text-wrap:balance}
+h1 {font-size:clamp(3.2rem,6.3vw,5.25rem)}
+h3 {font-size:1.05rem;line-height:1.4;letter-spacing:-.018em}
+h2+h3,p+p,p+.row,figure+p,h3+p,h3+.row {margin-top:12px}
+h2+p {margin-top:16px}
+h3.title {font-size:1.4rem}
+small,.small,figcaption {font-size:.865rem;line-height:1.55;color:var(--muted)}
+strong {letter-spacing:-.012em}
+.num,output,td {font-variant-numeric:tabular-nums}
+.eyebrow,.tag,.mono {font-family:var(--mono)}
+.eyebrow,.tag {font-size:.735rem;letter-spacing:.1em;text-transform:uppercase;font-weight:bold}
+.eyebrow {color:var(--green);margin-bottom:13px}
+.tag {letter-spacing:.05em}
+section {padding:clamp(36px,5vw,68px) 0;border-top:1px solid var(--rule)}
+#top {border:0}
+p {max-width:72ch}
+.lead {font-size:clamp(1rem,1.45vw,1.21rem);color:var(--muted);max-width:54ch}
+.intro {display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(26px,5vw,74px);align-items:center}
+.intro h1+p {margin-top:16px}
+.cta,.button {display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none}
+button,.button,select,input {font:inherit;color:inherit;max-width:100%;accent-color:var(--green)}
+button,.button,select,input[type="number"] {
+  padding:9px 13px;border:1px solid #aebebf;border-radius:6px; background:white;
+  font-size:.91rem;line-height:1.35;min-height:40px;
+}
+select {padding-right:8px;text-overflow:ellipsis}
+button,select,.button {cursor:pointer;font-weight:600}
+button:disabled {opacity:.55;cursor:default}
+button:not(:disabled):hover,.button:hover,select:hover {border-color:var(--green);background:#edf6f1;color:var(--green)}
+button.active,.cta,.primary,button.active:hover,.primary:not(:disabled):hover,.cta:hover {color:white;background:var(--green);border-color:var(--green)}
+:focus-visible {outline:3px solid #cb7725;outline-offset:3px}
+.row {margin-top:22px;gap:10px 18px}
+.line {justify-content:space-between}
+.scoreboard {padding:24px 28px;background:white;border:1px solid var(--rule);border-radius:11px}
+.scoreboard .line {gap:3px}
+.scoreboard .value {font:normal 2.95rem/1.05 var(--serif);letter-spacing:-.05em}
+.scoreboard .value small {font:1.2rem system-ui;letter-spacing:0}
+.scoreboard .tag {color:var(--green)}
+.meter {background:#e8edeb;border-radius:2px;height:9px;overflow:hidden;margin-top:6px}
+.meter div {height:100%;background:var(--green)}
+#scoreRows>div {margin-top:17px}
+#scoreRows .line {font-size:.92rem}
+#scoreNote {border-top:1px solid var(--rule);padding-top:14px;margin-top:19px}
+#replays {background:var(--ink);color:white;margin-inline:-16px;border:0;border-radius:13px;padding:clamp(19px,3vw,36px);margin-bottom:46px}
+#replays .eyebrow,#replays a {color:#81dfc4}
+#replays .small,#replays figcaption,#replays small {color:#c3d6da}
+#replays .head {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#replays h2 {font-size:clamp(2rem,3.6vw,3rem)}
+#replays select,#replays button {color:var(--ink);background:#fff;border-color:#fff}
+#replays option {color:var(--ink)}
+#replays button:not(:disabled):hover {background:#c9e8dd}
+#replays #play {background:#8ee4c8;border-color:#8ee4c8;min-width:106px}
+#replays #casePick {width:min(325px,100%)}
+#replays .block {min-width:0}
+.players {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:17px 0}
+.players figure {min-width:0}
+.players h3 {justify-content:space-between;font-size:1rem;margin-bottom:8px;gap:8px}
+.players .badge {font-size:.77rem;letter-spacing:0;color:var(--amber)}
+.players .badge.win {color:#94edcb}
+video {width:100%;height:auto;aspect-ratio:3/2;display:block;background:#0b2028;border-radius:6px}
+.players figcaption {margin-top:6px;min-height:22px}
+#scrub {width:100%;margin:0;accent-color:#7fe6c3;display:block;cursor:pointer;height:26px}
+.graph {width:100%;height:84px;display:block;cursor:crosshair}
+#replays .toolbar {gap:8px;margin:12px 0 16px}
+#replays button,#replays #rate {min-height:37px;padding:7px 11px;font-size:.86rem}
+#clock {margin-left:auto;font-size:.88rem}
+#caseNote {max-width:none;margin-block:12px 6px}
+#replays .legend {font-size:.8rem;color:#c3d6da;gap:8px 18px}
+.swatch {height:3px;width:20px;display:inline-block;vertical-align:middle;margin-right:6px}
+.left {background:var(--amber)}
+.right {background:#84e4ce}
+.legend #open0 {margin-left:auto}
+#legendNote {min-height:1.3em}
+#warning {color:#ffcca0}
+.split {display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3.3vw,42px);margin-top:26px}
+.split>* {min-width:0}
+.frame {border:1px solid var(--rule);border-radius:9px;background:white;padding:clamp(17px,2.4vw,26px)}
+.tableWrap {overflow-x:auto;margin:15px 0}
+table {border-collapse:collapse;font-size:.88rem;width:100%;line-height:1.35}
+th,td {padding:10px 8px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+th {font-weight:550;color:var(--muted);font-size:.8rem}
+th:first-child,td:first-child {text-align:left;padding-left:1px}
+th:last-child,td:last-child {padding-right:2px}
+.positive {color:var(--green)}
+.negative {color:var(--rust)}
+.owner {color:var(--green);font-weight:bold}
+.searchChart svg {display:block;width:100%;margin:12px 0 9px;overflow:visible}
+.searchChart .legend {font-size:.82rem;gap:8px 16px}
+#group {margin-top:26px}
+#group .toolbar,#compare .toolbar {gap:8px}
+#group select {font-size:.88rem}
+#group .line {align-items:baseline}
+#picks {display:grid;grid-template-columns:repeat(19,minmax(0,1fr));gap:5px;margin:18px 0 10px}
+#picks button {border-radius:4px;padding:6px 0;display:grid;gap:3px;line-height:1.4}
+#picks button b {font-weight:bold}
+#picks button small {font:11px/1.3 var(--mono);color:var(--muted)}
+#picks button.active small {color:#d8fff6}
+#picks button.winner {border-bottom:4px solid var(--green)}
+#picks button.winner.active {border-color:var(--ink)}
+#slotNote {margin-top:11px;font-size:.95rem}
+#hypothesis {margin-top:14px;padding-left:14px;border-left:3px solid #9fc2b7;color:var(--muted);font-size:.93rem}
+.settings {display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;gap:22px}
+.settings article {min-width:0;border-top:2px solid var(--ink);padding-top:10px}
+.settings p {font-size:.93rem;line-height:1.6;margin:6px 0 0}
+.settings h3 {font-size:.94rem}
+.settings .edit {color:var(--green);background:#e4f3ed;padding:0 3px;border-radius:3px}
+#operating {margin-top:26px}
+#context {border-left:3px solid var(--green);padding-left:17px;color:var(--muted);margin:20px 0}
+#compare {display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin-top:26px;align-items:start}
+#compare>* {min-width:0}
+#mobileInfo {display:none}
+#board {display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:15px 0 13px}
+#board button {padding:0;min-height:0;min-width:0;aspect-ratio:1;border:none;font:600 10px/1 var(--mono);border-radius:2px}
+#board .gain {color:white;background:var(--green)}
+#board .loss {color:white;background:var(--rust)}
+#board .both {color:#355755;background:#b8d7ce}
+#board .miss {color:#627077;background:#e1e2db}
+#board .dim {opacity:.2}
+#board button[aria-pressed=true],#board button:hover {opacity:1;outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+#board button:focus-visible {outline:3px solid #cd7624;outline-offset:2px;z-index:2}
+#filters {display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+#filters button {font-size:.77rem;padding:6px 9px;min-height:33px}
+#filters .active {background:var(--ink);border-color:var(--ink)}
+#layoutInfo {margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+#layoutInfo p {font-size:.93rem}
+#layoutInput {width:78px}
+#compare .small {margin-top:12px}
+#difference {font:normal clamp(2.7rem,5vw,4.6rem)/1.1 var(--serif);letter-spacing:-.045em}
+#compareChoice {max-width:100%}
+#files ul {padding-left:20px;line-height:1.9;margin-top:8px}
+#files .split {gap:15px 40px}
+footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
+[hidden] {display:none!important}
+@media (max-width:900px) {
+  .intro,.split,#compare {grid-template-columns:1fr}
+  .scoreboard {padding:21px}
+  .intro {gap:26px}
+  #picks {grid-template-columns:repeat(10,1fr)}
+  .settings {gap:15px}
+  #replays {border-radius:0;margin-inline:calc(-1 * clamp(16px,4.4vw,60px))}
+  #board {gap:4px}
+  #mobileInfo {display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;padding:9px 0 7px;background:var(--paper);font-size:.82rem;z-index:3}
+  #mobileInfo a {white-space:nowrap}
+  #group .line {align-items:center}
+}
+@media (max-width:610px) {
+  body {font-size:15px}
+  header {padding-block:14px;gap:10px}
+  nav {gap:9px 16px;font-size:.81rem}
+  .eyebrow {font-size:.7rem}
+  .settings {grid-template-columns:1fr}
+  #picks {grid-template-columns:repeat(7,1fr)}
+  .players {gap:9px;grid-template-columns:1fr 1fr}
+  .players h3 {font-size:.84rem;min-height:54px;display:grid;align-content:space-between;gap:3px}
+  .players .badge {font-size:.68rem}
+  .players figcaption {font-size:.74rem;line-height:1.3}
+  #clock {margin-left:0;width:100%}
+  #board {gap:3px;grid-template-columns:repeat(16,1fr)}
+  #board button {font-size:11px}
+  #replays .toolbar {flex-wrap:wrap;gap:6px}
+  .legend #open0 {margin-left:0}
+  .scoreboard .value {font-size:2.55rem}
+  .frame {padding:16px}
+  #combo {width:100%}
+  table {font-size:.81rem}
+  th,td {padding:9px 6px}
+  h3.title {font-size:1.18rem}
+}
+@media (max-width:360px) {
+  .players {grid-template-columns:1fr}
+  .players h3 {min-height:0;display:flex}
+}
+@media print {
+  header nav,.toolbar,.row a,#scrub,#filters,#picks,#files,footer {display:none!important}
+  section {break-inside:avoid}
+  #replays {print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="#top">
+    <svg aria-hidden="true" viewBox="0 0 44 38" fill="none">
+      <path d="M22 4H40V34H22V27H33V11H22Z" fill="#183f49"/>
+      <path d="M2 14H29V24H2Z" fill="#128470"/><path d="M19 14H29V24H19Z" fill="#da782e"/>
+    </svg>
+    Robot motion studies
+  </a>
+  <nav aria-label="On this page">
+    <a href="#replays">Replays</a><a href="#search">Search</a><a href="#layouts">Test layouts</a>
+    <a href="#files">Evidence</a><a href="joint.pdf">Paper ↗</a>
+  </nav>
+</header>
+<main>
+<noscript><p>Open the <a href="README.md">written results</a> or the <a href="joint.pdf">paper</a>. The interactive controls need JavaScript.</p></noscript>
+<section class="intro" id="top">
+  <div>
+    <div class="eyebrow">ManiSkill · PegInsertionSide-v1</div>
+    <h1>Before the push</h1>
+    <p class="lead">A robot arm has 100 commands to slide a peg into a hole with 3&nbsp;mm of clearance per side. Can it learn where to grip, how to approach and when to look again?</p>
+    <p id="verdict"></p>
+    <div class="row"><a class="button cta" href="#replays">Watch two attempts ↓</a><a href="#search">Compare searches</a></div>
+  </div>
+  <div class="scoreboard" aria-label="Test scores">
+    <div class="line"><div class="tag">Selected controller</div><div class="small">Fresh layouts</div></div>
+    <div class="value num" id="topScore"></div>
+    <div id="scoreRows"></div>
+    <p class="small" id="scoreNote"></p>
+  </div>
+</section>
+<section id="replays">
+  <div class="head">
+    <div><div class="eyebrow">01 &nbsp; Matched attempts</div><h2>One layout, two programs</h2></div>
+    <div class="block"><label class="tag" for="casePick">Example</label><br><select id="casePick"></select></div>
+  </div>
+  <p class="small" id="caseNote"></p>
+  <div class="players">
+    <figure>
+      <h3><span id="name0"></span><span id="status0" class="badge"></span></h3>
+      <video muted playsinline preload="auto" id="movie0" aria-label="Left robot attempt"></video>
+      <figcaption class="num" id="reading0"></figcaption>
+    </figure>
+    <figure>
+      <h3><span id="name1"></span><span id="status1" class="badge"></span></h3>
+      <video muted playsinline preload="auto" id="movie1" aria-label="Right robot attempt"></video>
+      <figcaption class="num" id="reading1"></figcaption>
+    </figure>
+  </div>
+  <div class="legend"><span><i class="swatch left"></i>Left</span><span><i class="swatch right"></i>Right</span>
+    <span>Distance to insertion in mm</span><a id="open0" href="#">Left clip ↗</a><a id="open1" href="#">Right clip ↗</a>
+  </div>
+  <svg class="graph" id="trace" role="img" aria-label="Remaining distance after each command"></svg>
+  <input id="scrub" type="range" min="0" max="100" value="0" step="1" aria-label="Command in both replays">
+  <div class="toolbar">
+    <button id="play">Play both</button>
+    <button id="back" aria-label="Previous command">−1</button><button id="next" aria-label="Next command">+1</button>
+    <button id="change">First change</button>
+    <select id="rate" aria-label="Playback speed"><option value="0.25">¼ speed</option><option value="0.5" selected>½ speed</option><option value="1">Full speed</option></select>
+    <output id="clock" for="scrub"></output>
+  </div>
+  <p id="warning" role="status" hidden></p>
+  <p class="small">The upper inset shows the base camera and the lower one shows the wrist. The trace uses simulator measurements collected for analysis. Zero means the tip passed the insertion test. Each example is the first matching case in panel order.</p>
+</section>
+<section id="search">
+  <div class="eyebrow">02 &nbsp; Matched budgets</div>
+  <h2>Which search found better programs?</h2>
+  <p class="lead">Ten groups each tested three ways of spending 400 simulator attempts. The searches saw different training layouts across groups. Every winner faced the same 128 unseen layouts.</p>
+  <div class="split">
+    <article>
+      <h3>Results on new layouts</h3>
+      <div class="tableWrap"><table><thead><tr><th>Method</th><th>Wins</th><th>Rate</th><th>Range per group</th></tr></thead><tbody id="methodRows"></tbody></table></div>
+      <p id="methodVerdict"></p>
+      <p class="small" id="blindVerdict"></p>
+    </article>
+    <figure class="frame searchChart">
+      <h3>Progress during search</h3>
+      <div class="small">Best screening success rate so far, averaged across ten groups</div>
+      <svg id="curves" role="img" aria-label="Best training success by search position"></svg>
+      <div class="legend" id="curveKey"></div>
+      <figcaption style="margin-top:10px">Each position uses 16 layouts. The three best distinct programs then compete on 32 different validation layouts.</figcaption>
+    </figure>
+  </div>
+  <article class="frame" id="group">
+    <div class="line"><h3 class="title">Follow a search</h3>
+      <div class="toolbar"><select id="groupPick" aria-label="Search group"></select>
+      <select id="methodPick" aria-label="Search method"></select><button id="winner">Jump to winner</button></div>
+    </div>
+    <p id="rule"></p>
+    <div id="picks" aria-label="Search positions"></div>
+    <div class="small">The top number is the search position from 0 to 18. The lower number counts insertions out of 16. The underline marks the validation winner.</div>
+    <p id="slotNote" aria-live="polite"></p>
+    <div id="hypothesis"></div>
+    <div class="settings" id="chosenSettings"></div>
+  </article>
+  <p id="context">The search inherited a camera estimator, a controller structure, a recovery move and parameter bounds. DeepSeek supplied strategies as numbers within those bounds. A numerical optimizer tested variations. The simulator chose which programs advanced.</p>
+</section>
+<section id="layouts">
+  <div class="eyebrow">03 &nbsp; One deployment choice</div>
+  <h2>What did the robot change?</h2>
+  <p class="lead">We gave this separate search extra attempts. It started with the ten joint winners and the strongest prior controller with recovery. It also tried four more DeepSeek strategies and nearby variations.</p>
+  <div id="operating" class="frame">
+    <div class="line"><h3 class="title">The selected program</h3><a href="results/controller.py.txt" download="peg-controller.py">Download Python source ↓</a></div>
+    <p id="origin"></p>
+    <div class="settings" id="deployment"></div>
+    <p class="small" id="schedule"></p>
+  </div>
+  <div id="compare">
+    <div>
+      <h3 class="title">Explore all 512 test layouts</h3>
+      <p class="small">Each square is a matched pair. Gains and losses describe the selected program compared with the reference you choose. Filter, pick a square or use the arrow keys to inspect it.</p>
+      <div id="filters" aria-label="Filter paired results"></div>
+      <div id="mobileInfo"><span id="mobileStatus" aria-live="polite"></span> <a href="#layoutInfo">Details ↓</a></div>
+      <div id="board" aria-label="All matched test layouts"></div>
+      <div class="toolbar">
+        <label for="layoutInput">Layout</label><input id="layoutInput" type="number" min="1" max="512" value="1">
+        <button id="prevLayout">Previous</button><button id="nextLayout">Next</button>
+      </div>
+    </div>
+    <article class="frame">
+      <label class="tag" for="compareChoice">Compare selected with</label><br>
+      <select id="compareChoice" style="margin:9px 0 16px"></select>
+      <div id="difference"></div>
+      <div id="unit">percentage points</div>
+      <p id="deltaText"></p><p id="interval" class="small"></p>
+      <p id="details" class="small"></p>
+      <div id="layoutInfo" aria-live="polite"></div>
+    </article>
+  </div>
+  <div class="split">
+    <article>
+      <h3 class="title">Where attempts ended</h3>
+      <div class="tableWrap"><table><thead><tr><th>Last milestone</th><th>Selected</th><th id="otherHead">Reference</th></tr></thead><tbody id="failureRows"></tbody></table></div>
+      <p class="small">A lift requires a recorded grasp more than 30 mm above the resting height. Entry means the tip crossed the opening. The simulator requires more depth for success.</p>
+    </article>
+    <article class="frame">
+      <h3>What changed when a feature was removed?</h3>
+      <p id="ablationText"></p><p id="recoveryText"></p>
+      <p class="small">These exploratory comparisons apply to one selected program. They use the same test layouts. Multiple comparisons increase the chance of a misleading difference.</p>
+    </article>
+  </div>
+</section>
+<section id="files">
+  <div class="eyebrow">04 &nbsp; Evidence</div>
+  <h2>Check the experiment</h2>
+  <p class="lead" id="costNote"></p>
+  <div class="tableWrap">
+    <table><thead><tr><th>Stage</th><th>Assigned</th><th>Executed</th><th>Calls</th><th>Input tokens</th><th>Output tokens</th><th>Active time</th></tr></thead><tbody id="costRows"></tbody></table>
+  </div>
+  <p class="small">A repeated controller on an identical layout uses the original result. It still costs a position in every search. Timings cover collection and exclude time between stages and publication work.</p>
+  <div class="split">
+    <div>
+      <h3>Read or reproduce</h3>
+      <ul>
+        <li><a href="joint.pdf">Research paper</a> · <a href="README.md">Findings</a></li>
+        <li><a href="PLAN.md">Registered design</a> · <a href="REPRODUCTION.md">Verification and commands</a></li>
+        <li><a href="results/strategies.json">All model proposals</a> · <a href="results/summary.json">Summary</a></li>
+        <li><a href="videos/index.json">Video evidence and command traces</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Download the tables</h3>
+      <ul>
+        <li><a href="results/search.csv">Complete search histories</a> · <a href="results/finalists.csv">Selected programs</a></li>
+        <li><a href="results/refinement.csv">Extra refinement</a> · <a href="results/policies.csv">Controller scores</a></li>
+        <li><a href="results/outcomes.csv">Layout pairs</a> · <a href="results/comparisons.csv">Paired differences</a></li>
+        <li><a href="results/mechanics.csv">Failure diagnostics</a> · <a href="results/cost.csv">Costs</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="line"><span>ManiSkill 3 · Simulated Panda arm · Runs offline</span><a href="#top">Back to top ↑</a></footer>
+<script id="data" type="application/json">__JOINT_STUDY__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const D=JSON.parse($("data").textContent);
+const {policies:P,contrasts:C}=D.assessment, S=P.selected, M=D.report.methods;
+const mechanical=D.report.diagnostics, detail=mechanical.programs;
+const params=new URLSearchParams(location.search);
+const fmt=x=>Number(x).toLocaleString("en-US");
+const signed=(x,digits=0)=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(digits);
+const pp=(row,digits=1)=>signed(100*row.delta/row.n,digits);
+const interval=row=>row.interval.map(x=>signed(x*100,1)).join(" to ");
+const percent=(wins,n)=>(wins*100/n).toFixed(1)+"%";
+const choose=(select,key,label)=>$(select).add(new Option(label,key));
+const set=(key,text)=>{$(key).textContent=text};
+const btn=(text,action)=>{
+  const b=document.createElement("button"); b.textContent=text; b.addEventListener("click",action);return b;
+};
+const tr=(id,fields,highlight=false)=>{
+  const r=$(id).insertRow(); if(highlight)r.className="owner";
+  fields.forEach(v=>r.insertCell().textContent=v);
+};
+function remember(values){
+  for(const [key,value] of Object.entries(values))params.set(key,value);
+  try{history.replaceState(null,"","?"+params.toString()+location.hash)}catch{}
+}
+const row0=C.selected_minus.incumbent;
+$("topScore").innerHTML=`${S.wins} <small>of ${S.starts} layouts solved</small>`;
+for(const [key,name,color] of [["selected","Selected","#00695b"],["incumbent","Prior controller","#385b98"],["start","Initial controller","#778990"]]){
+  const r=P[key],value=percent(r.wins,r.starts);
+  $("scoreRows").insertAdjacentHTML("beforeend",`<div><div class="line"><span>${name}</span><b>${r.wins} · ${value}</b></div><div class="meter"><div style="width:${value};background:${color}"></div></div></div>`);
+}
+set("scoreNote",`Against our strongest prior program, the new one gained ${row0.gains} insertions and lost ${row0.losses}. The paired change was ${pp(row0)} percentage points.`);
+const headline = row0.interval[0]>0 ? "The selected program improved on the prior controller." :
+  row0.interval[1]<0 ? "The prior controller finished more insertions." :
+  "The comparison with the prior controller remains uncertain.";
+set("verdict",headline+` The 95% interval spans ${interval(row0)} percentage points. This test measures one selected program after extra tuning.`);
+</script>
+<script>
+const films=D.movies, players=[$("movie0"),$("movie1")];
+let scene,videoData,last,frame=0,playing=false,anim=0,due=0;
+films.pairs.forEach(p=>choose("casePick",p.tag,p.title));
+function chart(){
+  const w=Math.max($("trace").clientWidth,260),h=84;
+  const max=Math.max(1,...videoData.flatMap(v=>v.gap_mm));
+  const gx=t=>8+(w-16)*t/last;
+  const gy=y=>5+(h-12)*(1-y/max);
+  const stroke=(x1,y1,x2,y2,c,d="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-dasharray="${d}"/>`;
+  let markup=[0,.5,1].map(f=>stroke(8,gy(f*max),w-8,gy(f*max),"#42616a")).join("");
+  if(scene.first_change)markup+=stroke(gx(scene.first_change),0,gx(scene.first_change),h,"#9dabad","3 4");
+  videoData.forEach((v,i)=>{
+    const points=v.gap_mm.map((x,t)=>gx(t+1)+","+gy(x)).join(" ");
+    markup+=`<polyline fill="none" stroke="${i?"#84e4ce":"#f7b467"}" stroke-width="2.4" points="${points}" stroke-dasharray="${i?"6 3":"none"}"/>`;
+  });
+  $("trace").setAttribute("viewBox",`0 0 ${w} ${h}`);
+  $("trace").innerHTML=markup+`<line y1="0" y2="84" stroke="white" stroke-width="1.5" id="cursor"/>`;
+  draw(frame);
+}
+function draw(t){
+  frame=t;
+  $("scrub").value=t;
+  set("clock",`Command ${t} / ${last} · ${(t/scene.fps).toFixed(2)} s`);
+  const x=8+($("trace").viewBox.baseVal.width-16)*t/last;
+  const cursor=$("cursor");
+  cursor.setAttribute("x1",x); cursor.setAttribute("x2",x);
+  videoData.forEach((v,i)=>{
+    const n=Math.min(v.steps,t);
+    const gap=n? v.gap_mm[n-1].toFixed(1)+" mm left" : "Reset";
+    const status=n===v.steps ? "End" : v.milestones.entered<=n ? "Entered" :
+      v.milestones.lifted<=n ? "Lifted" : v.milestones.grasped<=n ? "Grasped" : "Pickup";
+    set("reading"+i,gap+" · "+status);
+  });
+  $("back").disabled=t===0; $("next").disabled=t===last;
+}
+function stop(){
+  playing=false; cancelAnimationFrame(anim);
+  players.forEach(p=>p.pause());
+  set("play",frame===last?"Replay":"Play both");
+}
+function sync(p,t,i){
+  const desired=(Math.min(t,videoData[i].steps)+0.05)/scene.fps;
+  if(!p.seeking&&p.readyState>=1&&Math.abs(p.currentTime-desired)>.001)p.currentTime=desired;
+}
+function seek(t,update=true){
+  t=Math.min(last,Math.max(0,Math.round(t)||0));
+  draw(t); stop(); players.forEach((p,i)=>sync(p,t,i));
+  if(update)remember({case:scene.tag,step:t});
+}
+// One clock for both clips. Slow decoders can delay a step, never skip it.
+function tick(now){
+  if(!playing)return;
+  if(now>=due && players.every(p=>!p.seeking && p.readyState>=2)){
+    const delay=1000/(scene.fps*Number($("rate").value));
+    const t=frame+1;
+    players.forEach((p,i)=>sync(p,t,i));
+    draw(t);
+    if(t===last){stop();remember({case:scene.tag,step:last});return}
+    due=Math.max(now,due+delay);
+  }
+  anim=requestAnimationFrame(tick);
+}
+function toggle(){
+  if(playing){seek(frame);return}
+  if(frame===last)seek(0);
+  // A mobile browser can defer decoding a clip while it is off screen.
+  const pair=document.querySelector(".players"),box=pair.getBoundingClientRect();
+  if(box.bottom<48||box.top>innerHeight-48)pair.scrollIntoView({block:"start"});
+  if(players.some(p=>p.error)){$("warning").hidden=false;return}
+  playing=true; set("play","Pause");due=performance.now();
+  anim=requestAnimationFrame(tick);
+}
+function selectExample(tag,t=0,update=true){
+  stop();
+  scene=films.pairs.find(p=>p.tag===tag)||films.pairs[0];
+  $("casePick").value=scene.tag;
+  $("warning").hidden=true;
+  set("warning","Playback is unavailable in this browser. You can open each clip using the links above.");
+  videoData=scene.files.map(file=>films.videos[file]);
+  last=Math.max(...videoData.map(v=>v.steps));
+  $("scrub").max=last;
+  const difference=scene.first_change?`The first different command was ${scene.first_change}.`:"All executed commands matched.";
+  set("caseNote",`Layout ${scene.layout} · Seed ${scene.seed}. ${difference} Each step takes ${1000/scene.fps} ms.`);
+  $("change").disabled=scene.first_change===null;
+  videoData.forEach((v,i)=>{
+    const player=players[i];
+    set("name"+i,v.label);
+    const success=v.outcome==="success";
+    set("status"+i,`${success?"Inserted":v.outcome==="truncated"?"Time limit":"Stopped"} · ${v.steps}`);
+    $("status"+i).classList.toggle("win",success);
+    player.setAttribute("aria-label",v.label+" on layout "+scene.layout);
+    // Coalesce repeated step requests while a previous frame is decoding.
+    player.onloadedmetadata=player.onseeked=()=>sync(player,frame,i);
+    player.onerror=()=>{$("warning").hidden=false;stop()};
+    $("open"+i).href=player.src="videos/"+v.file;
+    player.load();
+  });
+  frame=0; chart(); seek(t,update);
+}
+$("casePick").onchange=e=>selectExample(e.target.value);
+$("scrub").oninput=e=>seek(Number(e.target.value));
+$("play").onclick=toggle;
+$("back").onclick=()=>seek(frame-1);
+$("next").onclick=()=>seek(frame+1);
+$("change").onclick=()=>seek(scene.first_change);
+$("rate").onchange=()=>{due=performance.now()};
+$("trace").onclick=e=>seek((e.clientX-$("trace").getBoundingClientRect().left-8)*last/($("trace").clientWidth-16));
+window.addEventListener("resize",chart);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)seek(frame)});
+if("IntersectionObserver" in window){
+  new IntersectionObserver(records=>{
+    if(!records.at(-1).isIntersecting&&playing)seek(frame);
+  }).observe(document.querySelector(".players"));
+}
+selectExample(params.get("case"),Number(params.get("step")),false);
+</script>
+<script>
+const searchMethods=Object.keys(D.methodNames), shades=["#00695b","#9c4529","#385b98"];
+searchMethods.forEach((m,k)=>{
+  const v=M[m], title=D.methodNames[m];
+  tr("methodRows",[title,fmt(v.wins)+"/"+fmt(v.starts),percent(v.wins,v.starts),
+    Math.min(...v.per_group)+"–"+Math.max(...v.per_group)+"/128"],k===0);
+  choose("methodPick",m,title);
+});
+function compareMethods(m){
+  const r=C.joint_minus[m], wins=r.by_group.filter(n=>n>0).length,tied=r.by_group.filter(n=>!n).length;
+  return `Against ${m==="staged"?"one-stage search":"numerical search"}, joint search won in ${wins} groups, tied in ${tied} and lost in ${10-wins-tied}. The overall difference was ${pp(r)} percentage points (95% interval ${interval(r)}).`;
+}
+set("methodVerdict",compareMethods("staged"));
+set("blindVerdict",compareMethods("blind")+" The intervals resample search groups and layout columns together.");
+function curveChart(){
+  const chart=$("curves"), x=i=>43+i*394/18, y=v=>183-165*v/160;
+  let markup="";
+  for(let n=0;n<=160;n+=40){
+    markup+=`<path d="M43 ${y(n)}H437" stroke="#d7dddb"/><text x="35" y="${y(n)+4}" text-anchor="end">${n/1.6}%</text>`;
+  }
+  for(const n of [0,3,6,9,12,15,18])markup+=`<text x="${x(n)}" y="201" text-anchor="middle">${n}</text>`;
+  markup+=`<text x="242" y="222" text-anchor="middle">Search position</text>`;
+  for(const [k,m] of searchMethods.entries()){
+    const points=M[m].screen_front.map((wins,i)=>x(i)+","+y(wins)).join(" ");
+    markup+=`<polyline points="${points}" stroke="${shades[k]}" stroke-width="2.8" fill="none" stroke-dasharray="${["none","7 3","2 2"][k]}"/>`;
+    $("curveKey").insertAdjacentHTML("beforeend",`<span><i class="swatch" style="background:${shades[k]}"></i>${D.methodNames[m]}</span>`);
+  }
+  chart.setAttribute("viewBox","0 0 455 230");
+  chart.innerHTML=`<g fill="#49606a" font-size="12px">${markup}</g>`;
+}
+curveChart();
+function settings(id,r,base){
+  function value(key,text){
+    return r[key]!==base[key]?`<b class="edit">${text}</b>`:String(text);
+  }
+  const pos=(key,s=1)=>value(key,signed(r[key]/s,s===10?1:0));
+  const pct=value("rear_pct",r.rear_pct+"%");
+  const floor=r.floor_mm ? ` Use a minimum of ${value("floor_mm",r.floor_mm)} mm, capped at 80% of half length.` : "";
+  const look=r.looks ? `Take ${value("looks",r.looks===2?"two wrist readings":"one wrist reading")} with ${value("lead",r.lead)}${r.looks===2?" and 2":""} commands left to settle.` :
+    "Keep the estimate from when the fingers closed.";
+  $(id).innerHTML=`<article><h3>1 · Grasp</h3><p>Pinch ${pct} of the peg’s half length behind the center.${floor} Set the height offset to ${pos("height10",10)} mm.</p></article>
+    <article><h3>2 · Approach</h3><p>Carry for ${value("carry",r.carry)} commands via a waypoint ${value("via_mm",r.via_mm)} mm high. Settle ${value("gap_mm",r.gap_mm)} mm from the opening for ${value("settle",r.settle)} commands. Ramp inward over ${value("ramp",r.ramp)} commands with a depth adjustment of ${pos("extra_mm")} mm.</p></article>
+    <article><h3>3 · Align</h3><p>${look} Adjust the opening target by ${pos("side10",10)} mm sideways and ${pos("up10",10)} mm vertically.</p></article>`;
+}
+D.search.forEach((g,i)=>choose("groupPick",i,`Group ${i+1}`));
+const rules={
+  joint:"Use three DeepSeek strategies. After trying each one, make two nearby changes across all three stages. Then test nine further joint mutations.",
+  staged:"Try the same DeepSeek strategies one stage at a time. Every third position completes a strategy. Then change one stage per position.",
+  blind:"Start from three numerical samples using the same allowed settings. Use the same joint mutations as the model-assisted search."
+};
+function showTrial(slot,update=true){
+  const i=Number($("groupPick").value),m=$("methodPick").value,g=D.search[i],a=g.methods[m];
+  const k=Number.isInteger(slot)&&slot>=0&&slot<a.screen.length?slot:a.choice.slot;
+  const r=a.screen[k],checked=a.validate.find(v=>v.slot===k),win=a.choice.slot===k;
+  const tested=D.assessment.groups[g.seed+"/"+m];
+  set("rule",rules[m]);
+  $("picks").replaceChildren();
+  a.screen.forEach(row=>{
+    const button=btn("",()=>{showTrial(row.slot);$("picks").children[row.slot].focus({preventScroll:true})});
+    const winner=row.slot===a.choice.slot;
+    button.className=(winner?"winner ":"")+(row.slot===k?"active":"");
+    button.setAttribute("aria-label",`Position ${row.slot}, ${row.wins} wins${winner?", validation winner":""}`);
+    button.setAttribute("aria-pressed",row.slot===k);
+    button.innerHTML=`<small>${row.slot}</small><b>${row.wins}</b>`;
+    $("picks").append(button);
+  });
+  const val=checked?` It then won ${checked.wins}/32 on validation.`:" This position did not advance to validation.";
+  const detail=win?` As the validation winner it completed ${tested.wins}/128 fresh layouts.`:"";
+  const parent=r.parent===null?"Common start.":`Parent at position ${r.parent}.`;
+  set("slotNote",`Position ${k} · ${r.wins}/16 in screening. ${parent}${val}${detail} Highlighted values differ from the parent.`);
+  let ancestor=r;
+  while(ancestor.slot>9 && ancestor.parent!==null)ancestor=a.screen[ancestor.parent];
+  const founder=ancestor.slot && m!=="blind" ? D.strategies.find(item=>item.tag===`g${g.seed}-${Math.floor((ancestor.slot-1)/3)}`) : null;
+  $("hypothesis").hidden=!founder;
+  set("hypothesis",founder?(founder.idea?`Original DeepSeek hypothesis · “${founder.idea}”`:"An unavailable proposal used the registered numerical replacement."):"");
+  settings("chosenSettings",r.recipe,r.parent===null?D.start:a.screen[r.parent].recipe);
+  if(update)remember({group:i+1,method:m,slot:k});
+}
+$("groupPick").value=String(Math.max(0,Math.min(9,parseInt(params.get("group"))-1||0)));
+$("methodPick").value=searchMethods.includes(params.get("method"))?params.get("method"):"joint";
+$("groupPick").onchange=$("methodPick").onchange=$("winner").onclick=()=>showTrial();
+showTrial(parseInt(params.get("slot")),false);
+const fixed=D.refine.choice;
+let founder=fixed;
+while(founder.parent!==null)founder=D.refine.tune[founder.parent];
+const origin=founder.origin==="incumbent"?"the prior controller":
+  founder.origin.startsWith("group_")?"the joint winner from group "+founder.origin.slice(6):
+  "extra DeepSeek proposal "+(Number(founder.origin.slice(7))+1);
+set("origin",`The selected settings trace back to ${origin}. This program won ${fixed.wins}/64 confirmation attempts. We locked its source before testing. Highlights show changes from the prior controller.`);
+settings("deployment",fixed.recipe,D.prior);
+const scans=mechanical.expected_fit_commands;
+const when=scans.length?`Scheduled wrist measurements precede command ${scans.join(" and command ")}. `:"";
+set("schedule",when+`With valid estimates and no early switch, insertion begins at command ${mechanical.expected_ramp_start}. The robot requests its final target at command ${mechanical.expected_full_target}. Recovery can take over after a warning through command 80.`);
+</script>
+<script>
+const explain={
+  incumbent:"Our previous strongest development controller, tested here without the fallback.",
+  incumbent_rescue:"The same prior controller with the same recovery rule as the challenger.",
+  start:"The initial strategy in all three searches. It uses no late wrist measurement.",
+  start_grasp:"Restore just the initial grasp settings. Keep the chosen approach and wrist strategy.",
+  start_approach:"Replace the approach and insertion timings, gap and final depth with the initial choices.",
+  no_refit:"Use the estimate at closure and keep the chosen opening corrections.",
+  start_grasp_no_refit:"Restore the initial grasp and remove late fits together. Keep the selected approach.",
+  no_rescue:"Run the exact selected program with the recovery wrapper removed.",
+  rewind:"A different earlier program using the same fallback. This comparison changes the controller family.",
+  step8:"The previously generated controller 1116-10 from the discovery study."
+};
+const maskNames={all:"All",gain:"Gained",loss:"Lost",both:"Both won",miss:"Both missed"};
+const symbols={gain:"+",loss:"−",both:"•",miss:"×"};
+const openings={initial:"Visible at reset",lower_edge:"Inferred from lower edge",missing:"No confident estimate at reset"};
+let other,layoutIndex=0,active="all",tags=[],match=[];
+const squares=D.seeds.map((seed,i)=>{
+  const b=btn("",()=>{if(active!=="all"&&active!==tags[i])filterBy("all",false);pickLayout(i,true)});
+  b.onkeydown=e=>{
+    const cols=getComputedStyle($("board")).gridTemplateColumns.split(" ").length;
+    const steps={ArrowDown:cols,ArrowUp:-cols,ArrowRight:1,ArrowLeft:-1};
+    if(e.key in steps){
+      e.preventDefault();
+      const n=i+steps[e.key];
+      if(n>=0 && n<squares.length) {
+        if(active!=="all"&&active!==tags[n])filterBy("all",false);
+        pickLayout(n,true);squares[n].focus({preventScroll:true});
+      }
+    }
+  };
+  $("board").append(b);return b;
+});
+function filterBy(next,move=true){
+  active=next;
+  match=[];
+  $("filters").replaceChildren();
+  for(const [key,name] of Object.entries(maskNames)){
+    const count=key==="all"?tags.length:tags.filter(x=>x===key).length;
+    const b=btn(name+" "+count,()=>filterBy(key));
+    b.classList.toggle("active",key===active);
+    b.setAttribute("aria-pressed",key===active);b.disabled=count===0;
+    $("filters").append(b);
+  }
+  squares.forEach((b,i)=>{
+    const allowed=active==="all"||active===tags[i];
+    b.classList.toggle("dim",!allowed);
+    if(allowed)match.push(i);
+  });
+  $("prevLayout").disabled=$("nextLayout").disabled=match.length<=1;
+  if(move)pickLayout(match[0],true);
+}
+function pickLayout(n,update=false){
+  if(!Number.isInteger(n)||n<0||n>=squares.length)n=0;
+  layoutIndex=n;
+  $("layoutInput").value=n+1;
+  squares.forEach((b,i)=>{b.setAttribute("aria-pressed",i===n);b.tabIndex=i===n?0:-1});
+  const seed=D.seeds[n],r=D.layout[seed],box=$("layoutInfo");
+  const a=r.selected,b=r[other];
+  const note=b[2]?`The first different command was ${b[2]}.`:"All executed commands were identical.";
+  set("mobileStatus",`Layout ${n+1} · ${maskNames[tags[n]]} vs ${D.labels[other]}`);
+  const line=v=>`${D.failure[v[0]]} at ${v[1]} commands`;
+  box.innerHTML=`<h3>Layout ${n+1} · ${maskNames[tags[n]]}</h3>
+    <p>Selected · ${line(a)}<br>Reference · ${line(b)}</p>
+    <p class="small">${note}<br>${openings[r.opening]} · Seed ${seed}</p>`;
+  const examples=films.pairs.filter(p=>p.layout===n+1);
+  if(examples.length){
+    const p=examples.find(p=>p.files.some(f=>films.videos[f].name===other))||examples[0];
+    const a=document.createElement("a");
+    a.href="#replays";a.textContent="Watch "+p.title.toLowerCase()+" ↑";
+    a.onclick=()=>selectExample(p.tag);box.append(a);
+  }
+  if(update)remember({layout:n+1,compare:other});
+}
+function direction(d){
+  const k=match.indexOf(layoutIndex);
+  pickLayout(match[(k+d+match.length)%match.length],true);
+}
+function compare(key,n,update){
+  other=key;
+  $("compareChoice").value=key;
+  const row=C.selected_minus[key], ref=P[key];
+  set("difference",pp(row));
+  $("difference").className=row.delta===0?"":row.delta>0?"positive":"negative";
+  set("deltaText",`Selected won ${S.wins}/512. This reference won ${ref.wins}/512. Changing to the selected program gained ${row.gains} and lost ${row.losses}.`);
+  set("interval",`The 95% paired bootstrap interval spans ${interval(row)} percentage points.`);
+  set("details",explain[key]);
+  tags=D.seeds.map((_,i)=>S.outcomes[i]==="W"?(ref.outcomes[i]==="W"?"both":"gain"):(ref.outcomes[i]==="W"?"loss":"miss"));
+  squares.forEach((b,i)=>{
+    b.className=tags[i];b.textContent=symbols[tags[i]];
+    b.title=`Layout ${i+1} · ${maskNames[tags[i]]}`;
+    b.setAttribute("aria-label",b.title);
+  });
+  set("otherHead","Reference");
+  $("failureRows").replaceChildren();
+  for(const [k,v] of Object.entries(D.failure))tr("failureRows",[v,detail.selected.counts[k],detail[key].counts[k]],k==="success");
+  filterBy("all",false);pickLayout(n,update);
+}
+for(const [k,title] of Object.entries(D.labels))if(k!=="selected")choose("compareChoice",k,title);
+$("compareChoice").onchange=e=>compare(e.target.value,layoutIndex,true);
+$("layoutInput").onchange=e=>{filterBy("all",false);pickLayout(Number(e.target.value)-1,true)};
+$("prevLayout").onclick=()=>direction(-1);$("nextLayout").onclick=()=>direction(1);
+const defaultKey=Object.hasOwn(explain,params.get("compare"))?params.get("compare"):"incumbent";
+compare(defaultKey,Number(params.get("layout"))-1,false);
+set("ablationText",`The selected controller finished ${S.wins} insertions. Restoring the initial grip gave ${P.start_grasp.wins}, restoring the initial approach gave ${P.start_approach.wins} and removing late wrist measurements gave ${P.no_refit.wins}.`);
+set("recoveryText",`The observer found ${detail.selected.warning} eligible warnings. Removing recovery left ${detail.no_rescue.same_actions} command sequences unchanged. The version without recovery finished ${P.no_rescue.wins} insertions.`);
+const names={propose:"Strategies",search:"Search",refine:"Refinement",assessment:"Test"};
+const sum=key=>D.cost.reduce((total,row)=>total+row[key],0);
+const duration=seconds=>seconds<60?Math.round(seconds)+" s":seconds<3600?Math.round(seconds/60)+" min":(seconds/3600).toFixed(2)+" h";
+for(const r of D.cost)tr("costRows",[names[r.stage],fmt(r.assigned),fmt(r.executions),r.model_slots,fmt(r.input_tokens),fmt(r.output_tokens),(r.lower_bound?"≥ ":"")+duration(r.active_s)]);
+tr("costRows",["Total",fmt(sum("assigned")),fmt(sum("executions")),sum("model_slots"),fmt(sum("input_tokens")),fmt(sum("output_tokens")),(sum("lower_bound")?"≥ ":"")+duration(sum("active_s"))],true);
+set("costNote",`The simulator ran ${fmt(sum("executions"))} distinct attempts across ${fmt(sum("layouts"))} layouts. ${sum("parsed")} of ${sum("model_slots")} DeepSeek replies supplied valid settings. We counted ${sum("policy_faults")} program faults as failed attempts.`);
+</script>
+</body>
+</html>

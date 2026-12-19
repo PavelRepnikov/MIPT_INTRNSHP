@@ -1,0 +1,167 @@
+"""Matched examples chosen in panel order. Replay every state before accepting a clip."""
+
+import argparse
+import tempfile
+from contextlib import closing
+from hashlib import sha256
+from pathlib import Path
+
+import imageio_ffmpeg
+
+from evaluator import recording, rollout
+from evaluator import simulator as sim
+from report.approach import gap_mm
+from search import logs
+from search.resets import MatchedStarts
+
+from . import design as d
+from . import diagnose, summary
+from .policy import require
+
+OUT = d.HERE / "videos"
+
+
+def examples(plan, final):
+    """Show counterexamples as well as improvements whenever they exist."""
+    policies = final["policies"]
+    pairs = [
+        ("gain", "A new insertion", "incumbent", "selected", "-W"),
+        ("loss", "An insertion lost", "incumbent", "selected", "W-"),
+        ("grasp", "Changing where the fingers close", "start_grasp", "selected", "-W"),
+        ("refit", "Measuring the peg again", "no_refit", "selected", "-W"),
+        ("recovery", "A recovery that helped", "no_rescue", "selected", "-W"),
+        ("setback", "A recovery that hurt", "no_rescue", "selected", "W-"),
+        ("miss", "Both controllers miss", "incumbent", "selected", "--"),
+        ("agree", "Both controllers succeed", "incumbent", "selected", "WW"),
+    ]
+    for tag, title, left, right, pattern in pairs:
+        outcomes = zip(policies[left]["outcomes"], policies[right]["outcomes"], strict=True)
+        for i, (a, b) in enumerate(outcomes):
+            if ("W" if a == "W" else "-") + ("W" if b == "W" else "-") == pattern:
+                yield tag, title, i, left, right
+                break
+    selected = final["groups"]
+    for tag, title, goal in (
+        ("together", "Joint search gains a win", "-W"),
+        ("staged", "One stage at a time gains a win", "W-"),
+    ):
+        for index, group in enumerate(plan["groups"], 1):
+            left, right = (f"{group['seed']}/{m}" for m in ("staged", "joint"))
+            hit = next(
+                (
+                    k
+                    for k, (a, b) in enumerate(
+                        zip(selected[left]["outcomes"], selected[right]["outcomes"], strict=True)
+                    )
+                    if ("W" if a == "W" else "-") + ("W" if b == "W" else "-") == goal
+                ),
+                None,
+            )
+            if hit is not None:
+                yield tag, f"{title} in group {index}", hit, left, right
+                break
+
+
+def label(name):
+    if name in summary.LABEL:
+        return summary.LABEL[name]
+    return summary.METHOD[name.split("/")[1]]
+
+
+def clip(folder, env, position, name, result):
+    path = folder / f"layout-{position:03}-{name.replace('/', '-')}.mp4"
+    episode = rollout.Episode(**result["episode"])
+    settings = result["simulator"]
+    if env is not None:
+        print("Rendering", path.name, flush=True)
+        recording.replay(env, episode, settings, path)
+    count, seconds = imageio_ffmpeg.count_frames_and_secs(str(path))
+    require(
+        count == len(episode.actions) + 1 and abs(count / settings["control_hz"] - seconds) < 0.02,
+        "frame count and clock",
+    )
+    return {
+        "name": name,
+        "label": label(name),
+        "file": path.name,
+        "sha256": sha256(path.read_bytes()).hexdigest(),
+        "program": result["policy"],
+        "episode": logs.digest(result["episode"]),
+        "outcome": episode.outcome,
+        "steps": len(episode.actions),
+        "milestones": episode.milestones,
+        "eligible_after": result["end"],
+        "gap_mm": [round(gap_mm(x, result["radius"]), 3) for x in result["tip"]],
+        "camera_n": [round(float(x[0]), 2) for x in result["contact"]],
+    }
+
+
+def describe(root, folder, env=None):
+    plan = logs.read(d.LOCK)["plan"]
+    receipt = logs.read(d.RECEIPTS["assessment"])
+    final = receipt["data"]
+    policies = {**final["policies"], **final["groups"]}
+    clips = {}
+    cases = []
+    for tag, title, i, left, right in examples(plan, final):
+        seed = plan["assessment"][i]
+        trials = []
+        files = []
+        for name in (left, right):
+            program = policies[name]["policy"]
+            r = diagnose.trajectory(root / "assessment", seed, program)
+            trials.append(r)
+            if (i, name) not in clips:
+                clips[i, name] = clip(folder, env, i + 1, name, r)
+            files.append(clips[i, name]["file"])
+        change, matched = diagnose.divergence(*trials)
+        require(matched, "matched video prefix")
+        cases.append(
+            {
+                "tag": tag,
+                "title": title,
+                "seed": seed,
+                "layout": i + 1,
+                "first_change": change,
+                "fps": trials[0]["simulator"]["control_hz"],
+                "files": files,
+            }
+        )
+    require({c["file"] for c in clips.values()} == {p.name for p in folder.glob("*.mp4")}, "clips")
+    return {
+        "assessment": logs.digest(receipt),
+        "pairs": cases,
+        "videos": {c["file"]: c for c in clips.values()},
+    }
+
+
+def build(root, folder):
+    require(not folder.exists(), "new video directory")
+    folder.parent.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+        path = Path(tmp) / "videos"
+        path.mkdir()
+        with closing(sim.make_env(sim.PEG, False)) as raw:
+            env = MatchedStarts(raw, root / "assessment", replay=True)
+            data = describe(root, path, env)
+        logs.write(path / "index.json", data)
+        path.rename(folder)
+    return data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=d.ROOT)
+    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--verify", action="store_true")
+    args = parser.parse_args()
+    if args.verify:
+        data = describe(args.root, args.out)
+        require(data == logs.read(args.out / "index.json"), "video manifest")
+    else:
+        data = build(args.root, args.out)
+    print(f"{len(data['videos'])} clips in {len(data['pairs'])} comparisons")
+
+
+if __name__ == "__main__":
+    main()
