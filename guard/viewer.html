@@ -519,11 +519,13 @@ function movie(){
 const film=$("film")
 let showCommand=()=>{}
 function followFrame(now,frame){
- showCommand(frame.mediaTime)
+ // A queued frame can still belong to the previous position while the decoder seeks.
+ if(!film.seeking&&film.readyState>=2)showCommand(film.paused?film.currentTime:frame.mediaTime)
  film.requestVideoFrameCallback(followFrame)
 }
 if(film.requestVideoFrameCallback)film.requestVideoFrameCallback(followFrame)
 else film.addEventListener("timeupdate",()=>showCommand(film.currentTime))
+film.addEventListener("seeking",()=>showCommand(film.currentTime))
 film.addEventListener("seeked",()=>showCommand(film.currentTime))
 function shape(name,attrs){
  const s=document.createElementNS("http://www.w3.org/2000/svg",name)
@@ -589,7 +591,8 @@ function plotGaps(clip){
  })
  showCommand=seconds=>{
   const index=Math.max(0,Math.floor(seconds*fps+1e-6))
-  put("command",index?"Command "+Math.min(last,index)+" of "+last+(index>last?" · Hold":""):"Reset")
+  const label=index?"Command "+Math.min(last,index)+" of "+last:"Reset"
+  put("command",label+(film.seeking?" · Seeking":index>last?" · Hold":""))
   tracks.forEach(update=>update(index))
  }
  showCommand(film.currentTime)

@@ -31,8 +31,15 @@ The deployment table in guard/deployment.json explains which policy digest
 a method uses on each parent program. Several methods can share one run.
 See guard/REPRODUCTION.md for the data boundaries and complete commands.
 
-This review package excludes the multipart raw journals. Links into earlier
-studies or implementation dependencies outside these folders refer to the
-full Git checkout. Use that checkout to verify publication chronology,
-recompute public sensor features, compare complete state histories and
-re-execute the original programs in isolation.
+The compact review excludes the multipart raw journals. The larger
+evidence ZIP adds those journals, their reader and the three worker
+source files that the reader checks. If guard/evidence/ is present,
+verify all five raw journals with these standard-library commands.
+
+    python3 -S -m guard.rawcheck case
+    python3 -S -m guard.rawcheck main
+
+Links into earlier studies or dependencies outside these folders refer
+to the full Git checkout. Use that checkout to verify publication
+chronology, recompute public sensor features, compare complete state
+histories and re-execute the original programs in isolation.

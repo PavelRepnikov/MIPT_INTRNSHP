@@ -6,11 +6,11 @@ Start in the repository root. Read the [plan](PLAN.md), [population correction](
 
 In a full checkout or after unpacking the compact ZIP, run `python3 -I -S guard/review.py` with Python 3.12. This covers the compact checks, geometry and video checksums. The checker uses the four-worker repetitions to reconstruct proposal eligibility, round choices and the fixed-case transitions. It scores the repeated assessment under the original deployment, even if a repeated choice were to differ. With NumPy available, use `python3 -I guard/review.py --intervals`. The [review guide](REVIEW.txt) explains the included files and what requires the complete repository.
 
-With the project environment installed, use `uv run --locked --offline python -m guard.release --full` in the checkout to restore missing journals and perform the full audit below. The same command without `--full` checks the compact tables and Git registrations. Add `--review-zip runs/branch-review.zip` to create a new archive from a clean checkout.
+With the project environment installed, use `uv run --locked --offline python -m guard.release --full` in the checkout to restore missing journals and perform the full audit below. The same command without `--full` checks the compact tables and Git registrations. Add `--review-zip runs/branch-review.zip` to create the compact package from a clean checkout. Use `--evidence-zip runs/branch-evidence.zip` to include the raw journals, their reader and worker sources. Both options can be combined. Unpack each archive in its own directory. Each includes a `SHA256SUMS` inventory checked by `guard/review.py`.
 
 ## Verify the numbers without simulation
 
-Use Python 3.12. The following commands need only the standard library. The first pair reconstructs the registered scores from compact per-execution tables. The last two stream the complete archives without extracting them. They compare the published program bytes, model records, reset frames, actions, state hashes and worker outputs with the original ordered journals. Neither checker executes a generated program.
+Use Python 3.12. The following commands need only the standard library. The first pair reconstructs the registered scores from compact per-execution tables. The last two require the full checkout or the larger evidence ZIP. They stream the complete journal archives without extracting them. They compare the published program bytes, model records, reset frames, actions, state hashes and worker outputs with the original ordered journals. Neither checker executes a generated program.
 
 ```sh
 python3 -S -m guard.check case

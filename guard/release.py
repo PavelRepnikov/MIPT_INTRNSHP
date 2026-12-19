@@ -1,4 +1,4 @@
-"""Audit a checkout and create a compact, reproducible offline review archive."""
+"""Audit a checkout and create an offline review with or without the raw journals."""
 
 import argparse
 import hashlib
@@ -10,7 +10,7 @@ from pathlib import Path
 from report.evidence import _PRIVATE
 
 from .scoring import require
-from .sourcecheck import HERE
+from .sourcecheck import HERE, read
 
 ROOT = HERE.parent
 SUPPORT = (
@@ -22,6 +22,12 @@ SUPPORT = (
     "recovery/confirmation/approach.py",
     "recovery/confirmation/programs/parent.py.txt",
     "recovery/confirmation/programs/subset.py.txt",
+)
+RAW_SUPPORT = (
+    "recovery/rawcheck.py",
+    "collection/__init__.py",
+    "collection/__main__.py",
+    "collection/pool.py",
 )
 
 
@@ -54,20 +60,41 @@ def validate(full):
     run("-m", "guard.view", "--verify")
 
 
-def paths():
-    raw = subprocess.check_output(["git", "ls-files", "-z", "--", "guard", *SUPPORT], cwd=ROOT)
+def journal_files():
+    """Only the five sealed indices and the parts they identify belong in the raw ZIP."""
+    result = set()
+    for folder, stages in (
+        ("guard/case/evidence", ("test",)),
+        ("guard/evidence", ("survey", "parents", "repairs", "test")),
+    ):
+        for stage in stages:
+            name = f"{folder}/{stage}.json"
+            index = read(ROOT / name)
+            require(index["stage"] == stage and index["parts"], "journal index")
+            result.add(name)
+            for i, part in enumerate(index["parts"], 1):
+                require(part["name"] == f"{stage}-{i:03}.tar.xz", "journal part name")
+                result.add(f"{folder}/{part['name']}")
+    return result
+
+
+def paths(*, journals=False):
+    support = (*SUPPORT, *RAW_SUPPORT) if journals else SUPPORT
+    raw = subprocess.check_output(["git", "ls-files", "-z", "--", "guard", *support], cwd=ROOT)
     names = set(raw.decode().split("\0")) - {""}
     expected = {
         "guard/index.html",
         "guard/branch.pdf",
         "guard/README.md",
         "guard/REVIEW.txt",
-        *SUPPORT,
+        *support,
     }
+    if journals:
+        expected.update(journal_files())
     require(expected <= names, "published review materials")
     for name in sorted(names):
         p = Path(name)
-        if "evidence" in p.parts:
+        if "evidence" in p.parts and name not in expected:
             continue
         require(
             not p.is_absolute()
@@ -89,13 +116,13 @@ def info(name):
     return entry
 
 
-def package(path):
+def package(path, *, journals=False):
     if path.exists() or path.is_symlink():
         raise FileExistsError("Use a fresh output file")
     require(
         not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT), "clean checkout"
     )
-    names = list(paths())
+    names = list(paths(journals=journals))
     hashes = []
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "x") as archive:
@@ -122,8 +149,15 @@ if __name__ == "__main__":
     parser.add_argument(
         "--full", action="store_true", help="Restore missing journals and audit all decisions."
     )
-    parser.add_argument("--review-zip", type=Path)
+    parser.add_argument("--review-zip", type=Path, help="Compact review with no raw journals.")
+    parser.add_argument(
+        "--evidence-zip", type=Path, help="Include the journals and worker sources."
+    )
     args = parser.parse_args()
     validate(args.full)
     if args.review_zip:
         package(args.review_zip)
+    if args.evidence_zip:
+        for study in ("case", "main"):
+            run("-S", "-m", "guard.rawcheck", study)
+        package(args.evidence_zip, journals=True)
