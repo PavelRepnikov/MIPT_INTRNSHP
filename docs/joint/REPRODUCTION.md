@@ -1,0 +1,126 @@
+# Verify the peg searches or try a new one
+
+[Joint search plan](PLAN.md) · [Camera choice plan](route/PLAN.md) · [Project setup](../PROJECT.md#install)
+
+Run these commands from the **repository root**, including when reading the copy under `docs/`. The commands below need no DeepSeek key. The only commands that can send a model request are the two historical collection stages with an explicit `--live` flag. Neither can overwrite the sealed study.
+
+## Recount the results with standard Python
+
+```sh
+python3 -I -S joint/check.py --route
+python3 -I -S joint/check.py --route --raw
+```
+
+The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It also walks the fitted camera rules and recounts the choices on the validation folds. The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint, recounts insertion from the observed tip coordinates and compares the camera program with the chosen strategy run separately. Omit `--route` to check just the original comparison.
+
+The [independent checker](../../joint/check.py) trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.
+
+## Set up the locked Python environment
+
+Install the dependencies once with `uv sync --locked --python 3.12`. Use a full checkout with Git history for the publication checks. Keep these shell settings for all subsequent examples.
+
+```sh
+unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+work=$(mktemp -d)
+uv run --locked --offline python -m joint verify
+uv run --locked --offline python -m joint.route verify
+uv run --locked --offline python -m pytest -q tests/test_joint*.py
+```
+
+The last command runs the unit tests. Simulator tests are a separate step. The [main registration](../../joint/registration.json) records the package versions, machine, controller identities, random streams and excluded panels. The [selector design](../../joint/route/design.py) binds its ten controllers to the earlier confirmation result.
+
+## Restore and reconstruct both searches
+
+```sh
+uv run --locked --offline python -m joint.evidence verify
+uv run --locked --offline python -m joint.evidence --route verify
+uv run --locked --offline python -m joint.evidence restore "$work/main"
+uv run --locked --offline python -m joint.evidence --route restore "$work/selector"
+uv run --locked --offline python -m joint audit --root "$work/main"
+uv run --locked --offline python -m joint.route audit --root "$work/selector" --primary "$work/main"
+```
+
+Restoration requires fresh destination directories. Each part has a byte count and hash. The reader checks the file names, sizes, content digests and complete experiment before publishing the directory. For an existing restoration, use `verify --against "$work/main"` or `--route verify --against "$work/selector"` instead of restoring over it.
+
+The [runner](../../joint/runner.py) rebuilds the prompts, parses the recorded replies, compiles each program and reconstructs every change, cache hit and ranking. It also recomputes the paired intervals. The [camera audit](../../joint/route/run.py) remeasures the public starting frames and refits the tree. Passing `--primary` checks that each of the 512 original test starts was reused byte for byte.
+
+For a source export without the Git graph, skip the two `verify` commands that check publication history. Add `--no-history` to both `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
+
+## Follow one complete search
+
+The following example regenerates all three validation winners from group 1 using only its saved screening and validation records.
+
+```sh
+uv run --locked --offline python -m joint.repeat replay \
+    --root "$work/main" --group 1 --out "$work/group-1"
+```
+
+This produces `joint.py`, `staged.py` and `blind.py`. Choose any group from 1 through 10. The three files correspond to the same search budget. The main deployment choice also had extra refinement.
+
+## Export and execute the chosen controllers
+
+Exporting from the committed choices requires the repository history. You can also copy the saved programs under `joint/results/` and `joint/route/results/`. Keep their bytes intact. Use the evaluator sandbox to run them.
+
+```sh
+uv run --locked --offline python -m joint deploy --out "$work/selected.py"
+uv run --locked --offline python -m joint.route deploy --out "$work/camera.py"
+cmp "$work/selected.py" joint/results/controller.py.txt
+cmp "$work/camera.py" joint/route/results/adaptive.py.txt
+```
+
+The remaining simulation examples require the [GPU and sandbox setup](../PROJECT.md#local-evaluator-check). Layouts 20 and 37 are old development examples. These checks do not contribute to any test score.
+
+```sh
+uv run --locked --offline python -m pytest -q -m sim tests/test_joint*.py
+uv run --locked --offline python -m evaluator run \
+    --tasks PegInsertionSide-v1 --seeds 20 37 --candidate "$work/selected.py" \
+    --output "$work/selected-run" --video
+uv run --locked --offline python -m evaluator replay "$work/selected-run"
+uv run --locked --offline python -m evaluator run \
+    --tasks PegInsertionSide-v1 --seeds 20 37 --candidate "$work/camera.py" \
+    --output "$work/camera-run" --video
+uv run --locked --offline python -m evaluator replay "$work/camera-run"
+```
+
+## Start an independent search on new layouts
+
+The [repeat command](../../joint/repeat.py) needs the registered model proposals and a simulator. It does not need the raw archives. It reuses the requested group's three DeepSeek strategies, draws a new numerical comparison and explores all three methods on the same 16 screening and 32 validation layouts. A run costs **1,200 assigned simulator attempts** and zero new API calls. The seed also controls the new numerical mutations. All earlier registered panels are excluded from the new draw.
+
+```sh
+uv run --locked --offline python -m joint.repeat run \
+    --group 1 --seed 889102 --workers 2 --out "$work/independent"
+uv run --locked --offline python -m joint.repeat audit "$work/independent"
+```
+
+The output directory holds the input identity, reset frames, actions, outcomes, decisions and three executable winners under `programs/`. Repeat the same command after an interruption. Only attempts with no recorded outcome can be repeated. Choose a different directory for a different group or seed. Validation wins are selection scores. Use another untouched panel to measure generalization.
+
+## Regenerate the tables, replays and report
+
+```sh
+uv run --locked --offline python -m joint.export --root "$work/main" --verify
+uv run --locked --offline python -m joint.route.publish --verify
+uv run --locked --offline python -m joint.movies --root "$work/main" --verify
+uv run --locked --offline python -m joint.view --verify
+```
+
+The movie check compares identities, hashes, durations and frame counts. To render again in the simulator, run `uv run --locked --offline python -m joint.movies --root "$work/main" --out "$work/new-videos"`. Rendering verifies every action, physics state, milestone and native outcome. Video encoding can differ across platforms.
+
+The paper uses Tectonic and the ICML 2025 archive pinned by [the project report builder](../../report/build.py). With a populated Tectonic cache and a local style archive, compare every generated PDF and PNG byte with the release.
+
+```sh
+uv run --locked --offline python -m joint.paper --check --only-cached \
+    --style /path/to/icml2025.zip
+python3 scripts/sync_docs.py --check
+```
+
+For a fresh build, omit `--check` and choose new `--out` and `--plots` paths. If the style archive or TeX support files are missing, omitting `--style` or `--only-cached` respectively permits downloading those dependencies.
+
+## Read the records
+
+- `propose.json` holds the 30 original strategy choices and token counts. The corresponding archives contain the requests and limited response fields.
+- `search.json` contains every proposal, parent, changed stage, score, validation winner and source identity. Position zero is the common starting point.
+- `refine.json` records the eleven-entry pool, four feedback-informed suggestions, numerical variants and confirmation choice. Its slot numbers start at zero.
+- `assessment.json` contains the test outcomes and uncertainty estimates for the primary study. A `W` marks an insertion, `-` a normal miss and `E` a program fault. Empty fields for group winners beyond the first 128 layouts in the CSV mean the layout was outside that comparison.
+- `route/selection.json` and `route/assessment.json` contain the training decisions, fitted cutoffs, shared test choices and trajectory agreement. Library index zero is the prior controller with recovery. It differs from slot zero of the original searches.
+- `cost.csv` in each results directory distinguishes assignments from physical executions. Active time sums collection sessions. Concurrent worker seconds overlap and cannot be added to wall time.
