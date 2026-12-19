@@ -24,6 +24,27 @@ def test_conditional_controls_charge_duplicates_but_reuse_identical_replays():
         check.aperture_tallies(counted, attempts)
 
 
+def test_conditional_uncertainty_pairs_only_the_same_eligible_starts():
+    data = {
+        "eligible": [9, 7, 11],
+        "controls": {
+            "retry": {"starts": 3, "wins": 1, "errors": 0, "outcomes": "-W-"},
+            "center": {"starts": 3, "wins": 1, "errors": 0, "outcomes": "W--"},
+        },
+        "policies": {"selected": {"outcomes": "-WWE-W"}},
+    }
+    scenes = [8, 9, 1, 7, 11, 3]
+    paired = publish.conditional(scenes, data)
+    assert paired["retry"]["n"] == 3
+    assert paired["retry"]["gains"] == paired["retry"]["losses"] == 1
+    assert paired["retry"]["interval"] == [-1, 1]
+    assert paired["center"]["gains"] == paired["center"]["losses"] == 0
+    assert paired["center"]["interval"] == [0, 0]
+    assert publish.conditional(scenes, {"eligible": [], "controls": {}}) == {}
+    with pytest.raises(ValueError, match="conditional control order"):
+        publish.conditional(scenes, {**data, "eligible": [7, 9, 11]})
+
+
 def test_opening_examples_only_use_the_eligible_subset_in_order():
     plan = {"assessment": [97, 3, 5, 6, 8, 10]}
     base = {"policies": {k: {"outcomes": "----W-"} for k in ("incumbent", "selected")}}
@@ -96,11 +117,13 @@ def test_camera_example_is_bound_to_the_corresponding_parent_and_repair(tmp_path
     results.mkdir()
     lock = {"plan": {"assessment": [4, 7]}}
     choice = {"fit": {"rule": 2}}
-    train = {"data": {"choice": choice}}
+    train = {"data": {"choice": choice, "validate": [choice]}}
     main = {"data": {"policies": {"selected": {"outcomes": "W-"}}}}
     data = {
         "eligible": [7],
-        "controls": {},
+        "controls": {
+            k: {"starts": 1, "wins": 0, "errors": 0, "outcomes": "-"} for k in ("retry", "center")
+        },
         "paired": {},
         "policies": {"selected": {"policy": "with-repair", "outcomes": "WW"}},
     }
@@ -113,7 +136,8 @@ def test_camera_example_is_bound_to_the_corresponding_parent_and_repair(tmp_path
         "training": logs.digest(train),
         "choice": choice,
         "eligible": 1,
-        "controls": {},
+        "controls": data["controls"],
+        "conditional": publish.conditional([4, 7], data),
         "paired": {},
     }
     row = {"layout": 2, "seed": 7, "original": "-", "repaired": "W"}
@@ -125,7 +149,12 @@ def test_camera_example_is_bound_to_the_corresponding_parent_and_repair(tmp_path
     }
     logs.write(results / "summary.json", report)
     logs.write(tmp_path / "rays.json", rays)
-    assert publish.materials(tmp_path, videos) == {"report": report, "rays": [row]}
+    assert publish.materials(tmp_path, videos) == {
+        "report": report,
+        "rays": [row],
+        "validation": [choice],
+        "supplied": 8,
+    }
     row["layout"] = 1
     logs.write(tmp_path / "rays.json", rays)
     with pytest.raises(ValueError, match="same opening example"):

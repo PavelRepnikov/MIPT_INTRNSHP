@@ -46,6 +46,7 @@ def materials(folder, videos):
         and extra["choice"] == selection["data"]["choice"]
         and extra["paired"] == data["paired"]
         and extra["controls"] == data["controls"]
+        and extra["conditional"] == conditional(lock["plan"]["assessment"], data)
         and extra["eligible"] == len(data["eligible"])
         and [row["seed"] for row in rays["examples"]] == data["eligible"]
         and rays["program"] == data["policies"]["selected"]["policy"]
@@ -61,7 +62,31 @@ def materials(folder, videos):
             and data["policies"]["selected"]["outcomes"][i] == row["repaired"],
             "same opening example",
         )
-    return {"report": extra, "rays": rays["examples"]}
+    return {
+        "report": extra,
+        "rays": rays["examples"],
+        "validation": selection["data"]["validate"],
+        "supplied": len(run.initial()),
+    }
+
+
+def conditional(scenes, data):
+    """Compare the repair with each control on just the pre-action eligible subset."""
+    starts = data["eligible"]
+    assigned = set(starts)
+    require([s for s in scenes if s in assigned] == starts, "conditional control order")
+    if not starts:
+        require(not data["controls"], "no eligible controls")
+        return {}
+    outcomes = data["policies"]["selected"]["outcomes"]
+    subset = "".join(x for s, x in zip(scenes, outcomes, strict=True) if s in assigned)
+    selected = {
+        "starts": len(starts),
+        "wins": subset.count("W"),
+        "errors": subset.count("E"),
+        "outcomes": subset,
+    }
+    return {k: run.difference(selected, data["controls"][k]) for k in run.CONTROLS}
 
 
 def trials(chosen):
@@ -139,6 +164,7 @@ def build(folder, root, original):
         "eligible": len(result["eligible"]),
         "outcomes": metrics,
         "controls": result["controls"],
+        "conditional": conditional(lock["plan"]["assessment"], result),
         "paired": result["paired"],
         "against_prior": result["against_prior"],
         "cost": costs,

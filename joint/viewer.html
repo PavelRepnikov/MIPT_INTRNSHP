@@ -131,7 +131,8 @@ th:last-child,td:last-child {padding-right:2px}
 #hypothesis,#tuneIdea {margin-top:14px;padding-left:14px;border-left:3px solid #9fc2b7;color:var(--muted);font-size:.93rem}
 #hypothesis:empty,#tuneIdea:empty {display:none}
 #refinement {padding-top:17px;padding-bottom:17px;margin-top:12px}
-#refinement summary {font-weight:650;cursor:pointer;color:var(--green)}
+#refinement summary,#conditional summary {font-weight:650;cursor:pointer;color:var(--green)}
+#conditional {margin:0 0 16px}
 #refinement .toolbar {gap:8px;margin:17px 0 12px}
 #refinement summary+p,#tuneNote {margin-top:12px}
 #tunePick {min-width:0}
@@ -423,6 +424,12 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       <p class="small" id="apertureGuard"></p>
       <p id="apertureSearch"></p>
       <p class="small" id="apertureControls"></p>
+      <details id="conditional" class="small">
+        <summary>Which insertions changed against each control?</summary>
+        <p id="versusRetry"></p>
+        <p id="versusCenter"></p>
+        <p>These exploratory 95% intervals resample only the layouts with a missing target. Each draw keeps both attempts on a layout together.</p>
+      </details>
       <div class="row"><a href="aperture/results/selected.py.txt" download="challenger-repair.py">Repaired challenger ↓</a>
         <a href="aperture/results/incumbent.py.txt" download="prior-repair.py">Repaired prior ↓</a></div>
       <p class="small"><a href="aperture/README.md">Findings</a> · <a href="aperture/PLAN.md">Plan</a> · <a href="aperture/results/trials.csv">Search</a> · <a href="aperture/results/test.csv">Pairs</a> · <a href="aperture/results/cost.csv">Costs</a> · <a href="aperture/results/summary.json">Summary</a> · <a href="aperture/rays.json">Camera rays</a></p>
@@ -436,6 +443,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       <div class="toolbar" id="raySteps" aria-label="Image before command"></div>
       <svg id="rayView" viewBox="0 0 300 300" role="img" aria-label="Depth samples projected onto the front face of the fixture"></svg>
       <figcaption class="small" aria-live="polite" id="rayMethod"></figcaption>
+      <p class="small" id="rayControls" aria-live="polite"></p>
       <p class="small">Orange dots pass through the front plane. Gray dots hit the face. The green outline shows the final estimate, including on earlier views. These measurements come from replaying the challenger with the repair.</p>
     </figure>
   </div>
@@ -951,8 +959,18 @@ for(const id of ["selected","incumbent"]){
 }
 const m0=A.outcomes.selected,m1=A.outcomes.incumbent;
 set("apertureGuard",`On the other ${512-targetCount} layouts, the repaired challenger reproduced the parent’s commands, states and outcomes ${512-targetCount-m0.outside_mismatches} times. The repaired prior controller did so ${512-targetCount-m1.outside_mismatches} times.`);
-set("apertureSearch",`The search screened 24 strategies on 16 starts. Six advanced to 25 different starts. The winner scored ${A.choice.wins}/25 and was locked before the test. Its rule was to ${repairRules[A.choice.fit.rule]}.`);
+const tieCount=D.opening.validation.filter(row=>row.wins===A.choice.wins).length;
+const sourceRule=A.choice.slot<D.opening.supplied?"a supplied rule":A.choice.parent==null?"a random rule":"a mutation";
+const tieNote=tieCount>1?`${tieCount} strategies tied at ${A.choice.wins}/25. The tie-break selected`:`The top score was ${A.choice.wins}/25 from`;
+set("apertureSearch",`The search screened 24 strategies on 16 starts. Six advanced to 25 different starts. ${tieNote} ${sourceRule} to ${repairRules[A.choice.fit.rule]}. We locked that choice before testing.`);
 if(targetCount)set("apertureControls",`On those ${targetCount} test starts alone, the repaired challenger won ${m0.eligible_repaired} times. Retrying the existing checks won ${A.controls.retry.wins} times. Aiming at the visible center if the retries failed won ${A.controls.center.wins} times.`);
+$("conditional").hidden=!targetCount;
+if(targetCount){
+  for(const [id,label,node] of [["retry","retrying alone","versusRetry"],["center","aiming at the visible center","versusCenter"]]){
+    const r=A.conditional[id];
+    set(node,`Against ${label}, the selected rule gained ${r.gains} and lost ${r.losses} on the same ${r.n} layouts. The difference was ${pp(r)} percentage points (interval ${interval(r)}).`);
+  }
+}
 const extraTotal=(rows,key)=>rows.reduce((total,row)=>total+row[key],0);
 const supplements=[...R.cost,...A.cost];
 set("extraCost",`Separate from the table, camera selection used ${fmt(extraTotal(R.cost,"executions"))} runs and opening repair used ${fmt(extraTotal(A.cost,"executions"))}. Together they took ${duration(extraTotal(supplements,"active_s"),extraTotal(supplements,"lower_bound"))} of active time. Neither needed a model request. All three studies share the same 512 test layouts.`);
@@ -991,6 +1009,9 @@ function openView(layout,idx,update=true){
     $("raySteps").append(b);
   });
   $("rayTarget").disabled=!item.aim;
+  const index=views.indexOf(item);
+  const word=x=>x==="W"?"insertion":x==="E"?"fault":"miss";
+  set("rayControls",`On this layout · Original ${word(item.original)} · Retry ${word(A.controls.retry.outcomes[index])} · Visible center ${word(A.controls.center.outcomes[index])} · Selected repair ${word(item.repaired)}`);
   const pair=films.pairs.find(p=>p.layout===item.layout&&p.tag.startsWith("opening-challenger-"));
   $("rayLink").hidden=!pair;
   $("rayLink").onclick=()=>{if(pair)selectExample(pair.tag,pair.first_change||0)};

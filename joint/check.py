@@ -631,6 +631,14 @@ def aperture_check(primary_frames, dev_frames, parent_hashes, raw):
             f"opening repair · {k} · {prior['wins']} to {item['wins']}/512 · {len(eligible)} eligible"
         )
     paired([(programs["selected"], base["incumbent"])], data["against_prior"])
+    subset = {
+        "outcomes": "".join(
+            programs["selected"]["outcomes"][i] for i, s in enumerate(scenes) if s in eligible
+        )
+    }
+    require(set(report["conditional"]) == set(controls), "conditional comparisons")
+    for k, item in controls.items():
+        paired([(subset, item)], report["conditional"][k])
 
 
 def main():
