@@ -228,6 +228,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Verify the peg searches or try a new one](joint/REPRODUCTION.md) · `joint/REPRODUCTION.md`
 - [REVIEW.txt](joint/REVIEW.txt) · `joint/REVIEW.txt`
 - [Paper source](joint/joint.tex) · `joint/joint.tex`
+- [Can a robot find an opening it initially missed?](joint/aperture/PLAN.md) · `joint/aperture/PLAN.md`
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`
 
 ## Literature

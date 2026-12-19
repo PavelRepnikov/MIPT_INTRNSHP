@@ -136,7 +136,9 @@ def restore(dest, directory=ARCHIVE, *, study=d, audit=runner.verify_stage):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--aperture", action="store_true", help="use the missing opening study")
+    variants.add_argument(
         "--route", action="store_true", help="use the independent strategy selection study"
     )
     cli = parser.add_subparsers(dest="action", required=True)
@@ -149,6 +151,9 @@ def main():
     if args.route:
         from .route import design as study
         from .route.run import verify_stage
+    elif args.aperture:
+        from .aperture import design as study
+        from .aperture.run import verify_stage
     else:
         study, verify_stage = d, runner.verify_stage
     directory = study.HERE / "evidence"
