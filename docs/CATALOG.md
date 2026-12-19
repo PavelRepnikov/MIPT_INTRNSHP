@@ -4,7 +4,7 @@
 
 The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
 
-[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Literature](#literature)
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Literature](#literature)
 
 ## Project guide
 
@@ -209,6 +209,10 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Where Should a Robot Repair Run?](guard/branch.pdf) · `guard/branch.pdf`
 - [Paper source](guard/branch.tex) · `guard/branch.tex`
 - [Where should a robot repair run?](guard/index.html) · `guard/index.html`
+
+## Recovery during insertion
+
+- [Can another movement rescue a stalled peg?](rewind/PLAN.md) · `rewind/PLAN.md`
 
 ## Literature
 
