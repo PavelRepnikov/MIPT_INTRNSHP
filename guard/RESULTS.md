@@ -58,9 +58,9 @@ The 701 faults spanned only 98 distinct layouts. On 25 of the 47 with neither es
 
 ### One extra insertion at the final command
 
-Only program **21**, layout **456**, seed **919140246** changed success. Both visual estimates were present. In the original code a successful square fit overwrites the default when the default already exists. The first Open reply tries the square fit only if the default is missing. In the initial observation the default height was 73.794 mm and the square height 73.591 mm. The target frames differed by about 0.203 mm vertically. These are estimates from public RGB-D.
+[Watch program 21 on layout 456](videos/0021-0456.mp4), scene seed **919140246**. It was the only change in success. The [video index](videos/index.json) records the three other registered example categories as absent. Both visual estimates were present. In the [original code](videos/0021-parent.py.txt) a successful square fit overwrites the default when the default already exists. The [first Open reply](videos/0021-open.py.txt) tries the square fit only if the default is missing. In the initial observation the default height was 73.794 mm and the square height 73.591 mm. The target frames differed by about 0.203 mm vertically. These are estimates from public RGB-D.
 
-All versions reached the aperture criterion by command 48. Open first differed from the original in command and state at step 29. It inserted at step 100. Every guarded deployment followed the original for all 100 commands and missed. Post uses exactly the Open proposal behind the guard, which isolates the cost of the restriction here. The data cannot establish which estimator is generally more accurate.
+All versions reached the aperture criterion by command 48. Open first differed from the original in command and state at step 29. It inserted at step 100. Every guarded deployment followed the original for all 100 commands and missed. [Post](videos/0021-post.py.txt) uses exactly the Open proposal behind the guard, which isolates the cost of the restriction here. The data cannot establish which estimator is generally more accurate.
 
 ### How concentrated were these observations?
 
