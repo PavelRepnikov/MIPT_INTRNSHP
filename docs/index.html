@@ -358,6 +358,7 @@ python3 scripts/sync_docs.py --check
 <ul>
 <li><a href="#joint/PLAN.md">Can joint search discover a better grasp and approach?</a> · <code>joint/PLAN.md</code></li>
 <li><a href="#joint/REPRODUCTION.md">Verify the peg searches or try a new one</a> · <code>joint/REPRODUCTION.md</code></li>
+<li><a href="joint/REVIEW.txt">REVIEW.txt</a> · <code>joint/REVIEW.txt</code></li>
 <li><a href="joint/joint.tex">Paper source</a> · <code>joint/joint.tex</code></li>
 <li><a href="#joint/route/PLAN.md">Can an initial camera view select a better insertion strategy?</a> · <code>joint/route/PLAN.md</code></li>
 </ul>
@@ -19035,6 +19036,12 @@ python3 -I -S joint/check.py --route --raw
 </code></pre>
 <p>The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It also walks the fitted camera rules and recounts the choices on the validation folds. The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint, recounts insertion from the observed tip coordinates and compares the camera program with the chosen strategy run separately. Omit <code>--route</code> to check just the original comparison.</p>
 <p>The <a href="../joint/check.py">independent checker</a> trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.</p>
+<h2 id="read-on-another-device">Read on another device</h2>
+<p>The <a href="joint/REVIEW.txt">review ZIP</a> includes the offline viewer, clips, paper, tables, exported programs and all files required by the first check. Extract it before opening <code>joint/index.html</code>. The optional larger edition adds the original journals for the second check. Both checks work with the Python standard library alone.</p>
+<p>To <em>build</em> either edition from a full checkout, use the <a href="#joint/REPRODUCTION.md#set-up-the-locked-python-environment">environment below</a> and choose a new destination. The builder reads the committed files, checks the viewer and receipts, verifies the ZIP contents and prints the file digest.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m joint.release --out runs/peg-joint-review.zip
+uv run --locked --offline python -m joint.release --raw --out runs/peg-joint-evidence.zip
+</code></pre>
 <h2 id="set-up-the-locked-python-environment">Set up the locked Python environment</h2>
 <p>Install the dependencies once with <code>uv sync --locked --python 3.12</code>. Use a full checkout with Git history for the publication checks. Keep these shell settings for all subsequent examples.</p>
 <pre><code class="language-sh">unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY

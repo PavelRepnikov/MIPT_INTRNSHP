@@ -1,0 +1,33 @@
+Before the push
+Joint search for grasp, approach and alignment on PegInsertionSide-v1
+
+Extract the entire ZIP into a new directory. Open joint/index.html in your
+browser. The page uses local files. Keep the videos and results folders beside
+it. If your device cannot play video inside a page, open the MP4 files directly
+in joint/videos. The paper is in joint/joint.pdf.
+
+First, follow a search in section 2. Compare the first joint trial after the
+common start with trial 3 of the one-stage search in the same group. These
+programs share a model proposal. Then go to section 3 and expand the tuning
+history to see how the program chosen for deployment evolved. Section 4 covers
+the extra camera-based selection experiment.
+
+To check the results, open a terminal in the extracted directory and use
+Python 3.12. This reads the experiment records without executing the robot
+programs, calling DeepSeek or running simulation.
+
+    python3 -I -S joint/check.py --route
+
+If this copy includes both joint/evidence and joint/route/evidence, you can
+also stream and recount the individual simulator records.
+
+    python3 -I -S joint/check.py --route --raw
+
+SHA256SUMS lists the files in this copy. On Linux, run the following command
+from the same directory to check for accidental damage after extraction.
+
+    sha256sum --check --quiet SHA256SUMS
+
+The review contains the files needed for those checks. Some Markdown links
+and the full reproduction instructions refer to the original repository,
+including the earlier studies, Git history and simulator dependencies.

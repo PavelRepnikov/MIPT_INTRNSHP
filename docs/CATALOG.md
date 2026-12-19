@@ -226,6 +226,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 
 - [Can joint search discover a better grasp and approach?](joint/PLAN.md) · `joint/PLAN.md`
 - [Verify the peg searches or try a new one](joint/REPRODUCTION.md) · `joint/REPRODUCTION.md`
+- [REVIEW.txt](joint/REVIEW.txt) · `joint/REVIEW.txt`
 - [Paper source](joint/joint.tex) · `joint/joint.tex`
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`
 

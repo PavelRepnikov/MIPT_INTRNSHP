@@ -15,6 +15,17 @@ The first command checks source digests, the order of the receipts, search budge
 
 The [independent checker](check.py) trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.
 
+## Read on another device
+
+The [review ZIP](REVIEW.txt) includes the offline viewer, clips, paper, tables, exported programs and all files required by the first check. Extract it before opening `joint/index.html`. The optional larger edition adds the original journals for the second check. Both checks work with the Python standard library alone.
+
+To *build* either edition from a full checkout, use the [environment below](#set-up-the-locked-python-environment) and choose a new destination. The builder reads the committed files, checks the viewer and receipts, verifies the ZIP contents and prints the file digest.
+
+```sh
+uv run --locked --offline python -m joint.release --out runs/peg-joint-review.zip
+uv run --locked --offline python -m joint.release --raw --out runs/peg-joint-evidence.zip
+```
+
 ## Set up the locked Python environment
 
 Install the dependencies once with `uv sync --locked --python 3.12`. Use a full checkout with Git history for the publication checks. Keep these shell settings for all subsequent examples.
