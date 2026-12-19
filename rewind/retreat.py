@@ -7,7 +7,6 @@ import json
 import lzma
 import multiprocessing as mp
 import tempfile
-import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
@@ -21,7 +20,7 @@ from report.approach import gap_mm
 from search import logs
 from study import register
 
-from . import deploy, engine, motion, run, scoring
+from . import checkpoint, deploy, engine, motion, run, scoring
 from . import design as d
 
 DEST = d.HERE / "retreat"
@@ -61,7 +60,7 @@ def setup(root, *, history):
         "change": asdict(neutral),
         "inputs": {
             name: sha256((d.HERE / name).read_bytes()).hexdigest()
-            for name in (PLAN.name, "retreat.py", "deploy.py")
+            for name in (PLAN.name, "retreat.py", "deploy.py", "checkpoint.py")
         },
         "programs": {str(p): sandbox.identifier(b) for p, b in programs.items()},
     }
@@ -192,16 +191,16 @@ def collect(root, dest, workers):
     d.verify(runtime=True)
     binding, programs, cases = setup(root, history=True)
     jobs = [key(c) for c in cases if c["trigger"] is not None]
-    packets = []
-    start = time.monotonic()
-    with ProcessPoolExecutor(
-        workers, mp_context=mp.get_context("spawn"), initializer=init, initargs=(root, programs)
-    ) as pool:
-        for i, packet in enumerate(pool.map(execute, jobs), 1):
-            packets.append(packet)
-            if i % 25 == 0 or i == len(jobs):
-                print(f"Zero shift · {i}/{len(jobs)}", flush=True)
-    elapsed = time.monotonic() - start
+
+    def produce(missing):
+        with ProcessPoolExecutor(
+            workers, mp_context=mp.get_context("spawn"), initializer=init, initargs=(root, programs)
+        ) as pool:
+            yield from pool.map(execute, missing)
+
+    packets, elapsed, partial = checkpoint.measure(
+        checkpoint.directory(dest, DEST), [binding, workers], jobs, produce, "Zero shift"
+    )
     rows = measurements(root, binding["chosen"], cases, packets)
     result = summary(rows)
     data = lzma.compress(
@@ -211,6 +210,7 @@ def collect(root, dest, workers):
         "binding": binding,
         "workers": workers,
         "seconds": elapsed,
+        "partial_clock": partial,
         "episodes_sha256": sha256(data).hexdigest(),
         "summary": result,
     }

@@ -8,7 +8,7 @@ import pytest
 
 from evaluator import rollout, sandbox
 from evaluator import simulator as sim
-from rewind import deploy, design, engine, forward, motion, retreat, run
+from rewind import check, deploy, design, engine, forward, motion, retreat, run
 from search import logs
 
 
@@ -30,10 +30,29 @@ def test_axis_sign_origin_timing_and_early_end():
     record = {"tip": [[x / 1000, 0, 0] for x in range(10, -1, -1)]}
     dx, n = retreat.advance(record, 2)
     assert dx == pytest.approx(-6) and n == 6
+    assert check.travel(record, 2) == dx
     dx, n = retreat.advance(record, 9)
     assert dx == pytest.approx(-2) and n == 2
+    assert check.travel(record, 9) == dx
     with pytest.raises(ValueError, match="warning"):
         retreat.advance(record, 12)
+
+
+def test_standalone_review_tracks_digest_mismatches_even_when_outcomes_match(tmp_path, monkeypatch):
+    row = {"parent": 8, "scene": 10, "episode": "good", "steps": 90, "outcome": "success"}
+    logs.write(
+        tmp_path / "forward.json",
+        {
+            "binding": {"assessment": "sealed"},
+            "rows": [row],
+            "summary": {"executions": 1, "mismatches": [], "commands": 90},
+        },
+    )
+    monkeypatch.setattr(check, "HERE", tmp_path)
+    key = 8, 10, 22
+    check.replicas("forward", [key], {key: ("good", 90, "success", 2)}, "sealed")
+    with pytest.raises(ValueError, match="differences"):
+        check.replicas("forward", [key], {key: ("changed", 90, "success", 2)}, "sealed")
 
 
 def record(outcome, positions):

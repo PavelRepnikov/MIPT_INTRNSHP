@@ -1,11 +1,11 @@
 """Replay the chosen movement to measure contacts. This module never chooses actions."""
 
 import argparse
+import base64
 import json
 import lzma
 import math
 import tempfile
-import time
 from contextlib import closing
 from hashlib import sha256
 from pathlib import Path
@@ -21,8 +21,8 @@ from report.diagnostics import _csv
 from search import logs
 from search.resets import MatchedStarts
 
+from . import checkpoint, run
 from . import design as d
-from . import run
 
 OUT = d.HERE / "contacts"
 PAIR = (14, 15)
@@ -78,7 +78,7 @@ def schedule(root, history):
         "move": chosen,
         "inputs": {
             name: sha256((d.HERE / name).read_bytes()).hexdigest()
-            for name in ("contacts.py", "CONTACTS.md")
+            for name in ("contacts.py", "CONTACTS.md", "checkpoint.py")
         },
     }
     return binding, cases
@@ -190,31 +190,38 @@ def collect(root, dest):
     d.require(not dest.exists() and not dest.is_symlink(), "new contact directory")
     d.verify(runtime=True)
     binding, cases = schedule(root, history=True)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
-        folder = Path(tmp) / "measurements"
-        folder.mkdir()
-        trials = []
-        start = time.monotonic()
-        with closing(sim.make_env(sim.PEG, False)) as raw:
-            for i, case in enumerate(cases, 1):
+
+    def produce(missing):
+        with closing(sim.make_env(sim.PEG, False)) as raw, tempfile.TemporaryDirectory() as tmp:
+            for case in missing:
                 stage, base, chosen = inputs(root, case)
                 env = Forces(raw, root / stage, replay=True)
                 name = None
                 if case["parent"] in PAIR and case["scene"] == binding["scene"]:
-                    name = folder / f"p{case['parent']}.mp4"
+                    name = Path(tmp) / f"p{case['parent']}.mp4"
                 rec = rollout.Episode(**chosen["episode"])
                 recording.replay(env, rec, base["simulator"], name)
-                trials.append(
-                    {
-                        "episode": logs.digest(chosen["episode"]),
-                        "rounded_channels": env.capture["rounded_channels"],
-                        "samples": env.samples,
-                    }
+                yield {
+                    "episode": logs.digest(chosen["episode"]),
+                    "rounded_channels": env.capture["rounded_channels"],
+                    "samples": env.samples,
+                    "video": base64.b64encode(name.read_bytes()).decode() if name else None,
+                }
+
+    trials, elapsed, partial = checkpoint.measure(
+        checkpoint.directory(dest, OUT), binding, cases, produce, "Force replay"
+    )
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        folder = Path(tmp) / "measurements"
+        folder.mkdir()
+        for case, trial in zip(cases, trials, strict=True):
+            video = trial.pop("video")
+            if video:
+                d.require(case["parent"] in PAIR and case["scene"] == binding["scene"], "clip")
+                (folder / f"p{case['parent']}.mp4").write_bytes(
+                    base64.b64decode(video, validate=True)
                 )
-                if not i % 25 or i == len(cases):
-                    print(f"Force replay · {i}/{len(cases)}", flush=True)
-        elapsed = time.monotonic() - start
         rows, summary = describe(root, folder, binding, cases, trials)
         _csv(folder / "trials.csv", rows)
         data = lzma.compress(json.dumps(trials, allow_nan=False, separators=(",", ":")).encode())
@@ -224,6 +231,7 @@ def collect(root, dest):
             {
                 "binding": binding,
                 "seconds": elapsed,
+                "partial_clock": partial,
                 "sha256": sha256(data).hexdigest(),
                 "summary": summary,
             },

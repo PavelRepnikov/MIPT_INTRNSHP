@@ -3,11 +3,13 @@
 import argparse
 import csv
 import json
+import lzma
 import math
 import tarfile
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
+from statistics import median
 
 HERE = Path(__file__).resolve().parent
 STAGES = {"screen": "cases", "search": "selection", "assessment": "assessment"}
@@ -100,7 +102,28 @@ def signature(result, stop):
     )
 
 
-def records(stage, receipt, plan, bases):
+def outcome(record, seed):
+    ep, tip, radius = record["episode"], record["tip"], record["radius"]
+    n = len(ep["actions"])
+    require(ep["task"] == "PegInsertionSide-v1" and ep["seed"] == seed, "task")
+    require(len(ep["state_hashes"]) - 1 == len(tip) == n <= ep["limit"] == 100, "length")
+    hits = [
+        i
+        for i, (x, y, z) in enumerate(tip, 1)
+        if x >= -0.015 and abs(y) <= radius and abs(z) <= radius
+    ]
+    win = int(ep["outcome"] == "success")
+    require(hits == ([n] if win else []), "native success")
+    return n, win
+
+
+def travel(result, alert):
+    tip = result["tip"]
+    last = min(alert + 6, len(tip))
+    return (tip[last - 1][0] - tip[alert - 1][0]) * 1000
+
+
+def records(stage, receipt, plan, bases, episodes=None):
     data = {}
     resets, captured = {}, {}
     for name, blob in archive(stage, receipt):
@@ -117,17 +140,8 @@ def records(stage, receipt, plan, bases):
         require(b["stage"] == stage and b["previous"] == receipt["previous"], "run binding")
         require(name == f"{stage}/raw/{p:02}/{s:010}/{m}.json" and key not in data, "run name")
         r = packet["result"]
-        ep, tip, radius = r["episode"], r["tip"], r["radius"]
-        n = len(ep["actions"])
-        require(ep["task"] == "PegInsertionSide-v1" and ep["seed"] == s, "task")
-        require(len(ep["state_hashes"]) - 1 == len(tip) == n <= ep["limit"] == 100, "length")
-        hits = [
-            i
-            for i, (x, y, z) in enumerate(tip, 1)
-            if x >= -0.015 and abs(y) <= radius and abs(z) <= radius
-        ]
-        win = int(ep["outcome"] == "success")
-        require(hits == ([n] if win else []), "native success")
+        ep = r["episode"]
+        n, win = outcome(r, s)
         if m == -2:
             require(r["policy"] == plan["parents"][p - 1]["policy"], "policy")
             require(ep["layout_hash"] == receipt["layouts"][str(s)], "layout")
@@ -143,6 +157,9 @@ def records(stage, receipt, plan, bases):
             if m == -1:
                 require(signature(r, n) == full and n == 100 and not win, "unchanged replay")
         data[key] = (digest(packet), end, win, n, ep["outcome"])
+        if episodes is not None:
+            identity = {k: v for k, v in ep.items() if k not in ("elapsed_s", "policy_s")}
+            episodes[key] = (digest(identity), n, ep["outcome"], travel(r, end) if end else None)
     require(captured == resets, "all initial frames")
     return data
 
@@ -249,11 +266,88 @@ def transfer(data, training, chosen, summary):
         )
 
 
+def replicas(name, assignments, episodes, receipt):
+    report = read((HERE / f"{name}.json").read_bytes())
+    direct = name == "direct"
+    binding = "selection" if direct else "assessment"
+    require(report["binding"][binding] == receipt, f"{name} receipt")
+    mismatches = []
+    for key, row in zip(assignments, report["rows"], strict=True):
+        require((row["parent"], row["scene"], row.get("move", key[2])) == key, f"{name} order")
+        actual = (row["digest" if direct else "episode"], row["steps"], row["outcome"])
+        if actual != episodes[key][:3]:
+            mismatches.append(list(key if direct else key[:2]))
+    stats = report["summary"]
+    require(len(assignments) == stats["executions"], f"{name} count")
+    require(mismatches == stats["mismatches"], f"{name} differences")
+    require(sum(r["steps"] for r in report["rows"]) == stats["commands"], f"{name} commands")
+    print(name, "verified", len(assignments), "executions,", len(mismatches), "differences")
+
+
+def retreat_test(plan, final, chosen, training, forward, bases, episodes):
+    folder = HERE / "retreat"
+    saved = read((folder / "summary.json").read_bytes())
+    require(saved["binding"]["assessment"] == final, "matched assessment")
+    change = {**plan["menu"][chosen], "shift": 0.0}
+    require(saved["binding"]["change"] == change, "single setting difference")
+    path = folder / "episodes.json.xz"
+    require(sha256(path.read_bytes()).hexdigest() == saved["episodes_sha256"], "shift records")
+    with lzma.open(path) as stream:
+        raw = stream.read(80 * 2**20 + 1)
+        require(len(raw) <= 80 * 2**20, "shift record size")
+    packets = {}
+    for packet in json.loads(raw):
+        stage, p, s = packet["start"]
+        require((p, s) not in packets, "single shift attempt")
+        require(stage == ("screen" if (p, s) in training else "assessment"), "shift stage")
+        packets[p, s] = packet["result"]
+    total = saved["summary"]
+    require(len(packets) == total["executions"], "shift executions")
+    require(sum(len(r["tip"]) for r in packets.values()) == total["commands"], "shift commands")
+    parents = {p for p, _ in training}
+    for group in ("development", "seen", "new"):
+        keys = (
+            [(p, s, chosen) for p, s in training]
+            if group == "development"
+            else [k for k in forward if (k[0] in parents) == (group == "seen")]
+        )
+        wins, zero = set(), set()
+        deltas = {"selected": [], "zero_shift": []}
+        for p, s, move in keys:
+            _, _, status, full = episodes[p, s, move]
+            if status == "success":
+                wins.add((p, s))
+            alert, prefix, _ = bases[p, s]
+            if alert is None:
+                hit = status == "success"
+            else:
+                r = packets.pop((p, s))
+                require(signature(r, alert) == prefix, "shift prefix")
+                _, hit = outcome(r, s)
+                deltas["selected"].append(full)
+                deltas["zero_shift"].append(travel(r, alert))
+            if hit:
+                zero.add((p, s))
+        info = total[group]
+        require(len(keys) == info["starts"] and len(deltas["selected"]) == info["warnings"], group)
+        for label, data in deltas.items():
+            require((median(data) if data else None) == info[label + "_median_axial_mm"], "travel")
+        require((len(wins), len(zero)) == (info["wins"], info["zero_wins"]), "paired wins")
+        require((len(wins - zero), len(zero - wins)) == (info["gains"], info["losses"]), "changes")
+        print(group, "wins with and without retreat", len(wins), len(zero), "of", len(keys))
+    require(not packets, "all zero-shift trials assigned")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", choices=STAGES, default="assessment")
     parser.add_argument("--tables", action="store_true", help="also check published execution rows")
+    parser.add_argument(
+        "--supplements", action="store_true", help="also check live and zero-shift trials"
+    )
     args = parser.parse_args()
+    if args.supplements and args.through != "assessment":
+        parser.error("--supplements needs the complete assessment")
     lock = read((HERE / "registration.json").read_bytes())
     plan = lock["plan"]
     require(len(plan["menu"]) == 32 and len(set(plan["assessment"])) == 64, "schedule")
@@ -262,13 +356,14 @@ def main():
         src = HERE / "programs" / f"{p['id']:02}.py.txt"
         require(p["policy"] == "candidate:" + sha256(src.read_bytes()).hexdigest(), "source bytes")
     previous, training, bases, layouts, chosen = digest(lock), [], {}, set(), None
+    episodes = {} if args.supplements else None
     for stage, filename in STAGES.items():
         receipt = read((HERE / f"{filename}.json").read_bytes())
         require(receipt["previous"] == previous and receipt["stage"] == stage, "receipt order")
         for layout in receipt["layouts"].values():
             require(layout not in layouts, "new layout")
             layouts.add(layout)
-        data = records(stage, receipt, plan, bases)
+        data = records(stage, receipt, plan, bases, episodes)
         keys = list(order(stage, plan, data, training, chosen))
         require(
             len(data) == len(keys) == receipt["executions"] and set(keys) == data.keys(), "schedule"
@@ -297,8 +392,14 @@ def main():
             require(training == list(map(tuple, receipt["data"]["cases"])), "screened cases")
         elif stage == "search":
             chosen = choose(data, training, receipt["data"])
+            if args.supplements:
+                replicas("direct", keys, episodes, digest(receipt))
         else:
             transfer(data, training, chosen, receipt["data"])
+            if args.supplements:
+                forward = [(p, s, chosen if bases[p, s][0] else -2) for p, s, m in keys if m == -2]
+                replicas("forward", forward, episodes, digest(receipt))
+                retreat_test(plan, digest(receipt), chosen, training, forward, bases, episodes)
         previous = digest(receipt)
         if args.through == stage:
             break
