@@ -1,0 +1,54 @@
+{
+  "stages": {
+    "test": {
+      "executions_reserved": 24576,
+      "executions_completed": 24576,
+      "actions": 2367804,
+      "elapsed_s_sum": 35215.37510093488,
+      "comparisons": 24576,
+      "classifications": {
+        "exact": 24576
+      },
+      "native_changed": 0,
+      "unique_native_changed": 0,
+      "original_only_wins": 0,
+      "repeat_only_wins": 0,
+      "changed": {
+        "actions": 0,
+        "state_hashes": 0,
+        "milestones": 0,
+        "reset_sensor_hash": 0,
+        "outcome": 0
+      },
+      "timing": {
+        "active_s": 9615.603381693014,
+        "running": false,
+        "partial": false
+      },
+      "sha256": "e08f93b2926e4200a55ac3baab0d565bbf340139d8894fb1d7ba3e3dc8b7cede"
+    }
+  },
+  "paired_outcomes": {
+    "guard": {
+      "paired": 8192,
+      "wins": 66,
+      "faults": 0,
+      "lost": 0,
+      "converted": 2
+    },
+    "open": {
+      "paired": 8192,
+      "wins": 64,
+      "faults": 0,
+      "lost": 2,
+      "converted": 2
+    },
+    "parent": {
+      "paired": 8192,
+      "wins": 64,
+      "faults": 1167,
+      "lost": 0,
+      "converted": 0
+    }
+  }
+}
