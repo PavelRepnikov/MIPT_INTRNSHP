@@ -54,13 +54,13 @@ The three component comparisons below use the same assignments. Their point esti
 
 The last five columns count program and layout pairs. All 8,148 protected Focused motions matched exactly. **802 of 843 wins were protected by construction.** The other 41 were genuine tests of retention on the editable branch, spanning ten parents. The Focused revisions preserved those motions as well. A match requires the same commands, simulator state hashes and outcome.
 
-The 701 faults spanned only 98 distinct layouts. On 25 of the 47 with neither estimate, **all 14** originals raised an exception. Across the 701 starts that originally faulted, Focused lifted a peg on 625 and met the evaluator's aperture criterion on 11. These milestones can occur before the original exception. Aperture entry is weaker than native insertion. In 363 cases the entire original action and state prefix was unchanged before the repair ran longer.
+The 701 faults spanned only 98 distinct layouts. On 25 of the 47 with neither estimate, **all 14** originals raised an exception. Across the 701 starts that originally faulted, Focused lifted a peg on 625 and met the evaluator's aperture criterion on 11. These milestones can occur before the original exception. Aperture entry is weaker than native insertion. In 363 cases the entire original action and state prefix was unchanged before the repair ran longer. In [matched-duration replays](MOTION.md), 137 of the 701 Focused repairs got closer before the original stopped.
 
 ### One extra insertion at the final command
 
 [Watch program 21 on layout 456](videos/0021-0456.mp4), scene seed **919140246**. It was the only change in success. The [video index](videos/index.json) records the three other registered example categories as absent. Both visual estimates were present. In the [original code](videos/0021-parent.py.txt) a successful square fit overwrites the default when the default already exists. The [first Open reply](videos/0021-open.py.txt) tries the square fit only if the default is missing. In the initial observation the default height was 73.794 mm and the square height 73.591 mm. The target frames differed by about 0.203 mm vertically. These are estimates from public RGB-D.
 
-All versions reached the aperture criterion by command 48. Open first differed from the original in command and state at step 29. It inserted at step 100. Every guarded deployment followed the original for all 100 commands and missed. [Post](videos/0021-post.py.txt) uses exactly the Open proposal behind the guard, which isolates the cost of the restriction here. The data cannot establish which estimator is generally more accurate.
+All versions reached the aperture criterion by command 48. Open first differed from the original in command and state at step 29. It inserted at step 100. Every guarded deployment followed the original for all 100 commands and missed by 0.534 mm in depth. [Post](videos/0021-post.py.txt) uses exactly the Open proposal behind the guard, which isolates the cost of the restriction here. The data cannot establish which estimator is generally more accurate.
 
 ### How concentrated were these observations?
 

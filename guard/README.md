@@ -1,6 +1,6 @@
 # Where should a robot repair run?
 
-[Results by program](RESULTS.md) · [One fixed edit](case/README.md) · [What the agent wrote](GENERATION.md) · [Costs](COSTS.md) · [Reproduction](REPRODUCTION.md)
+[Results by program](RESULTS.md) · [One fixed edit](case/README.md) · [What the agent wrote](GENERATION.md) · [Motion analysis](MOTION.md) · [Costs](COSTS.md) · [Reproduction](REPRODUCTION.md)
 
 **Branch restriction let DeepSeek remove execution errors and preserve working insertions. It did not improve insertion success in the matched comparison.** On ManiSkill3 `PegInsertionSide-v1`, 14 programs faced 680 common unseen layouts. DeepSeek got four attempts per program with each of two instructions. The parent programs were already capable of insertion and sometimes failed with an exception.
 
@@ -18,7 +18,7 @@ The controller checks for a default visual estimate of the opening on its first 
 
 We also placed the selected Open edit behind the guard (**Post**) and allowed selection among guarded versions of the same four replies (**Wrapped**). The choices always agreed. Both variants scored 843 wins with 122 errors. The switch itself [blocked the one extra Open insertion](videos/0021-0456.mp4). The additional 122 errors cleared by Focused came from three programs that had no qualifying Open edit.
 
-**The distinction between protected and editable starts matters.** The guard protected 802 of the original 843 wins automatically. The 41 on the editable branch spanned ten parents, and Focused preserved their complete motions too. All 701 original errors became completed misses. The resulting programs took 47,473 extra commands.
+**The distinction between protected and editable starts matters.** The guard protected 802 of the original 843 wins automatically. The 41 on the editable branch spanned ten parents, and Focused preserved their complete motions too. All 701 original errors became completed misses. The resulting programs took 47,473 extra commands. On the 701 starts with errors, [137 got closer over the same number of commands](MOTION.md). None reached the required insertion depth.
 
 ## What happened to the earlier candidate?
 
