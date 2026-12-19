@@ -310,7 +310,7 @@ const titles={parent:"Original",open:"Open",post:"Post",wrapped:"Wrapped",focuse
 const descriptions={parent:"Unmodified source",open:"Edit on every start",post:"Guard the Open choice",wrapped:"Select guarded Open replies",focused:"Request and select guarded edits",guard:"Same edit, missing targets only"}
 const outcomes={S:"Inserted",T:"Miss",L:"Miss",E:"Miss",P:"Timeout",F:"Fault",I:"Invalid", "?":"Unknown","-":"Unused"}
 const gates={adopt:"eligible",lost_success:"lost a win",no_reduction:"didn’t reduce faults",unavailable:"unavailable"}
-const reasons={recovery:"Fault to insertion",protected:"Original win protected",blocked:"New Open win missed",miss:"Fault to miss",lost:"Lost original win"}
+const reasons={recovery:"Fault to insertion",protected:"Open loss prevented",blocked:"New Open win missed",miss:"Fault to miss",lost:"Lost original win"}
 const conditions={both:"Both estimates present",default:"Default estimate only",square:"Square estimate only",neither:"Neither estimate present"}
 const fmt=n=>n.toLocaleString("en-US")
 const signed=(n,d=0)=>(n>0?"+":n<0?"−":"")+Math.abs(n).toFixed(d)
@@ -379,8 +379,8 @@ function head(){
  }else{
   const e=r.estimates,f=e.success["focused-open"]
   put("design","DeepSeek revised "+e.parents+" programs with four attempts per method. Open runs edits everywhere. Focused can change perception only when the default opening estimate is missing at reset.")
-  put("verdict","Focused cleared "+fmt(p.focused.cleared)+" faults and added "+fmt(p.focused.gained)+" insertions.")
-  put("finding","Focused kept "+fmt(p.focused.exact_wins)+" original insertions with identical motion. Open scored "+fmt(p.open.wins)+" insertions and left "+fmt(p.open.faults)+" faults. "+fmt(f.ties)+" of "+e.parents+" programs tied on success. The difference "+(f.observed_half_point?"reached":"fell below")+" the planned +0.50 point threshold.")
+  put("verdict","Focused cleared "+fmt(p.focused.cleared)+" faults and added "+(p.focused.gained?fmt(p.focused.gained):"no")+" insertions.")
+  put("finding","Focused kept "+(p.focused.exact_wins===p.parent.wins?"all ":"")+fmt(p.focused.exact_wins)+" original insertions with identical motion. Open scored "+fmt(p.open.wins)+" insertions and left "+fmt(p.open.faults)+" faults. "+fmt(f.ties)+" of "+e.parents+" programs tied on success. The difference "+(f.observed_half_point?"reached":"fell below")+" the planned +0.50 point threshold.")
   put("effect-name","Focused minus Open")
   put("effect",signed(f.effect_pp,3)+" pp")
   put("range","95% descriptive interval in percentage points "+ci(f.crossed_95_pp)+". Exact two-sided p = "+pvalue(f.randomization.p)+".")
@@ -452,9 +452,16 @@ function costs(){
 function examples(){
  const picks=study.summary.examples,clips=study.videos
  const absent=Object.keys(picks).filter(k=>!picks[k]).map(k=>reasons[k])
- put("available","Each clip shows the first qualifying start in the registered order."+(absent.length?" No example qualified for "+absent.map(x=>"“"+x+"”").join(", ")+".":""))
+ const first="Each replay shows the first qualifying start in the registered order."
+ const p=study.summary.programs.focused
+ if(!fixed()&&study.summary.transitions["focused-open"].loss===1&&!p.gained&&!p.lost&&!p.incomplete){
+  put("available","Only one start changed success. Focused missed a new Open win. It lost no original insertion and converted no original fault into an insertion.")
+ }else if(fixed()&&absent.length===1&&absent[0]===reasons.blocked){
+  put("available",first+" The guard blocked no new Open win.")
+ }else put("available",first+(absent.length?" No example qualified for "+absent.map(x=>"“"+x+"”").join(", ")+".":""))
  $("movies").hidden=!clips.length
  if(!clips.length)return
+ $("example").parentElement.hidden=clips.length===1
  select("example",clips.map((r,i)=>[i,r.categories.map(k=>reasons[k]).join(" + ")]),clipIndex)
  movie()
 }
