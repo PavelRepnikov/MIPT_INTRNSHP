@@ -615,6 +615,9 @@ function curveChart(){
   chart.innerHTML=`<g fill="#49606a" font-size="12px">${markup}</g>`;
 }
 curveChart();
+function gripOffset(r,halfLength){
+  return Math.min(.8*halfLength,Math.max(halfLength*r.rear_pct/100,r.floor_mm));
+}
 function settings(id,r,base){
   function value(key,text){
     return r[key]!==base[key]?`<b class="edit">${text}</b>`:String(text);
@@ -623,9 +626,13 @@ function settings(id,r,base){
   const pct=value("rear_pct",r.rear_pct+"%");
   const floor=r.floor_mm ? ` Use a minimum of ${value("floor_mm",r.floor_mm)} mm, capped at 80% of half length.` :
     base.floor_mm?` ${value("floor_mm","Remove the minimum offset.")}`:"";
+  // The peg estimator accepts half lengths strictly between 81 and 128 mm.
+  const grip=gripOffset(r,81)===gripOffset(r,128)?
+    `Aim ${value("floor_mm",r.floor_mm)} mm behind the center. This minimum overrides the ${pct} setting for every accepted peg length.`:
+    `Pinch ${pct} of the peg’s half length behind the center.${floor}`;
   const look=r.looks ? `Take ${value("looks",r.looks===2?"two wrist readings":"one wrist reading")} with ${value("lead",r.lead)}${r.looks===2?" and 2":""} commands left to settle.` :
     value("looks","Keep the estimate from when the fingers closed.");
-  $(id).innerHTML=`<article><h3>1 · Grasp</h3><p>Pinch ${pct} of the peg’s half length behind the center.${floor} Set the height offset to ${pos("height10",10)} mm.</p></article>
+  $(id).innerHTML=`<article><h3>1 · Grasp</h3><p>${grip} Set the height offset to ${pos("height10",10)} mm.</p></article>
     <article><h3>2 · Approach</h3><p>Carry for ${value("carry",r.carry)} commands via a waypoint ${value("via_mm",r.via_mm)} mm high. Settle ${value("gap_mm",r.gap_mm)} mm from the opening for ${value("settle",r.settle)} commands. Ramp inward over ${value("ramp",r.ramp)} commands with a depth adjustment of ${pos("extra_mm")} mm.</p></article>
     <article><h3>3 · Align</h3><p>${look} Adjust the opening target by ${pos("side10",10)} mm sideways and ${pos("up10",10)} mm vertically.</p></article>`;
 }
@@ -872,7 +879,9 @@ function inspectRule(i,update=true){
   });
   const result=document.createElement("li");
   result.textContent=`Run program ${leaf.program} for the attempt.`; steps.append(result);
-  set("ruleProgram",`Program ${leaf.program} pinches ${row.rear_pct}% of the half length behind the center with a ${row.floor_mm} mm minimum, approaches to ${row.gap_mm} mm and schedules ${row.looks} late wrist ${row.looks===1?"measurement":"measurements"}.`);
+  const grasp=x[0]>0?`For a measured length of ${(x[0]/10).toFixed(1)} mm, the grasp target is about ${gripOffset(row,x[0]/20).toFixed(1)} mm behind the center.`:
+    "The reset measurement was incomplete. The rule used its fallback input.";
+  set("ruleProgram",`${grasp} Program ${leaf.program} aims the tip ${row.gap_mm} mm short of the opening before insertion and schedules ${row.looks} late wrist ${row.looks===1?"measurement":"measurements"}.`);
   if(update)remember({decision:i+1});
 }
 function pairRule(k,gain){

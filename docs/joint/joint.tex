@@ -193,7 +193,9 @@ Group & Pos. & S & V & T & Pos. & S & V & T & Pos. & S & V & T\\
 
 \section{Controller settings}
 
-The offset is the larger of the fraction of half length and the specified minimum, limited to 80\% of half length. The wrist measurement schedule is relative to the end of settling. When a measurement is accepted, the program uses the new peg-to-hand transform to recompute the desired wrist pose. It retains the preceding estimate if the crop or fit fails. The minimum grasp offset can be inactive, so distinct sources may produce identical movements.
+The offset is the larger of the fraction of half length and the specified minimum, limited to 80\% of half length. The camera fit accepts half lengths $81<h<128$\,mm. Trial 14 therefore requests $\min(0.8h,\max(0.29h,58))=58$\,mm for every accepted fit. The previous strong program requests $0.55h$. Trial 14 aims farther back on shorter pegs and closer to the center on longer ones, with a crossover near $h=105.5$\,mm.
+
+The wrist measurement schedule is relative to the end of settling. An accepted fit updates the peg-to-hand transform and the desired wrist pose. The program retains the preceding estimate if the crop or fit fails. Both the prior and the challenger schedule their fit just before command 74, assuming valid estimates and no earlier recovery.
 
 \begin{table}[h]
 \centering\small
