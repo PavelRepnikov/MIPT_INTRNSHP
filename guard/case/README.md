@@ -38,7 +38,7 @@ Steps count executed commands. A miss here used all 100. In both regressions Ope
 
 ## Watch the same start under three policies
 
-These are the first examples in the [registered order](../PLAN.md#controls-and-verification). The left, middle and right views show the [original](videos/0170-parent.py.txt), [Open](videos/0170-open.py.txt) and [guarded](videos/0170-guard.py.txt) source respectively. Each frame after reset advances one command until the program stops. A hold label marks a frozen view.
+These are the first examples in the [registered order](../PLAN.md#controls-and-verification). The left, middle and right views show the [original](videos/0170-parent.py.txt), [Open](videos/0170-open.py.txt) and [guarded](videos/0170-guard.py.txt) source respectively. Each frame after reset advances one command until the program stops. A hold label marks a frozen view. In the [interactive comparison](../index.html?study=case&slot=170&layout=383&clip=2#examples), choose a minimum gap to pause all three views at that command.
 
 * [Conversion on layout 4,972](videos/0170-4972.mp4) shows both edits reach insertion at command 57 after matching the 28 commands preceding the original fault.
 * [Protected insertion on layout 383](videos/0170-0383.mp4) shows the original and the guarded program insert at command 54. Open uses all 100 commands without inserting.

@@ -34,3 +34,23 @@ These rows include shared observations and should never be summed for an experim
 ## Separate work
 
 The key-free rehearsal ran eight survey resets, eight parent trials, 48 revision trials and 24 assessment trials. It used 5,545 commands and 61.01 active seconds. It included a controlled pause and resume. No rehearsal record contributed to either experiment.
+
+### Offline repetition with four workers
+
+We ran the saved programs in clean offline checkouts. The check used all completed controller executions, including those for programs that were screened out. Each repeated source and scene within a stage ran once. The repeated observation was then compared with every original at that address. The [fixed](case/replication/summary.json) and [new proposal](replication/summary.json) records retain the two clocks.
+
+| Stage | Repeated executions | Commands | Exact matches / comparisons | Active seconds |
+|---|---:|---:|---:|---:|
+| Fixed assessment | 24,576 | 2,367,804 | 24,576 / 24,576 | 9,615.60 |
+| Main assessment | 34,000 | 3,311,309 | 34,000 / 34,000 | 12,584.35 |
+| Candidate scoring | 1,088 | 101,031 | 1,112 / 1,112 | 409.78 |
+| Parent screen | 984 | 92,668 | 984 / 984 | 385.58 |
+| Total | **60,648** | **5,872,812** | **60,672 / 60,672** | **22,995.31** |
+
+Identical candidate programs account for 24 fewer executions and 2,031 fewer commands. A fresh render differed in a single RGB channel by one level on 13 fixed and 50 main assessment resets. The delivered observation, every action, every state hash, milestones and outcome matched in every comparison. Clock times and the uncorrected renders are recorded separately. No repeat generated a new proposal or changed a deployment. The **6.39 active hours** verify the observations in the first table and contribute no additional statistical sample.
+
+### Playback
+
+The geometry checks replayed commands from the original assessment records. They used [2,414 recordings](case/approach/manifest.json) with 156,903 commands in 498.89 active seconds for the fixed edit and [2,636 recordings](approach/manifest.json) with 204,554 commands in 649.66 seconds for the main study. Identical movements at a given address shared a recording.
+
+The [fixed examples](case/videos/index.json) required nine video playbacks with 629 commands. The [main example](videos/index.json) required four playbacks with 400 commands because Post and Wrapped used identical programs. Video production took about 25 and 17 seconds respectively by wall clock, including encoding. Held frames add no commands. Rehearsal, repetitions and playbacks consumed no live model calls.
