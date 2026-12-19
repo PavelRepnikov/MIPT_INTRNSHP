@@ -107,6 +107,13 @@ def effects(final):
     return rows(rows_out)
 
 
+def minutes(items):
+    seconds = sum(r["active_s"] for r in items)
+    if any(r["lower_bound"] for r in items):
+        return r"$\geq$" + f"{seconds // 6 / 10:.1f}"
+    return f"{seconds / 60:.1f}"
+
+
 def costs(items):
     def entry(label, r):
         return [
@@ -117,7 +124,7 @@ def costs(items):
             r["model_slots"],
             f"{r['input_tokens']:,}",
             f"{r['output_tokens']:,}",
-            (r"$\geq$" if r["lower_bound"] else "") + f"{r['active_s'] / 60:.1f}",
+            minutes([r]),
         ]
 
     names = ["Proposals", "Search", "Extra search", "Test"]
@@ -222,6 +229,7 @@ def values(plan, stages, report):
         "Interaction": effect(contrast["grasp_by_refit"]),
         "InteractionCI": interval(contrast["grasp_by_refit"]),
         "Errors": sum(t["policy_faults"] for t in tables["cost"]),
+        "Restarts": sum(t["interrupted"] for t in tables["cost"]),
         "Executed": f"{sum(t['executions'] for t in tables['cost']):,}",
         "Calls": sum(t["model_slots"] for t in tables["cost"]),
         "Parsed": sum(t["parsed"] for t in tables["cost"]),
@@ -273,7 +281,8 @@ def routing_values(report):
         "ConstantWins": report["fixed"]["wins"],
         "Matches": 512 - report["mismatches"],
         "Additional": f"{sum(r['executions'] for r in report['cost']):,}",
-        "Minutes": f"{sum(r['active_s'] for r in report['cost']) / 60:.1f}",
+        "Minutes": minutes(report["cost"]),
+        "ExtraRestarts": sum(t["interrupted"] for t in report["cost"]),
     }
 
 

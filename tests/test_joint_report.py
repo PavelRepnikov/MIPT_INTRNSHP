@@ -149,3 +149,12 @@ def test_selector_report_preserves_signed_tenths_and_the_original_layout():
         "height": 14.8,
         "side": -9.1,
     }
+
+
+def test_time_for_resumed_jobs_remains_a_lower_bound_in_the_report():
+    from joint.paper import minutes
+
+    finished = {"active_s": 59.92, "lower_bound": 0}
+    partial = {"active_s": 420.01, "lower_bound": 1}
+    assert minutes([finished]) == "1.0"
+    assert minutes([finished, partial]) == r"$\geq$7.9"

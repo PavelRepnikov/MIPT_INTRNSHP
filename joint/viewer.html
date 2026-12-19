@@ -128,7 +128,15 @@ th:last-child,td:last-child {padding-right:2px}
 #picks button.winner {border-bottom:4px solid var(--green)}
 #picks button.winner.active {border-color:var(--ink)}
 #slotNote {margin-top:11px;font-size:.95rem}
-#hypothesis {margin-top:14px;padding-left:14px;border-left:3px solid #9fc2b7;color:var(--muted);font-size:.93rem}
+#hypothesis,#tuneIdea {margin-top:14px;padding-left:14px;border-left:3px solid #9fc2b7;color:var(--muted);font-size:.93rem}
+#hypothesis:empty,#tuneIdea:empty {display:none}
+#refinement {padding-top:17px;padding-bottom:17px;margin-top:12px}
+#refinement summary {font-weight:650;cursor:pointer;color:var(--green)}
+#refinement .toolbar {gap:8px;margin:17px 0 12px}
+#refinement summary+p,#tuneNote {margin-top:12px}
+#tunePick {min-width:0}
+#tuneTrail {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#tuneTrail button {min-width:39px;padding:7px}
 .settings {display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;gap:22px}
 .settings article {min-width:0;border-top:2px solid var(--ink);padding-top:10px}
 .settings p {font-size:.93rem;line-height:1.6;margin:6px 0 0}
@@ -314,6 +322,19 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     <div class="settings" id="deployment"></div>
     <p class="small" id="schedule"></p>
   </div>
+  <details id="refinement" class="frame">
+    <summary>Trace the final choice through 51 tuning trials</summary>
+    <p class="small">Each trial used the same 32 layouts. Nine challengers and the prior controller with recovery advanced to 64 new confirmation layouts. The challenger with the most confirmation wins advanced. Ties favored fewer faults, then fewer commands on wins, then earlier trials.</p>
+    <div class="toolbar">
+      <label for="tunePick">Trial</label><select id="tunePick"></select>
+      <button id="tuneWinner">Show selected</button>
+      <button id="tunePrior">Show prior</button>
+    </div>
+    <div id="tuneTrail" aria-label="Ancestors and current trial"></div>
+    <p id="tuneNote" aria-live="polite"></p>
+    <div id="tuneIdea"></div>
+    <div class="settings" id="tuneSettings"></div>
+  </details>
   <div id="compare">
     <div>
       <h3 class="title">Explore all 512 test layouts</h3>
@@ -384,7 +405,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
   <div class="tableWrap">
     <table><thead><tr><th>Stage</th><th>Assigned</th><th>Executed</th><th>Calls</th><th>Input tokens</th><th>Output tokens</th><th>Active time</th></tr></thead><tbody id="costRows"></tbody></table>
   </div>
-  <p class="small">A repeated controller on an identical layout uses the original result. It still costs a position in every search. Timings cover collection and exclude time between stages and publication work.</p>
+  <p class="small">A repeated controller on an identical layout uses the original result. It still costs a position in every search. Timings cover collection and exclude pauses and publication work. A ≥ sign marks a lower bound when a session stopped between timing checkpoints.</p>
   <div class="split">
     <div>
       <h3>Read or reproduce</h3>
@@ -600,9 +621,10 @@ function settings(id,r,base){
   }
   const pos=(key,s=1)=>value(key,signed(r[key]/s,s===10?1:0));
   const pct=value("rear_pct",r.rear_pct+"%");
-  const floor=r.floor_mm ? ` Use a minimum of ${value("floor_mm",r.floor_mm)} mm, capped at 80% of half length.` : "";
+  const floor=r.floor_mm ? ` Use a minimum of ${value("floor_mm",r.floor_mm)} mm, capped at 80% of half length.` :
+    base.floor_mm?` ${value("floor_mm","Remove the minimum offset.")}`:"";
   const look=r.looks ? `Take ${value("looks",r.looks===2?"two wrist readings":"one wrist reading")} with ${value("lead",r.lead)}${r.looks===2?" and 2":""} commands left to settle.` :
-    "Keep the estimate from when the fingers closed.";
+    value("looks","Keep the estimate from when the fingers closed.");
   $(id).innerHTML=`<article><h3>1 · Grasp</h3><p>Pinch ${pct} of the peg’s half length behind the center.${floor} Set the height offset to ${pos("height10",10)} mm.</p></article>
     <article><h3>2 · Approach</h3><p>Carry for ${value("carry",r.carry)} commands via a waypoint ${value("via_mm",r.via_mm)} mm high. Settle ${value("gap_mm",r.gap_mm)} mm from the opening for ${value("settle",r.settle)} commands. Ramp inward over ${value("ramp",r.ramp)} commands with a depth adjustment of ${pos("extra_mm")} mm.</p></article>
     <article><h3>3 · Align</h3><p>${look} Adjust the opening target by ${pos("side10",10)} mm sideways and ${pos("up10",10)} mm vertically.</p></article>`;
@@ -646,16 +668,68 @@ $("methodPick").value=searchMethods.includes(params.get("method"))?params.get("m
 $("groupPick").onchange=$("methodPick").onchange=$("winner").onclick=()=>showTrial();
 showTrial(parseInt(params.get("slot")),false);
 const fixed=D.refine.choice;
-let founder=fixed;
-while(founder.parent!==null)founder=D.refine.tune[founder.parent];
-const origin=founder.origin==="incumbent"?"the prior controller":
-  founder.origin.startsWith("group_")?"the joint winner from group "+founder.origin.slice(6):
-  "extra DeepSeek proposal "+(Number(founder.origin.slice(7))+1);
+const {tune,confirm:finalists}=D.refine;
+function lineage(r){
+  const path=[r];
+  while(r.parent!==null){r=tune[r.parent];path.unshift(r)}
+  return path;
+}
+function sourceLabel(r){
+  if(r.origin==="incumbent")return "the prior controller with recovery";
+  if(r.origin.startsWith("group_"))return "the joint winner from group "+r.origin.slice(6);
+  const proposed=D.strategies.find(item=>item.tag===r.origin);
+  return (proposed?.status==="parsed"?"extra DeepSeek proposal ":"numerical replacement ")+(Number(r.origin.slice(7))+1);
+}
+const origin=sourceLabel(lineage(fixed)[0]);
 set("origin",`The selected settings trace back to ${origin}. This program won ${fixed.wins}/64 confirmation attempts. We locked its source before testing. Highlights show changes from the prior controller.`);
 settings("deployment",fixed.recipe,D.prior);
 const scans=mechanical.expected_fit_commands;
 const when=scans.length?`Scheduled wrist measurements precede command ${scans.join(" and command ")}. `:"";
 set("schedule",when+`With valid estimates and no early switch, insertion begins at command ${mechanical.expected_ramp_start}. The robot requests its final target at command ${mechanical.expected_full_target}. Recovery can take over after a warning through command 80.`);
+for(const r of tune){
+  const name=r.parent===null?sourceLabel(r):`mutation of ${r.parent}`;
+  const flag=r.slot===fixed.slot?" · selected":finalists.some(t=>t.slot===r.slot)?" · finalist":"";
+  choose("tunePick",r.slot,`${r.slot} · ${name} · ${r.wins}/32${flag}`);
+}
+function exploreTune(slot,update=true){
+  const row=tune[slot]||tune[fixed.slot],path=lineage(row),base=path[0];
+  const check=finalists.find(item=>item.slot===row.slot);
+  $("tunePick").value=row.slot;
+  const trail=$("tuneTrail");
+  trail.replaceChildren("Trial history");
+  path.forEach((v,i)=>{
+    if(i)trail.append("→");
+    const b=btn(String(v.slot),()=>{exploreTune(v.slot);$("tuneTrail").querySelector("[aria-current]").focus({preventScroll:true})});
+    b.classList.toggle("active",v===row);
+    b.setAttribute("aria-label",`Tuning trial ${v.slot}`);
+    if(v===row)b.setAttribute("aria-current","true");
+    trail.append(b);
+  });
+  if(base.origin.startsWith("group_")){
+    const g=Number(base.origin.slice(6));
+    trail.append(btn("View group "+g,()=>{
+      $("groupPick").value=g-1;
+      $("methodPick").value="joint";
+      showTrial();
+      if(location.hash==="#group")$("group").scrollIntoView();else location.hash="group";
+      $("picks").querySelector("button.active").focus({preventScroll:true});
+    }));
+  }
+  const result=check?`Confirmation gave ${check.wins}/64, with ${check.errors} faults and ${fmt(check.win_steps)} commands on wins.`:"This trial did not advance to confirmation.";
+  const changes=row.parent===null?"the prior controller":`trial ${row.parent}`;
+  const role=row.slot===0?"It served as the reference and could not win the challenger slot. ":
+    row.slot===fixed.slot?"This was the selected challenger. ":"";
+  set("tuneNote",`Trial ${row.slot} traces back to ${sourceLabel(base)}. It won ${row.wins}/32 in tuning. ${result} ${role}Highlights show changes from ${changes}.`);
+  const proposal=D.strategies.find(item=>item.tag===base.origin);
+  set("tuneIdea",proposal?.idea?`DeepSeek’s original rationale · “${proposal.idea}”`:"");
+  settings("tuneSettings",row.recipe,row.parent===null?D.prior:tune[row.parent].recipe);
+  if(update)remember({trial:row.slot});
+}
+$("tunePick").onchange=e=>exploreTune(Number(e.target.value));
+$("tuneWinner").onclick=()=>exploreTune(fixed.slot);
+$("tunePrior").onclick=()=>exploreTune(0);
+if(params.has("trial")||location.hash==="#refinement")$("refinement").open=true;
+exploreTune(parseInt(params.get("trial")),false);
 </script>
 <script>
 const explain={
@@ -765,10 +839,15 @@ set("ablationText",`The selected controller finished ${S.wins} insertions. Resto
 set("recoveryText",`The observer found ${detail.selected.warning} eligible warnings. Removing recovery left ${detail.no_rescue.same_actions} command sequences unchanged. The version without recovery finished ${P.no_rescue.wins} insertions.`);
 const names={propose:"Strategies",search:"Search",refine:"Refinement",assessment:"Test"};
 const sum=key=>D.cost.reduce((total,row)=>total+row[key],0);
-const duration=seconds=>seconds<60?Math.round(seconds)+" s":seconds<3600?Math.round(seconds/60)+" min":(seconds/3600).toFixed(2)+" h";
-for(const r of D.cost)tr("costRows",[names[r.stage],fmt(r.assigned),fmt(r.executions),r.model_slots,fmt(r.input_tokens),fmt(r.output_tokens),(r.lower_bound?"≥ ":"")+duration(r.active_s)]);
-tr("costRows",["Total",fmt(sum("assigned")),fmt(sum("executions")),sum("model_slots"),fmt(sum("input_tokens")),fmt(sum("output_tokens")),(sum("lower_bound")?"≥ ":"")+duration(sum("active_s"))],true);
+function duration(seconds,partial){
+  const round=partial?Math.floor:Math.round;
+  const value=seconds<60?round(seconds)+" s":seconds<3600?round(seconds/60)+" min":(round(seconds/36)/100).toFixed(2)+" h";
+  return (partial?"≥ ":"")+value;
+}
+for(const r of D.cost)tr("costRows",[names[r.stage],fmt(r.assigned),fmt(r.executions),r.model_slots,fmt(r.input_tokens),fmt(r.output_tokens),duration(r.active_s,r.lower_bound)]);
+tr("costRows",["Total",fmt(sum("assigned")),fmt(sum("executions")),sum("model_slots"),fmt(sum("input_tokens")),fmt(sum("output_tokens")),duration(sum("active_s"),sum("lower_bound"))],true);
 set("costNote",`The simulator ran ${fmt(sum("executions"))} distinct attempts across ${fmt(sum("layouts"))} layouts. ${sum("parsed")} of ${sum("model_slots")} DeepSeek replies supplied valid settings. We counted ${sum("policy_faults")} program faults as failed attempts.`);
+if(sum("interrupted"))$("costNote").append(` After a pause, ${sum("interrupted")} unfinished attempts had to restart. Completed records were retained.`);
 </script>
 <script>
 const routing=D.selector, R=routing.report, direct=R.comparisons.fixed;

@@ -240,7 +240,7 @@ Program & Fault & No grasp & No lift & No entry & Short & Success & Contact\\
 
 \begin{table}[h]
 \centering\small
-\caption{Each method pays its full assignment. Exact repeats within a stage share one recorded execution. Time includes active collection and excludes pauses between stages and publication work. Tokens are reported by the provider.}
+\caption{Each method pays its full assignment. Identical programs on the same layout within a stage share one execution. Time covers active collection. The $\geq$ sign marks a lower bound when a session stopped between timing checkpoints. We restarted \Restarts{} unfinished attempts and retained every completed result. The provider reported the token counts.}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
 Stage & Assigned & Executed & Commands & Calls & Input tokens & Output tokens & Minutes\\
@@ -320,6 +320,6 @@ Reference & Gains & Losses & Difference (pp) & 95\% interval (pp)\\
 \end{table}
 
 \paragraph{Extra cost.}
-This study used no new model requests. Its 2,560 calibration and 1,536 test assignments required \Additional{} new executions in \Minutes{} active minutes. The test reuses the main panel and evaluates one trained rule. The intervals reflect uncertainty over layouts conditional on that rule.
+This study used no new model requests. Its 2,560 calibration and 1,536 test assignments required \Additional{} new executions in \Minutes{} active minutes, with \ExtraRestarts{} restarts of unfinished attempts. The test reuses the main panel and evaluates one trained rule. The intervals reflect uncertainty over layouts conditional on that rule.
 
 \end{document}
