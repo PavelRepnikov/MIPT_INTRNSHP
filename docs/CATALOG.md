@@ -212,6 +212,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 
 ## Recovery during insertion
 
+- [Can the robot switch in one uninterrupted run?](rewind/FORWARD.md) · `rewind/FORWARD.md`
 - [Can another movement rescue a stalled peg?](rewind/PLAN.md) · `rewind/PLAN.md`
 
 ## Literature
