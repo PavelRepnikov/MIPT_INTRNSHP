@@ -7,7 +7,7 @@ import pytest
 
 from evaluator import protocol, sandbox
 from evaluator import simulator as sim
-from rewind import deploy, design, engine, forward, motion
+from rewind import deploy, design, direct, engine, forward, motion
 from search import logs
 from search.resets import MatchedStarts
 
@@ -31,6 +31,29 @@ def test_entire_episode_is_bound_except_clock():
     assert forward.identity(a) == forward.identity({**a, "elapsed_s": 5.0, "policy_s": 0.8})
     assert forward.identity(a) != forward.identity({**a, "state_hashes": ["abc"]})
     assert forward.identity(a) != forward.identity({**a, "actions": [[-1.0]]})
+
+
+def test_direct_comparison_catches_a_changed_command_even_with_the_same_outcome(tmp_path):
+    key = 2, 319086487, 22
+    path = direct.run.raw(tmp_path, "search", *key)
+    path.parent.mkdir(parents=True)
+    ref = {"outcome": "success", "actions": [[1.0]]}
+    logs.write(path, {"result": {"episode": ref}})
+    row = {
+        "parent": 2,
+        "scene": 319086487,
+        "move": 22,
+        "outcome": "success",
+        "steps": 1,
+        "digest": forward.identity(ref),
+        "policy_s": 0.1,
+        "rounded_channels": 0,
+    }
+    assert direct.summary(tmp_path, [key], [row])["mismatches"] == []
+    row["digest"] = forward.identity({**ref, "actions": [[-1.0]]})
+    assert direct.summary(tmp_path, [key], [row])["mismatches"] == [list(key)]
+    with pytest.raises(ValueError):
+        direct.summary(tmp_path, [key], [])
 
 
 def test_compare_uses_original_only_on_no_warning(tmp_path):
