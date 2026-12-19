@@ -1,0 +1,127 @@
+# From a DeepSeek reply to a robot action
+
+**DeepSeek writes Python between attempts. The Python program drives the arm during an attempt.** What evolves is the source code. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
+
+Start with two short clips of the same StackCube layout. Watch the fingers at the end of [the parent program](../benchmarks/search/stack-4-scene-3.mp4) and [its edited child](../benchmarks/search/stack-5-scene-3.mp4). Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.
+
+## 1. Follow one command
+
+Open [`search/program.py`](../search/program.py) at `DRIVER`. This is the part we wrote. DeepSeek supplies four functions that run in order.
+
+| Generated function | What it does in the successful StackCube program |
+|---|---|
+| `perceive` | Find the two cubes in the color and depth images. Store their positions in `mem`. |
+| `grasp` | Approach the red cube, descend, close the fingers and lift. |
+| `transport` | Move above the green cube while holding the red one. |
+| `place` | Lower the red cube, open the fingers and withdraw if time permits. |
+
+The driver calls one function per command, 20 times per simulated second. All four have the same interface.
+
+```python
+action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+```
+
+* [`obs`](../evaluator/policy.py) contains joint positions, velocities, camera images, depth and calibration. [`robot.move`](../evaluator/robot.py) converts a desired tool pose into **one** bounded command. The first six numbers control translation and rotation. The seventh controls the gripper.
+* `_memory` is the same dictionary across phases of one attempt. A fresh worker starts each new attempt with empty memory.
+* `_tick` counts commands within this phase from zero. When `done` is true, the current action still executes. The **next** command starts the next phase at tick zero. Finishing `place` returns to `perceive` and increments `_cycle` if the episode continues.
+
+**Who decides success?** [`run_candidate`](../evaluator/sandbox.py) starts an isolated [worker](../evaluator/_worker.py) that runs `act(obs)`. The host [validates the seven numbers](../evaluator/policy.py), steps the simulator and checks `info["success"]` in [`run_episode`](../evaluator/rollout.py). Even the last allowed command can win. The phase flag `done` only changes the driver's next call. The evaluator keeps simulator poses, contacts, seeds and state hashes outside the worker.
+
+### Why command 44 matters
+
+The saved source uses explicit tick limits. Counting the transition actions gives these **one-based command numbers** on layout 3.
+
+| Phase | Parent, slot 4 | Child, slot 5 |
+|---|---:|---:|
+| `perceive` | 1 | 1 |
+| `grasp` | 2–32 | 2–26 |
+| `transport` | 33–41 | 27–33 |
+| `place` | 42–50 | 34–44 |
+| First scheduled release | 54, beyond the limit | 44, executed |
+| Simulator outcome | Time ran out | Stack succeeded |
+
+For the child, `place` tick 0 is command 34. At tick 10 it returns `(robot.gripper(robot.OPEN), False)`. The simulator reports success on that very command even though the function returned `False`. The parent would need 12 ticks before release, starting at command 42. The task ends at 50. The edit also lowered the grasp by 5 mm and changed other heights, so this example cannot isolate the effect of timing alone.
+
+## 2. Follow one edit
+
+A **slot** is one chance to propose a program. An **episode** is one attempt on one layout. Each program here ran six episodes, each with up to 50 commands. The first two programs were independent starting points, called founders. The winning lineage was `1 → 3 → 4 → 5`.
+
+For a single search, read [`search/engine.py`](../search/engine.py) from `advance`. Follow these calls for the edit from slot 4 to slot 5.
+
+1. **Pick the parent.** [`population.select`](../search/population.py) samples from the best distinct behaviors, with higher weight on higher ranks. The seed and slot fix the draw. Slot 4 became the parent.
+2. **Ask for code.** `_request` uses [`model.request`](../search/model.py) to combine the task, programming interface, parent code and trial feedback. `_response` records the request before calling [DeepSeek](../benchmarks/deepseek.py) or reading a saved reply. The model can see that the parent carried the cube and ran out of steps.
+3. **Check the reply.** `_prepare` calls [`program.validate`](../search/program.py). A [parser](../search/_check.py) checks syntax and permitted functions. The host adds the driver. Invalid replies and duplicate syntax consume a slot without running the simulator.
+4. **Try the child.** [`evaluation.run_trials`](../search/evaluation.py) evaluates the program on the same six starts. The [monitor](../search/monitor.py) estimates approach, pinch, lift and carry from public sensors. These estimates can help rank failures.
+5. **Keep useful behavior.** [`population.archive`](../search/population.py) ranks this run by wins, then progress on valid failures, then earlier slot. Slot 4 had six carries worth 900 points each. Slot 5 won all six and had zero failure points. Six wins beat zero. Slot 6 changed the code but repeated every action and result, so the archive kept slot 5.
+
+### Read the evidence without running generated code
+
+From the repository root, this reads the [saved transcript](../benchmarks/search/stack.json) as data with the Python standard library. The list starts at index zero. Slot numbers start at one.
+
+```bash
+python3 -I -S - <<'PY'
+import json
+from pathlib import Path
+
+run = json.loads(Path("benchmarks/search/stack.json").read_text())
+print("slot  parent  wins  progress  behavior")
+for turn in run["turns"]:
+    d = turn["decision"]
+    print(f'{d["slot"]:4}  {str(d["parent"]):>6}  {d["successes"]:4}  '
+          f'{d["progress"]:8}  {d["behavior"][:10]}')
+child = run["turns"][4]
+print(child["decision"]["trials"][run["config"]["scenes"].index(3)])
+source = child["generation"]["source"]
+print(source[source.index("def place("):])
+PY
+```
+
+Look for the same `behavior` prefix on rows 5 and 6. The archive compares the full digest of actions and outcomes across the six layouts. To inspect the entire reply, print `child["generation"]["source"]`. Keep generated source as text. Use the [isolated evaluator](../README.md#isolated-candidates) for execution.
+
+The compact transcript stores a fingerprint in `request`, the reply in `generation` and scored observations in `decision`. After a [local reproduction](../README.md#reproduce-a-search), open `runs/stack-search/slots/0005/` to see the full `request.json`, `response.json`, assembled `program.py` and action log `3.json`. The [checkpoint](../search/logs.py) records which programs survived.
+
+## 3. What changes in a research experiment?
+
+| Question | Where to read |
+|---|---|
+| How do I run several development searches under a budget? | [`experiments/runner.py`](../experiments/runner.py) reads a [design](../experiments/configs/stack-replay.json), runs searches and compares checkpoints on separate development layouts. A tie favors the earlier checkpoint here. |
+| How did we compare five methods? | [`study/design.py`](../study/design.py) fixes budgets and layouts. [`study/searches.py`](../study/searches.py) reuses the request and validation code inside its own loop. [`collection/pool.py`](../collection/pool.py) runs different layouts of a fixed program in parallel. |
+| Which code reaches the test set? | [`study/workflow.py`](../study/workflow.py) compares the leaders after slots 5 and 10 on 20 validation layouts. A tie favors the later eligible checkpoint. The [saved choices](../study/selection.json) precede scoring on 100 test layouts. |
+
+The original study asks **which function should change?** [`rules.review`](../search/repair/rules.py) finds the earliest phase blamed on at least two layouts. If that phase is `place`, the geometry rule can redirect the edit to `grasp` when it predicts the fingers would obstruct insertion and another grip would clear the fixture. It takes at least two supporting layouts and a strict majority of placement failures. This changed [one decision in the main study](../report/results/README.md). The StackCube example predates this rule.
+
+## 4. How the latest repair works
+
+The [branch experiment](../guard/README.md) asks **when should a replacement function run?** It starts with programs that can already insert the peg and sometimes raise an exception. Only `perceive` can change. The three motion functions keep their original bytes, though different values in `mem` can still change their actions.
+
+* [`requests.bodies`](../guard/requests.py) prepares two instructions for each parent. **Open** runs the replacement everywhere. **Focused** runs it only when the first camera observation lacks a default target for the hole. [`Search.repairs`](../guard/collect.py) gets four replies per instruction from the same parent. A reply never becomes the next prompt's parent here.
+* [`branch.restrict`](../guard/branch.py) combines both definitions. On the first command, the driver checks [`robot.landmarks(obs, 'peg')`](../evaluator/vision/peg.py). If the estimate or its target is absent, it swaps in the replacement for the whole episode. It makes this choice before any exception and keeps it through retries.
+* [`planning.gate` and `choose`](../guard/planning.py) require fewer faults and every original win on the same eight diagnostic starts. Among eligible replies they prefer more insertions, fewer faults, then the earliest reply. Otherwise they keep the parent. [Assessment](../guard/RESULTS.md) uses 680 different layouts shared by all 14 parents.
+
+**Why are there five rows of scores for two prompts?** [`planning.deploy`](../guard/planning.py) includes the parent, Open and Focused plus two controls. **Post** puts the selected Open edit behind the guard. **Wrapped** guards all Open candidates before selecting among them. Comparing these rows helps distinguish the effect of the guard from the effects of selection and new model replies.
+
+**Try to predict the result.** On [program 21, layout 456](../guard/index.html?study=main&slot=21&layout=456&round=1&arm=open#examples), both visual estimates were available. Which function will Focused run?
+
+<details>
+<summary>Check the decision and inspect the two functions</summary>
+
+The guard keeps the [original](../guard/videos/0021-parent.py.txt). It overwrites the default target with a second estimate. The [Open edit](../guard/videos/0021-open.py.txt) tries the second estimate only if the default is missing. Open inserted at command 100. The original and guarded programs missed. Putting the very same Open edit behind the guard also blocked this gain. [Watch the comparison](../guard/videos/0021-0456.mp4).
+
+</details>
+
+This explains why the project counts **faults, completed misses and native successes** separately. Focused cleared all 701 exceptions on the new panel. Every one became a completed miss. A [separate earlier edit](../guard/case/README.md) did recover two insertions on its own panel.
+
+## Where to go next
+
+* **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
+* **Check the saved decisions** with the [offline commands](#offline-checks) below. They use the installed [project environment](../README.md#install) and make no provider calls.
+* **Run the simulator** with the [recorded StackCube replies](../README.md#reproduce-a-search) or the [small repair rehearsal](../guard/REPRODUCTION.md#rehearse-the-repair-loop-without-a-key). Both require the simulator and isolation setup. Only start a [live search](../search/README.md#start-a-billed-search) when you intend to spend API credits.
+
+### Offline checks
+
+```bash
+uv run --locked --offline python -m pytest -q tests/test_search.py -k saved_search
+uv run --locked --offline python -I -S guard/review.py
+```
+
+The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. Neither repeats the physics. A local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.

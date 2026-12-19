@@ -1,6 +1,23 @@
 # Project results
 
-[Research paper](../report/final.pdf) · [Registered evidence](../report/results/README.md) · [Interactive results](../report/results/index.html) · [Offline verification](../report/REPRODUCTION.md) · [How to improve](../report/IMPROVEMENTS.md)
+[Code tour](CODE_TOUR.md) · [Main paper](../report/final.pdf) · [Steps 7–11](#steps-711) · [Steps 1–6](#development-results-through-step-6) · [Main study verification](../report/REPRODUCTION.md)
+
+## Which results answer my question?
+
+The original study compared **whole searches** across tasks. The later studies isolate specific decisions on peg insertion. Compare methods within a row. The studies use different programs, budgets and layouts.
+
+The [original protocol](PROTOCOL.md), [preflight review](PREFLIGHT.md) and [recommendations after Step 11](../report/IMPROVEMENTS.md) describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.
+
+| Question | Experiment | What happened |
+|---|---|---|
+| Does geometry help the agent choose which function to edit? | [Main study](../report/results/README.md) · [325 searches](../report/results/index.html) | Geometry changed one edit decision. Geometry and phase-only editing each averaged 2.45% test success across peg and kits. ToolHang was scored separately. |
+| Does camera feedback improve placement edits? | [Wrist pilot](../wrist/README.md) · [40 matched groups](../wrist/index.html) | Wrist feedback scored 18/1,800 against 10/1,800 for phase-only editing. One group supplied the difference. |
+| Can early progress tell us when to spend more calls editing? | [Allocation replication](../quartet/README.md) · [12 groups of four](../quartet/index.html) | The rule achieved 0.775% expected success against 0.912% for the same number of editing opportunities assigned at random. |
+| Can DeepSeek repair programs that raise exceptions? | [Failure repair](../recovery/README.md) · [48 programs](../recovery/index.html) | Extra diagnostic context reduced faults by 15.20 percentage points. All four conditions scored 3/3,408. A [selected edit tested separately](../recovery/confirmation/README.md) gained two insertions and lost one. |
+| Can we protect working behavior for that selected edit? | [Fixed case](../guard/case/README.md) · [8,192 new layouts](../guard/index.html?study=case&slot=170&layout=383&clip=2#examples) | Running the edit only when the default target was missing kept all 64 original insertions, prevented two losses and added two wins. |
+| Does restricting new repairs help on other programs? | [Branch restriction](../guard/README.md) · [14 programs × 680 layouts](../guard/index.html) | Focused cleared all 701 exceptions and kept all 843 wins with identical motion. Open scored 844 with 122 exceptions. Neither method converted an exception into a win. |
+
+The last two rows are [separate experiments](../guard/PLAN.md). The earlier edit motivated the restriction. Its family was excluded from the new comparison. [Check both studies offline](../guard/REPRODUCTION.md) or inspect the [one layout where success differed](../guard/RESULTS.md#one-extra-insertion-at-the-final-command).
 
 ## Steps 7–11
 
@@ -49,7 +66,7 @@ For each hard task, one [initial DeepSeek proposal](../benchmarks/initial/) and 
 | ProceduralKits | 0/8 | 0/8 | It included robot points in the piece estimate and used incorrect socket spacing. |
 | ToolHang | 0/8 | 0/8 | An out-of-scope observation caused eight callback errors. A separate manual fix reached timeout without assembly. |
 
-The official AssemblingKits assets were unavailable. [ProceduralKits](../evaluator/kits.py) preserves the scoring logic and changes the asset distribution. Scores apply to this variant only. The random action policy checks the evaluator. The planned search baseline uses the same model and feedback as the proposed method.
+The official AssemblingKits assets were unavailable. [ProceduralKits](../evaluator/kits.py) preserves the scoring logic and changes the asset distribution. Scores apply to this variant only. The random action policy checks the evaluator. The later phase-only baseline used the same model and feedback as the geometry method.
 
 ### First autonomous searches
 

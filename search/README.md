@@ -1,6 +1,8 @@
 # Evolving robot programs with DeepSeek
 
-The first StackCube program to solve a scene solved all six development scenes. It came from three successive mutations of an unsuccessful founder. The same loop failed to lift the peg in 48 attempts. These original runs test generation, selection and replay on familiar scenes. The [repair guide](REPAIR.md) covers the newer camera measurements, three implemented edit conditions and development results. See the [combined results](../docs/RESULTS.md) for all completed steps and the [draft protocol](../docs/PROTOCOL.md#step-10-autonomous-search) for the planned four-method comparison.
+The first StackCube program to solve a scene solved all six development scenes. It came from three successive mutations of an unsuccessful founder. The same loop failed to lift the peg in 48 attempts. The [code tour](../docs/CODE_TOUR.md) follows the winning edit from source to action and shows how to read the saved replies without simulation.
+
+This guide covers **one search**. Its [four edit rules](repair/rules.py) are unrestricted, phase-only, geometry-guided and random redirection. The [registered study](../report/results/README.md) added a fifth method, fresh sampling, in its [own runner](../study/design.py). The [branch experiment](../guard/README.md) separately tested when a replacement perception function should run. See the [results by study](../docs/RESULTS.md).
 
 ## Results on development scenes
 
@@ -73,7 +75,7 @@ Two [focused tests](../tests/test_search.py) can check individual claims without
 
 ## Start a billed search
 
-New runs default to `--condition clearance`. Other choices are `phase`, `unrestricted` and `random`. Random redirection requires `--redirect-probability` in [0, 1]. All four receive the same diagnostic evidence for a given parent. For comparisons across conditions and seeds use the [experiment manager](../experiments/README.md). It shares replies across identical histories, reserves costs and separates development panels.
+New runs default to `--condition clearance`. Other choices are `phase`, `unrestricted` and `random`. Random redirection requires `--redirect-probability` in [0, 1]. All four receive the same diagnostic evidence for a given parent. For [Three Piece Assembly D2](../benchmarks/ASSEMBLY.md), specify `--condition phase` or `--condition unrestricted`. This task has no validated clearance model. For comparisons across conditions and seeds use the [experiment manager](../experiments/README.md). It shares replies across identical histories, reserves costs and separates development panels.
 
 For development peg searches, `--camera-clearance` includes the [wrist camera housing](REPAIR.md#camera-housing) in the geometry checks and common model instructions. Add `--placement-entry` to measure the hold immediately before placement. Both options are off for the published Step 6 transcripts.
 
@@ -89,7 +91,7 @@ uv run --locked python -m search replay runs/live-stack
 uv run --locked python -m search export runs/live-stack --output runs/live-stack.json
 ```
 
-Development runs accept one to eight distinct scenes in 0–127, defaulting to 0–3. To match the peg budget use `--task PegInsertionSide-v1 --slots 6 --scenes 0 1 2 3 17 23 42 43`. For a [hard task](../PLAN.md#benchmark-selection), `--split search` selects its exact eight [frozen search scenes](../benchmarks/splits.json). Validation and test scenes are unavailable to selection. Use `--founders`, `--elite-size` and `--max-tokens` to change the initial population, archive capacity and completion cap.
+Development runs accept one to eight distinct scenes in 0–127, defaulting to 0–3. To match the peg budget use `--task PegInsertionSide-v1 --slots 6 --scenes 0 1 2 3 17 23 42 43`. For peg insertion, procedural kits and ToolHang, `--split search` selects the exact eight [frozen search scenes](../benchmarks/splits.json). The warm-ups and Three Piece Assembly D2 use development scenes only. Validation and test scenes are unavailable to parent selection. Use `--founders`, `--elite-size` and `--max-tokens` to change the initial population, archive capacity and completion cap.
 
 ## How selection works
 

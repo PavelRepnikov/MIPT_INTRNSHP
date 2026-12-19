@@ -1,8 +1,10 @@
 # Evolutionary discovery of robot motion planners
 
-[Research paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Peg pilot](wrist/README.md) · [Allocation replication](quartet/README.md) · [Autonomous repair](recovery/README.md) · [Branch restriction](guard/README.md) · [Paired peg replays](report/refit/index.html) · [Validation choices](report/race/index.html) · [Reproduce the results](report/REPRODUCTION.md) · [What to try next](report/IMPROVEMENTS.md)
+**[Start with the code tour](docs/CODE_TOUR.md)** · [Results by study](docs/RESULTS.md) · [Main paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Installation](#install) · [Reproduce the main study](report/REPRODUCTION.md)
 
-DeepSeek writes and revises robot programs in a [search loop](search/README.md). Each proposal controls a Panda arm from RGB-D and joint measurements in an [isolated evaluator](evaluator/). The question for the [MIPT assignment](test_task_evolve%20%283%29.pdf) is whether a placement failure should lead the coding agent to change its grasp. The proposed [clearance check](search/REPAIR.md) tests that decision with geometry estimated from the robot's own sensors.
+The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes Python between attempts. During each attempt, the [isolated program](#worker-boundary) controls a Panda arm from color, depth and joint measurements. The [search loop](search/README.md) ranks the programs and chooses which ones to revise.
+
+The [code tour](docs/CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a peg repair takes over. You can inspect both examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
 
 > **Latest experiment · [Where should a robot repair run?](guard/branch.pdf)**
 >
@@ -92,6 +94,7 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 
 | Development material | What it covers |
 |---|---|
+| [Branch-restricted repair](guard/README.md) | [Follow a perception edit](guard/index.html#edits), compare the [five deployments](guard/RESULTS.md) or [verify the saved evidence](guard/REPRODUCTION.md) |
 | [Autonomous failure repair](recovery/README.md) | [Registered test](recovery/PROTOCOL.md), [results](recovery/RESULTS.md), [budgets](recovery/NOTES.md) and a [small local rehearsal](recovery/REPRODUCTION.md#try-the-repair-process-with-archived-responses) |
 | [Autonomous search dashboard](experiments/results/discovery/searches.html) | Open locally to inspect every proposal and the first eligible parent from each search. [Verify the journals offline](report/README.md#autonomous-discovery-journals). |
 | [Insertion viewer](experiments/results/discovery/insertions/index.html) | Open from a checkout to step through matched recordings, compare sources and inspect each trajectory. [Reproduce a win without an API key](report/README.md#successful-peg-programs). |
@@ -105,7 +108,7 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 | [Experiment manager](experiments/README.md) | Plan costs, resume runs, compare methods and [explore results offline](experiments/README.md#interactive-dashboard) |
 | [Earlier dashboard](experiments/results/development.html) | Download and open locally to filter nine development runs, inspect decisions and export CSV |
 | [Peg insertion experiments](experiments/HOUSING.md) | [Successful insertion](experiments/results/peg-housing-housing-96.mp4), [failure](experiments/results/peg-housing-housing-97.mp4), four frozen programs and an audit of camera contacts |
-| [Earlier results through Step 6](docs/RESULTS.md) | Completed work, scored trials, videos, costs and checks that need no API key |
+| [Results by study](docs/RESULTS.md) | The eleven assignment steps, follow-up experiments and the original development records |
 | [Project plan](PLAN.md) | Research hypotheses, benchmark selection and the eleven steps |
 | [Study protocol](docs/PROTOCOL.md#step-9-preregistration) | [Check the registration](study/README.md#check-the-registration), [inspect power and budgets](study/POWER.md) or [rehearse all five methods locally](study/README.md#rehearse-on-development-scenes) |
 | [Literature review](references/REVIEW.md) | Prior work and the specific contribution under investigation |
@@ -254,7 +257,7 @@ Inspect `runs/stack-search/slots/0005/program.py` for the first successful progr
 
 ## Check the repair rule
 
-The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The controls are handwritten. The Step 6 search pilot compared three edit conditions. A [fourth, randomized control](experiments/README.md#edit-methods) is now available for future studies.
+The [development controls](search/REPAIR.md#controlled-placement-failures) compare a forward grip, a lateral miss and an aligned insertion on the same scenes. The selector redirected the forward grip to `grasp` and kept the lateral miss at `place`. The controls are handwritten. The Step 6 search pilot compared three edit conditions. The [main study](#what-transferred-to-unseen-layouts) added [random redirection](experiments/README.md#edit-methods) and fresh sampling.
 
 ```bash
 export OPENBLAS_NUM_THREADS=1
@@ -303,8 +306,8 @@ Supply one UTF-8 Python file up to 64 KiB defining `act(obs)`. NumPy is availabl
 |---|---|
 | `robot.point_cloud(camera, mask=None)` | N × 3 table coordinates from positive optical depth, optionally filtered by a boolean pixel mask |
 | `robot.box_pose(camera, mask, size, support_z=0)` | 4 × 4 center pose of an upright box of known dimensions on a horizontal support, or `None` if the visible top is insufficient |
-| `robot.landmarks(obs, name)` | [Measured geometry](evaluator/vision/) of a `peg`, `piece`, `frame` or `wrench` on its support. Returns a dictionary with `pose`, `half`, optional `target` and task-specific fields, or `None` if unseen. |
-| `robot.peg_opening(obs, face, half)` | [Measure the fixed opening again](experiments/REOBSERVATION.md) from current base-camera depth, using the earlier face pose and peg dimensions. Returns a 4 × 4 target pose or `None` for insufficient edge support. |
+| `robot.landmarks(obs, name)` | [Measured geometry](evaluator/vision/__init__.py) of a `peg`, `piece`, `frame`, `wrench`, `insert` or `cap` on its support. Returns a dictionary with `pose`, `half`, `target` and task-specific fields, or `None` if unseen. A visible object can still have `target=None`. |
+| `robot.peg_opening(obs, face, half, *, square=False)` | [Measure the opening](evaluator/vision/peg.py) from current base-camera depth, the earlier face pose and peg dimensions. Set `square=True` to try the [lower-edge estimate](experiments/SQUARE.md). Either method can return a 4 × 4 target pose or `None`. |
 | `robot.track_peg(obs, expected, half)`, `robot.track_piece(obs, expected, grid)` | Refit a raised object near a predicted 4 × 4 pose using the measured dimensions or outline. Weak evidence returns `None`. |
 | `robot.hook(obs, rim_position)` | Two 3D endpoints of a visible arm over the measured stand, or `None` |
 | `robot.fk(qpos)` | 4 × 4 tool pose from joint positions and fixed Panda geometry |
@@ -312,7 +315,7 @@ Supply one UTF-8 Python file up to 64 KiB defining `act(obs)`. NumPy is availabl
 | `robot.move(qpos, position, rotation=None, grip=robot.OPEN)` | One bounded Cartesian action. Omit the rotation to preserve orientation. |
 | `robot.gripper(robot.OPEN)`, `robot.gripper(robot.CLOSE)` | One finger command with zero arm deltas |
 
-Use meters and radians. Poses map local column vectors into the table frame. The worker selects the calibrated Panda profile for the task. ToolHang uses the raised pedestal, a different gripper transform and OSC scaling. In both profiles, positive commands open the gripper and both finger positions increase as it opens.
+Use meters and radians. Poses map local column vectors into the table frame. The worker selects the calibrated Panda profile for the task. ToolHang and Three Piece Assembly D2 use the raised pedestal, a different gripper transform and OSC scaling. In both profiles, positive commands open the gripper and both finger positions increase as it opens.
 
 ### Worker boundary
 
@@ -368,7 +371,7 @@ One earlier batch stopped with Vulkan `ErrorDeviceLost`. Running evaluations one
 
 ## Evaluation contract
 
-| Setting | ManiSkill | ToolHang |
+| Setting | ManiSkill | ToolHang and Three Piece Assembly D2 |
 |---|---|---|
 | Engine | ManiSkill 3.0.1 with SAPIEN 3.0.3, PhysX CPU at 100 Hz | robosuite 1.5.2 with MuJoCo 3.3.7 at 500 Hz |
 | Controller | `panda_wristcam`, `pd_ee_delta_pose` | Panda, `OSC_POSE` |
@@ -384,6 +387,8 @@ The Python API is [run_episode](evaluator/rollout.py). Construct a new trusted c
 Reserve `run_episode` for trusted callbacks. It runs on the Linux main thread, where a blocked native call may delay the timer. Use [run_candidate](evaluator/sandbox.py) for candidate bytes. It keeps candidate execution in the child process while the parent enforces the deadline.
 
 ## Offline geometry check
+
+This check renders the warm-up scenes in ManiSkill, so it needs the simulator and GPU. It makes no model calls. For a CPU-only introduction, use the [saved examples](docs/CODE_TOUR.md#offline-checks).
 
 ```bash
 uv run --locked python -m tests.audit_geometry
@@ -407,7 +412,7 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 ```
 
-The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. [Search tests](tests/test_search.py) reconstruct the recorded requests, validate the programs, check ranking and simulate interruptions without any API calls. The second suite runs both warm-ups and all three hard tasks. It checks camera calibration, randomized layouts, motion, replay, video length, native horizons and the search driver. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.
+The first suite checks scoring, worker isolation, resource limits, public prompts, exact sensor payloads, geometry, pilot records and replay corruption without opening the simulator. [Search tests](tests/test_search.py) reconstruct the recorded requests, validate the programs, check ranking and simulate interruptions without any API calls. The second suite runs both warm-ups and all four [selected hard tasks](#selected-benchmarks), including [Three Piece Assembly D2](tests/test_assembly.py). It checks camera calibration, randomized layouts, motion, replay, video length, native horizons and the search driver. It also checks a real stack and a peg lift from untouched resets. Separate scoring fixtures test all 20 kit shapes and both ToolHang stages. Those fixtures never contribute to a run's score.
 
 To check the transition between Vulkan and EGL on a headless machine, run the simulation suite with `DISPLAY` and `WAYLAND_DISPLAY` unset. The [regression test](tests/test_hard_tasks.py) compares reset frames and states before and after switching simulators.
 
