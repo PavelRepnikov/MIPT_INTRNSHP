@@ -19101,6 +19101,7 @@ uv run --locked --offline python -m evaluator run \
     --output &quot;$work/repaired-run&quot; --video
 uv run --locked --offline python -m evaluator replay &quot;$work/repaired-run&quot;
 </code></pre>
+<p>Compare the two exports on the original machine. On layout 20 both programs completed the insertion on command 94. Every command and physical state matched. On layout 37 the original picked up the peg but had no target and ran out of time. The repair changed the first transport command at 47, entered the opening at 86 and completed the insertion at 94. The <a href="../tests/test_joint_aperture_report.py">simulator regression test</a> checks this example with matched reset frames.</p>
 <h2 id="start-an-independent-search-on-new-layouts">Start an independent search on new layouts</h2>
 <p>The <a href="../joint/repeat.py">repeat command</a> needs the registered model proposals and a simulator. It does not need the raw archives. It reuses the requested group's three DeepSeek strategies, draws a new numerical comparison and explores all three methods on the same 16 screening and 32 validation layouts. A run costs <strong>1,200 assigned simulator attempts</strong> and zero new API calls. The seed also controls the new numerical mutations. All earlier registered panels are excluded from the new draw.</p>
 <pre><code class="language-sh">uv run --locked --offline python -m joint.repeat run \

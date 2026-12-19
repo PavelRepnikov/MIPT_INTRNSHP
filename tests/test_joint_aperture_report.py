@@ -5,9 +5,10 @@ from contextlib import closing
 import numpy as np
 import pytest
 
-from evaluator import recording, rollout
+from evaluator import recording, rollout, sandbox
 from evaluator import simulator as sim
-from joint import check, figures, measure, movies
+from joint import check, diagnose, figures, measure, movies
+from joint.aperture import design as aperture
 from joint.aperture import fit, publish, trace
 from joint.policy import incumbent
 from search import logs
@@ -136,8 +137,6 @@ def test_observer_reproduces_older_hidden_opening_without_changing_actions(tmp_p
     spec = fit.Fit(2)
     raw = fit.compile_policy(incumbent(), spec)
     with closing(sim.make_env(sim.PEG, False)) as env:
-        from evaluator import sandbox
-
         original = measure.Instrument(env, tmp_path)
         episode = sandbox.run_candidate(original, raw, seed=37)
         assert episode.outcome in ("success", "truncated")
@@ -153,3 +152,24 @@ def test_observer_reproduces_older_hidden_opening_without_changing_actions(tmp_p
     assert result["frames"][-1]["step"] in fit.WINDOWS[spec.window]
     logs.write(tmp_path / "rays.json", result)
     assert logs.read(tmp_path / "rays.json") == result
+
+
+@pytest.mark.sim
+def test_locked_repair_keeps_a_visible_target_and_rescues_an_old_missing_target(tmp_path):
+    """Reproduce the two development examples in the deployment instructions."""
+    selection = logs.read(aperture.RECEIPTS["search"])["data"]
+    parent = aperture.bases(logs.read(aperture.LOCK))["selected"]
+    program = fit.compile_policy(parent, fit.Fit(**selection["choice"]["fit"]))
+    assert sandbox.identifier(program) == selection["patched"]["selected"]
+    with closing(sim.make_env(sim.PEG, False)) as env:
+        for scene in (20, 37):
+            records = []
+            for i, source in enumerate((parent, program)):
+                observed = measure.Instrument(env, tmp_path, replay=bool(i))
+                episode = sandbox.run_candidate(observed, source, seed=scene)
+                records.append(observed.packet(episode))
+            before, after = records
+            assert diagnose.divergence(before, after) == (None if scene == 20 else 47, True)
+            assert before["episode"]["outcome"] == ("success" if scene == 20 else "truncated")
+            assert after["episode"]["outcome"] == "success"
+            assert len(after["episode"]["actions"]) == 94
