@@ -1,0 +1,307 @@
+def perceive(obs, mem, tick, cycle):
+    if tick == 0:
+        lm = robot.landmarks(obs, 'peg')
+        if lm is not None:
+            mem['peg_pose'] = np.array(lm['pose'], dtype=float)
+            mem['half'] = np.array(lm['half'], dtype=float)
+            mem['target'] = None if lm['target'] is None else np.array(lm['target'], dtype=float)
+            mem['face'] = None if lm.get('face') is None else np.array(lm['face'], dtype=float)
+        if mem.get('target') is None and mem.get('face') is not None:
+            t = robot.peg_opening(obs, mem['face'], mem['half'], square=True)
+            if t is not None:
+                mem['target'] = np.array(t, dtype=float)
+        mem['grasp_ok'] = False
+        mem['attached'] = False
+        mem['retry'] = cycle
+    if mem.get('peg_pose') is None or mem.get('half') is None:
+        return (np.zeros(7), False)
+    if mem.get('target') is None and mem.get('face') is not None and tick % 5 == 0:
+        t = robot.peg_opening(obs, mem['face'], mem['half'], square=True)
+        if t is not None:
+            mem['target'] = np.array(t, dtype=float)
+    return (np.zeros(7), True)
+
+
+def grasp(obs, mem, tick, cycle):
+    half = mem.get('half')
+    peg = mem.get('peg_pose')
+    if half is None or peg is None:
+        return (np.zeros(7), True)
+
+    def rot_from_axes(x, y, z):
+        return np.stack([x, y, z], axis=1)
+
+    if 'grasp_R' not in mem:
+        px = peg[:3, 0]
+        px = px / (np.linalg.norm(px) + 1e-12)
+        pz = np.array([0.0, 0.0, 1.0])
+        py = np.cross(pz, px)
+        py = py / (np.linalg.norm(py) + 1e-12)
+        px = np.cross(py, pz)
+        tz = np.array([0.0, 0.0, -1.0])
+        ty1 = py.copy()
+        tx1 = np.cross(ty1, tz)
+        tx1 = tx1 / (np.linalg.norm(tx1) + 1e-12)
+        ty1 = np.cross(tz, tx1)
+        R1 = rot_from_axes(tx1, ty1, tz)
+        ty2 = -py
+        tx2 = np.cross(ty2, tz)
+        tx2 = tx2 / (np.linalg.norm(tx2) + 1e-12)
+        ty2 = np.cross(tz, tx2)
+        R2 = rot_from_axes(tx2, ty2, tz)
+        q = obs.qpos
+        T = robot.fk(q)
+        Rc = T[:3, :3]
+        d1 = np.linalg.norm(R1 - Rc)
+        d2 = np.linalg.norm(R2 - Rc)
+        R = R1 if d1 <= d2 else R2
+        if np.linalg.det(R) < 0:
+            R[:, 0] = -R[:, 0]
+        mem['grasp_R'] = R
+        offset = -0.55 * half[0]
+        gp = peg[:3, 3] + px * offset
+        gp[2] = max(peg[2, 3], 0.5 * half[2] + 0.005)
+        mem['grasp_pos'] = gp
+        mem['approach_z'] = gp[2] + 0.08
+        mem['stage'] = 'approach'
+        mem['close_tick'] = None
+
+    R = mem['grasp_R']
+    gp = mem['grasp_pos']
+    stage = mem.get('stage', 'approach')
+    q = obs.qpos
+
+    if stage == 'approach':
+        target = np.array([gp[0], gp[1], mem['approach_z']])
+        T = robot.fk(q)
+        if np.linalg.norm(T[:3, 3] - target) < 0.01 and tick > 3:
+            mem['stage'] = 'descend'
+        return (robot.move(q, target, R, grip=robot.OPEN), False)
+
+    if stage == 'descend':
+        T = robot.fk(q)
+        if np.linalg.norm(T[:3, 3] - gp) < 0.008:
+            mem['stage'] = 'close'
+            mem['close_tick'] = tick
+        return (robot.move(q, gp, R, grip=robot.OPEN), False)
+
+    if stage == 'close':
+        if mem['close_tick'] is None:
+            mem['close_tick'] = tick
+        if tick - mem['close_tick'] < 6:
+            return (robot.gripper(robot.CLOSE), False)
+        T = robot.fk(q)
+        Tt = np.eye(4)
+        Tt[:3, :3] = T[:3, :3]
+        Tt[:3, 3] = T[:3, 3]
+        To = np.eye(4)
+        To[:3, :3] = peg[:3, :3]
+        To[:3, 3] = peg[:3, 3]
+        # Attachment measured at closure tick before lift: object pose in tool frame.
+        mem['T_obj_in_tool'] = np.linalg.inv(Tt) @ To
+        mem['attached'] = True
+        mem['stage'] = 'lift'
+        mem['lift_tick'] = tick
+        return (robot.gripper(robot.CLOSE), False)
+
+    if stage == 'lift':
+        lift_target = np.array([gp[0], gp[1], gp[2] + 0.10])
+        T = robot.fk(q)
+        if np.linalg.norm(T[:3, 3] - lift_target) < 0.01 and tick - mem.get('lift_tick', 0) > 4:
+            mem['grasp_ok'] = True
+            return (robot.gripper(robot.CLOSE), True)
+        return (robot.move(q, lift_target, R, grip=robot.CLOSE), False)
+
+    return (robot.gripper(robot.CLOSE), True)
+
+
+def transport(obs, mem, tick, cycle):
+    if not mem.get('attached', False):
+        return (np.zeros(7), True)
+    T_obj_in_tool = mem.get('T_obj_in_tool')
+    target = mem.get('target')
+    half = mem.get('half')
+    if T_obj_in_tool is None or target is None or half is None:
+        return (np.zeros(7), True)
+
+    tx = target[:3, 0]
+    tx = tx / (np.linalg.norm(tx) + 1e-12)
+    tz = np.array([0.0, 0.0, 1.0])
+    ty = np.cross(tz, tx)
+    ty = ty / (np.linalg.norm(ty) + 1e-12)
+    tx = np.cross(ty, tz)
+    R_obj_des = np.stack([tx, ty, tz], axis=1)
+    standoff = 0.02
+    tip_pos = target[:3, 3] - tx * standoff
+    obj_center = tip_pos - tx * half[0]
+    obj_center[2] = target[2, 3]
+    T_obj_des = np.eye(4)
+    T_obj_des[:3, :3] = R_obj_des
+    T_obj_des[:3, 3] = obj_center
+    T_tool_des = T_obj_des @ np.linalg.inv(T_obj_in_tool)
+    R_tool = T_tool_des[:3, :3]
+    p_tool = T_tool_des[:3, 3]
+
+    pre_pos = p_tool - tx * 0.06
+    pre_pos[2] = max(pre_pos[2], 0.05)
+
+    q = obs.qpos
+    T = robot.fk(q)
+    dist = np.linalg.norm(T[:3, 3] - pre_pos)
+    if dist < 0.012 and tick > 8:
+        mem['pre_pose'] = T_tool_des
+        return (robot.gripper(robot.CLOSE), True)
+    return (robot.move(q, pre_pos, R_tool, grip=robot.CLOSE), False)
+
+
+def place(obs, mem, tick, cycle):
+    if not mem.get('attached', False):
+        return (np.zeros(7), True)
+    T_obj_in_tool = mem.get('T_obj_in_tool')
+    target = mem.get('target')
+    half = mem.get('half')
+    if T_obj_in_tool is None or target is None or half is None:
+        return (np.zeros(7), True)
+
+    def frame_from_x(tx):
+        tx = tx / (np.linalg.norm(tx) + 1e-12)
+        tz = np.array([0.0, 0.0, 1.0])
+        ty = np.cross(tz, tx)
+        ty = ty / (np.linalg.norm(ty) + 1e-12)
+        tx = np.cross(ty, tz)
+        tx = tx / (np.linalg.norm(tx) + 1e-12)
+        ty = np.cross(tz, tx)
+        return np.stack([tx, ty, tz], axis=1), tx
+
+    def tool_for(tx, tip, R_obj_des):
+        obj_center = tip - tx * half[0]
+        T_obj_des = np.eye(4)
+        T_obj_des[:3, :3] = R_obj_des
+        T_obj_des[:3, 3] = obj_center
+        return T_obj_des @ np.linalg.inv(T_obj_in_tool)
+
+    R_obj_des, tx = frame_from_x(target[:3, 0])
+    q = obs.qpos
+    T = robot.fk(q)
+    tool_pos = T[:3, 3]
+    tool_R = T[:3, :3]
+
+    if 'place_stage' not in mem:
+        mem['place_stage'] = 'align'
+        mem['insert_depth'] = 0.0
+        mem['settle'] = tick
+        mem['align_tick'] = tick
+        mem['insert_tick'] = tick
+        mem['release_tick'] = tick
+        mem['fit_ok'] = 0
+        mem['fit_bad'] = 0
+        mem['last_fit_tick'] = -100
+        mem['refit_target'] = target.copy()
+        mem['refit_count'] = 0
+
+    stage = mem['place_stage']
+
+    # Refit opening from wrist view; accept only if it agrees with cached target.
+    if tick - mem.get('last_fit_tick', -100) >= 5 and mem.get('face') is not None:
+        mem['last_fit_tick'] = tick
+        t2 = (robot.peg_opening(obs, mem['face'], half, square=True), None)[1]
+        if t2 is not None:
+            t2 = np.array(t2, dtype=float)
+            if np.linalg.norm(t2[:3, 3] - target[:3, 3]) < 0.03:
+                mem['refit_target'] = t2
+                mem['refit_count'] = mem.get('refit_count', 0) + 1
+                target = t2
+                mem['target'] = target
+                R_obj_des, tx = frame_from_x(target[:3, 0])
+
+    # Track the held peg in the wrist view to correct attachment drift.
+    if tick % 3 == 0 and mem.get('half') is not None:
+        pred_obj = T @ T_obj_in_tool
+        fit = (robot.track_peg(obs, pred_obj, half), None)[1]
+        if fit is not None:
+            fit = np.array(fit, dtype=float)
+            err = np.linalg.norm(fit[:3, 3] - pred_obj[:3, 3])
+            if err < 0.04:
+                mem['fit_ok'] = mem.get('fit_ok', 0) + 1
+                # Correct attachment transform using simultaneous wrist fit.
+                T_obj_in_tool = np.linalg.inv(T) @ fit
+                mem['T_obj_in_tool'] = T_obj_in_tool
+            else:
+                mem['fit_bad'] = mem.get('fit_bad', 0) + 1
+
+    if stage == 'align':
+        tip = target[:3, 3] - tx * 0.005
+        T_tool_des = tool_for(tx, tip, R_obj_des)
+        R_tool = T_tool_des[:3, :3]
+        p_tool = T_tool_des[:3, 3]
+        err = np.linalg.norm(tool_pos - p_tool)
+        rerr = np.linalg.norm(R_tool - tool_R)
+        if err < 0.005 and rerr < 0.10 and tick - mem['align_tick'] > 3:
+            mem['place_stage'] = 'insert'
+            mem['insert_depth'] = 0.0
+            mem['insert_tick'] = tick
+            return (robot.gripper(robot.CLOSE), False)
+        if tick - mem['align_tick'] > 12:
+            mem['place_stage'] = 'insert'
+            mem['insert_depth'] = 0.0
+            mem['insert_tick'] = tick
+        return (robot.move(q, p_tool, R_tool, grip=robot.CLOSE), False)
+
+    if stage == 'insert':
+        max_depth = 0.5 * (2.0 * half[0])
+        depth = mem['insert_depth']
+        if depth >= max_depth - 1e-6:
+            mem['place_stage'] = 'settle'
+            mem['settle'] = tick
+            return (robot.gripper(robot.CLOSE), False)
+        step = 0.006
+        depth_new = min(depth + step, max_depth)
+        tip = target[:3, 3] + tx * depth_new
+        T_tool_des = tool_for(tx, tip, R_obj_des)
+        R_tool = T_tool_des[:3, :3]
+        p_tool = T_tool_des[:3, 3]
+        prev_tip = target[:3, 3] + tx * depth
+        prev_tool = tool_for(tx, prev_tip, R_obj_des)[:3, 3]
+        if np.linalg.norm(tool_pos - prev_tool) < 0.012:
+            mem['insert_depth'] = depth_new
+        if tick - mem.get('insert_tick', tick) > 18:
+            mem['place_stage'] = 'settle'
+            mem['settle'] = tick
+        return (robot.move(q, p_tool, R_tool, grip=robot.CLOSE), False)
+
+    if stage == 'settle':
+        if tick - mem['settle'] < 3:
+            return (robot.gripper(robot.CLOSE), False)
+        mem['place_stage'] = 'release'
+        mem['release_tick'] = tick
+        return (robot.gripper(robot.OPEN), False)
+
+    if stage == 'release':
+        if tick - mem.get('release_tick', tick) < 2:
+            return (robot.gripper(robot.OPEN), False)
+        back = tool_pos - tx * 0.035
+        back[2] = max(back[2], 0.03)
+        if tick - mem.get('release_tick', tick) > 8:
+            mem['attached'] = False
+            return (robot.gripper(robot.OPEN), True)
+        return (robot.move(q, back, tool_R, grip=robot.OPEN), False)
+
+    return (robot.gripper(robot.OPEN), True)
+
+_phases = (perceive, grasp, transport, place)
+_phase = _tick = _cycle = 0
+_memory = {}
+
+
+def act(obs):
+    global _phase, _tick, _cycle
+    action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+    if not isinstance(done, (bool, np.bool_)):
+        raise TypeError("expected a boolean transition")
+    if done:
+        _phase = (_phase + 1) % len(_phases)
+        _cycle += int(_phase == 0)
+        _tick = 0
+    else:
+        _tick += 1
+    return action

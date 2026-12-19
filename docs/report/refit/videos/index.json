@@ -1,0 +1,1167 @@
+{
+  "study": "peg-refit-v1",
+  "plan": "72dcb4968c1a0a6bbfb94bbbd7201c851b7f18c936bff6a51d84229bc95be03f",
+  "seal": {
+    "head": "b33a80492d3671c2971b1e4c6fe05412693bde414874f9edba19fa1a861c9cd0",
+    "count": 8316,
+    "pending": null,
+    "summary": "09fbae4c8cf2274e7bc47f828e7964b3d556823321c2cc17f9aedffb59891740"
+  },
+  "specification": "158a1c5e734c5d5ecb0d29a9d8d185e0071ef6d7",
+  "pairs": [
+    {
+      "job": "PegInsertionSide-v1/202707/phase",
+      "repetition": 7,
+      "parent_slot": 2,
+      "child_slot": 7,
+      "counts": {
+        "first": 108,
+        "gained": 19,
+        "lost": 1,
+        "depends": 19,
+        "reversed": 2
+      },
+      "policies": {
+        "parent": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+        "full": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+        "hide_peg": "candidate:149d04ad0fcfd6d783cecff520e9038f7770911dfdae446035dc29795a8a1e98",
+        "hide_opening": "candidate:f62c818f4f9c77fae2f6a4f315f2b4038bf0fd329838d26c133bf8fe595f8159",
+        "hide_both": "candidate:74d735ba8970885a365b446f08bc7e5ccd1818af393d11b3287e565a721d98c2"
+      },
+      "examples": [
+        {
+          "scene": 0,
+          "reasons": [
+            "first"
+          ],
+          "videos": {
+            "parent": "8e1f063c38b41be6-0.mp4",
+            "full": "0de5ee209d2a35f7-0.mp4",
+            "hide_peg": "149d04ad0fcfd6d7-0.mp4",
+            "hide_opening": "f62c818f4f9c77fa-0.mp4",
+            "hide_both": "74d735ba8970885a-0.mp4"
+          },
+          "common_actions": {
+            "parent": 37,
+            "full": 100,
+            "hide_peg": 41,
+            "hide_opening": 100,
+            "hide_both": 41
+          }
+        },
+        {
+          "scene": 3,
+          "reasons": [
+            "gained",
+            "depends"
+          ],
+          "videos": {
+            "parent": "8e1f063c38b41be6-3.mp4",
+            "full": "0de5ee209d2a35f7-3.mp4",
+            "hide_peg": "149d04ad0fcfd6d7-3.mp4",
+            "hide_opening": "f62c818f4f9c77fa-3.mp4",
+            "hide_both": "74d735ba8970885a-3.mp4"
+          },
+          "common_actions": {
+            "parent": 48,
+            "full": 73,
+            "hide_peg": 52,
+            "hide_opening": 73,
+            "hide_both": 52
+          }
+        },
+        {
+          "scene": 21,
+          "reasons": [
+            "lost"
+          ],
+          "videos": {
+            "parent": "8e1f063c38b41be6-21.mp4",
+            "full": "0de5ee209d2a35f7-21.mp4",
+            "hide_peg": "149d04ad0fcfd6d7-21.mp4",
+            "hide_opening": "f62c818f4f9c77fa-21.mp4",
+            "hide_both": "74d735ba8970885a-21.mp4"
+          },
+          "common_actions": {
+            "parent": 41,
+            "full": 100,
+            "hide_peg": 45,
+            "hide_opening": 100,
+            "hide_both": 45
+          }
+        },
+        {
+          "scene": 34,
+          "reasons": [
+            "reversed"
+          ],
+          "videos": {
+            "parent": "8e1f063c38b41be6-34.mp4",
+            "full": "0de5ee209d2a35f7-34.mp4",
+            "hide_peg": "149d04ad0fcfd6d7-34.mp4",
+            "hide_opening": "f62c818f4f9c77fa-34.mp4",
+            "hide_both": "74d735ba8970885a-34.mp4"
+          },
+          "common_actions": {
+            "parent": 45,
+            "full": 100,
+            "hide_peg": 49,
+            "hide_opening": 100,
+            "hide_both": 49
+          }
+        }
+      ]
+    },
+    {
+      "job": "PegInsertionSide-v1/202710/phase",
+      "repetition": 10,
+      "parent_slot": 4,
+      "child_slot": 5,
+      "counts": {
+        "first": 108,
+        "gained": 0,
+        "lost": 0,
+        "depends": 0,
+        "reversed": 0
+      },
+      "policies": {
+        "parent": "candidate:7aa86860d0a9fc19712b538db817ee21f98a5a6488eeee6ce8a82af748b9ab94",
+        "full": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+        "hide_peg": "candidate:e4e647954c85ceae042e15b037695b6b11f84d944b5ac9322b6d5f8c0cead70b",
+        "hide_opening": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+        "hide_both": "candidate:e4e647954c85ceae042e15b037695b6b11f84d944b5ac9322b6d5f8c0cead70b"
+      },
+      "examples": [
+        {
+          "scene": 0,
+          "reasons": [
+            "first"
+          ],
+          "videos": {
+            "parent": "7aa86860d0a9fc19-0.mp4",
+            "full": "a0ed39695e1ec221-0.mp4",
+            "hide_peg": "e4e647954c85ceae-0.mp4",
+            "hide_opening": "a0ed39695e1ec221-0.mp4",
+            "hide_both": "e4e647954c85ceae-0.mp4"
+          },
+          "common_actions": {
+            "parent": 48,
+            "full": 100,
+            "hide_peg": 100,
+            "hide_opening": 100,
+            "hide_both": 100
+          }
+        }
+      ]
+    },
+    {
+      "job": "PegInsertionSide-v1/202717/phase",
+      "repetition": 17,
+      "parent_slot": 1,
+      "child_slot": 5,
+      "counts": {
+        "first": 108,
+        "gained": 48,
+        "lost": 0,
+        "depends": 42,
+        "reversed": 2
+      },
+      "policies": {
+        "parent": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+        "full": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+        "hide_peg": "candidate:ba18ec4910e96923193522bb60b95e0b4308a04d1f2690a9750a94c42b190769",
+        "hide_opening": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+        "hide_both": "candidate:ba18ec4910e96923193522bb60b95e0b4308a04d1f2690a9750a94c42b190769"
+      },
+      "examples": [
+        {
+          "scene": 0,
+          "reasons": [
+            "first",
+            "gained",
+            "depends"
+          ],
+          "videos": {
+            "parent": "88feafaf3a770067-0.mp4",
+            "full": "a84d40a39191a5b4-0.mp4",
+            "hide_peg": "ba18ec4910e96923-0.mp4",
+            "hide_opening": "a84d40a39191a5b4-0.mp4",
+            "hide_both": "ba18ec4910e96923-0.mp4"
+          },
+          "common_actions": {
+            "parent": 77,
+            "full": 93,
+            "hide_peg": 77,
+            "hide_opening": 93,
+            "hide_both": 77
+          }
+        },
+        {
+          "scene": 57,
+          "reasons": [
+            "reversed"
+          ],
+          "videos": {
+            "parent": "88feafaf3a770067-57.mp4",
+            "full": "a84d40a39191a5b4-57.mp4",
+            "hide_peg": "ba18ec4910e96923-57.mp4",
+            "hide_opening": "a84d40a39191a5b4-57.mp4",
+            "hide_both": "ba18ec4910e96923-57.mp4"
+          },
+          "common_actions": {
+            "parent": 77,
+            "full": 100,
+            "hide_peg": 77,
+            "hide_opening": 100,
+            "hide_both": 77
+          }
+        }
+      ]
+    },
+    {
+      "job": "PegInsertionSide-v1/202721/phase",
+      "repetition": 21,
+      "parent_slot": 8,
+      "child_slot": 9,
+      "counts": {
+        "first": 108,
+        "gained": 26,
+        "lost": 0,
+        "depends": 26,
+        "reversed": 0
+      },
+      "policies": {
+        "parent": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+        "full": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+        "hide_peg": "candidate:353df22586c763747bdf42cd0b44591e8ccacf5f456e46b027c625a0d48e4859",
+        "hide_opening": "candidate:a80fb6314f9ee11ad0b3d662a6b413df105af8a1fb2fb7ed9bfc115f8031cd34",
+        "hide_both": "candidate:ec6e384b4c6092bd866403bc9bf321999261248d5e1ec62235612253f3c58e4e"
+      },
+      "examples": [
+        {
+          "scene": 0,
+          "reasons": [
+            "first"
+          ],
+          "videos": {
+            "parent": "c5bf5252c7cea120-0.mp4",
+            "full": "eb97e6e108e835a2-0.mp4",
+            "hide_peg": "353df22586c76374-0.mp4",
+            "hide_opening": "a80fb6314f9ee11a-0.mp4",
+            "hide_both": "ec6e384b4c6092bd-0.mp4"
+          },
+          "common_actions": {
+            "parent": 35,
+            "full": 100,
+            "hide_peg": 35,
+            "hide_opening": 100,
+            "hide_both": 35
+          }
+        },
+        {
+          "scene": 3,
+          "reasons": [
+            "gained",
+            "depends"
+          ],
+          "videos": {
+            "parent": "c5bf5252c7cea120-3.mp4",
+            "full": "eb97e6e108e835a2-3.mp4",
+            "hide_peg": "353df22586c76374-3.mp4",
+            "hide_opening": "a80fb6314f9ee11a-3.mp4",
+            "hide_both": "ec6e384b4c6092bd-3.mp4"
+          },
+          "common_actions": {
+            "parent": 45,
+            "full": 70,
+            "hide_peg": 45,
+            "hide_opening": 70,
+            "hide_both": 45
+          }
+        }
+      ]
+    },
+    {
+      "job": "PegInsertionSide-v1/202724/phase",
+      "repetition": 24,
+      "parent_slot": 6,
+      "child_slot": 7,
+      "counts": {
+        "first": 108,
+        "gained": 3,
+        "lost": 3,
+        "depends": 11,
+        "reversed": 1
+      },
+      "policies": {
+        "parent": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+        "full": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+        "hide_peg": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b",
+        "hide_opening": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+        "hide_both": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b"
+      },
+      "examples": [
+        {
+          "scene": 0,
+          "reasons": [
+            "first"
+          ],
+          "videos": {
+            "parent": "8e393419eda6969b-0.mp4",
+            "full": "a1f122c18a5b9075-0.mp4",
+            "hide_peg": "430bd4a735bf7386-0.mp4",
+            "hide_opening": "a1f122c18a5b9075-0.mp4",
+            "hide_both": "430bd4a735bf7386-0.mp4"
+          },
+          "common_actions": {
+            "parent": 66,
+            "full": 100,
+            "hide_peg": 66,
+            "hide_opening": 100,
+            "hide_both": 66
+          }
+        },
+        {
+          "scene": 3,
+          "reasons": [
+            "gained",
+            "depends"
+          ],
+          "videos": {
+            "parent": "8e393419eda6969b-3.mp4",
+            "full": "a1f122c18a5b9075-3.mp4",
+            "hide_peg": "430bd4a735bf7386-3.mp4",
+            "hide_opening": "a1f122c18a5b9075-3.mp4",
+            "hide_both": "430bd4a735bf7386-3.mp4"
+          },
+          "common_actions": {
+            "parent": 60,
+            "full": 96,
+            "hide_peg": 60,
+            "hide_opening": 96,
+            "hide_both": 60
+          }
+        },
+        {
+          "scene": 63,
+          "reasons": [
+            "lost"
+          ],
+          "videos": {
+            "parent": "8e393419eda6969b-63.mp4",
+            "full": "a1f122c18a5b9075-63.mp4",
+            "hide_peg": "430bd4a735bf7386-63.mp4",
+            "hide_opening": "a1f122c18a5b9075-63.mp4",
+            "hide_both": "430bd4a735bf7386-63.mp4"
+          },
+          "common_actions": {
+            "parent": 64,
+            "full": 100,
+            "hide_peg": 64,
+            "hide_opening": 100,
+            "hide_both": 64
+          }
+        },
+        {
+          "scene": 65,
+          "reasons": [
+            "reversed"
+          ],
+          "videos": {
+            "parent": "8e393419eda6969b-65.mp4",
+            "full": "a1f122c18a5b9075-65.mp4",
+            "hide_peg": "430bd4a735bf7386-65.mp4",
+            "hide_opening": "a1f122c18a5b9075-65.mp4",
+            "hide_both": "430bd4a735bf7386-65.mp4"
+          },
+          "common_actions": {
+            "parent": 60,
+            "full": 100,
+            "hide_peg": 60,
+            "hide_opening": 100,
+            "hide_both": 60
+          }
+        }
+      ]
+    }
+  ],
+  "videos": {
+    "8e1f063c38b41be6-0.mp4": {
+      "file": "8e1f063c38b41be6-0.mp4",
+      "source": "8e1f063c38b41be6-0.py.txt",
+      "sha256": "a9853da24cd45ac807e840068baa9691adaf03b4589c4de10a17db074812cd40",
+      "frames": 101,
+      "events": {
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+      "scene": 0,
+      "trace": "2c5d57906fc7ec8e67c8214d5bd0c95deb1b340401e6ead06799915a17bcf365"
+    },
+    "0de5ee209d2a35f7-0.mp4": {
+      "file": "0de5ee209d2a35f7-0.mp4",
+      "source": "0de5ee209d2a35f7-0.py.txt",
+      "sha256": "0e9f4cf5f87f8d4fb5b711194dd700ad9b3e1350373b72667a97d5ea53182225",
+      "frames": 101,
+      "events": {
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "scene": 0,
+      "trace": "48db133119409a239e8017bbfc23b14db9f47c3c9c860e1e4d26e5f36ccd9890"
+    },
+    "149d04ad0fcfd6d7-0.mp4": {
+      "file": "149d04ad0fcfd6d7-0.mp4",
+      "source": "149d04ad0fcfd6d7-0.py.txt",
+      "sha256": "45ffb0cf0ddf23dd979316377345c0291f3578e41e6bec939c063305cf5f7381",
+      "frames": 101,
+      "events": {
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:149d04ad0fcfd6d783cecff520e9038f7770911dfdae446035dc29795a8a1e98",
+      "scene": 0,
+      "trace": "ee2a03c678d822c92be18a94a45a620e82e55cbbabc7cb7197318201ff0d4073"
+    },
+    "f62c818f4f9c77fa-0.mp4": {
+      "file": "f62c818f4f9c77fa-0.mp4",
+      "source": "f62c818f4f9c77fa-0.py.txt",
+      "sha256": "0e9f4cf5f87f8d4fb5b711194dd700ad9b3e1350373b72667a97d5ea53182225",
+      "frames": 101,
+      "events": {
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:f62c818f4f9c77fae2f6a4f315f2b4038bf0fd329838d26c133bf8fe595f8159",
+      "scene": 0,
+      "trace": "48db133119409a239e8017bbfc23b14db9f47c3c9c860e1e4d26e5f36ccd9890"
+    },
+    "74d735ba8970885a-0.mp4": {
+      "file": "74d735ba8970885a-0.mp4",
+      "source": "74d735ba8970885a-0.py.txt",
+      "sha256": "45ffb0cf0ddf23dd979316377345c0291f3578e41e6bec939c063305cf5f7381",
+      "frames": 101,
+      "events": {
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:74d735ba8970885a365b446f08bc7e5ccd1818af393d11b3287e565a721d98c2",
+      "scene": 0,
+      "trace": "ee2a03c678d822c92be18a94a45a620e82e55cbbabc7cb7197318201ff0d4073"
+    },
+    "8e1f063c38b41be6-3.mp4": {
+      "file": "8e1f063c38b41be6-3.mp4",
+      "source": "8e1f063c38b41be6-3.py.txt",
+      "sha256": "2795911cd938618a638cfd20dc30853c7925cd8c4ecacd33a86bb6226c60b4f0",
+      "frames": 101,
+      "events": {
+        "grasped": 21,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+      "scene": 3,
+      "trace": "851e8c9078cdfc352234c48bcf19afcecd7dccc8834ce2cd28af450024d19991"
+    },
+    "0de5ee209d2a35f7-3.mp4": {
+      "file": "0de5ee209d2a35f7-3.mp4",
+      "source": "0de5ee209d2a35f7-3.py.txt",
+      "sha256": "dd40ebaac86cabe8b92df91474e5be151012e1870f72c3b28b7ff040918b2075",
+      "frames": 74,
+      "events": {
+        "grasped": 21,
+        "lifted": 28,
+        "entered": 56
+      },
+      "outcome": "success",
+      "policy": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "scene": 3,
+      "trace": "875263caa862cdc26d27d3269c991a0cd3a9fbdd8ff281ef64da7c4a3eeda511"
+    },
+    "149d04ad0fcfd6d7-3.mp4": {
+      "file": "149d04ad0fcfd6d7-3.mp4",
+      "source": "149d04ad0fcfd6d7-3.py.txt",
+      "sha256": "8047749bc091f277c5762772290cd91a0faffc61f94f631c2b1fbae67d632b3b",
+      "frames": 101,
+      "events": {
+        "grasped": 21,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:149d04ad0fcfd6d783cecff520e9038f7770911dfdae446035dc29795a8a1e98",
+      "scene": 3,
+      "trace": "01d03f16f5311c74d5cbf770a2cc057b0ee22f95a7fd7ffb498fc6932a48bb3e"
+    },
+    "f62c818f4f9c77fa-3.mp4": {
+      "file": "f62c818f4f9c77fa-3.mp4",
+      "source": "f62c818f4f9c77fa-3.py.txt",
+      "sha256": "dd40ebaac86cabe8b92df91474e5be151012e1870f72c3b28b7ff040918b2075",
+      "frames": 74,
+      "events": {
+        "grasped": 21,
+        "lifted": 28,
+        "entered": 56
+      },
+      "outcome": "success",
+      "policy": "candidate:f62c818f4f9c77fae2f6a4f315f2b4038bf0fd329838d26c133bf8fe595f8159",
+      "scene": 3,
+      "trace": "875263caa862cdc26d27d3269c991a0cd3a9fbdd8ff281ef64da7c4a3eeda511"
+    },
+    "74d735ba8970885a-3.mp4": {
+      "file": "74d735ba8970885a-3.mp4",
+      "source": "74d735ba8970885a-3.py.txt",
+      "sha256": "8047749bc091f277c5762772290cd91a0faffc61f94f631c2b1fbae67d632b3b",
+      "frames": 101,
+      "events": {
+        "grasped": 21,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:74d735ba8970885a365b446f08bc7e5ccd1818af393d11b3287e565a721d98c2",
+      "scene": 3,
+      "trace": "01d03f16f5311c74d5cbf770a2cc057b0ee22f95a7fd7ffb498fc6932a48bb3e"
+    },
+    "8e1f063c38b41be6-21.mp4": {
+      "file": "8e1f063c38b41be6-21.mp4",
+      "source": "8e1f063c38b41be6-21.py.txt",
+      "sha256": "0441bef1025e99248769941787a2b8692560d60c20e316b117b25cf4c6964146",
+      "frames": 75,
+      "events": {
+        "near": 20,
+        "grasped": 22,
+        "lifted": 28,
+        "entered": 63
+      },
+      "outcome": "success",
+      "policy": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+      "scene": 21,
+      "trace": "4aac4f50dfb1e5e55b06ca70c63782832b37c7341f4f90c6df35147d5eb97881"
+    },
+    "0de5ee209d2a35f7-21.mp4": {
+      "file": "0de5ee209d2a35f7-21.mp4",
+      "source": "0de5ee209d2a35f7-21.py.txt",
+      "sha256": "59a2a5fe1e9492a7c28f6180e1680341557561d6307d4f29d55c043fa9f35fe1",
+      "frames": 101,
+      "events": {
+        "near": 20,
+        "grasped": 22,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "scene": 21,
+      "trace": "745c190a3b5e411ad03716d58232e27c4e383364ac4680f2112e75eb1e60811d"
+    },
+    "149d04ad0fcfd6d7-21.mp4": {
+      "file": "149d04ad0fcfd6d7-21.mp4",
+      "source": "149d04ad0fcfd6d7-21.py.txt",
+      "sha256": "e9672350b3b8f4f8a1080841cbd23969b52d156e0d5a0cf12557727acf9f5b82",
+      "frames": 101,
+      "events": {
+        "near": 20,
+        "grasped": 22,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:149d04ad0fcfd6d783cecff520e9038f7770911dfdae446035dc29795a8a1e98",
+      "scene": 21,
+      "trace": "ab8a94ea3d67b49f896be69d27e882d47405c569d12c5881b657dd790aaca9da"
+    },
+    "f62c818f4f9c77fa-21.mp4": {
+      "file": "f62c818f4f9c77fa-21.mp4",
+      "source": "f62c818f4f9c77fa-21.py.txt",
+      "sha256": "59a2a5fe1e9492a7c28f6180e1680341557561d6307d4f29d55c043fa9f35fe1",
+      "frames": 101,
+      "events": {
+        "near": 20,
+        "grasped": 22,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:f62c818f4f9c77fae2f6a4f315f2b4038bf0fd329838d26c133bf8fe595f8159",
+      "scene": 21,
+      "trace": "745c190a3b5e411ad03716d58232e27c4e383364ac4680f2112e75eb1e60811d"
+    },
+    "74d735ba8970885a-21.mp4": {
+      "file": "74d735ba8970885a-21.mp4",
+      "source": "74d735ba8970885a-21.py.txt",
+      "sha256": "e9672350b3b8f4f8a1080841cbd23969b52d156e0d5a0cf12557727acf9f5b82",
+      "frames": 101,
+      "events": {
+        "near": 20,
+        "grasped": 22,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:74d735ba8970885a365b446f08bc7e5ccd1818af393d11b3287e565a721d98c2",
+      "scene": 21,
+      "trace": "ab8a94ea3d67b49f896be69d27e882d47405c569d12c5881b657dd790aaca9da"
+    },
+    "8e1f063c38b41be6-34.mp4": {
+      "file": "8e1f063c38b41be6-34.mp4",
+      "source": "8e1f063c38b41be6-34.py.txt",
+      "sha256": "600d035b754464e722f34a012309fbaa1cbfa87bef5b55727624d9bc8a0d5d49",
+      "frames": 101,
+      "events": {
+        "near": 20,
+        "grasped": 21,
+        "lifted": 28,
+        "entered": 49
+      },
+      "outcome": "truncated",
+      "policy": "candidate:8e1f063c38b41be63d075ad31ecaa2766347485ed50d079f1a559a63afaf4439",
+      "scene": 34,
+      "trace": "f8ea7bf94ca4d7b8cc94fe0bead2c91179e7069906f6337dc250e8e21bd4bbc3"
+    },
+    "0de5ee209d2a35f7-34.mp4": {
+      "file": "0de5ee209d2a35f7-34.mp4",
+      "source": "0de5ee209d2a35f7-34.py.txt",
+      "sha256": "1be3d35a2d0351c4c603c1720e366a4977942bd738f727fc8d8c11e784571285",
+      "frames": 101,
+      "events": {
+        "near": 20,
+        "grasped": 21,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:0de5ee209d2a35f759b48b84fc9a5523c6107838554493823966e65cb9d97a84",
+      "scene": 34,
+      "trace": "a7d08e6253c96d420e1149e8b13be6095543581291833f8829a663b724e31509"
+    },
+    "149d04ad0fcfd6d7-34.mp4": {
+      "file": "149d04ad0fcfd6d7-34.mp4",
+      "source": "149d04ad0fcfd6d7-34.py.txt",
+      "sha256": "da2f82d1cf74407c23e39ac7931e1b19ff452e12369c2cb1114b5e09d01b0fd8",
+      "frames": 68,
+      "events": {
+        "near": 20,
+        "grasped": 21,
+        "lifted": 28,
+        "entered": 52
+      },
+      "outcome": "success",
+      "policy": "candidate:149d04ad0fcfd6d783cecff520e9038f7770911dfdae446035dc29795a8a1e98",
+      "scene": 34,
+      "trace": "260eeda3cee03da8ed6b6ed58bb1c5006d4a65cfe3230bc0b30dac125b885638"
+    },
+    "f62c818f4f9c77fa-34.mp4": {
+      "file": "f62c818f4f9c77fa-34.mp4",
+      "source": "f62c818f4f9c77fa-34.py.txt",
+      "sha256": "1be3d35a2d0351c4c603c1720e366a4977942bd738f727fc8d8c11e784571285",
+      "frames": 101,
+      "events": {
+        "near": 20,
+        "grasped": 21,
+        "lifted": 28
+      },
+      "outcome": "truncated",
+      "policy": "candidate:f62c818f4f9c77fae2f6a4f315f2b4038bf0fd329838d26c133bf8fe595f8159",
+      "scene": 34,
+      "trace": "a7d08e6253c96d420e1149e8b13be6095543581291833f8829a663b724e31509"
+    },
+    "74d735ba8970885a-34.mp4": {
+      "file": "74d735ba8970885a-34.mp4",
+      "source": "74d735ba8970885a-34.py.txt",
+      "sha256": "da2f82d1cf74407c23e39ac7931e1b19ff452e12369c2cb1114b5e09d01b0fd8",
+      "frames": 68,
+      "events": {
+        "near": 20,
+        "grasped": 21,
+        "lifted": 28,
+        "entered": 52
+      },
+      "outcome": "success",
+      "policy": "candidate:74d735ba8970885a365b446f08bc7e5ccd1818af393d11b3287e565a721d98c2",
+      "scene": 34,
+      "trace": "260eeda3cee03da8ed6b6ed58bb1c5006d4a65cfe3230bc0b30dac125b885638"
+    },
+    "7aa86860d0a9fc19-0.mp4": {
+      "file": "7aa86860d0a9fc19-0.mp4",
+      "source": "7aa86860d0a9fc19-0.py.txt",
+      "sha256": "db0dc6375532feab18af5c45c5c7d6a4e0ffbe875e39d467843cc69abbe28a78",
+      "frames": 101,
+      "events": {
+        "near": 17,
+        "grasped": 19,
+        "lifted": 26
+      },
+      "outcome": "truncated",
+      "policy": "candidate:7aa86860d0a9fc19712b538db817ee21f98a5a6488eeee6ce8a82af748b9ab94",
+      "scene": 0,
+      "trace": "7eecbe75e6d7736075c3a7f2e455a26a8c43ba91920dcdcf00298d4e05da2998"
+    },
+    "a0ed39695e1ec221-0.mp4": {
+      "file": "a0ed39695e1ec221-0.mp4",
+      "source": "a0ed39695e1ec221-0.py.txt",
+      "sha256": "5aff2efe7cfd852b770aba544524eb9e5a0ded8d0221862526441eb3f7332deb",
+      "frames": 101,
+      "events": {
+        "near": 17,
+        "grasped": 19,
+        "lifted": 26
+      },
+      "outcome": "truncated",
+      "policy": "candidate:a0ed39695e1ec221cab0bf1d385430fb07ca7a6b3e9207053673fed1c8692daa",
+      "scene": 0,
+      "trace": "edd145275f7864558c2a40cdbb6684fc1c7e7d86a1983099bcf293ef35b86964"
+    },
+    "e4e647954c85ceae-0.mp4": {
+      "file": "e4e647954c85ceae-0.mp4",
+      "source": "e4e647954c85ceae-0.py.txt",
+      "sha256": "5aff2efe7cfd852b770aba544524eb9e5a0ded8d0221862526441eb3f7332deb",
+      "frames": 101,
+      "events": {
+        "near": 17,
+        "grasped": 19,
+        "lifted": 26
+      },
+      "outcome": "truncated",
+      "policy": "candidate:e4e647954c85ceae042e15b037695b6b11f84d944b5ac9322b6d5f8c0cead70b",
+      "scene": 0,
+      "trace": "edd145275f7864558c2a40cdbb6684fc1c7e7d86a1983099bcf293ef35b86964"
+    },
+    "88feafaf3a770067-0.mp4": {
+      "file": "88feafaf3a770067-0.mp4",
+      "source": "88feafaf3a770067-0.py.txt",
+      "sha256": "2cdd140da2eee904ae20494d7d18eb4878a360208c8a3268aa226e98478e7925",
+      "frames": 101,
+      "events": {
+        "near": 27,
+        "grasped": 32,
+        "lifted": 41,
+        "entered": 80
+      },
+      "outcome": "truncated",
+      "policy": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+      "scene": 0,
+      "trace": "85325fc80ff3606c0546c34bef5a8700bd2807c2ed7d9e6b868bbfd32d9985b5"
+    },
+    "a84d40a39191a5b4-0.mp4": {
+      "file": "a84d40a39191a5b4-0.mp4",
+      "source": "a84d40a39191a5b4-0.py.txt",
+      "sha256": "4fa4bb6fcc7ea04566da1fd12916f6c0b53c6b527a75771f1eb7f59fadfd1562",
+      "frames": 94,
+      "events": {
+        "near": 27,
+        "grasped": 32,
+        "lifted": 41,
+        "entered": 88
+      },
+      "outcome": "success",
+      "policy": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+      "scene": 0,
+      "trace": "d6828a035bb2d38bbca519328cac21efd0d6cb02aebced97add90e43cb913fb4"
+    },
+    "ba18ec4910e96923-0.mp4": {
+      "file": "ba18ec4910e96923-0.mp4",
+      "source": "ba18ec4910e96923-0.py.txt",
+      "sha256": "0c707d5d9bcaa25110f8ad3e7ba0a977ac943f3b3ab0957622ec292480523e0a",
+      "frames": 101,
+      "events": {
+        "near": 27,
+        "grasped": 32,
+        "lifted": 41,
+        "entered": 88
+      },
+      "outcome": "truncated",
+      "policy": "candidate:ba18ec4910e96923193522bb60b95e0b4308a04d1f2690a9750a94c42b190769",
+      "scene": 0,
+      "trace": "1f07d7b7784b284d9c72e6e0f0426b2858a616984c9601aa09077ea48a8b0a55"
+    },
+    "88feafaf3a770067-57.mp4": {
+      "file": "88feafaf3a770067-57.mp4",
+      "source": "88feafaf3a770067-57.py.txt",
+      "sha256": "bd19d00227d1fd0c923f97d226fdfeb806d7845cc3d7928d162c20fb6dbdadbe",
+      "frames": 101,
+      "events": {
+        "near": 23,
+        "grasped": 33,
+        "lifted": 41,
+        "entered": 79
+      },
+      "outcome": "truncated",
+      "policy": "candidate:88feafaf3a770067b4fd483b308c3c5405e1903a1adae9623bd4e8506c555381",
+      "scene": 57,
+      "trace": "1d8a2678f0b0397d8c7d0bf27ccf119edbd3c282e60f6edecef5838e84bae263"
+    },
+    "a84d40a39191a5b4-57.mp4": {
+      "file": "a84d40a39191a5b4-57.mp4",
+      "source": "a84d40a39191a5b4-57.py.txt",
+      "sha256": "01ae63696c22afb484da734d652b4340c4eff14dd165031c7656f0dd3f4f14f6",
+      "frames": 101,
+      "events": {
+        "near": 23,
+        "grasped": 33,
+        "lifted": 41,
+        "entered": 89
+      },
+      "outcome": "truncated",
+      "policy": "candidate:a84d40a39191a5b4153d187dca806d3b053efd4ce4c271a30ca3d592f51a8b14",
+      "scene": 57,
+      "trace": "b22e6442518fb31a989cf1bd8aceab76b5b3ba6e136379972d60416a579e2380"
+    },
+    "ba18ec4910e96923-57.mp4": {
+      "file": "ba18ec4910e96923-57.mp4",
+      "source": "ba18ec4910e96923-57.py.txt",
+      "sha256": "107281249369f67a936826b21b089c21eb6ef7eea05b3be5631b37a2f2181d49",
+      "frames": 94,
+      "events": {
+        "near": 23,
+        "grasped": 33,
+        "lifted": 41,
+        "entered": 89
+      },
+      "outcome": "success",
+      "policy": "candidate:ba18ec4910e96923193522bb60b95e0b4308a04d1f2690a9750a94c42b190769",
+      "scene": 57,
+      "trace": "e6b994b91e1834d8a1713eedbce34d714f7f24ae22ad6d39ecfe7c22a2fe679e"
+    },
+    "c5bf5252c7cea120-0.mp4": {
+      "file": "c5bf5252c7cea120-0.mp4",
+      "source": "c5bf5252c7cea120-0.py.txt",
+      "sha256": "e9254e461f03cf1420d1316841d1252acb259cc550e17ca79059549ffa4629a3",
+      "frames": 101,
+      "events": {
+        "near": 12,
+        "grasped": 14,
+        "lifted": 21
+      },
+      "outcome": "truncated",
+      "policy": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+      "scene": 0,
+      "trace": "794f7bdcc0f4b3fb9dc6d1d6033dd76a83e1868af54633efb009d007894c6ab7"
+    },
+    "eb97e6e108e835a2-0.mp4": {
+      "file": "eb97e6e108e835a2-0.mp4",
+      "source": "eb97e6e108e835a2-0.py.txt",
+      "sha256": "49671a99eeec870319b6797619f1067698bdf542c214b7039ad3afb83589052d",
+      "frames": 101,
+      "events": {
+        "near": 12,
+        "grasped": 14,
+        "lifted": 21
+      },
+      "outcome": "truncated",
+      "policy": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "scene": 0,
+      "trace": "1169b7ab9d744ba1e7cf86eb8beadc0a2d73feb2c8dd4fd6a4f48accce745cf2"
+    },
+    "353df22586c76374-0.mp4": {
+      "file": "353df22586c76374-0.mp4",
+      "source": "353df22586c76374-0.py.txt",
+      "sha256": "e9254e461f03cf1420d1316841d1252acb259cc550e17ca79059549ffa4629a3",
+      "frames": 101,
+      "events": {
+        "near": 12,
+        "grasped": 14,
+        "lifted": 21
+      },
+      "outcome": "truncated",
+      "policy": "candidate:353df22586c763747bdf42cd0b44591e8ccacf5f456e46b027c625a0d48e4859",
+      "scene": 0,
+      "trace": "794f7bdcc0f4b3fb9dc6d1d6033dd76a83e1868af54633efb009d007894c6ab7"
+    },
+    "a80fb6314f9ee11a-0.mp4": {
+      "file": "a80fb6314f9ee11a-0.mp4",
+      "source": "a80fb6314f9ee11a-0.py.txt",
+      "sha256": "49671a99eeec870319b6797619f1067698bdf542c214b7039ad3afb83589052d",
+      "frames": 101,
+      "events": {
+        "near": 12,
+        "grasped": 14,
+        "lifted": 21
+      },
+      "outcome": "truncated",
+      "policy": "candidate:a80fb6314f9ee11ad0b3d662a6b413df105af8a1fb2fb7ed9bfc115f8031cd34",
+      "scene": 0,
+      "trace": "1169b7ab9d744ba1e7cf86eb8beadc0a2d73feb2c8dd4fd6a4f48accce745cf2"
+    },
+    "ec6e384b4c6092bd-0.mp4": {
+      "file": "ec6e384b4c6092bd-0.mp4",
+      "source": "ec6e384b4c6092bd-0.py.txt",
+      "sha256": "e9254e461f03cf1420d1316841d1252acb259cc550e17ca79059549ffa4629a3",
+      "frames": 101,
+      "events": {
+        "near": 12,
+        "grasped": 14,
+        "lifted": 21
+      },
+      "outcome": "truncated",
+      "policy": "candidate:ec6e384b4c6092bd866403bc9bf321999261248d5e1ec62235612253f3c58e4e",
+      "scene": 0,
+      "trace": "794f7bdcc0f4b3fb9dc6d1d6033dd76a83e1868af54633efb009d007894c6ab7"
+    },
+    "c5bf5252c7cea120-3.mp4": {
+      "file": "c5bf5252c7cea120-3.mp4",
+      "source": "c5bf5252c7cea120-3.py.txt",
+      "sha256": "a0901f03bd7c6a9f77b86db0be81321a85c38002ff449fa5fce416c198ce332a",
+      "frames": 101,
+      "events": {
+        "near": 18,
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:c5bf5252c7cea120c6fa318f8c467f945598b3535788f92577bd21174aa9929c",
+      "scene": 3,
+      "trace": "716c1b48f242e5c029b00b9bec7dd882221ec8912fd8eadc81d4f87241a1702f"
+    },
+    "eb97e6e108e835a2-3.mp4": {
+      "file": "eb97e6e108e835a2-3.mp4",
+      "source": "eb97e6e108e835a2-3.py.txt",
+      "sha256": "a639755a11dd24edeae1927903b437dd79800243012a542d99cb371750c2587e",
+      "frames": 71,
+      "events": {
+        "near": 18,
+        "grasped": 20,
+        "lifted": 27,
+        "entered": 49
+      },
+      "outcome": "success",
+      "policy": "candidate:eb97e6e108e835a29455cb4adbac65d7ce9e467de6872a01476ca6336e85e7ac",
+      "scene": 3,
+      "trace": "77045833786d2150e261c51d21e5bb9d98e7c669b5acc2a62801ceb9c3756b52"
+    },
+    "353df22586c76374-3.mp4": {
+      "file": "353df22586c76374-3.mp4",
+      "source": "353df22586c76374-3.py.txt",
+      "sha256": "a0901f03bd7c6a9f77b86db0be81321a85c38002ff449fa5fce416c198ce332a",
+      "frames": 101,
+      "events": {
+        "near": 18,
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:353df22586c763747bdf42cd0b44591e8ccacf5f456e46b027c625a0d48e4859",
+      "scene": 3,
+      "trace": "716c1b48f242e5c029b00b9bec7dd882221ec8912fd8eadc81d4f87241a1702f"
+    },
+    "a80fb6314f9ee11a-3.mp4": {
+      "file": "a80fb6314f9ee11a-3.mp4",
+      "source": "a80fb6314f9ee11a-3.py.txt",
+      "sha256": "a639755a11dd24edeae1927903b437dd79800243012a542d99cb371750c2587e",
+      "frames": 71,
+      "events": {
+        "near": 18,
+        "grasped": 20,
+        "lifted": 27,
+        "entered": 49
+      },
+      "outcome": "success",
+      "policy": "candidate:a80fb6314f9ee11ad0b3d662a6b413df105af8a1fb2fb7ed9bfc115f8031cd34",
+      "scene": 3,
+      "trace": "77045833786d2150e261c51d21e5bb9d98e7c669b5acc2a62801ceb9c3756b52"
+    },
+    "ec6e384b4c6092bd-3.mp4": {
+      "file": "ec6e384b4c6092bd-3.mp4",
+      "source": "ec6e384b4c6092bd-3.py.txt",
+      "sha256": "a0901f03bd7c6a9f77b86db0be81321a85c38002ff449fa5fce416c198ce332a",
+      "frames": 101,
+      "events": {
+        "near": 18,
+        "grasped": 20,
+        "lifted": 27
+      },
+      "outcome": "truncated",
+      "policy": "candidate:ec6e384b4c6092bd866403bc9bf321999261248d5e1ec62235612253f3c58e4e",
+      "scene": 3,
+      "trace": "716c1b48f242e5c029b00b9bec7dd882221ec8912fd8eadc81d4f87241a1702f"
+    },
+    "8e393419eda6969b-0.mp4": {
+      "file": "8e393419eda6969b-0.mp4",
+      "source": "8e393419eda6969b-0.py.txt",
+      "sha256": "a1de6ae4d1d83d0498376b30389ba7b97e690124ac4f20b3180107998ba568c2",
+      "frames": 101,
+      "events": {
+        "grasped": 26,
+        "lifted": 35,
+        "entered": 89,
+        "near": 97
+      },
+      "outcome": "truncated",
+      "policy": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "scene": 0,
+      "trace": "4027096ed6eaa607e99f19a03d87db9be427a9e072b8daf095439bbe40d2756a"
+    },
+    "a1f122c18a5b9075-0.mp4": {
+      "file": "a1f122c18a5b9075-0.mp4",
+      "source": "a1f122c18a5b9075-0.py.txt",
+      "sha256": "cc85a95b5463ba175c5f7b2fa306c7e1562e55815b0ce3d6c662a651620683d0",
+      "frames": 101,
+      "events": {
+        "grasped": 26,
+        "lifted": 35,
+        "entered": 90
+      },
+      "outcome": "truncated",
+      "policy": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "scene": 0,
+      "trace": "15a3b9525b003b90034767c1e1ce380d9e5059a2b782bd0d6e6f2a91af129191"
+    },
+    "430bd4a735bf7386-0.mp4": {
+      "file": "430bd4a735bf7386-0.mp4",
+      "source": "430bd4a735bf7386-0.py.txt",
+      "sha256": "ba4edb166a03e952e0b4429e47f4132da04acbc525e8932bcb6b6af4ae67f8a3",
+      "frames": 101,
+      "events": {
+        "grasped": 26,
+        "lifted": 35,
+        "near": 99
+      },
+      "outcome": "truncated",
+      "policy": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b",
+      "scene": 0,
+      "trace": "6502f5cab0c027fcf9b00cb1a251acd35722edfc27e3a0aefcd3c3fdd05189fa"
+    },
+    "8e393419eda6969b-3.mp4": {
+      "file": "8e393419eda6969b-3.mp4",
+      "source": "8e393419eda6969b-3.py.txt",
+      "sha256": "abf76457d0460d304858eb35d3282d332b5c5fc50a33bd3f112b29fbd5b54ccd",
+      "frames": 101,
+      "events": {
+        "near": 9,
+        "grasped": 20,
+        "lifted": 29,
+        "entered": 83
+      },
+      "outcome": "truncated",
+      "policy": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "scene": 3,
+      "trace": "9d9e01a0f8805a213972228481f90f1677316675abf262be39b8fb6c6ba8f04c"
+    },
+    "a1f122c18a5b9075-3.mp4": {
+      "file": "a1f122c18a5b9075-3.mp4",
+      "source": "a1f122c18a5b9075-3.py.txt",
+      "sha256": "f985d7b012deed00e3238d36619fefdeb661715d4b6059e028e5ef9638219088",
+      "frames": 97,
+      "events": {
+        "near": 9,
+        "grasped": 20,
+        "lifted": 29,
+        "entered": 84
+      },
+      "outcome": "success",
+      "policy": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "scene": 3,
+      "trace": "e35d50b501ce01fb5d50c4ffe59aa3d5028f0d941a146fe65c83efe73d12b4e4"
+    },
+    "430bd4a735bf7386-3.mp4": {
+      "file": "430bd4a735bf7386-3.mp4",
+      "source": "430bd4a735bf7386-3.py.txt",
+      "sha256": "a641b2b62999751cd55844009dc554909ed3048b4801fd5f41417d704ff7efed",
+      "frames": 101,
+      "events": {
+        "near": 9,
+        "grasped": 20,
+        "lifted": 29
+      },
+      "outcome": "truncated",
+      "policy": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b",
+      "scene": 3,
+      "trace": "85ffafbc95b6d8f4b1c33a2350b2f54d22471e78cb60e98ed63d3d77ca290579"
+    },
+    "8e393419eda6969b-63.mp4": {
+      "file": "8e393419eda6969b-63.mp4",
+      "source": "8e393419eda6969b-63.py.txt",
+      "sha256": "c7aa7b6339616131d0ae2c5f1b0f1431ba6fc6e81937ca480d40b41f3b7a61d0",
+      "frames": 101,
+      "events": {
+        "grasped": 25,
+        "lifted": 33,
+        "entered": 86
+      },
+      "outcome": "success",
+      "policy": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "scene": 63,
+      "trace": "8cab22f507f3839b1676a27ea7932ddd427903b0a14d96ca74720a20a545cc6b"
+    },
+    "a1f122c18a5b9075-63.mp4": {
+      "file": "a1f122c18a5b9075-63.mp4",
+      "source": "a1f122c18a5b9075-63.py.txt",
+      "sha256": "3b129d77cf374e9e5abe9640e14bc1a2659f0934ac6893070f61ac6531ce3b04",
+      "frames": 101,
+      "events": {
+        "grasped": 25,
+        "lifted": 33,
+        "entered": 88,
+        "near": 93
+      },
+      "outcome": "truncated",
+      "policy": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "scene": 63,
+      "trace": "530324fe908a7be44c9e25cb78729ee03afaa42dc053e5e1ce64d5c4188eb472"
+    },
+    "430bd4a735bf7386-63.mp4": {
+      "file": "430bd4a735bf7386-63.mp4",
+      "source": "430bd4a735bf7386-63.py.txt",
+      "sha256": "0500a42d381877d898cfc8762d2295cb4fc974143c6a9cf0d163a8bee1d8763d",
+      "frames": 101,
+      "events": {
+        "grasped": 25,
+        "lifted": 33,
+        "near": 93
+      },
+      "outcome": "truncated",
+      "policy": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b",
+      "scene": 63,
+      "trace": "a087d2a85686ee3e27d9fcc2d51ee5d9c2fd8b894116b9dce9daf6063ef54b58"
+    },
+    "8e393419eda6969b-65.mp4": {
+      "file": "8e393419eda6969b-65.mp4",
+      "source": "8e393419eda6969b-65.py.txt",
+      "sha256": "991c808dfe347f32e895628a312c607c6a480037b9d525b28f6e4722ce03aeab",
+      "frames": 97,
+      "events": {
+        "near": 11,
+        "grasped": 21,
+        "lifted": 29,
+        "entered": 82
+      },
+      "outcome": "success",
+      "policy": "candidate:8e393419eda6969b4d3ea1e45237df2ba7a460284de3ce360a7999edd9f1c7a5",
+      "scene": 65,
+      "trace": "1a856f83866b0492a318967c913c18fa69b30771b97d0e366b85fe1813ad0f8a"
+    },
+    "a1f122c18a5b9075-65.mp4": {
+      "file": "a1f122c18a5b9075-65.mp4",
+      "source": "a1f122c18a5b9075-65.py.txt",
+      "sha256": "3e62959ebc5542fe2bb3867a103e0b0d17af3d38dabd9b396f57f61fac5abbe2",
+      "frames": 101,
+      "events": {
+        "near": 11,
+        "grasped": 21,
+        "lifted": 29,
+        "entered": 84
+      },
+      "outcome": "truncated",
+      "policy": "candidate:a1f122c18a5b907567e6e63821299894540cf35cde4088c364953464ee28750f",
+      "scene": 65,
+      "trace": "e6ae445e523f916508a6c90badbc5bee4222b091a5a33a75fd6077cb47b955a9"
+    },
+    "430bd4a735bf7386-65.mp4": {
+      "file": "430bd4a735bf7386-65.mp4",
+      "source": "430bd4a735bf7386-65.py.txt",
+      "sha256": "8074fdf231b0796eca889c0ef8f4c2780922ac1fcdc556757a5c29310115f3f6",
+      "frames": 97,
+      "events": {
+        "near": 11,
+        "grasped": 21,
+        "lifted": 29,
+        "entered": 84
+      },
+      "outcome": "success",
+      "policy": "candidate:430bd4a735bf738607515d5e9c76c7ceb8b44d976956c9d1859d93ca7519957b",
+      "scene": 65,
+      "trace": "4076c1c3e4e13c8c0c2ec2eaae9ba81e5906afee9e85ce902e5dd9e5a11a8289"
+    }
+  },
+  "checksum": "9e9e8237c894c3e4d0cc35fba1f2d2dd0f433ce5d0e546209e14baa0dcdfdacc"
+}

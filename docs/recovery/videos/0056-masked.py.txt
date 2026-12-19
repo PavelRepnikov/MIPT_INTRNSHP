@@ -1,0 +1,175 @@
+def perceive(obs, mem, tick, cycle):
+    def clamp_action(a):
+        a = np.asarray(a, float)
+        a = np.nan_to_num(a, nan=0.0, posinf=1.0, neginf=-1.0)
+        return np.clip(a, -1.0, 1.0)
+    if tick == 0:
+        lm = robot.landmarks(obs, 'peg')
+        if lm is not None and lm.get('pose') is not None:
+            mem['lm'] = lm
+            mem['half'] = np.asarray(lm['half'], float)
+            mem['peg0'] = np.asarray(lm['pose'], float)
+            mem['target0'] = None if lm.get('target') is None else np.asarray(lm['target'], float)
+            mem['face'] = None if lm.get('face') is None else np.asarray(lm['face'], float)
+    if 'half' not in mem:
+        return clamp_action(np.zeros(7)), False
+    half = mem['half']
+    if mem.get('target0', None) is None and mem.get('face', None) is not None:
+        tgt2 = robot.peg_opening(obs, mem['face'], half, square=True)
+        if tgt2 is not None:
+            mem['target0'] = np.asarray(tgt2, float)
+    if mem.get('peg0', None) is None:
+        return clamp_action(np.zeros(7)), False
+    if cycle == 0:
+        mem['grasp_ready'] = True
+        return clamp_action(np.zeros(7)), True
+    return clamp_action(np.zeros(7)), True
+
+def grasp(obs, mem, tick, cycle):
+    def clamp_action(a):
+        a = np.asarray(a, float)
+        a = np.nan_to_num(a, nan=0.0, posinf=1.0, neginf=-1.0)
+        return np.clip(a, -1.0, 1.0)
+    def make_rot(xdir, zdir):
+        x = np.asarray(xdir, float)
+        x = x / (np.linalg.norm(x) + 1e-12)
+        z = np.asarray(zdir, float)
+        z = z - x * np.dot(z, x)
+        z = z / (np.linalg.norm(z) + 1e-12)
+        y = np.cross(z, x)
+        R = np.column_stack([x, y, z])
+        if np.linalg.det(R) < 0:
+            y = -y
+            R = np.column_stack([x, y, z])
+        return R
+    if 'half' not in mem or 'peg0' not in mem:
+        return clamp_action(np.zeros(7)), True
+    half = mem['half']
+    peg = mem['peg0']
+    q = np.asarray(obs.qpos, float)
+    tool = robot.fk(q)
+    tool_R = tool[:3, :3]
+    peg_p = peg[:3, 3]
+    peg_R = peg[:3, :3]
+    xdir = peg_R[:, 0]
+    # Grip near center, slightly toward white end, to keep wrist camera clear.
+    grip_p = peg_p - xdir * (0.35 * half[0])
+    grip_p[2] = max(peg_p[2], 0.03)
+    z_tool = np.array([0.0, 0.0, -1.0])
+    y_tool = peg_R[:, 1]
+    x_tool = np.cross(y_tool, z_tool)
+    R1 = make_rot(x_tool, z_tool)
+    R2 = make_rot(-x_tool, z_tool)
+    d1 = np.linalg.norm(R1 - tool_R)
+    d2 = np.linalg.norm(R2 - tool_R)
+    Rgrip = R1 if d1 <= d2 else R2
+    mem['Rgrip'] = Rgrip
+    mem['grip_p'] = grip_p
+    approach = grip_p + np.array([0.0, 0.0, 0.09])
+    if tick < 12:
+        act = robot.move(q, approach, Rgrip, grip=robot.OPEN)
+        return clamp_action(act), False
+    if tick < 22:
+        act = robot.move(q, grip_p, Rgrip, grip=robot.OPEN)
+        return clamp_action(act), False
+    if tick < 30:
+        act = robot.gripper(robot.CLOSE)
+        return clamp_action(act), False
+    if tick == 30:
+        # Attachment measured at closure: tool and peg poses at same instant.
+        tool_now = robot.fk(q)
+        tool_p = tool_now[:3, 3]
+        tool_Rn = tool_now[:3, :3]
+        mem['attach_R'] = tool_Rn.T @ peg_R
+        mem['attach_t'] = tool_Rn.T @ (peg_p - tool_p)
+        mem['attach_tick'] = tick
+    lift_p = grip_p + np.array([0.0, 0.0, 0.10])
+    if tick < 40:
+        act = robot.move(q, lift_p, Rgrip, grip=robot.CLOSE)
+        return clamp_action(act), False
+    return clamp_action(np.zeros(7)), True
+
+def transport(obs, mem, tick, cycle):
+    def clamp_action(a):
+        a = np.asarray(a, float)
+        a = np.nan_to_num(a, nan=0.0, posinf=1.0, neginf=-1.0)
+        return np.clip(a, -1.0, 1.0)
+    if 'attach_R' not in mem or 'target0' not in mem:
+        return clamp_action(np.zeros(7)), True
+    half = mem['half']
+    tgt = mem['target0']
+    tgt_p = tgt[:3, 3]
+    tgt_R = tgt[:3, :3]
+    R_place_obj = tgt_R.copy()
+    attach_R = mem['attach_R']
+    R_tool_place = R_place_obj @ attach_R.T
+    # Pre-insert: orange tip just before opening face.
+    pre_center = tgt_p - R_place_obj[:, 0] * (half[0] + 0.02)
+    pre_center[2] = tgt_p[2]
+    attach_t = mem['attach_t']
+    tool_pre = pre_center - R_tool_place @ attach_t
+    q = np.asarray(obs.qpos, float)
+    if tick < 20:
+        act = robot.move(q, tool_pre, R_tool_place, grip=robot.CLOSE)
+        return clamp_action(act), False
+    if tick < 28:
+        act = robot.gripper(robot.CLOSE)
+        return clamp_action(act), False
+    mem['tool_pre'] = tool_pre
+    mem['R_tool_place'] = R_tool_place
+    mem['pre_center'] = pre_center
+    return clamp_action(np.zeros(7)), True
+
+def place(obs, mem, tick, cycle):
+    def clamp_action(a):
+        a = np.asarray(a, float)
+        a = np.nan_to_num(a, nan=0.0, posinf=1.0, neginf=-1.0)
+        return np.clip(a, -1.0, 1.0)
+    if 'R_tool_place' not in mem or 'target0' not in mem:
+        return clamp_action(np.zeros(7)), True
+    half = mem['half']
+    tgt = mem['target0']
+    tgt_p = tgt[:3, 3]
+    tgt_R = tgt[:3, :3]
+    R_tool = mem['R_tool_place']
+    attach_t = mem['attach_t']
+    insert_depth = half[0]
+    final_center = tgt_p + tgt_R[:, 0] * (insert_depth - half[0])
+    final_center[2] = tgt_p[2]
+    tool_final = final_center - R_tool @ attach_t
+    q = np.asarray(obs.qpos, float)
+    pre = mem.get('tool_pre', tool_final)
+    if tick < 24:
+        frac = min(1.0, (tick + 1) / 24.0)
+        cmd = pre + (tool_final - pre) * frac
+        act = robot.move(q, cmd, R_tool, grip=robot.CLOSE)
+        return clamp_action(act), False
+    if tick < 30:
+        act = robot.move(q, tool_final, R_tool, grip=robot.CLOSE)
+        return clamp_action(act), False
+    if tick < 36:
+        act = robot.gripper(robot.OPEN)
+        return clamp_action(act), False
+    if tick < 42:
+        ret = tool_final - tgt_R[:, 0] * 0.03
+        act = robot.move(q, ret, R_tool, grip=robot.OPEN)
+        return clamp_action(act), False
+    return clamp_action(np.zeros(7)), True
+
+_phases = (perceive, grasp, transport, place)
+_phase = _tick = _cycle = 0
+_memory = {}
+
+
+def act(obs):
+    global _phase, _tick, _cycle
+    action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+    if not isinstance(done, (bool, np.bool_)):
+        raise TypeError("expected a boolean transition")
+    if done:
+        _phase = (_phase + 1) % len(_phases)
+        _cycle += int(_phase == 0)
+        _tick = 0
+    else:
+        _tick += 1
+    return action

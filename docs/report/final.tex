@@ -1,0 +1,1144 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{162E3E}
+\definecolor{teal}{HTML}{006E74}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Which Robot Programs Transfer?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Exploratory study for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Which Robot Programs Transfer?}
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcommand{\mm}{\,\mathrm{mm}}
+\newcommand{\dg}{^{\circ}}
+\newcommand{\src}[2]{\href{https://arxiv.org/abs/#1}{arXiv:#1, #2.}}
+\input{values.tex}
+\IfFileExists{preview.tex}{\input{preview.tex}}{}
+
+\begin{document}
+\twocolumn[
+\icmltitle{Which Robot Programs Transfer?}
+\begin{center}
+\textbf{Testing geometry-guided repair against fresh code generation}\par\vspace{4pt}
+\small MIPT internship assignment \quad $\cdot$ \quad December 2026
+\ifdefined\preview\quad\textbf{REHEARSAL ONLY}\fi
+\end{center}
+\vskip 0.19in
+]
+
+\begin{abstract}
+A stable grasp can obstruct an insertion. Should a coding agent revise the grasp when placement fails? We use camera and joint measurements to test alternative grips and choose which function to edit. In 325 autonomous searches, five methods shared initial programs and received equal proposal and simulation budgets. Geometry-guided and phase-only repair each averaged 2.45\% held-out success across two ManiSkill tasks. Geometry changed one edit, and its child did not survive selection. Phase repair exceeded fresh sampling by 1.05 percentage points (paired 95\% interval $[-0.83,2.93]$). Four placement edits supplied 109 of its 110 peg successes. Fresh sampling led on kits and no program completed ToolHang in robosuite. On a separate development panel, hiding the held-peg estimate during placement reduced phase repair's successes from 120 to 27 without changing lift counts. The challenge is to elicit useful corrections after pickup more consistently.
+\end{abstract}
+
+\section{Introduction}
+
+A peg approaches a socket in the correct orientation. The robot stops a few millimeters short. Should a coding agent move the target, re-estimate the peg pose, or rewrite an earlier grasp? If the wrist camera strikes the fixture, a longer approach can make the collision worse. If the socket estimate is wrong, a different grip can sacrifice a working pickup.
+
+This ambiguity has two consequences for program evolution. First, the function executing at failure can be a poor place to make a change. Second, even a correct diagnosis helps only when the search has acquired the prerequisite skills. A mechanism for correcting placements cannot fix a search in which no program lifts the object.
+
+We study both problems with fixed numbers of proposal slots and simulator assignments. Our proposed mechanism compares endpoint clearance across plausible target poses using the measured object-to-tool transform. When several layouts agree on a reachable alternative to an obstructed grip, the next edit may move upstream. A separate control asks whether the search would have benefited as much from another independent program.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.pdf}
+\caption{One evolutionary step. A fresh worker receives only camera data, calibration and proprioception. The observer derives failures from the public stream and the executed phase sequence. Native success is the only simulator reward. Ground-truth milestones, contacts and poses stay inside the evaluator. Fresh sampling retains scoring and archiving but sends no prior code or diagnostics to the model.}
+\label{fig:loop}
+\end{figure*}
+
+Our contributions are a testable geometry-based choice of edit, an isolated and replayable coding harness, and a matched experiment that separates exposure to the mechanism, implementation of an edit and generalization of the selected program. The main study is exploratory and includes a documented amendment for time-limited executions.
+
+Appendix~\ref{app:branch} asks whether placement arrivals in the first three programs can inform the choice between edits and fresh samples.
+
+\section{Background and related work}
+
+\paragraph{Program search.}
+FunSearch combines sampling, execution and archive selection \citep{funsearch}. AlphaEvolve, ShinkaEvolve and GigaEvo extend the search for executable solutions with iterative proposals and diverse retained candidates \citep{alpha,shinka,gigaevo}. A program that wins on one layout can fail everywhere else. This motivates pairing candidates on common scenes, preserving distinct action histories and separating search from selection. Equal proposal counts can mask different inference costs \citep{tokens}. We account separately for requests, attributed tokens and simulator assignments.
+
+\paragraph{Robot programs.}
+Code as Policies composes robot actions in generated code \citep{cap}. Voyager and ASPIRE motivate retaining skills across episodes \citep{voyager,aspire}. Eureka evolves reward code and RAPID uses demonstrations for agentic programming \citep{eureka,rapid}. Here every search begins with newly generated control functions, and the simulator's success predicate is fixed. GigaEvo-Robotics uses rollout experience to improve and reuse robot skills \citep{giga}. RAX organizes exploration around task stages \citep{rax}. SCOPE combines failure-guided search with tests for regressions \citep{scope}. Our specific question is whether geometric interference, measured from public observations, identifies occasions to change a grasp.
+
+\section{Method}
+\subsection{The program and its information boundary}
+
+A DeepSeek Flash request produces Python bodies for \fn{perceive}, \fn{grasp}, \fn{transport} and \fn{place}. A fixed driver advances these phases in order and carries memory within one episode. The policy sees two calibrated $256\times256$ RGB-D views, arm and finger positions and velocities. It can use robot kinematics, task-specific visual fits and bounded Cartesian motion helpers. The helpers expose estimates and can fail. The model chooses how to combine them into actions. It receives no demonstration, reference controller, scene identifier or simulator pose. The peg prompt describes wrist tracking and encourages checking a grasp after lifting. What the model must discover is how to turn such a measurement into a controlled insertion.
+
+Each episode starts a new isolated worker (Figure~\ref{fig:loop}). Search feedback includes native success, a public progress summary, runtime errors and observed failure evidence. The evaluator independently records physical milestones. A private lift requires a simulator-confirmed grasp and an increase in object height of more than $30\mm$. Those records inform retrospective analysis only.
+
+\subsection{Finding the first repeated failure}
+
+For each layout a sensor observer checks approach, finger closure, retained lift and transport to the estimated target. It can abstain if a view becomes ambiguous. A program calling \fn{place} with an empty gripper cannot establish arrival by its function name. If the observer would target an unexecuted function, the driver trace limits the diagnosis to the furthest phase reached.
+
+Select the earliest phase with first failures in at least two layouts. With no repeated failure, allow a full edit. The distinction between a count of first failures and the last action is important. An early phase can be selected even when a larger number of layouts failed later.
+
+\subsection{When should an edit move upstream?}
+
+Let $O$ and $H$ be the object and tool poses measured in table coordinates. The estimated rigid grasp is $G=O^{-1}H$. For a desired object pose $T$, predict the tool pose $TG$. Oriented bounding boxes for the gripper and nearby fixture give a signed separating-axis margin. For peg insertion the model also includes the wrist camera housing and uses the measurement at placement entry.
+
+We test the nominal pose and 12 individual perturbations, translating by $\pm5\mm$ or rotating by $\pm4\dg$ about each axis. A vote requires a stable hold and an obstruction margin below $-3\mm$ throughout. A single alternative pinch point must admit a margin above $+3\mm$ at an allowed orientation in every case. The pinch must fit, and pickup and the clear endpoints must be locally reachable by inverse kinematics. These tests give no guarantee of a collision-free path or stable contact dynamics.
+
+Write $P$ for the number of placement-first failures and $V$ for the number supporting a switch. When the selected phase is placement, C redirects the edit to \fn{grasp} if
+\[
+ V \geq 2 \quad\text{and}\quad 2V>P .
+\]
+An inconclusive measurement stays in $P$. The host restricts which function can change. The model still decides the offset, direction, timing and motion. Permission to edit a grasp does not establish that the robot executed the suggested grasp.
+
+\subsection{Evolution and controls}
+
+Each matched group starts with three fresh model replies. Every method runs the admitted programs independently from the same public resets. There are seven more slots per method. Among complete proposals, native search wins rank first. For peg, observed placement arrivals break the first tie. Public progress and the earlier slot then break remaining ties. The archive retains two distinct action and outcome histories. Draw a parent with weights $2:1$ in rank order, or use the only available elite.
+
+\begin{description}\setlength{\itemsep}{1pt}
+\item[A. Unrestricted.] The model can replace all four bodies.
+\item[B. Phase.] Restrict a change to the earliest repeated failure when such a phase exists.
+\item[C. Clearance.] Apply B with the geometric override.
+\item[D. Random.] Apply B and redirect eligible edits with probability $10/35$ on peg, or $1/2$ on the other tasks.
+\item[E. Fresh.] Continue the initial rotation of instructions. Send no prior code, outcome or rejection.
+\end{description}
+
+A restricted request asks for one function. The host checks syntax, preserves the other three bodies and rejects invalid or repeated programs. In A--D a rejected or wholly faulty proposal can consume another slot for repair after initialization. For failed edits the repair keeps the original anchor and permission. E keeps sampling. A slot remains charged when no program runs.
+
+\section{Experimental design}
+\subsection{Tasks}
+
+StackCube and StackPyramid in ManiSkill3 \citep{maniskill} served as debugging environments. A StackCube warm-up search started with two zero-win founders. Its fifth proposal scored $6/6$ within an eight-slot budget. The challenging tasks constrain the final approach or require sustained multi-stage manipulation.
+
+\paragraph{PegInsertionSide.}
+Insert the orange tip into a horizontal socket with nominal $3\mm$ clearance per side. The peg dimensions, opening offset and initial poses vary. A grip near the tip may obstruct the wrist. The 100-command task tests the head in hole coordinates. The axial coordinate must reach $-15\mm$ and both transverse coordinates must lie within the hole radius. It does not require release.
+
+\paragraph{ProceduralKits.}
+Choose the correct recess among three openings, account for object symmetries and seat a loose piece. We retain the ManiSkill pose sampling and native predicate, replacing unavailable meshes with 20 reproducible shapes and 512 boards with $1.5\mm$ edge clearance. Each board has six sockets, three already filled. Success combines planar error below $20\mm$, symmetry-adjusted yaw error below $4\dg$ and height below $3\mm$ within 200 commands. Alignment alone is insufficient.
+
+\paragraph{ToolHang.}
+A Panda arm must assemble a hook frame into a stand, thread the large ring of a wrench over the hook and release it. The two native conditions must hold together within 1,000 commands. This robosuite task \citep{robosuite} changes the physics engine and control interface. We report it separately. A fourth development stress test, MimicGen Three Piece Assembly D2 \citep{mimicgen}, lacked a validated clearance model and was excluded before the main study.
+
+\begin{table*}[t]
+\centering
+\caption{Native successes on the selected programs and percentages in parentheses. Each method receives 3,000 test assignments on peg, 3,000 on kits and 500 on ToolHang. The last two columns give equal-weight means over the two ManiSkill tasks, in percent. Area is normalized validation area.}
+\label{tab:result}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Peg & Kits & ToolHang & Mean test & Area\\
+\midrule \resultRows \bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{matched.pdf}
+\caption{Within-repetition differences in held-out success averaged across the two ManiSkill tasks. Each stem is one matched pair of search outcomes. Empty circles mark ties. The two vertical scales differ. The dashed line marks the prespecified five-point target for H1.}
+\label{fig:paired}
+\end{figure*}
+
+\subsection{Matched budgets and selection}
+
+We registered 30 matched repetitions per ManiSkill task and five on ToolHang. This gives 65 groups of five methods. Each group uses a randomized method order. After the founders, A--D share a stored response only for an identical request at the same slot following identical uninterrupted histories. E receives fresh replies. We charge every attributed slot and count each actual request once.
+
+Each proposal receives the same eight search layouts for its task. After all searches are sealed, score the leaders at slots 5 and 10 on the same 20 validation layouts. Prefer more wins and then the later available checkpoint. Commit every selection before scoring the 100 unseen layouts per task. The layout sets are disjoint. Kit boards are disjoint across panels, with one validation and five test layouts per shape. Each test score divides by 100, including failed, lost and empty assignments.
+
+\subsection{Estimands and uncertainty}
+
+\textbf{H1} compares C with B in native test success. Let $s_{mtr}$ be the success fraction for method $m$, primary task $t$ and matched repetition $r$. The paired difference in percentage points is
+\[
+ d_r=50\sum_{t\in\{\mathrm{peg},\mathrm{kits}\}}
+ (s_{\mathrm{C}tr}-s_{\mathrm{B}tr}).
+\]
+The reported mean gives each repetition equal weight. We set a practical target of five points before sizing the study. A thousand trials of one program give little evidence about how often an independent search could discover it.
+
+\textbf{H2} contrasts normalized area under best-so-far validation success at 0, 40 and 80 assigned search episodes, starting at zero. With validation fractions $a$ and $b$, trapezoidal area divided by 80 equals $0.5a+0.25\max(a,b)$. \textbf{H4} compares B with E in test success. We also report the corresponding area difference. This comparison combines parent selection, feedback and repair. \textbf{H3} is a separate earlier matched-parent test.
+
+We report nominal 95\% paired Student intervals on fixed panels and two descriptive bootstrap intervals. The unit is a matched repetition. The latter resampling scheme additionally draws layouts within tasks, preserving kit shape counts. A constant paired sample receives the full feasible interval. We retain all zero-trigger groups. Simulated detection at the five-point target fell to 33.1\% under one variable-effect model, and skew impaired coverage. Interpret all contrasts as exploratory.
+
+\section{Results}
+\subsection{Which programs transfer?}
+
+Table~\ref{tab:result} counts all assigned test layouts for every search. Figure~\ref{fig:paired} separates a repeated advantage across searches from a mean driven by one unusual trajectory. Appendix~\ref{app:heterogeneity} gives every test score.
+Geometry and phase repair each solved 147 of 6,000 primary assignments. The estimated gain for H1 was 0.00 percentage points, with 26 ties in 30 matched repetitions (Table~\ref{tab:contrast}). The nominal interval lies well below our five-point target. Its narrowness largely reflects identical selected programs.
+
+For H4, phase repair beat fresh sampling by 2.73 points on peg and trailed by 0.63 points on kits. The mean advantage of 1.05 points has an interval spanning zero. B won eight matched repetitions and lost 14. How can the mean still favor B? Four peg searches produced programs with 24, 41, 28 and 16 wins in 100 test layouts each. In the other 26 peg searches B had a single win in total. E found a positive peg program more often (seven searches versus five), but its best solved 11 layouts.
+
+\begin{table}[t]
+\centering
+\caption{Matched differences in points, averaged over peg and kits. Intervals are nominal 95\% paired intervals. The first row tests the added clearance rule, the second tests evolution against fresh generation.}
+\label{tab:contrast}
+\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Pair & Test & Interval & Area & Interval \\
+\midrule \contrastRows \bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Search efficiency}
+
+Figure~\ref{fig:validation} uses the assigned budget, so a rejection still advances the horizontal axis. A later leader can score worse than an earlier one. The running maximum preserves the best score seen at either checkpoint. Curves measure validation progress, whereas the test evaluates only the selected source.
+C and B followed identical mean validation curves on peg. C trailed on kits. Their primary area difference was $-0.08$ points (H2). B exceeded E by 0.92 points, with an interval spanning zero. B consumed 4.36 million attributed tokens across all tasks compared with E's 3.06 million. A shorter edit can still require a long prompt. Appendix~\ref{app:uncertainty} gives both alternative cost axes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{learning.pdf}
+\caption{Mean best-so-far validation success in percent at the two registered checkpoints. The origin is a convention. Connecting lines specify the area calculation. Task scales differ, coincident lines can overlap, and each point averages complete searches.}
+\label{fig:validation}
+\end{figure*}
+
+\subsection{Does the rule get a chance to act?}
+
+A switch requires a parent that reaches placement, repeated placement-first failures, a sufficiently stable grip and evidence for a reachable alternative. An eligible program may be proposed too late to become a parent. We count each fresh decision once and follow its repair attempts separately (Appendix~\ref{app:mechanism}).
+On peg, C considered 111 eligible decisions using 49 distinct parents. It switched once. In repetition 6, four of seven placement failures supported a new grip. Slot 5 changed the motion, won no search layout and fell outside the two elites. All four proposed offsets pointed to the white end. The model chose the orange end, moving the grip by 0.35 half lengths. All eight layouts still yielded lifts, but each minimum distance to success increased (Appendix~\ref{app:replay}). Both methods selected the same founder. On kits, C had eight eligible decisions on two parents and never switched. ToolHang had none.
+
+Of 60 primary C--B pairs, 51 had identical search histories. In three pairs the first difference was an execution, in five an interruption, and in just one a change of permission. Even replacing C's result in that one search with 100 wins would add only 1.67 points to the mean. This calculation holds the observed opportunities fixed. It cannot bound the effect of redesigning the search.
+
+The random rule switched 23 times on peg and six on kits. C exceeded D by 0.80 points overall, with considerable uncertainty. D made far more interventions than C. This contrast mixes the frequency of changing a grasp with the choice of when to do it.
+
+\paragraph{Earlier matched-parent experiment (H3).}
+Before the autonomous comparison we took 18 distinct peg parents from a development study. For each, DeepSeek received two new requests to change grasp and two to change placement. The host enforced the chosen function. The prediction entered Git before sampling any of these 72 edits. The four flagged parents scored zero under both permissions. No edit recovered a failed layout. One unflagged parent accounted for the interaction of $-0.89$ points.
+
+A subsequent physical audit revealed a second failure mode. All 20 reachable alternative offsets in the flagged prompts pointed toward the white end. Only one of the eight edits moved the median grip by at least 0.4 peg half lengths in that direction. Five moved as far toward the orange tip. A diagnostic can change what code the model writes without producing the intended mechanical intervention. These are development results on different programs.
+
+\subsection{Generalization and remaining failures}
+At least one B selection solved each of 63 distinct peg layouts across 30 attempts per layout. Its best program solved 41 by itself. Kit solutions were sparser. The best individual program in any arm solved eight boards, and E had the highest mean at 1.87\%. A layout solved by any of several programs is a measure of coverage. Deploying a single selected program realizes a much lower rate.
+
+On ToolHang, none of 2,500 test assignments produced even one assembled frame. Completion conditional on assembly is therefore undefined. The search monitor can give credit for carrying either object. Of 86 credited carries during search, 73 lifted the wrench without lifting the frame. A new sensor cue recognized 121 of 185 frame lifts on further layouts but changed no final leader (Appendix~\ref{app:cues}).
+
+The private milestones in Appendix~\ref{app:heterogeneity} are attained at least once. A brief grip can precede a drop. A kit piece can reach the correct planar pose without seating. A frame can come loose during wrench manipulation. These checks describe what the robot did and do not enter a prompt, archive rank or selection score.
+
+\subsection{Could another rule choose a better leader?}
+
+We fixed a separate diagnostic comparison early in the main search, after observing runtime faults and before any validation or test assignment. On the ten proposals from each B and E search, we compared the original final leader with a different tie rule. It preserves native wins, then favors evidence of reaching the next operation, stable delivery, arrival, transport and error-free execution, in that order. Public progress and the earlier slot break remaining ties.
+
+Both choices were committed before validation. Only after the main scores were sealed did we evaluate distinct alternatives on 20 development layouts per task. Identical choices have paired difference zero. This isolates a final ranking decision in a fixed archive. It cannot predict how a new parent would change subsequent model replies.
+The alternative changed 11 of 60 peg choices and 21 of 60 kit choices. Across those 32 jobs it scored one win to the original's three. The effect over all 120 primary jobs was $-0.08$ points (interval $[-0.25,0.09]$). It reduced lift and target attainment as well (Appendix~\ref{app:cases}). More detailed ranking of the same pool supplied no observed gain.
+
+A wider screen exposed a different limit (Appendix~\ref{app:race}). On two development halves, spending the same 40 assignments across all candidates before narrowing to two improved success from 113 to 134 of 4,800 paired assessments ($+0.44$ points, $[-0.12,0.99]$). Two searches supplied 17 of the 21 net gains. Even when we evaluated every proposal on every layout, 66 of 120 archives never solved one. A better screen cannot recover a program the agent never generated.
+The same choices gained $0.41$ points on further starts ($[-0.04,0.87]$). Excluding both previously identified repetitions left $0.11$ points (Appendix~\ref{app:portability}).
+
+\section{Discussion}
+\subsection{What limits autonomous discovery?}
+
+The small development trials gave a reason to consider clearance. A controlled grip with space for the wrist camera and a new estimate of the held object solved 14 of 16 development layouts. An independent population has to discover the prerequisite approach and grip before it can exploit such information.
+
+In an earlier study of 24 independent peg searches, one lineage improved from six to 65 wins on 104 further development layouts. That lineage contributed 59 of the 64 gains over the founding programs. The later leader had seven more proposal slots. H4 adds the control needed to compare against spending those slots on independent draws.
+The main comparison shows a trade-off. Fresh sampling found a larger variety of positive kit programs and more positive peg searches. On peg, a few phase edits produced substantially more reliable insertions. The positive result is the existence of autonomous revisions that transfer. Whether they can be obtained reliably enough to outweigh seven more fresh draws is uncertain.
+
+\paragraph{From a failure to an intervention.}
+For kits, we tested the first command on two recorded development images, one with an estimated recess and one without. This warned about all 18 distinct selected programs that subsequently failed before moving on at least one test layout. Fourteen also solved layouts. A blanket rejection could suppress useful discoveries. We therefore tested switching to another program from the same archive when the target was missing (Appendix~\ref{app:followups}).
+On 276 affected comparisons this reduced faults from 276 to two. The backups lifted 150 pieces and aligned 22, yet seated none. Replacing the flagged programs on every layout lost 16 wins overall. A warning can guide recovery while preserving a working behavior, but the missing visual information still poses a manipulation problem.
+
+\paragraph{Which information makes insertion work?}
+All four strong phase edits used the wrist tracking helper inside placement. Calling this helper is suggested by the prompt. Constructing a working correction still requires the model to relate the observation to the gripper pose and the desired trajectory. We tested the dependence of these programs on each measurement in a separate post hoc development experiment.
+On 108 development layouts per selection, B scored 120 wins with the original code and 27 with the held-peg estimate hidden (Appendix~\ref{app:refit}). The difference was $+2.87$ points with a nominal interval of $[-0.26,6.00]$. Four searches benefited and 26 tied. The estimate changed 558 action sequences. Neither the number of lifts nor the number of faults changed. In contrast, hiding only the aperture estimate during placement left every native outcome unchanged. E retained its 39 wins under every condition.
+
+Across the complete peg archives, 19 of 30 searches in each arm included the call. In B, 12 proposals benefited from the estimate, all from the same four searches. None did in E (Appendix~\ref{app:uptake}). A useful next experiment would show the coding agent when its own observation of the held object disagrees with the pose predicted from the initial grasp. At the same proposal budget, measure how often it discovers a correction that preserves pickup and inserts the peg on new layouts. A program's dependence on an estimate and a search's ability to produce such a program are separate questions.
+
+\IfFileExists{wrist.pdf}{
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{wrist.pdf}
+\caption{Paired native success on 108 development starts, in the same row-major order for all eight B selections with a direct tracker call during placement. Counts compare full with hidden. Circles mark wins requiring the measurement and triangles mark wins lost with it. The other 22 programs have identical code under the intervention.}
+\label{fig:wrist}
+\end{figure}
+}{}
+
+\paragraph{What did the model change?}
+Consider B repetition 17, the strongest peg selection on test. Its first proposal planned insertion assuming the attachment stored at pickup would remain fixed. In proposal five the model changed only \fn{place}. At placement ticks 0, 4, 8 and 12 it attempts to measure the peg. Given a valid fit $\widehat O_t$ and the simultaneous tool pose $H_t$, the controller updates the object pose in the tool frame and recomputes the hand target for a desired peg pose $O^*$,
+\[
+ A_t = H_t^{-1}\widehat O_t,\qquad H^* = O^* A_t^{-1}.
+\]
+It also changed the approach distance and insertion timing. The parent solved three of 108 development starts. The revision solved 51. Keeping its other changes and suppressing the new peg estimate left 11. Of the 108 matched starts, 42 were won only with the measurement and two only without it. This is a selected example. The full distribution in Figure~\ref{fig:wrist} shows how rarely the same capability appeared.
+
+\subsection{Cost and limitations}
+
+The main study used \studyCalls{} distinct request reservations, \knownEpisodes{} recorded episodes and \totalHours{} active hours on one RTX 3060 Ti. Appendix~\ref{app:cost} separates assigned and executed work. Equal proposal and simulation budgets permit different completion lengths. A token cap could favor a different allocation.
+
+We ran independent scenes of one policy concurrently after checking the scheduler against archived trajectories. Two early executions of a shared program stopped at different action counts. Their common actions and states agreed, and both received zero. We amended the equality check to retain such runtime differences under a documented prefix test. They can separate search histories even if the native score stays the same. We preserved both records. See Appendix~\ref{app:protocol} for incidents and replay limits.
+
+The inference is conditional on a limited set of tasks, one search panel per task and the behavior of a hosted model. Within each repetition the methods share founders. A provider update can change the quality of the sampling distribution. ToolHang has only five matched repetitions. The randomized redirection probability is calibrated only on peg. The plate geometry in the procedural kit variant does not represent every shape in the original mesh collection. Random initial states leave lighting, sensor noise and many dynamics fixed. Broader robustness requires separate perturbations \citep{colosseum} and ultimately hardware evaluation.
+
+\section{Conclusion}
+A few autonomous placement revisions solved dozens of unseen layouts. The advantage over fresh sampling remains uncertain. Geometry changed just one edit, which moved the grip in the opposite direction to the diagnosis.
+
+Before placement, the wrist image often revealed errors in the predicted peg pose more accurately than calibration on other starts. Show this disagreement to the coding agent and test how often a new search discovers a correction that preserves pickup and inserts the peg on unseen layouts.
+
+\twocolumn[
+\begin{minipage}{\textwidth}
+\section*{Reproducibility and use of language models}
+DeepSeek generated the candidate programs and revisions. The task interface, vision helpers, motion primitives, phase driver and search rules were provided to the agent. An AI coding assistant helped develop the harness, conduct the experiments and prepare this report. Hand-designed changes to controllers belong to separate development studies. The registered searches received no solved controller or privileged pose.
+
+The accompanying repository contains the full logged requests, replies, generated source, assignments, action traces and videos. Begin with \fn{report/REPRODUCTION.md}. In a full checkout with the locked environment installed, run \fn{uv run -{}-locked python -m report.release} to check the published results offline. Add \fn{-{}-full} to restore and verify the underlying journals. Only use the isolated evaluator to execute generated source. No model key is needed for either check.
+
+\begin{center}\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Where to look & Evidence\\
+\midrule
+Appendices \ref{app:protocol}--\ref{app:lineage} & Information boundary, outcomes, opportunities for repair and program ancestry\\
+Appendices \ref{app:cost}--\ref{app:uncertainty} & Compute, interruptions, all paired effects and uncertainty\\
+Appendices \ref{app:cases}--\ref{app:replay} & Leader comparison, replay checks, grip changes and camera failures\\
+Appendices \ref{app:followups}--\ref{app:refit} & Switching programs, masking measurements and testing peg estimates\\
+Appendices \ref{app:race}--\ref{app:uptake} & Wider screening, allocation after the founders and discarded proposals\\
+Appendices \ref{app:cues}--\ref{app:film} & ToolHang motion cues and recorded success and failure cases\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\end{minipage}
+\vskip .1in
+]
+
+\begin{thebibliography}{17}
+
+\bibitem[Cherepanov et~al.(2026)]{giga}
+Cherepanov, E., Kachaev, N., Ermakov, A., et~al.
+GigaEvo-Robotics: From failed rollouts to reusable skills for long-horizon tasks in simulation and on real robots.
+\src{2612.02290}{2026}
+
+\bibitem[Huang et~al.(2026)]{rax}
+Huang, R., Zhang, X., Chen, H., et~al.
+Scaling online exploration for robot agents.
+\src{2610.22496}{2026}
+
+\bibitem[Khrulkov et~al.(2025)]{gigaevo}
+Khrulkov, V., et~al.
+GigaEvo: An open source optimization framework powered by LLMs and evolution algorithms.
+\src{2511.17592}{2025}
+
+\bibitem[Lange et~al.(2025)]{shinka}
+Lange, R.~T., Imajuku, Y., and Cetin, E.
+ShinkaEvolve: Towards open-ended and sample-efficient program evolution.
+\src{2509.19349}{2025}
+
+\bibitem[Liang et~al.(2023)]{cap}
+Liang, J., Huang, W., Xia, F., et~al.
+Code as policies: Language model programs for embodied control.
+In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
+
+\bibitem[Liu et~al.(2026)]{rapid}
+Liu, Y., Mao, J., Hsu, D., Kaelbling, L.~P., and Lozano-P\'erez, T.
+RAPID: Robot agentic programming from demonstrations.
+\src{2609.30249}{2026}
+
+\bibitem[Lu et~al.(2026)]{aspire}
+Lu, R., Wu, Y., Kou, E., et~al.
+ASPIRE: Agentic /Skills discovery for robotics.
+\src{2607.00272}{2026}
+
+\bibitem[Ma et~al.(2024)]{eureka}
+Ma, Y.~J., et~al.
+Eureka: Human-level reward design via coding large language models.
+In \emph{ICLR}, 2024. \href{https://arxiv.org/abs/2310.12931}{arXiv:2310.12931}.
+
+\newpage
+\bibitem[Mandlekar et~al.(2023)]{mimicgen}
+Mandlekar, A., Nasiriany, S., Wen, B., et~al.
+MimicGen: A data generation system for scalable robot learning using human demonstrations.
+\href{https://proceedings.mlr.press/v229/mandlekar23a.html}{\emph{CoRL}, 2023}.
+
+\bibitem[Novikov et~al.(2025)]{alpha}
+Novikov, A., et~al.
+AlphaEvolve: A coding agent for scientific and algorithmic discovery.
+\src{2506.13131}{2025}
+
+\bibitem[Pumacay et~al.(2024)]{colosseum}
+Pumacay, W., Singh, I., Duan, J., Krishna, R., Thomason, J., and Fox, D.
+The Colosseum: A benchmark for evaluating generalization for robotic manipulation.
+\src{2402.08191}{2024}
+
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+Mathematical discoveries from program search with large language models.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{\emph{Nature}, 625, 468--475, 2024}.
+
+\bibitem[Shu et~al.(2026)]{scope}
+Shu, J., Wei, B., Li, J., He, Z., and Wang, Y.
+SCOPE: Selective certification of program edits for embodied heuristic learning.
+\src{2610.23128}{2026}
+
+\bibitem[Tao et~al.(2025)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+Demonstrating GPU parallelized robot simulation and rendering for generalizable embodied AI with ManiSkill3.
+In \href{https://www.roboticsproceedings.org/rss21/p021.html}{\emph{Robotics: Science and Systems}, 2025}.
+
+\bibitem[Wang et~al.(2023)]{voyager}
+Wang, G., et~al.
+Voyager: An open-ended embodied agent with large language models.
+\src{2305.16291}{2023}
+
+\bibitem[Xu et~al.(2026)]{tokens}
+Xu, W., Han, J., Guo, M., et~al.
+Is evolution worth its tokens? A token-fair study of LLM program search.
+\src{2611.40326}{2026}
+
+\bibitem[Zhu et~al.(2020)]{robosuite}
+Zhu, Y., Wong, J., Mandlekar, A., et~al.
+robosuite: A modular simulation framework and benchmark for robot learning.
+\src{2009.12293}{2020}
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\appendix
+\raggedbottom
+\small
+\renewcommand{\arraystretch}{0.96}
+
+\section{What a search can see and how to reproduce it}
+\label{app:protocol}
+\paragraph{Software and schedule.}
+The public specification is \fn{study/registration.json} in commit \fn{e1b2250}. It binds the implementation (\fn{07f1e31}), environment, worker limits, prompts, schedule, split, selection and outcomes. We used Python 3.12.13, ManiSkill 3.0.1 with SAPIEN 3.0.3 (PhysX on CPU), robosuite 1.5.2 with MuJoCo 3.3.7, GPU rendering, a Core i9-12900KF and an RTX 3060 Ti. Both control interfaces run at 20 Hz. ManiSkill uses end-effector delta pose control. ToolHang uses operational space control. Commands include translation, rotation and the gripper. Termination occurs on the first native success, task termination, exhaustion or error. No human selects or modifies an action.
+
+For task index $t=0,1,2$ in peg, kits, ToolHang order and repetition $r$ starting at one, use search seed $202700+1000t+r$. A single Python random number generator with seed 2026121409 shuffles tasks within blocks and methods within tasks. The external task runs in blocks 1, 7, 13, 19 and 25. Parent sampling uses the string seed \fn{seed/slot}, and D uses \fn{redirect/task/seed/slot}. Simulator seeds are listed in \fn{benchmarks/splits.json}. The main panel excludes all development IDs. Repetitions share the layouts to make difficult cases directly comparable.
+
+\paragraph{Generated programs.}
+We requested non-streamed completions from \fn{deepseek-flash} at temperature 0.5 with thinking disabled, a limit of 4,096 generated tokens, a 65,536-byte request limit and a 180-second socket timeout. The API does not guarantee regeneration from a search seed. The archived bytes define what actually ran. Each method receives the same helper descriptions, prompt rotation and three initial replies in a group. The peg profile suggests exploiting symmetry, and the other profile emphasizes object frames. These choices and the visual estimators embed prior knowledge.
+
+The host checks the function signatures, splices an accepted restricted edit into the parent and adds a fixed driver. Each policy worker runs in a new Bubblewrap sandbox with CPU time limited to 10 seconds, 512 MiB of address space, 30 seconds of total policy wall time and at most five seconds per callback. The evaluator computes native outcomes and keeps private state digests. The auditor requires the same initial physical state, depth and proprioception. For RGB it permits at most eight channel values to differ by one intensity level per reset.
+
+\paragraph{Observable phase tests.}
+Approach requires coming within $60\mm$ of the pickup, measured to the axis segment for the peg. Look for finger closure within $46\mm$, a remaining gap above $7\mm$, at least $7\mm$ of closure and consecutive width changes below $2.5\mm$. Require two steady ticks in ManiSkill, also matching peg thickness to within $7\mm$ on peg. ToolHang needs six steady ticks, a $15$--$50\mm$ gap and speeds below $12\mm$/s. The observer requires a visible rise of $25\mm$. Transport needs two retained observations, $45\mm$ of travel and arrival. Peg tip arrival allows at most $75\mm$ transverse error and a longitudinal range from $65\mm$ before the mouth to $160\mm$ beyond it. Other targets use $70\mm$. Occlusion can invalidate a measurement.
+
+\paragraph{Alternatives.}
+Peg pickup offsets are $-0.40,-0.60,-0.75$ times the fitted half length, relative to the center with positive direction toward the orange tip. Sample the held pose before the first placement command using two observations two ticks apart. For kits test measured occupied cell centers $6\mm$ above the midplane. For the hook and wrench consider center and two handle offsets ($\pm18\mm$ and $\pm24\mm$, respectively). Their retention tests match visible surfaces to the pickup fit. These estimates are weaker than a full pose reconstruction. See \fn{search/REPAIR.md} for remaining thresholds and release logic.
+
+\paragraph{Changes to execution.}
+Before the first paid request we introduced up to eight parallel simulations of a single program, preserving panel order at commit. A rehearsal on development inputs matched all 249 recorded rollouts and 94,507 actions. After 12 charged proposals two shared executions stopped with worker errors after 153 and 168 commands. The original consistency check halted. Amendment~1 (\fn{e85c5af}) accepts differing stops only with the same inputs, a common action, phase and state prefix and a qualifying timeout or late worker exit. Neither observation received credit. The cause of the exit is uncertain. There were 31 incomplete graphics batches on kits. We charged 14 lost search attempts in 11 searches, eight validation attempts and ten test attempts. We excluded interrupted proposals, retained completed panel trials and gave no retries. See Appendix~\ref{app:cost} for the consequences.
+
+\paragraph{Audit.}
+The append-only journals bind requests, responses, generated code, assignments, action sequences and state digests. The file \fn{study/DEVIATIONS.md} records the scope and timing of changes. Follow \fn{report/REPRODUCTION.md} to restore the archives, audit the original decisions with the amendment, check the selection commit and reconstruct the tables offline. Replaying a timed worker may change its stopping point. A replay earns no study credit.
+
+\clearpage
+\section{Success across independent searches and fixed layouts}
+\label{app:heterogeneity}
+\begin{center}
+\includegraphics[width=\textwidth]{matrix.pdf}
+\end{center}
+Each cell counts successes in 100 test assignments. Blank cells are zero. Columns pair methods by repetition within tasks. Peg and kits share the 30 blocks defining the primary estimate.
+
+\subsection{Which motions precede success?}
+The table counts assignments that reached a milestone at least once. Near means a tool center within $60\mm$ of the object center. Grasp and lift use the simulator and a height threshold of $30\mm$ above the reference. Target means tip entry at the socket face (peg), position and rotation agreement (kits), or frame assembly (ToolHang). For ToolHang the first three columns refer to the frame. Events can occur in different orders, persist for a single tick or precede a runtime error. Counts overlap.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Task & Arm & Assigned & Near & Grasp & Lift & Target & Fault & Native\\
+\midrule \progressRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Coverage.}
+Pooling all five arms, at least one program solved 65 distinct peg layouts and 52 kit layouts. Of 20 kit shapes, 19 had at least one success. Shape 8 had none in its five test layouts. Shapes 0 and 12 contributed 53 of the 218 wins. Since the same boards recur across arms and repetitions, these counts cannot identify a causal effect of shape. On peg, E reached the socket face more often than B, yet B completed nearly four times as many insertions. A search reward for entry alone could favor the wrong program.
+
+\clearpage
+\subsection{What can go wrong between the first and last operation?}
+Loss records a frame that was assembled and later ceased to be assembled, even if it recovered. Grip and lift now refer to the wrench. Hang is the native wrench condition alone. Joint requires both predicates simultaneously. The final column conditions on ever assembling the frame. A dash means the denominator was zero.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Arm & Assigned & Assembled & Loss & Grip & Lift & Hang & Joint & Joint/assembled\\
+\midrule \toolRows \bottomrule
+\end{tabular*}
+\end{center}
+The frame was never assembled in search or validation either. B and C each lifted the frame on 100 test trials. Even the arm with the most wrench lifts, A with 192, never hung it. Directly rewarding the second lift without testing the preceding assembly would make partial progress easy to misread.
+
+\subsection{What can be inferred from a failed action?}
+The first five counts label diagnosed search failures by earliest phase. Fault counts execution errors separately. The last three columns record a lift with a perception or grasp diagnosis, a target milestone with a pre-placement diagnosis and a call to \fn{place} without a lift. A disagreement can be legitimate. For example, a short lift can precede loss of the object. These are counts of episodes, with up to 2,400 per primary arm and 400 per external arm.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Task & Arm & Perceive & Grasp & Carry & Place & Uncertain & Fault & Lift/early & Target/early & No lift\\
+\midrule \phaseRows \bottomrule
+\end{tabular*}
+\end{center}
+A kit program can lose a grasp after a verified lift, or lose visual tracking while the physical grasp survives. In B, 612 search trials combined an early diagnosis with a lift. On ToolHang, 201 B trials reached a call to \fn{place} without a frame lift. A diagnostic based solely on the name of the last function would mix these cases with genuine insertion failures.
+
+\subsection{Which searches ever produce a capable program?}
+The unit now changes to a whole search. The lift, arrival and target columns require one evaluated program reaching the event on at least two search layouts. Arrival is public. The other two are private. Founder and Any count searches with at least one native win in the first three slots and at any time respectively. Validation and Test count positive scores for the selected policy. Different programs may supply different milestones. The counts need not decrease from left to right.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+Task & Arm & Jobs & Lift & Arrival & Target & Founder & Any & Validation & Test\\
+\midrule \coverageRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\clearpage
+\section{How often could a geometric diagnosis affect a search?}
+\label{app:mechanism}
+
+\subsection{Fresh decisions and their descendants}
+Count a new mutation once, grouping consecutive attempts to repair the edit with it. Eligibility requires placement to win the first-failure rule. Unique counts distinct eligible parent programs by source hash. Flags are C's recommendations, even when the arm does not use them. The fraction is switches over eligible decisions, and searches counts groups with a switch. The last three columns count switches that produced an evaluated child, an immediately retained child or a member of the selected lineage. A dash means no eligible decision. E never mutates.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Task & Arm & Edits & Eligible & Unique & Flags & Switches & Searches & Evaluated & Kept & Lineage\\
+\midrule \redirectRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{Where is the opportunity lost?}
+Start again with every evaluated program. Arrival requires at least one public report of reaching placement. Veto means placement failed first at least twice but an earlier phase also met the threshold. Last counts eligible proposals in slot ten. The two Used columns count eligible and flagged proposals respectively that became parents at least once. An independent draw in E can suggest a useful parent, although E never follows that suggestion.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+Task & Arm & Evaluated & Arrival & Veto & Eligible & Last & Used & Flagged & Used\\
+\midrule \opportunityRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Votes before redirection.}
+Among C's 111 eligible peg decisions, 64 received no supporting layout and 15 received just one. In 32 decisions at least two layouts voted to switch. Only one met the additional majority requirement. Across these decisions, counting repeat uses, the per-layout checks included 179 approaches outside the allowed region, 177 estimates without a robust obstruction, 84 occluded entries, 71 cases lacking a clear alternative and 26 inconclusive reachability tests. There were 106 positive individual votes. These counts do not measure whether changing the grasp would have worked.
+
+\paragraph{Parent selection.}
+Three of C's eligible peg proposals qualified for the override. They were slots 4 and 5 in repetition 6 and slot 7 in repetition 25. Only the first ever became a parent. The second was its redirected child, with four votes on seven placement failures again. The third was selected for testing but was never mutated further. A rule that waits for the elite archive to supply an obstructed parent faces two filters, agreement on the diagnosis and subsequent sampling.
+
+\paragraph{Task dependence.}
+On kits, 42 evaluated C proposals had repeated placement failures alongside an earlier repeated failure. The seven proposals eligible after applying the priority rule yielded just two distinct parents that were used. The eight decisions from them supplied no positive vote. On ToolHang no arm supplied a single eligible mutation. An experiment that selectively recruits parents for placement edits addresses a different question from the rate at which independent searches find and use them.
+
+\clearpage
+\section{Which proposals survive?}
+\label{app:lineage}
+
+\subsection{Origins of the selected programs}
+Runs counts searches with at least one test success. Layouts counts distinct test configurations solved at least once by an arm. Founder counts selections from slots 1--3. Mutation and repair count selections with such a step anywhere in their ancestry. They can overlap. E may draw a winning program after slot 3 without either operation. Same counts pairs of available checkpoints with identical programs. Zero and positive count validation ties between distinct programs. The last two columns count test successes in mutation lineages and in all lineages. The search remains the unit of analysis.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrr@{}}
+\toprule
+Task & Arm & Runs & Layouts & Founder & Mutation & Repair & Same & Zero & Positive & Mut.\ wins & Wins\\
+\midrule \lineageRows \bottomrule
+\end{tabular*}
+\end{center}
+In B, none of the peg founders scored on the search panel. In repetitions 7, 17, 21 and 24, the selected code ended with a placement-only edit in slot 7, 5, 9 and 7 respectively. All four passed validation with positive scores. The last of B's 110 peg successes came from a founder in repetition 30. C selected the same 30 peg programs, so its counts do not provide an independent replication.
+
+\subsection{From search scores to validation}
+The first three columns in each checkpoint group give the mean native success on the eight search layouts for the leader, its mean raw validation score and the mean of the running best validation scores, all in percent. The last two columns count paired changes in native search outcomes between evaluated edits and their own parent. Comparing multiple children with one parent can count a layout several times. These gains and losses affect which programs remain in the archive and can overstate out-of-sample improvement.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Checkpoint 5} & \multicolumn{3}{c}{Checkpoint 10} & \multicolumn{2}{c}{Child vs.\ parent}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-10}
+Task & Arm & Search & Validation & Best & Search & Validation & Best & Gained & Lost\\
+\midrule \curveRows \bottomrule
+\end{tabular*}
+\end{center}
+For kits, B's final leader averaged 6.25\% on search and 3.33\% on validation. The selected test rate was 1.23\%. E averaged 7.08\% and 2.00\%, yet reached 1.87\% on test. In E, 32 of 56 test wins came from searches whose selected program scored zero on validation. Twenty layouts often failed to distinguish weak programs.
+
+\paragraph{Interpretation.}
+Following a selected lineage helps explain how a program works. Only the matched all-search contrasts compare the complete procedures.
+
+\clearpage
+\section{Compute, failures and missing observations}
+\label{app:cost}
+
+\subsection{What ran on the machine?}
+Each assigned row counts against the budget. Recorded means a trial accepted by the journal. Faults include timeouts, worker errors and invalid actions. Limited counts timeouts and late worker exits under the amendment. Rounded counts resets with an accepted RGB difference (\roundedChannels{} individual channel values in total). Active hours exclude administrative gaps, include interrupted runs and include approximately 17 minutes waiting for a stalled GPU worker. A wave of eight parallel episodes contributes one elapsed interval.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Stage & Assigned & Recorded & Commands & Faults & Limited & Rounded & Active h\\
+\midrule \stageRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Of the 3,250 proposal slots, \evaluatedProposals{} produced evaluated programs. The remaining categories are \invalidProposals{} invalid, \duplicateProposals{} duplicate, \failedProposals{} wholly faulty and \interruptedProposals{} interrupted. There were \unavailablePrograms{} searches without a selected program. Across all stages \unattempted{} assignments never received an attempted trial and \lostEpisodes{} attempted trials were lost under the serial accounting rule. A further \discarded{} completed parallel trials (\discardedActions{} commands) were discarded as unusable. The retained records include \knownStates{} state digests. The \allFaults{} faults include \cpuExits{} worker exits. The amendment admitted \runtimePairs{} differing shared episode comparisons involving \runtimePrograms{} distinct programs. The native outcome differed in \runtimeChanged{} of these comparisons.
+
+\subsection{Cost by method}
+The table gives invalid, duplicate, wholly faulty and interrupted proposals, actual request reservations, recorded search episodes, known attributed input and output tokens, diagnostic IK calls and geometry seconds. A shared reply is charged to all recipients. The request owner can depend on the randomized order. Raw live counts alone overstate the cost of the first arm.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrr@{}}
+\toprule
+Task & Arm & Invalid & Dup. & Faulty & Stop & Live & Trials & Input & Output & IK & Geo.\ s\\
+\midrule \methodCostRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{API cost}
+Of the slots, \studyCalls{} reserved a request, \sharedSlots{} shared a reply and \oversizeSlots{} exceeded the byte limit. The live reservations used \requestBytes{} request bytes and \callHours{} hours of recorded generation time. Known live usage was \studyInput{} input and \studyOutput{} output tokens. After attribution the totals are \attributedInput{} and \attributedOutput{}. Counts with unknown usage are \unknownLive{} live and \unknownSlots{} attributed. Geometry checks used \ikCalls{} IK calls and \geoSeconds{} seconds in search.
+
+At the \href{https://api-docs.deepseek.com/quick_start/pricing/}{published Flash rates} for 14 December 2026 the measured live tokens correspond to a broad range from US\$\minDollars{} to US\$\maxDollars{}. This uses the cheapest cached input and off-peak output for the lower bound and peak uncached input and output for the upper bound. Cache status, billing details and any unreported usage are unknown. This range excludes local energy, development trials, verification and video rendering. The \href{https://api-docs.deepseek.com/updates/}{model alias} is time dependent.
+
+\paragraph{Additional development work.}
+Seven comparisons assigned \developmentAssigned{} episodes, recorded \developmentRecorded{} and lost \developmentLost{} in \developmentHours{} active hours. They made no new model requests. The measurement study across whole archives reuses 17,080 peg assignments from the validation comparison, counted once here. Replay, auditing and rendering are separate.
+
+\clearpage
+\subsection{How much work is lost before a program moves?}
+A full program request must define all four functions under a single 4,096-token output cap. Among 1,122 live requests without a phase restriction, 112 reached that cap and were rejected. These include 102 initializations, nine repairs and one mutation. None of the 568 restricted requests reached the cap. A truncated shared founder can affect all five methods. Including shared replies, incomplete completions account for 239 of 358 invalid slots. A larger output cap would allow more text. It would also change cost, and these data cannot show how many additional programs would work.
+
+The original and restricted requests also differ in what they must produce. For example, generating all four functions again can repeat a program already in the archive. Arm A accounted for 94 of the 104 duplicate slots. Attributed proposal counts keep these failures visible. Comparing only the programs that reached a simulator would condition on a consequence of the method.
+
+\paragraph{When a search spends its budget on one failure.}
+After initialization, 302 of 1,820 editing slots went to retries (163 live requests). Nine searches spent all seven remaining slots on one repair sequence despite having another eligible program. They came from three matched groups. Beyond two retries we observed 73 more attempts, including 25 of 140 ToolHang slots. One third retry won a kit layout. No later retry lay on the proposal path to any search win. These are selected difficult cases. Comparing a return to the archive against another retry requires fresh searches.
+
+\subsection{Where did the graphics interruptions occur?}
+All 31 incomplete batches occurred in ProceduralKits. Each involved a GPU error reported as NVIDIA Xid 69. A stretch starts at a task or stage change or after an incomplete batch. Count actual batches of up to eight trials in their original order, skipping proposals without a dispatch. We chose the first-five window after observing early incidents in search and fixed it before validation.
+
+\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Stage & First five batches & Later batches & Missing attempts & Searches affected\\
+\midrule \dispatchRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Entries in the first two columns are incomplete over dispatched batches. The last column counts distinct jobs in the affected stage. One validation batch lost two attempts. These fractions describe the tested machine. Restarts introduce additional early windows, programs and episode lengths differ, and a failure can depend on the scene. The clustering suggests a stress test of scene initialization and renderer changes before collecting a new series.
+
+\subsection{How sensitive are the contrasts?}
+Here a range describes which changes to the unobserved data are allowed. It is separate from the sampling intervals. Hold all unaffected groups fixed. The official estimates always score missing assignments as zero.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Outcome & Pair & Observed & Test only & Panels & Search & Matched group\\
+\midrule \interruptionRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\begin{description}\setlength{\itemsep}{1pt}
+\item[Test only.] Each of the ten missing test outcomes may be a success or a failure.
+\item[Panels.] Also vary missing validation outcomes. If either leader could win under the tie rule, allow the alternative any test score. Three selections could have changed, in B and C for kit repetition 22 and E for kit repetition 24.
+\item[Search.] Allow any score in each of the 11 searches interrupted before validation. A lost proposal can change later requests, archive contents and selections. Normalized area cannot exceed 0.75.
+\item[Matched group.] Extend this freedom to all five methods in the ten affected kit repetitions. The schedule can couple histories through shared replies. No bound models provider changes that affect other groups.
+\end{description}
+
+Missing test outcomes alone have little leverage. Unobserved selection and search trajectories leave room for differences of practical importance. These extreme scenarios need not be jointly attainable. The separate timing analysis in Appendix~\ref{app:replay} concerns recorded trials, including those that stopped at a worker limit.
+
+\clearpage
+\section{Efficiency and uncertainty}
+\label{app:uncertainty}
+\subsection{How does the horizontal axis matter?}
+\begin{center}
+\includegraphics[width=\textwidth]{costs.pdf}
+\end{center}
+At each checkpoint the horizontal coordinate is the mean number of completed search episodes or known attributed tokens. The vertical coordinate is the same mean running best validation success as in Figure~\ref{fig:validation}. Moving from charged to executed episodes can favor methods that reject more proposals. Moving to tokens accounts for longer requests and responses, including history and diagnostics. Neither axis measures the time a user must wait for one search to finish.
+
+\subsection{How to read the interval tables}
+The full registered family consists of two outcomes, four task summaries and five contrasts. Means use equal task weights for peg and kits. Signs count positive, tied and negative matched differences with tolerance $10^{-12}$ points. A contrast $X-Y$ favors $X$ if positive. Estimates and endpoints use percentage points. Values displayed to two decimals can coincide despite differing signs.
+
+\begin{description}\setlength{\itemsep}{2pt}
+\item[Paired.] Student interval using sample standard deviation divided by $\sqrt{n}$ with $n-1$ degrees of freedom. An effectively constant paired sample receives $[-100,100]$.
+\item[Blocks.] Resample matched repetitions with replacement 10,000 times, preserving their methods and primary task pair. ToolHang resamples separately. NumPy's generator uses seed 2026121411. Both bootstrap columns are percentile intervals. A constant empirical distribution can give a point interval, which says little about rare events.
+\item[Crossed.] In addition, resample layouts within panels with the same draw for every method and repetition. Keep kit shape counts fixed. With one validation layout per shape there is no within-shape resampling variation for that panel. Recompute the running maximum for area. Keep the chosen test programs fixed.
+\item[Bounded.] Assuming independent matched blocks, add and subtract $200\sqrt{\log(40)/(2n)}$ using Hoeffding's inequality. This conservative sensitivity check remains wide with few searches. Intervals are clipped to the feasible range.
+\item[Omit one.] Range of the estimates after leaving out each matched repetition once. The result can remain sensitive to several related programs even when this range is narrow.
+\end{description}
+
+All intervals are nominal 95\% intervals without adjustment for multiple comparisons. None repeats the adaptive search on new panels. The power and coverage simulations in \fn{study/POWER.md} preceded collection. They motivate reporting all repetitions and treating even apparently favorable differences as exploratory.
+
+\clearpage
+\subsection{Complete paired comparisons}
+\paragraph{Selected program success.}
+Read the first row as the primary estimate (H1). The second row compares phase evolution with fresh sampling (H4). A positive score of five points was the practical target for H1.
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Task & Pair & $+/{=}/-$ & Mean & Paired & Blocks & Crossed & Bounded & Omit one\\
+\midrule \testEffects \bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Normalized validation area.}
+The first row measures whether clearance-guided repair leads to earlier discovery than phase repair (H2). The area assigns more weight to gains already present at the first checkpoint. With two checkpoints and a fixed zero origin, even perfect scores at both checkpoints yield 75 points.
+
+\begin{center}\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Task & Pair & $+/{=}/-$ & Mean & Paired & Blocks & Crossed & Bounded & Omit one\\
+\midrule \areaEffects \bottomrule
+\end{tabular*}
+\end{center}
+Leaving out repetition 15, which contains six of the ten missing test assignments, changes H1 from 0.000 to $+0.017$ points, H2 from $-0.083$ to $-0.065$, and H4 from $+1.050$ to $+1.103$. This diagnostic drops both primary tasks together. The registered estimates retain all repetitions.
+
+\clearpage
+\section{Supplementary comparison and reproducible cases}
+\label{app:cases}
+\subsection{Can sensor evidence identify a better program at fixed search cost?}
+The extra ranking study uses the 130 B and E searches. The plan in \fn{report/ranking/plan.json} was published in \fn{80fce6f} while search was running. The comparator first preserves native wins. It then maximizes the number of valid trials reaching a second operation, reporting stable placement arrival, reporting any arrival, reaching transport and completing without a runtime fault, in that order. Public progress and earlier slot resolve remaining ties. The two leaders are chosen from the same ten proposal slots. Both policies must be fixed before any validation. Neither has access to a test layout.
+
+Each task uses 20 development layouts from IDs 0--127, with one board per kit shape. For a changed pair we evaluate both policies on every layout and reuse one execution per distinct program and layout. An unchanged choice contributes exactly zero difference, with no imputed absolute performance. We assigned \devEpisodes{} episodes to \devPolicies{} distinct policies after the main results. The check took \devSeconds{} active seconds. This used no new language model request.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Task & Changed/jobs & Native & Paired interval & Lift & Target & Fault\\
+\midrule \checkRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Entries are alternative minus original in percentage points. A negative fault difference favors the alternative. Average B and E within repetition and then the primary tasks. Target uses the same private milestone as Appendix~\ref{app:heterogeneity}. The paired interval applies to native success. Prior development used this scene range, so any improvement would call for an independent replication. This analysis contains no feedback to future prompts.
+Three GPU interruptions left 1,217 recorded episodes. The original lost two kit trials and the alternative lost one. Each affected one job. Letting each missing result be either a success or a failure leaves the native effect between $-0.167$ and $-0.042$ points. This range describes the missing outcomes alone. The broader interval above includes sampling variation.
+
+\subsection{Where to find the original executions}
+For each of B, C and E and each task, take the first executed native success and failure in increasing repetition and test manifest order. A dash means no example existed. The table gives search seed and proposal slot, scene ID and number of robot commands. An empty or lost assignment cannot supply a video.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Success} & \multicolumn{3}{c}{Failure}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Task & Arm & Seed/slot & Scene & Steps & Seed/slot & Scene & Steps\\
+\midrule \clipRows \bottomrule
+\end{tabular*}
+\end{center}
+
+The \videoCount{} clips in \fn{report/results/videos} replay the recorded commands and check every physical state digest and the terminal outcome. The main view is a spectator camera. Only the two smaller views are available to the policy. Each file includes one reset frame. A separate replay of the policy matched the full recorded fingerprint for \videoMatches{} clips. The index records any timing differences. The saved program is adjacent to each clip.
+
+\paragraph{Reading the evidence.}
+Open \fn{report/results/index.html} locally to change contrasts, inspect any matched repetition and trace the selected source to its proposal and layout outcomes. The accompanying tables include all assignments, even when a checkpoint is unavailable or a method never switches. The archive retains the exact model requests and recorded replies needed to audit how code changed.
+No ToolHang success was available. All 15 available examples reproduced exactly under isolated execution. B and C use identical sources in both peg examples and in the successful kit example. The two failed kit examples use different policies on the same board.
+
+\clearpage
+\section{Do repeated runs and intended edits produce the expected motions?}
+\label{app:replay}
+
+\subsection{Instances of the same program in the original journal}
+Two executions are directly comparable if the stage, task, source hash and scene all match. Each group below contains at least two such executions, including repeated checkpoint leaders. Compare every pair in a group. An exact match covers the code, reset supplied to the program, actions, state digests, outcomes and diagnostics except timing and allowed raw sensor rounding. Classify a group as Limited if all differences pass the common-prefix check of Amendment~1 and as Other if any disagreement remains unexplained. Mixed counts groups with both a success and a failure, regardless of category. Recurrence favors programs that were shared or repeatedly selected.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Stage & Records & In groups & Groups & Exact & Limited & Other & Mixed\\
+\midrule \repeatRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{Independent serial verification}
+During search, after the second graphics incident, we specified a separate reliability check (\fn{7d7038e}). With seed 2026121501 shuffle each test panel in task order and use the layout indexed by repetition for all five methods. After scoring, run each available selected source again on that layout in isolation. Absent means the original trial was unavailable. Changed counts a change to native success. A changed execution earns no credit and never replaces an original episode.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule Task & Assigned & Absent & Exact & Limited & Other & Changed\\
+\midrule \serialRows \bottomrule
+\end{tabular*}
+\end{center}
+None of 13,372 repeated input groups in the main journals changed native result. Only 32 groups contained a timing discrepancy. The independent serial sample reproduced all ten successes and 315 failures. Four kit verifications reached the horizon after an original policy exit and three exited at another tick. This sample covered two affected kit repetitions. The executions verify 67,941 original commands against 68,063 serial commands, with exact comparisons through the common prefixes.
+
+\subsection{What does permission to change a grasp accomplish?}
+Replay the recorded actions for each placement-eligible peg edit and its parent. Measure the axial position of the tool center relative to the object center at first lift, in units of actual half length. The positive axis points to the orange end. Within each edit take the median signed change over layouts with lifts by both programs. Count changes of at least 0.40 toward the white end or toward the orange end, smaller shifts (Mid) and missing comparisons (None). These magnitudes describe the resulting motion and cannot establish the model's intention.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrr@{}}
+\toprule
+Arm & Subset & Edits & Eval. & White & Mid & Orange & None & Same lift & Closer & Added & Removed\\
+\midrule \gripRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Subsets overlap. Switched rows appear only for actual switches. Eval.\ counts edits that produced an evaluated program, including a final repair. Same lift counts identical action and physical prefixes through the first lift among paired lifts. Closer counts a decrease in the smallest Euclidean distance of the peg head to the native success region among complete layout pairs. Added and Removed count new and avoided camera contacts with the fixture in those pairs. Repeated parent use contributes multiple times. A reduced gap or an avoided contact need not increase native success.
+We replayed 1,565 distinct action streams for 407 eligible decisions. All 399 reachable offsets supporting votes pointed to the white end. On C's only redirected edit, the four offers ranged from 69 to 81 mm toward white. The generated code explicitly chose $+0.35$ half lengths, toward orange. The measured median shift was $+0.349$, inside the Mid band. The minimum gap increased by a median $10.66\mm$ over eight layouts. One camera contact persisted. This is evidence about which intervention was executed. It leaves the proposed alternative untested on this parent.
+
+\clearpage
+\subsection{One new run for each distinct recorded input}
+
+Before examining test outcomes, we extended the repeatability check to all three stages. First group recorded executions by stage, task, exact program hash and layout. Then run one fresh execution of each group with its original public reset, worker isolation and stage-specific diagnostics. Compare that one result with \emph{every} original member. Earlier time limits remain binding. The fresh runs supply verification evidence only. They never fill missing records or update scores. This checks execution given a sampled program. It cannot test whether the provider would sample the same code again.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Stage & Task & Inputs & New actions & Records & Exact & Limited & Other & Changed\\
+\midrule \replicaRows \bottomrule
+\end{tabular*}
+\end{center}
+The last four columns use original records as their denominator. Changed is a change to native success. The separate verification took \replicaSeconds{} active seconds including checks and checkpointing. Fingerprints and differing trajectories are archived with the results.
+
+All 33,439 re-executions agreed with the original native results, including all 1,051 positive records. Of 67,735 comparisons, 67,379 matched exactly. The other 356 (214 distinct inputs) had identical common prefixes and met the runtime rule. The new execution ended earlier in 351 comparisons and later in five. In 102 of these comparisons, an original failure at the horizon became an earlier worker failure. Differences in search involved 46 proposals. Their feedback appeared in 33 later requests across eight jobs, all from kit repetition 3 and ToolHang repetition 5. A changed step count can change a prompt even when the score stays zero.
+
+\subsection{Which socket is visible to the cameras?}
+In a post hoc check of two kit development panels, we used the stored reset observations to reproduce the original measurements. Then we masked one camera at a time. No program, motion or selection changed. The backup panel was used to study camera-dependent switching (Appendix~\ref{app:followups}). The validation panel is from the separate archive comparison (Appendix~\ref{app:race}). Its resets are new, but its boards can overlap earlier development work. Numbers count layouts once per panel.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrrr@{}}
+\toprule
+Panel & View & $n$ & Miss & Few & Hole & Grid & Reject & Wrong & Fit & Fine & Rescue & Lost\\
+\midrule \cameraRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Miss means no target estimate. Split these cases in order into insufficient points on the loose object (Few), no measured opening at the correct center (Hole), an incorrect occupancy grid there (Grid), or an available correct candidate that the matcher declined (Reject). Wrong and Fit describe the estimates actually returned. Fit requires the exact grid and a planar center within $20\mm$. Fine also requires an error below $1.5\mm$. Rescue and Lost compare a single camera against the pair, counting recovered missing targets and spoiled correct estimates.
+
+Private geometry is used only after fitting. The first audit compared the simulator's row and column bitmap directly with the increasing $x,y$ axes of the camera grid. We corrected that conversion and tested it against the collision rectangles for all 80 shape and orientation combinations (\fn{3902e7f}). This correction affects no controller or score.
+
+The original measurement returned 68 estimates on the 80 backup boards. All 68 passed the tighter check. Using only the base camera when the pair abstained would have recovered three targets in these images. The base camera alone lost 33 of the successful measurements.
+On the 40 validation boards (Appendix~\ref{app:race}), the same two views located 36 targets within $1.5\mm$. Two of the four misses lacked a detected opening at the correct center. The matcher declined the other two. Checking the base view after an abstention would have recovered two. Using only that camera everywhere would have lost 15 good estimates. These counts motivate a conditional fallback and a new seating experiment.
+
+A correct socket estimate alone does not establish a correct pose for the loose piece, continued tracking, or successful seating.
+
+\clearpage
+\section{Can an observation change which program to use?}
+\label{app:followups}
+These supplementary comparisons use the existing code and no additional model requests. The first is a prediction about failures of the selected programs. The second compares rules on separate development boards. Appendix~\ref{app:refit} describes a third, post hoc intervention.
+
+\subsection{First commands as a warning}
+
+We replayed one development observation at a time in the same isolated worker. Each source had to return one valid action. No action was applied. Clear uses scenes 0 and 1, both with a target fit. Mixed uses scene 0 and the first missing target (peg 4, kits 5). There was no missing stand fit in the ToolHang panel. We ran 4,109 distinct source--frame checks in 490 seconds. The warnings and the test comparison were frozen before examining test outcomes. We used the first complete occurrence per distinct task and source for each source-level comparison.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.8pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrr@{}}
+\toprule
+&&\multicolumn{3}{c}{Search sources}&\multicolumn{4}{c}{Selected sources}&\multicolumn{3}{c}{Test assignments}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}\cmidrule(lr){10-12}
+Task & Pair & Total & Found & Risk & Total & Fail & Found & False & First & Later & Risk\\
+\midrule \warningRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Fail counts sources with a runtime error before the first accepted action on any layout. Found counts those previously warned (search divides this count by all first-command failures). False counts warnings without such an error. First counts warned test failures at the first command. Later counts all errors after movement began. Risk counts native wins from warned programs. Assignment counts include repeated use of the same source. The ten interrupted test trials do not count as errors.
+
+For kits, 27 of 150 selections had warnings, including 23 with test wins. Every one of the 540 first-command errors matched a warning in exception class and line. A common error was converting the period of a fitted recess to an integer. The key existed, but its value was \fn{None}. A dictionary default for an absent key could not protect this case. The two clear observations missed every faulty selected program. No peg or ToolHang selection in this study tested positive for a first-command error, so their sensitivity is unknown.
+
+\subsection{A backup from the same search}
+
+We fixed the program pairs before inspecting test results. Keep always uses the selected program. Replace substitutes a backup when the selection has a warning. A backup must have been evaluated in that search and passed both Mixed checks. Prefer more search wins, higher public progress, then an earlier slot. Switch uses the same backup only when the public reset image lacks a piece or a fitted target. All rules retain the original in the absence of a backup. A rule chooses before moving and receives no retry.
+
+There were 23 eligible pairs. We simulated their 30 distinct programs on 80 boards, one layout per board with no board overlap with the earlier pilot, rehearsal, supplementary ranking or registered panels. Eighteen of the 20 shapes occur, excluding 11 and 16. The target was missing on \routeMissing{} boards. The 2,400 assignments took \routeSeconds{} active seconds. The table counts only the 23 pairs. Plus and Minus count outcomes unique to Replace or Keep, respectively. Both successes and joint failures are ties. Switch reuses the result of one of those two executions.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Target & Event & Pairs & Keep & Replace & Switch & Plus & Minus & Ties\\
+\midrule \routeCounts \bottomrule
+\end{tabular*}
+\end{center}
+
+\clearpage
+\subsection{Effects over the whole set of selected kit programs}
+
+An unchanged decision has zero paired difference. This lets us measure a difference over 150 jobs without imputing their absolute scores. Each block contains five jobs and each job has 80 layouts. Rows show differences in percentage points, 95\% paired intervals, signs of the native change across 30 blocks and the range of means after omitting one block. Fewer faults are favorable. Lift and alignment are simulator milestones. Every contribution uses the same layouts on both sides.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Comparison & Native & Interval & $+/{=}/-$ & Omit one & Lift & Align & Fault & Interval\\
+\midrule \routeRows \bottomrule
+\end{tabular*}
+\end{center}
+All 2,400 executions completed. The 39 successes among distinct executions become 34 for Keep and 18 for Replace after accounting for source reuse within the 23 eligible searches. Only one paired assignment was solved by both candidates. Switching preserved the original's 34 wins and eliminated 274 errors, a 2.28-point reduction over all $150\times80$ assignments. All 30 paired native differences were zero. The full interval is the specified constant-sample convention. The data cannot establish equivalence.
+
+The warnings predict a missing first move. They do not identify a backup with enough information to succeed. The 217 remaining original faults on visible-target pairs and the 22 alignments without seating on missing-target pairs suggest two further checks. Probe later phases for failures after a valid first command, and measure whether a second camera observation recovers a usable target. These checks should be evaluated on additional development scenes.
+
+\section{Does re-estimation during placement matter?}
+\label{app:refit}
+\subsection{An intervention on the selected programs}
+
+After inspecting the main results, we specified a separate development experiment. Use all 30 B selections, all 30 E selections and all five immediate parents of B selections whose last edit was restricted to placement. Test them on the 108 development layouts outside the ranking comparison. The four conditions form a $2\times2$ experiment. Full uses the original program. The others remove the estimated pose of the held peg, the aperture estimate, or both, only inside the generated placement function.
+
+We located each direct call to \fn{robot.track\_peg} or \fn{robot.peg\_opening} by its syntax tree. A masked call still executes, including argument evaluation and any exceptions. The surrounding expression \fn{(call, None)[1]} replaces its result. Bytes outside the affected expressions stay unchanged. Information already in memory remains available. A call may never be reached. A measurement already returning no estimate is unaffected. A program that assumes a valid result can fail when it is hidden. Consequently the contrast measures reliance on the returned value within this function. It cannot establish the accuracy of the measurement or the benefit of changing the camera.
+
+Each row covers 3,240 paired assignments. We simulated each distinct source once per layout, including the parent experiment. This required 77 programs and 8,316 assignments, taking \refitSeconds{} active seconds. Code counts changed source hashes among 30 selections. Action counts changed command sequences, including early stops. Only F and Only M count successes unique to full or masked execution. Error counts full successes converted to runtime faults by masking. The full row has no intervention.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Arm & Hidden & Code & Action & Lift & Entry & Wins & Faults & Only F & Only M & Error\\
+\midrule \maskRows \bottomrule
+\end{tabular*}
+\end{center}
+
+One graphics interruption left 8,315 records. The lost layout was charged to E, repetition 22, slot 5. All four conditions there used the same program, so this affected the absolute rates equally. For B, hiding the peg removed 98 successes and gained five. No lost success became a runtime fault. Hiding only the opening changed 60 action sequences but no native outcome. Earlier estimates remained available.
+
+\clearpage
+\subsection{Dependence across independent searches}
+
+For each repetition subtract the masked score from the full score in percentage points on all 108 paired layouts. For B minus E subtract the two changes within that repetition. Count zeros even when a program never makes the call. A positive value means greater success with the estimate, or greater dependence in B for the comparison of changes. Intervals use the same nominal paired procedure as the development ranking comparison. A constant sample produces the full range under the interval rule.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Arm & Hidden & Full minus masked & Interval & Positive & Equal & Negative & Omit one\\
+\midrule \refitRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{Parent and child on the same layouts}
+Each cell in the four condition columns gives parent/child wins out of 108. A parent is the anchor of the selected placement edit, which can differ from the immediately preceding proposal. The other three functions agree exactly. Gains and losses compare the full child with the full parent. Dependent and Reverse count full-only and masked-only wins when removing the child's held-peg estimate. We require a recorded trajectory in every relevant condition for these four counts.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Rep. & Slots & Full & No peg & No opening & Neither & Gains & Losses & Dependent & Reverse\\
+\midrule \parentRows \bottomrule
+\end{tabular*}
+\end{center}
+Across the five pairs the original programs went from 25 to 117 wins. Hiding the peg in both versions reduced the change to 14 versus 24. Repetition 17 went from three to 51 wins with the estimate, and from three to 11 without it. In repetition 24 the parent already depended on the estimate. The edit gained three layouts and lost three. These selected examples cannot estimate the average benefit of permitting placement edits.
+
+\paragraph{A matched reversal.}
+In repetition 17 the selected program samples the wrist on placement ticks 0, 4, 8 and 12. On a valid fit it recomputes the peg pose relative to the gripper and updates both approach and insertion targets. On development layouts 0 and 57 the full and masked versions first differ at command 78. They both lift at 41. On layout 0 both achieve tip entry at 88, but only the original succeeds at 93. On layout 57 both enter at 89 and only the masked version succeeds at 93. Across 108 layouts this program has 42 wins unique to the original and two unique to the masked version.
+
+The paired viewer at \fn{report/refit/index.html} includes the earliest complete layout in each search and the first example, if available, of each of the four events in the last columns. A layout can supply multiple examples. It displays the original change to the placement function. The synchronized movies replay the recorded commands on matched resets and identify the first different action. The verified common physical trajectory ends before that command.
+
+The original B searches made 110 placement decisions on 48 distinct parents. Of these, 76 decisions in 16 searches had stable entry estimates on at least two layouts. In repetitions 21 and 24, however, the parents of the selected edits had no stable entry measurement. On four and five layouts respectively, a peg fit fell outside the region required for the clearance test. Feedback about re-estimation could still be useful outside that region.
+
+These five selected edits can differ in many details. The intervention isolates dependence within each program. It cannot tell us whether prompting for a refit helps the coding agent write better programs, how many trajectories it would sacrifice, or how its choices would change later generations. Earlier experiments also used these development scenes. A future comparison needs fresh searches and a separate test panel.
+
+\IfFileExists{tip.pdf}{
+\clearpage
+\subsection{Can a wrist image reveal the error before placement?}
+\label{app:signal}
+
+We replayed all eight search layouts for each of the 48 B parents with a placement mutation. We fixed this post hoc check in \fn{report/PEG\_SIGNAL.md} before replay. All 384 trajectories reproduced their states, milestones, diagnosis and outcome.
+
+Before the first placement command we predicted the peg tip from pickup and hand kinematics, then measured it in the wrist image. Each gave a lateral and vertical offset from the measured opening. Only then did we compare these offsets with the true vector. The resulting errors include uncertainty in aperture location.
+
+\begin{center}
+\includegraphics[width=\textwidth]{tip.pdf}
+\end{center}
+The panels show coverage over 259 measurable pairs and medians on the eight search layouts. Counts are out of 48 parents. Both horizontal axes are logarithmic. The reference is nominal clearance on one side of an aligned peg.
+
+\paragraph{Coverage.}
+We required an active grip, evidence of transport and a current image fit. We did not require a second stable fit or proximity to the mouth. The observer could not confirm transport on 53 pairs and had no active grasp on 19. The wrist fit failed on 53. Among the remaining 259 pairs, the median reduction in error was $4.60\mm$. Measuring only the 3D tip position, independent of opening localization, gave median errors of $7.64\mm$ and $0.57\mm$.
+
+\begin{center}\small\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Original diagnosis & Measured/total & Pickup (mm) & Wrist (mm) & Better & Worse & Within $3\mm$\\
+\midrule \signalRows \bottomrule
+\end{tabular*}
+\end{center}
+Pickup and wrist columns give median errors in the opening plane. The last three columns count wrist fits that reduced error, increased error or lay within $3\mm$ of the true offset. The fit was informative even outside the region required for the clearance test.
+
+\paragraph{A signal for future requests.}
+On 182 pairs the public estimates differed by at least $3\mm$. The wrist estimate was closer to truth in 178. At least two such discrepancies occurred for 40 parents behind 88 of 110 requests in 16 of 30 searches. At least two paired readings of any magnitude occurred for 46 parents behind 103 requests in 19 searches. A discrepancy could reflect an initial measurement error, movement in the fingers or a poor wrist fit.
+
+\paragraph{Would a fixed offset be enough?}
+In a post hoc comparison, we calibrated each program on its other measurable starts. Adding the median wrist-minus-rigid discrepancy in each axis reduced median error from $6.47\mm$ to $4.98\mm$. The current image gave $1.52\mm$ and beat that adjustment on 229 of 259 observations. Mean error favored the image in all 19 comparable searches after averaging within parents. An unsent prototype reports both signed discrepancies or a missing reason per start. It fit all 110 archived placement requests, adding a median 485 bytes.
+
+\paragraph{Repeated motion.}
+Grouping by layout, actions and states up to this frame left 122 distinct measurable histories. The wrist fit improved 103, including 81 of 83 with discrepancies of at least $3\mm$. They share layouts and selected parents. Testing the feedback requires new model requests.
+}{}
+
+\clearpage
+\section{Can broader validation recover overlooked programs?}
+\label{app:race}
+\subsection{An experiment on the complete phase and fresh archives}
+The earlier ranking check changed only a tie rule. We designed a separate comparison after seeing those results and the main scores. It includes all 1,000 evaluated proposals in the 120 B and E searches on the primary tasks. Each archive has $2\le K\le 10$ candidates. We froze this analysis and the programs before collecting the new development panel. The test selection and all main results remain unchanged.
+
+Use two new sets of 20 reset IDs per task. The two kit panels each contain one board per shape. The 40 boards differ from one another and the registered boards. To conserve unused boards, 39 have earlier development identities with new resets. The remaining board supplies a second example of shape 16. Simulating each distinct program once per layout required 855 programs and 34,200 assignments over \raceSeconds{} active seconds. We screened on the first half and assessed on the second, then reversed these roles. Each decision used only search evidence and the designated screening scores.
+
+\paragraph{Spending the same 40 assignments.}
+Two allocates 20 to each original checkpoint leader, charging both even when their code agrees. Race allocates four to every candidate and $20-2K$ more to each of the top two. Select by the two finalists' total wins, including the first four. Both rules charge 40 per fold. With ten candidates there is no second round of screening. All uses $20K$ assignments. Ties favor the later leader, then the earlier one, the public archive order and finally slot order.
+
+\paragraph{How much success was available?}
+Max takes the best single program on the assessment half itself. It is an optimistic upper bound on this fixed panel and is unavailable for deployment. Any and Eight count archives with at least one candidate winning at least one or eight of the 40 layouts, respectively, using a single program across both halves. Two, Race, All and Max count assessment wins out of 40 per archive, allowing one choice per fold. Cost gives the total screening assignments for All over both folds. The two fixed-budget methods each use 80 per archive.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Task & Arm & Proposals & Archives & Any & Eight & Two & Race & All & Max & Cost\\
+\midrule \poolRows \bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{Change relative to the two checkpoint leaders}
+Average within repetitions before forming the equal-weight mean. Changed counts different selections across folds. Gains and losses compare assessment outcomes on the same layout. Report percentage points, paired nominal 95\% intervals, signs over repetitions and the range omitting one repetition at a time. Neither folds nor programs count as independent searches.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrr@{}}
+\toprule
+Task & Arm & Rule & Changed & Gains & Losses & Effect & Interval & $+/{=}/-$ & Omit one\\
+\midrule \raceRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Race changed 21 of 240 choices. Peg B repetition 24 gained nine and kit E repetition 22 gained eight. On peg, both screening directions replaced the selected program in slot 7 with its placement revision in slot 9. Both had solved three of eight search layouts. Across the two assessment halves, slot 9 won 16 times against seven for slot 7.
+
+\paragraph{Could an unusually helpful order explain the gain?}
+After seeing these results, we enumerated all $\binom{20}{4}=4{,}845$ initial sets and counted the remaining possible screens by the difference in finalist outcomes. Reordering could change 61 decisions. The exact mean gain was $0.41$ points. Across 10,000 random orders shared by all searches within task and fold, 9,984 gains were positive, nine zero and seven negative. The central 95\% ranged from $0.15$ to $0.69$ points. This varies order on fixed layouts. Appendix~\ref{app:portability} addresses new starts.
+
+\clearpage
+\section{Do the selected programs transfer to new starts?}
+\label{app:portability}
+\subsection{Freezing every choice before a further assessment}
+After seeing Appendix~\ref{app:race}, we fixed all 720 feasible choices, keeping the original order and costs of Two, Race and All in both screening directions across the 120 archives. Max needs hindsight.
+
+Use 200 additional reset IDs per task, excluding all earlier panels. For kits, exclude every registered board and all 40 boards in the previous comparison. Sample two boards per target shape and give each five fresh starts. The primary panel uses 20 new board identities. The other panel draws 18 from the earlier development range. Shapes 11 and 16 require a second new identity as no unused development example remains for these shapes. This preserves 251 board identities for future work, with at least seven per target shape.
+
+Each rule scores 400 positions per search, 200 per choice. Reusing an execution of the same program and layout required only 52 peg and 91 kit programs. The 28,600 trials took \transferSeconds{} active seconds and no model calls.
+
+\subsection{Paired comparison of the three screening rules}
+Report native wins, paired gains and losses (G/L) and effects in points with nominal 95\% intervals over 30 matched repetitions. The last row omits repetitions 22 and 24, chosen for their large gains in the first assessment.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Native wins} & \multicolumn{3}{c}{Race minus Two} & \multicolumn{3}{c}{All minus Two}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Group & $n$ & Two & Race & All & G/L & Effect & Interval & G/L & Effect & Interval\\
+\midrule \transferRows \bottomrule
+\end{tabular*}
+\end{center}
+
+In peg B repetition 24, the revised slot 9 won 74 of 200 times against 30 for its parent. In kits E repetition 22, slot 6 won 37 times against seven for slot 5. Both directions made these substitutions. Together they supplied 148 of 199 net gains for Race. The largest loss was nine in kits B repetition 13. One direction selected slot 7, with 12 wins against 21 for slot 1. No assignment was lost.
+
+\subsection{Dependence between shared outcomes}
+We keep both methods, screening directions and all decisions together. For a sensitivity check, draw with replacement 30 repetitions, 200 peg starts and 20 kit shapes, taking both boards and all starts for each sampled shape. Report the central 95\% over 10,000 draws. Direct bounds assign each missing execution its best or worst possible outcome for the difference, accounting for shared choices. Omit one gives the range over the 30 leave-one-repetition-out estimates.
+
+\begin{center}\small
+\begin{tabular*}{.92\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Rule & Better / tied / worse & Omit one & Direct bounds & Resampling range\\
+\midrule \transferEffects \bottomrule
+\end{tabular*}
+\end{center}
+
+\subsection{Does the wider screen favor evolution?}
+Compute B minus E with equal task weights. Change subtracts the B minus E difference under Two. All three rows reuse the same searches and condition on the original screening outcomes.
+
+\begin{center}\small
+\begin{tabular*}{.92\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rule & B minus E & Interval & Better / tied / worse & Change & Interval\\
+\midrule \transferMethods \bottomrule
+\end{tabular*}
+\end{center}
+
+The gain for Race was similar on both assessments. Individual programs substantially outperformed the checkpoint leaders, but the B versus E difference changed by only $-0.013$ points. The more expensive All rule particularly helped fresh kit proposals.
+
+\IfFileExists{allocations.pdf}{
+\clearpage
+\section{After three founders, should the search edit or draw fresh programs?}
+\label{app:branch}
+\subsection{An observation available before spending the last seven slots}
+Which searches have enough working behavior to justify editing? After seeing the initial results, but before any new assessments in Appendix~\ref{app:portability}, we fixed a rule in Git (\fn{4a9dff8}) and committed all 60 decisions (\fn{a7bd744}). Use the public phase observations from the three B founders. If one program reached placement on at least two of eight search layouts, take the B continuation including repairs. Otherwise take E. An unavailable program contributes no evidence. Never pool isolated arrivals across programs.
+
+We take each seven-slot continuation intact with its original screening decisions. This is a retrospective comparison on existing searches. The founders shared model replies but ran separately. Using the E observations instead gives identical decisions. In kit repetition 26, founder 3 had different availability. Omitting both tasks for that repetition moves the main difference from $+0.679$ to $+0.716$ points.
+
+\subsection{Does the observation outperform the same mix assigned at random?}
+For a task with $n$ matched pairs let $g_i$ indicate an editing decision, $m=\sum_i g_i$, and $B_i,E_i$ be the two methods' win counts across both frozen choices on the 200 new starts. With exactly $m$ editing decisions uniformly assigned among the $n$ pairs, the gain from using the observation, in percentage points, is
+\[
+  \frac{100}{400n}\sum_{i=1}^{n} (g_i-m/n)(B_i-E_i).
+\]
+Average both tasks equally. Count every subset of $m$ pairs by its sum of integer differences, then combine independent task allocations. This gives $3{,}475{,}320{,}541{,}875$ possible assignments of 22 peg and six kit editing decisions.
+
+\begin{center}
+\includegraphics[width=\textwidth]{allocations.pdf}
+\end{center}
+\noindent Bars show the percentage of these assignments in each 0.1-point success bin. The lines show the expected score at that mix, a preference suggested by earlier task outcomes and the rule using arrivals. The same programs and starts appear in both panels. These frequencies are conditional on the archives. They do not measure uncertainty across new searches.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Screen & Task & $m$ & Positions & All B & All E & Random & Rule & Gain & Below (\%) & Above (\%)\\
+\midrule \allocationRows \bottomrule
+\end{tabular*}
+\end{center}
+
+The four score columns count native wins, with an expectation for Random. Below and Above are the percentages of allocations scoring strictly below and above the rule. Removing any one repetition and recomputing the mix leaves the Two gain between $+0.499$ and $+0.740$ points. The rule used 600 proposal slots, 1,957,394 attributed input tokens, 1,471,744 output tokens and 4,088 search attempts. All positions reuse existing records.
+
+\subsection{What would a new study need to rule out?}
+With Two, choosing B throughout peg and E throughout kits yields 711 wins against the rule's 758. On peg, two fresh continuations in repetitions 1 and 5 supplied 16 and 34 wins, respectively, against zero from editing. These two pairs explain the whole advantage over the task preference. Editing in the six kit pairs lost three wins on balance. A new search experiment should compare those policies on independently generated programs before changing the default allocation.
+}{}
+
+\clearpage
+\section{Can discarded programs use the same measurement?}
+\label{app:uptake}
+
+\subsection{Reach across programs and searches}
+The selected-program ablation (Appendix~\ref{app:refit}) motivated this post hoc extension. We fixed the design and program list before collecting any of the development layouts in Appendix~\ref{app:race}. In all 60 B and E peg archives, keep every evaluated program. Use all 40 layouts and reuse the unaltered action records. For the 108 distinct programs with a direct call to \fn{track\_peg} in placement, withhold only its return value as before. This adds 4,320 assignments and \uptakeSeconds{} active seconds. The paired versions receive identical initial observations. We check physical states up to the first change of command and count missing attempts as losses.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Arm & Unit & $n$ & Call present & Changed motion & Net gain & Gain of four\\
+\midrule \uptakeRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Programs counts proposals, including shared founders. Archives counts searches containing any such program. Selected restricts attention to the choice from the original study. Changed motion requires a different command sequence on at least one recorded pair. Net gain requires more wins with the estimate present. Gain of four requires at least four extra wins on 40 layouts. These two criteria are descriptive. A larger program pool offers more chances to find a gain.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+Arm & Assigned & Both & Changed & Valid & Lift & Entry & Fault & Wins & Only F & Only M\\
+\midrule \uptakeTotals \bottomrule
+\end{tabular*}
+\end{center}
+
+Only proposals with a direct call enter this table. Both counts recorded pairs and Valid counts changes with no execution fault on either side. Each slash separates the full (F) and masked (M) counts. The last two columns count wins unique to one version. Distinct counts a shared program once.
+
+\subsection{How far does the information travel?}
+For the first four rows compare archive indicators between matched B and E searches. For the last row compute full minus masked success within \emph{each} evaluated proposal, taking zero for an unchanged program. Average within search before comparing methods. Report B minus E in percentage points with nominal paired intervals, signs and leave-one-out ranges over 30 repetitions.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Measurement & Effect & Interval & $+/{=}/-$ & Omit one\\
+\midrule \uptakeEffects \bottomrule
+\end{tabular*}
+\end{center}
+
+Among B placement edits, compare the immediate anchor (P) and child (C) under each condition. Interaction is the change in wins from the edit with the measurement minus the change without it. Count the signs of those interactions across edits. A parent used twice contributes twice.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Call & Edits & Jobs & P full & C full & P hidden & C hidden & Interaction & Positive & Negative\\
+\midrule \uptakeEdits \bottomrule
+\end{tabular*}
+\end{center}
+
+\paragraph{Four independent discoveries.}
+B and E both produced calls in 19 searches. B changed at least one motion in 16 searches and E in five. The 12 B proposals benefiting from the estimate came from repetitions 7, 17, 21 and 24. Each had already selected a beneficial program. The other 26 B archives and all E archives contained none. Across distinct sources, none of 114 full-only wins became a fault when masked. All 4,320 assignments were recorded.
+
+Only four pairs differ on the primary diagnostic, all favoring B. Under a symmetric sign model the two extremes together have probability $2/16$. This post hoc check cautions against overinterpreting the nominal interval. An edit retaining the call could still lose the parent's wins. Neither a larger number of calls nor additional evaluation alone would ensure a useful correction.
+
+\clearpage
+\section{Can the robot recognize a frame lift?}
+\label{app:cues}
+
+\subsection{Separation between pickup and assembly}
+The 177 search records with a native frame lift reduce to 57 distinct streams from 12 programs. Replaying all 57 with the saved commands and public observer took 440 seconds. In 55 the robot held the frame for at least one continuous second. The median longest hold lasted two seconds. Even the closest tip during a lift was $95.9\mm$ from the opening, measured from the top of the four physical walls. The center of the base would miss a $45\mm$ offset. A detected lift would still leave a substantial transport problem.
+
+The public pose observer confirmed no lift. It reached a visual check during lifted ticks in 32 of 57 streams. The median tip error at such checks was below $5\mm$ in 31 of those 32 streams. Tip position alone cannot certify crossbar rotation. A separate problem arose at command ten, when the observer refreshed its estimate of the pickup. All 57 reset observations had located the stand opening within $0.21\mm$. The refreshed estimates lacked a target in 50 cases. All 57 views recovered it within $1\mm$ by command 40.
+
+\subsection{Can a weaker signal recognize the first operation?}
+We used those positives and the generic monitor counts to design a post hoc comparison. We then froze the signals, programs and new layouts. Lift and Carry describe public progress with either object. Strict requires the measured grip and both frame bars. Tentative requires two checks five ticks apart with the same estimated grasp, each predicting at least $25\mm$ of rise after six steady closure ticks near the frame. Shaft also requires image support for the long bar at either check. No candidate receives this feedback.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Panel & Signal & Recorded & TP & FP & FN & TN & During & With wrench\\
+\midrule \cueRows \bottomrule
+\end{tabular*}
+\end{center}
+
+Each row compares any public detection with any native frame lift in the same episode. TP, FP, FN and TN denote true positives, false positives, false negatives and true negatives. During counts first detections coincident with an actual lift. With wrench counts false positives that include a native wrench lift. Search groups identical streams, driver tags and diagnoses and includes execution errors. The new panel covers 89 distinct programs from 150 evaluated slots on 20 new layouts each, at a cost of \cueSeconds{} active seconds plus replay.
+
+\subsection{Would the search pick a different program?}
+Before running the new layouts, we froze the final search leaders and a second choice for each job. After native wins, the alternative prefers more valid search episodes with a Tentative cue. Both then use public progress and the earlier slot. Pool counts archives containing the event on the new panel. Original and New count episodes across 25 jobs with 20 layouts each, including reused sources. Columns 1--5 give differences in percentage points averaged over methods within each repetition.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+Event & Pool & Original & New & 1 & 2 & 3 & 4 & 5 & Mean\\
+\midrule \cueLeaders \bottomrule
+\end{tabular*}
+\end{center}
+On new starts the first Tentative signal followed the initial lift by one or two commands in all 121 detections. Six programs supplied 120. All seven programs with a detection came from one matched repetition. Two others lifted on every new start without producing a signal. Neither the 1,595 observed negatives without a false alarm nor the 65.4\% detection rate establishes reliability on new programs.
+
+The cue left all 25 leaders unchanged. In the first repetition the original leaders were already among the best on this criterion. No candidate produced a cue in the other 20 searches. Three searches had an alternative capable of lifting on the new panel when the leader never lifted. None had any program capable of assembly there. The next question is whether the signal helps an agent preserve a pickup \emph{during} revision.
+
+\IfFileExists{film.pdf}{
+\clearpage
+\section{Recorded trajectories}
+\label{app:film}
+For each task and outcome in Appendix~\ref{app:cases}, show the first available method in B, C, E order. Numbers below frames count robot commands. The middle image shows the first lift of the initial object if it occurred strictly before the last command, or the midpoint otherwise. Short clips can lack a distinct middle or final frame. The spectator view at left was unavailable to the program. The upper and lower right views show its two RGB streams.
+
+\begin{center}
+\includegraphics[width=\textwidth,height=.79\textheight,keepaspectratio]{film.pdf}
+\end{center}
+\paragraph{Reading the failures.}
+In the successful peg trial, tip entry occurred at action 60 and native success at 72. Its failed counterpart never reached the pickup milestones. In the successful kit trial, planar alignment preceded seating by 41 commands. In the failure, the piece reached the target region at command 52, but the code raised a type error at line 155 after 161 commands while iterating over possible rotations. A first-command check misses this later error. In the ToolHang trial the robot raised the frame at command 82 but never assembled it. The task reached its full horizon.
+}{}
+\end{document}

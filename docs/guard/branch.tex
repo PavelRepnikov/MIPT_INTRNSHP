@@ -1,0 +1,313 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006858}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Where Should a Robot Repair Run?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Development study for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Where Should a Robot Repair Run?}
+\newcommand{\fn}[1]{\texttt{#1}}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Where Should a Robot Repair Run?}
+\begin{center}
+\small Branch-restricted autonomous repair on peg insertion \quad $\cdot$ \quad MIPT development study \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip .14in
+]
+\raggedbottom
+\begin{abstract}
+When a robot cannot locate its target, can a coding agent fix the failure without spoiling working insertions? We let the agent replace perception only on starts that lack an opening estimate. We compare this procedure with equally funded perception edits that run everywhere. For 14 programs on 680 unseen layouts, restricted repair cleared \OldErrors{} controller errors and kept all \FocusedWins{} original insertions with identical motion. No error became an insertion. Unrestricted repair left \OpenErrors{} errors and scored \OpenWins{} insertions. The restricted procedure changed success by $\Effect$ percentage points (exact $p=\Probability$). A separate test of one previously generated edit kept 64 wins and converted two errors. The restriction protected working behavior, but the new proposals gave no improvement in task success.
+\end{abstract}
+
+\section{Introduction}
+
+A controller can raise an exception after grasping a peg if perception failed to supply a target. A coding agent could fix the exception by changing how the robot estimates the opening. The same change can spoil a working insertion on a different start. Can we tell from the robot's first observation where to let the repair run?
+
+In an earlier experiment, a generated perception edit cleared 296 errors on 2,048 new layouts. It turned two failures into insertions and lost one of 15 existing wins. Both gains occurred when the initial visual estimate of the opening was missing. The loss occurred when the estimate was present. This pattern suggests a guard. We test the old edit behind the guard and then test new proposals for other programs. Only the latter comparison tests a method of autonomous discovery.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{pipeline.pdf}
+\caption{Each selected program receives four pairs of calls. Selection uses only eight diagnostic starts. The original and four deployment rules then face the same previously unseen layouts. Post uses exactly the Open selection. Wrapped may choose again from the same proposals under the guard.}
+\label{fig:design}
+\end{figure*}
+
+\section{Background}
+
+Code as Policies connects generated programs to robot perception and control \citep{cap}. FunSearch uses execution to select programs for further generation \citep{funsearch}. In embodied search a program can stop raising errors without ever completing the task. We separate execution reliability, preservation of earlier wins and acquisition of new ones, holding the motion functions fixed.
+
+\section{Method}
+\subsection{One decision per episode}
+
+In \fn{PegInsertionSide-v1} in ManiSkill3 \citep{maniskill}, a Panda has 100 commands at 20 Hz to insert a peg horizontally. Peg size, poses and opening offset vary. Each controller has perception, grasp, transport and placement functions. It can use calibrated base and wrist RGB-D, joint measurements, kinematics and public vision routines. Only native insertion counts. Simulator poses and private diagnostics stay in the evaluator.
+
+Let $D(o_0)$ indicate that the standard public landmark routine returned a target on the initial observation. For original perception $P$ and proposed replacement $Q$, the guarded program uses
+\[
+  G(P,Q)(o_t)=
+  \begin{cases}
+    P(o_t) & \text{if }D(o_0)=1,\\
+    Q(o_t) & \text{otherwise.}
+  \end{cases}
+\]
+Memory and phase clocks are implicit. The isolated controller evaluates the condition once before acting and keeps that choice through retries. A separate square opening fit can be available when $D=0$. Neither its value nor a later error controls the switch. The model supplies the entire new perception function. A validator preserves the other three functions byte for byte. No person supplies a fallback pose or corrects a response.
+
+\subsection{Finding a skill and an error}
+
+We found 125 distinct generated programs with a recorded insertion across four earlier experiments. We set aside both successful sources from draft 170 for a separate fixed case. Each of the remaining 123 programs faced one historical win and seven fresh challenges. Of the seven, two had a default fit, three only the square fit, and two neither. Every program repeated its nominated win. Fourteen from eight source families also raised an exception traceable to generated code on a missing-target start. We retained all 14. Nine of 31 exceptions referenced a grasp position or tool transform.
+
+\subsection{Matched autonomous repair}
+
+For every eligible parent we requested four pairs of perception replacements from DeepSeek Flash. Within a pair we assigned request order by a fair coin. Each prompt included the same source, eight public outcomes, exception locations, failing expressions and camera availability flags. The only difference was the final instruction describing where the replacement would run. The model saw no other proposal or score. Each reply consumed its position even if it made no change.
+
+\textbf{Open} uses the proposed function on every start. \textbf{Focused} tells the model about the restriction and enforces it in the controller. In either arm a candidate must lower the fault count and preserve every individual diagnostic insertion. We choose more insertions, then fewer faults, then the earliest reply. Otherwise we retain the parent. A fault is an execution error, invalid action or timeout. Reaching the horizon without inserting is a miss.
+
+Figure~\ref{fig:design} separates three possible effects. \textbf{Post} places the selected Open replacement behind the guard. \textbf{Wrapped} guards each Open proposal before applying the same selection rule. Comparing Focused with Wrapped holds the guard fixed and changes which instruction generated the proposals.
+
+\subsection{Evaluation and inference}
+
+We committed all choices before evaluating the five rules on 680 unfiltered layouts shared by all parents. Identical policies for one parent share an execution. The primary endpoint is the change in native success from Open to Focused, averaged equally over parents. We specified $+0.50$ percentage points (pp) as a material gain. That requires 48 net additional wins across 9,520 positions per method.
+
+To test the sharp null of no assignment effect we swap the four pairs together within each parent. We count two-sided ties as extreme and use $\alpha=0.05$ for this single test. Descriptive 95\% intervals use 10,000 paired draws of whole historical families crossed with common layouts. Appendix~\ref{sec:design} explains what varies in these calculations.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{contrasts.pdf}
+\caption{Differences on the same starts. The first row is the sum of the next three. Whiskers show descriptive 95\% intervals over families and layouts. A point alone indicates a constant bootstrap value. The dashed line marks the material target for the primary insertion comparison.}
+\label{fig:effects}
+\end{figure*}
+
+\section{Results}
+\subsection{What selection rewarded}
+
+Among 56 attempts per arm, Open produced 45 valid changes and Focused 49. The remaining 18 replies left the parsed program unchanged. Every evaluated revision preserved the exact set of diagnostic wins. Every fault it cleared became a completed miss. Selection could only discriminate on fault count and order.
+
+Focused found a zero-fault revision for all 14 parents within two rounds. Open did so for 11 in four rounds. All four replies to one parent were unchanged. For two others none reduced faults. Wrapping Open replies before selection changed four motions and zero outcomes on the 360 diagnostic runs. Post and Wrapped therefore deployed identical programs throughout this assessment.
+\begin{table}[ht]
+\caption{Native outcomes on 9,520 assignments per rule. \emph{Exact} counts original wins retained with identical motions. \emph{From fault} counts original errors converted to wins.}
+\label{tab:overall}
+\centering
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Source & Wins & Rate & Faults & Exact & From fault\\
+\midrule
+\Arms
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Which successes changed?}
+
+All five deployments kept every original win. Table~\ref{tab:overall} shows the one extra Open insertion. It came from a completed miss. Neither generation method converted an error into a win. Focused minus Open was $\Effect$ pp, below the material target. Its descriptive interval was $\PrimaryInterval$ pp. Thirteen parent differences were zero. The sole difference was $-1$. All 16,384 assignments give the same absolute statistic, so $p=\Probability$. This cannot establish equivalence.
+
+The estimate becomes $-0.0184$ pp under equal family weighting. Removing the family of program 21 removes the full difference. Deleting any one family yields results between $-0.0147$ and zero pp. Resampling these observed cells cannot create an unseen Focused-only success.
+
+\subsection{Dispatch or generation?}
+
+Post kept the Open code on every missing-target start. On the other starts it followed the original, blocking one gain and preventing no loss. The entire insertion difference is attributable to applying this restriction to the chosen Open edit in our sample (Figure~\ref{fig:effects}).
+
+The fault rate difference (Focused minus Open) was $\FaultEffect$ pp, with a descriptive interval of $\FaultInterval$ pp. All 122 additional clearances came from three parents for which Open retained the original. Focused and Wrapped executed identical motions on every start with only the square fit, yet differed on 561 of 658 starts with neither estimate. Neither method solved any of those starts.
+
+\subsection{What did the guard protect?}
+
+A default target was present for 802 of the 843 original wins. Preserving these was a direct consequence of routing. The other 41 wins spanned ten parents on starts with only a square fit. Focused preserved their complete motions as well. Of 701 original errors, 363 became exact continuations through the point of failure. All 701 reached the horizon without inserting. \par
+\subsection{How far did the repairs go?}
+On 625 of the 701 starts with an original exception, Focused lifted a peg. It reached the evaluator's aperture criterion on 11. Both events can precede the original failure. To avoid rewarding longer episodes automatically we compared the minimum peg-head distance to the simulator's success region over the shorter duration of each pair and over both full trajectories.
+Across full trajectories Focused got closer on 643 of the 701 starts. Over matched durations this fell to 137. The median nearest distance on full attempts fell from 384.52 to 149.27~mm. Only one Focused attempt came within 5~mm. None reached the required depth. All 137 improvements over matched durations occurred when both estimates were missing at reset. Appendix~B describes the measurement.
+
+\begin{table}[ht]
+\caption{Of the 701 starts with an original error, how many got closer at equal and full duration? The last column gives the median nearest distance on full attempts. Open still had 122 errors.}
+\centering
+\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Source & Equal & Full & Nearest (mm) \\
+\midrule
+\MotionTable
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Resources}
+The original collections used 60,672 simulator episodes across the two experiments in 5.72 active hours. Search used 112 model calls. The five main deployments shared 34,000 physical trials. Reaching the horizon more often cost Focused 5.32\% more commands than the original across all assignments. No assessment was interrupted.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.99\textwidth]{paths.pdf}
+\caption{Distance of the peg head to the native success region by command. The first example comes from new proposals and the other two from the fixed case. Each panel follows the first qualifying start in the registered order. Vertical positions follow $\log(1+d)$, with labels in mm. Each marker is the last command.}
+\label{fig:paths}
+\end{figure*}
+
+
+\newpage
+\section{Discussion}
+
+\textbf{A guard can suppress useful behavior.}
+In Figure~\ref{fig:paths}, both estimates were present on layout 456 for program 21. The original overwrites the default with the square fit. Open kept the default. In a post hoc reading of the public frame, the estimates differed by 0.203~mm vertically. The actions first differed at command 29. Both reached the aperture criterion by command 48. Open inserted at command 100. The guarded version of the same edit fell 0.534~mm short in depth. This one observation cannot tell us which estimator is generally better.
+
+\textbf{A guard can also rescue a useful edit.}
+For a previously selected change on a different program, applying the guard on 8,192 new starts kept all 64 original insertions and two conversions. The unguarded change lost two of the original wins, falling short by 8.86 and 9.66~mm in depth. This case passed all its prespecified checks (Appendix~\ref{sec:fixed}). Its gains do not appear in the independent proposal comparison.
+
+\textbf{What did the diagnostic objective reward?}
+Each proposal retained its parent's diagnostic wins and added none. Continuing after an exception was enough to qualify so long as the revision kept those wins and lowered the fault count. On the 47 unseen layouts with neither estimate, no method ever inserted. Twenty-five of these starts produced exceptions in all 14 original programs. Altering the path on those layouts was insufficient to produce a single native win.
+
+\textbf{Limits.}
+We studied intermittent failures in previously successful simulated programs, with unequal opportunity for past success. Related sources often execute identical motions. There were only 98 distinct missing-target layouts. We tested one stochastic generation schedule on one task. Repeating executions checks reproducibility of the recorded code. Variation across model calls remains unresolved.
+
+\section{Conclusion}
+
+Restricting autonomous repair to missing-target starts preserved all observed success motions. It gave the agent a way to eliminate exceptions while leaving insertion performance unchanged from the originals. A useful next test would ask the model to find a way to observe the opening again on a failed start. We would compare active sensing with stationary repairs at the same budget, requiring both a conversion and preservation of known wins.
+\begingroup
+\raggedright
+\begin{thebibliography}{3}
+\bibitem[Liang et~al.(2023)]{cap}
+Liang, J., Huang, W., Xia, F., et~al.
+Code as policies: Language model programs for embodied control.
+In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+Mathematical discoveries from program search with large language models.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{\emph{Nature}, 625, 468--475, 2024}.
+\bibitem[Tao et~al.(2025)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+ManiSkill3: GPU parallelized robotics simulation and rendering for generalizable embodied AI.
+In \emph{Robotics: Science and Systems}, 2025. \href{https://arxiv.org/abs/2410.00425}{arXiv:2410.00425}.
+\end{thebibliography}
+\endgroup
+\clearpage
+\appendix
+\onecolumn
+\section{Who entered the test and what was randomized?}
+\label{sec:design}
+
+\textbf{Source population.}
+We searched the recorded trials of earlier model programs in four studies. The original search contributed 32 distinct successful policies, the wrist pilot 59, the allocation study 23 and the previous repair experiment 11. Two of the last 11 belonged to draft 170. We corrected the census before registering this comparison. An unattempted duplicate had displaced a recorded win in our earlier count. A family groups programs from the same study and search seed, or revisions of one draft in the previous repair experiment. The 123 candidates represent 48 families. Time spent in past evaluations differed, which changes the opportunity to enter this sample.
+
+\textbf{Challenges.}
+A fresh survey found 31 missing default targets on 256 starts. Sixteen had a square fit and 15 lacked both. We formed four disjoint challenge groups with one default-only, one both, three square-only and two neither. For each program we added its nominated historical win and shuffled the eight starts. We used a randomized schedule and a cap of 24 eligible parents. We recorded the 14 eligible parents, the request hashes and the assessment size in Git before generation. Of 18 diagnostic wins, 15 were protected by the guard. Only programs 50 and 74 demonstrated wins on the branch that the model could change.
+
+\begin{center}
+\includegraphics[width=.95\textwidth]{progress.pdf}
+\end{center}
+\noindent\textbf{Selection after each request.}
+For each prefix we apply the same diagnostic rule with the parent as fallback. The curves for Open and Wrapped coincide. At round four, 34 Open and 44 Focused proposals qualified across all rounds. Each method had 448 available diagnostic positions. Actual counts were 360 for Open, 360 for Wrapped and 392 for Focused. These are selection scores on deliberately enriched challenges. The study never tested unchosen proposals on the unseen layouts.
+
+\subsection{The assignment test}
+
+Write $d_i$ for the Focused insertion count minus the Open count for parent $i$. With $n=14$ and $m=680$, the statistic in percentage points is $100\sum_i d_i/(nm)$. Each parent has four independent order bits. Conditional on the last three bits' agreement with the first, the assignment and its complement are equally likely. The complement exchanges both streams of requests, including their associated selection procedures. Under a sharp null of fixed deployed insertion count for each stream under either assignment, the difference changes sign. With no interference the exact two-sided probability is
+\[
+  p=2^{-n}\sum_{s\in\{-1,1\}^n}
+     \mathbf{1}\!\left\{ \left|\sum_i s_i d_i\right| \geq
+                      \left|\sum_i d_i\right| \right\}.
+\]
+Zero differences duplicate both numerator and denominator. With $k>0$ nonzero differences the minimum possible probability is $2^{1-k}$. With five informative parents, even unanimous signs cannot reject at 0.05. We cross-checked the computation using enumeration in two halves, including ties. Caching, service drift or shared time limits can violate the assumptions even without conversation history.
+
+\textbf{Descriptive uncertainty.}
+We sample eight families with replacement, including all their selected parents on each draw, and 680 layouts with replacement shared by those parents. Each selected parent occurrence has equal weight. We report the 2.5th and 97.5th percentiles. Repeating this calculation cannot represent a fresh model sample or search. The study also reports equal-family weighting and leaves out one program or family at a time.
+\clearpage
+\section{Parent programs, shared layouts and motion}
+
+\begin{table}[h]
+\caption{All 14 parents in assessment order. O and F denote Open and Focused. Round is the chosen request number. A dash means the program retained its original. Missing counts original wins without the default opening estimate. Post and Wrapped have the original win counts and Open's fault counts. Every entry has 680 starts.}
+\small
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rlrrrrrrrrr@{}}
+\toprule
+&& \multicolumn{2}{c}{Round} & \multicolumn{4}{c}{Native wins} & \multicolumn{3}{c}{Faults}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(l){9-11}
+ID & Family & O & F & Original & Missing & O & F & Original & O & F \\
+\midrule
+\Parents
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Repeated motion.}
+In a post hoc comparison of all 680 starts, programs 72 and 74 produced identical motions and outcomes on each layout. Programs 76, 90, 93 and 114 also matched one another throughout. Fourteen byte-distinct originals therefore yielded ten distinct motion profiles on this sample. The 582 counted wins from 72 and 74 came from the same 291 layouts. Focused yielded 14 distinct profiles.
+
+\begin{table}[h]
+\caption{Availability of the two public estimates at reset. Covered counts layouts solved by at least one original. The other columns count program and layout pairs. Continued means that Focused exactly reproduced the commands and states up to an original fault. Every rule covers the same 324 layouts. Three originals already solve layout 456. Coverage describes the collection of programs without assuming a deployable chooser.}
+\small
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Layouts} & \multicolumn{3}{c}{Wins} & \multicolumn{2}{c}{Original faults}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Available & Distinct & Covered & Original & Open & Focused & Total & Continued by F \\
+\midrule
+\StrataRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{How the proposals filled in a target.}
+All 14 original perception functions already contained a square-fit call. In a source review the selected Focused edits varied in how they handled a remaining absence. Program 122 could copy the block face frame. Program 74 could set a target 12~cm beyond the peg tip along the peg's own axis. Program 22 could use the horizontal median of the highest points in the base camera cloud. Source inspection alone does not establish which path executed.
+
+\subsection{Replay of recorded commands}
+
+We replayed recorded commands for every original error and win, plus any original completed miss where a method inserted. The last group is selected on a later outcome. It cannot estimate a rate per original miss. For each command in the opening frame, the three violations in metres are $(-0.015-x)_+$, $(|y|-r)_+$ and $(|z|-r)_+$, with hole radius $r$. We take their Euclidean norm in millimetres. This private diagnostic measures the head only and never enters a prompt, deployment decision or primary score.
+
+Across 1,545 selected parent and layout pairs we replayed 2,636 distinct recordings and verified all 204,554 commands against the original state hashes. The 363 exact continuations account for 317 of the 643 full-duration improvements. The closest Focused miss on an original error was 4.27~mm short in depth on program 31, layout 608 (post hoc minimum).
+\clearpage
+\small
+\section{A separate test of a previously selected change}
+\label{sec:fixed}
+
+Draft 170 had lost an insertion on a start with an initial target in the earlier experiment. We froze the original, its generated perception change, the guarded combination and 8,192 fresh unfiltered starts. We ran each program on each start, with block order Guarded, Open and Original. There were no new model requests. Neither this case nor its earlier layouts entered the primary comparison.
+
+\begin{table}[h]
+\caption{A single fixed program. The last three columns count insertions retained from the original, retained with identical motion, and gained by converting an original exception.}
+\centering
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Source & Insertions & Rate & Faults & Retained & Identical wins & Conversions\\
+\midrule
+\FixedRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The registered case required an original win and a specific original exception, zero guarded faults, retention of every win with identical motion, at least one conversion and agreement with the assigned branch everywhere. All conditions held. With a default fit, all 7,025 guarded executions matched the original. Without one, all 1,167 matched the unguarded change. We checked every command and state hash including the terminal outcome. The guard adds one query to the public estimator.
+
+The original raised a \fn{KeyError} on line 151 on every start without a default fit. Both edited versions followed the original commands up to each error and then continued. The minimum distance improved in 1,147 cases only after the original stopped. Both conversions occurred among 645 starts with only a square fit. Neither program inserted on the 522 starts with neither fit. Of 1,042 starts with both estimates, the original won 16, Open won 14 and the guard retained all 16. The other 5,983 starts had a default fit only. Every program won the same 48. Open changed the motion on 1,292 protected starts, including all 16 original wins with both estimates.
+
+For these fixed programs the nominal 95\% Wilson interval for conversion was 0.047--0.623\% of original faults. For guarded retention it was 94.34--100\% of original wins. Zero guarded faults gives an upper limit of 0.047\% per start. This is a pass condition for one selected change, with no significance test. Its large layout count provides no independent evidence across model proposals.
+
+\section{Budgets and reproducibility}
+
+\begin{table}[h]
+\caption{Original collection on an RTX 3060 Ti. Positions charge the full assignment. Trials count actual isolated executions. The survey measured 308 resets without running a policy. Seconds measure active collection time, including generation during revisions.}
+\small
+\centering
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Stage & Positions & Trials & Commands & Seconds\\
+\midrule
+\CostRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Model budget.}
+All 112 requests returned, with temperature 0.5, thinking disabled, a 4,096-token completion limit and a 65,536-byte request cap. We used 404,636 input tokens per arm. Open used 33,771 output tokens and Focused 36,224. Total provider time was 265.55~s. Open and Wrapped shared calls. Fourteen parents and 680 layouts led to 47,600 assignments. Identical policies within a parent reduced this to 34,000 physical trials. In the full main assessment Focused required 47,473 more actions than the originals.
+
+\textbf{Audit.}
+Eight workers checked each physical reset and supplied the saved observation to the controller. A fresh render may differ by one level in up to eight RGB channels. The two experiments share no seed or physical layout. We committed registrations, allocation, deployment and sealed receipts before comparing outcomes. Only first executions count toward the estimates.
+
+\textbf{Offline repetition.}
+In fresh checkouts, four workers repeated 60,648 distinct trials. All 60,672 comparisons matched on commands, states and outcomes. Repeated proposals account for the difference in counts. We recovered all 42 selection decisions without new model calls. Repetition used 6.39 active hours and adds no new layouts. Separately, we replayed 5,050 motions for distance measurements and 13 for videos.
+
+\textbf{Materials.}
+\fn{guard/PLAN.md} states the hypotheses. \fn{guard/REPRODUCTION.md} gives verification commands. The compact package supports \fn{python3 -I -S guard/review.py} without a model key or simulator. The interactive viewer in \fn{guard/index.html} links code, raw replies, assigned starts and synchronized videos. All recorded commands, state hashes and public reset frames remain in the full repository.
+\end{document}

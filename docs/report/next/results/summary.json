@@ -1,0 +1,478 @@
+{
+  "zero": {
+    "phase": {
+      "effect_pp": 2.5,
+      "rows": 30,
+      "columns": 108,
+      "positive": 4,
+      "tied": 21,
+      "negative": 5,
+      "components": {
+        "search": 119.75022862368542,
+        "start": 17.309670781893004,
+        "interaction": 316.5666438042981
+      },
+      "change_pp": -0.18118751927704313,
+      "omit_one_pp": [
+        -0.1907954052131,
+        -0.08366552047383546
+      ],
+      "scenarios": [
+        {
+          "repetitions": 20,
+          "starts": 210,
+          "slots": 600,
+          "requests": 480,
+          "search": 4800,
+          "validation": 2400,
+          "assessment": 12600,
+          "assigned": 19800,
+          "sd_pp": 2.4789738694341183,
+          "search_percent": 97.43218849758009,
+          "start_percent": 1.3412990449140305,
+          "interaction_percent": 1.226512457505877
+        },
+        {
+          "repetitions": 30,
+          "starts": 100,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 9000,
+          "assigned": 19800,
+          "sd_pp": 2.0664687778615343,
+          "search_percent": 93.47541471447536,
+          "start_percent": 4.053508724379475,
+          "interaction_percent": 2.4710765611451633
+        },
+        {
+          "repetitions": 40,
+          "starts": 45,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 5400,
+          "assigned": 19800,
+          "sd_pp": 1.8852812585844911,
+          "search_percent": 84.22946833145129,
+          "start_percent": 10.822410268871767,
+          "interaction_percent": 4.948121399676953
+        },
+        {
+          "repetitions": 50,
+          "starts": 12,
+          "slots": 1500,
+          "requests": 1200,
+          "search": 12000,
+          "validation": 6000,
+          "assessment": 1800,
+          "assigned": 19800,
+          "sd_pp": 2.0892793519868573,
+          "search_percent": 54.86726629341847,
+          "start_percent": 33.04566816409681,
+          "interaction_percent": 12.087065542484714
+        },
+        {
+          "repetitions": 30,
+          "starts": 45,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 4050,
+          "assigned": 14850,
+          "sd_pp": 2.147283737280735,
+          "search_percent": 86.57175598383559,
+          "start_percent": 8.342523224177937,
+          "interaction_percent": 5.085720791986476
+        },
+        {
+          "repetitions": 40,
+          "starts": 100,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 12000,
+          "assigned": 26400,
+          "sd_pp": 1.8016642540612666,
+          "search_percent": 92.22924126740757,
+          "start_percent": 5.332625486067228,
+          "interaction_percent": 2.438133246525198
+        },
+        {
+          "repetitions": 30,
+          "starts": 200,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 18000,
+          "assigned": 28800,
+          "sd_pp": 2.0324821644153146,
+          "search_percent": 96.62769282849018,
+          "start_percent": 2.095102744894751,
+          "interaction_percent": 1.2772044266150804
+        }
+      ]
+    },
+    "estimate": {
+      "effect_pp": 2.8703703703703702,
+      "rows": 30,
+      "columns": 108,
+      "positive": 4,
+      "tied": 26,
+      "negative": 0,
+      "components": {
+        "search": 67.92123914037494,
+        "start": 14.086076817558299,
+        "interaction": 227.65489254686784
+      },
+      "change_pp": -0.11302207997133151,
+      "omit_one_pp": [
+        -0.13097736816213157,
+        -0.045930521750490616
+      ],
+      "scenarios": [
+        {
+          "repetitions": 20,
+          "starts": 210,
+          "slots": 600,
+          "requests": 480,
+          "search": 4800,
+          "validation": 2400,
+          "assessment": 12600,
+          "assigned": 19800,
+          "sd_pp": 1.8754578265419157,
+          "search_percent": 96.5519389334478,
+          "start_percent": 1.9070239728273266,
+          "interaction_percent": 1.5410370937248699
+        },
+        {
+          "repetitions": 30,
+          "starts": 100,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 9000,
+          "assigned": 19800,
+          "sd_pp": 1.5750514394892114,
+          "search_percent": 91.26302543821959,
+          "start_percent": 5.678067729014822,
+          "interaction_percent": 3.0589068327656035
+        },
+        {
+          "repetitions": 40,
+          "starts": 45,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 5400,
+          "assigned": 19800,
+          "sd_pp": 1.46202935951788,
+          "search_percent": 79.43893649133648,
+          "start_percent": 14.644189860480592,
+          "interaction_percent": 5.9168736481829205
+        },
+        {
+          "repetitions": 50,
+          "starts": 12,
+          "slots": 1500,
+          "requests": 1200,
+          "search": 12000,
+          "validation": 6000,
+          "assessment": 1800,
+          "assigned": 19800,
+          "sd_pp": 1.7063672929693272,
+          "search_percent": 46.65417992360731,
+          "start_percent": 40.31473135781062,
+          "interaction_percent": 13.031088718582074
+        },
+        {
+          "repetitions": 30,
+          "starts": 45,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 4050,
+          "assigned": 14850,
+          "sd_pp": 1.657014932852646,
+          "search_percent": 82.45775400409855,
+          "start_percent": 11.400520875898003,
+          "interaction_percent": 6.141725120003454
+        },
+        {
+          "repetitions": 40,
+          "starts": 100,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 12000,
+          "assigned": 26400,
+          "sd_pp": 1.3768825185256994,
+          "search_percent": 89.56778559506408,
+          "start_percent": 7.43012774347744,
+          "interaction_percent": 3.0020866614584927
+        },
+        {
+          "repetitions": 30,
+          "starts": 200,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 18000,
+          "assigned": 28800,
+          "sd_pp": 1.54026431850449,
+          "search_percent": 95.43195840295719,
+          "start_percent": 2.9687221123922414,
+          "interaction_percent": 1.59931948465056
+        }
+      ]
+    }
+  },
+  "win": {
+    "phase": {
+      "effect_pp": 2.4691358024691357,
+      "rows": 30,
+      "columns": 108,
+      "positive": 4,
+      "tied": 21,
+      "negative": 5,
+      "components": {
+        "search": 120.04648681603415,
+        "start": 17.565919829294316,
+        "interaction": 319.2539247065996
+      },
+      "change_pp": -0.18054467105668115,
+      "omit_one_pp": [
+        -0.19014296189865187,
+        -0.0830751017758451
+      ],
+      "scenarios": [
+        {
+          "repetitions": 20,
+          "starts": 210,
+          "slots": 600,
+          "requests": 480,
+          "search": 4800,
+          "validation": 2400,
+          "assessment": 12600,
+          "assigned": 19800,
+          "sd_pp": 2.482334469264752,
+          "search_percent": 97.40895033668112,
+          "start_percent": 1.3574723922947982,
+          "interaction_percent": 1.2335772710240744
+        },
+        {
+          "repetitions": 30,
+          "starts": 100,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 9000,
+          "assigned": 19800,
+          "sd_pp": 2.0696924249099466,
+          "search_percent": 93.4149917644774,
+          "start_percent": 4.100712065077678,
+          "interaction_percent": 2.484296170444926
+        },
+        {
+          "repetitions": 40,
+          "starts": 45,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 5400,
+          "assigned": 19800,
+          "sd_pp": 1.8891477538532655,
+          "search_percent": 84.0925672188907,
+          "start_percent": 10.937713163810642,
+          "interaction_percent": 4.969719617298669
+        },
+        {
+          "repetitions": 50,
+          "starts": 12,
+          "slots": 1500,
+          "requests": 1200,
+          "search": 12000,
+          "validation": 6000,
+          "assessment": 1800,
+          "assigned": 19800,
+          "sd_pp": 2.096865819091168,
+          "search_percent": 54.605724024871996,
+          "start_percent": 33.29265034050943,
+          "interaction_percent": 12.101625634618578
+        },
+        {
+          "repetitions": 30,
+          "starts": 45,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 4050,
+          "assigned": 14850,
+          "sd_pp": 2.15136880222577,
+          "search_percent": 86.4566626621377,
+          "start_percent": 8.433903927894086,
+          "interaction_percent": 5.1094334099682275
+        },
+        {
+          "repetitions": 40,
+          "starts": 100,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 12000,
+          "assigned": 26400,
+          "sd_pp": 1.804614875775562,
+          "search_percent": 92.15531702979361,
+          "start_percent": 5.3938868307551004,
+          "interaction_percent": 2.45079613945128
+        },
+        {
+          "repetitions": 30,
+          "starts": 200,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 18000,
+          "assigned": 28800,
+          "sd_pp": 2.0353348980283426,
+          "search_percent": 96.59539926277215,
+          "start_percent": 2.120162469138452,
+          "interaction_percent": 1.2844382680894086
+        }
+      ]
+    },
+    "estimate": {
+      "effect_pp": 2.8703703703703702,
+      "rows": 30,
+      "columns": 108,
+      "positive": 4,
+      "tied": 26,
+      "negative": 0,
+      "components": {
+        "search": 67.92123914037494,
+        "start": 14.086076817558299,
+        "interaction": 227.65489254686784
+      },
+      "change_pp": -0.11302207997133151,
+      "omit_one_pp": [
+        -0.13097736816213157,
+        -0.045930521750490616
+      ],
+      "scenarios": [
+        {
+          "repetitions": 20,
+          "starts": 210,
+          "slots": 600,
+          "requests": 480,
+          "search": 4800,
+          "validation": 2400,
+          "assessment": 12600,
+          "assigned": 19800,
+          "sd_pp": 1.8754578265419157,
+          "search_percent": 96.5519389334478,
+          "start_percent": 1.9070239728273266,
+          "interaction_percent": 1.5410370937248699
+        },
+        {
+          "repetitions": 30,
+          "starts": 100,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 9000,
+          "assigned": 19800,
+          "sd_pp": 1.5750514394892114,
+          "search_percent": 91.26302543821959,
+          "start_percent": 5.678067729014822,
+          "interaction_percent": 3.0589068327656035
+        },
+        {
+          "repetitions": 40,
+          "starts": 45,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 5400,
+          "assigned": 19800,
+          "sd_pp": 1.46202935951788,
+          "search_percent": 79.43893649133648,
+          "start_percent": 14.644189860480592,
+          "interaction_percent": 5.9168736481829205
+        },
+        {
+          "repetitions": 50,
+          "starts": 12,
+          "slots": 1500,
+          "requests": 1200,
+          "search": 12000,
+          "validation": 6000,
+          "assessment": 1800,
+          "assigned": 19800,
+          "sd_pp": 1.7063672929693272,
+          "search_percent": 46.65417992360731,
+          "start_percent": 40.31473135781062,
+          "interaction_percent": 13.031088718582074
+        },
+        {
+          "repetitions": 30,
+          "starts": 45,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 4050,
+          "assigned": 14850,
+          "sd_pp": 1.657014932852646,
+          "search_percent": 82.45775400409855,
+          "start_percent": 11.400520875898003,
+          "interaction_percent": 6.141725120003454
+        },
+        {
+          "repetitions": 40,
+          "starts": 100,
+          "slots": 1200,
+          "requests": 960,
+          "search": 9600,
+          "validation": 4800,
+          "assessment": 12000,
+          "assigned": 26400,
+          "sd_pp": 1.3768825185256994,
+          "search_percent": 89.56778559506408,
+          "start_percent": 7.43012774347744,
+          "interaction_percent": 3.0020866614584927
+        },
+        {
+          "repetitions": 30,
+          "starts": 200,
+          "slots": 900,
+          "requests": 720,
+          "search": 7200,
+          "validation": 3600,
+          "assessment": 18000,
+          "assigned": 28800,
+          "sd_pp": 1.54026431850449,
+          "search_percent": 95.43195840295719,
+          "start_percent": 2.9687221123922414,
+          "interaction_percent": 1.59931948465056
+        }
+      ]
+    }
+  }
+}

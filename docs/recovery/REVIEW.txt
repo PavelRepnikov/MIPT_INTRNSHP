@@ -1,0 +1,125 @@
+Can a Coding Agent Repair a Failing Robot Program?
+ManiSkill3 / PegInsertionSide-v1 / December 2026
+
+Extract the entire ZIP into a new directory. No API key, network connection or
+simulator is needed to review this comparison.
+
+In the complete four-study package, open README.md first. To check all four
+studies with Python 3.12, run this command from the folder containing this file.
+
+    python3 -I -S review.py
+
+This checks the file manifest, matches the four plans to their registrations
+and runs all seven analyses listed below. Add --verbose for the detailed
+tables. With NumPy and SciPy installed, use python3 -I review.py --intervals
+to recompute the bootstrap intervals. Verify the ZIP digest separately.
+
+The Markdown files are identical to the Git originals. Links to earlier
+projects, implementation modules and complete replay journals refer to the
+full checkout. The commands below work with the included review data.
+
+1. Read repair.pdf for the experiment and limitations. Open index.html in a
+   browser to inspect matched programs and original public RGB frames. Keep the
+   videos, transfer/videos and confirmation/videos folders in place. Each paired clip begins at a common reset.
+   A held frame is explicitly labeled when one trajectory ends earlier.
+
+2. To check the schedule, treatment differences, selection, common assessment
+   starts, adoption rule and exact test, use Python 3.12 from the directory
+   containing this file.
+
+       python3 -I -S check.py
+
+   With NumPy and SciPy installed, also check the Student and bootstrap intervals.
+
+       python3 -I check.py --intervals
+
+3. The four stage receipts are panels.json, pairs.json, deployment.json and
+   assessment.json, in chronological order. Registration precedes all four.
+   The results folder contains every proposal, reserved trial, matched change
+   and aggregate. Read summary.json for the full estimates. A blank entry in a
+   count or a first-event field can denote a missing observation or an event
+   that never happened. Inspect the outcome and status alongside it.
+
+   In pairs.csv, use the direct columns for proposals and the deployed columns
+   for the primary comparison. A revision was used only if it reduced faults
+   while keeping all original challenge wins. Count new insertions and cleared
+   faults separately. The source archive is compressed JSON. Treat generated
+   programs as untrusted text. The checker never runs a generated program.
+
+This small package is for reading and independent analysis of exported data.
+The full Git history also contains the protocol, raw archives, independent
+execution records, simulator and controls for verified reconstruction.
+See recovery/REPRODUCTION.md in that checkout for the full commands.
+
+When the optional subsets folder is present, it describes a separate test of
+smaller changes using only the already generated functions. It uses additional
+simulator work and 64 new starts. It has no additional model calls. Compare the
+Full and Subset choices in subsets/results/choices.csv. Each row of screen.csv
+records a proper subset of the changes. The two endpoints are in the original
+results/diagnostics.csv. Read subsets/results/pairs.csv for paired changes
+versus the original program and the full revision rule. All reported intervals
+in subsets/results/intervals.json are descriptive.
+
+    python3 -I -S subsets/check.py
+    python3 -I subsets/check.py --intervals
+
+The second command uses NumPy. Both checks use the files from the original
+comparison. Keep the two folders together.
+
+The geometry folder in the combined package gives a post-result measurement.
+It covers all fault-to-clean transitions in the original comparison and every
+recorded insertion. Distances are from the peg head to the native success set
+in millimetres. The matched distance uses only the first K commands of the
+revision, where K is the parent's number of accepted commands. Empty prefixes
+have no such distance. The independently checked coordinate archive records
+peg head positions in metres. From the directory containing this file run
+
+    python3 -I -S distance_check.py
+
+The checker also shows the command of closest approach, the number of cases
+closest at the final command and improvements exceeding 1 or 10 mm. Those
+last scale checks were added after seeing the measured distances. See
+recovery/GEOMETRY.md in the Git checkout.
+
+The optional transfer folder covers two programs from earlier studies that had
+both an insertion and an exception in validation. Each proposed change copies
+one complete function from the original experiment. See transfer/results for
+the opportunities, the chosen donors and the paired outcomes on 512 new starts.
+The comparison is descriptive and has a separate simulator budget. The
+transfer/videos folder contains the first retained win and the first cleared
+fault with neither opening estimate available for the selected context
+transfer on the first recipient. Both examples were selected after analysis.
+
+    python3 -I -S transfer/check.py
+
+This independent check uses the original sources and the sealed transfer
+records. It reconstructs the exact changed program bytes at the exported
+definition boundaries, the choices and the paired transitions. The full Git
+audit independently regenerates the source boundaries through the restricted
+validator and compares the underlying records and repeated trials.
+
+The confirmation folder follows one program from the phase experiment.
+It records the 64 layouts that led to selecting this case under example/
+and 2,048 new layouts under results/. Keep these panels separate. The
+primary repair uses the generated perception change and leaves the other
+three original functions intact. PLAN.md gives the pass condition.
+
+    python3 -I -S confirmation/check.py
+    python3 -I -S confirmation/trajectories.py
+    python3 -I -S confirmation/approach.py
+
+The checker compares the exact source bytes, assignments, reset and motion
+digests and outcomes. Only the fresh results enter its decision. Keep
+confirmation/videos/ in place to play the four-program clips in index.html.
+At a shared frame time, a held frame indicates that a program has ended.
+
+The trajectory check selects all starts where the perception edit gained or
+lost an insertion. It verifies all four original execution records on each
+of these starts against the full table and compares commands, physical state
+hashes and the recorded first events. The extract was made after analysis.
+
+The approach check uses all 311 layouts where the original program faulted
+or inserted. For each of the four programs it recomputes distance from the
+peg head to the success region after each command, checks the arrival times
+and verifies the measurements in confirmation/approach/. These coordinates
+were collected by replaying the recorded commands after seeing the results.

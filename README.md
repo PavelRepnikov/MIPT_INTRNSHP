@@ -1,5 +1,7 @@
 # Evolutionary discovery of robot motion planners
 
+**[All documentation](docs/README.md)** · [Search and read offline](docs/index.html) · [Compare two StackCube programs](docs/stackcube.html)
+
 **[Start with the code tour](docs/CODE_TOUR.md)** · [Results by study](docs/RESULTS.md) · [Main paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Installation](#install) · [Reproduce the main study](report/REPRODUCTION.md)
 
 The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes Python between attempts. During each attempt, the [isolated program](#worker-boundary) controls a Panda arm from color, depth and joint measurements. The [search loop](search/README.md) ranks the programs and chooses which ones to revise.

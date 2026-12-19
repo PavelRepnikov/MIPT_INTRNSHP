@@ -1,0 +1,866 @@
+{
+  "config": {
+    "task": "StackCube-v1",
+    "slots": 8,
+    "seed": 202601,
+    "split": "development",
+    "scenes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "founders": 2,
+    "elite_size": 5,
+    "max_tokens": 4096
+  },
+  "turns": [
+    {
+      "request": "ad2c5cfea06c6df7c5c4bae002799c42d5f067168eac78e672bf899a8893f0ef",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "```python\ndef perceive(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    tool_pos = tool[:3, 3].copy()\n    mem['tool0'] = tool_pos\n    mem['rot0'] = tool[:3, :3].copy()\n\n    def find_cubes():\n        cam = obs.cameras['base_camera']\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red_mask = (r > 110) & (r > g + 45) & (r > b + 45)\n        green_mask = (g > 70) & (g > r + 30) & (g > b + 30)\n        res = {}\n        for name, mask in (('red', red_mask), ('green', green_mask)):\n            if int(mask.sum()) < 40:\n                res[name] = None\n                continue\n            pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n            if pose is None:\n                res[name] = None\n                continue\n            res[name] = pose\n        return res\n\n    cubes = find_cubes()\n    red = cubes.get('red')\n    green = cubes.get('green')\n\n    if red is None or green is None:\n        # fallback: use hand camera\n        cam = obs.cameras['hand_camera']\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red_mask = (r > 110) & (r > g + 45) & (r > b + 45)\n        green_mask = (g > 70) & (g > r + 30) & (g > b + 30)\n        for name, mask in (('red', red_mask), ('green', green_mask)):\n            if cubes.get(name) is None and int(mask.sum()) >= 40:\n                pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n                if pose is not None:\n                    cubes[name] = pose\n\n    red = cubes.get('red')\n    green = cubes.get('green')\n\n    if red is not None:\n        mem['red_pos'] = red[:3, 3].copy()\n        mem['red_rot'] = red[:3, :3].copy()\n    if green is not None:\n        mem['green_pos'] = green[:3, 3].copy()\n        mem['green_rot'] = green[:3, :3].copy()\n\n    if 'red_pos' not in mem or 'green_pos' not in mem:\n        mem['fail'] = True\n        return (np.zeros(7), True)\n\n    mem['fail'] = False\n    mem['phase'] = 'grasp'\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    tool_pos = tool[:3, 3].copy()\n    rot0 = mem.get('rot0', tool[:3, :3].copy())\n    red_pos = mem['red_pos']\n    green_pos = mem['green_pos']\n\n    # approach above red cube\n    approach_z = red_pos[2] + 0.12\n    grasp_z = red_pos[2] + 0.005\n\n    # choose yaw aligned with gripper closing along local Y; try to align with red yaw\n    red_rot = mem.get('red_rot', np.eye(3))\n    # use rotation keeping tool Z down (pointing -Z in table frame) for top grasp\n    # tool local +Z toward fingertips; for top grasp tool Z points down (-z table)\n    # Build rotation: tool Z = [0,0,-1]; tool Y = closing axis\n    yaw = np.arctan2(red_rot[1, 0], red_rot[0, 0])\n    cy, sy = np.cos(yaw), np.sin(yaw)\n    # tool X, Y, Z columns\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([-sy, cy, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # phase timing\n    if tick < 8:\n        target = np.array([red_pos[0], red_pos[1], approach_z])\n        action = robot.move(qpos, target, R, grip=robot.OPEN)\n        return (action, False)\n    elif tick < 16:\n        target = np.array([red_pos[0], red_pos[1], grasp_z])\n        action = robot.move(qpos, target, R, grip=robot.OPEN)\n        return (action, False)\n    elif tick < 22:\n        action = robot.gripper(robot.CLOSE)\n        return (action, False)\n    elif tick < 28:\n        # lift\n        target = np.array([red_pos[0], red_pos[1], red_pos[2] + 0.10])\n        action = robot.move(qpos, target, R, grip=robot.CLOSE)\n        return (action, False)\n    else:\n        mem['phase'] = 'transport'\n        return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    red_pos = mem['red_pos']\n    green_pos = mem['green_pos']\n\n    # maintain top-down orientation\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # target above green cube\n    above_z = green_pos[2] + 0.10\n    target = np.array([green_pos[0], green_pos[1], above_z])\n\n    if tick < 14:\n        action = robot.move(qpos, target, R, grip=robot.CLOSE)\n        return (action, False)\n    else:\n        mem['phase'] = 'place'\n        return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n    red_pos = mem['red_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # place red cube on top of green: green top at green_pos[2]+0.02\n    # red cube center should be at green_top + 0.02\n    place_z = green_pos[2] + 0.02 + 0.02 + 0.002\n\n    if tick < 10:\n        target = np.array([green_pos[0], green_pos[1], place_z + 0.02])\n        action = robot.move(qpos, target, R, grip=robot.CLOSE)\n        return (action, False)\n    elif tick < 18:\n        target = np.array([green_pos[0], green_pos[1], place_z])\n        action = robot.move(qpos, target, R, grip=robot.CLOSE)\n        return (action, False)\n    elif tick < 24:\n        action = robot.gripper(robot.OPEN)\n        return (action, False)\n    elif tick < 34:\n        target = np.array([green_pos[0], green_pos[1], place_z + 0.12])\n        action = robot.move(qpos, target, R, grip=robot.OPEN)\n        return (action, False)\n    else:\n        return (np.zeros(7), True)\n```",
+        "input_tokens": 927,
+        "output_tokens": 1868,
+        "seconds": 4.935433475999162
+      },
+      "decision": {
+        "slot": 1,
+        "parent": null,
+        "operation": "initialize",
+        "status": "evaluated",
+        "policy": "candidate:64d2dcaee022d080a4cf1a7b1cd6106902faa2d9c70c38935f0634ca0c6821f9",
+        "successes": 0,
+        "progress": 5400,
+        "behavior": "8d02788eff44206e3b46f7887445fcb50f61e145b5a314204e1bf25442186553",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 12,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 33
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 22,
+            "rise_mm": 98
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 12,
+              "pinch": 21,
+              "lift": 25,
+              "carry": 33
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 37,
+            "lowest_tool_mm": 19,
+            "rise_mm": 102
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 12,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 33
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 43,
+            "lowest_tool_mm": 19,
+            "rise_mm": 102
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 12,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 32
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 53,
+            "lowest_tool_mm": 22,
+            "rise_mm": 99
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 12,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 33
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 43,
+            "lowest_tool_mm": 22,
+            "rise_mm": 99
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 12,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 33
+            },
+            "closest_mm": 5,
+            "minimum_width_mm": 43,
+            "lowest_tool_mm": 16,
+            "rise_mm": 107
+          }
+        ]
+      }
+    },
+    {
+      "request": "e0e965e63378dcb321bff097502fe2fe93aaa1ec46caac36b0e4ee3e02a46819",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "```python\ndef perceive(obs, mem, tick, cycle):\n    def get_poses():\n        cam = obs.cameras['base_camera']\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red = (r > 100) & (r > g + 40) & (r > b + 40)\n        green = (g > 80) & (g > r + 30) & (g > b + 30)\n        out = {}\n        for name, mask in (('red', red), ('green', green)):\n            if mask.sum() < 20:\n                out[name] = None\n                continue\n            pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n            if pose is None:\n                out[name] = None\n            else:\n                out[name] = pose\n        return out\n\n    poses = get_poses()\n    if 'red0' not in mem and poses['red'] is not None:\n        mem['red0'] = poses['red'][:3, 3].copy()\n    if 'green0' not in mem and poses['green'] is not None:\n        mem['green0'] = poses['green'][:3, 3].copy()\n    if 'red0' in mem and 'green0' in mem:\n        mem['target'] = mem['green0'].copy()\n        mem['target'][2] = mem['green0'][2] + 0.04\n        return (np.zeros(7), True)\n    if tick < 6:\n        return (np.zeros(7), False)\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    tpos = tool[:3, 3]\n    if 'red0' not in mem:\n        return (np.zeros(7), True)\n    target = mem['red0'].copy()\n    hover = target.copy()\n    hover[2] = target[2] + 0.10\n    down = target.copy()\n    down[2] = target[2] + 0.005\n\n    if tick < 22:\n        if tpos[2] > hover[2] + 0.01:\n            act = robot.move(qpos, hover, grip=robot.OPEN)\n        else:\n            act = robot.move(qpos, down, grip=robot.OPEN)\n        return (act, False)\n    if tick < 30:\n        return (robot.gripper(robot.OPEN), False)\n    if tick < 40:\n        return (robot.gripper(robot.CLOSE), False)\n    if tick < 46:\n        lift = down.copy()\n        lift[2] = down[2] + 0.10\n        return (robot.move(qpos, lift, grip=robot.CLOSE), False)\n    return (robot.gripper(robot.CLOSE), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    if 'target' not in mem:\n        return (np.zeros(7), True)\n    target = mem['target']\n    above = target.copy()\n    above[2] = target[2] + 0.10\n    if tick < 30:\n        return (robot.move(qpos, above, grip=robot.CLOSE), False)\n    return (robot.gripper(robot.CLOSE), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    if 'target' not in mem:\n        return (np.zeros(7), True)\n    target = mem['target']\n    down = target.copy()\n    down[2] = target[2] + 0.005\n    if tick < 20:\n        return (robot.move(qpos, down, grip=robot.CLOSE), False)\n    if tick < 26:\n        return (robot.gripper(robot.CLOSE), False)\n    if tick < 32:\n        return (robot.gripper(robot.OPEN), False)\n    if tick < 40:\n        up = down.copy()\n        up[2] = down[2] + 0.10\n        return (robot.move(qpos, up, grip=robot.OPEN), False)\n    return (robot.gripper(robot.OPEN), True)\n```",
+        "input_tokens": 927,
+        "output_tokens": 1002,
+        "seconds": 2.818059558994719
+      },
+      "decision": {
+        "slot": 2,
+        "parent": null,
+        "operation": "initialize",
+        "status": "evaluated",
+        "policy": "candidate:0b3ef7e3474fed3e02f0faca5932c68fda7841a1a12cda00639a0e1893c6fa0f",
+        "successes": 0,
+        "progress": 4200,
+        "behavior": "96f661ee8fa70d21e2f635d9aa67fbcbd1eba8e095586537bb3f42bc0d382615",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 43,
+            "lowest_tool_mm": 22,
+            "rise_mm": 126
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 48,
+            "lowest_tool_mm": 20,
+            "rise_mm": 127
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 19,
+            "rise_mm": 126
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 15,
+              "pinch": 41,
+              "lift": 49
+            },
+            "closest_mm": 4,
+            "minimum_width_mm": 32,
+            "lowest_tool_mm": 22,
+            "rise_mm": 76
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 5,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 22,
+            "rise_mm": 127
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 35,
+              "lift": 43
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 39,
+            "lowest_tool_mm": 15,
+            "rise_mm": 126
+          }
+        ]
+      }
+    },
+    {
+      "request": "ad786b64991639ad7dc374d7a8726ad3e9c8a7318e20c35657cf5774c9a16e29",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    mem['tool0'] = tool[:3, 3].copy()\n    mem['rot0'] = tool[:3, :3].copy()\n\n    def masks_from(cam):\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red = (r > 100) & (r > g + 40) & (r > b + 40)\n        green = (g > 60) & (g > r + 25) & (g > b + 25)\n        return red, green\n\n    def locate(cam, mask):\n        if int(mask.sum()) < 30:\n            return None\n        pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n        if pose is None:\n            return None\n        pos = pose[:3, 3].copy()\n        if not np.all(np.isfinite(pos)):\n            return None\n        return pos\n\n    red_pos = None\n    green_pos = None\n    for camname in ('base_camera', 'hand_camera'):\n        cam = obs.cameras[camname]\n        red_m, green_m = masks_from(cam)\n        if red_pos is None:\n            red_pos = locate(cam, red_m)\n        if green_pos is None:\n            green_pos = locate(cam, green_m)\n\n    if red_pos is not None:\n        mem['red_pos'] = red_pos\n    if green_pos is not None:\n        mem['green_pos'] = green_pos\n\n    if 'red_pos' not in mem or 'green_pos' not in mem:\n        mem['fail'] = True\n        return (np.zeros(7), True)\n\n    mem['fail'] = False\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    red_pos = mem['red_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    approach_z = red_pos[2] + 0.10\n    grasp_z = red_pos[2] + 0.002\n\n    if tick < 10:\n        target = np.array([red_pos[0], red_pos[1], approach_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 20:\n        target = np.array([red_pos[0], red_pos[1], grasp_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 26:\n        return (robot.gripper(robot.CLOSE), False)\n    elif tick < 34:\n        target = np.array([red_pos[0], red_pos[1], red_pos[2] + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    above_z = green_pos[2] + 0.10\n    target = np.array([green_pos[0], green_pos[1], above_z])\n\n    if tick < 10:\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    place_z = green_pos[2] + 0.02 + 0.02 + 0.001\n\n    if tick < 6:\n        target = np.array([green_pos[0], green_pos[1], place_z + 0.03])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 12:\n        target = np.array([green_pos[0], green_pos[1], place_z])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 16:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 24:\n        target = np.array([green_pos[0], green_pos[1], place_z + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    else:\n        return (np.zeros(7), True)",
+        "input_tokens": 3284,
+        "output_tokens": 1249,
+        "seconds": 3.1803605850000167
+      },
+      "decision": {
+        "slot": 3,
+        "parent": 1,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:20875c7be6449eb9a76bd734bd2c9b9dd233a0d9b86b1033580c8a2ed7337897",
+        "successes": 0,
+        "progress": 5400,
+        "behavior": "bc336ca1ac27611329ef12e18697a2eeab0e810b19c9a64c6ac8305c44776b9f",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 24,
+              "lift": 29,
+              "carry": 39
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 19,
+            "rise_mm": 101
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 25,
+              "lift": 29,
+              "carry": 38
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 38,
+            "lowest_tool_mm": 16,
+            "rise_mm": 103
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 25,
+              "lift": 29,
+              "carry": 39
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 39,
+            "lowest_tool_mm": 16,
+            "rise_mm": 103
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 24,
+              "lift": 29,
+              "carry": 38
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 19,
+            "rise_mm": 101
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 25,
+              "lift": 29,
+              "carry": 39
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 40,
+            "lowest_tool_mm": 19,
+            "rise_mm": 101
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 25,
+              "lift": 29,
+              "carry": 39
+            },
+            "closest_mm": 4,
+            "minimum_width_mm": 44,
+            "lowest_tool_mm": 12,
+            "rise_mm": 105
+          }
+        ]
+      }
+    },
+    {
+      "request": "e14bc8408a2ce0602bdcb9e79f30301ba621f4ca60aa0a69691979ddb67480bb",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    mem['tool0'] = tool[:3, 3].copy()\n\n    def masks_from(cam):\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red = (r > 100) & (r > g + 40) & (r > b + 40)\n        green = (g > 60) & (g > r + 25) & (g > b + 25)\n        return red, green\n\n    def locate(cam, mask):\n        if int(mask.sum()) < 30:\n            return None\n        pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n        if pose is None:\n            return None\n        pos = pose[:3, 3].copy()\n        if not np.all(np.isfinite(pos)):\n            return None\n        return pos\n\n    red_pos = None\n    green_pos = None\n    for camname in ('base_camera', 'hand_camera'):\n        cam = obs.cameras[camname]\n        red_m, green_m = masks_from(cam)\n        if red_pos is None:\n            red_pos = locate(cam, red_m)\n        if green_pos is None:\n            green_pos = locate(cam, green_m)\n\n    if red_pos is not None:\n        mem['red_pos'] = red_pos\n    if green_pos is not None:\n        mem['green_pos'] = green_pos\n\n    if 'red_pos' not in mem or 'green_pos' not in mem:\n        mem['fail'] = True\n        return (np.zeros(7), True)\n\n    mem['fail'] = False\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    red_pos = mem['red_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # Cube center at red_pos[2]; top at +0.02. Grasp slightly above center\n    # so fingers straddle the cube, not the table.\n    grasp_z = red_pos[2] + 0.005\n    approach_z = red_pos[2] + 0.09\n\n    if tick < 8:\n        target = np.array([red_pos[0], red_pos[1], approach_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 16:\n        target = np.array([red_pos[0], red_pos[1], grasp_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 22:\n        return (robot.gripper(robot.CLOSE), False)\n    elif tick < 30:\n        target = np.array([red_pos[0], red_pos[1], red_pos[2] + 0.12])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    above_z = green_pos[2] + 0.12\n    target = np.array([green_pos[0], green_pos[1], above_z])\n\n    if tick < 8:\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # Green top at green_pos[2]+0.02; red center should sit 0.02 above that.\n    stack_z = green_pos[2] + 0.02 + 0.02\n\n    if tick < 6:\n        target = np.array([green_pos[0], green_pos[1], stack_z + 0.04])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 12:\n        target = np.array([green_pos[0], green_pos[1], stack_z])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 16:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 24:\n        target = np.array([green_pos[0], green_pos[1], stack_z + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    else:\n        return (np.zeros(7), True)",
+        "input_tokens": 2669,
+        "output_tokens": 1289,
+        "seconds": 3.409723511998891
+      },
+      "decision": {
+        "slot": 4,
+        "parent": 3,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:21ab42186ed6592ecd2a6c3b6e38efa5a3ca7d8d5ea16ca596c943f8e9075b20",
+        "successes": 0,
+        "progress": 5400,
+        "behavior": "7fac0650d285c07c187d1a925ed8230e7169123dfc184c803288be532a79f847",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 11,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 35
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 22,
+            "rise_mm": 118
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 11,
+              "pinch": 21,
+              "lift": 25,
+              "carry": 35
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 37,
+            "lowest_tool_mm": 19,
+            "rise_mm": 120
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 11,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 35
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 41,
+            "lowest_tool_mm": 19,
+            "rise_mm": 120
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 11,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 34
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 22,
+            "rise_mm": 118
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 11,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 35
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 41,
+            "lowest_tool_mm": 21,
+            "rise_mm": 118
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 11,
+              "pinch": 20,
+              "lift": 25,
+              "carry": 35
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 43,
+            "lowest_tool_mm": 16,
+            "rise_mm": 124
+          }
+        ]
+      }
+    },
+    {
+      "request": "83e25759fc927647ef2cf6499456ac5a6fbd4a9492eb95b2d334b4683c0f39fb",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    mem['tool0'] = tool[:3, 3].copy()\n\n    def masks_from(cam):\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red = (r > 100) & (r > g + 40) & (r > b + 40)\n        green = (g > 60) & (g > r + 25) & (g > b + 25)\n        return red, green\n\n    def locate(cam, mask):\n        if int(mask.sum()) < 30:\n            return None\n        pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n        if pose is None:\n            return None\n        pos = pose[:3, 3].copy()\n        if not np.all(np.isfinite(pos)):\n            return None\n        return pos\n\n    red_pos = None\n    green_pos = None\n    for camname in ('base_camera', 'hand_camera'):\n        cam = obs.cameras[camname]\n        red_m, green_m = masks_from(cam)\n        if red_pos is None:\n            red_pos = locate(cam, red_m)\n        if green_pos is None:\n            green_pos = locate(cam, green_m)\n\n    if red_pos is not None:\n        mem['red_pos'] = red_pos\n    if green_pos is not None:\n        mem['green_pos'] = green_pos\n\n    if 'red_pos' not in mem or 'green_pos' not in mem:\n        mem['fail'] = True\n        return (np.zeros(7), True)\n\n    mem['fail'] = False\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    red_pos = mem['red_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # Cube center at red_pos[2]; top at +0.02. Grasp at center height so the\n    # fingers straddle the cube sides and close on the material, not the table.\n    grasp_z = red_pos[2]\n    approach_z = red_pos[2] + 0.10\n\n    if tick < 6:\n        target = np.array([red_pos[0], red_pos[1], approach_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 12:\n        target = np.array([red_pos[0], red_pos[1], grasp_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 18:\n        return (robot.gripper(robot.CLOSE), False)\n    elif tick < 24:\n        target = np.array([red_pos[0], red_pos[1], red_pos[2] + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    above_z = green_pos[2] + 0.10\n    target = np.array([green_pos[0], green_pos[1], above_z])\n\n    if tick < 6:\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # Green top at green_pos[2]+0.02; red center should sit 0.02 above that.\n    stack_z = green_pos[2] + 0.02 + 0.02\n\n    if tick < 5:\n        target = np.array([green_pos[0], green_pos[1], stack_z + 0.05])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 10:\n        target = np.array([green_pos[0], green_pos[1], stack_z])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 14:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 20:\n        target = np.array([green_pos[0], green_pos[1], stack_z + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    else:\n        return (np.zeros(7), True)",
+        "input_tokens": 2709,
+        "output_tokens": 1290,
+        "seconds": 3.248316083001555
+      },
+      "decision": {
+        "slot": 5,
+        "parent": 4,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:50a7a5d19bf3421e506a428005f182402914c035dc7d1b0c839dc1d1180ea903",
+        "successes": 6,
+        "progress": 0,
+        "behavior": "d9c5f85a4fe8bcbd930c938c308790d4d9098e251cce1bb3f20a43efe6108f1c",
+        "trials": [
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 9,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 4,
+            "minimum_width_mm": 51,
+            "lowest_tool_mm": 17,
+            "rise_mm": 106
+          },
+          {
+            "outcome": "success",
+            "steps": 45,
+            "events": {
+              "approach": 9,
+              "pinch": 17,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 6,
+            "minimum_width_mm": 37,
+            "lowest_tool_mm": 14,
+            "rise_mm": 111
+          },
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 9,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 6,
+            "minimum_width_mm": 44,
+            "lowest_tool_mm": 13,
+            "rise_mm": 112
+          },
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 10,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 28
+            },
+            "closest_mm": 5,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 17,
+            "rise_mm": 106
+          },
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 9,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 4,
+            "minimum_width_mm": 45,
+            "lowest_tool_mm": 16,
+            "rise_mm": 107
+          },
+          {
+            "outcome": "success",
+            "steps": 45,
+            "events": {
+              "approach": 9,
+              "pinch": 17,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 8,
+            "minimum_width_mm": 40,
+            "lowest_tool_mm": 12,
+            "rise_mm": 116
+          }
+        ]
+      }
+    },
+    {
+      "request": "2d2250a67da92b460a5a81eadb6b82523a39056b2068dfa090aed2e6529dd1f1",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    mem['tool0'] = tool[:3, 3].copy()\n\n    def masks_from(cam):\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red = (r > 100) & (r > g + 40) & (r > b + 40)\n        green = (g > 60) & (g > r + 25) & (g > b + 25)\n        return red, green\n\n    def locate(cam, mask):\n        if int(mask.sum()) < 30:\n            return None\n        pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n        if pose is None:\n            return None\n        pos = pose[:3, 3].copy()\n        if not np.all(np.isfinite(pos)):\n            return None\n        return pos\n\n    red_pos = None\n    green_pos = None\n    for camname in ('base_camera', 'hand_camera'):\n        cam = obs.cameras[camname]\n        red_m, green_m = masks_from(cam)\n        if red_pos is None:\n            red_pos = locate(cam, red_m)\n        if green_pos is None:\n            green_pos = locate(cam, green_m)\n\n    if red_pos is not None:\n        mem['red_pos'] = red_pos\n    if green_pos is not None:\n        mem['green_pos'] = green_pos\n\n    if 'red_pos' not in mem or 'green_pos' not in mem:\n        mem['fail'] = True\n        return (np.zeros(7), True)\n\n    mem['fail'] = False\n    mem['grasp_cycle'] = cycle\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    red_pos = mem['red_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # Grasp at cube center height so fingers straddle sides, not the table.\n    grasp_z = red_pos[2]\n    approach_z = red_pos[2] + 0.10\n\n    if tick < 6:\n        target = np.array([red_pos[0], red_pos[1], approach_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 12:\n        target = np.array([red_pos[0], red_pos[1], grasp_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 18:\n        return (robot.gripper(robot.CLOSE), False)\n    elif tick < 24:\n        target = np.array([red_pos[0], red_pos[1], red_pos[2] + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    above_z = green_pos[2] + 0.10\n    target = np.array([green_pos[0], green_pos[1], above_z])\n\n    if tick < 6:\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # Green top at green_pos[2]+0.02; red center should sit 0.02 above that.\n    stack_z = green_pos[2] + 0.02 + 0.02\n\n    if tick < 5:\n        target = np.array([green_pos[0], green_pos[1], stack_z + 0.05])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 10:\n        target = np.array([green_pos[0], green_pos[1], stack_z])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 14:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 20:\n        target = np.array([green_pos[0], green_pos[1], stack_z + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    else:\n        return (np.zeros(7), True)",
+        "input_tokens": 2698,
+        "output_tokens": 1277,
+        "seconds": 3.213911059006932
+      },
+      "decision": {
+        "slot": 6,
+        "parent": 5,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:82b445b7637ef65819b75f49cfc05c743489ac0d58ead4bbf0e5cc71a04c61d2",
+        "successes": 6,
+        "progress": 0,
+        "behavior": "d9c5f85a4fe8bcbd930c938c308790d4d9098e251cce1bb3f20a43efe6108f1c",
+        "trials": [
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 9,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 4,
+            "minimum_width_mm": 51,
+            "lowest_tool_mm": 17,
+            "rise_mm": 106
+          },
+          {
+            "outcome": "success",
+            "steps": 45,
+            "events": {
+              "approach": 9,
+              "pinch": 17,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 6,
+            "minimum_width_mm": 37,
+            "lowest_tool_mm": 14,
+            "rise_mm": 111
+          },
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 9,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 6,
+            "minimum_width_mm": 44,
+            "lowest_tool_mm": 13,
+            "rise_mm": 112
+          },
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 10,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 28
+            },
+            "closest_mm": 5,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 17,
+            "rise_mm": 106
+          },
+          {
+            "outcome": "success",
+            "steps": 44,
+            "events": {
+              "approach": 9,
+              "pinch": 16,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 4,
+            "minimum_width_mm": 45,
+            "lowest_tool_mm": 16,
+            "rise_mm": 107
+          },
+          {
+            "outcome": "success",
+            "steps": 45,
+            "events": {
+              "approach": 9,
+              "pinch": 17,
+              "lift": 21,
+              "carry": 29
+            },
+            "closest_mm": 8,
+            "minimum_width_mm": 40,
+            "lowest_tool_mm": 12,
+            "rise_mm": 116
+          }
+        ]
+      }
+    },
+    {
+      "request": "9b74c6f79396a81f4783c1ec7dff27148d0bb606bf9ef0c9026f48e24e3f2490",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    def get_poses():\n        cam = obs.cameras['base_camera']\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red = (r > 100) & (r > g + 40) & (r > b + 40)\n        green = (g > 80) & (g > r + 30) & (g > b + 30)\n        out = {}\n        for name, mask in (('red', red), ('green', green)):\n            if mask.sum() < 20:\n                out[name] = None\n                continue\n            pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n            out[name] = pose\n        return out\n\n    poses = get_poses()\n    if 'red0' not in mem and poses['red'] is not None:\n        mem['red0'] = poses['red'][:3, 3].copy()\n    if 'green0' not in mem and poses['green'] is not None:\n        mem['green0'] = poses['green'][:3, 3].copy()\n    if 'red0' in mem and 'green0' in mem:\n        mem['target'] = mem['green0'].copy()\n        mem['target'][2] = mem['green0'][2] + 0.04\n        return (np.zeros(7), True)\n    if tick < 6:\n        return (np.zeros(7), False)\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    tpos = tool[:3, 3]\n    if 'red0' not in mem:\n        return (np.zeros(7), True)\n    target = mem['red0'].copy()\n    hover = target.copy()\n    hover[2] = target[2] + 0.10\n    down = target.copy()\n    down[2] = target[2] + 0.005\n\n    if tick < 22:\n        if tpos[2] > hover[2] + 0.01:\n            act = robot.move(qpos, hover, grip=robot.OPEN)\n        else:\n            act = robot.move(qpos, down, grip=robot.OPEN)\n        return (act, False)\n    if tick < 30:\n        return (robot.gripper(robot.OPEN), False)\n    if tick < 40:\n        return (robot.gripper(robot.CLOSE), False)\n    if tick < 46:\n        lift = down.copy()\n        lift[2] = down[2] + 0.10\n        return (robot.move(qpos, lift, grip=robot.CLOSE), False)\n    return (robot.gripper(robot.CLOSE), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    if 'target' not in mem:\n        return (np.zeros(7), True)\n    target = mem['target']\n    above = target.copy()\n    above[2] = target[2] + 0.10\n    if tick < 30:\n        return (robot.move(qpos, above, grip=robot.CLOSE), False)\n    return (robot.gripper(robot.CLOSE), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    if 'target' not in mem:\n        return (np.zeros(7), True)\n    target = mem['target']\n    down = target.copy()\n    down[2] = target[2] + 0.005\n    if tick < 20:\n        return (robot.move(qpos, down, grip=robot.CLOSE), False)\n    if tick < 26:\n        return (robot.gripper(robot.CLOSE), False)\n    if tick < 32:\n        return (robot.gripper(robot.OPEN), False)\n    if tick < 40:\n        up = down.copy()\n        up[2] = down[2] + 0.10\n        return (robot.move(qpos, up, grip=robot.OPEN), False)\n    return (robot.gripper(robot.OPEN), True)",
+        "input_tokens": 2388,
+        "output_tokens": 982,
+        "seconds": 3.0164296360017033
+      },
+      "decision": {
+        "slot": 7,
+        "parent": 2,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:6d924db0642f0ec06e9eaeb69146155ad3f7ccf16758bf36c0d3c66a13aab58b",
+        "successes": 0,
+        "progress": 4200,
+        "behavior": "96f661ee8fa70d21e2f635d9aa67fbcbd1eba8e095586537bb3f42bc0d382615",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 43,
+            "lowest_tool_mm": 22,
+            "rise_mm": 126
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 1,
+            "minimum_width_mm": 48,
+            "lowest_tool_mm": 20,
+            "rise_mm": 127
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 19,
+            "rise_mm": 126
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 15,
+              "pinch": 41,
+              "lift": 49
+            },
+            "closest_mm": 4,
+            "minimum_width_mm": 32,
+            "lowest_tool_mm": 22,
+            "rise_mm": 76
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 5,
+              "pinch": 34,
+              "lift": 43
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 22,
+            "rise_mm": 127
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 6,
+              "pinch": 35,
+              "lift": 43
+            },
+            "closest_mm": 3,
+            "minimum_width_mm": 39,
+            "lowest_tool_mm": 15,
+            "rise_mm": 126
+          }
+        ]
+      }
+    },
+    {
+      "request": "c33ad28045ca7fe678dc34471cc71ba7178a7bea1d23f3b55f39b288ab6af8b9",
+      "generation": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "source": "def perceive(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    tool = robot.fk(qpos)\n    mem['tool0'] = tool[:3, 3].copy()\n    mem['rot0'] = tool[:3, :3].copy()\n\n    def find_cubes(cam):\n        rgb = cam.rgb\n        r = rgb[:, :, 0].astype(np.float32)\n        g = rgb[:, :, 1].astype(np.float32)\n        b = rgb[:, :, 2].astype(np.float32)\n        red_mask = (r > 100) & (r > g + 40) & (r > b + 40)\n        green_mask = (g > 60) & (g > r + 25) & (g > b + 25)\n        res = {}\n        for name, mask in (('red', red_mask), ('green', green_mask)):\n            if int(mask.sum()) < 30:\n                res[name] = None\n                continue\n            pose = robot.box_pose(cam, mask, (0.04, 0.04, 0.04), support_z=0.0)\n            res[name] = pose\n        return res\n\n    cubes = find_cubes(obs.cameras['base_camera'])\n    if cubes.get('red') is None or cubes.get('green') is None:\n        hc = find_cubes(obs.cameras['hand_camera'])\n        for k in ('red', 'green'):\n            if cubes.get(k) is None and hc.get(k) is not None:\n                cubes[k] = hc[k]\n\n    red = cubes.get('red')\n    green = cubes.get('green')\n\n    if red is not None:\n        mem['red_pos'] = red[:3, 3].copy()\n        mem['red_rot'] = red[:3, :3].copy()\n    if green is not None:\n        mem['green_pos'] = green[:3, 3].copy()\n        mem['green_rot'] = green[:3, :3].copy()\n\n    if 'red_pos' not in mem or 'green_pos' not in mem:\n        mem['fail'] = True\n        return (np.zeros(7), True)\n\n    mem['fail'] = False\n    return (np.zeros(7), True)\n\n\ndef grasp(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    red_pos = mem['red_pos']\n    red_rot = mem.get('red_rot', np.eye(3))\n\n    yaw = np.arctan2(red_rot[1, 0], red_rot[0, 0])\n    cy, sy = np.cos(yaw), np.sin(yaw)\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([-sy, cy, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # red cube center at z=0.02, top at 0.04. Grasp slightly above center.\n    approach_z = red_pos[2] + 0.10\n    grasp_z = red_pos[2] + 0.010\n\n    if tick < 10:\n        target = np.array([red_pos[0], red_pos[1], approach_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 18:\n        target = np.array([red_pos[0], red_pos[1], grasp_z])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    elif tick < 24:\n        return (robot.gripper(robot.CLOSE), False)\n    elif tick < 30:\n        target = np.array([red_pos[0], red_pos[1], red_pos[2] + 0.10])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef transport(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    above_z = green_pos[2] + 0.10\n    target = np.array([green_pos[0], green_pos[1], above_z])\n\n    if tick < 12:\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    else:\n        return (np.zeros(7), True)\n\n\ndef place(obs, mem, tick, cycle):\n    qpos = obs.qpos\n    green_pos = mem['green_pos']\n\n    zc = np.array([0.0, 0.0, -1.0])\n    yc = np.array([0.0, 1.0, 0.0])\n    xc = np.cross(yc, zc)\n    R = np.column_stack([xc, yc, zc])\n\n    # green top at green_pos[2]+0.02; red center should sit at green_top+0.02\n    place_z = green_pos[2] + 0.02 + 0.02 + 0.003\n\n    if tick < 8:\n        target = np.array([green_pos[0], green_pos[1], place_z + 0.03])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 14:\n        target = np.array([green_pos[0], green_pos[1], place_z])\n        return (robot.move(qpos, target, R, grip=robot.CLOSE), False)\n    elif tick < 20:\n        return (robot.gripper(robot.OPEN), False)\n    elif tick < 30:\n        target = np.array([green_pos[0], green_pos[1], place_z + 0.12])\n        return (robot.move(qpos, target, R, grip=robot.OPEN), False)\n    else:\n        return (np.zeros(7), True)",
+        "input_tokens": 3284,
+        "output_tokens": 1407,
+        "seconds": 3.5870384110021405
+      },
+      "decision": {
+        "slot": 8,
+        "parent": 1,
+        "operation": "mutate",
+        "status": "evaluated",
+        "policy": "candidate:4602717f2cd538cca4af934deeb23cab0cabb20e277f8b9c196cb2462ef2b225",
+        "successes": 0,
+        "progress": 5400,
+        "behavior": "9eea8ec79a504ec8e3b5b29eefc3de240c78e2f5bcde886cfd4b0d59d3464c88",
+        "trials": [
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 22,
+              "lift": 27,
+              "carry": 35
+            },
+            "closest_mm": 7,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 27,
+            "rise_mm": 93
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 23,
+              "lift": 27,
+              "carry": 35
+            },
+            "closest_mm": 5,
+            "minimum_width_mm": 37,
+            "lowest_tool_mm": 24,
+            "rise_mm": 95
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 23,
+              "lift": 27,
+              "carry": 35
+            },
+            "closest_mm": 5,
+            "minimum_width_mm": 40,
+            "lowest_tool_mm": 24,
+            "rise_mm": 95
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 22,
+              "lift": 27,
+              "carry": 34
+            },
+            "closest_mm": 8,
+            "minimum_width_mm": 52,
+            "lowest_tool_mm": 27,
+            "rise_mm": 93
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 22,
+              "lift": 27,
+              "carry": 35
+            },
+            "closest_mm": 7,
+            "minimum_width_mm": 41,
+            "lowest_tool_mm": 27,
+            "rise_mm": 93
+          },
+          {
+            "outcome": "truncated",
+            "steps": 50,
+            "events": {
+              "approach": 13,
+              "pinch": 23,
+              "lift": 27,
+              "carry": 35
+            },
+            "closest_mm": 2,
+            "minimum_width_mm": 43,
+            "lowest_tool_mm": 20,
+            "rise_mm": 99
+          }
+        ]
+      }
+    }
+  ],
+  "checksum": "a8b377bfeb9b30cca29fc4995a96c847cbfd3e1e3a13de9cac198d5bb7f685c6"
+}

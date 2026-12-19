@@ -1,0 +1,227 @@
+def perceive(obs, mem, tick, cycle):
+    def lm(kind, **kw):
+        try:
+            return robot.landmarks(obs, kind, **kw)
+        except TypeError:
+            return robot.landmarks(obs, kind)
+    if 'frame' not in mem or cycle == 0:
+        f = lm('frame')
+        if f is not None:
+            mem['frame'] = f
+    if 'wrench' not in mem:
+        w = lm('wrench', ring_known=True)
+        if w is not None:
+            mem['wrench'] = w
+    if 'rim' not in mem and 'frame' in mem:
+        t = mem['frame'].get('target')
+        if t is not None:
+            mem['rim'] = np.array(t[:3, 3], dtype=float)
+    if 'hook' not in mem and 'rim' in mem:
+        h = robot.hook(obs, mem['rim'])
+        if h is not None and np.linalg.norm(h[1] - h[0]) > 0.05:
+            mem['hook'] = h
+    if cycle == 0:
+        mem['phase'] = 'frame'
+    elif cycle == 1:
+        mem['phase'] = 'wrench'
+    else:
+        mem['phase'] = 'done'
+    if tick < 3:
+        return (np.zeros(7), False)
+    return (np.zeros(7), True)
+
+
+def grasp(obs, mem, tick, cycle):
+    def rot_axis(axis, ang):
+        axis = np.asarray(axis, float)
+        axis = axis / (np.linalg.norm(axis) + 1e-12)
+        c, s = np.cos(ang), np.sin(ang)
+        x, y, z = axis
+        return np.array([
+            [c + x*x*(1-c), x*y*(1-c) - z*s, x*z*(1-c) + y*s],
+            [y*x*(1-c) + z*s, c + y*y*(1-c), y*z*(1-c) - x*s],
+            [z*x*(1-c) - y*s, z*y*(1-c) + x*s, c + z*z*(1-c)]])
+    def rot_from_z(zdir, xhint):
+        z = np.asarray(zdir, float)
+        z = z / (np.linalg.norm(z) + 1e-12)
+        x = np.asarray(xhint, float)
+        x = x - z * np.dot(x, z)
+        if np.linalg.norm(x) < 1e-6:
+            x = np.array([1.0, 0.0, 0.0]) - z * z[0]
+            if np.linalg.norm(x) < 1e-6:
+                x = np.array([0.0, 1.0, 0.0]) - z * z[1]
+        x = x / (np.linalg.norm(x) + 1e-12)
+        y = np.cross(z, x)
+        return np.stack([x, y, z], axis=1)
+    q = obs.qpos
+    tool = robot.fk(q)
+    phase = mem.get('phase', 'frame')
+    if phase == 'frame':
+        f = mem.get('frame')
+        if f is None:
+            return (robot.gripper(robot.OPEN), tick > 10)
+        pose = np.array(f['pose'], dtype=float)
+        grip = pose[:3, 3].copy()
+        xax = pose[:3, 0] / (np.linalg.norm(pose[:3, 0]) + 1e-12)
+        # Tool +Z points from wrist to fingertips: point it down at the grip.
+        R = rot_from_z(np.array([0.0, 0.0, -1.0]), xax)
+        # Fingers close along local Y; align local Y with the shaft (+X) so the
+        # jaws straddle the black grip across its narrow dimension.
+        R = rot_from_z(np.array([0.0, 0.0, -1.0]), np.cross(xax, np.array([0.0, 0.0, 1.0])))
+        pre = grip + np.array([0.0, 0.0, 0.14])
+        lift = grip + np.array([0.0, 0.0, 0.16])
+        if tick < 30:
+            return (robot.move(q, pre, R, grip=robot.OPEN), False)
+        if tick < 55:
+            return (robot.move(q, grip, R, grip=robot.OPEN), False)
+        if tick < 70:
+            return (robot.gripper(robot.CLOSE), False)
+        if tick < 95:
+            return (robot.move(q, lift, R, grip=robot.CLOSE), False)
+        # Verify a retained lift from the sensors before advancing.
+        width = float(obs.qpos[7] + obs.qpos[8]) if len(obs.qpos) > 8 else 0.0
+        mem['frame_grip'] = grip
+        mem['frame_x'] = xax
+        mem['frame_R'] = R
+        mem['grasp_rel'] = np.linalg.inv(tool) @ pose
+        mem['grasp_width'] = width
+        mem['phase'] = 'wrench'
+        return (robot.gripper(robot.CLOSE), True)
+    w = mem.get('wrench')
+    if w is None:
+        return (robot.gripper(robot.OPEN), tick > 10)
+    pose = np.array(w['pose'], dtype=float)
+    grip = pose[:3, 3].copy()
+    xax = pose[:3, 0] / (np.linalg.norm(pose[:3, 0]) + 1e-12)
+    R = rot_from_z(np.array([0.0, 0.0, -1.0]), np.cross(xax, np.array([0.0, 0.0, 1.0])))
+    pre = grip + np.array([0.0, 0.0, 0.14])
+    lift = grip + np.array([0.0, 0.0, 0.16])
+    if tick < 30:
+        return (robot.move(q, pre, R, grip=robot.OPEN), False)
+    if tick < 55:
+        return (robot.move(q, grip, R, grip=robot.OPEN), False)
+    if tick < 70:
+        return (robot.gripper(robot.CLOSE), False)
+    if tick < 95:
+        return (robot.move(q, lift, R, grip=robot.CLOSE), False)
+    mem['wrench_grip'] = grip
+    mem['wrench_x'] = xax
+    mem['wrench_R'] = R
+    mem['wrench_rel'] = np.linalg.inv(tool) @ pose
+    return (robot.gripper(robot.CLOSE), True)
+
+
+def transport(obs, mem, tick, cycle):
+    def rot_axis(axis, ang):
+        axis = axis / (np.linalg.norm(axis) + 1e-12)
+        c, s = np.cos(ang), np.sin(ang)
+        x, y, z = axis
+        return np.array([
+            [c + x*x*(1-c), x*y*(1-c) - z*s, x*z*(1-c) + y*s],
+            [y*x*(1-c) + z*s, c + y*y*(1-c), y*z*(1-c) - x*s],
+            [z*x*(1-c) - y*s, z*y*(1-c) + x*s, c + z*z*(1-c)]])
+    q = obs.qpos
+    phase = mem.get('phase', 'frame')
+    if phase == 'frame':
+        rim = mem.get('rim')
+        if rim is None:
+            return (robot.gripper(robot.CLOSE), tick > 5)
+        rel = mem.get('grasp_rel')
+        if rel is None:
+            return (robot.gripper(robot.CLOSE), True)
+        # Desired frame pose: shaft +X upright (+Z), grip above rim
+        up = np.array([0, 0, 1.0])
+        yaw = rot_axis(np.array([0, 0, 1.0]), 0.0)
+        xax = up
+        zax = np.cross(xax, np.array([0, 1.0, 0]))
+        zax /= np.linalg.norm(zax) + 1e-12
+        yax = np.cross(zax, xax)
+        R = np.stack([xax, yax, zax], axis=1)
+        desired = np.eye(4)
+        desired[:3, :3] = R
+        desired[:3, 3] = rim + np.array([0, 0, 0.187])
+        tool_des = desired @ np.linalg.inv(rel)
+        pos = tool_des[:3, 3]
+        rot = tool_des[:3, :3]
+        if tick < 40:
+            return (robot.move(q, pos + np.array([0, 0, 0.08]), rot, grip=robot.CLOSE), False)
+        if tick < 80:
+            return (robot.move(q, pos, rot, grip=robot.CLOSE), False)
+        return (robot.gripper(robot.CLOSE), True)
+    # wrench transport
+    hook = mem.get('hook')
+    rim = mem.get('rim')
+    if hook is None or rim is None:
+        return (robot.gripper(robot.CLOSE), tick > 5)
+    rel = mem.get('wrench_rel')
+    if rel is None:
+        return (robot.gripper(robot.CLOSE), True)
+    root, end = hook[0], hook[1]
+    hdir = end - root
+    hdir /= np.linalg.norm(hdir) + 1e-12
+    # Ring center at 0.0935 along wrench local +X; hang ring on hook end
+    ring_local = np.array([0.0935, 0, 0])
+    # Wrench local +X aligned with hook direction, ring at hook end
+    xax = hdir
+    zax = np.array([0, 0, 1.0])
+    zax = zax - xax * np.dot(zax, xax)
+    zax /= np.linalg.norm(zax) + 1e-12
+    yax = np.cross(zax, xax)
+    R = np.stack([xax, yax, zax], axis=1)
+    desired = np.eye(4)
+    desired[:3, :3] = R
+    desired[:3, 3] = end - R @ ring_local
+    tool_des = desired @ np.linalg.inv(rel)
+    pos = tool_des[:3, 3]
+    rot = tool_des[:3, :3]
+    if tick < 40:
+        return (robot.move(q, pos + np.array([0, 0, 0.06]), rot, grip=robot.CLOSE), False)
+    if tick < 80:
+        return (robot.move(q, pos, rot, grip=robot.CLOSE), False)
+    return (robot.gripper(robot.CLOSE), True)
+
+
+def place(obs, mem, tick, cycle):
+    q = obs.qpos
+    phase = mem.get('phase', 'frame')
+    if phase == 'frame':
+        rim = mem.get('rim')
+        if rim is None:
+            return (robot.gripper(robot.CLOSE), tick > 5)
+        if tick < 15:
+            return (robot.gripper(robot.CLOSE), False)
+        if tick < 30:
+            return (robot.gripper(robot.OPEN), False)
+        if tick < 50:
+            pos = np.array(rim) + np.array([0, 0, 0.30])
+            return (robot.move(q, pos, grip=robot.OPEN), False)
+        return (robot.gripper(robot.OPEN), True)
+    hook = mem.get('hook')
+    if hook is None:
+        return (robot.gripper(robot.CLOSE), tick > 5)
+    if tick < 15:
+        return (robot.gripper(robot.CLOSE), False)
+    if tick < 30:
+        return (robot.gripper(robot.OPEN), False)
+    if tick < 50:
+        pos = np.array(hook[1]) + np.array([0, 0, 0.15])
+        return (robot.move(q, pos, grip=robot.OPEN), False)
+    return (robot.gripper(robot.OPEN), True)
+
+_phases = (perceive, grasp, transport, place)
+_phase = _tick = _cycle = 0
+_memory = {}
+
+
+def act(obs):
+    global _phase, _tick, _cycle
+    action, done = _phases[_phase](obs, _memory, _tick, _cycle)
+    if not isinstance(done, (bool, np.bool_)):
+        raise TypeError("expected a boolean transition")
+    if done:
+        _phase = (_phase + 1) % len(_phases)
+        _cycle += int(_phase == 0)
+        _tick = 0
+    else:
+        _tick += 1
+    return action

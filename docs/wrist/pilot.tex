@@ -1,0 +1,434 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006952}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Can a Coding Agent Use Camera Feedback to Improve Peg Insertion?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Development study for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Camera Feedback for Robot Code Discovery}
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcommand{\mm}{\,\mathrm{mm}}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Can a Coding Agent Use Camera Feedback to Improve Peg Insertion?}
+\begin{center}
+\small A matched pilot in ManiSkill3 \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip 0.18in
+]
+\begin{abstract}
+A coding agent can receive accurate measurements and still fail to use them. We tested whether showing DeepSeek how far a held peg deviated from its predicted position helped it revise insertion programs. On 185 comparable parent observations, a fresh wrist image reduced median tip error from $4.43\mm$ to $1.20\mm$. Across 40 matched searches per method, feedback during placement edits yielded 18 successes in 1,800 assessment positions. Ordinary edits yielded 10 and fresh sampling 20. The paired difference from ordinary edits was $+0.44$ percentage points (nominal 95\% interval $[-0.70,1.58]$). One search supplied the entire advantage. Both editing methods succeeded at least once in the same five searches. We trace a useful revision and a correction that never reached the position command.
+
+\end{abstract}
+
+\section{Introduction}
+
+A robot picks up a peg, rotates its wrist and approaches a horizontal socket. A small change in grip during transport can be as large as the nominal $3\mm$ clearance. Even a precise plan for the original grip can now miss. What should the coding agent see when it revises that plan?
+
+An earlier study in this repository found a reason to try a camera measurement. Four of 30 phase-guided searches produced programs that benefited from tracking the peg during placement on a separate panel. Those corrections were valuable but rare. A program that \emph{can} use a sensor and a search that \emph{discovers} how to use it pose different research questions.
+
+Here we change the feedback to the code generator. In placement-only edits we show the difference between the rigid prediction and a new fit from the robot's camera. The model decides whether and how to act. We measure the transfer of the selected programs and then ask which discoveries the selection procedure retained.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.pdf}
+\caption{One matched repetition. Each arm keeps its own history and pays for all ten proposal slots. Within a repetition, the initial model replies are identical. Phase and wrist share later draws only while their requests and histories agree and collection permits reuse. All programs have the same camera API.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Background}
+
+Code as Policies generates executable robot behaviors \citep{cap}. FunSearch combines model proposals with evaluation and selection \citep{funsearch}. Combining these ideas in a manipulation task raises an attribution problem. Reading the source can identify a tracker call. To tell whether it executes, changes motion or survives selection requires additional evidence. We therefore link request text, actual commands, code ancestry and native success.
+
+\section{Method}
+
+\paragraph{Robot and task.}
+In \fn{PegInsertionSide-v1} in ManiSkill3 \citep{maniskill}, a Panda has up to 100 commands to insert the orange peg tip. The initial poses, peg dimensions and socket offset vary. Native success requires the axial tip coordinate to reach $-15\mm$ and both transverse coordinates to lie within the hole radius. Release is unnecessary. The simulator alone determines this score.
+
+\paragraph{Program search.}
+DeepSeek Flash writes Python functions for perception, grasping, transport and placement. A fixed driver advances the phases and carries memory within one episode. Each isolated worker receives two calibrated $256\times256$ RGB-D views and joint positions and velocities. The same helpers expose bounded motion, kinematics and fallible visual estimates to all methods. The model receives no example solution. Simulator object poses remain private to the evaluator.
+
+The search ranks distinct behaviors by native wins, observed placement arrivals, earlier progress and slot order. It retains two elites. When the failure report identifies a phase, B restricts the edit to that function. Other edits may be unrestricted. W adds the feedback below to B. A restricted retry keeps the original reference and permission. E draws fresh programs throughout. Invalid code, duplicates and failed attempts consume their slots.
+
+\paragraph{Signal.}
+Let $\hat p_r$ be the tip predicted from the measured pickup grip and current forward kinematics. Let $\hat p_w$ be the tip from a new wrist fit. Use the same image-derived opening frame for both. Immediately before the first executed placement command, record
+\[
+ d = (\hat p_w - \hat p_r)_{Y,Z}
+\]
+in millimeters. We keep the frame until the command is confirmed and give reasons for missing estimates.
+
+For every W request restricted to placement, include the original parent's eight readings in trial order, rounded to a tenth of a millimeter. State which estimate was subtracted and the coordinate frame. A discrepancy describes the observed grip. It prescribes no target. We reconstruct the ordinary request after deleting this paragraph and check for byte equality.
+
+\section{Experiments}
+
+\paragraph{Design.}
+We froze the protocol and code in \fn{wrist/registration.json} at \fn{b86e6c5}. Each arm received ten proposals on eight shared search starts (Figure~\ref{fig:pipeline}). We evaluated the leaders at slots 5 and 10 on the same 20 validation starts, choosing the most wins and favoring the later checkpoint on ties. We committed all choices before opening 45 new assessment starts. Missing outcomes counted as failures. We kept every repetition, even if a placement edit never occurred.
+
+\begin{table}[t]
+\caption{Selected programs. Each arm has 1,800 assessment positions. The two thresholds count searches out of 40. Area integrates best validation success over the search budget and divides by 80.}
+\label{tab:main}
+\centering\small\setlength{\tabcolsep}{4.7pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & Wins & Rate (\%) & $\geq1$ & $\geq5$ & Area (\%)\\
+\midrule
+\outcomeRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Estimand.}
+For each matched repetition, take 100 times the difference in W and B wins divided by 45. Average these 40 differences. A gain of five percentage points (pp) was the target for practical usefulness. The interval uses the paired Student statistic across searches. The number of independent units is 40. All methods and repetitions share layouts within a stage. We balance pairwise execution order and keep all incomplete work. Appendix~\ref{app:uncertainty} examines sensitivity to individual searches and layouts.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{performance.pdf}
+\caption{A. Average the running validation maximum across repetitions, starting from zero. The only observed checkpoints are at 40 and 80 charged search assignments. B. One mark per matched repetition on 45 new assessment layouts. Green bars favor wrist feedback, purple bars favor phase alone and dots indicate ties.}
+\label{fig:outcomes}
+\end{figure*}
+
+\section{Results}
+
+\begin{table}[t]
+\caption{Differences in assessment success (pp). The final column counts positive, tied and negative search pairs. W minus B is primary.}
+\label{tab:contrasts}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrr}
+\toprule
+Pair & Difference & Paired 95\% interval & $+/0/-$\\
+\midrule
+\contrastRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+W solved 18 starts and B solved 10 (Table~\ref{tab:main}). W gained ten successes in repetition 17 and lost one each in repetitions 18 and 33. The other 37 differences were zero (Figure~\ref{fig:outcomes}). Omitting repetition 17 gives $-0.11$ pp. The primary interval spans zero (Table~\ref{tab:contrasts}). The point estimate is far below the five-point target.
+
+The same five repetitions succeeded at least once for B and W. E did so ten times and had two more total wins than W. Earlier leaders won none of their 2,400 validation positions. At the final checkpoint B, W and E had zero, six and seven wins respectively. In 73 searches the leaders were identical. In 39 more the tie rule chose between distinct programs scoring zero. Six late leaders won outright and two searches had no program.
+
+\subsection{Which revisions did the model make?}
+
+\paragraph{First difference.}
+We compared the request, reply and decision at every slot of each B--W pair. At the first extra paragraph both methods have the same parent and history. Their replies still vary by chance. Later edits may inherit different programs. We retained rejected edits and distinguished missing diagnostic trials from zeros.
+
+\begin{table}[t]
+\caption{First matched placement requests. The last two columns count pairs in which only that arm reached the indicated event. The rows describe separate events on the same requests.}
+\label{tab:matched}
+\centering\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrrr}
+\toprule
+Event & B & W & B only & W only\\
+\midrule
+\pairedRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The histories remained identical in 23 of 40 pairs. The other 17 first differed at the new paragraph. Sixteen of those requests had a measured offset. In each arm 16 of the first 17 edits changed a placement command, but only two W edits and one B edit improved on their parent in search (Table~\ref{tab:matched}).
+
+Across the entire search W received 75 such paragraphs, 72 with readings. Six revisions gained and four lost search wins on balance. All six improving revisions came from three searches. Five selected programs kept a placement function written with this feedback. Those five supplied 15 of 18 assessment wins. Exposure depends on earlier progress, so this fraction cannot estimate a prompt effect.
+
+\subsection{Does the camera estimate help?}
+
+\paragraph{Calibration.}
+After scoring, we replayed the actions and located the same frame independently. We compared transverse tip errors with the simulator as reference. Besides the rigid and wrist predictions, we tried adding the median discrepancy on other readable starts of that parent. We counted each exposed parent once per search.
+
+\paragraph{Removal.}
+We ran selected programs on 32 new layouts and hid the return of direct calls to \fn{robot.track\_peg} inside placement in a paired rerun. The masked version still runs the helper and returns \fn{None}. We counted a changed command only for unequal actions at the same tick. We recorded differences in length separately.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{camera.pdf}
+\caption{A. Empirical share of comparable parent readings with transverse error at most the indicated tolerance. The constant correction uses the other readable starts. B. Number of searches containing an eligible program with a direct call, a changed command or a net gain on the 32 diagnostic starts. The last group requires a net gain in the chosen program.}
+\label{fig:camera}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Removal in selected programs. Call, motion, gain and loss count searches. The final columns count successes unique to the original ($+$) or masked ($-$) execution.}
+\label{tab:removal}
+\centering\small\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Arm & Call & Motion & Gain & Loss & $+$ & $-$\\
+\midrule
+\removalRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of 280 parent observations used in W, 186 were readable and 185 allowed all three estimates. Median error fell from $4.43\mm$ for the pickup prediction to $1.20\mm$ for the wrist (Figure~\ref{fig:camera}). The wrist was more accurate in 158 pairs. Adding a constant gave $4.93\mm$. The wrist estimate was within $3\mm$ in 184 cases, compared with 69 for the rigid prediction. This tolerance concerns a single point. Orientation also matters for insertion.
+
+Four of seven selected W programs with a direct call changed commands under removal (Table~\ref{tab:removal}). Three successes depended on the measurement, all in repetition~17. One start in repetition~33 succeeded only with the return hidden. No selected B program gained a success from the return. Fresh sampling discovered a useful tracker in repetition~38, gaining six wins.
+
+\subsection{Which discoveries survived?}
+
+We fixed the catalogue before validation. We later scored all eligible proposals on the same 32 diagnostic starts, reusing identical source and layout pairs. These outcomes never reached the agent. Choosing by them in hindsight gives an upper bound for selection on this panel.
+
+\begin{table}[t]
+\caption{The archive check. $K$ counts proposals. For at least one win, we count searches with a successful founder (F), any proposal (A), either leader (L) or the chosen program (C). The last two columns repeat A and C for at least five wins.}
+\label{tab:archive}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & \multicolumn{4}{c}{$\geq1$ win} & \multicolumn{2}{c}{$\geq5$ wins}\\
+Arm & $K$ & F & A & L & C & A & C\\
+\midrule
+\discoveryRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 950 eligible proposals represented 618 distinct original programs. The 128 masked sources completed the panel. Among W searches, five contained any proposal winning at least once. All five also had a successful selection (Table~\ref{tab:archive}). Even choosing a single program per search in hindsight on those same 32 starts would add only three wins to W's 20, two to B's 13 and three to E's 25. Appendix~\ref{app:rules} tests a feasible change to screening.
+
+Of the eligible placement revisions, 14 B and 21 W proposals introduced a direct tracker call where the parent had none. Hiding the return changed motion for ten and 17, respectively. None gained successes on balance from the new call. The beneficial edits revised code that already used the tracker. In W repetition 32, slot 4 added a call that changed no commands. Its child in slot 9 changed 27 trajectories and won twice with the return against once without. Neither became a leader.
+
+\paragraph{Two generated corrections.}
+In repetition 17 the common founder in slot 2 already used the tracker. Both arms revised perception in slot 4. Their requests first differed in slot 6. The W lineage then rose from zero to three, four and five search wins out of eight at slots 6, 7 and 9. The last revision compensated for 70\% of the measured transverse error while advancing, with a $15\mm$ cap. It achieved 11 assessment successes. Hiding the return on the separate diagnostic starts reduced its wins from 11 to eight.
+
+The W selection in repetition 18 computed a corrected position and stored it, yet passed the original positions to its movement commands. It did use the revised rotation variable. Hiding the return changed none of the 32 trajectories and left all five wins intact. Appendix~\ref{app:gap} compares the physical approaches.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{compute.pdf}
+\caption{Deploy one selected program from one, two, four or eight independent searches. Each costs ten proposals and 120 search and validation assignments. A. Expected native rate on the diagnostic panel. B. Probability that the chosen selection wins at least five of the 32 starts. Each point averages over all subsets of the indicated size and over tied winners.}
+\label{fig:cost}
+\end{figure*}
+
+\section{Allocating a fixed budget}
+
+\paragraph{Edit or restart.}
+We assigned edits if the public observer saw the peg arrive near the opening on at least two starts for one founder. A placement command alone would qualify 38 groups. Only 23 met the arrival rule. The other 17 used E. We froze these choices before validation. W or E won 26 positions on assessment against 18.85 expected for a random allocation of 23 edits. B or E won 18 against 14.25 (Appendix~\ref{app:rules}).
+
+\paragraph{Independent searches.}
+Sample $k$ repetitions uniformly without replacement. Deploy the highest validation scorer, breaking ties uniformly. We committed the probabilities before assessment and used 32 diagnostic starts for scoring. Overlapping subsets do not increase the sample size.
+
+\begin{table}[t]
+\caption{Use validation to choose among four searches. Rates are percentages. The final columns report the gain (pp) and its range when omitting one search at a time.}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule Arm & One & Four & Gain & Omit one\\
+\midrule
+\poolRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Choosing among four costs 40 proposal slots and 480 search and validation positions. Expected success for W rose from 1.56\% to 4.49\% (Figure~\ref{fig:cost}). For E it rose from 1.95\% to 3.61\%. B could only promote a real program over a missing one. Omitting repetition 17 reduced W's gain to 0.45 pp. Omitting 38 reduced E's to 0.14 pp.
+
+\paragraph{Transfer to new layouts.}
+On 128 new starts, combining the W-or-E founder rule with this selection reached 5.26\% against 3.19\% for the matched mix (Table~\ref{tab:transfer}). Two groups supplied 91\% of the difference. The median selection won only once in 128 starts (Appendix~\ref{app:planning}).
+
+\section{Discussion and limitations}
+The wrist fit tracked the tip well when available. There were two barriers to using it. In 23 of 40 searches an edit never reached the step where we could show the measurement. Even when the model added a tracker call, a controller could compute a correction and discard it.
+
+Selection missed few useful programs. In repetition~17 several edits improved the same routine. A future study could show the model how its last revision changed the next movement. A separate change could switch away from a failed repair, which consumed up to seven slots in a single search (Appendix~\ref{app:retries}).
+
+\paragraph{Where the peg stopped.}
+Of 875 failures that reached the entrance with ten or more commands left, 621 advanced at most another $5\mm$. Tracking the tip improved detection of limited movement on validation from 44\% to 69\% (Appendix~\ref{app:gap}). Whether the agent can use such a warning remains open.
+
+\paragraph{Limits.}
+We used a single task, model and set of panels. The 128 new starts test transfer for existing programs. A new search can produce different programs. Hiding a return tests dependence in that code and cannot tell us what another prompt would have produced. Sparse paired differences make the interval sensitive to the sampling model. More independent searches would help distinguish a repeatable advantage from a rare discovery.
+
+\section{Conclusion}
+DeepSeek discovered a useful camera correction. Giving it the measured discrepancy during revision left the number of successful searches unchanged. The apparent benefit of using more searches depends strongly on whether those searches contain a rare high-scoring program.
+
+\begin{thebibliography}{4}
+\bibitem[Liang et~al.(2023)]{cap}
+Liang, J., Huang, W., Xia, F., et~al.
+Code as policies: Language model programs for embodied control.
+In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
+
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+Mathematical discoveries from program search with large language models.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{\emph{Nature}, 625, 468--475, 2024}.
+
+\bibitem[Tao et~al.(2025)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+ManiSkill3: GPU parallelized robotics simulation and rendering for generalizable embodied AI.
+In \emph{Robotics: Science and Systems}, 2025. \href{https://arxiv.org/abs/2410.00425}{arXiv:2410.00425}.
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\appendix
+\section{Paired uncertainty and sensitivity}\label{app:uncertainty}
+
+Use the original 40 matched repetitions as sampling units. A distribution-free bounded check for the primary difference spans $[-42.50,43.39]$ pp. The narrow nominal Student interval relies on stronger assumptions in a sample dominated by exact ties. Draw 10,000 sets of repetition weights with replacement. For the crossed sensitivity, also resample whole layouts with a common weight across arms. Keep each assessment program fixed. The validation area uses straight segments through zero and the best validation rate so far after 40 and 80 charged starts. We recompute its running maximum after reweighting layouts. Thresholds count searches winning at least one or five assessment starts. The extra contrasts are descriptive. Resampling these searches cannot generate new edit histories.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Paired mean differences in percentage points. Bands are nominal 95\% intervals. The last column gives the range over all 40 leave-one-out means. A constant contrast receives the full bounded Student interval.}
+\begin{tabular}{llrrrrr}
+\toprule
+Pair & Measure & Mean & Student & Search bootstrap & Crossed & Omit one\\
+\midrule
+\sensitivityRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Cost and reproducibility}
+
+DeepSeek Flash used temperature 0.5 with thinking disabled, a 4,096-token completion cap and a 65,536-byte request cap. Each episode ran in a new isolated worker with 512 MiB of address space, 10 CPU seconds, a 30-second cumulative policy budget and a five-second callback deadline. Up to eight starts of a fixed source ran concurrently on one RTX 3060 Ti. We kept both the original order of reservations and the first result of any interrupted attempt.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{8pt}
+\caption{Physical workload. The last three rows give the selected and remaining diagnostic runs and a separate transfer panel. Reused executions are counted only once. Hours are active stage time.}
+\begin{tabular}{lrrrr}
+\toprule
+Stage & Assigned & Recorded & Actions & Hours\\
+\midrule
+\costRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of 1,200 slots, 764 required live completions and 436 reused earlier replies. The provider reported 3,372,606 input and 1,690,954 output tokens. Charging shared replies to each method gives 5,153,548 and 2,675,035 respectively. Of the proposals, 950 qualified, 200 were invalid, 46 failed in execution and four were duplicates. Both editing arms in repetition 38 exhausted their ten slots at the token cap, leaving 80 validation and 90 assessment positions empty. All these positions counted as failures. No main attempt was lost in collection.
+
+Replaying 751,944 search commands reproduced all 7,968 measurements or missing reasons. We reran each distinct stage, program and layout once in isolation. All 17,998 original fingerprints matched the 10,658 reruns, including actions, states and native outcomes. They exclude timing and raw reset rounding. The two checks consumed 4.32 and 6.18 worker-hours respectively. Neither reproduces model sampling.
+\clearpage
+\section{Can validation find the right program?}\label{app:rules}
+
+\paragraph{Same validation budget.}
+We specified this comparison during generation and committed the priority before validation. Only the first 20 diagnostic starts can affect the decision. \emph{Two} evaluates both checkpoint leaders and favors the late one on ties. \emph{Race} scores all eligible programs on four starts each, then splits the remainder between the leading two, breaking ties by the frozen priority. Both pay for 40 positions including repeated leaders. \emph{All} spends 20 positions per eligible program. The final 12 starts score each choice, reusing identical sources.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{6pt}
+\caption{Two, Race and All count wins out of 480. Changes count searches switching source from Two to Race. Gains and losses count starts. $\Delta$ is Race minus Two in pp. Order averages that difference exactly over permutations of the 20 screening starts. Cost counts all screening positions for All. Two and Race each cost 1,600 per arm.}
+\label{tab:screen}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Arm & Two & Race & Changes & Gains & Losses & $\Delta$ & Order & All & Cost\\
+\midrule
+\screenRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Race changed one selection in B and none in W or E (Table~\ref{tab:screen}). Every outcome tied the Two baseline. The expensive comparison recovered a win each in B and E. With just five baseline wins across 1,440 positions, the comparison has little resolution. The observations overlap with the archive diagnostic. They do not form an independent replication.
+
+\paragraph{Allocating edits to promising starts.}
+Of the $88{,}732{,}378{,}800$ allocations spending 23 continuations on edits, 18.2\% matched or exceeded the W-or-E rule. The analogous fraction for B or E was 21.6\%. The W-or-E rule beat always drawing fresh programs by six successes in 1,800 pilot assessment positions. These comparisons are conditional on the observed continuations.
+
+\begin{table}[h]
+\caption{Apply the founder rule to B versus E, then W versus E. Rates are percentages. $\Delta$ is the difference from a uniformly assigned mix in pp.}
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule Choice & Edits & Rule & Mix & $\Delta$\\
+\midrule
+\branchRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Combining the decisions.}
+After seeing pilot and selected-program results we specified a separate evaluation on 128 new starts. Choose four distinct repetitions uniformly. Within each, apply the W-or-E rule. Deploy the highest validation scorer. The reference randomly assigns 23 W continuations and 17 E continuations before the same decision. We committed exact probabilities including uniform tie breaks before using the new starts. Other comparisons use one search or the B-or-E rule.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Rates (\%) on the 128 untouched starts for $k$ searches. E and Edit always use the same generator. Rule uses founder progress. Mix preserves edit frequency. $\Delta$ is Rule minus Mix in pp. The 95\% interval resamples layouts only. Omit recomputes $\Delta$ after removing both repetitions that motivated the check (17 and 38).}
+\label{tab:transfer}
+\begin{tabular}{rlrrrrrrr}
+\toprule
+$k$ & Choice & E & Edit & Rule & Mix & $\Delta$ & Layout interval & Omit\\
+\midrule
+\transferRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+The W selection in repetition 17 solved 35 of 128 starts. Its deployment probability rose from 5.75\% to 10.00\%. E in repetition 38 solved 18. Its probability rose from 4.06\% to 9.23\%. Omitting both groups and reweighting, W or E reached 1.52\%, the matched mix 1.18\% and E alone 1.49\%. We verified the probabilities by enumerating all 91,390 four-search pools and 16 branch patterns per pool. The interval holds those probabilities fixed across 10,000 resamples of the 128 paired starts. It excludes uncertainty from new searches.
+
+\clearpage
+\section{A physical diagnosis of missed insertions}\label{app:gap}
+
+We chose this analysis after inspecting the successes. We replay the recorded commands, match the physical states and measure the tip from the evaluator. For each post-command point $(x,y,z)$ in millimeters, let $d=\max(0,-15-x)$ and $t=\sqrt{\max(0,|y|-r)^2+\max(0,|z|-r)^2}$ for opening radius $r$. The gap to the success region is $\sqrt{d^2+t^2}$. Its minimum need not describe a feasible path into the socket. In particular, a small positive gap confers no credit.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{5.3pt}
+\caption{Left, assessment failures with a post-command position. Median gives the closest gap in mm. Depth and side count cases with larger $d$ and $t$ respectively at that point. Right, separate diagnostic pairs with both trajectories observed five commands into the divergence. Compare the original with the masked trajectory at that same tick.}
+\label{tab:gap}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{6}{c}{Assessment} & \multicolumn{3}{c}{Tracker removal}\\
+Arm & Misses & Median & $\leq1\mm$ & $\leq5\mm$ & Depth & Side & Pairs & Closer & Farther\\
+\midrule
+\gapRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Depth dominated 5,098 of the 5,262 failures (Table~\ref{tab:gap}). Among 1,265 failures reaching the opening, the median remaining horizon was 21 commands. The tip advanced only $1.43\mm$ further at the median. Of 875 failures with at least ten commands left, 621 advanced at most $5\mm$. Errors in alignment could still prevent advance through contact. The evaluator's private positions never went to the agent.
+
+\subsection{Can the robot see that advance has stopped?}
+
+We then fixed a public warning and replayed all deployment episodes. An observer estimates the opening from RGB-D at reset. After pickup and transport, the wrist camera locates the tip. Missing fits use the pickup grip and forward kinematics. The rigid comparison always uses that estimate.
+
+We check each five-command interval ending at or before the last observation. At its start the tip must be within $-10$ to $+20\mm$ of the front plane along X and within the estimated hole radius plus $10\mm$ on both transverse axes. At least three of the commands must request $10\mm$ or more of forward translation. The observer flags a possible stall if the tool center has advanced at most $5\mm$ at every point since the interval began. The control omits this final condition.
+
+The evaluator independently checks all three conditions with the true opening and tip travel. A match requires a physical event on the exact interval of the first warning, available only after the fifth command.
+
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{6pt}
+\caption{The first four rows use deployment starts. Precision and coverage divide first matches by flagged episodes and by episodes with physical events, respectively (percent). Any allows a later match. Wins counts flagged successes.}
+\label{tab:warning}
+\begin{tabular}{lrrrrrr}
+\toprule
+Observer & Flags & First match & Precision & Coverage & Any & Wins\\
+\midrule
+\advanceRows
+\travelRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of 9,984 deployment episodes, 3,615 had a physical event. The tool warning had 89.88\% precision overall and 56.41\% on intervals requiring a rigid initial estimate. Four flagged episodes still succeeded.
+
+We then measured tip travel when all six frames had wrist fits, retaining tool travel otherwise (Table~\ref{tab:warning}). Coverage rose from 43.73\% to 68.63\%. We fixed this change before measuring 2,020 validation recordings with known outcomes. Among 705 with a physical event, correct first warnings rose from 309 to 485. Both checks are exploratory.
+
+Requiring five consecutive placement commands, the new warning could reach 15 of 17 first placement edits, up from 13. The other 23 groups had no such edit. Neither warning went to a model.
+
+\clearpage
+
+\section{Can the coding agent recover after an error?}\label{app:retries}
+
+After seeing the pilot we traced the cost of incomplete proposals and consecutive repairs. Exactly 80 of 400 live initialization requests reached the 4,096-token cap. So did seven of 45 repair requests, all in repetition 38. No mutation hit the cap. The 87 cutoffs consumed 356,352 output tokens, 21.1\% of all generated tokens. Counting shared replies, 136 of the 200 invalid proposals reached the cap.
+
+The first retry yielded eligible code 28 times in 42 slots. The second did so six times in 14. The remaining 32 retries (16 distinct model calls) produced no eligible program. All of these later attempts came from just four matched groups. On 22 of those slots an earlier eligible program was available. This suggests testing a change of parent after two failed retries. The result cannot predict the benefit of leaving the repair chain, since a fresh edit could also fail.
+
+\paragraph{Which line failed?}
+Thirteen live prompts followed a program that failed during execution. The model was asked to edit the original reference while seeing the exception type and line number from the most recent rejection. In only two prompts did that line refer to the same statement in both sources. Five prompts did not contain the failing statement verbatim anywhere.
+
+In repetition 29, slot 5 failed at a motion command on line 94. The reference had a return there. The attempted orientation used columns Z, Y, X, a reflection with determinant $-1$. Negating two columns preserves that sign. The helper requires a rotation.
+
+An offline prototype reports the failed slot, its own source line and the separate reference slot using only the submitted program and public exception fields. It added at most 256 bytes, fitting all 13 original request budgets. No model received this hint. The files under \fn{wrist/retries} allow inspection of the original schedule and the proposed text.
+
+\section{How often would the deployed program succeed?}\label{app:planning}
+
+Sum the committed probabilities by wins on the 128 starts. After four searches the chance of selecting a program with zero wins was 49.11\% for the W-or-E rule, 60.40\% for the matched mix and 48.34\% for always sampling fresh. Both the rule and fresh had a median of one win. Two choices supplied 4.03 pp of the rule's 5.26\% mean.
+
+\paragraph{Planning after the study.}
+One future comparison could use independent groups of four new founder sets. Run W and E for each set, sharing the initial three replies. Compare the rule against assigning the same number of edits randomly \emph{within each group of four}, and against always drawing fresh programs. Score all eight selections to average over assignments and validation ties. Matching within each group changes the reference in Table~\ref{tab:transfer}.
+
+Across all 91,390 groups in the current pool, the rule beats random assignment within each group by 1.57 pp on average and fresh by 2.53 pp. It beats fresh in 25,843 groups and loses in 25,555. These groups overlap. Removing repetitions 17 and 38 leaves mean advantages of 0.25 and 0.02 pp, respectively.
+
+For illustration, 12 independent groups with 86 shared assessment starts would cost up to 816 model calls and 19,776 simulator positions. Resample whole groups and common starts independently with replacement from the recorded pool. The resulting standard deviations of the two differences are 1.05 and 2.34 pp. The calculator in \fn{wrist/plan\_search.py} uses the variance of group means, start means and their interaction. The observed frequency of strong programs can change. This exercise cannot establish power on new searches.
+
+\section{Reading and checking the evidence}
+
+Use \fn{wrist/index.html} for programs, sensor readings and paired videos. Run \fn{python -m wrist.check} to reproduce the primary analysis. The audit in \fn{wrist/REPRODUCTION.md} verifies Git chronology and rebuilds decisions from sealed journals. See \fn{report/final.pdf} for the earlier study.
+
+We recovered four rejected duplicate sources for inspection only. They retained zero executions. After assessment we corrected an ancestry check to allow unrestricted edits with a reference. None of the 35 such proposals was in a selected lineage. No outcome changed.
+
+\end{document}

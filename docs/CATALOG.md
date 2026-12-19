@@ -1,0 +1,216 @@
+# Documentation catalog
+
+[Start here](README.md) · [Search all guides offline](index.html)
+
+The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
+
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Literature](#literature)
+
+## Project guide
+
+- [Documentation home](README.md) · `README.md`
+- [From a DeepSeek reply to a robot action](CODE_TOUR.md) · `CODE_TOUR.md`
+- [Assignment plan and progress](PLAN.md) · `PLAN.md`
+- [Before the first official search](PREFLIGHT.md) · `PREFLIGHT.md`
+- [Project overview, setup and evaluator](PROJECT.md) · `PROJECT.md`
+- [Study protocol for geometry-guided repair](PROTOCOL.md) · `PROTOCOL.md`
+- [Project results](RESULTS.md) · `RESULTS.md`
+- [StackCube · Two programs on layout 3](stackcube.html) · `stackcube.html`
+- [MIPT assignment](test_task_evolve%20%283%29.pdf) · `test_task_evolve (3).pdf`
+
+## Program search
+
+- [Evolving robot programs with DeepSeek](search/README.md) · `search/README.md`
+- [Which function should change after a failed placement?](search/REPAIR.md) · `search/REPAIR.md`
+
+## Benchmarks
+
+- [MimicGen Three Piece Assembly D2](benchmarks/ASSEMBLY.md) · `benchmarks/ASSEMBLY.md`
+- [Hard-task development pilot](benchmarks/PILOT.md) · `benchmarks/PILOT.md`
+
+## Development experiments
+
+- [Research experiment manager](experiments/README.md) · `experiments/README.md`
+- [Measuring a grip before the object moves](experiments/ATTACHMENT.md) · `experiments/ATTACHMENT.md`
+- [Which single change helps?](experiments/EDITS.md) · `experiments/EDITS.md`
+- [When to measure peg clearance](experiments/ENTRY.md) · `experiments/ENTRY.md`
+- [When should a search reconsider the grip?](experiments/EXPLORATION.md) · `experiments/EXPLORATION.md`
+- [Step 7 · Can autonomous searches supply parents for paired edits?](experiments/FEASIBILITY.md) · `experiments/FEASIBILITY.md`
+- [Step 7 sampling plan](experiments/FEASIBILITY_PLAN.md) · `experiments/FEASIBILITY_PLAN.md`
+- [Which grip did the model execute?](experiments/GRIP_AUDIT.md) · `experiments/GRIP_AUDIT.md`
+- [A grip that leaves room for the wrist camera](experiments/HOUSING.md) · `experiments/HOUSING.md`
+- [Can sensor evidence choose the right edit?](experiments/MECHANISM.md) · `experiments/MECHANISM.md`
+- [Step 8 · Testing whether a grasp edit helps](experiments/MECHANISM_PLAN.md) · `experiments/MECHANISM_PLAN.md`
+- [Do the recommended edits help a local search?](experiments/NUMERIC.md) · `experiments/NUMERIC.md`
+- [Step 7 on kits and the two assembly tasks](experiments/OBJECTS.md) · `experiments/OBJECTS.md`
+- [Measuring the opening again after pickup](experiments/REOBSERVATION.md) · `experiments/REOBSERVATION.md`
+- [Estimating a partially hidden square opening](experiments/SQUARE.md) · `experiments/SQUARE.md`
+- [Do the gains from autonomous search transfer?](experiments/TRANSFER.md) · `experiments/TRANSFER.md`
+- [Do changes in the search leader carry over to other layouts?](experiments/TRANSFER_PLAN.md) · `experiments/TRANSFER_PLAN.md`
+- [Development runs](experiments/results/development.html) · `experiments/results/development.html`
+- [Did the insert fit? · Three Piece Assembly D2](experiments/results/discovery/assembly.html) · `experiments/results/discovery/assembly.html`
+- [Autonomous discovery runs](experiments/results/discovery/searches.html) · `experiments/results/discovery/searches.html`
+- [Peg insertion · Transfer across layouts](experiments/results/transfer/index.html) · `experiments/results/transfer/index.html`
+- [Peg insertion · Discovery replay](experiments/results/discovery/insertions/index.html) · `experiments/results/discovery/insertions/index.html`
+- [Grasp or placement? · Paired peg edits](experiments/results/discovery/paired/index.html) · `experiments/results/discovery/paired/index.html`
+
+## Parallel collection
+
+- [Collect independent scenes in parallel](collection/README.md) · `collection/README.md`
+
+## Study design
+
+- [Running the registered autonomous study](study/README.md) · `study/README.md`
+- [Deviations from the registered study](study/DEVIATIONS.md) · `study/DEVIATIONS.md`
+- [Decisions before the Step 9 power calculation](study/PLANNING.md) · `study/PLANNING.md`
+- [How much can the study tell us?](study/POWER.md) · `study/POWER.md`
+
+## Main study and follow-ups
+
+- [Which Robot Programs Transfer?](report/README.md) · `report/README.md`
+- [After three programs, should the agent edit or keep sampling?](report/branch/README.md) · `report/branch/README.md`
+- [Can public feedback distinguish the frame from the wrench?](report/cues/README.md) · `report/cues/README.md`
+- [Is one correction per program enough?](report/feedback/README.md) · `report/feedback/README.md`
+- [How many searches and how many starts?](report/next/README.md) · `report/next/README.md`
+- [Do the selected programs transfer to new starts?](report/portability/README.md) · `report/portability/README.md`
+- [Is a stronger program already in the search?](report/race/README.md) · `report/race/README.md`
+- [Can sensor evidence pick a better program from the same search?](report/ranking/README.md) · `report/ranking/README.md`
+- [Which camera measurement matters at insertion?](report/refit/README.md) · `report/refit/README.md`
+- [Registered results and original evidence](report/results/README.md) · `report/results/README.md`
+- [Can an autonomous search supply its own backup?](report/routing/README.md) · `report/routing/README.md`
+- [Which generated programs benefit from measuring the held peg?](report/uptake/README.md) · `report/uptake/README.md`
+- [Which selected programs could fail before moving?](report/FRAMES.md) · `report/FRAMES.md`
+- [What to change in the next autonomous search](report/IMPROVEMENTS.md) · `report/IMPROVEMENTS.md`
+- [Coordinate correction to the offline camera check](report/KIT_AXES.md) · `report/KIT_AXES.md`
+- [Is the missing socket present in the measured geometry?](report/KIT_DIAGNOSIS.md) · `report/KIT_DIAGNOSIS.md`
+- [What the wrist image adds at placement](report/PEG_RESULTS.md) · `report/PEG_RESULTS.md`
+- [Would a coding agent get useful evidence about the peg at placement?](report/PEG_SIGNAL.md) · `report/PEG_SIGNAL.md`
+- [How often does a search get stuck on one proposal?](report/REPAIRS.md) · `report/REPAIRS.md`
+- [Verify the autonomous study](report/REPRODUCTION.md) · `report/REPRODUCTION.md`
+- [Does the frame stay in the gripper?](report/TOOL_LIFTS.md) · `report/TOOL_LIFTS.md`
+- [ToolHang has two separate gaps before assembly](report/TOOL_RESULTS.md) · `report/TOOL_RESULTS.md`
+- [When Should a Robot Planner Change Its Grasp?](report/development.pdf) · `report/development.pdf`
+- [Which Robot Programs Transfer?](report/final.pdf) · `report/final.pdf`
+- [Paper source](report/final.tex) · `report/final.tex`
+- [Paper source](report/study.tex) · `report/study.tex`
+- [Which searches should get seven more edits?](report/branch/RESULTS.md) · `report/branch/RESULTS.md`
+- [Which ToolHang search trajectories are shown?](report/cues/CASES.md) · `report/cues/CASES.md`
+- [Can the agent tell when it is carrying the frame?](report/cues/RESULTS.md) · `report/cues/RESULTS.md`
+- [Can the robot see what it lifted?](report/cues/index.html) · `report/cues/index.html`
+- [Give the agent evidence of changing grip error](report/feedback/RESULTS.md) · `report/feedback/RESULTS.md`
+- [More independent searches or more starts per selection?](report/next/RESULTS.md) · `report/next/RESULTS.md`
+- [Do wider validation choices work on new starts?](report/portability/RESULTS.md) · `report/portability/RESULTS.md`
+- [Does the validation result depend on which layouts come first?](report/race/ORDER.md) · `report/race/ORDER.md`
+- [Which generated programs did validation miss?](report/race/RESULTS.md) · `report/race/RESULTS.md`
+- [Which robot programs did validation miss?](report/race/index.html) · `report/race/index.html`
+- [Which changes should the videos show?](report/refit/CASES.md) · `report/refit/CASES.md`
+- [Which observation changed the insertion?](report/refit/RESULTS.md) · `report/refit/RESULTS.md`
+- [Peg insertion · A measured pose in the hand](report/refit/index.html) · `report/refit/index.html`
+- [Which robot programs transfer? · Paired search results](report/results/index.html) · `report/results/index.html`
+- [Avoiding a first-command error did not produce a new kit solution](report/routing/RESULTS.md) · `report/routing/RESULTS.md`
+- [Which generated programs used a new estimate of the peg?](report/uptake/RESULTS.md) · `report/uptake/RESULTS.md`
+- [How many robot searches and how many starts?](report/next/results/index.html) · `report/next/results/index.html`
+
+## Wrist camera feedback
+
+- [Can camera feedback improve autonomous peg insertion?](wrist/README.md) · `wrist/README.md`
+- [How often would we deploy a useful program?](wrist/planning/README.md) · `wrist/planning/README.md`
+- [Which repair attempts were worth another slot?](wrist/retries/README.md) · `wrist/retries/README.md`
+- [Which runs will be shown?](wrist/EXAMPLES.md) · `wrist/EXAMPLES.md`
+- [Recovering a rejected duplicate for the static code count](wrist/EXPORT.md) · `wrist/EXPORT.md`
+- [Collection and analysis notes](wrist/NOTES.md) · `wrist/NOTES.md`
+- [Can a coding agent discover a correction from its own wrist camera?](wrist/PROTOCOL.md) · `wrist/PROTOCOL.md`
+- [Verify the peg feedback pilot](wrist/REPRODUCTION.md) · `wrist/REPRODUCTION.md`
+- [What the peg experiments tell us](wrist/RESULTS.md) · `wrist/RESULTS.md`
+- [From camera feedback to code · Peg insertion study](wrist/index.html) · `wrist/index.html`
+- [Can a Coding Agent Use Camera Feedback to Improve Peg Insertion?](wrist/pilot.pdf) · `wrist/pilot.pdf`
+- [Paper source](wrist/pilot.tex) · `wrist/pilot.tex`
+- [Does the founder rule work in new searches?](wrist/allocation/PLAN.md) · `wrist/allocation/PLAN.md`
+- [Which searches discovered useful corrections before selection?](wrist/archive/PLAN.md) · `wrist/archive/PLAN.md`
+- [Selecting one program from several searches](wrist/deployment/METHOD.md) · `wrist/deployment/METHOD.md`
+- [Can an editing decision and a validation score work together?](wrist/deployment/PLAN.md) · `wrist/deployment/PLAN.md`
+- [Which placement decisions can we attribute to a changed request?](wrist/detail/PLAN.md) · `wrist/detail/PLAN.md`
+- [Where did the peg stop?](wrist/geometry/PLAN.md) · `wrist/geometry/PLAN.md`
+- [Would the coding agent ever see a useful warning?](wrist/opportunity/PLAN.md) · `wrist/opportunity/PLAN.md`
+- [Can validation identify a useful program among independent searches?](wrist/pooling/PLAN.md) · `wrist/pooling/PLAN.md`
+- [Can public observations distinguish attempted advance from actual progress?](wrist/progress/PLAN.md) · `wrist/progress/PLAN.md`
+- [When an insertion reaches the opening and stops](wrist/progress/RESULTS.md) · `wrist/progress/RESULTS.md`
+- [Reconstruct the camera reading, then rerun the programs](wrist/replication/PLAN.md) · `wrist/replication/PLAN.md`
+- [Does the same validation budget recognize more discoveries?](wrist/screening/PLAN.md) · `wrist/screening/PLAN.md`
+- [Can repeated tip measurements recover movement the tool center misses?](wrist/trajectory/PLAN.md) · `wrist/trajectory/PLAN.md`
+
+## Search allocation
+
+- [When should a robot coding agent keep editing?](quartet/README.md) · `quartet/README.md`
+- [Can a narrow interval miss a rare discovery?](quartet/calibration/README.md) · `quartet/calibration/README.md`
+- [Which complete programs would a shorter target put at risk?](quartet/drafts/README.md) · `quartet/drafts/README.md`
+- [Can a clean installation reproduce the held-out results?](quartet/verification/README.md) · `quartet/verification/README.md`
+- [Which selected programs raise exceptions?](quartet/verification/inspection/README.md) · `quartet/verification/inspection/README.md`
+- [Which decisions account for the difference?](quartet/DIAGNOSTICS.md) · `quartet/DIAGNOSTICS.md`
+- [Two checks after the replication](quartet/FOLLOWUP.md) · `quartet/FOLLOWUP.md`
+- [Can a drafting instruction recover lost proposals?](quartet/NEXT.md) · `quartet/NEXT.md`
+- [Collection and verification record](quartet/NOTES.md) · `quartet/NOTES.md`
+- [Which starting programs should receive more edits?](quartet/PROTOCOL.md) · `quartet/PROTOCOL.md`
+- [Which observations and decisions reproduce?](quartet/REPLAY.md) · `quartet/REPLAY.md`
+- [Verify the independent peg allocation experiment](quartet/REPRODUCTION.md) · `quartet/REPRODUCTION.md`
+- [When should the coding agent keep editing?](quartet/RESULTS.md) · `quartet/RESULTS.md`
+- [How to read the quartet data](quartet/TABLES.md) · `quartet/TABLES.md`
+- [Which searches should get edits? · Peg insertion](quartet/index.html) · `quartet/index.html`
+- [When Should a Robot Coding Agent Keep Editing?](quartet/quartets.pdf) · `quartet/quartets.pdf`
+- [Paper source](quartet/quartets.tex) · `quartet/quartets.tex`
+- [Which completed drafts would a shorter target put at risk?](quartet/drafts/PLAN.md) · `quartet/drafts/PLAN.md`
+- [When validation ties, can the search scores help?](quartet/ties/PLAN.md) · `quartet/ties/PLAN.md`
+- [Can a clean installation reproduce all the held-out decisions?](quartet/verification/PLAN.md) · `quartet/verification/PLAN.md`
+- [Which selected programs raise exceptions?](quartet/verification/inspection/PLAN.md) · `quartet/verification/inspection/PLAN.md`
+
+## Autonomous failure repair
+
+- [Can DeepSeek repair a failing robot program?](recovery/README.md) · `recovery/README.md`
+- [Could the repair keep a successful motion?](recovery/confirmation/README.md) · `recovery/confirmation/README.md`
+- [Which generated changes repaired an error?](recovery/subsets/README.md) · `recovery/subsets/README.md`
+- [Can a change protect an existing insertion?](recovery/transfer/README.md) · `recovery/transfer/README.md`
+- [What happened after a repair?](recovery/DIAGNOSTICS.md) · `recovery/DIAGNOSTICS.md`
+- [How close did a repaired program get?](recovery/GEOMETRY.md) · `recovery/GEOMETRY.md`
+- [Do the same exceptions recur?](recovery/LOCATIONS.md) · `recovery/LOCATIONS.md`
+- [Collection record](recovery/NOTES.md) · `recovery/NOTES.md`
+- [Can a coding agent repair robot programs from its own camera observations?](recovery/PROTOCOL.md) · `recovery/PROTOCOL.md`
+- [Independent execution check](recovery/REPLAY.md) · `recovery/REPLAY.md`
+- [Reproduce the autonomous repair test](recovery/REPRODUCTION.md) · `recovery/REPRODUCTION.md`
+- [Which failures did the coding agent repair?](recovery/RESULTS.md) · `recovery/RESULTS.md`
+- [Review the autonomous repair archive](recovery/REVIEW.txt) · `recovery/REVIEW.txt`
+- [Read the repair data](recovery/TABLES.md) · `recovery/TABLES.md`
+- [After the exception · Autonomous robot repair](recovery/index.html) · `recovery/index.html`
+- [Can a Coding Agent Repair a Failing Robot Program?](recovery/repair.pdf) · `recovery/repair.pdf`
+- [Paper source](recovery/repair.tex) · `recovery/repair.tex`
+- [How close were the repaired motions to inserting?](recovery/confirmation/APPROACH.md) · `recovery/confirmation/APPROACH.md`
+- [Does the apparent repair on draft 170 repeat on unseen layouts?](recovery/confirmation/PLAN.md) · `recovery/confirmation/PLAN.md`
+- [Verify the fixed-program replication](recovery/confirmation/REPRODUCTION.md) · `recovery/confirmation/REPRODUCTION.md`
+- [Which target estimates changed?](recovery/confirmation/SENSORS.md) · `recovery/confirmation/SENSORS.md`
+- [Which generated changes repair a failing program?](recovery/subsets/PLAN.md) · `recovery/subsets/PLAN.md`
+- [Reproduce the phase experiment](recovery/subsets/REPRODUCTION.md) · `recovery/subsets/REPRODUCTION.md`
+- [Can an autonomous repair keep a demonstrated skill?](recovery/transfer/PLAN.md) · `recovery/transfer/PLAN.md`
+- [Verify the preservation check](recovery/transfer/REPRODUCTION.md) · `recovery/transfer/REPRODUCTION.md`
+
+## Branch-restricted repair
+
+- [Where should a robot repair run?](guard/README.md) · `guard/README.md`
+- [A guard protected two insertions in one previously generated program](guard/case/README.md) · `guard/case/README.md`
+- [Correction to the estimated historical population](guard/CENSUS.md) · `guard/CENSUS.md`
+- [Collection and verification costs](guard/COSTS.md) · `guard/COSTS.md`
+- [How much of the repair is mechanical?](guard/DIAGNOSTICS.md) · `guard/DIAGNOSTICS.md`
+- [Which changes did the agent actually find?](guard/GENERATION.md) · `guard/GENERATION.md`
+- [How to interpret the repair comparison](guard/INFERENCE.md) · `guard/INFERENCE.md`
+- [Did the repair change the approach or simply run longer?](guard/MOTION.md) · `guard/MOTION.md`
+- [Can a coding agent fix missing targets without disturbing working insertions?](guard/PLAN.md) · `guard/PLAN.md`
+- [Reproduce branch-restricted autonomous repair](guard/REPRODUCTION.md) · `guard/REPRODUCTION.md`
+- [Branch-restricted repair on 14 other programs](guard/RESULTS.md) · `guard/RESULTS.md`
+- [Review the branch restriction archive](guard/REVIEW.txt) · `guard/REVIEW.txt`
+- [Which programs entered the paired comparison?](guard/SAMPLE.md) · `guard/SAMPLE.md`
+- [Where Should a Robot Repair Run?](guard/branch.pdf) · `guard/branch.pdf`
+- [Paper source](guard/branch.tex) · `guard/branch.tex`
+- [Where should a robot repair run?](guard/index.html) · `guard/index.html`
+
+## Literature
+
+- [Assignment bibliography](references/README.md) · `references/README.md`
+- [Which part of a robot program should evolution repair?](references/REVIEW.md) · `references/REVIEW.md`
