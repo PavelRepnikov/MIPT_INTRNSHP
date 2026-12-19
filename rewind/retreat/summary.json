@@ -1,0 +1,110 @@
+{
+  "binding": {
+    "assessment": "1b81d2bf6c9a7db099f559b9170072495b05454d0c26abfea87ceb2914f298ee",
+    "chosen": 22,
+    "change": {
+      "ticks": 6,
+      "shift": 0.0,
+      "drive": 24.94393,
+      "center": 1.05593,
+      "align": 0.94685,
+      "side": 1.45034,
+      "height": 1.57752,
+      "pitch": -0.69569,
+      "yaw": -0.03059,
+      "refit": false
+    },
+    "inputs": {
+      "RETREAT.md": "a1cd09a13b39a4b38167cce9fadf9311f2fbd85186ddf5eb6b0fe47d8b1af7ef",
+      "retreat.py": "d69717510ef1c4bfe889c9604870fe42fdda232b05cec39ef7a692153ebbc5eb",
+      "deploy.py": "f1ebef2ce9d2e0ca0e40d72a236519a8066fdff574990168b3480c47faf12e39",
+      "checkpoint.py": "5ef4d2b04228a54bb8b78c7ca1b9471ee9ec0d21d7f62669d5a82a3f67608177"
+    },
+    "programs": {
+      "1": "candidate:63a1c214bdac6259911dd94017e9696531e9bf9595d81780c62b47cdd315cb1b",
+      "2": "candidate:2d8554333743e487c296349f2bfc670a92fddbb79262144d4d0652d5efcc6df2",
+      "3": "candidate:94a6d3cf1dbf5d5e62e2ce761c039f109ced268603eb29c3716b980dd3e2aad4",
+      "4": "candidate:4aa47a16484b796f8c9f8176bc6b33df21ba3c65bd954ae04bd8a9eaedbba1b4",
+      "5": "candidate:694ccf02223abd5755728aed57ee0bce58fdc2d20ff179e0f7807fe7971c23ea",
+      "6": "candidate:114c7dd7fed1402815b017ac6037b6326a6afed78ec6e3caa05c72932247c090",
+      "7": "candidate:82763fd7592abb28e139cce55755dff05423d654bfb6820eee76b2976283ee99",
+      "8": "candidate:a52294713d667ace46c5972985452ce001b4617e1376bbe49d12d81a8d18e69f",
+      "9": "candidate:2213be7af0754a76b6cd7dc35629ce55e5c6f90c142964d95529c1acf122285e",
+      "10": "candidate:7e60d1472fb38ee92cfac630f5e948ca515a8fae64b2fc2cef806e2287e61687",
+      "12": "candidate:e35b17c82ebe1a721603ea6d4f4cadab253687a0b571530d7884e88190995ff9",
+      "13": "candidate:2b28e7eb981e2835a4cf88191d4807644712a403cb174e496e5747372ce19182",
+      "14": "candidate:c961e33a5153747175d422a8d9b335ee76da5526c8edd0f8e5e8977ff22b04ce",
+      "15": "candidate:4568badf88f2e666e0af7ebe790d75bd9cfb3f042388101cec7dcdb45cb0f71f",
+      "16": "candidate:328a9ab00e6c7d59b5d2ed499a9b8ca15432dc9fd70cd908c6c1f1fc994d59a0",
+      "17": "candidate:8ce584b01cf4d04fb38953fc7d9e2bbfaca5a2613b6cec32040e237c84e02b40",
+      "18": "candidate:fc6e15b503586fa489fdfd1d379146448aa33cf144b945112cd3c5826aa9ef0d",
+      "19": "candidate:60f1875368915d2c2591545007d93aee6402d796663c0ce10bde25c0e21379a7",
+      "20": "candidate:88002112093d314d92ca3ba0fd624b3a7660840f6510afddca81e409374e6822",
+      "21": "candidate:6b5aa2cab7464ee4a164b444bb655c1635ebd8ac1b754ee06e0432ea13927d76"
+    }
+  },
+  "workers": 2,
+  "seconds": 968.2141121050809,
+  "partial_clock": false,
+  "episodes_sha256": "480ce4c59261842e0a4f58bc22e87c007234a9d8af5670738387621c7f14aff7",
+  "summary": {
+    "executions": 555,
+    "commands": 51938,
+    "outcomes": {
+      "truncated": 421,
+      "success": 134
+    },
+    "rounded_resets": 0,
+    "development": {
+      "wins": 10,
+      "gains": 4,
+      "losses": 2,
+      "delta_pp": 5.0,
+      "better_controllers": 1,
+      "starts": 40,
+      "warnings": 40,
+      "zero_wins": 8,
+      "selected_median_axial_mm": -37.57108002901077,
+      "selected_short": 0,
+      "zero_shift_median_axial_mm": -0.7064491510391235,
+      "zero_shift_short": 0
+    },
+    "seen": {
+      "wins": 83,
+      "gains": 22,
+      "losses": 18,
+      "delta_pp": 0.625,
+      "layout_interval_pp": [
+        -1.4062500000000002,
+        2.8125
+      ],
+      "better_controllers": 3,
+      "starts": 640,
+      "warnings": 281,
+      "zero_wins": 79,
+      "selected_median_axial_mm": -37.59309649467468,
+      "selected_short": 0,
+      "zero_shift_median_axial_mm": -0.42313337326049805,
+      "zero_shift_short": 0
+    },
+    "new": {
+      "wins": 64,
+      "gains": 11,
+      "losses": 5,
+      "delta_pp": 0.9375,
+      "layout_interval_pp": [
+        -0.15625000000000006,
+        2.1875
+      ],
+      "better_controllers": 4,
+      "starts": 640,
+      "warnings": 234,
+      "zero_wins": 58,
+      "selected_median_axial_mm": -37.712886929512024,
+      "selected_short": 0,
+      "zero_shift_median_axial_mm": -0.7128268480300903,
+      "zero_shift_short": 0
+    }
+  },
+  "checksum": "a67c44d83b6ae55fea3b06423e40f526e867f3d392e3cb515e405777d4aae5dc"
+}

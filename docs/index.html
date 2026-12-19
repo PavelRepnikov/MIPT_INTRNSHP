@@ -41,12 +41,14 @@
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
 <p>DeepSeek writes a controller, the simulator runs it, and the search chooses what to try next. To see the loop in action, <a href="stackcube.html">step through two StackCube attempts</a>. At command 44, the edited program opens its fingers. The parent is still positioning the cube.</p>
+<p>In the <a href="#rewind/README.md">latest experiment</a>, numerical search found one movement that helped other programs insert a peg. On fresh layouts they went from <strong>3 to 64 insertions in 640 attempts</strong>. <a href="rewind/index.html#examples">Watch the recovery</a> or <a href="rewind/index.html#contrast">compare two programs on the same layout</a>.</p>
 <h2 id="understand-the-code">Understand the code</h2>
 <ol>
 <li><strong><a href="#CODE_TOUR.md">Follow one edit from Python to motion</a>.</strong> See what the robot observes, which function runs on each command and who decides whether the stack succeeded.</li>
 <li><strong><a href="#PROJECT.md#evaluation-contract">Read the evaluator contract</a></strong> and the <a href="#PROJECT.md#worker-boundary">worker boundary</a>. See what a generated program can access and how the evaluator treats failures.</li>
 <li><strong><a href="#search/README.md">Trace a search</a>.</strong> Follow parent selection, feedback and ranking. The <a href="#search/REPAIR.md">repair rule</a> explains how the search chooses which function to change.</li>
-<li><strong><a href="#RESULTS.md">Compare studies</a>.</strong> Separate the early tests, the registered study and the follow-up experiments. The <a href="#guard/RESULTS.md">latest comparison</a> asks when a perception repair should take over.</li>
+<li><strong><a href="#RESULTS.md">Compare studies</a>.</strong> Separate the early tests, the registered study and the follow-up experiments. The <a href="#rewind/README.md">latest experiment</a> asks whether another movement can rescue a stalled insertion.</li>
+<li><strong><a href="#CODE_TOUR.md#5-when-a-movement-takes-over">Follow the camera warning</a>.</strong> Watch the arm pull back at command 44 and finish the insertion at command 60. <a href="rewind/index.html?case=2/334221528&amp;move=22#examples">Try a case where it misses</a>.</li>
 </ol>
 <h2 id="explore-the-experiments">Explore the experiments</h2>
 <table>
@@ -60,6 +62,13 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Recovery during insertion</td>
+<td><a href="#rewind/README.md">Which stalls were recoverable</a></td>
+<td><a href="rewind/index.html#branches">Compare 32 movements on 40 stalls</a></td>
+<td><a href="rewind/rewind.pdf">PDF</a></td>
+<td><a href="#rewind/REPRODUCTION.md">Steps</a></td>
+</tr>
 <tr>
 <td>Branch-restricted repair</td>
 <td><a href="#guard/README.md">When to apply a fix</a></td>
@@ -335,8 +344,15 @@ python3 scripts/sync_docs.py --check
 </ul>
 <h2 id="recovery-during-insertion">Recovery during insertion</h2>
 <ul>
+<li><a href="#rewind/README.md">Can another movement rescue a stalled peg?</a> · <code>rewind/README.md</code></li>
+<li><a href="#rewind/CONTACTS.md">What touches the fixture during the selected movement?</a> · <code>rewind/CONTACTS.md</code></li>
 <li><a href="#rewind/FORWARD.md">Can the robot switch in one uninterrupted run?</a> · <code>rewind/FORWARD.md</code></li>
 <li><a href="#rewind/PLAN.md">Can another movement rescue a stalled peg?</a> · <code>rewind/PLAN.md</code></li>
+<li><a href="#rewind/REPRODUCTION.md">Reproduce the rewind experiment</a> · <code>rewind/REPRODUCTION.md</code></li>
+<li><a href="#rewind/RETREAT.md">Does the backward target contribute to the selected movement?</a> · <code>rewind/RETREAT.md</code></li>
+<li><a href="rewind/index.html">Can a stalled peg recover? · Rewind study</a> · <code>rewind/index.html</code></li>
+<li><a href="rewind/rewind.pdf">Can a Stalled Peg Insertion Recover?</a> · <code>rewind/rewind.pdf</code></li>
+<li><a href="rewind/rewind.tex">Paper source</a> · <code>rewind/rewind.tex</code></li>
 </ul>
 <h2 id="literature">Literature</h2>
 <ul>
@@ -346,7 +362,7 @@ python3 scripts/sync_docs.py --check
 </template>
 <template data-page="CODE_TOUR.md" data-title="" data-section="Project guide">
 <h1 id="from-a-deepseek-reply-to-a-robot-action">From a DeepSeek reply to a robot action</h1>
-<p><a href="#README.md">All documentation</a> · <a href="stackcube.html">Step through both StackCube clips together</a></p>
+<p><a href="#README.md">All documentation</a> · <a href="stackcube.html">Step through both StackCube clips together</a> · <a href="rewind/index.html?case=2/319086487&amp;move=22#examples">Watch a stalled peg recover</a></p>
 <p><strong>DeepSeek writes Python between attempts. The Python program drives the arm during an attempt.</strong> What evolves is the source code. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.</p>
 <p>Start with two short clips of the same StackCube layout. Watch the fingers at the end of <a href="benchmarks/search/stack-4-scene-3.mp4">the parent program</a> and <a href="benchmarks/search/stack-5-scene-3.mp4">its edited child</a>. Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.</p>
 <h2 id="1-follow-one-command">1. Follow one command</h2>
@@ -484,7 +500,7 @@ PY
 </tbody>
 </table>
 <p>The original study asks <strong>which function should change?</strong> <a href="../search/repair/rules.py"><code>rules.review</code></a> finds the earliest phase blamed on at least two layouts. If that phase is <code>place</code>, the geometry rule can redirect the edit to <code>grasp</code> when it predicts the fingers would obstruct insertion and another grip would clear the fixture. It takes at least two supporting layouts and a strict majority of placement failures. This changed <a href="#report/results/README.md">one decision in the main study</a>. The StackCube example predates this rule.</p>
-<h2 id="4-how-the-latest-repair-works">4. How the latest repair works</h2>
+<h2 id="4-when-a-perception-repair-takes-over">4. When a perception repair takes over</h2>
 <p>The <a href="#guard/README.md">branch experiment</a> asks <strong>when should a replacement function run?</strong> It starts with programs that can already insert the peg and sometimes raise an exception. Only <code>perceive</code> can change. The three motion functions keep their original bytes, though different values in <code>mem</code> can still change their actions.</p>
 <ul>
 <li><a href="../guard/requests.py"><code>requests.bodies</code></a> prepares two instructions for each parent. <strong>Open</strong> runs the replacement everywhere. <strong>Focused</strong> runs it only when the first camera observation lacks a default target for the hole. <a href="../guard/collect.py"><code>Search.repairs</code></a> gets four replies per instruction from the same parent. A reply never becomes the next prompt's parent here.</li>
@@ -498,6 +514,45 @@ PY
 <p>The guard keeps the <a href="guard/videos/0021-parent.py.txt">original</a>. It overwrites the default target with a second estimate. The <a href="guard/videos/0021-open.py.txt">Open edit</a> tries the second estimate only if the default is missing. Open inserted at command 100. The original and guarded programs missed. Putting the very same Open edit behind the guard also blocked this gain. <a href="guard/videos/0021-0456.mp4">Watch the comparison</a>.</p>
 </details>
 <p>This explains why the project counts <strong>faults, completed misses and native successes</strong> separately. Focused cleared all 701 exceptions on the new panel. Every one became a completed miss. A <a href="#guard/case/README.md">separate earlier edit</a> did recover two insertions on its own panel.</p>
+<h2 id="5-when-a-movement-takes-over">5. When a movement takes over</h2>
+<p>The <a href="#rewind/README.md">rewind study</a> starts later in the attempt. The robot is already holding the peg. Its camera sees the opening. The arm is asking to move forward, yet the tip barely advances. Is there still a way to insert it?</p>
+<p>Open <a href="rewind/index.html?case=2/319086487&amp;move=22#examples">program P02, scene 319086487</a>. Both recordings start at the warning. Try the wrist camera view, step forward six commands and then play to the end. You can also open the <a href="rewind/videos/p02-319086487-original.mp4">original</a> and <a href="rewind/videos/p02-319086487-move22.mp4">selected movement</a> separately.</p>
+<table>
+<thead>
+<tr>
+<th>Commands</th>
+<th>What happens</th>
+<th>Where to look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–38</td>
+<td>The <a href="rewind/programs/02.py.txt">original program</a> grasps the peg and carries it to the opening. A separate observer checks the grip and tracks the tip.</td>
+<td><a href="../wrist/advance_signal.py">Public camera observer</a></td>
+</tr>
+<tr>
+<td>39–43</td>
+<td>All five commands request at least 10 mm of forward motion. Across six frames the fitted tip advances at most <strong>3.77 mm</strong>. The first warning becomes available after command 43.</td>
+<td><a href="rewind/results/warnings.json">Measurements</a> and <a href="../rewind/motion.py">warning rule</a></td>
+</tr>
+<tr>
+<td>44–49</td>
+<td>The original keeps trying its placement routine. The replacement aims 34.3 mm back while correcting the tip's position and angle.</td>
+<td><a href="../rewind/motion.py">Target and continuation</a></td>
+</tr>
+<tr>
+<td>50–60</td>
+<td>The replacement drives forward. It first gets closer than at the warning on command 53 and succeeds at 60. The original times out at 100.</td>
+<td><a href="rewind/index.html?case=2/319086487&amp;move=22#choice">Matched distance plot</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why does the plot say 97 mm when the tip is already at the opening?</strong> The camera estimates distance from the entrance. The plot measures distance to a successful insertion deeper in the hole. Only the evaluator knows that second distance. Here it rises to 137 mm after six replacement commands. Rejecting that movement for losing ground would miss the insertion.</p>
+<p><strong>How did the system choose this movement?</strong> <a href="../rewind/run.py">Development search</a> replays each of 40 stalled histories, checks every command and simulator state through the warning, and then tries the same 32 alternatives. Two are simple comparisons. <a href="../rewind/scoring.py">Ranking</a> picks one of the other 30 from the number of completed insertions. Move 22 won on 10 histories. Across all movements, 16 histories had a solution.</p>
+<p><strong>Does it rewind on a new layout?</strong> No. The <a href="../rewind/deploy.py">compiler</a> packages the original program, observer and selected movement into one robot program. Each command comes from the current observations and the program's history. A qualifying warning lets it switch once. The <a href="#rewind/FORWARD.md">one-pass check</a> compares that controller with the measured trajectories. DeepSeek supplied the earlier programs. The numerical search made this choice without another model call.</p>
+<p>On <a href="rewind/index.html#transfer">ten programs that never supplied search examples</a>, the fixed switch turned 61 timeouts into insertions. The three original wins had no warning, so the robot left them alone. Look at <a href="rewind/results/controllers.csv">the program totals</a> to see why it matters which program brought the peg to the hole. P15 recovered on 18 of 19 warnings. P14 recovered on none of 21. <a href="rewind/index.html#contrast">Compare them on the same layout</a> and select <strong>+12 commands</strong> to check contact between the wrist camera assembly and the fixture.</p>
+<p>Now <a href="rewind/index.html?case=2/334221528&amp;move=22#examples">switch to the other P02 example</a>. Move 22 fails. Pick move 5 to see a success. This is why the study separates trying many movements on known failures from applying a single choice to new layouts.</p>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
 <li><strong>Read results</strong> in the <a href="#RESULTS.md">study index</a>. Each row links to the question, evidence and interpretation.</li>
@@ -507,13 +562,15 @@ PY
 <h3 id="offline-checks">Offline checks</h3>
 <pre><code class="language-bash">uv run --locked --offline python -m pytest -q tests/test_search.py -k saved_search
 uv run --locked --offline python -I -S guard/review.py
+python3 -I -S rewind/check.py --tables --supplements
 </code></pre>
-<p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. Neither repeats the physics. A local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
+<p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. All three checks work without repeating the physics. A local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
 </template>
 <template data-page="PLAN.md" data-title="Assignment plan and progress" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
 <p>Plan for the <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a>. <strong>Steps 1–11 are complete.</strong> The <a href="#experiments/MECHANISM.md#what-the-model-discovered">first autonomous peg insertions</a> came from three independent searches. <a href="experiments/results/discovery/insertions/index.html">Inspect their programs and replays</a>. The <a href="#study/README.md">registered study</a> is exploratory. <a href="#report/results/README.md">Step 10 results</a> are sealed under the <a href="#collection/README.md">amended collection procedure</a>. The <a href="report/final.pdf">final paper</a> and <a href="report/results/index.html">study explorer</a> report the matched comparisons. See the <a href="#PREFLIGHT.md">preflight review</a>, <a href="#study/DEVIATIONS.md">incident log</a> and <a href="#report/IMPROVEMENTS.md">earlier recommendations</a>.</p>
 <p><strong>Reading the project.</strong> Start with the <a href="#CODE_TOUR.md">code tour</a> to follow a controller through the evaluator. The <a href="#RESULTS.md">results index</a> separates the main study and the later peg experiments. Each experiment keeps its own protocol and assessment.</p>
+<p><strong>Recovery during insertion.</strong> We <a href="#rewind/README.md">replayed 40 new stalls</a> from ten independently generated controllers. A numerical search found successful continuations on 16 stalls and one setting that rescued 10. We froze that setting before testing 64 more layouts. Insertions rose from 8 to 83 of 640 starts on the original ten programs and from 3 to 64 of 640 on ten held-back programs. <a href="rewind/index.html">Watch the matched replays</a>, <a href="rewind/index.html#transfer">check the single-choice comparison</a> or <a href="#rewind/REPRODUCTION.md">repeat the experiment</a>.</p>
 <p><strong>Branch-restricted repair.</strong> We <a href="#guard/README.md">tested the restriction</a> twice. On <a href="#guard/case/README.md">one earlier edit</a> it prevented two regressions and retained two gains. On <a href="#guard/RESULTS.md">14 other programs</a> DeepSeek cleared all 701 faults and preserved all 843 wins with identical motion. None of the faults became insertions. <a href="#guard/README.md#why-this-matters-for-autonomous-discovery">Obtaining another camera view</a> remains a hypothesis for future work.</p>
 <p><strong>Autonomous failure repair.</strong> The <a href="#recovery/README.md">comparison of diagnostic feedback</a> on 48 programs reduced errors without increasing insertions. In a <a href="#recovery/confirmation/README.md">separate test of one perception edit</a>, two errors became wins but one original win was lost. This motivated the branch experiment.</p>
 <p><strong>Independent allocation replication.</strong> We completed the <a href="#wrist/planning/README.md">proposed study</a> with 48 new sets of initial programs, 96 searches and 86 unseen assessment layouts. Offering edits based on early progress produced 0.775% success against 0.912% for an equal number assigned at random. <a href="quartet/quartets.pdf">Read the paper</a>, <a href="quartet/index.html">trace the generated programs</a> or <a href="#quartet/NOTES.md">check the measurements</a>. The <a href="#quartet/NEXT.md">proposed follow-up</a> tests whether fewer replies hit the length limit. We have checked the new prompt offline only.</p>
@@ -817,9 +874,16 @@ uv run --locked --offline python -I -S guard/review.py
 <p><strong><a href="#README.md">All documentation</a></strong> · <a href="index.html">Search and read offline</a> · <a href="stackcube.html">Compare two StackCube programs</a></p>
 <p><strong><a href="#CODE_TOUR.md">Start with the code tour</a></strong> · <a href="#RESULTS.md">Results by study</a> · <a href="report/final.pdf">Main paper</a> · <a href="report/results/index.html">Study explorer</a> · <a href="#PROJECT.md#install">Installation</a> · <a href="#report/REPRODUCTION.md">Reproduce the main study</a></p>
 <p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes Python between attempts. During each attempt, the <a href="#PROJECT.md#worker-boundary">isolated program</a> controls a Panda arm from color, depth and joint measurements. The <a href="#search/README.md">search loop</a> ranks the programs and chooses which ones to revise.</p>
-<p>The <a href="#CODE_TOUR.md">code tour</a> follows one edit from a failed stack to a successful release, then shows when a peg repair takes over. You can inspect both examples without a GPU or API key. The <a href="#PROJECT.md#what-transferred-to-unseen-layouts">original study</a> tested whether a <a href="#search/REPAIR.md">clearance check</a> could help the agent decide when a placement failure calls for a different grasp.</p>
+<p>The <a href="#CODE_TOUR.md">code tour</a> follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. You can inspect all three examples without a GPU or API key. The <a href="#PROJECT.md#what-transferred-to-unseen-layouts">original study</a> tested whether a <a href="#search/REPAIR.md">clearance check</a> could help the agent decide when a placement failure calls for a different grasp.</p>
 <blockquote>
-<p><strong>Latest experiment · <a href="guard/branch.pdf">Where should a robot repair run?</a></strong></p>
+<p><strong>Latest experiment · <a href="rewind/rewind.pdf">Can a stalled peg insertion recover?</a></strong></p>
+<p>On ten held-back programs, <strong>insertions rose from 3 to 64 in 640 attempts</strong> on 64 fresh layouts. Seven of the ten programs improved. The robot used one camera warning to decide when to pull back, realign and advance again.</p>
+<p>We found the movement by trying 32 alternatives on each of 40 simulated stalls from ten other programs. A numerical search selected one setting inside a movement family we designed. It rescued 10 stalls. Across all alternatives, 16 stalls had a solution. We made no new model calls.</p>
+<p>When we <a href="#rewind/README.md#did-the-backward-target-matter">removed only the backward target</a>, the routine still achieved 58 insertions on the held-back programs. The contribution of that one setting remains uncertain.</p>
+<p><a href="rewind/index.html?case=2/319086487&amp;move=22#examples">Watch the switch at command 44</a>, <a href="rewind/index.html#branches">inspect all 1,280 alternatives</a>, <a href="#rewind/README.md">read the results</a> or <a href="#rewind/REPRODUCTION.md#run-the-chosen-movement-on-a-robot-program">run the chosen controller</a>.</p>
+</blockquote>
+<blockquote>
+<p><strong>Previous experiment · <a href="guard/branch.pdf">Where should a robot repair run?</a></strong></p>
 <p>On <a href="#guard/README.md">14 programs and 680 new layouts</a>, we restricted DeepSeek's perception edits to starts missing a default estimate of the opening. The restricted repairs cleared <strong>701 errors</strong>, kept all <strong>843 insertions</strong> with identical motion and added none. Equally funded unrestricted repairs scored <strong>844 insertions</strong> and left 122 errors. The one extra insertion <a href="guard/index.html?study=main&amp;slot=21&amp;layout=456&amp;round=1&amp;arm=open#examples">came on the last command</a>.</p>
 <p><a href="#guard/case/README.md">One earlier edit</a> did benefit from the restriction on a separate 8,192 layouts. The guard prevented two losses and kept both gains. <a href="guard/index.html?study=case&amp;slot=170&amp;layout=383&amp;clip=2#examples">Compare the motions</a>, <a href="guard/index.html#edits">inspect the new proposals</a> or <a href="#guard/REPRODUCTION.md">verify the experiments offline</a>.</p>
 </blockquote>
@@ -919,6 +983,10 @@ uv run --locked --offline python -I -S guard/review.py
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="#rewind/README.md">Recovery during insertion</a></td>
+<td><a href="#CODE_TOUR.md#5-when-a-movement-takes-over">Follow the camera warning</a>, <a href="rewind/index.html#patienceTest">change the progress deadline</a> or <a href="#rewind/REPRODUCTION.md">verify the decision</a></td>
+</tr>
 <tr>
 <td><a href="#guard/README.md">Branch-restricted repair</a></td>
 <td><a href="guard/index.html#edits">Follow a perception edit</a>, compare the <a href="#guard/RESULTS.md">five deployments</a> or <a href="#guard/REPRODUCTION.md">verify the saved evidence</a></td>
@@ -1570,9 +1638,30 @@ uv run --locked ruff format --check .
 <td><a href="#guard/README.md">Branch restriction</a> · <a href="guard/index.html">14 programs × 680 layouts</a></td>
 <td>Focused cleared all 701 exceptions and kept all 843 wins with identical motion. Open scored 844 with 122 exceptions. Neither method converted an exception into a win.</td>
 </tr>
+<tr>
+<td>Can the robot recover once the peg stops advancing?</td>
+<td><a href="#rewind/README.md">Rewind search</a> · <a href="rewind/index.html#branches">40 stalls × 32 movements</a></td>
+<td>Numerical search recovered 16 stalls in total. The selected movement rescued 10. Straight pushing and simple recentering each rescued zero.</td>
+</tr>
+<tr>
+<td>Does one selected movement help on fresh layouts?</td>
+<td><a href="#rewind/README.md#how-we-tested-transfer">Transfer</a> · <a href="rewind/index.html#transfer">20 programs × 64 layouts</a></td>
+<td>Wins increased from 8 to 83 of 640 on the ten search programs and from 3 to 64 of 640 on ten held-back programs. Seven programs in each group improved. All 11 original wins occurred on starts without a warning.</td>
+</tr>
+<tr>
+<td>Did the initial retreat explain the gains?</td>
+<td><a href="#rewind/README.md#did-the-backward-target-matter">One target changed</a> · <a href="rewind/index.html#retreat">Compare trajectories</a></td>
+<td>With the same timing and alignment but a zero axial target, held-back programs still achieved 58 wins. The full movement gained 11 and lost five against this version. The 95% interval includes zero.</td>
+</tr>
+<tr>
+<td>What still goes wrong after the switch?</td>
+<td><a href="rewind/index.html#contrast">Two programs, one layout</a> · <a href="#rewind/README.md#two-programs-one-layout">Contact measurements</a></td>
+<td>In 111 of 173 held-back failures, the camera housing pressed against the fixture for at least the last five samples. Successful attempts end earlier. These observations cannot establish the cause.</td>
+</tr>
 </tbody>
 </table>
-<p>The last two rows are <a href="#guard/PLAN.md">separate experiments</a>. The earlier edit motivated the restriction. Its family was excluded from the new comparison. <a href="#guard/REPRODUCTION.md">Check both studies offline</a> or inspect the <a href="#guard/RESULTS.md#one-extra-insertion-at-the-final-command">one layout where success differed</a>.</p>
+<p>The fixed edit and the branch restriction are <a href="#guard/PLAN.md">separate experiments</a>. The earlier edit motivated the restriction. Its family was excluded from the new comparison. <a href="#guard/REPRODUCTION.md">Check both studies offline</a> or inspect the <a href="#guard/RESULTS.md#one-extra-insertion-at-the-final-command">one layout where success differed</a>.</p>
+<p>The rewind study tests whether sensor-based changes in <strong>motion</strong> can help programs that already got as far as the opening. The <a href="rewind/index.html?case=2/319086487&amp;move=22#examples">replay</a> shows the first successful switch. The <a href="rewind/index.html#patienceTest">early progress diagnostic</a> explains why rejecting attempts after six commands could hide nine of the 16 recoverable stalls. <a href="#rewind/README.md#could-the-robot-choose-by-how-far-the-peg-sticks-out">Comparing two attempts by the same program</a> tests whether the length of peg sticking out provides a useful clue.</p>
 <h2 id="steps-711">Steps 7–11</h2>
 <table>
 <thead>
@@ -18189,6 +18278,367 @@ uv run --locked --offline python -m guard.paper --style &quot;$STYLE&quot; --out
 <h2 id="implications-for-the-test">Implications for the test</h2>
 <p>The registered budget gives 9,520 positions per method, or 47,600 across five deployments before sharing identical programs. The material improvement threshold requires <strong>48 net additional insertions</strong> for Focused relative to Open. The exact test can flip at most 14 independent assignment patterns. Its resolution depends on the number of programs with a nonzero difference. See <a href="#guard/INFERENCE.md">the inference note</a> for the distinction between precision across layouts and evidence across programs.</p>
 </template>
+<template data-page="rewind/README.md" data-title="" data-section="Recovery during insertion">
+<h1 id="can-another-movement-rescue-a-stalled-peg">Can another movement rescue a stalled peg?</h1>
+<p><a href="rewind/index.html?case=2/319086487&amp;move=22#examples">Watch the robot</a> · <a href="rewind/index.html#branches">See all 1,280 alternatives</a> · <a href="rewind/index.html#contrast">Compare two holds</a> · <a href="rewind/rewind.pdf">Read the paper</a> · <a href="#rewind/PLAN.md">Study plan</a> · <a href="#rewind/REPRODUCTION.md">Check the evidence</a></p>
+<p><strong>Yes, on 16 of 40 simulated stalls.</strong> We let ten existing robot programs reach the point where they were trying to push a peg forward and the wrist camera saw almost no progress. On each failed attempt we tried 32 different endings. The same movement, chosen automatically from the numerical search, recovered 10 stalls across five programs. It pulled the peg back while adjusting alignment, then pushed forward again. Both simple comparisons missed all 40.</p>
+<p><strong>The chosen movement also helped on fresh layouts.</strong> Ten other programs got one attempt per layout. With the new switch they inserted the peg <strong>64 times in 640 starts</strong>, up from <strong>3</strong>. Seven programs improved. Three still scored zero. The <a href="#rewind/README.md#how-we-tested-transfer">one-attempt comparison</a> includes every start, even those where the robot never got close enough to switch.</p>
+<p><strong>How much did pulling back matter?</strong> A <a href="#rewind/README.md#did-the-backward-target-matter">second test</a> kept everything else the same and removed just the backward target. That version still achieved <strong>58 insertions</strong> on the same 640 starts.</p>
+<h2 id="watch-one-attempt">Watch one attempt</h2>
+<p>The <a href="rewind/programs/02.py.txt">original program</a> brought the peg to the opening. From commands 39 through 43, every command requested more than 10 mm of advance. The camera measured at most <strong>3.77 mm</strong> of tip travel. That was enough evidence to try a different movement.</p>
+<table>
+<thead>
+<tr>
+<th>What happened next</th>
+<th>Recording</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The original kept trying until the 100-command limit.</td>
+<td><a href="rewind/videos/p02-319086487-original.mp4">Original on scene 319086487</a></td>
+</tr>
+<tr>
+<td>The selected movement began at command 44 and succeeded at 60.</td>
+<td><a href="rewind/videos/p02-319086487-move22.mp4">Successful recovery</a></td>
+</tr>
+<tr>
+<td>On another layout it stalled again.</td>
+<td><a href="rewind/videos/p02-334221528-move22.mp4">Selected movement on scene 334221528</a></td>
+</tr>
+<tr>
+<td>A different setting succeeded there at command 85.</td>
+<td><a href="rewind/videos/p02-334221528-move05.mp4">Alternative movement 5</a></td>
+</tr>
+<tr>
+<td>All 32 movements failed on an earlier program's first stall.</td>
+<td><a href="rewind/index.html?case=1/129757379&amp;move=22#examples">Compare both attempts</a></td>
+</tr>
+</tbody>
+</table>
+<p>In the <a href="rewind/index.html?case=2/319086487&amp;move=22#choice">first example</a>, the peg initially moves <strong>away</strong> from the goal. The gap rises from 97.4 mm to 137.3 mm after six commands. It gets smaller than the starting gap at the tenth command and reaches zero at the seventeenth. The camera estimates where the entrance is. The evaluator's private gap measures how far the tip still needs to travel to satisfy the insertion test deeper inside the hole.</p>
+<p><img src="rewind/plots/traces.png" alt="Three matched attempts show an initial retreat, one insertion by the chosen movement, an unsolved stall and one insertion by a different setting." /></p>
+<h2 id="what-the-search-discovered">What the search discovered</h2>
+<p>We supplied a <a href="../rewind/motion.py">family of movements</a> with adjustable timing, retreat, speed, alignment and camera use. DeepSeek had generated the starting programs in earlier searches. <strong>No new model calls were made.</strong> A seeded numerical search chose the settings using completed insertions. During each movement, the robot had access only to camera and joint observations and its own actions. Private distance measurements stayed with the evaluator.</p>
+<p>The winning setting, <strong>move 22</strong>, aimed for a point 34.3 mm back for six commands while adjusting the peg's position and angle. Then it kept the gripper closed and aimed 24.9 mm farther forward at each command. These are targets. The physics determines how far the peg actually travels. The robot used one camera fit at the switch. <a href="rewind/results/movements.csv">See the precise settings</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Question on the same 40 development failures</th>
+<th align="right">Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Would continuing straight help?</td>
+<td align="right">0 / 40</td>
+</tr>
+<tr>
+<td>Would correcting alignment once and driving forward help?</td>
+<td align="right">0 / 40</td>
+</tr>
+<tr>
+<td>What if we chose one of the 30 numerical draws uniformly?</td>
+<td align="right">73 / 1,200 = 6.08%</td>
+</tr>
+<tr>
+<td>How often did the single best numerical setting work?</td>
+<td align="right">10 / 40</td>
+</tr>
+<tr>
+<td>How many stalls had at least one successful ending among all 32?</td>
+<td align="right">16 / 40</td>
+</tr>
+<tr>
+<td>How many stalls defeated the entire menu?</td>
+<td align="right">24 / 40</td>
+</tr>
+</tbody>
+</table>
+<p>The 16 rescues came from six of the ten programs. Two stalls had only one successful move. The 1,280 alternatives share just 40 starting histories. Trying every ending tells us where this family contains a solution. The robot gets one choice on a new start.</p>
+<table>
+<thead>
+<tr>
+<th>Number of wins</th>
+<th align="right">0</th>
+<th align="right">1</th>
+<th align="right">2</th>
+<th align="right">3</th>
+<th align="right">4</th>
+<th align="right">5</th>
+<th align="right">6</th>
+<th align="right">7</th>
+<th align="right">8</th>
+<th align="right">9</th>
+<th align="right">10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="rewind/results/cases.csv">Stalls</a> with that many successful movements</td>
+<td align="right">24</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">4</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">2</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td><a href="rewind/results/movements.csv">Movements</a> that solved that many stalls</td>
+<td align="right">15</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<p>The first row counts 40 stalls. The second counts 32 movements, including the two references. No stall had more than nine successful movements. No movement solved more than ten stalls.</p>
+<p><img src="rewind/plots/grid.png" alt="All 40 stalls by 32 movement settings. The second plot shows how increasing the number of draws affects the best single setting and the number of stalls with any successful movement." /></p>
+<h2 id="how-we-tested-transfer">How we tested transfer</h2>
+<p>We fixed the movement in Git at <code>c5d8c91</code> before opening a fresh set of 64 layouts. Ten programs had supplied development failures. Another ten programs, drawn from different search groups, had been held back. Every program tried the same 64 new layouts. No start was selected for failure.</p>
+<p>If the public warning fired, the evaluator tried the selected move, straight motion and simple recentering once each from the identical history. It kept the original result, including original successes. When the warning stayed silent, all four policies followed the same trajectory. This produces 640 paired starts in each group and 5,120 logical policy assignments.</p>
+<table>
+<thead>
+<tr>
+<th>Programs on 64 fresh layouts</th>
+<th align="right">Warnings</th>
+<th align="right">Original wins</th>
+<th align="right">Straight</th>
+<th align="right">Recenter</th>
+<th align="right">Move 22</th>
+<th align="right">Change from original, percentage points (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ten used for search</td>
+<td align="right">281</td>
+<td align="right">8</td>
+<td align="right">8</td>
+<td align="right">11</td>
+<td align="right"><strong>83 / 640</strong></td>
+<td align="right">+11.72 (+8.75 to +14.84)</td>
+</tr>
+<tr>
+<td>Ten held back</td>
+<td align="right">234</td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">5</td>
+<td align="right"><strong>64 / 640</strong></td>
+<td align="right">+9.53 (+6.88 to +12.66)</td>
+</tr>
+</tbody>
+</table>
+<p>On the held-back programs the rate rose from <strong>0.47% to 10.00%</strong>. The switch rescued 61 of 234 starts with a warning. On the search programs, it rescued 75 of 281. In both groups, all original wins happened <strong>without</strong> a warning. That explains why no win was lost here. The data do not show what would happen if the detector interrupted an otherwise successful insertion.</p>
+<p>The <a href="rewind/results/paired.csv">paired records</a> show where the extra wins came from. Compared with recentering, move 22 gained 59 and lost none on the held-back programs, a difference of +9.22 points (+6.72 to +12.03). On the search programs it gained 74 and lost two, a difference of +11.25 points (+8.28 to +14.38). Straight pushing always matched the original outcome.</p>
+<p><img src="rewind/plots/transfer.png" alt="Paired changes on fresh layouts. The selected move improved seven programs in each group." /></p>
+<p><strong>The benefit varied.</strong> Seven of ten <a href="rewind/results/controllers.csv">programs</a> improved in each group. P15 and P16 accounted for 32 of the 61 additional held-back wins. P14, P17 and P21 gained none despite a combined 47 warnings. At least one program improved on 33 of the 64 layouts in the held-back group and 40 of 64 in the search group.</p>
+<p>The 95% intervals resample the 64 shared layouts 10,000 times, holding the programs fixed. They omit uncertainty over which programs were generated and which settings were sampled. All programs came from a historical screen for recurring stalls. The results describe these controllers on one simulated peg task.</p>
+<h2 id="can-the-program-do-this-without-a-rewind">Can the program do this without a rewind?</h2>
+<p><strong>Yes.</strong> For every fresh start we ran the original code and the selected recovery together as a <a href="../rewind/deploy.py">single sandboxed program</a>. The program had the same initial camera image, then observed each new frame and remembered the actions it had issued. It received no recorded actions, future frames or branch labels.</p>
+<p>The <a href="rewind/forward.json">1,280 fresh runs</a> matched the assessment exactly, including all 147 insertions, the five errors and the starts on which no warning fired. We also <a href="rewind/direct.json">reran the 40 originals and all 1,280 development alternatives</a> from reset. Across 2,600 checks and 253,823 commands, every action, state hash and outcome matched. Only timings were excluded from the comparison. The repeats verify the implementation on the same starts. They add no new trials to the success-rate estimate.</p>
+<h2 id="did-the-backward-target-matter">Did the backward target matter?</h2>
+<p>Move 22 changed several things at once. We <a href="#rewind/RETREAT.md">specified a separate comparison</a> after seeing the development results and before reading the fresh outcomes. We kept the six commands of adjustment and the subsequent forward drive. We changed just the initial axial target from <strong>−34.3 mm to 0 mm</strong>. The simpler straight and recenter controls had skipped this adjustment phase altogether.</p>
+<table>
+<thead>
+<tr>
+<th>Same starts, one target changed</th>
+<th align="right">Wins with 0 mm</th>
+<th align="right">Move 22</th>
+<th align="right">Only move 22 won</th>
+<th align="right">Only 0 mm won</th>
+<th align="right">Difference in percentage points (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>40 development failures</td>
+<td align="right">8</td>
+<td align="right">10</td>
+<td align="right">4</td>
+<td align="right">2</td>
+<td align="right">+5.00</td>
+</tr>
+<tr>
+<td>640 starts on search programs</td>
+<td align="right">79</td>
+<td align="right">83</td>
+<td align="right">22</td>
+<td align="right">18</td>
+<td align="right">+0.63 (−1.41 to +2.81)</td>
+</tr>
+<tr>
+<td>640 starts on held-back programs</td>
+<td align="right">58</td>
+<td align="right">64</td>
+<td align="right">11</td>
+<td align="right">5</td>
+<td align="right">+0.94 (−0.16 to +2.19)</td>
+</tr>
+</tbody>
+</table>
+<p>The target changed the actual motion. Across the 234 warnings on held-back programs, the tip moved backward a median of <strong>37.7 mm</strong> with move 22 and <strong>0.7 mm</strong> with the zero target. All 555 <a href="rewind/retreat/paired.csv">paired interventions</a> ran for at least six more commands. <a href="rewind/index.html#retreat">Overlay the two trajectories</a> on any development stall.</p>
+<p>On the held-back programs the two versions shared 53 wins. The backward target helped on 11 starts and hurt on five. Both intervals include zero. The full routine improved on the original, but the experiment leaves the average benefit of this one target uncertain. The comparison reuses the 64 layouts. It does not isolate which of the remaining settings mattered most.</p>
+<h2 id="what-the-diagnostic-checks-tell-us">What the diagnostic checks tell us</h2>
+<ul>
+<li><strong>Early distance can mislead.</strong> Six commands after switching, 57 of the 73 successful alternatives were farther from success than at the warning. That included all ten wins by move 22, with a median increase of 37.4 mm. Every failure of that setting initially moved away too. This <a href="rewind/results/distance_checks.csv">exploratory check</a> used the selected movement's duration after selection.</li>
+<li><strong>Nine stalls would look impossible with an early cutoff.</strong> <a href="rewind/index.html#patienceTest">Move the progress deadline</a> to see how many solutions survive. Requiring a smaller gap at least once within six commands leaves only 7 of the 16 recoverable stalls. All 16 have a surviving option by command 13. All 73 successful endings survive by command 14. These <a href="rewind/results/patience.csv">retrospective counts</a> use private measurements from completed trials.</li>
+<li><strong>The choice depends on the source programs.</strong> We omitted one development program at a time and chose on the other nine. Eight folds picked movement 22 and two picked movement 17. Together the ten choices rescued <a href="rewind/results/leave_one_out.csv">8 of 40 omitted stalls</a>. These are the same development histories.</li>
+<li><strong>More attempts reveal different things.</strong> Over all uniform subsets of ten numerical settings, the average best single setting solves 8.11 cases, and at least one setting solves 12.43 cases on average. With all 30, those numbers are 10 and 16. The <a href="rewind/results/opportunities.csv">budget table</a> averages subsets of the observed menu. It does not predict the value of unexplored movements.</li>
+</ul>
+<h2 id="two-programs-one-layout">Two programs, one layout</h2>
+<p>Open the <a href="rewind/index.html#contrast">synchronized replays</a> and select <strong>+12 commands</strong>. Both robots applied exactly the same recovery settings. Both brought the tip inside the opening. The simulator shows P14's camera housing pressing against the fixture. Three commands later P15 finishes. P14 still has 44 commands left at that point and times out.</p>
+<table>
+<thead>
+<tr>
+<th>Scene 2124171405</th>
+<th align="right"><a href="rewind/contacts/p14.mp4">Program P14</a></th>
+<th align="right"><a href="rewind/contacts/p15.mp4">Program P15</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Warning after command</td>
+<td align="right">41</td>
+<td align="right">73</td>
+</tr>
+<tr>
+<td>Tip ahead of tool at the warning, measured along the opening axis</td>
+<td align="right">88.3 mm</td>
+<td align="right">129.3 mm</td>
+</tr>
+<tr>
+<td>Distance to native success at the warning</td>
+<td align="right">73.0 mm</td>
+<td align="right">70.5 mm</td>
+</tr>
+<tr>
+<td>Camera force on fixture at +12 commands</td>
+<td align="right">35.25 N</td>
+<td align="right">0.00 N</td>
+</tr>
+<tr>
+<td>Camera force on fixture at +15 commands</td>
+<td align="right">34.91 N</td>
+<td align="right">116.41 N</td>
+</tr>
+<tr>
+<td>Final result</td>
+<td align="right">Timeout at 100</td>
+<td align="right">Insertion at 88</td>
+</tr>
+</tbody>
+</table>
+<p>We chose these programs <strong>after</strong> seeing the results. They triggered on 12 of the same layouts. Move 22 worked on 11 for P15 and none for P14. The example is the first of those layouts in the registered order with different outcomes.</p>
+<p>The public camera estimate and the tool center give the tip projection before switching. The <a href="#rewind/CONTACTS.md">contact forces</a> come from the simulator after scoring. The program has no access to them. P14 kept pressing for the rest of the attempt. P15 registered <strong>116.41 N on the winning command</strong>. The success test looks at the peg tip and ends the attempt at insertion. A successful attempt can still involve a large force. No measurement here establishes safe physical operation.</p>
+<p>We <a href="rewind/contacts/trials.csv">measured all 555 switches</a> to move 22. We sampled the simulated force at the end of each command, so brief contacts can be missed. For the housing against the fixture, we counted any sample above 1 N after the switch. We counted contact as sustained if the final five samples all exceeded 1 N.</p>
+<table>
+<thead>
+<tr>
+<th>Programs and outcome after switching</th>
+<th align="right">Switches</th>
+<th align="right">Any housing contact</th>
+<th align="right">Sustained contact</th>
+<th align="right">Median tip ahead of tool at the warning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search, timeout on fresh layouts</td>
+<td align="right">206</td>
+<td align="right">100</td>
+<td align="right">100</td>
+<td align="right">125.9 mm</td>
+</tr>
+<tr>
+<td>Search, insertion on fresh layouts</td>
+<td align="right">75</td>
+<td align="right">24</td>
+<td align="right">0</td>
+<td align="right">146.2 mm</td>
+</tr>
+<tr>
+<td>Held back, timeout</td>
+<td align="right">173</td>
+<td align="right">113</td>
+<td align="right">111</td>
+<td align="right">124.6 mm</td>
+</tr>
+<tr>
+<td>Held back, insertion</td>
+<td align="right">61</td>
+<td align="right">11</td>
+<td align="right">0</td>
+<td align="right">145.7 mm</td>
+</tr>
+</tbody>
+</table>
+<p>In 10 of the 11 held-back wins with contact, the first reading above 1 N came on the winning command. A timeout gives the robot more time to keep pushing. The 111 sustained contacts among held-back failures can be a consequence of the stall. In only 12 of P14's 21 failures did the housing meet this criterion. The <a href="rewind/contacts/index.json">full breakdown</a> includes the 40 development cases, peg contacts and alternative thresholds.</p>
+<p>The robot can estimate tip projection <strong>before</strong> choosing its next action. That makes it worth testing as a clue to whether there is room for the wrist. The programs also vary in how they approach. A controlled change to the earlier grasp on new layouts would be needed to test its contribution.</p>
+<p><img src="rewind/plots/fixture.png" alt="One matched layout with the insertion gap and contact force on both clocks, followed by recovery outcomes on fresh layouts." /></p>
+<h2 id="could-the-robot-choose-by-how-far-the-peg-sticks-out">Could the robot choose by how far the peg sticks out?</h2>
+<p>We checked this <a href="../rewind/projection.py">after seeing the outcomes</a>. We paired each successful switch with every unsuccessful switch in the same group. Then we asked how often the tip projected farther ahead of the tool in the successful attempt, using <strong>only the camera estimate at the warning</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>On fresh layouts</th>
+<th align="right">All pairs</th>
+<th align="right">Only pairs from the same program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search programs</td>
+<td align="right">11,777 / 15,450 (76.2%)</td>
+<td align="right">617 / 1,260 (49.0%)</td>
+</tr>
+<tr>
+<td>Held-back programs</td>
+<td align="right">8,550 / 10,553 (81.0%)</td>
+<td align="right">582 / 900 (64.7%)</td>
+</tr>
+</tbody>
+</table>
+<p>The comparison weakens when the program stays fixed. Each attempt appears in many pairs. A program with no successful switch contributes no pairs to the last column. These percentages describe how often a single measurement ranks the two attempts correctly. They are <strong>not insertion rates</strong>.</p>
+<p>Choosing a movement is harder still. The two backward targets gave different outcomes on just 16 held-back starts. Only P16 had both a gain and a loss, giving six pairs within one program. That leaves too little evidence for choosing a target from this measurement alone. We fitted no threshold and made no policy changes.</p>
+<h2 id="how-to-follow-the-evidence">How to follow the evidence</h2>
+<ol>
+<li><a href="../rewind/design.py">Design</a> draws distinct programs and layouts from a frozen schedule. <a href="rewind/registration.json">Registration</a> records the inputs and machine. The <a href="rewind/results/screen.csv">screen</a> took 111 layouts to find four qualifying timeouts per program. The reserve was unused.</li>
+<li><a href="../rewind/engine.py">Replay</a> starts at reset. Every physical state and action through the warning must match the original. Each alternative keeps the remaining clock. All 40 unchanged controls repeated the original timeout. All 1,280 alternative action streams differed from their respective originals on the next command.</li>
+<li><a href="../rewind/scoring.py">Selection</a> uses native success, the number of programs helped, speed on wins and finally movement index. Compare the <a href="rewind/results/cases.csv">40 cases</a>, <a href="rewind/results/movements.csv">32 settings</a> and <a href="rewind/selection.json">selection record</a>.</li>
+<li><a href="../rewind/deploy.py">Compilation</a> attaches the chosen movement and live camera observer to a generated program. The <a href="#rewind/FORWARD.md">verification plan</a> checks its decisions in a single uninterrupted sandbox session. The <a href="#rewind/REPRODUCTION.md">reproduction guide</a> includes a two-scene example.</li>
+</ol>
+<h2 id="what-ran">What ran</h2>
+<p>The <a href="rewind/results/summary.json">three registered stages</a> used 4,256 simulator executions, 419,328 commands and 63.1 minutes of active collection. The 5,120 logical assessment assignments required 2,825 executions. The 515 warnings led to 1,545 additional trajectories. Every intervention first changed the command immediately after the warning.</p>
+<p>Five original attempts by <a href="rewind/programs/13.py.txt">P13</a> raised a controller error after command 48. The public observer had no opening axis and never warned. These five starts count as failures under all four methods. All other registered executions ended in a native success or a 100-command timeout.</p>
+<p>One reset in the search required the predeclared RGB rounding allowance. No trial was interrupted. After the last assessment execution had been saved, the collector stopped before writing the final <a href="rewind/assessment.json">assessment record</a>. Resuming the same collector added 7.1 seconds to its clock. All 2,825 execution files and 64 reset frames were byte-identical across the resume.</p>
+<p>Two later diagnostic processes stopped before publishing their measurements. Their logs showed at least 375 zero-shift trials and 200 contact replays. We added <a href="../rewind/checkpoint.py">per-episode saves</a> and repeated both checks on the same recorded inputs. The published counts and timings use the complete runs. The interrupted work added no independent evidence.</p>
+<h2 id="what-remains-open">What remains open</h2>
+<p>The practical next question is whether a controller can recognize which of several successful movements fits the current stall. The <a href="rewind/results/warnings.json">warning windows</a> contain the public measurements through the decision. Pair them with the <a href="rewind/results/search.csv">branch outcomes</a> using program and scene as join keys. Keep those identifiers, private diagnostics and the fresh assessment out of policy inputs. A future study would need new layouts and a comparison with the frozen single choice.</p>
+</template>
+<template data-page="rewind/CONTACTS.md" data-title="" data-section="Recovery during insertion">
+<h1 id="what-touches-the-fixture-during-the-selected-movement">What touches the fixture during the selected movement?</h1>
+<p><strong>Exploratory replay, 19 December 2026 UTC.</strong> We designed this check after inspecting all registered outcomes. It cannot change the selected movement, the robot's inputs or any score. The comparison is descriptive. Contact at the end of a failed trajectory can be a consequence of continuing to push.</p>
+<h2 id="why-look-at-the-camera">Why look at the camera?</h2>
+<p>On the held-back panel, P14 succeeded on none of 21 warnings and P15 on 18 of 19. We chose this contrasting pair after seeing the results. They had 12 warnings on the same layouts. For the videos we take the first shared warning in the registered layout order where the outcomes differ, scene 2124171405. Inspection of this pair showed the wrist camera assembly touching the fixture on the P14 failure. The <a href="#search/REPAIR.md#camera-housing">earlier clearance work</a> modeled this part of the Panda.</p>
+<h2 id="measurements">Measurements</h2>
+<p>Repeat the recorded actions of movement 22 on all 40 development stalls and all 515 fresh warnings, including wins and misses. Require every replayed action and physical state to match the archived execution. Sample the force between the fixture and the wrist camera link, and separately between the fixture and the peg, after each command. Use the norm of the net contact force from the final physics substep. This samples 20 times per second while physics runs at 100 Hz. Forces are in newtons. Between-sample contacts can be missed. The robot never observes these measurements.</p>
+<p>Count an episode with sustained camera contact if the sampled camera force exceeds 1 N at <strong>each of the final five commands</strong>, all after the switch. Repeat the count with 0 N and 10 N thresholds. Also report any sample above 1 N after switching. Keep successful and unsuccessful endings separate. Report the two assessment groups separately from development. A failed trial with no such signal could have a different obstruction or a short contact.</p>
+<p>As a public measurement of the hold, subtract the tool center's axial coordinate from the fitted tip's axial coordinate at the warning. Both come from the same existing observer in the estimated opening frame. The difference measures how far the tip projects ahead of the tool in millimeters. It cannot by itself identify what stopped the arm. No controller is chosen or tuned using these records.</p>
+</template>
 <template data-page="rewind/FORWARD.md" data-title="" data-section="Recovery during insertion">
 <h1 id="can-the-robot-switch-in-one-uninterrupted-run">Can the robot switch in one uninterrupted run?</h1>
 <p>This supplemental check tests the implementation of the <a href="#rewind/PLAN.md">planned comparison</a> on the same starts. Its specification was added during the numerical search, before selecting a movement and before collecting any transfer outcomes. A rehearsal on the old validation layout 460240031 compared moves 1, 2 and 31 after command 69. All three sandbox executions reproduced the original branching implementation exactly. That layout has no role in the new comparison.</p>
@@ -18271,6 +18721,180 @@ uv run --locked --offline python -m guard.paper --style &quot;$STYLE&quot; --out
 <h2 id="audit">Audit</h2>
 <p>Lock the plan, control programs, menu, source digests, seed lists, evaluator and environment in Git before collecting the first new layout. Bind each subsequent stage to the previous receipt. A completed record is reused on resume. An interruption with no committed outcome is recorded and retried on the identical deterministic input. An agent error is a completed attempt. Stop on mismatched prefixes or malformed evidence. Reruns for verification and rendering are separate from discovery.</p>
 <p>A rehearsal on previously inspected validation layouts checks reset reproducibility, worker isolation, branch timing and the journal. It does not contribute to any endpoint. Report wall time, executions, commands, and representative successful and failed branches when available. Choose the first case by program ID then scene seed where the selected move wins and the first where it fails. In each, show the original and selected branches. If any numerical draw wins, also show the first winning draw by index. Any later study with DeepSeek requires a separate proposal and fresh layouts.</p>
+</template>
+<template data-page="rewind/REPRODUCTION.md" data-title="" data-section="Recovery during insertion">
+<h1 id="reproduce-the-rewind-experiment">Reproduce the rewind experiment</h1>
+<p><a href="#rewind/README.md">Main findings</a> · <a href="#rewind/PLAN.md">Study plan</a> · <a href="#rewind/FORWARD.md">Verification plan</a> · <a href="#rewind/RETREAT.md">Backward target</a> · <a href="rewind/index.html">Interactive replay</a> · <a href="rewind/rewind.pdf">Paper</a></p>
+<p>Run commands from the <strong>repository root</strong>. No step uses a DeepSeek key. The viewer opens directly from a checkout. Keep the <code>videos/</code> and <code>contacts/</code> directories next to it for playback. The <a href="rewind/results/paired.csv">paired outcomes</a> and <a href="rewind/results/controllers.csv">program totals</a> work in a spreadsheet.</p>
+<h2 id="recount-the-experiment-with-plain-python">Recount the experiment with plain Python</h2>
+<p>The <a href="../rewind/check.py">independent checker</a> uses the standard library only. It streams the compressed journals without extracting or executing the programs.</p>
+<pre><code class="language-sh">python3 -I -S rewind/check.py --tables --supplements
+</code></pre>
+<p>It checks the source bytes and chained records, matches each initial observation and layout, derives the first qualifying warning from public measurements and commands, and rechecks every prefix and unchanged replay. It checks native success against the privately logged peg tip and opening radius. It reconstructs the screen, selection, gains and losses and compares the execution CSVs. The <code>--supplements</code> option also checks the two sets of sandbox digests and recounts the zero-shift trials, including signed tip travel. For just the early stages, omit that option and use <code>--through screen</code> or <code>--through search</code>.</p>
+<p>These are consistency checks. They assume the committed evidence is the evidence to review. The next steps also check Git history, regenerate the paired intervals and verify the full publication. Re-executing the programs requires the simulator.</p>
+<h2 id="reconstruct-the-registered-decisions">Reconstruct the registered decisions</h2>
+<p>Use a full Git checkout and the <a href="#PROJECT.md#install">pinned environment</a>. Install dependencies once with <code>uv sync --locked --python 3.12</code>. After installation, the commands below work offline. Start in a shell with the following settings.</p>
+<pre><code class="language-sh">unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --offline python -m rewind verify
+uv run --locked --offline python -m pytest -q tests/test_rewind*.py
+</code></pre>
+<p>The registration binds the <a href="../rewind/programs/">candidate sources</a>, <a href="../rewind/design.py">sampling code</a>, <a href="../rewind/motion.py">motion generator</a>, <a href="../rewind/engine.py">trigger and branch runner</a>, <a href="../rewind/run.py">collector</a> and <a href="../rewind/scoring.py">decision rule</a>. The <a href="rewind/cases.json">screen receipt</a> precedes the <a href="rewind/selection.json">selected movement</a>, which precedes the <a href="rewind/assessment.json">unfiltered assessment</a>. Each receipt carries a digest of the previous receipt and an ordered digest of the individual runs.</p>
+<p>The <a href="../rewind/evidence.py">archive reader</a> validates filenames and sizes, hashes the compressed parts and unpacked records, and verifies the reconstructed receipts in a temporary directory. It only restores into a new destination. The commands below use a fresh temporary folder so an existing <code>runs/</code> tree can stay in place.</p>
+<pre><code class="language-sh">review=$(mktemp -d)
+journal=&quot;$review/journal&quot;
+uv run --locked --offline python -m rewind.evidence restore &quot;$journal&quot;
+uv run --locked --offline python -m rewind.evidence verify --against &quot;$journal&quot;
+uv run --locked --offline python -m rewind audit --root &quot;$journal&quot;
+uv run --locked --offline python -m rewind.export --root &quot;$journal&quot; --verify
+uv run --locked --offline python -m rewind.movies --root &quot;$journal&quot; --verify
+uv run --locked --offline python -m rewind.direct audit --root &quot;$journal&quot;
+uv run --locked --offline python -m rewind.forward audit --root &quot;$journal&quot;
+uv run --locked --offline python -m rewind.retreat audit --root &quot;$journal&quot;
+uv run --locked --offline python -m rewind.contacts audit --root &quot;$journal&quot;
+uv run --locked --offline python -m rewind.intervals
+uv run --locked --offline python -m rewind.view --verify
+</code></pre>
+<p>The audit is read-only. For a source export without the full Git graph, use <code>--no-history</code> on <code>rewind audit</code>, <code>rewind.export</code>, <code>rewind.movies</code> and the <code>audit</code> commands for <code>rewind.direct</code>, <code>rewind.forward</code>, <code>rewind.retreat</code> and <code>rewind.contacts</code>. This skips commit ancestry checks. The archived results, source and physical prefixes must still agree. The movie check verifies each digest, ending frame and duration. It does not render new frames.</p>
+<h2 id="run-the-chosen-movement-on-a-robot-program">Run the chosen movement on a robot program</h2>
+<p>The remaining simulation examples require the <a href="#PROJECT.md#local-evaluator-check">GPU and sandbox setup</a>. The first uses new output locations, the existing evaluator, and no archived initial images. Keep the environment settings above. The program runs from reset in one isolated process per episode. It has no recorded actions or branch labels.</p>
+<pre><code class="language-sh">demo=$(mktemp -d)
+uv run --locked --offline python -m rewind.deploy --parent 2 --out &quot;$demo/rescue.py&quot;
+uv run --locked --offline python -m evaluator run --tasks PegInsertionSide-v1 \
+    --seeds 319086487 334221528 --candidate &quot;$demo/rescue.py&quot; \
+    --output &quot;$demo/run&quot; --video
+uv run --locked --offline python -m evaluator replay &quot;$demo/run&quot;
+</code></pre>
+<p>On the original system, the <a href="rewind/index.html?case=2/319086487&amp;move=22#examples">first scene</a> succeeded at command 60 after a warning at 43. The <a href="rewind/index.html?case=2/334221528&amp;move=22#examples">second scene</a> timed out. Select movement 5 there to see how another setting succeeded in the development search. Keep the compiled program inside the evaluator sandbox. Its first part is generated source.</p>
+<p>To repeat the old-layout rehearsals for the replay, compiled program and zero-shift check, run the following command.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m pytest -q -m sim tests/test_rewind*.py
+</code></pre>
+<h2 id="repeat-the-development-and-assessment-checks">Repeat the development and assessment checks</h2>
+<p>With the restored <code>journal</code> and <code>review</code> from above, the following commands recompile the programs, execute them in the sandbox and compare every episode to the matching registered trajectory. The optional <a href="../rewind/direct.py">direct check</a> covers the entire 40 × 33 development grid. It reruns each original and all 32 alternatives in single uninterrupted episodes. The <a href="#rewind/FORWARD.md">forward check</a> covers the selected movement on the 20 × 64 unfiltered assessment. Both are separate verification expenses. Choose fewer workers on a smaller machine.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m rewind.direct collect \
+    --root &quot;$journal&quot; --workers 2 --out &quot;$review/direct.json&quot;
+uv run --locked --offline python -m rewind.direct audit \
+    --root &quot;$journal&quot; --out &quot;$review/direct.json&quot;
+uv run --locked --offline python -m rewind.forward collect \
+    --root &quot;$journal&quot; --workers 3 --out &quot;$review/repeated.json&quot;
+uv run --locked --offline python -m rewind.forward audit \
+    --root &quot;$journal&quot; --out &quot;$review/repeated.json&quot;
+uv run --locked --offline python -m rewind.movies --root &quot;$journal&quot; --out &quot;$review/films&quot;
+</code></pre>
+<p>For both checks, the evaluator reads the same public reset as in the original comparison. The <a href="../search/resets.py">reset matcher</a> verifies the full initial physics and allows at most eight RGB channel differences of one unit in the newly rendered frame. It accepts no discrepancy in calibration, depth or joint readings. It then supplies the stored frame. Every subsequent observation comes from the current simulation. The <a href="rewind/direct.json">development</a> and <a href="rewind/forward.json">assessment</a> receipts record per-episode digests and timing. Exact physics reproduction depends on the <a href="rewind/registration.json">registered system</a>.</p>
+<h2 id="isolate-the-initial-backward-target">Isolate the initial backward target</h2>
+<p>The <a href="#rewind/RETREAT.md">supplemental comparison</a> removes one commanded displacement from move 22. The <a href="../rewind/retreat.py">implementation</a> compiles the changed program for every parent. It runs once on each of the 40 development failures and on every unfiltered assessment start with a warning. A start without a warning needs no new execution. These trials cannot change the original results.</p>
+<p>The zero-shift and contact collectors <a href="../rewind/checkpoint.py">save individual measurements</a>. Repeat the identical command to resume an interrupted collection. For a custom output such as <code>&quot;$review/zero&quot;</code>, the saved work is next to it in <code>&quot;$review/zero.work&quot;</code>. The project defaults use <code>runs/peg-rewind-v1/checks/</code>. The input digest covers the method, schedule, previous decisions and, for the zero-shift test, the worker count. An unclosed clock is marked as a lower bound. After publication, choose a new output and work directory for any independent repeat.</p>
+<p>The <a href="rewind/retreat/summary.json">summary</a> binds the program digests and the compressed episodes. The <a href="rewind/retreat/paired.csv">paired rows</a> give all 40 + 640 + 640 assignments. A blank trigger leaves the original outcome in both columns. The two <code>axial_mm</code> columns give measured displacement along the simulator's opening axis after the warning. Positive means advance. The <code>ticks</code> columns give the number of commands measured, up to six.</p>
+<p>The audit above reconstructs the comparison from the saved episodes. The following commands rerun the supplemental trials in a new directory and check their prefixes and outcomes.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m rewind.retreat collect \
+    --root &quot;$journal&quot; --workers 2 --out &quot;$review/zero&quot;
+uv run --locked --offline python -m rewind.retreat audit \
+    --root &quot;$journal&quot; --out &quot;$review/zero&quot;
+cmp &quot;$review/zero/paired.csv&quot; rewind/retreat/paired.csv
+</code></pre>
+<p>The CSV includes <code>rounded_channels</code>, which records reset rendering variation even when the matched input and trajectory agree. If that field differs, compare the actual columns before attributing a difference to the robot.</p>
+<h2 id="replay-the-fixture-contacts">Replay the fixture contacts</h2>
+<p>The <a href="#rewind/CONTACTS.md">contact analysis</a> is exploratory. We looked at the outcomes before choosing two contrasting programs. The <a href="rewind/index.html#contrast">viewer</a> synchronizes them at the warning on one shared layout. The <a href="rewind/contacts/index.json">recorded signals</a> for the illustration contain the gap to success and a pair of forces after every command, in order from command 1. The first force is between the wrist camera assembly and the fixture. The second is between the peg and the fixture.</p>
+<p>The <a href="rewind/contacts/trials.csv">contact table</a> covers every switch to move 22. In <code>rewind/contacts/forces.json.xz</code>, one record per row contains all measurements in <code>samples</code>. The audit checks the tables, video durations, digests and association to the original episodes. To measure the forces again, use the following commands. Each run verifies the original actions, state hashes and outcome and makes no new policy decisions.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m rewind.contacts collect \
+    --root &quot;$journal&quot; --out &quot;$review/contacts&quot;
+uv run --locked --offline python -m rewind.contacts audit \
+    --root &quot;$journal&quot; --out &quot;$review/contacts&quot;
+cmp &quot;$review/contacts/trials.csv&quot; rewind/contacts/trials.csv
+</code></pre>
+<p>The <a href="../rewind/contacts.py">replay code</a> uses the calibrated simulated Panda and the fixed camera link defined in the installed ManiSkill package's <code>assets/robots/panda/panda_v3.urdf</code>. Force norms use newtons and projection uses millimeters. The camera and peg signals are sampled at the last physics step of each command. A zero reading cannot exclude an earlier contact.</p>
+<h2 id="check-the-exploratory-comparison-within-programs">Check the exploratory comparison within programs</h2>
+<p>The <a href="../rewind/projection.py">projection check</a> joins the contact and backward-target tables on group, program and layout, checks the warning time and selected outcome, and excludes development cases. It uses no forces. Run it with the standard library.</p>
+<pre><code class="language-sh">python3 -I -S rewind/projection.py
+</code></pre>
+<p><code>all</code> compares the projection at each successful switch with every miss in that program group. <code>changed</code> keeps only warnings where changing the target also changed the outcome. Here the comparison pairs a win unique to move 22 with a win unique to the 0 mm version. <code>pooled</code> allows different programs and <code>same</code> requires the same program. A tie counts as half. Programs with more win–miss pairs have more weight. A start can belong to many pairs, so the pair counts are not independent sample sizes.</p>
+<h2 id="build-the-paper-and-viewer">Build the paper and viewer</h2>
+<p>Use Tectonic and the ICML 2025 style archive pinned by <a href="../report/build.py">the project report builder</a>. With a populated Tectonic cache, the following checks regenerate the paper, PNG figures and interactive comparison without network access.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m rewind.paper --check --only-cached \
+    --style /path/to/icml2025.zip
+uv run --locked --offline python -m rewind.view --verify
+python3 scripts/sync_docs.py --check
+</code></pre>
+<p>For a fresh build, omit <code>--check</code> and choose new <code>--out</code> and <code>--plots</code> paths. Omitting <code>--style</code> lets the report builder fetch the style archive and verify its pinned checksum. Omit <code>--only-cached</code> if Tectonic still needs its typesetting files. The <a href="rewind/rewind.tex">source</a> uses tables generated from the saved evidence.</p>
+<h2 id="read-the-data">Read the data</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Unit and use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="rewind/results/sources.csv">Program origins</a></td>
+<td>One row per eligible search group drawn, including the reserve. The policy digest identifies exact bytes.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/screen.csv">Screen</a></td>
+<td>One original execution per new development layout, in the order each program saw them.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/warnings.json">Warnings</a></td>
+<td>Five public actions and six public measurements ending at each selected warning. The frame entries are tool position along the axis, a rigid prediction of tip position and the fitted tip position. Positions are in millimeters in the estimated opening frame. Program and scene identify the record. They are never policy inputs.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/cases.csv">Cases</a></td>
+<td>One row per stall, with the space-separated indices of successful movements.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/movements.csv">Movements</a></td>
+<td>One row per setting. Distances are target millimeters, angles are degrees and ticks are 50 ms control steps.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/search.csv">Branches</a></td>
+<td>One executed trajectory per movement per stall. Move −1 is the unchanged replay. Moves 0 and 1 are references. Moves 2–31 are numerical draws.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/assessment.csv">Execution list</a></td>
+<td>Move −2 is the original execution. Only qualifying warnings produce three additional simulator runs.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/paired.csv">Pairs</a></td>
+<td>One row per program and new layout, with all four native outcomes. A blank trigger means one unchanged trajectory supplies all four entries.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/summary.json">Summary</a></td>
+<td>Counts, costs, selection and paired contrasts. The paired intervals resample layouts with the ten programs per panel fixed.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/distance_checks.csv">Early distances</a></td>
+<td>Private measurements at the warning and six commands later. Positive change means farther from success.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/patience.csv">Time to improvement</a></td>
+<td>Count the winning numerical attempts and distinct stalls left if a trial must beat its initial gap at least once by a given command.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/opportunities.csv">Search budget</a></td>
+<td>Average best single setting and number of recoverable cases over uniformly chosen subsets of the numerical menu.</td>
+</tr>
+<tr>
+<td><a href="rewind/results/leave_one_out.csv">Leave-one-out</a></td>
+<td>Omit one development program, choose on the remaining nine, then score the four omitted stalls.</td>
+</tr>
+</tbody>
+</table>
+<p>The last four tables are exploratory. They cannot change the chosen movement. The <a href="../rewind/results/distances.json.xz">compressed gap curves</a> keep common prefixes once, then store one suffix per movement. Command 1 follows reset. The position at warning command <code>t</code> is the last prefix entry. The first suffix entry follows command <code>t + 1</code>.</p>
+</template>
+<template data-page="rewind/RETREAT.md" data-title="" data-section="Recovery during insertion">
+<h1 id="does-the-backward-target-contribute-to-the-selected-movement">Does the backward target contribute to the selected movement?</h1>
+<p><strong>Supplemental comparison, 19 December 2026 UTC.</strong> We specified this check after examining <a href="rewind/selection.json">the development search</a>, while the <a href="#rewind/PLAN.md">registered assessment</a> was running, before examining its outcomes. The ten development wins for movement 22 all initially moved farther from the goal. The search varied several settings at once. This comparison asks whether the initial backward target contributes when everything else stays fixed. We predict fewer wins without it on the ten held-back programs.</p>
+<h2 id="one-change">One change</h2>
+<p>Keep the <a href="../rewind/motion.py">selected movement</a> exactly as chosen except for <code>shift</code>. Set that initial axial target displacement to <strong>0 mm</strong> instead of −34.25728 mm. Keep the six-command first phase, the camera estimate, the alignment and centering adjustments, all offsets, the grip and the subsequent forward drive. The tool can still move along the axis because of the correction about the tip, joint limits and the physics. This isolates a commanded target. It does not impose zero physical travel.</p>
+<p>Compile the modified setting into the <a href="../rewind/deploy.py">same sandbox program</a> as the <a href="#rewind/FORWARD.md">live verification</a>. Run from reset with normal public observations. Require matching actions, physical states and tip positions through the original warning. Keep the original deadline. Record the native outcome and count any controller error after the warning as a failure. A prefix discrepancy invalidates the comparison and must be investigated. Preserve every result. Do not select or modify any movement using this check.</p>
+<h2 id="fixed-comparisons">Fixed comparisons</h2>
+<ul>
+<li>Repeat the 40 development stalls once each with the modified setting. Count successes and both directions of changed outcome against the selected setting. This comparison reuses the data that motivated the question.</li>
+<li>On the original 64 assessment layouts for all 20 programs, execute the modified setting on <strong>every</strong> start with a qualifying warning, regardless of the ultimate outcome. A start without a warning retains its original outcome for both settings. Compute the difference in success as movement 22 minus the zero-shift version. Report counts, paired gains and losses, percentage points and paired 95% layout intervals separately for the ten held-back programs and the ten development programs. Use the same <a href="../rewind/scoring.py">layout bootstrap</a> as the registered assessment.</li>
+<li>As a check on what the robot actually did, report the median change in the evaluator's private tip coordinate along the opening axis over the first six commands after the warning for each setting. Positive means advance. If an episode ended earlier use its terminal position and disclose the count. Keep the diagnostic out of the controller.</li>
+</ul>
+<p>These results describe one setting on these starts. They add no independent layouts to the original study. They cannot establish that retreat is necessary in general. Account for the extra simulator work separately. The comparison uses no new language-model requests.</p>
 </template>
 <template data-page="references/README.md" data-title="" data-section="Literature">
 <h1 id="assignment-bibliography">Assignment bibliography</h1>

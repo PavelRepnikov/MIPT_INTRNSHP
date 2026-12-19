@@ -6,9 +6,19 @@
 
 The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes Python between attempts. During each attempt, the [isolated program](#worker-boundary) controls a Panda arm from color, depth and joint measurements. The [search loop](search/README.md) ranks the programs and chooses which ones to revise.
 
-The [code tour](docs/CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a peg repair takes over. You can inspect both examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
+The [code tour](docs/CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. You can inspect all three examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
 
-> **Latest experiment · [Where should a robot repair run?](guard/branch.pdf)**
+> **Latest experiment · [Can a stalled peg insertion recover?](rewind/rewind.pdf)**
+>
+> On ten held-back programs, **insertions rose from 3 to 64 in 640 attempts** on 64 fresh layouts. Seven of the ten programs improved. The robot used one camera warning to decide when to pull back, realign and advance again.
+>
+> We found the movement by trying 32 alternatives on each of 40 simulated stalls from ten other programs. A numerical search selected one setting inside a movement family we designed. It rescued 10 stalls. Across all alternatives, 16 stalls had a solution. We made no new model calls.
+>
+> When we [removed only the backward target](rewind/README.md#did-the-backward-target-matter), the routine still achieved 58 insertions on the held-back programs. The contribution of that one setting remains uncertain.
+>
+> [Watch the switch at command 44](rewind/index.html?case=2/319086487&move=22#examples), [inspect all 1,280 alternatives](rewind/index.html#branches), [read the results](rewind/README.md) or [run the chosen controller](rewind/REPRODUCTION.md#run-the-chosen-movement-on-a-robot-program).
+
+> **Previous experiment · [Where should a robot repair run?](guard/branch.pdf)**
 >
 > On [14 programs and 680 new layouts](guard/README.md), we restricted DeepSeek's perception edits to starts missing a default estimate of the opening. The restricted repairs cleared **701 errors**, kept all **843 insertions** with identical motion and added none. Equally funded unrestricted repairs scored **844 insertions** and left 122 errors. The one extra insertion [came on the last command](guard/index.html?study=main&slot=21&layout=456&round=1&arm=open#examples).
 >
@@ -96,6 +106,7 @@ In [30 numerical searches](experiments/NUMERIC.md#paired-results), geometry-guid
 
 | Development material | What it covers |
 |---|---|
+| [Recovery during insertion](rewind/README.md) | [Follow the camera warning](docs/CODE_TOUR.md#5-when-a-movement-takes-over), [change the progress deadline](rewind/index.html#patienceTest) or [verify the decision](rewind/REPRODUCTION.md) |
 | [Branch-restricted repair](guard/README.md) | [Follow a perception edit](guard/index.html#edits), compare the [five deployments](guard/RESULTS.md) or [verify the saved evidence](guard/REPRODUCTION.md) |
 | [Autonomous failure repair](recovery/README.md) | [Registered test](recovery/PROTOCOL.md), [results](recovery/RESULTS.md), [budgets](recovery/NOTES.md) and a [small local rehearsal](recovery/REPRODUCTION.md#try-the-repair-process-with-archived-responses) |
 | [Autonomous search dashboard](experiments/results/discovery/searches.html) | Open locally to inspect every proposal and the first eligible parent from each search. [Verify the journals offline](report/README.md#autonomous-discovery-journals). |

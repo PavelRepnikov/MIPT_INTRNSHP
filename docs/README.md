@@ -4,17 +4,21 @@
 
 DeepSeek writes a controller, the simulator runs it, and the search chooses what to try next. To see the loop in action, [step through two StackCube attempts](stackcube.html). At command 44, the edited program opens its fingers. The parent is still positioning the cube.
 
+In the [latest experiment](rewind/README.md), numerical search found one movement that helped other programs insert a peg. On fresh layouts they went from **3 to 64 insertions in 640 attempts**. [Watch the recovery](rewind/index.html#examples) or [compare two programs on the same layout](rewind/index.html#contrast).
+
 ## Understand the code
 
 1. **[Follow one edit from Python to motion](CODE_TOUR.md).** See what the robot observes, which function runs on each command and who decides whether the stack succeeded.
 2. **[Read the evaluator contract](PROJECT.md#evaluation-contract)** and the [worker boundary](PROJECT.md#worker-boundary). See what a generated program can access and how the evaluator treats failures.
 3. **[Trace a search](search/README.md).** Follow parent selection, feedback and ranking. The [repair rule](search/REPAIR.md) explains how the search chooses which function to change.
-4. **[Compare studies](RESULTS.md).** Separate the early tests, the registered study and the follow-up experiments. The [latest comparison](guard/RESULTS.md) asks when a perception repair should take over.
+4. **[Compare studies](RESULTS.md).** Separate the early tests, the registered study and the follow-up experiments. The [latest experiment](rewind/README.md) asks whether another movement can rescue a stalled insertion.
+5. **[Follow the camera warning](CODE_TOUR.md#5-when-a-movement-takes-over).** Watch the arm pull back at command 44 and finish the insertion at command 60. [Try a case where it misses](rewind/index.html?case=2/334221528&move=22#examples).
 
 ## Explore the experiments
 
 | Study | Findings | Interactive replay or analysis | Paper | Verification |
 |---|---|---|---|---|
+| Recovery during insertion | [Which stalls were recoverable](rewind/README.md) | [Compare 32 movements on 40 stalls](rewind/index.html#branches) | [PDF](rewind/rewind.pdf) | [Steps](rewind/REPRODUCTION.md) |
 | Branch-restricted repair | [When to apply a fix](guard/README.md) | [Compare guarded and unrestricted edits](guard/index.html) | [PDF](guard/branch.pdf) | [Steps](guard/REPRODUCTION.md) |
 | Autonomous failure repair | [Which errors cleared](recovery/README.md) | [Inspect edits and motions](recovery/index.html) | [PDF](recovery/repair.pdf) | [Steps](recovery/REPRODUCTION.md) |
 | Search allocation | [When to keep editing](quartet/README.md) | [Compare groups of four](quartet/index.html) | [PDF](quartet/quartets.pdf) | [Steps](quartet/REPRODUCTION.md) |

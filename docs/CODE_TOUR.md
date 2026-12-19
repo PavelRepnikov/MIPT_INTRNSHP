@@ -1,6 +1,6 @@
 # From a DeepSeek reply to a robot action
 
-[All documentation](README.md) · [Step through both StackCube clips together](stackcube.html)
+[All documentation](README.md) · [Step through both StackCube clips together](stackcube.html) · [Watch a stalled peg recover](rewind/index.html?case=2/319086487&move=22#examples)
 
 **DeepSeek writes Python between attempts. The Python program drives the arm during an attempt.** What evolves is the source code. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
 
@@ -92,7 +92,7 @@ The compact transcript stores a fingerprint in `request`, the reply in `generati
 
 The original study asks **which function should change?** [`rules.review`](../search/repair/rules.py) finds the earliest phase blamed on at least two layouts. If that phase is `place`, the geometry rule can redirect the edit to `grasp` when it predicts the fingers would obstruct insertion and another grip would clear the fixture. It takes at least two supporting layouts and a strict majority of placement failures. This changed [one decision in the main study](report/results/README.md). The StackCube example predates this rule.
 
-## 4. How the latest repair works
+## 4. When a perception repair takes over
 
 The [branch experiment](guard/README.md) asks **when should a replacement function run?** It starts with programs that can already insert the peg and sometimes raise an exception. Only `perceive` can change. The three motion functions keep their original bytes, though different values in `mem` can still change their actions.
 
@@ -113,6 +113,29 @@ The guard keeps the [original](guard/videos/0021-parent.py.txt). It overwrites t
 
 This explains why the project counts **faults, completed misses and native successes** separately. Focused cleared all 701 exceptions on the new panel. Every one became a completed miss. A [separate earlier edit](guard/case/README.md) did recover two insertions on its own panel.
 
+## 5. When a movement takes over
+
+The [rewind study](rewind/README.md) starts later in the attempt. The robot is already holding the peg. Its camera sees the opening. The arm is asking to move forward, yet the tip barely advances. Is there still a way to insert it?
+
+Open [program P02, scene 319086487](rewind/index.html?case=2/319086487&move=22#examples). Both recordings start at the warning. Try the wrist camera view, step forward six commands and then play to the end. You can also open the [original](rewind/videos/p02-319086487-original.mp4) and [selected movement](rewind/videos/p02-319086487-move22.mp4) separately.
+
+| Commands | What happens | Where to look |
+|---|---|---|
+| 1–38 | The [original program](rewind/programs/02.py.txt) grasps the peg and carries it to the opening. A separate observer checks the grip and tracks the tip. | [Public camera observer](../wrist/advance_signal.py) |
+| 39–43 | All five commands request at least 10 mm of forward motion. Across six frames the fitted tip advances at most **3.77 mm**. The first warning becomes available after command 43. | [Measurements](rewind/results/warnings.json) and [warning rule](../rewind/motion.py) |
+| 44–49 | The original keeps trying its placement routine. The replacement aims 34.3 mm back while correcting the tip's position and angle. | [Target and continuation](../rewind/motion.py) |
+| 50–60 | The replacement drives forward. It first gets closer than at the warning on command 53 and succeeds at 60. The original times out at 100. | [Matched distance plot](rewind/index.html?case=2/319086487&move=22#choice) |
+
+**Why does the plot say 97 mm when the tip is already at the opening?** The camera estimates distance from the entrance. The plot measures distance to a successful insertion deeper in the hole. Only the evaluator knows that second distance. Here it rises to 137 mm after six replacement commands. Rejecting that movement for losing ground would miss the insertion.
+
+**How did the system choose this movement?** [Development search](../rewind/run.py) replays each of 40 stalled histories, checks every command and simulator state through the warning, and then tries the same 32 alternatives. Two are simple comparisons. [Ranking](../rewind/scoring.py) picks one of the other 30 from the number of completed insertions. Move 22 won on 10 histories. Across all movements, 16 histories had a solution.
+
+**Does it rewind on a new layout?** No. The [compiler](../rewind/deploy.py) packages the original program, observer and selected movement into one robot program. Each command comes from the current observations and the program's history. A qualifying warning lets it switch once. The [one-pass check](rewind/FORWARD.md) compares that controller with the measured trajectories. DeepSeek supplied the earlier programs. The numerical search made this choice without another model call.
+
+On [ten programs that never supplied search examples](rewind/index.html#transfer), the fixed switch turned 61 timeouts into insertions. The three original wins had no warning, so the robot left them alone. Look at [the program totals](rewind/results/controllers.csv) to see why it matters which program brought the peg to the hole. P15 recovered on 18 of 19 warnings. P14 recovered on none of 21. [Compare them on the same layout](rewind/index.html#contrast) and select **+12 commands** to check contact between the wrist camera assembly and the fixture.
+
+Now [switch to the other P02 example](rewind/index.html?case=2/334221528&move=22#examples). Move 22 fails. Pick move 5 to see a success. This is why the study separates trying many movements on known failures from applying a single choice to new layouts.
+
 ## Where to go next
 
 * **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
@@ -124,6 +147,7 @@ This explains why the project counts **faults, completed misses and native succe
 ```bash
 uv run --locked --offline python -m pytest -q tests/test_search.py -k saved_search
 uv run --locked --offline python -I -S guard/review.py
+python3 -I -S rewind/check.py --tables --supplements
 ```
 
-The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. Neither repeats the physics. A local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
+The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. All three checks work without repeating the physics. A local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.

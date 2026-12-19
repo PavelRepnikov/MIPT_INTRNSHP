@@ -1,0 +1,328 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006858}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Can a Stalled Peg Insertion Recover?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Development study for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Can a Stalled Peg Insertion Recover?}
+\newcommand{\fn}[1]{\texttt{#1}}
+\newcommand{\mm}{\,\mathrm{mm}}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Can a Stalled Peg Insertion Recover?}
+\begin{center}
+\small Searching for one reusable movement in generated robot programs \quad $\cdot$ \quad MIPT development study \quad $\cdot$ \quad 19 December 2026
+\end{center}
+\vskip .14in
+]
+\raggedbottom
+\setcounter{dbltopnumber}{1}
+
+\begin{abstract}
+We tried 32 continuations on each of 40 simulated peg insertions that stalled near the opening. Each began from the same camera warning and kept the original time limit. Numerical search recovered \Rescued{} stalls across \Breadth{} programs. Straight motion and simple recentering recovered none. One movement that retreats while realigning, then advances, solved \ChosenHits{} stalls. On 64 fresh layouts, the switch raised insertions from \SeenBase{} to \SeenHits{} of 640 starts on the ten search programs and from \HeldBase{} to \HeldHits{} of 640 on ten held-back programs. Removing just the backward target still gave \HeldZeroWins{} held-back wins. The search chose parameters within a designed family.
+\end{abstract}
+
+\section{Introduction}
+
+Fixing a robot program can leave a physical failure intact. In our earlier experiment, restricting perception edits to one branch cleared 701 errors without turning any of those starts into an insertion. By the time the robot stalls, can another movement still succeed?
+
+Program P02 on layout 319086487 grasps the peg and pushes towards the opening. The wrist camera detects a stall after command 43. The program spends its last 57 commands without inserting the peg. From the same history, a movement that first increases the distance to success finishes at command 60.
+
+We measure \emph{opportunity} by trying every alternative on each failure. \emph{Selection} asks how many failures one movement rescues. \emph{Transfer} tests that choice on fresh starts. The deployed program must switch in one attempt, before it knows the original outcome.
+
+\section{Background}
+
+A separate evaluator can score each program proposed by a model \citep{funsearch}. Robot programs can combine generated decisions with calibrated perception and motion primitives \citep{policies}. ASPIRE uses execution evidence to discover and refine skills \citep{aspire}. Can numerical search provide a coding agent with examples of successful recoveries?
+
+We reuse programs and a camera monitor from our wrist study. Of 2,020 old program--layout pairs, 264 had an early warning with continuous tip fits. All timed out. We exclude these layouts and use no new model replies.
+
+\section{Method}
+\subsection{Task and information boundary}
+
+In ManiSkill3's \fn{PegInsertionSide-v1} \citep{maniskill}, a Panda inserts a peg into a horizontal opening with $3\mm$ clearance per side. We score native success after any of 100 commands at 20\,Hz. Partial progress earns no credit.
+
+The program sees two calibrated RGB-D views, joint positions and velocities. A sensor observer estimates the opening, checks that the peg moved with the hand after lift, and fits the tip in the wrist view. Private positions, simulator state, future commands and outcomes remain on the evaluator side.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.992\textwidth]{pipeline.pdf}
+\caption{The original outcome is available when collecting development failures. On fresh layouts the decision uses only observations through the warning. Switching can rescue a failure or disrupt a successful original.}
+\label{fig:design}
+\end{figure*}
+
+\subsection{When can the program switch?}
+
+The observer considers five consecutive commands starting near the mouth. The estimated tip must begin between $-10$ and $20\mm$ along the opening axis, with each transverse error within the estimated opening half-width plus $10\mm$. At least three commands must request $10\mm$ or more of advance along that axis. Measured advance is the maximum forward displacement from the starting reading. A warning requires at most $5\mm$ of advance.
+
+The monitor uses hand position if any of the six frames lacks a tip fit. Intervention requires a first warning with all six fits by command 80. An earlier fallback warning rules out later switches. Terminal events take precedence. Switching begins on the next command.
+
+\subsection{Sampling and replay}
+
+We required at least four qualifying timeouts in 20 old trials. Within each independent search group we removed duplicate sources, then drew one distinct program per group. Ten supplied failures, one was reserved and ten were held back. We took the first four qualifying timeouts per development program in an ordered stream of up to 128 new layouts each. All ten qualified in 111 starts total. The median time left was 41 commands.
+
+After reset we repeat the original actions, checking the layout, initial public input, commands and full physical state through the warning. The observer must reproduce the warning from this prefix. All 40 unchanged controls repeated the original timeout. All 1,280 alternatives changed the next command. Each stall had 32 distinct action histories.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.992\textwidth]{grid.pdf}
+\caption{\textbf{A.} Each program contributes four rows, ordered by layout seed. Green squares indicate insertion. The outline marks the selected column. The first two columns are the simple references. \textbf{B.} For uniformly chosen subsets of the numerical menu, the solid line counts the expected number of cases with at least one win. The dashed line counts the expected best single setting's wins. Each setting costs 40 simulator trials. This is a retrospective summary on the same stalls.}
+\label{fig:grid}
+\end{figure*}
+
+\subsection{Movement family and selection}
+
+The hand stays closed. A movement estimates transverse offset and peg direction in the opening frame. It rotates the gripper about the measured tip, corrects the lateral target and follows a tool pose with joint feedback. The first segment targets a signed axial shift for a limited time. The second repeatedly moves the target forward. A second fit, when requested and available, updates the transverse and angular targets at the transition. A missing fit preserves the original target.
+
+Move 0 advances with the current orientation. Move 1 adds a unit-gain correction to transverse and angular errors. Both use an $18\mm$ forward target increment and skip the first segment. Several settings differ from the numerical draws.
+
+The remaining 30 movements use two Latin hypercube samples of 15, one broad and one narrow. Both span 1--9 initial commands, signed target shifts from $-35$ to $15\mm$, and forward increments from 7 to $30\mm$. The narrower sample concentrates gains near one and reduces the allowed biases. The same menu is used on every stall.
+
+We rank numerical settings by total native wins, number of distinct programs with a win, fewer commands after the warning on winning trials, then smaller index. Neither the two references nor any private distance enters selection. The chosen index is committed before the assessment.
+
+\section{Experiments}
+\subsection{What counts as a new attempt?}
+
+The 1,280 alternatives share 40 histories from ten programs (Figure~\ref{fig:design}). We report counts at each level.
+
+Both groups face the same 64 new layouts. Every start counts. Each intervention gets one continuation per warning, even on an original success. Elsewhere all methods execute one identical trajectory. Each policy gets a single attempt per start.
+
+The paired change in points is $100(\text{gains}-\text{losses})/640$. We report paired 95\% percentile intervals from 10,000 resamples of the 64 layouts, keeping the ten programs together within each layout. These condition on the sampled programs and menu.
+
+\subsection{How many failures admitted a rescue?}
+
+At least one movement succeeded on \Rescued{} of 40 stalls across \Breadth{} programs (Figure~\ref{fig:grid}). All these wins came from numerical draws. Both reference movements scored zero on the 40 cases. The broad and narrow samples contributed \WideWins{} and \NarrowWins{} successes respectively, each out of 600 trials. A uniformly sampled numerical setting averaged \SingleRate\% success. Four programs had no successful branch. Success was often sparse, with only one or two winning choices on four of the recovered cases.
+
+Movement \Chosen{} won on \ChosenHits{} cases across \ChosenBreadth{} programs. It targets a \BackTarget\,mm retreat for \InitialTicks{} commands while adjusting alignment, then advances with a \Drive\,mm target increment. It uses no second fit. The runner-up, movement 17, solved nine cases. Omitting each program in turn and ranking on the other nine chose movement \Chosen{} in \OmissionSame{} folds. These fold-specific settings solved \OmissionWins{} of the 40 omitted cases. This exploratory calculation reuses the development data.
+
+\paragraph{What did extra trials buy?}
+For a stall with $w$ winning draws, a uniform subset of $k$ distinct draws misses all winners with probability $\binom{30-w}{k}/\binom{30}{k}$. We sum the complementary probabilities over stalls. To estimate the best single score, weight each ranked draw by its probability of ranking first in the subset. At $k=10$ (400 trials), we get \AnyTen{} recoverable stalls and \BestTen{} wins for one setting on average.
+
+\subsection{Why immediate progress can mislead}
+
+After scoring, we computed the true distance from the tip to the simulator's success region. Six commands after switching, \EarlyPenalty{} of \TotalHits{} successful branches were farther away than at the warning. This includes all \ChosenHits{} wins by the selected setting, with a median increase of \MedianIncrease\,mm. Its wins first improved upon the warning distance after ten commands and finished after \EarliestFinish{}--\LatestFinish{} commands. Its failures also initially moved away. A retreat alone does not predict success. The private distance is defined in Appendix~A.4.
+
+Figure~\ref{fig:paths} illustrates three different outcomes. On P02's first selected win, the gap grew from 97.4 to 137.3\,mm before insertion. On P01, the closest alternative, move 14, still missed by 7.23\,mm. On another P02 layout the selected movement stalled again, while move 5 finished at command 85. The six-command diagnostic was chosen after observing the selected movement's duration. It did not affect ranking.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.992\textwidth]{traces.pdf}
+\caption{Private distance to native success. The shaded region covers the first six replacement commands. Time zero is the final shared observation. A shows the first selected win, B the first miss and C the first selected miss rescued by another draw. Each trajectory ends at success or the original limit. The orange tip can be near the entrance and still have substantial insertion depth remaining.}
+\label{fig:paths}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Exploratory sensitivity to an early progress requirement. Of 1,200 numerical trials, keep those that beat their starting gap at least once within $k$ new commands. Wins count successful trials left. Cases count distinct stalls still admitting a rescue. Best gives the most wins left for a single setting.}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$k$ & Trials kept & Wins & Cases & Best\\
+\midrule
+\TimingRows
+\bottomrule
+\end{tabular}
+\label{tab:timing}
+\end{table}
+
+\paragraph{How long did a rescue take to show progress?}
+We retrospectively required the private gap to fall below its value at the warning at least once by a deadline (Table~\ref{tab:timing}). By command six, only 16 wins on seven stalls qualify. All 16 recoverable stalls retain a solution by command 13, and all 73 wins survive by command 14. We pruned no trial.
+
+\subsection{One choice on fresh layouts}
+
+The trigger fired on \SeenTriggers{} of 640 search-program starts and \HeldTriggers{} of 640 held-back starts. Table~\ref{tab:transfer} reports every outcome comparison with the original. Figure~\ref{fig:transfer} compares the selected move directly with the alternatives.
+
+\begin{table}[t]
+\centering
+\caption{Each row covers 640 unfiltered starts. Gains and losses compare the row with the original within its panel. The last column gives the change in percentage points.}
+\label{tab:transfer}
+\small\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Panel & Method & Wins & Gain & Loss & Change\\
+\midrule
+\PairedRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the search programs, switching gained \SeenGains{} wins and lost \SeenLosses{}. The increase was $\SeenChange$ percentage points (95\% interval $\SeenCI$). On held-back programs, \HeldGains{} gains and \HeldLosses{} losses gave a change of $\HeldChange$ points ($\HeldCI$). Seven of ten programs improved in each group.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.992\textwidth]{transfer.pdf}
+\caption{\textbf{A.} Selected movement minus the indicated comparator. Intervals use paired resampling by layout within each fixed panel. Gain and loss counts show changed outcomes in each direction. \textbf{B.} Change in insertions versus the original for each program on 64 layouts. Open circles show ties. Program 11 was the unused reserve.}
+\label{fig:transfer}
+\end{figure*}
+
+All 515 starts with a warning originally timed out. The switch retained every original win because none triggered. Five untriggered starts from P13 ended in a program error after command 48. We counted them as failures under all methods. Against recentering on held-back programs, move \Chosen{} gained 59 insertions and lost none ($+9.22$ points, $[+6.72,+12.03]$). On search programs it gained 74 and lost two ($+11.25$ points, $[+8.28,+14.38]$).
+
+\subsection{Can a program make the same switch live?}
+
+We compiled the selected logic into a single sandboxed controller. It sees a new frame before each action, compares five issued commands with six camera observations and can switch once. The original code and observer share the usual worker limits. The controller receives no layout ID, recorded actions or original outcome. Its only memory of the approach comes from its own observations and actions.
+
+We ran this controller on all 1,280 fresh starts. We also ran each development program and all 32 alternatives uninterrupted from reset. Comparing actions, state hashes and outcomes gave \RepeatDiff{} mismatches in 2,600 checks. We excluded only timings. Repeating the same starts verifies implementation and adds no independent cases.
+
+\subsection{Does the backward target contribute?}
+
+After inspecting development outcomes and before reading fresh results, we specified one supplemental comparison. We set the initial axial displacement of move \Chosen{} to zero, retaining the six-command first phase, alignment, biases and drive. We repeated all 555 alerted starts and kept the original outcomes elsewhere. All trials allowed six more commands. The tip could still move axially through rotation or contact.
+
+\begin{table}[t]
+\centering
+\caption{Removing the backward target. Z keeps all other settings of move \Chosen{} fixed. Gains and losses compare move \Chosen{} with Z. Travel gives median actual tip displacement in mm after six commands on alerted starts. Negative means backward. The rows cover 40 stalls and two groups of 640 starts.}
+\label{tab:retreat}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Wins} & \multicolumn{2}{c}{Change} & \multicolumn{2}{c}{Travel}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Panel & Z & \Chosen{} & Gain & Loss & Z & \Chosen{}\\
+\midrule
+\RetreatRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Relative to zero shift, the full movement changed success by $\SeenRetreat$ points on search programs ($\SeenRetreatCI$) and $\HeldRetreat$ on held-back programs ($\HeldRetreatCI$). Table~\ref{tab:retreat} separates the target from realized tip travel. On held-back warnings the median retreat fell from $37.7\mm$ to $0.7\mm$ when we removed the target. Both versions used the same layouts.
+
+\section{Discussion}
+
+On the ten held-back programs, insertions rose from 0.47\% to 10.00\%. P15 and P16 contributed 32 of the 61 extra wins. Three programs gained none despite 47 warnings between them. The grasp and the state at intervention varied (Appendix~\ref{sec:contacts}). The first alert identified only original failures here. That leaves the cost of interrupting a successful approach unresolved.
+
+The early distance result matters for feedback design. Rejecting trials whose gap had increased after six commands would have eliminated most successful branches. Both versions of move \Chosen{} won on 53 of the same held-back starts. Retreat helped on 11 and hurt on five. Both intervals for its contribution include zero. The contributions of the other adjustments remain open.
+\paragraph{What can the robot tell before switching?} We paired each win with every miss after a warning. On held-back programs, the tip extended farther ahead of the tool on the winning attempt in \HeldPooled\% of pairs. Within the same program this fell to \HeldWithin\%. The corresponding search-program values were \SeenPooled\% and \SeenWithin\%. Each start appears in many pairs. This exploratory pattern mixes differences in grasp, approach and layout. It cannot tell us whether to retreat on a particular attempt.
+\paragraph{Limitations.}
+We screened for frequent warnings. Most programs came from one search condition. We tested one task, one simulated robot and one numerical menu. Other movements or earlier grasp changes may recover more stalls. No physical robot was tested.
+
+\paragraph{What a coding agent could learn.}
+The public warning records can be paired with the successful and unsuccessful movements from the same observation history. A later agent could use these contrasts to propose a policy that chooses among movements from public evidence. Predicting which action works requires examples where the choice changes the outcome. A meaningful test would compare the learned policy with the fixed movement on new programs and fresh layouts, holding proposal and simulation budgets constant. That comparison remains open.
+
+\section{Conclusion}
+
+A search over continuations recovered \Rescued{} of 40 known failures. One chosen movement accounted for \ChosenHits{} of them. On ten held-back programs it converted 61 of 234 fresh warnings into insertions. The remaining 173 misses are a concrete target for the next search.
+
+\begin{thebibliography}{4}
+\small
+\bibitem[Liang et~al.(2023)]{policies}
+Liang, J., Huang, W., Xia, F., Xu, P., Hausman, K., Ichter, B., Florence, P., and Zeng, A.
+\href{https://arxiv.org/abs/2209.07753}{Code as Policies: Language Model Programs for Embodied Control}. ICRA, 2023.
+
+\bibitem[Lu et~al.(2026)]{aspire}
+Lu, R., Wu, Y., Kou, E., et~al.
+\href{https://arxiv.org/abs/2607.00272}{ASPIRE: Agentic /Skills Discovery for Robotics}. arXiv:2607.00272, 2026.
+
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{Mathematical discoveries from program search with large language models}. \emph{Nature}, 625, 2024.
+
+\bibitem[Tao et~al.(2024)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+\href{https://arxiv.org/abs/2410.00425}{Demonstrating GPU Parallelized Robot Simulation and Rendering for Generalizable Embodied AI with ManiSkill3}. arXiv:2410.00425, 2024.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\onecolumn
+\section{Programs, budgets and reproducibility}
+
+\begin{table}[h]
+\centering
+\caption{One program per search seed. The source condition and slot identify the original generated code. Development columns give starts screened, recoverable stalls and selected wins out of four. Each assessment covers 64 shared new layouts. The last two columns compare selected versus original outcomes on those same starts.}
+\label{tab:parents}
+\footnotesize\setlength{\tabcolsep}{4.1pt}
+\begin{tabular}{@{}lrcrrrrrrrrrrr@{}}
+\toprule
+\multicolumn{4}{c}{Program origin}& \multicolumn{3}{c}{Development}& \multicolumn{7}{c}{Unfiltered assessment}\\
+\cmidrule(lr){1-4}\cmidrule(lr){5-7}\cmidrule(lr){8-14}
+ID & Seed & Arm & Slot & Starts & Any & Chosen & Alerts & Orig. & Straight & Center & Chosen & Gain & Loss\\
+\midrule
+\ProgramRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{minipage}[t]{.484\textwidth}
+\small\setlength{\parskip}{3pt}
+\subsection{Execution accounting}
+The study used \TotalExec{} simulations, \TotalCommands{} commands and \TotalMin{} minutes of active collection. Transfer needed \ActualTransfer{} simulations for 5,120 assignments, with three extra runs on each of \AllWarnings{} warnings. We made no model requests.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Stage & Runs & Commands & Minutes\\
+\midrule
+\CostRows
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip
+
+The Intel i9-12900KF and RTX 3060 Ti were shared. The screen used six workers, search and transfer three each. Some checks overlapped. We exclude the last three rows, rehearsals and replays from study cost. Times cover complete runs. Interrupted checks logged at least 375 zero-shift trials and 200 contact replays.
+
+\subsection{Simulation and checks}
+
+We used Python 3.12.13, ManiSkill 3.0.1 and SAPIEN 3.0.3. CPU physics ran at 100\,Hz. The GPU rendered two $256\times256$ RGB-D views. Reset matching required identical physics, depth, joints and calibration. One reset needed the allowance of up to eight RGB channels differing by one before substitution of the stored frame. No trial was interrupted. The collector stopped after saving all assessment runs. Resuming took 7.1\,s. All 2,889 files retained their exact bytes.
+\end{minipage}\hfill
+\begin{minipage}[t]{.484\textwidth}
+\small\setlength{\parskip}{3pt}
+\subsection{Did replay change the answer?}
+
+We compiled the selected logic into the existing sandbox as an ordinary controller. It observes each frame, remembers the actions it issued and can switch once. The worker receives no actions from the journal. We repeated all 1,280 unfiltered assignments of this controller. A supplemental check repeated the complete 40-by-33 development grid in the same way. The checks found \RepeatDiff{} episode mismatches out of 2,600. Each digest includes commands, state hashes, milestones and outcome, omitting only timings.
+
+\subsection{Diagnostic distance}
+
+For the tip $(x,y,z)$ in the simulator's hole frame and half-width $r$, all in millimeters, we plot
+\[
+  \left\|\left((-15-x)_+,(|y|-r)_+,(|z|-r)_+\right)\right\|_2 ,
+\]
+where $u_+=\max(u,0)$. The camera's mouth frame has a different origin. The controller never receives this private metric.
+
+\subsection{Audit trail}
+
+All study files are under \fn{rewind/}. Commits \fn{21dc201}, \fn{f553977} and \fn{c5d8c91} fixed the design, stalls and selected move in that order. Commit \fn{4e1f7a0} specified the supplemental comparison. The checker \fn{check.py} recounts the registered evidence. See \fn{REPRODUCTION.md} for commands and \fn{index.html} for 1,280 alternative trajectories and 16 videos.
+\end{minipage}
+\clearpage
+\section{A closer look at two different approaches}
+\label{sec:contacts}
+
+We chose P14 and P15 after seeing the results. Both had warnings on 12 of the same layouts. Move \Chosen{} rescued P15 on 11 and P14 on none. Figure~\ref{fig:fixture} shows the first disagreement in the registered order. On layout 2124171405, P14 had 59 commands left and P15 had 27. The tip projected $88.3\mm$ ahead of P14's tool and $129.3\mm$ ahead of P15's.
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=.949\textwidth]{fixture.pdf}
+\caption{\textbf{A--B.} Both clocks start at the warning. P14 entered the opening ten commands later. At $+12$ its camera housing pressed against the fixture with 35.25\,N. P15 registered no housing force after the warning until $+15$, when the housing reached 116.41\,N and the peg satisfied the insertion test. \textbf{C.} Counts by program use every fresh warning. Sustained contact requires more than one newton in each of the final five samples.}
+\label{fig:fixture}
+\end{figure}
+
+\begin{table}[!h]
+\centering
+\caption{Housing force above 1\,N at any sample after switching or above each listed threshold for the final five samples. Peg and Both use the five-sample test at 1\,N. Projection measures how far the fitted tip extends ahead of the tool at the warning (median).}
+\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c}{Housing against fixture} & & &\\
+\cmidrule(lr){4-7}
+Group & Outcome & Trials & Any & $>0$\,N & $>1$\,N & $>10$\,N & Peg & Both & Projection (mm)\\
+\midrule
+\ContactRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\small\textbf{Measurement.}
+Across all 40 development cases and 515 fresh switches we verified actions, state hashes and outcomes. We sampled net force magnitude on the last physics step of each command, so brief contacts can be missed. These private measurements were unavailable to the robot. Replaying \ReplayCommands{} commands took \ReplayMinutes{} minutes.
+
+\textbf{Interpretation.}
+On the held-back programs, \HeldContact{} of 173 unsuccessful interventions ended with sustained camera contact. In ten of the eleven wins with contact above 1\,N, it first exceeded that threshold on the winning command. Success ends the episode immediately. A timeout allows the robot to keep pushing. This difference affects how long we can observe contact. A controlled change before pickup on new layouts could test whether grasp changes reduce contact and improve insertion.
+\end{document}

@@ -212,8 +212,15 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 
 ## Recovery during insertion
 
+- [Can another movement rescue a stalled peg?](rewind/README.md) · `rewind/README.md`
+- [What touches the fixture during the selected movement?](rewind/CONTACTS.md) · `rewind/CONTACTS.md`
 - [Can the robot switch in one uninterrupted run?](rewind/FORWARD.md) · `rewind/FORWARD.md`
 - [Can another movement rescue a stalled peg?](rewind/PLAN.md) · `rewind/PLAN.md`
+- [Reproduce the rewind experiment](rewind/REPRODUCTION.md) · `rewind/REPRODUCTION.md`
+- [Does the backward target contribute to the selected movement?](rewind/RETREAT.md) · `rewind/RETREAT.md`
+- [Can a stalled peg recover? · Rewind study](rewind/index.html) · `rewind/index.html`
+- [Can a Stalled Peg Insertion Recover?](rewind/rewind.pdf) · `rewind/rewind.pdf`
+- [Paper source](rewind/rewind.tex) · `rewind/rewind.tex`
 
 ## Literature
 

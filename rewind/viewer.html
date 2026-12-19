@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can a stalled peg recover? · Rewind study</title>
+<style>
+:root { color-scheme:light; --bg:#f4f4ef; --paper:#fff; --ink:#142e32; --dim:#496065;
+  --line:#cdd7d4; --pale:#eaf0ee; --teal:#086253; --mint:#daf0e3; --rust:#ad4521;
+  --shadow:#203a3e15; --select:#be4d24; --miss:#dae2df; --win:#0a7060; --onwin:#fff }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.53 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:.18em} a:hover{text-decoration-thickness:2px}
+:focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.08;letter-spacing:-.03em}
+h1{font-size:clamp(2.2rem,4.7vw,4.4rem);max-width:19ch;margin:.2em 0}
+h2{font-size:clamp(1.75rem,3vw,2.7rem);margin:.18em 0 .4em}
+h3{font-size:1.04rem} small,.minor,figcaption{font-size:.87rem;color:var(--dim)}
+p{max-width:77ch}strong{font-weight:680}
+body>header,main,footer{max-width:1224px;margin:auto;padding:0 clamp(16px,4.4vw,60px)}
+header nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:1.25rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav a,.label,.tag,.section-id{font-size:.75rem;font-weight:700;letter-spacing:.085em;text-transform:uppercase}
+nav a{text-decoration:none} nav a:hover{text-decoration:underline}
+.links{display:flex;flex-wrap:wrap;gap:1.4rem}
+.label,.section-id{color:var(--teal)}
+.tag{display:inline-flex;align-items:center;gap:9px}
+.tag:before{content:"";height:16px;width:25px;background:linear-gradient(to right,var(--teal) 0 42%,transparent 42% 54%,var(--teal) 54%);clip-path:polygon(0 50%,44% 0,44% 100%,0 50%,54% 50%,100% 0,100% 100%,54% 50%)}
+.intro,.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,40px);align-items:start}
+.intro{padding:clamp(28px,4.25vw,60px) 0;align-items:center}
+.intro>div>p{max-width:51ch}
+section{padding:clamp(28px,4.25vw,56px) 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+.figures{border-block:2px solid var(--ink)}
+.metric{display:grid;grid-template-columns:7.6rem 1fr;gap:1.1rem;align-items:center;padding:1rem 0;font-size:.95rem;line-height:1.38}
+.metric+.metric{border-top:1px solid var(--line)}
+.metric b{font:500 2.7rem/1 Georgia,serif;font-variant-numeric:tabular-nums;color:var(--teal);letter-spacing:-.04em}
+.metric small{font:500 1.15rem/1 system-ui;letter-spacing:0}
+.panel{padding:clamp(14px,2.3vw,26px);background:var(--paper);border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 8px var(--shadow)}
+.twovids{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:17px 0}
+.toolbar,.cliphead,.bar,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar{margin-top:20px;justify-content:space-between}
+.toolbar label,.selectlabel{display:flex;flex-direction:column;align-items:flex-start;color:var(--dim);font-size:.81rem;font-weight:620;gap:5px;max-width:100%}
+button,select{color:var(--ink);font:560 .9rem/1.2 system-ui;background:var(--paper);border:1px solid var(--line);border-radius:7px;min-height:40px;padding:.54rem .8rem;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--teal);background:var(--pale)}
+.primary{color:var(--paper);background:var(--teal);border-color:var(--teal)}
+.primary:hover{color:var(--ink)}
+button:disabled{opacity:.52}
+.cliphead{justify-content:space-between;min-height:42px}
+.cliphead select{min-height:36px;font-size:.87rem}
+.frame{overflow:hidden;background:#142427;aspect-ratio:3/2;margin:7px auto;border-radius:8px;position:relative}
+.frame video{display:block;width:100%;height:100%;object-fit:contain}
+.frame.zoom{aspect-ratio:1;max-width:390px}
+.frame.zoom video{position:absolute;bottom:0;right:0;width:300%;height:200%}
+.twovids figure{min-width:0}
+figcaption{display:flex;align-items:baseline;gap:4px;justify-content:space-between;flex-wrap:wrap}
+.bar{margin-top:12px}
+#clock{font-weight:640;font-size:.95rem}
+#play{min-width:6.7rem}
+#slider,#offset{width:100%;accent-color:var(--teal);position:relative;cursor:pointer;height:26px;margin:0}
+.forces{display:flex;flex-wrap:wrap;column-gap:18px;font-size:.88rem;margin-top:3px}
+.forces strong{font-weight:600}
+#matchedClock{font-weight:600}
+#matchPlay{min-width:6.7rem}
+.track{width:100%;position:relative;min-width:120px;padding:8px 0 2px}
+.track:before{content:"";position:absolute;left:var(--mark);top:6px;bottom:6px;border-left:2px dashed var(--rust)}
+.legend{margin-top:10px;font-size:.88rem;color:var(--dim);gap:8px 18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.note{padding:14px 16px;border-left:3px solid var(--teal);background:var(--pale);margin-top:16px;font-size:.94rem}
+.hit{color:var(--teal);font-weight:700}.loss{color:var(--rust);font-weight:650}
+#mapWrap{overflow:auto;max-height:590px;scrollbar-color:var(--dim) var(--pale);margin:14px 0}
+#matrix{display:grid;grid-template-columns:58px repeat(32,minmax(18px,1fr));gap:3px;min-width:738px;padding:0 5px 5px}
+#matrix span,#matrix button{min-width:0;font:560 .71rem/1 system-ui;text-align:center;padding:0;min-height:20px;border-radius:3px;display:grid;place-items:center}
+#matrix button{background:var(--miss);border:0;color:var(--ink);font-size:0}
+#matrix button.yes{background:var(--win);color:var(--onwin);font-size:13px;font-weight:bold}
+#matrix .hdr{position:sticky;top:0;background:var(--bg);height:30px;z-index:3;font-size:.8rem}
+#matrix .id{position:sticky;left:0;background:var(--bg);font-size:.75rem;z-index:2;text-align:left;justify-content:start;padding-left:4px}
+#matrix .id.hdr{z-index:4}
+#matrix .section{margin-top:5px;min-height:20px}
+#matrix .chosen{box-shadow:inset 0 0 0 1.5px var(--ink)}
+#matrix .cell:focus-visible, #matrix .cell:hover,#matrix .cell[aria-pressed=true]{outline:2px solid var(--rust);outline-offset:1px;z-index:1}
+#matrix .cell[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--paper)}
+#matrix .highlight{color:var(--paper);background:var(--teal)}
+.legend i{display:inline-block;width:15px;height:15px;background:var(--miss);border-radius:2px}
+.legend .success{background:var(--win)}
+.legend .black{border:2px solid var(--ink)}
+.legend .ring{border:2px solid var(--rust)}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 0}
+.picks select{width:100%}
+#profile{margin-top:10px}
+#patience{width:100%;margin:12px 0 0;accent-color:var(--teal);cursor:pointer}
+.timeCheck{padding-top:26px;margin-top:26px;border-top:1px solid var(--line);align-items:center}
+.timeCheck h3{margin-bottom:6px}
+.timeCheck strong{color:var(--teal)}
+.timeCheck label{font-size:.92rem;font-weight:650}
+#survivors{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:12px 0}
+#survivors span{background:var(--miss);height:22px;border-radius:4px}
+#survivors .kept{background:var(--win)}
+#caseText{margin-top:12px}
+#gap{width:100%;display:block;overflow:visible}
+#gap text{fill:var(--dim);font-family:system-ui}
+#gap .grid{stroke:var(--line)}
+#gap path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#gap .ref{stroke:var(--dim);stroke-dasharray:6 5}
+#gap .alt{stroke:var(--teal)}
+#gap .zero{stroke:var(--rust);stroke-dasharray:8 4 2 4}
+#zeroChoice{margin-top:14px;font-size:.92rem}
+#zeroChoice label{display:flex;align-items:center;font-weight:650;gap:7px;cursor:pointer}
+#showZero{width:18px;height:18px;accent-color:var(--teal);flex-shrink:0}
+#zeroDetail{margin:4px 0 0 3px}
+#gap .t{stroke:var(--rust);stroke-dasharray:4 4}
+#gap .tlabel{fill:var(--rust)}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:650;font-size:.94rem;color:var(--teal)}
+dl{display:grid;grid-template-columns:1fr auto;gap:.35rem 1.1rem;font-size:.9rem}
+dd{margin:0;text-align:right}
+tr.highlight{background:var(--mint);color:var(--teal);font-weight:680}
+table{width:100%;border-collapse:collapse;font-size:.9rem;white-space:nowrap;margin-top:8px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:.56rem .45rem}
+th{font-size:.79rem;color:var(--dim)}
+th:first-child,td:first-child{text-align:left}
+tbody th{font-weight:550;font-size:inherit;color:inherit}
+.scroll{overflow:auto}
+.two>*,.intro>*{min-width:0}
+.data .two{margin:24px 0 18px;gap:16px}
+#panels h3{margin-bottom:4px}
+#projection table{white-space:normal}
+#projection .ratio{color:var(--dim);margin-inline-end:.65rem;display:inline-block}
+.evidence{display:flex;gap:8px 22px;flex-wrap:wrap;font-size:.93rem;margin:10px 0 20px}
+footer{padding-bottom:32px}
+@media(min-width:861px){#examples{scroll-margin-top:0}.story{grid-template-columns:1.04fr 1fr}#gapBlock{padding-top:10px}}
+@media(max-width:860px){.intro,.two{grid-template-columns:1fr}.intro{gap:26px}.data .two{gap:16px}.metric{padding:10px 0}.twovids{gap:12px}.cliphead{min-height:45px}.links{gap:14px}}
+@media(max-width:620px){
+  header nav{padding:.95rem 0}.links{width:100%;justify-content:space-between}
+  .tag,.label,.section-id,nav a{font-size:.69rem}
+  .metric{grid-template-columns:6.1rem 1fr;gap:12px;font-size:.91rem}
+  .metric b{font-size:2.3rem}
+  .twovids{grid-template-columns:1fr;gap:7px}
+  .twovids figure .frame{max-height:38vh;margin:4px auto}
+  .twovids figure .frame.zoom{max-width:38vh}
+  .cliphead{min-height:35px;font-size:.9rem}
+  .cliphead select{font-size:.8rem}
+  .toolbar{gap:10px}.toolbar label{width:100%}
+  button,select{font-size:.86rem;padding:.45rem .6rem}
+  .picks{grid-template-columns:1fr;gap:7px}
+  #clock{flex-basis:100%}.bar{gap:8px}.panel{padding:13px}
+  small,.minor,figcaption{font-size:.81rem}
+  #mapWrap{max-height:328px}th,td{font-size:.8rem;padding:.5rem .3rem}
+  #projection table{table-layout:fixed}
+  #projection th:first-child{width:26%}
+  #projection .ratio{display:block;font-size:.73rem;margin:0}
+  #transfer details th:first-child,#retreat th:first-child,#contrast details:not(#projection) th:first-child{
+    position:sticky;left:0;white-space:normal;min-width:5.7rem;max-width:6.5rem;
+    background:var(--bg);box-shadow:1px 0 var(--line);z-index:1
+  }
+}
+@media(max-width:368px){
+  #panels :is(th,td){font-size:.765rem;padding-inline:.18rem}
+  #projection :is(th,td){padding-inline:.15rem}
+}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--bg:#102022;--paper:#162a2d;--ink:#f3f5ef;--dim:#b3cbc9;--line:#3a5254;--pale:#1c3335;--teal:#7eddbd;--mint:#153e37;--rust:#ffab83;--miss:#32484b;--win:#58c99f;--onwin:#062723}
+}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="Study sections">
+  <span class="tag">Peg insertion &nbsp;/&nbsp; Rewind study</span>
+  <div class="links"><a href="#examples">Replay</a><a href="#branches">Stalls</a><a href="#transfer">Transfer</a><a href="#contrast">Contact</a><a href="#files">Files</a></div>
+</nav>
+<div class="intro">
+  <div>
+    <div class="label">ManiSkill · 100 commands · 19 Dec 2026</div>
+    <h1>Can a stalled peg recover?</h1>
+    <p>Ten robot programs got stuck near the opening. We replayed each attempt up to the camera warning, then tried 32 different movements with the time left. On new layouts the robot could use just one.</p>
+  </div>
+  <div class="figures" id="facts"></div>
+</div>
+</header>
+<main>
+<noscript>Open this file with JavaScript enabled, or read the <a href="rewind.pdf">paper</a> and <a href="results/summary.json">results</a>.</noscript>
+<section id="examples" aria-labelledby="exampleHeading">
+  <div class="section-id">01 &nbsp; / &nbsp; Matched replay</div>
+  <h2 id="exampleHeading">Watch the moment of choice</h2>
+  <p>Both recordings start from the same layout. Every command and physical state matches through the warning. The next command is the earliest opportunity to change the outcome.</p>
+  <div class="toolbar">
+    <label>Recorded stall <select id="example"></select></label>
+    <label>Camera <select id="camera"><option value="all">Overview + both cameras</option><option value="wrist">Wrist camera</option></select></label>
+    <a id="openGap" href="#choice">Inspect the distance plot ↓</a>
+  </div>
+  <div class="twovids">
+    <figure>
+      <div class="cliphead"><strong>Original program</strong><span id="origResult"></span></div>
+      <div class="frame"><video id="original" aria-label="Original attempt" preload="auto" muted playsinline></video></div>
+      <figcaption><span id="origClock"></span><a id="origFile">Open MP4</a></figcaption>
+    </figure>
+    <figure>
+      <div class="cliphead"><select aria-label="Compare a recorded movement" id="variant"></select><span id="altResult"></span></div>
+      <div class="frame"><video id="alternative" aria-label="Recovery attempt" preload="auto" muted playsinline></video></div>
+      <figcaption><span id="altClock"></span><a id="altFile">Open MP4</a></figcaption>
+    </figure>
+  </div>
+  <div class="bar">
+    <button id="play" class="primary">Play ½×</button>
+    <button id="prev" aria-label="Previous command">−1</button>
+    <button id="next" aria-label="Next command">+1</button>
+    <button id="warn">Warning</button>
+    <button id="start">Reset</button>
+    <output id="clock" for="slider"></output>
+  </div>
+  <div class="track"><input type="range" min="0" max="100" step="1" value="0" aria-label="Replay command" id="slider"></div>
+  <p class="minor" id="exampleNote"></p>
+  <div class="note" id="observation"></div>
+  <p id="videoError" class="note" role="alert" hidden>Open the linked MP4s in a video player. Keep the videos directory beside this page for local playback.</p>
+</section>
+<section id="branches" aria-labelledby="branchHeading">
+  <div class="section-id">02 &nbsp; / &nbsp; Development search</div>
+  <h2 id="branchHeading">Compare every recorded alternative</h2>
+  <p id="rescueStory"></p>
+  <div class="legend">
+    <span><i class="success"></i> Inserted</span><span><i></i> Missed</span><span><i class="black"></i> Selected for transfer</span><span><i class="ring"></i> Inspecting</span>
+  </div>
+  <div id="mapWrap">
+    <div id="matrix" role="group" aria-label="40 stalls by 32 movement choices. Use arrow keys to select a cell."></div>
+  </div>
+  <p class="minor">A row is one stall. P01 · 1 means program 1, first layout by seed. Select a square or use the arrow keys to move. Columns 0 and 1 are references, 2–16 are broad draws, and 17–31 are narrow draws.</p>
+  <div class="picks" id="choice" style="scroll-margin-top:22px">
+    <label class="selectlabel">Program and layout <select id="stall"></select></label>
+    <label class="selectlabel">Movement <select id="move"></select></label>
+  </div>
+  <div class="two story panel" style="margin-top:16px">
+    <div>
+      <h3 id="caseName"></h3>
+      <p id="caseText" aria-live="polite"></p>
+      <p id="profile" class="minor"></p>
+      <p class="note" id="early"></p>
+      <details>
+        <summary>Why did the camera flag a stall?</summary>
+        <p id="signal" class="minor"></p>
+        <table>
+          <thead><tr><th>Command</th><th>Request (mm)</th><th>Tip (mm)</th></tr></thead>
+          <tbody id="window"></tbody>
+        </table>
+        <p class="minor">The request is the target increment along the opening axis. The fitted tip position is relative to the front face. The simulator checks insertion deeper inside the hole.</p>
+        <a id="source">Inspect the original Python program</a>
+      </details>
+      <details>
+        <summary>Motion settings and winning moves</summary>
+        <dl id="spec"></dl>
+        <p class="minor" id="winners"></p>
+      </details>
+      <div class="bar">
+        <button id="selected">Inspect chosen move</button>
+        <button id="first">First success</button>
+        <a id="watchCase" href="#examples">Watch this pair ↑</a>
+      </div>
+    </div>
+    <div id="gapBlock">
+      <h3>Distance to a successful insertion</h3>
+      <div class="legend"><span>┄ Original</span><span class="hit">━ Alternative</span><span class="loss">⁞ Warning</span></div>
+      <svg id="gap" role="img" aria-label="Gap to native success by command"></svg>
+      <p class="minor">This zoom starts five commands before the warning. Zero means the simulator accepted the insertion. The robot never sees this distance.</p>
+      <div id="zeroChoice" hidden>
+        <label><input id="showZero" type="checkbox"> Show move 22 with the backward target removed</label>
+        <p id="zeroDetail" class="minor" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <div class="two timeCheck" id="patienceTest">
+    <div>
+      <h3>What if we required progress sooner?</h3>
+      <p>Imagine discarding every movement that never got closer to insertion within the first few commands. Move the deadline to see which successful trials would survive.</p>
+      <p class="minor" style="margin-top:8px">Exploratory calculation on the 1,200 numerical trials. It uses private distances after scoring. All recorded attempts ran to completion.</p>
+    </div>
+    <div>
+      <label for="patience">Require a smaller gap by command <output id="waitFor" for="patience">6</output> after the warning</label>
+      <input type="range" id="patience" min="1" max="20" value="6" step="1">
+      <div id="survivors" aria-hidden="true"></div>
+      <p class="minor" aria-live="polite" id="cutoff"></p>
+    </div>
+  </div>
+</section>
+<section id="transfer" class="data" aria-labelledby="transferHeading">
+  <div class="section-id">03 &nbsp; / &nbsp; Independent assessment</div>
+  <h2 id="transferHeading">One choice on fresh layouts</h2>
+  <p id="transferStory"></p>
+  <div class="two" id="panels"></div>
+  <p class="minor">Gains and losses compare each row with the original on the same starts. Intervals resample the 64 shared layouts 10,000 times, holding the programs fixed. Both groups came from searches with recurrent stalls. These estimates apply to the programs tested here.</p>
+  <div class="note" id="forward"></div>
+  <p class="minor" id="directNote" style="margin-top:10px"></p>
+  <p class="minor" style="margin-top:10px">Seven programs in each group improved. All 11 original successes occurred without a warning. Five errors in P13 also occurred without a warning and count as failures in every comparison. <a href="#retreat">See what happened when we removed the backward target ↓</a></p>
+  <details>
+    <summary>All 20 programs and their individual results</summary>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Program</th><th>Group</th><th>Warnings</th><th>Original</th><th>Straight</th><th>Recenter</th><th>Selected</th><th>Gains</th><th>Losses</th></tr></thead>
+        <tbody id="controllers"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<section id="retreat" aria-labelledby="retreatHeading">
+  <div class="section-id">04 &nbsp; / &nbsp; Supplemental check</div>
+  <h2 id="retreatHeading">Did pulling back help?</h2>
+  <p>We changed just one number. For the first six commands, the target displacement along the opening went from −34.3 mm to 0 mm. The alignment, timing, forward drive and camera measurements at the switch stayed the same.</p>
+  <p><strong>The 0 mm version still won 58 times on the held-back programs.</strong> Pulling back gained 11 wins and lost five. Both intervals on fresh layouts include zero, so the average benefit of the backward target remains uncertain.</p>
+  <div class="scroll">
+    <table><thead><tr><th>Programs</th><th>Starts</th><th>0 mm</th><th>Move 22</th><th>Gains</th><th>Losses</th><th>Change</th><th>95% interval</th></tr></thead><tbody id="isolated"></tbody></table>
+  </div>
+  <p class="minor" style="margin-top:10px">Each row compares move 22 with the 0 mm version on identical starts. Changes are in percentage points. The known failures motivated this check. We specified it before reading the results for the two groups of 640. These are the same layouts as above.</p>
+  <p class="note" id="axial"></p>
+  <div class="bar"><a href="#choice" id="overlay">Compare both trajectories on the selected stall ↑</a></div>
+</section>
+<section id="contrast" aria-labelledby="contrastTitle">
+  <div class="section-id">05 &nbsp; / &nbsp; Exploratory replay</div>
+  <h2 id="contrastTitle">Same layout, different holds</h2>
+  <p>Two held-back programs brought the same peg to the same opening on layout 2124171405. Both switched to move 22. We aligned the two videos at their warnings, 32 commands apart. Watch the camera housing on P14 as the robot pushes forward again.</p>
+  <div class="toolbar">
+    <span id="overhang"></span>
+    <label>Camera <select id="sharedCamera"><option value="all">Overview + both cameras</option><option value="wrist">Wrist camera</option></select></label>
+  </div>
+  <div class="twovids">
+    <figure>
+      <div class="cliphead"><a href="programs/14.py.txt">P14 · warning at 41</a><span class="loss">Timeout at 100</span></div>
+      <div class="frame"><video id="film14" aria-label="Program 14 on the shared layout" preload="auto" muted playsinline src="contacts/p14.mp4"></video></div>
+      <figcaption><span id="at14"></span><a href="contacts/p14.mp4">Open MP4</a></figcaption>
+      <div class="forces" id="force14"></div>
+    </figure>
+    <figure>
+      <div class="cliphead"><a href="programs/15.py.txt">P15 · warning at 73</a><span class="hit">Inserted at 88</span></div>
+      <div class="frame"><video id="film15" aria-label="Program 15 on the shared layout" preload="auto" muted playsinline src="contacts/p15.mp4"></video></div>
+      <figcaption><span id="at15"></span><a href="contacts/p15.mp4">Open MP4</a></figcaption>
+      <div class="forces" id="force15"></div>
+    </figure>
+  </div>
+  <div class="bar">
+    <button class="primary" id="matchPlay">Play at ½×</button>
+    <button id="matchStart">Start</button>
+    <button id="matchWarn">Warning</button>
+    <button id="matchTouch">+12 commands</button>
+    <button id="matchEnd">+15 commands</button>
+    <label for="offset" id="matchedClock"></label>
+  </div>
+  <div class="track" id="matchTrack"><input type="range" id="offset" value="0" min="-73" max="59" step="1" aria-label="Commands since each program's warning"></div>
+  <p class="minor">Forces on the fixture are in newtons (N), sampled after each command. The dashed mark is the warning. A video waits at reset or at its final frame when the other program has more commands. The simulator supplied these measurements only during replay.</p>
+  <p class="note" id="forceNote"></p>
+  <details>
+    <summary>How often did the camera housing press against the fixture?</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Move 22</th><th>Outcome</th><th>Trials</th><th>Any sample</th><th>Last five</th><th>Peg also</th></tr></thead>
+      <tbody id="contactRows"></tbody>
+    </table></div>
+    <p class="minor">We counted forces above 1 N after the switch. “Last five” requires that reading at all five final commands. “Peg also” counts cases meeting that condition for both the camera housing and the peg. Short contacts can fall between samples. Continuing to push can itself sustain contact.</p>
+    <p class="minor">We selected this contrast after seeing the results. P14 and P15 both triggered on 12 of the same layouts. Move 22 worked on 11 of those for P15 and none for P14. This is the first shared layout in the recorded order where outcomes differed.</p>
+  </details>
+  <details id="projection">
+    <summary>Could the robot use the length of peg sticking out?</summary>
+    <p>At the warning, the robot can estimate how far the tip extends ahead of the tool. We paired each recovery with every miss in its group. How often did the tip extend farther on the successful attempt?</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Fresh warnings</th><th>All win–miss pairs</th><th>Same program only</th></tr></thead>
+      <tbody id="projectionRows"></tbody>
+    </table></div>
+    <p class="minor">The apparent advantage shrinks when we hold the program fixed. The same attempt appears in many pairs. We studied this after seeing the results. No threshold was chosen.</p>
+    <p class="minor" id="projectionChoice"></p>
+  </details>
+</section>
+<section id="files">
+  <div class="section-id">06 &nbsp; / &nbsp; Evidence</div>
+  <h2>Read or check the result</h2>
+  <p>All data on this page is local. The robot sees calibrated cameras, joint readings and its own actions. Simulator coordinates enter only the later checks and plots.</p>
+  <div class="evidence">
+    <a href="rewind.pdf">Paper (PDF)</a>
+    <a href="results/summary.json">Results</a>
+    <a href="results/sources.csv">Program origins</a>
+    <a href="results/cases.csv">40 stalls</a>
+    <a href="results/movements.csv">32 settings</a>
+    <a href="results/opportunities.csv">Success by draw count</a>
+    <a href="results/warnings.json">Camera measurements</a>
+    <a href="results/leave_one_out.csv">Omit one program</a>
+    <a href="results/distance_checks.csv">Early distance checks</a>
+    <a href="results/patience.csv">Time to improvement</a>
+    <a href="results/controllers.csv">Program totals</a>
+    <a href="results/paired.csv">Paired outcomes</a>
+    <a href="retreat/paired.csv">Retreat comparison</a>
+    <a href="contacts/trials.csv">Recorded contacts</a>
+  </div>
+  <h3>Execution records and decisions</h3>
+  <div class="evidence">
+    <a href="results/screen.csv">Screen</a>
+    <a href="results/search.csv">Search</a>
+    <a href="results/assessment.csv">Transfer</a>
+    <a href="registration.json">Registration</a>
+    <a href="cases.json">Screen receipt</a>
+    <a href="selection.json">Choice receipt</a>
+    <a href="assessment.json">Assessment receipt</a>
+    <a href="direct.json">One-pass search check</a>
+    <a href="forward.json">One-pass check</a>
+    <a href="retreat/summary.json">Retreat check</a>
+    <a href="contacts/index.json">Contact replay</a>
+    <a href="videos/index.json">Video index</a>
+  </div>
+</section>
+</main>
+<footer class="minor">MIPT development study &nbsp; · &nbsp; PegInsertionSide-v1 &nbsp; · &nbsp; Physics simulation &nbsp; · &nbsp; No new model requests</footer>
+<script id="data" type="application/json">__EVIDENCE_JSON__</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id);
+const {stats,cases,moves,controllers,forward,direct,videos,patience,retreat,contacts,projection}=JSON.parse(get("data").textContent);
+const S=stats.search, T=stats.transfer, chosen=S.selected;
+const pid=p=>"P"+String(p).padStart(2,"0");
+const label=c=>pid(c.parent)+" · "+c.number;
+const number=n=>n.toLocaleString("en-US");
+const titleFor=m=>m===-1?"Original":m===0?"0 · Straight":m===1?"1 · Recenter":m+" · "+(m===chosen?"Selected":m<=16?"Broad":"Narrow");
+const delta=(x,d=1)=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(d);
+const sig=x=>delta(x,2);
+const pp=pair=>sig(pair.delta_pp)+" pp";
+function range(pair){return pair.layout_interval_pp.map(x=>sig(x)).join(" to ")}
+put("isolated",[["development","Known failures"],["seen","Search programs"],["new","Held-back programs"]].map(([key,title])=>{
+  const a=retreat[key], interval=a.layout_interval_pp?range(a):"—";
+  return `<tr><th>${title}</th><td>${a.starts}</td><td>${a.zero_wins}</td><td>${a.wins}</td><td>${a.gains}</td><td>${a.losses}</td><td>${pp(a)}</td><td>${interval}</td></tr>`;
+}).join(""));
+const held=retreat.new;
+put("axial",`<strong>How far did the peg actually move?</strong> On ${held.warnings} warnings among the held-back programs, the median tip displacement after six commands was ${delta(held.selected_median_axial_mm)} mm with move 22 and ${delta(held.zero_shift_median_axial_mm)} mm with the 0 mm target. A negative value means the tip moved backward.`);
+function put(id,html){get(id).innerHTML=html}
+function option(target,title,val){get(target).add(new Option(title,String(val)))}
+function metric(a,b,text){
+  return `<div class="metric"><b>${a}<small> / ${b}</small></b><span>${text}</span></div>`
+}
+function panel(group,heading){
+  const g=T[group], compare=g.vs_center;
+  let rows=`<tr><th>Original</th><td>${g.original}</td><td>—</td><td>—</td><td>—</td></tr>`;
+  for(const [key,name] of [["straight","Straight"],["center","Recenter"],["selected","Move "+chosen]]){
+    const row=g[key];
+    rows+=`<tr class="${key==="selected"?"highlight":""}"><th>${name}</th><td>${row.wins}</td><td>${row.gains}</td><td>${row.losses}</td><td>${pp(row)}</td></tr>`
+  }
+  return `<article class="panel"><h3>${heading}</h3>
+    <p class="minor">${g.triggers} warnings across 640 starts</p>
+    <div class="scroll"><table><thead><tr><th>Method</th><th>Wins</th><th>Gains</th><th>Losses</th><th>Change</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="minor" style="margin-top:12px">Move ${chosen} versus original &nbsp; <strong>${pp(g.selected)}</strong> (95% interval ${range(g.selected)} pp).</p>
+    <p class="minor" style="margin-top:5px">Move ${chosen} versus recentering &nbsp; <strong>${pp(compare)}</strong> (${range(compare)} pp).</p></article>`
+}
+put("facts",metric(S.rescued,40,"stalls recovered when we could try <strong>all 32 movements</strong> on each known failure.")+
+  metric(S.selected_move.wins,40,`stalls recovered by <strong>move ${chosen}</strong>, the one numerical choice carried forward.`)+
+  metric(T.new.selected.wins,640,`insertions in <strong>other programs</strong> on fresh layouts. They made ${T.new.original} before the switch was available.`));
+put("rescueStory",`Of ${stats.screen.scenes} fresh starts, 40 met the stall rule and timed out. The 30 numerical draws recovered <strong>${S.numerical} of 40</strong> at least once. ${S.beyond_references} of those stalls defeated both simpler movements. A single uniform draw would have averaged ${(100*S.single_uniform_numerical).toFixed(1)}% success on these same stalls.`);
+put("transferStory",`We fixed move ${chosen} before running 64 new layouts. Every program tried every layout, including easy starts and original successes. When the warning stayed silent, all methods followed the original. Each result below counts wins out of <strong>640 starts</strong>. Changes are in percentage points (pp).`);
+put("panels",panel("seen","10 programs used in search")+panel("new","10 programs held back"));
+put("controllers",controllers.map(r=>`<tr><th>${pid(r.parent)}</th><td>${r.group==="seen"?"Search":"Held back"}</td>${["warnings","original","straight","center","selected","gains","losses"].map(k=>"<td>"+r[k]+"</td>").join("")}</tr>`).join(""));
+put("forward",`<strong>One uninterrupted run.</strong> The full controller used its own camera history to decide when to switch. Across ${number(forward.executions)} checks, ${number(forward.executions-forward.mismatches.length)} matched the comparison command for command, including all simulator states. These repeats add no new layouts.`);
+if(direct)get("directNote").textContent=`A separate one-pass check also reproduced ${number(direct.executions-direct.mismatches.length)} of ${number(direct.executions)} complete development trajectories, including unchanged originals.`;
+function progress(){
+  const row=patience[+get("patience").value-1];
+  get("waitFor").value=row.commands;
+  put("survivors",Array.from({length:S.numerical},(_,i)=>`<span class="${i<row.cases_retaining_win?"kept":""}"></span>`).join(""));
+  put("cutoff",`<strong>${row.cases_retaining_win} of ${S.numerical} recoverable stalls</strong> still have a successful option. The rule keeps ${row.wins_kept} of the ${row.wins_kept+row.wins_lost} successful trials. One setting can recover at most ${row.best_single_count} stalls under this rule.`);
+}
+get("patience").oninput=progress;progress();
+
+// Make each cell addressable while keeping a single keyboard stop in the grid.
+const grid=get("matrix"), cells=[], header=[], ids=[];
+function span(text,cls){
+  const node=document.createElement("span");
+  node.className=cls; node.textContent=text; grid.append(node); return node;
+}
+span("Move →","hdr id");
+moves.forEach((m,i)=>{
+  header.push(span(i,"hdr"+(i===chosen?" chosen":"")));
+  option("move",titleFor(i)+" · "+m.wins+"/40",i);
+});
+let ci=0, mi=chosen;
+cases.forEach((c,i)=>{
+  const top=i>0&&c.number===1?" section":"";
+  option("stall",label(c)+"  /  scene "+c.scene,i);
+  ids.push(span(label(c),"id"+top));
+  const row=[];
+  for(let m=0;m<32;m++){
+    const b=document.createElement("button"), won=c.winners.includes(m);
+    b.className="cell"+top+(m===chosen?" chosen":"")+(won?" yes":"");
+    b.title=`${label(c)} • move ${m} • ${won?"inserted":"missed"}`;
+    b.setAttribute("aria-label",b.title);
+    b.setAttribute("aria-pressed","false");
+    b.textContent=won?"✓":"–"; b.tabIndex=-1;
+    b.onclick=()=>inspect(i,m);
+    b.onkeydown=e=>{
+      const delta={ArrowDown:[1,0],ArrowUp:[-1,0],ArrowRight:[0,1],ArrowLeft:[0,-1]}[e.key];
+      if(!delta)return;
+      e.preventDefault();
+      const p=Math.max(0,Math.min(39,i+delta[0])), j=Math.max(0,Math.min(31,m+delta[1]));
+      inspect(p,j);
+      cells[p][j].focus({preventScroll:true});
+    };
+    row.push(b); grid.append(b)
+  }
+  cells.push(row)
+});
+function revealCell(cell){
+  const wrap=get("mapWrap"), box=wrap.getBoundingClientRect(), pos=cell.getBoundingClientRect();
+  if(pos.left<box.left+68)wrap.scrollLeft+=pos.left-box.left-68;
+  if(pos.right>box.right-12)wrap.scrollLeft+=pos.right-box.right+12;
+  if(pos.top<box.top+40)wrap.scrollTop+=pos.top-box.top-40;
+  if(pos.bottom>box.bottom-18)wrap.scrollTop+=pos.bottom-box.bottom+18
+}
+const mm=value=>value===0?"0":value<0.01?"<0.01":value.toFixed(2);
+const measure=(r)=>r.outcome==="success"?"inserted at "+r.steps:"closest gap "+mm(r.nearest_mm)+" mm at "+r.closest_step;
+function chart(c,m){
+  const cut=c.trigger, a=c.gap.suffixes[-1], b=c.gap.suffixes[m], t0=cut-5;
+  const showZero=m===chosen&&get("showZero").checked;
+  const z=showZero?c.zero.suffix:[];
+  get("zeroChoice").hidden=m!==chosen;
+  const end=showZero?(c.zero.win?"inserted at "+c.zero.steps:"missed at "+c.zero.steps):"";
+  put("zeroDetail",showZero?`<span class="loss">┄ · ┄ 0 mm target</span> &nbsp; ${end}. Over the first six commands, the tip moved ${delta(c.zero.axial)} mm with this target and ${delta(c.zero.selected)} mm with move 22. Negative means backward. <a href="#retreat">Compare all starts ↓</a>`:"");
+  const pre=c.gap.prefix.slice(-6), ymax=Math.max(2,Math.ceil(Math.max(...pre,...a,...b,...z)/2)*2);
+  const target=get("gap"), width=Math.max(278,Math.round(target.clientWidth)), h=224;
+  const x=t=>42+(t-t0)/(100-t0)*(width-61), y=v=>h-34-(h-70)*(v/ymax);
+  target.setAttribute("viewBox",`0 0 ${width} ${h}`);
+  let html="";
+  for(let i=0;i<5;i++){
+    const v=ymax*i/4;
+    html+=`<line class="grid" x1="42" x2="${width-19}" y1="${y(v)}" y2="${y(v)}"/>
+    <text font-size="11" text-anchor="end" x="35" y="${y(v)+4}">${v}</text>`
+  }
+  for(const t of [t0,Math.round(t0+(100-t0)/3),Math.round(t0+2*(100-t0)/3),100]){
+    html+=`<text font-size="11" text-anchor="middle" x="${x(t)}" y="${h-18}">${t}</text>`
+  }
+  html+=`<text x="35" y="19" font-size="12" text-anchor="end">mm</text>
+    <text font-size="11" x="${(width+25)/2}" y="${h-1}" text-anchor="middle">Command</text>
+    <line class="t" x1="${x(cut)}" x2="${x(cut)}" y1="25" y2="${y(0)}"/>
+    <text class="tlabel" font-size="11" x="${x(cut)}" y="17" text-anchor="start">Warning ${cut}</text>`;
+  function line(points,start,cls){
+    return `<path class="${cls}" d="M${points.map((v,i)=>x(start+i)+","+y(v)).join(" L")}"/>`
+  }
+  html+=line(pre.concat(a),t0,"ref")+line([pre.at(-1),...b],cut,"alt");
+  if(z.length)html+=line([pre.at(-1),...z],cut,"zero");
+  html+=`<circle cx="${x(cut+b.length)}" cy="${y(b.at(-1))}" r="4" fill="var(--teal)"/>`;
+  target.innerHTML=html;
+  target.setAttribute("aria-label","Original "+measure(c.results[-1])+". Movement "+m+", "+measure(c.results[m])+(showZero?". Zero target "+end:""));
+}
+function reason(c){
+  return `During commands ${c.trigger-4}–${c.trigger}, ${c.camera.pushes} of 5 requests aimed at least 10 mm inward. The wrist camera measured at most ${c.camera.advance.toFixed(2)} mm of advance. The warning requires at least three such requests and at most 5 mm of advance near the opening.`;
+}
+function inspect(i,m){
+  cells[ci][mi].tabIndex=-1;
+  cells[ci][mi].setAttribute("aria-pressed","false");
+  ids[ci].classList.remove("highlight");header[mi].classList.remove("highlight");
+  ci=i;mi=m;
+  get("stall").value=i;get("move").value=m;
+  cells[i][m].setAttribute("aria-pressed","true");cells[i][m].tabIndex=0;
+  ids[i].classList.add("highlight");header[m].classList.add("highlight");
+  revealCell(cells[i][m]);
+  const c=cases[i], r=c.results[m], move=moves[m];
+  get("caseName").textContent=label(c)+"  /  "+titleFor(m);
+  put("caseText",`The camera warning came after command <strong>${c.trigger}</strong>. The original timed out at command 100. Move ${m} first changed command ${r.changed} and ${r.outcome==="success"?'<span class="hit">succeeded at '+r.steps+'</span>':'<span class="loss">missed</span> (closest gap '+mm(r.nearest_mm)+' mm at command '+r.closest_step+')'}.`);
+  let profile=m===0?"Keep the gripper closed and drive straight ahead.":m===1?"Correct the estimated position and angle once, then drive straight ahead.":
+    `For ${move.ticks} command${move.ticks===1?"":"s"}, aim ${Math.abs(move.shift).toFixed(1)} mm ${move.shift<0?"back":"forward"} while adjusting alignment. Then advance with a ${move.drive.toFixed(1)} mm target increment. ${move.refit?(r.refit===true?"A second camera fit succeeded.":r.refit===false?"The second fit failed, so the first target stayed active.":"The second fit was never reached."):"Keep the first camera fit."}`;
+  get("profile").textContent=profile+" The settings specify targets. Actual motion can differ.";
+  get("signal").textContent=reason(c);
+  put("window",c.camera.tip.map((tip,j)=>`<tr><th>${c.trigger-5+j}</th><td>${j?sig(c.camera.inward[j-1]):"—"}</td><td>${sig(tip)}</td></tr>`).join(""));
+  get("source").href="programs/"+pid(c.parent).slice(1)+".py.txt";
+  const firstGap=c.gap.prefix.at(-1), laterGap=c.gap.suffixes[m][5];
+  const change=Math.abs(laterGap-firstGap);
+  const amount=change<.05?"less than 0.05":change.toFixed(1);
+  get("early").textContent="After six commands the gap was "+amount+" mm "+(laterGap>firstGap?"larger":"smaller")+" than at the warning. "+(r.outcome==="success"?"Insertion took "+(r.steps-c.trigger)+" commands from the warning.":"The attempt ended without an insertion.");
+  const entries=[["Initial axial target",sig(move.shift)+" mm"],["First segment",move.ticks+" commands"],["Forward target",move.drive.toFixed(2)+" mm"],["Centering gain",move.center.toFixed(3)],["Direction gain",move.align.toFixed(3)],["Side and height",sig(move.side)+", "+sig(move.height)+" mm"],["Pitch and yaw",sig(move.pitch)+"°, "+sig(move.yaw)+"°"],["Second fit requested",move.refit?"Yes":"No"],["Original nearest gap",mm(c.original_mm)+" mm"],["Best gap among all 32",mm(c.best_mm)+" mm"]];
+  put("spec",entries.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join(""));
+  get("winners").textContent=c.winners.length?"Successful moves on this stall include "+c.winners.join(", ")+".":"All movements missed on this stall.";
+  get("first").disabled=!c.winners.length;
+  const vi=videos.findIndex(v=>v.parent===c.parent&&v.scene===c.scene&&v.moves.includes(m));
+  get("watchCase").hidden=vi<0;
+  get("watchCase").onclick=()=>chooseExample(vi,m);
+  const url=new URL(location.href);
+  url.searchParams.set("case",c.key);url.searchParams.set("move",m);
+  try{history.replaceState(null,"",url)}catch{}
+  chart(c,m)
+}
+get("move").onchange=e=>inspect(ci,+e.target.value);
+get("stall").onchange=e=>inspect(+e.target.value,mi);
+get("selected").onclick=()=>inspect(ci,chosen);
+get("overlay").onclick=()=>{get("showZero").checked=true;inspect(ci,chosen)};
+get("showZero").onchange=()=>chart(cases[ci],mi);
+get("first").onclick=()=>{if(cases[ci].winners.length)inspect(ci,cases[ci].winners[0])};
+new ResizeObserver(()=>chart(cases[ci],mi)).observe(get("gapBlock"));
+
+// Seeking both recordings at a command index holds a finished branch at its last frame.
+function showFrame(film,frame,fps){
+  const at=(frame+.35)/fps;
+  if(film.readyState>=1&&Math.abs(film.currentTime-at)>.001)film.currentTime=at
+}
+let vid=0,vMove=chosen,t=0,playing=false,anim,begin,base;
+const films=[get("original"),get("alternative")];
+function seek(n){
+  const v=videos[vid];t=Math.max(0,Math.min(100,n));get("slider").value=t;
+  get("clock").textContent=`Command ${t} / 100  ·  ${t===v.trigger?"camera warning":t<v.trigger?"same history":(t-v.trigger)+" after warning"}`;
+  const c=cases.find(c=>c.parent===v.parent&&c.scene===v.scene);
+  films.forEach((film,i)=>{
+    const m=i?vMove:-1, clip=v.clips.find(r=>r.move===m);
+    const frame=Math.min(t,clip.frames-1);
+    showFrame(film,frame,v.fps);
+    const value=frame?frame<=c.trigger?c.gap.prefix[frame-1]:c.gap.suffixes[m][frame-c.trigger-1]:null;
+    get(i?"altClock":"origClock").textContent=frame===0?"Reset frame":`Command ${frame}${t>frame?" (held)":""} · ${mm(value)} mm gap`;
+  });
+  get("prev").disabled=t===0;get("next").disabled=t===100;
+}
+function stop(){
+  playing=false;cancelAnimationFrame(anim);
+  get("play").textContent="Play ½×"
+}
+function to(n){stop();seek(n)}
+function animate(now){
+  if(!playing)return;
+  const n=base+Math.floor((now-begin)*videos[vid].fps/2000);
+  if(n!==t)seek(n);
+  if(t===100)stop();else anim=requestAnimationFrame(animate)
+}
+get("play").onclick=()=>{
+  stopMatched();
+  if(playing){stop();return}
+  if(t===100)seek(Math.max(0,videos[vid].trigger-5));
+  playing=true;base=t;begin=performance.now();get("play").textContent="Pause";anim=requestAnimationFrame(animate);
+};
+get("prev").onclick=()=>to(t-1);
+get("next").onclick=()=>to(t+1);
+get("warn").onclick=()=>to(videos[vid].trigger);
+get("start").onclick=()=>to(0);
+get("slider").oninput=e=>to(+e.target.value);
+get("camera").onchange=e=>films.forEach(f=>f.parentElement.classList.toggle("zoom",e.target.value==="wrist"));
+for(const film of films){
+  film.onloadedmetadata=()=>seek(t);
+  film.onerror=()=>{get("videoError").hidden=false}
+}
+function chooseExample(i,m=chosen,keep=false){
+  stop();
+  vid=i;vMove=m;
+  const row=videos[i];
+  get("example").value=i;
+  get("variant").replaceChildren();
+  row.moves.filter(j=>j!==-1).forEach(j=>option("variant",titleFor(j),j));
+  get("variant").value=m;
+  get("videoError").hidden=true;
+  const index=cases.findIndex(c=>c.parent===row.parent&&c.scene===row.scene);
+  const c=cases[index];
+  put("observation","<strong>What the robot saw.</strong> "+reason(c));
+  get("openGap").onclick=()=>inspect(index,m);
+  films.forEach((v,j)=>{
+    const clip=row.clips.find(x=>x.move===(j?m:-1)), f="videos/"+clip.file;
+    if(v.getAttribute("src")!==f)v.src=f;
+    get(j?"altFile":"origFile").href=f;
+    const result=get(j?"altResult":"origResult"), won=clip.outcome==="success";
+    result.className=won?"hit":"loss";
+    result.textContent=(won?"Inserted · ":"Timed out · ")+(clip.frames-1)
+  });
+  get("warn").textContent="Warning · "+row.trigger;
+  document.querySelector(".track").style.setProperty("--mark",row.trigger+"%");
+  get("exampleNote").textContent=`${label(c)}  ·  Scene ${c.scene}  ·  Warning after command ${row.trigger}. The dashed mark shows the switch. Playback holds the last frame when one attempt ends first. The gap comes from the simulator after scoring.`;
+  seek(keep?t:row.trigger)
+}
+videos.forEach((v,i)=>option("example",v.title+" · "+pid(v.parent),i));
+get("variant").onchange=e=>chooseExample(vid,+e.target.value,true);
+get("example").onchange=e=>chooseExample(+e.target.value);
+
+// Different approaches, with both clocks set to zero at their own warning.
+const pair=contacts.videos, syncSlider=get("offset");
+const startOffset=Math.min(...pair.map(r=>-r.trigger));
+const endOffset=Math.max(...pair.map(r=>r.steps-r.trigger));
+syncSlider.min=startOffset;syncSlider.max=endOffset;
+get("matchTrack").style.setProperty("--mark",100*(-startOffset)/(endOffset-startOffset)+"%");
+get("overhang").textContent="Tip ahead of the tool at the warning · "+pair.map(r=>pid(r.parent)+"  "+r.projection_mm.toFixed(1)+" mm").join("  /  ");
+let currentOffset=0,matchAnim=null;
+function align(n){
+  currentOffset=Math.max(startOffset,Math.min(endOffset,n));
+  syncSlider.value=currentOffset;
+  get("matchedClock").textContent=currentOffset===0?"Both warnings":delta(currentOffset,0)+" commands from warning";
+  for(const r of pair){
+    const frame=Math.max(0,Math.min(r.steps,r.trigger+currentOffset)), k=r.parent;
+    showFrame(get("film"+k),frame,r.fps);
+    get("at"+k).textContent="Command "+frame+(frame?" · "+mm(r.gap_mm[frame-1])+" mm to success":" · Reset");
+    const fmt=(mark,i)=>{
+      if(!frame)return "<span>"+mark+" —</span>";
+      const v=r.forces_n[frame-1][i];
+      return `<span>${mark} <strong class="${v>1?"loss":""}">${v.toFixed(1)} N</strong></span>`;
+    };
+    put("force"+k,fmt("Camera housing",0)+fmt("Peg",1));
+  }
+}
+function stopMatched(){
+  if(matchAnim!==null)cancelAnimationFrame(matchAnim);
+  matchAnim=null;
+  get("matchPlay").textContent="Play at ½×"
+}
+function matchedTo(n){stopMatched();align(n)}
+get("matchPlay").onclick=()=>{
+  stop();
+  if(matchAnim!==null){stopMatched();return}
+  if(currentOffset>=endOffset)align(-5);
+  const start=performance.now(), initial=currentOffset;
+  function advance(now){
+    const k=initial+Math.floor(Math.max(0,now-start)*pair[0].fps/2000);
+    if(k!==currentOffset)align(k);
+    if(currentOffset===endOffset)stopMatched();else matchAnim=requestAnimationFrame(advance)
+  }
+  get("matchPlay").textContent="Pause";matchAnim=requestAnimationFrame(advance)
+};
+get("matchStart").onclick=()=>matchedTo(startOffset);
+get("matchWarn").onclick=()=>matchedTo(0);
+get("matchTouch").onclick=()=>matchedTo(12);
+get("matchEnd").onclick=()=>matchedTo(15);
+syncSlider.oninput=e=>matchedTo(+e.target.value);
+get("sharedCamera").onchange=e=>pair.forEach(r=>get("film"+r.parent).parentElement.classList.toggle("zoom",e.target.value==="wrist"));
+for(const r of pair)get("film"+r.parent).onloadedmetadata=()=>align(currentOffset);
+align(0);
+const pressed=contacts.by_group.new.miss;
+put("forceNote",`<strong>Try +12 commands.</strong> P14's camera housing is pressing against the fixture. P15 registers no force there until +15, when it inserts the peg and the housing reaches ${pair[1].forces_n.at(-1)[0].toFixed(1)} N. The simulator ends an attempt at insertion, so contact can coincide with a win. On held-back programs, the housing exceeded 1 N at each of the last five samples in ${pressed.camera_final} of ${pressed.trials} unsuccessful switches.`);
+put("contactRows",[["development","Development"],["seen","Search programs"],["new","Held back"]].map(([key,title])=>
+  [["miss","Miss"],["win","Win"]].map(([outcome,name])=>{
+    const r=contacts.by_group[key][outcome];
+    return `<tr><th>${title}</th><td>${name}</td><td>${r.trials}</td><td>${r.camera_any}</td><td>${r.camera_final}</td><td>${r.camera_and_peg_final}</td></tr>`;
+  }).join("")).join(""));
+function reachCell(row){
+  return `<span class="ratio">${number(row.higher)} / ${number(row.pairs)}</span> <strong>${(100*row.fraction).toFixed(1)}%</strong>`;
+}
+put("projectionRows",[["seen","Search programs"],["new","Held back"]].map(([key,title])=>{
+  const {pooled,same}=projection[key].all;
+  return `<tr><th>${title}</th><td>${reachCell(pooled)}</td><td>${reachCell(same)}</td></tr>`;
+}).join(""));
+const differs=projection.new.changed;
+put("projectionChoice",`<strong>Choosing whether to pull back is a different question.</strong> The two targets gave different outcomes on ${differs.starts} held-back starts. Only one program had both a gain and a loss. That leaves just ${differs.same.pairs} pairs within a program for comparing those choices.`);
+const params=new URLSearchParams(location.search);
+const firstCase=cases.findIndex(c=>c.key===params.get("case"));
+const initial=firstCase>=0?firstCase:cases.findIndex(c=>c.parent===videos[0].parent&&c.scene===videos[0].scene);
+const arg=params.get("move");
+const initialMove=arg!==null&&/^\d+$/.test(arg)&&+arg<32?+arg:chosen;
+const videoIndex=videos.findIndex(v=>v.parent===cases[initial].parent&&v.scene===cases[initial].scene);
+chooseExample(videoIndex<0?0:videoIndex,videoIndex>=0&&videos[videoIndex].moves.includes(initialMove)?initialMove:chosen);
+inspect(initial,initialMove);
+</script>
+</body>
+</html>

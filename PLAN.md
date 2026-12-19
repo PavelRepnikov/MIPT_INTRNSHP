@@ -4,6 +4,8 @@ Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–11 a
 
 **Reading the project.** Start with the [code tour](docs/CODE_TOUR.md) to follow a controller through the evaluator. The [results index](docs/RESULTS.md) separates the main study and the later peg experiments. Each experiment keeps its own protocol and assessment.
 
+**Recovery during insertion.** We [replayed 40 new stalls](rewind/README.md) from ten independently generated controllers. A numerical search found successful continuations on 16 stalls and one setting that rescued 10. We froze that setting before testing 64 more layouts. Insertions rose from 8 to 83 of 640 starts on the original ten programs and from 3 to 64 of 640 on ten held-back programs. [Watch the matched replays](rewind/index.html), [check the single-choice comparison](rewind/index.html#transfer) or [repeat the experiment](rewind/REPRODUCTION.md).
+
 **Branch-restricted repair.** We [tested the restriction](guard/README.md) twice. On [one earlier edit](guard/case/README.md) it prevented two regressions and retained two gains. On [14 other programs](guard/RESULTS.md) DeepSeek cleared all 701 faults and preserved all 843 wins with identical motion. None of the faults became insertions. [Obtaining another camera view](guard/README.md#why-this-matters-for-autonomous-discovery) remains a hypothesis for future work.
 
 **Autonomous failure repair.** The [comparison of diagnostic feedback](recovery/README.md) on 48 programs reduced errors without increasing insertions. In a [separate test of one perception edit](recovery/confirmation/README.md), two errors became wins but one original win was lost. This motivated the branch experiment.

@@ -1,0 +1,225 @@
+{
+  "study": "peg-rewind-v1",
+  "registration": "65727bafebaa100f05684e0a8f245f3d8c2c76f36489d5d6b29e2b898eb2a8ee",
+  "screen": {
+    "scenes": 111,
+    "stalls": 40,
+    "counts": {
+      "1": 6,
+      "2": 12,
+      "3": 8,
+      "4": 10,
+      "5": 26,
+      "6": 27,
+      "7": 7,
+      "8": 4,
+      "9": 4,
+      "10": 7
+    },
+    "median_commands_remaining": 41.0
+  },
+  "search": {
+    "selected": 22,
+    "rescued": 16,
+    "controllers": 6,
+    "numerical": 16,
+    "numerical_controllers": 6,
+    "beyond_references": 16,
+    "total_wins": 73,
+    "single_uniform_numerical": 0.060833333333333336,
+    "attempts": 1280,
+    "controls": 40,
+    "changed": 1280,
+    "distinct": 1280,
+    "fixed_wins": [
+      0,
+      0
+    ],
+    "selected_move": {
+      "move": 22,
+      "wins": 10,
+      "parents": 5,
+      "commands_after_warning": 168,
+      "ticks": 6,
+      "shift": -34.25728,
+      "drive": 24.94393,
+      "center": 1.05593,
+      "align": 0.94685,
+      "side": 1.45034,
+      "height": 1.57752,
+      "pitch": -0.69569,
+      "yaw": -0.03059,
+      "refit": false
+    }
+  },
+  "transfer": {
+    "seen": {
+      "starts": 640,
+      "triggers": 281,
+      "original": 8,
+      "straight": {
+        "wins": 8,
+        "gains": 0,
+        "losses": 0,
+        "delta_pp": 0.0,
+        "layout_interval_pp": [
+          0.0,
+          0.0
+        ],
+        "better_controllers": 0
+      },
+      "center": {
+        "wins": 11,
+        "gains": 3,
+        "losses": 0,
+        "delta_pp": 0.46875000000000006,
+        "layout_interval_pp": [
+          0.0,
+          1.09375
+        ],
+        "better_controllers": 2
+      },
+      "selected": {
+        "wins": 83,
+        "gains": 75,
+        "losses": 0,
+        "delta_pp": 11.71875,
+        "layout_interval_pp": [
+          8.75,
+          14.84375
+        ],
+        "better_controllers": 7
+      },
+      "vs_straight": {
+        "wins": 83,
+        "gains": 75,
+        "losses": 0,
+        "delta_pp": 11.71875,
+        "layout_interval_pp": [
+          8.75,
+          14.84375
+        ],
+        "better_controllers": 7
+      },
+      "vs_center": {
+        "wins": 83,
+        "gains": 74,
+        "losses": 2,
+        "delta_pp": 11.25,
+        "layout_interval_pp": [
+          8.28125,
+          14.375000000000002
+        ],
+        "better_controllers": 7
+      }
+    },
+    "new": {
+      "starts": 640,
+      "triggers": 234,
+      "original": 3,
+      "straight": {
+        "wins": 3,
+        "gains": 0,
+        "losses": 0,
+        "delta_pp": 0.0,
+        "layout_interval_pp": [
+          0.0,
+          0.0
+        ],
+        "better_controllers": 0
+      },
+      "center": {
+        "wins": 5,
+        "gains": 2,
+        "losses": 0,
+        "delta_pp": 0.3125,
+        "layout_interval_pp": [
+          0.0,
+          0.78125
+        ],
+        "better_controllers": 2
+      },
+      "selected": {
+        "wins": 64,
+        "gains": 61,
+        "losses": 0,
+        "delta_pp": 9.53125,
+        "layout_interval_pp": [
+          6.875000000000001,
+          12.65625
+        ],
+        "better_controllers": 7
+      },
+      "vs_straight": {
+        "wins": 64,
+        "gains": 61,
+        "losses": 0,
+        "delta_pp": 9.53125,
+        "layout_interval_pp": [
+          6.875000000000001,
+          12.65625
+        ],
+        "better_controllers": 7
+      },
+      "vs_center": {
+        "wins": 64,
+        "gains": 59,
+        "losses": 0,
+        "delta_pp": 9.21875,
+        "layout_interval_pp": [
+          6.71875,
+          12.03125
+        ],
+        "better_controllers": 7
+      }
+    }
+  },
+  "logical_assessments": 5120,
+  "cost": {
+    "screen": {
+      "executions": 111,
+      "commands": 11100,
+      "physical_layouts": 111,
+      "outcomes": {
+        "truncated": 111
+      },
+      "active_seconds": 52.352657348965295,
+      "partial_clock": false,
+      "worker_episode_seconds": 194.59728502191138,
+      "interrupted": 0,
+      "rounded_resets": 0,
+      "digest": "695c043df162b9806c51fb837be728cb0fe13ee3120e003d3dc7abf5142820df"
+    },
+    "search": {
+      "executions": 1320,
+      "commands": 129828,
+      "physical_layouts": 0,
+      "outcomes": {
+        "truncated": 1247,
+        "success": 73
+      },
+      "active_seconds": 1037.6333419720177,
+      "partial_clock": false,
+      "worker_episode_seconds": 2998.6961481977487,
+      "interrupted": 0,
+      "rounded_resets": 1,
+      "digest": "50b8108a4fbccb79e6f318bfc87ad6680d2182eab3647ec337ec9762b3792abc"
+    },
+    "assessment": {
+      "executions": 2825,
+      "commands": 278400,
+      "physical_layouts": 64,
+      "outcomes": {
+        "truncated": 2668,
+        "success": 152,
+        "policy_error": 5
+      },
+      "active_seconds": 2696.9923876309767,
+      "partial_clock": false,
+      "worker_episode_seconds": 7345.466515834676,
+      "interrupted": 0,
+      "rounded_resets": 0,
+      "digest": "1b81d2bf6c9a7db099f559b9170072495b05454d0c26abfea87ceb2914f298ee"
+    }
+  }
+}
