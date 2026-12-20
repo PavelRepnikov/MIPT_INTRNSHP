@@ -70,6 +70,7 @@ def test_review_includes_dynamic_clips_and_only_declared_journal_parts(tmp_path,
         ("route", "joint/route"),
         ("aperture", "joint/aperture"),
         ("pace", "joint/pace"),
+        ("once", "joint/aperture/schedule"),
     ]:
         folder = tmp_path / prefix
         study = SimpleNamespace(
@@ -105,7 +106,7 @@ def test_review_includes_dynamic_clips_and_only_declared_journal_parts(tmp_path,
     } <= small
     assert all("evidence" not in p.parts for p in small)
     assert not any("unused" in p.name for p in large)
-    assert small < large and len(large) == len(small) + 8
+    assert small < large and len(large) == len(small) + 10
     names.remove("joint/route/evidence/search-001.tar.xz")
     with pytest.raises(ValueError, match="published review files"):
         release.members(raw=True)

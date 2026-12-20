@@ -113,6 +113,7 @@ def records(
     signatures=None,
     frames=None,
     prefixes=None,
+    pickups=None,
     episodes=None,
 ):
     attempts = {}
@@ -173,6 +174,8 @@ def records(
             episodes[scene, program] = digest(ep)
         if prefixes is not None:
             prefixes[scene, program] = digest([ep["actions"][:81], ep["state_hashes"][:82]])
+        if pickups is not None:
+            pickups[scene, program] = digest([ep["actions"][:46], ep["state_hashes"][:47]])
         if signatures is not None:
             signatures[scene, program] = digest(
                 {k: v for k, v in ep.items() if k not in ("elapsed_s", "policy_s")}
@@ -531,7 +534,7 @@ def aperture_tallies(groups, attempts):
     return assigned
 
 
-def aperture_check(primary_frames, dev_frames, parent_hashes, raw):
+def aperture_check(primary_frames, dev_frames, parent_hashes, raw, pickups=None):
     folder = HERE / "aperture"
     lock = read((folder / "registration.json").read_bytes())
     for name, value in lock["inputs"].items():
@@ -606,7 +609,9 @@ def aperture_check(primary_frames, dev_frames, parent_hashes, raw):
         archive_dir = folder / "evidence"
         dev, frames = {}, {}
         train_runs = records("search", training, archive_dir, frames=dev)
-        test_runs = records("assessment", test, archive_dir, signatures=hashes, frames=frames)
+        test_runs = records(
+            "assessment", test, archive_dir, signatures=hashes, frames=frames, pickups=pickups
+        )
         require(frames == primary_frames, "identical opening test frames")
         for s, case in lock["cases"].items():
             require(
@@ -753,7 +758,7 @@ def alignment_counts(readings, policies):
     return [dict(band=k, **r) for k, r in zip(labels, counts, strict=True) if r["layouts"]]
 
 
-def pace_check(layouts, raw, signatures=None, episodes=None):
+def pace_check(layouts, raw, signatures=None, episodes=None, pickups=None, frames=None):
     folder = HERE / "pace"
     lock = read((folder / "registration.json").read_bytes())
     for name, value in lock["inputs"].items():
@@ -833,7 +838,13 @@ def pace_check(layouts, raw, signatures=None, episodes=None):
         hashes, prefixes = {}, {}
         train_runs = records("search", training, folder / "evidence", signatures=hashes)
         test_runs = records(
-            "assessment", test, folder / "evidence", prefixes=prefixes, episodes=episodes
+            "assessment",
+            test,
+            folder / "evidence",
+            prefixes=prefixes,
+            episodes=episodes,
+            pickups=pickups,
+            frames=frames,
         )
         require(
             all(hashes[s, codes["parent"]] == signatures[s, codes["challenger"]] for s in old),
@@ -870,6 +881,90 @@ def pace_check(layouts, raw, signatures=None, episodes=None):
     for key, delta in data["comparisons"].items():
         a, b = key.split("/")
         paired([(policies[a], policies[b])], delta)
+
+
+def schedule_check(raw, parent_frames=None, parent_pickups=None):
+    """Recount the ancillary comparison using both previously checked parent panels."""
+    root = HERE / "aperture"
+    folder = root / "schedule"
+    lock = read((folder / "registration.json").read_bytes())
+    for name, value in lock["inputs"].items():
+        require(sha256((HERE.parent / name).read_bytes()).hexdigest() == value, name)
+    training = read((root / "selection.json").read_bytes())
+    original = read((root / "assessment.json").read_bytes())
+    timing = read((HERE / "pace/registration.json").read_bytes())
+    fresh = read((HERE / "pace/assessment.json").read_bytes())
+    test = read((folder / "assessment.json").read_bytes())
+    selection = training["data"]
+    repeated, first = selection["screen"][2], selection["screen"][5]
+    require(
+        lock["opening_selection"] == digest(training)
+        and lock["timing_design"] == digest(timing)
+        and lock["original_test"] == digest(original)
+        and test["previous"] == digest([digest(lock), digest(fresh)])
+        and lock["first"] == first["policy"]
+        and lock["repeated"] == repeated["policy"] == selection["choice"]["policy"]
+        and repeated["fit"]["window"] == 2
+        and first["fit"] == (repeated["fit"] | {"window": 0}),
+        "image schedule comparison",
+    )
+    cases, panels = test["data"]["cases"], test["data"]["panels"]
+    require(
+        set(cases) == set(panels) == {"original", "independent"}
+        and list(map(int, cases["original"])) == original["data"]["eligible"],
+        "image schedule panels",
+    )
+    starts, prefixes = {}, {}
+    attempts = None
+    if raw:
+        attempts = records("assessment", test, folder / "evidence", frames=starts, pickups=prefixes)
+    groups = []
+    initial = read((root / "registration.json").read_bytes())["plan"]["assessment"]
+    for key, seeds, prior, name in (
+        ("original", initial, original, "selected"),
+        ("independent", timing["plan"]["assessment"], fresh, "parent"),
+    ):
+        row = panels[key]
+        subset = [s for s in seeds if str(s) in cases[key]]
+        require(subset == list(map(int, cases[key])), "diagnostic order")
+        if not subset:
+            require(row is None, "no eligible start")
+            continue
+        a, b = row["multi"], row["single"]
+        policy = prior["data"]["policies"][name]
+        require(
+            b["policy"] == lock["first"]
+            and a["policy"] == policy["policy"] == lock["repeated"]
+            and row["layout"] == [seeds.index(s) + 1 for s in subset]
+            and len(row["first_aim_mm"]) == len(subset)
+            and a["outcomes"] == "".join(policy["outcomes"][seeds.index(s)] for s in subset)
+            and all(test["layouts"][str(s)] == prior["layouts"][str(s)] for s in subset),
+            "matched programs and subset",
+        )
+        paired([(a, b)], row["paired"])
+        aperture_tallies([(subset, [a])], None)
+        groups.append((subset, [b]))
+        if raw:
+            changes = []
+            for s in subset:
+                case = cases[key][str(s)]
+                require(
+                    starts[s] == parent_frames[s] == tuple(case["reset"])
+                    and case["prefix"] == parent_pickups[s, a["policy"]],
+                    "matched original camera frame and pickup",
+                )
+                if prefixes[s, b["policy"]] != case["prefix"]:
+                    changes.append(s)
+            require(changes == row["pickup_mismatches"], "first 46 commands and states")
+        print(f"opening · {key} · first image {b['wins']}, repeated {a['wins']} of {len(subset)}")
+    require(
+        not test["calls"]
+        and aperture_tallies(groups, attempts)
+        == test["assignments"]
+        == test["executions"]
+        == len(test["layouts"]),
+        "schedule trials",
+    )
 
 
 def main():
@@ -935,10 +1030,14 @@ def main():
     episodes = {} if signatures is not None else None
     if args.route:
         route_check(earlier, layouts, frames, args.raw, signatures, episodes)
+    both = args.aperture and args.pace
+    pickups = {} if both and args.raw else None
     if args.aperture:
-        aperture_check(frames, dev_frames, parent_hashes, args.raw)
+        aperture_check(frames, dev_frames, parent_hashes, args.raw, pickups)
     if args.pace:
-        pace_check(layouts, args.raw, signatures, episodes)
+        pace_check(layouts, args.raw, signatures, episodes, pickups, frames if both else None)
+    if both:
+        schedule_check(args.raw, frames, pickups)
 
 
 if __name__ == "__main__":

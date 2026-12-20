@@ -137,6 +137,7 @@ def restore(dest, directory=ARCHIVE, *, study=d, audit=runner.verify_stage):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--once", action="store_true", help="use the first-image ablation")
     variants.add_argument("--pace", action="store_true", help="use the independent timing study")
     variants.add_argument("--aperture", action="store_true", help="use the missing opening study")
     variants.add_argument(
@@ -149,7 +150,10 @@ def main():
     verify.add_argument("--stage", choices=d.STAGES)
     cli.add_parser("restore").add_argument("destination", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.route:
+    if args.once:
+        from .aperture import once as study
+        from .aperture.once import verify_stage
+    elif args.route:
         from .route import design as study
         from .route.run import verify_stage
     elif args.aperture:
