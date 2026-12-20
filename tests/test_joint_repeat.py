@@ -12,6 +12,11 @@ from joint.route import design as route
 from search import logs, model
 
 
+def test_exploratory_run_cannot_write_into_diagnostic_records():
+    with pytest.raises(ValueError, match="separate exploration directory"):
+        repeat.fresh(1, 21, repeat.once.ROOT / "nested", 1)
+
+
 def test_new_draw_keeps_the_proposals_and_excludes_all_panels():
     plan = logs.read(design.LOCK)["plan"]
     original = repeat.group_input(2)

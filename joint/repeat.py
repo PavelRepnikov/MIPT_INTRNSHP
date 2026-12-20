@@ -14,6 +14,7 @@ from search import logs
 from . import design as d
 from . import experiment, measure, runner
 from .aperture import design as aperture
+from .aperture import once
 from .pace import design as pace
 from .policy import Recipe, controller, require
 from .route import design as route
@@ -101,7 +102,7 @@ def code():
 def fresh(group, seed, root, workers, audit=False):
     """The registered study stays read only, including when a new run is resumed."""
     root = root.resolve()
-    for location in (d.ROOT, route.ROOT, aperture.ROOT, pace.ROOT, d.HERE):
+    for location in (d.ROOT, route.ROOT, aperture.ROOT, pace.ROOT, once.ROOT, d.HERE):
         require(not root.is_relative_to(location.resolve()), "separate exploration directory")
     inputs = group_input(group, seed)
     identity = {"id": "independent-peg-repeat", "code": code(), "inputs": inputs}
