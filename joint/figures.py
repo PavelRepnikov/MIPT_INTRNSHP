@@ -92,21 +92,22 @@ def search(methods):
     ]:
         grid(ax)
         ax.set_title(title, loc="left", fontsize=8.1, fontweight="bold", pad=8)
-    a.set_xlim(-0.4, 18.42)
-    a.set_xticks(np.arange(0, 19, 3))
-    a.set_xlabel("Search position, including the initial policy")
+    budget = 16 * np.arange(1, 20)
+    a.set_xlim(budget[0] - 7, budget[-1] + 7)
+    a.set_xticks(budget[::3])
+    a.set_xlabel("Assigned screening attempts per search")
     b.set_xlim(0.43, 10.57)
     b.set_xticks(range(1, 11))
     b.set_xlabel("Search group")
     b.spines["bottom"].set_visible(False)
     a.spines["bottom"].set_visible(False)
-    for i in [3.5, 6.5, 9.5]:
-        a.axvline(i, color=LINE, ls="--", lw=0.62)
+    for i in (3, 6, 9):
+        a.axvline(budget[i] + 8, color=LINE, ls="--", lw=0.62)
     series = []
     for i, (m, label, color, marker, style) in enumerate(METHODS):
         info = methods[m]
         (line,) = a.plot(
-            range(19),
+            budget,
             np.array(info["screen_front"]) / 160,
             color=color,
             linestyle=style,

@@ -353,9 +353,9 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     <figure class="frame searchChart">
       <h3>Progress during search</h3>
       <div class="small">Best screening success rate so far, averaged across ten groups</div>
-      <svg id="curves" role="img" aria-label="Best training success by search position"></svg>
+      <svg id="curves" role="img" aria-label="Best screening success rate over the first 304 assigned attempts per search"></svg>
       <div class="legend" id="curveKey"></div>
-      <figcaption style="margin-top:10px">Each position uses 16 layouts. The three best distinct programs then compete on 32 different validation layouts.</figcaption>
+      <figcaption style="margin-top:10px">Each position costs 16 attempts, even for a repeated program. After 304 attempts the best three distinct programs get 32 new layouts each, for 400 attempts in total.</figcaption>
     </figure>
   </div>
   <article class="frame" id="group">
@@ -776,8 +776,8 @@ function curveChart(){
   for(let n=0;n<=160;n+=40){
     markup+=`<path d="M43 ${y(n)}H437" stroke="#d7dddb"/><text x="35" y="${y(n)+4}" text-anchor="end">${n/1.6}%</text>`;
   }
-  for(const n of [0,3,6,9,12,15,18])markup+=`<text x="${x(n)}" y="201" text-anchor="middle">${n}</text>`;
-  markup+=`<text x="242" y="222" text-anchor="middle">Search position</text>`;
+  for(const n of [0,3,6,9,12,15,18])markup+=`<text x="${x(n)}" y="201" text-anchor="middle">${(n+1)*16}</text>`;
+  markup+=`<text x="242" y="222" text-anchor="middle">Assigned screening attempts per search</text>`;
   for(const [k,m] of searchMethods.entries()){
     const points=M[m].screen_front.map((wins,i)=>x(i)+","+y(wins)).join(" ");
     markup+=`<polyline points="${points}" stroke="${shades[k]}" stroke-width="2.8" fill="none" stroke-dasharray="${["none","7 3","2 2"][k]}"/>`;

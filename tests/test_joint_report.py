@@ -131,6 +131,17 @@ def test_reported_grasp_is_the_clipped_camera_target():
     assert finalists.grasp(110, {**settings, "floor_mm": 0}) == 38.5
 
 
+def test_search_curve_charges_all_assigned_attempts_including_the_start():
+    from joint.figures import METHODS, search
+
+    values = {k: {"screen_front": list(range(19)), "per_group": [21] * 10} for k, *_ in METHODS}
+    screen, test = search(values).axes
+    for line in screen.lines[-3:]:
+        assert line.get_xdata().tolist() == list(range(16, 305, 16))
+        assert line.get_ydata()[-1] == 18 / 160
+    assert len(test.collections) == 3
+
+
 def test_group_contact_counts_are_conditioned_on_failure_and_on_joint_gains():
     records = [
         {
