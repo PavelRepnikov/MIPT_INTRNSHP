@@ -1,0 +1,661 @@
+group,method,panel,position,slot,origin,parent,changed,advanced,leader_slot,best_wins,policy,starts,wins,errors,win_steps,rear_pct,floor_mm,height10,gap_mm,via_mm,carry,settle,ramp,extra_mm,looks,lead,side10,up10
+1,joint,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+1,joint,screen,2,1,proposal,0,grasp approach align,0,1,13,candidate:c709df6c01575276a42bdad680f04911537a815466b45c2e4f783262ca7df64a,16,13,0,1181,54,18,2,40,82,14,18,12,6,1,6,0,0
+1,joint,screen,3,2,nearby,1,grasp approach align,0,1,13,candidate:e824da21deaf4aed95b8a156c2f1042373fb83a3add79285991ac70b5d9ed477,16,2,0,180,54,18,3,39,82,14,18,12,6,0,7,0,0
+1,joint,screen,4,3,nearby,1,grasp approach align,0,1,13,candidate:afddf19b850119723ddd6b55706f879af2440f6bd300983cf20991e91c406ff8,16,12,0,1086,55,18,2,40,82,14,18,12,8,1,6,3,0
+1,joint,screen,5,4,proposal,0,grasp approach align,0,1,13,candidate:c48aaed7a1f93659aa02f19b70150f0bd9edbb916f60c586047e613739119d6a,16,1,0,89,30,10,0,50,80,12,18,12,0,2,6,0,0
+1,joint,screen,6,5,nearby,4,grasp approach align,0,1,13,candidate:e6f88d2db17d61fa22d1232e76e8af31c8a6f62bea5e94428e4fb205584a988e,16,1,0,89,30,10,2,50,80,12,18,12,3,1,6,0,0
+1,joint,screen,7,6,nearby,4,grasp approach align,0,1,13,candidate:8c88ba2b7e51ba991b5612a1b9e2b8f60bd23a0488f3f65477ec7faa541a0a80,16,1,0,89,30,10,-1,53,80,12,18,12,0,2,7,0,0
+1,joint,screen,8,7,proposal,0,grasp approach align,0,1,13,candidate:d49537e127ff564b8ab00a9c46f7d1fffca173b081b81386f43a4b41458739fb,16,4,0,368,38,8,-2,46,82,14,19,12,4,1,6,0,1
+1,joint,screen,9,8,nearby,7,grasp approach align,0,1,13,candidate:6a6d57794c8f40803ba87d766b378062841db99008677677bc027fd5aac3fd6e,16,4,0,368,38,8,3,46,82,14,19,12,0,2,6,0,1
+1,joint,screen,10,9,nearby,7,grasp approach align,0,1,13,candidate:a0a780a585e5149926551f8da07ef4d2b9fee9bb60334f1b9be7d3ec519d063f,16,4,0,368,38,8,-1,47,82,14,19,12,4,1,6,0,3
+1,joint,screen,11,10,mutate,1,grasp approach align,0,1,13,candidate:4d287ded75afe06159cf0f8fdb4627804660dd5ebf3f953ac0340891279cae23,16,1,0,90,58,18,2,40,82,14,18,11,6,0,7,0,0
+1,joint,screen,12,11,mutate,1,grasp approach align,0,1,13,candidate:b4b090d1843d652639304c9806efdf8213d27dd30f6c8dbd4fa3a6898a84ecf0,16,12,0,1092,54,18,-3,40,82,14,18,12,5,1,6,-4,0
+1,joint,screen,13,12,mutate,3,grasp approach align,1,12,14,candidate:25f58aae6e4d518ebc9c2e79b803fc251055866bd857003e09971ff4c9cccf9e,16,14,0,1296,50,18,2,40,82,16,18,12,8,1,6,2,0
+1,joint,screen,14,13,mutate,1,grasp approach align,0,12,14,candidate:65381015903f08d92c2f0b7479799af825a6030379204d789f1d91969affd9cb,16,12,0,1083,55,18,2,40,82,14,18,12,9,1,6,0,-1
+1,joint,screen,15,14,mutate,12,grasp approach align,0,12,14,candidate:c0cb8afad3ba9fd98b4286ef26ddcbffc6bf13d7fd2e228f14ee1e7ca5406b02,16,11,0,1028,46,18,2,40,82,16,18,13,8,2,6,2,0
+1,joint,screen,16,15,mutate,12,grasp approach align,1,12,14,candidate:03a6b3a45120d56af60b3c05b11d959875805c728eb8c2dd64d79267e6fc3f14,16,14,0,1296,54,18,2,40,80,16,18,12,8,2,6,2,0
+1,joint,screen,17,16,mutate,1,grasp approach align,0,12,14,candidate:d2890ae7f535496ad82f3e38ab9b5df887885508da2577fd389a9bd2cd5876a3,16,13,0,1183,54,16,2,42,82,14,18,12,6,1,6,0,3
+1,joint,screen,18,17,mutate,15,grasp approach align,1,12,14,candidate:2b30198bccfaf3feb01f3c2f5df523f6c4780dd3bd59214804d4fcdca093525b,16,14,0,1296,54,18,-1,40,79,16,18,12,8,1,6,2,0
+1,joint,screen,19,18,mutate,12,grasp approach align,0,12,14,candidate:b8bd17c505cbe9ab49547ce66698217eedbc7d664035d9d47998c6202346052c,16,14,0,1324,50,16,2,40,82,16,20,12,8,1,5,2,0
+1,joint,validate,1,12,mutate,3,grasp approach align,1,12,26,candidate:25f58aae6e4d518ebc9c2e79b803fc251055866bd857003e09971ff4c9cccf9e,32,26,0,2409,50,18,2,40,82,16,18,12,8,1,6,2,0
+1,joint,validate,2,15,mutate,12,grasp approach align,0,12,26,candidate:03a6b3a45120d56af60b3c05b11d959875805c728eb8c2dd64d79267e6fc3f14,32,24,0,2223,54,18,2,40,80,16,18,12,8,2,6,2,0
+1,joint,validate,3,17,mutate,15,grasp approach align,0,12,26,candidate:2b30198bccfaf3feb01f3c2f5df523f6c4780dd3bd59214804d4fcdca093525b,32,24,0,2222,54,18,-1,40,79,16,18,12,8,1,6,2,0
+1,staged,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+1,staged,screen,2,1,add_grasp,0,grasp,0,1,2,candidate:0b3cfaec6160fe98917e036004d02dfb70c1e045db7d1141574882274663d375,16,2,0,188,54,18,2,50,80,15,20,12,0,0,7,0,0
+1,staged,screen,3,2,add_approach,1,approach,0,2,2,candidate:6fc76f60094b17fa0b2413877f499ceb37d3b6d89b3a943f83d9c3d61b3a2dee,16,2,0,180,54,18,2,40,82,14,18,12,6,0,7,0,0
+1,staged,screen,4,3,add_align,2,align,1,3,13,candidate:c709df6c01575276a42bdad680f04911537a815466b45c2e4f783262ca7df64a,16,13,0,1181,54,18,2,40,82,14,18,12,6,1,6,0,0
+1,staged,screen,5,4,add_grasp,0,grasp,0,3,13,candidate:da550b3c2a47672588a50b3ace8f065f54257fc500331bad7a932051ed524711,16,0,0,0,30,10,0,50,80,15,20,12,0,0,7,0,0
+1,staged,screen,6,5,add_align,4,align,0,3,13,candidate:43f54da98171972f9cab2fb2d265715a34cd1193d5cb707a3e4be0782bd09656,16,1,0,94,30,10,0,50,80,15,20,12,0,2,6,0,0
+1,staged,screen,7,6,add_approach,5,approach,0,3,13,candidate:c48aaed7a1f93659aa02f19b70150f0bd9edbb916f60c586047e613739119d6a,16,1,0,89,30,10,0,50,80,12,18,12,0,2,6,0,0
+1,staged,screen,8,7,add_approach,0,approach,0,3,13,candidate:6e88069578567085dc42f25221f1efc21cc79d646b80459c79ae1a36efdc93be,16,0,0,0,30,0,0,46,82,14,19,12,4,0,7,0,0
+1,staged,screen,9,8,add_grasp,7,grasp,0,3,13,candidate:c6cba208350ba89b99544f59588c3a7105be20ceb5ca677d8473d6dd0d833bd8,16,0,0,0,38,8,-2,46,82,14,19,12,4,0,7,0,0
+1,staged,screen,10,9,add_align,8,align,0,3,13,candidate:d49537e127ff564b8ab00a9c46f7d1fffca173b081b81386f43a4b41458739fb,16,4,0,368,38,8,-2,46,82,14,19,12,4,1,6,0,1
+1,staged,screen,11,10,mutate,3,grasp,0,3,13,candidate:ccf5b120f0c483a5cb80119bcdf8a6444d626b4a2163793859dd0aec9beec77c,16,12,0,1091,58,18,2,40,82,14,18,12,6,1,6,0,0
+1,staged,screen,12,11,mutate,3,approach,1,3,13,candidate:b804f54d137e18024e562f55fac633fc725a1e063dbab46b55f24c0075424060,16,13,0,1183,54,18,2,40,82,14,18,12,5,1,6,0,0
+1,staged,screen,13,12,mutate,11,align,0,3,13,candidate:3b45161601df9c3465f3c143cba15c53392515fdf5dd9473d344a238f19aa001,16,12,0,1092,54,18,2,40,82,14,18,12,5,1,7,0,0
+1,staged,screen,14,13,mutate,11,grasp,0,3,13,candidate:0f9c4a038814f4996ac44ae8d641bf35180a1dd893c696e5e8be9620a54ae1ba,16,13,0,1183,55,18,2,40,82,14,18,12,5,1,6,0,0
+1,staged,screen,15,14,mutate,3,align,0,3,13,candidate:f79dbab7756296c0e77eea6c2df8a0ce769d79b6b1f7f70ae443d4fab6a18903,16,12,0,1090,54,18,2,40,82,14,18,12,6,1,4,0,0
+1,staged,screen,16,15,mutate,3,approach,0,3,13,candidate:6e4d70b06208a7ad4dc46faac4563c9f57fddbf692f4d6b97f426a27ad0e7ff6,16,12,0,1090,54,18,2,40,89,14,18,12,6,1,6,0,0
+1,staged,screen,17,16,mutate,13,align,0,3,13,candidate:66b140be8ba5117d23e82e33c5fdbd6b69ef1708625453ebcb300fc6fb7356a0,16,12,0,1092,55,18,2,40,82,14,18,12,5,1,6,0,-3
+1,staged,screen,18,17,mutate,11,approach,0,3,13,candidate:99408d32954d9bf1335f3daf9d9c152e9a4717da860959287cd167d63af94a38,16,12,0,1092,54,18,2,40,82,14,18,12,4,1,6,0,0
+1,staged,screen,19,18,mutate,3,grasp,1,3,13,candidate:f596f2110b1f3d2fcd40792524f7255b92b35b40cb89d94b83f15170607bb7a2,16,13,0,1181,54,16,2,40,82,14,18,12,6,1,6,0,0
+1,staged,validate,1,3,add_align,2,align,0,3,23,candidate:c709df6c01575276a42bdad680f04911537a815466b45c2e4f783262ca7df64a,32,23,0,2089,54,18,2,40,82,14,18,12,6,1,6,0,0
+1,staged,validate,2,18,mutate,3,grasp,0,3,23,candidate:f596f2110b1f3d2fcd40792524f7255b92b35b40cb89d94b83f15170607bb7a2,32,23,0,2089,54,16,2,40,82,14,18,12,6,1,6,0,0
+1,staged,validate,3,11,mutate,3,approach,1,11,24,candidate:b804f54d137e18024e562f55fac633fc725a1e063dbab46b55f24c0075424060,32,24,0,2184,54,18,2,40,82,14,18,12,5,1,6,0,0
+1,blind,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+1,blind,screen,2,1,blind,0,grasp approach align,0,1,5,candidate:a7df379c5b20c915652dd0351c5ed6f3a10629c709a63d9f49a6491b02543464,16,5,0,455,62,59,0,45,59,15,21,8,4,2,8,0,0
+1,blind,screen,3,2,nearby,1,grasp approach align,0,2,6,candidate:b414ab6fd7a6c1306b386972f397e850dc86cc92b347e5857b30744206377d27,16,6,0,546,62,59,1,44,59,15,21,8,4,1,8,0,0
+1,blind,screen,4,3,nearby,2,grasp approach align,0,2,6,candidate:267d7ca4bbcf78789465618400a133393b702d696cfd2050a56dc105493acb13,16,6,0,546,63,59,1,44,59,15,21,8,6,1,8,3,0
+1,blind,screen,5,4,blind,0,grasp approach align,0,4,8,candidate:48182111b446fb2550eb2ee6af4501d56480e1c0b1d81bbb760b7d5029ead87e,16,8,0,668,62,0,9,29,43,13,12,12,6,2,5,0,12
+1,blind,screen,6,5,nearby,4,grasp approach align,0,4,8,candidate:ee2f5d20fcd7d3c1bb1648c8e04734bb471b0f82c006a99354f6f820b937b5c4,16,7,0,581,62,0,11,29,43,13,12,12,9,1,5,0,12
+1,blind,screen,7,6,nearby,4,grasp approach align,0,4,8,candidate:95d28eba75c6ae692a3ddccefad6a54f94c538719f3ba3faf509e0800ce01e7f,16,8,0,668,62,0,8,32,43,13,12,12,6,2,6,0,12
+1,blind,screen,8,7,blind,0,grasp approach align,0,4,8,candidate:2027f8cba467d07bf7c18e3aa9997a416ce76839c5787d8c77c81016dafc3992,16,5,0,433,64,0,5,52,67,10,14,9,7,1,3,-11,0
+1,blind,screen,9,8,nearby,7,grasp approach align,0,4,8,candidate:144da5713319fb160c67aa5cb09d441a69d850327df355077348c5cb880d1f9f,16,5,0,433,64,0,10,52,67,10,14,9,3,2,3,-11,0
+1,blind,screen,10,9,nearby,7,grasp approach align,0,4,8,candidate:476fa46aeb850f94383fa854c21c548730527473c72f94d14cbae5049c73a682,16,5,0,433,64,0,6,53,67,10,14,9,7,1,3,-11,2
+1,blind,screen,11,10,mutate,4,grasp approach align,0,4,8,candidate:6830dd8ba94a410862e0bd72de8a7dd55dba99aea92cbeef9d2f5562ca8d4f38,16,6,0,497,66,0,9,29,43,13,12,11,6,1,5,0,12
+1,blind,screen,12,11,mutate,4,grasp approach align,0,4,8,candidate:567be76d6070378b6405ed56ccebc516454e3a0b7758e27f29a2e68c9e316ceb,16,7,0,586,62,0,4,29,43,13,12,12,5,2,5,-4,12
+1,blind,screen,13,12,mutate,6,grasp approach align,0,12,10,candidate:1ea15f611a472e082907148d3d489c4c43b33bb934646a723fe62e5f8f352c5c,16,10,0,857,57,0,8,32,43,15,12,12,6,2,6,-1,12
+1,blind,screen,14,13,mutate,4,grasp approach align,0,12,10,candidate:7d2c6afe71d77be1a2d6fc4628ac3d1b1a7322877ef6fb624803ce4d937a9b57,16,7,0,581,63,0,9,29,43,13,12,12,9,2,5,0,11
+1,blind,screen,15,14,mutate,12,grasp approach align,1,14,11,candidate:e387b43babd5398ac9bbab9db5b8c396461b39fec6bd91f659f9173b99dbb245,16,11,0,948,53,0,8,32,43,15,12,13,6,1,6,-1,12
+1,blind,screen,16,15,mutate,14,grasp approach align,1,14,11,candidate:df75917982859a4a6f70914eeca75d024c52a12d99ab08f57b586e0402a21e23,16,11,0,948,57,0,8,32,41,15,12,13,6,2,6,-1,12
+1,blind,screen,17,16,mutate,12,grasp approach align,0,14,11,candidate:6cdf6138f8fbb7e89cb0dd2fcc9df289bb8ae5a2296b91e83495ca748b90bcdb,16,11,0,964,57,47,8,32,43,15,14,12,6,2,6,1,12
+1,blind,screen,18,17,mutate,15,grasp approach align,1,14,11,candidate:fed13d27be12f329fdb35ae79b04feca9ce4144ac0e4fb1fae6b393348e5fb6c,16,11,0,949,57,0,5,32,40,15,12,13,6,1,6,-1,12
+1,blind,screen,19,18,mutate,14,grasp approach align,0,14,11,candidate:0ac253fb32538add942fd46696c157f12e8b207aae21044a1d88a9a6719c1eb1,16,11,0,970,53,70,8,32,43,15,14,13,6,1,5,-1,12
+1,blind,validate,1,14,mutate,12,grasp approach align,1,14,23,candidate:e387b43babd5398ac9bbab9db5b8c396461b39fec6bd91f659f9173b99dbb245,32,23,0,1985,53,0,8,32,43,15,12,13,6,1,6,-1,12
+1,blind,validate,2,15,mutate,14,grasp approach align,0,14,23,candidate:df75917982859a4a6f70914eeca75d024c52a12d99ab08f57b586e0402a21e23,32,23,0,1985,57,0,8,32,41,15,12,13,6,2,6,-1,12
+1,blind,validate,3,17,mutate,15,grasp approach align,0,14,23,candidate:fed13d27be12f329fdb35ae79b04feca9ce4144ac0e4fb1fae6b393348e5fb6c,32,22,0,1899,57,0,5,32,40,15,12,13,6,1,6,-1,12
+2,joint,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+2,joint,screen,2,1,proposal,0,grasp approach align,0,1,7,candidate:b4a81f29c2636e7c06e69c4e248ab7f4d977f40215398981f2bf6f0175907e90,16,7,0,624,45,15,0,45,75,14,18,10,4,1,6,0,0
+2,joint,screen,3,2,nearby,1,grasp approach align,0,1,7,candidate:32ca8e1f82e83081e3a44af619f9dd45247351168ad2554837c1ea7ebf2bd5ef,16,4,0,362,41,15,0,45,75,14,19,10,4,1,6,0,-6
+2,joint,screen,4,3,nearby,1,grasp approach align,0,1,7,candidate:8d36bc1adb7adc952f4fcaf85695d9c1cf48931e308f955b62f2f8b670967f23,16,7,0,624,45,17,0,45,75,14,18,10,6,2,6,0,0
+2,joint,screen,5,4,proposal,0,grasp approach align,0,1,7,candidate:774285faf4647db862e6808a4f7202b72f0773d273b88c9c615976788ab962eb,16,4,0,342,38,8,0,44,64,12,16,10,2,2,6,0,0
+2,joint,screen,6,5,nearby,4,grasp approach align,0,1,7,candidate:c265efb4251c2df2ced2973b626d1821c12e5403743777693ceac60b11027857,16,6,0,525,38,13,0,44,64,12,16,12,2,1,6,0,0
+2,joint,screen,7,6,nearby,5,grasp approach align,0,6,7,candidate:163792da8a51e8f1ba8dcaa529fa0cd8aa7e99eb492da5389e95cb5283644dfc,16,7,0,604,41,13,0,44,64,11,16,12,2,1,6,-2,0
+2,joint,screen,8,7,proposal,0,grasp approach align,0,6,7,candidate:29dfe4b725d5f74a8ee1f7713d0208fa56f88aa63e16e7128b6fd8d012eb541c,16,1,0,92,28,0,3,46,78,14,18,13,4,1,5,0,0
+2,joint,screen,9,8,nearby,7,grasp approach align,1,8,15,candidate:6dfbe63c9c4ce00087fa027b496f8da9e265e27fc77b434811859d95574e8b55,16,15,0,1381,28,51,3,46,73,14,18,13,4,1,5,0,-5
+2,joint,screen,10,9,nearby,8,grasp approach align,0,8,15,candidate:661dc66403932abc604bf295a9b4f9df620643d95afca466bed83244f292489d,16,14,0,1275,28,53,3,46,73,13,18,13,4,1,5,3,-5
+2,joint,screen,11,10,mutate,9,grasp approach align,0,8,15,candidate:b9f69c322319c54ae939283062a87616b0c5600e811f022d99e9fceb4497da60,16,0,0,0,30,53,3,46,73,12,18,13,4,0,7,3,-5
+2,joint,screen,12,11,mutate,9,grasp approach align,0,8,15,candidate:c08503664ddd36e28c93e118af0d60c7b18eaae9bbdebf27d9bc898f55236557,16,14,0,1303,28,53,4,46,73,15,18,13,4,1,5,3,-8
+2,joint,screen,13,12,mutate,8,grasp approach align,1,8,15,candidate:b0596418cbbb00291d05c68c89e3bc10e70d61008ffbf8fc21cc47c8aabf7da4,16,15,0,1381,33,51,3,46,76,14,18,13,4,1,5,0,0
+2,joint,screen,14,13,mutate,8,grasp approach align,0,8,15,candidate:a5774730c943e7e678cbe1c9cfb3164517114c0d2a36f753b2a972aa50da0260,16,14,0,1247,28,51,5,46,73,14,15,13,4,1,7,0,-5
+2,joint,screen,15,14,mutate,13,grasp approach align,0,8,15,candidate:5f97598f59ea0871170358c9dde480e1a8c4fce8dfc47e35a8ec6143ffb12ced,16,14,0,1247,27,51,5,51,73,14,15,13,4,2,7,0,-5
+2,joint,screen,16,15,mutate,12,grasp approach align,1,8,15,candidate:b77666ac78d7e309f299b387fa1dff223319675181de64e4f85e23f03c854902,16,15,0,1381,30,51,3,43,76,14,18,13,4,1,5,0,4
+2,joint,screen,17,16,mutate,8,grasp approach align,0,8,15,candidate:ddbf5e63a88b8d12f55c6adf1884d28f3688843ce195d5e6ca422596c01c251a,16,14,0,1290,26,51,3,46,75,14,18,13,4,1,5,-2,-5
+2,joint,screen,18,17,mutate,15,grasp approach align,0,8,15,candidate:be604959d756d4df56372ffa981080776dd514c16f9bf6008c8f01688d3b84a4,16,3,0,273,30,49,3,43,76,14,18,13,6,0,7,0,4
+2,joint,screen,19,18,mutate,12,grasp approach align,0,8,15,candidate:f23f0c97d962ed1733f144d5f877789e85fe5cb1922b70d3fa13f8ec72316c52,16,14,0,1261,31,51,3,46,76,14,16,13,4,2,5,0,0
+2,joint,validate,1,8,nearby,7,grasp approach align,1,8,27,candidate:6dfbe63c9c4ce00087fa027b496f8da9e265e27fc77b434811859d95574e8b55,32,27,0,2484,28,51,3,46,73,14,18,13,4,1,5,0,-5
+2,joint,validate,2,12,mutate,8,grasp approach align,0,8,27,candidate:b0596418cbbb00291d05c68c89e3bc10e70d61008ffbf8fc21cc47c8aabf7da4,32,27,0,2484,33,51,3,46,76,14,18,13,4,1,5,0,0
+2,joint,validate,3,15,mutate,12,grasp approach align,0,8,27,candidate:b77666ac78d7e309f299b387fa1dff223319675181de64e4f85e23f03c854902,32,27,0,2484,30,51,3,43,76,14,18,13,4,1,5,0,4
+2,staged,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+2,staged,screen,2,1,add_grasp,0,grasp,0,1,2,candidate:424c0816b759b997ef9730674f24820b221f97bd5dc8c68b49d914596bbeb7f2,16,2,0,188,45,15,0,50,80,15,20,12,0,0,7,0,0
+2,staged,screen,3,2,add_approach,1,approach,0,1,2,candidate:e50431048b38f3133d7b549458d1a6b82bc9c47b6dce25903b63b6a79dc24b23,16,1,0,89,45,15,0,45,75,14,18,10,4,0,7,0,0
+2,staged,screen,4,3,add_align,2,align,0,3,7,candidate:b4a81f29c2636e7c06e69c4e248ab7f4d977f40215398981f2bf6f0175907e90,16,7,0,624,45,15,0,45,75,14,18,10,4,1,6,0,0
+2,staged,screen,5,4,add_approach,0,approach,0,3,7,candidate:40f771866162865d8082d4668117215a9cbd01e80de1e2edf7d15c6d9dd80e75,16,1,0,85,30,0,0,44,64,12,16,10,2,0,7,0,0
+2,staged,screen,6,5,add_grasp,4,grasp,0,3,7,candidate:7580d3bb61964529b2c48948e102ffda5c77adec7f86cd7af223cefe74fd9b04,16,1,0,85,38,8,0,44,64,12,16,10,2,0,7,0,0
+2,staged,screen,7,6,add_align,5,align,0,3,7,candidate:774285faf4647db862e6808a4f7202b72f0773d273b88c9c615976788ab962eb,16,4,0,342,38,8,0,44,64,12,16,10,2,2,6,0,0
+2,staged,screen,8,7,add_align,0,align,0,3,7,candidate:95f6f8d8c4f3036153655eaf2e6addea7e6b9c1416f92ddfeebfe2b7a210c896,16,0,0,0,30,0,0,50,80,15,20,12,0,1,5,0,0
+2,staged,screen,9,8,add_approach,7,approach,0,3,7,candidate:2fafa263c85f972f7e1022c481fa733130fe15be032da3c0359f92e61a76c9fd,16,1,0,92,30,0,0,46,78,14,18,13,4,1,5,0,0
+2,staged,screen,10,9,add_grasp,8,grasp,0,3,7,candidate:29dfe4b725d5f74a8ee1f7713d0208fa56f88aa63e16e7128b6fd8d012eb541c,16,1,0,92,28,0,3,46,78,14,18,13,4,1,5,0,0
+2,staged,screen,11,10,mutate,6,approach,0,3,7,candidate:19b684d3ad3e408ccfbe27b949bc7a799aa35965c51f1cc91b1d6900fd7ec4b5,16,4,0,342,38,8,0,44,67,12,16,10,2,2,6,0,0
+2,staged,screen,12,11,mutate,6,align,0,3,7,candidate:a9450ebb8fa3cb2beef1f1d45da102f294477323a8e516042dae4df5b64eab5c,16,4,0,342,38,8,0,44,64,12,16,10,2,1,6,0,0
+2,staged,screen,13,12,mutate,3,grasp,1,12,10,candidate:bd75ecf692773c12ae385155eefeac333a24e07ab789a2968f9da37b32f97346,16,10,0,892,50,15,0,45,75,14,18,10,4,1,6,0,0
+2,staged,screen,14,13,mutate,12,align,1,12,10,candidate:4130f245ce8b4afef4bbe68dff27e914cd46815aa8bbee246a0c679908569d87,16,10,0,892,50,15,0,45,75,14,18,10,4,1,8,0,0
+2,staged,screen,15,14,mutate,3,grasp,0,12,10,candidate:c2df2b2c6b49903dd574059b60bab77647eb8e572ece0c0dfd810e7c8a6c08c6,16,7,0,625,44,15,0,45,75,14,18,10,4,1,6,0,0
+2,staged,screen,16,15,mutate,13,approach,0,12,10,candidate:0c1f33d0ff9ef057f196e7e80ed7afed61abaef2d7588a7f34cfe3b92f5185ef,16,7,0,623,50,15,0,42,75,14,18,10,4,1,8,0,0
+2,staged,screen,17,16,mutate,12,align,1,12,10,candidate:a6e8911f37e68dabac54d9d9c7a003b801b08364e2aec3c3fc9e2c9326ef66b7,16,10,0,892,50,15,0,45,75,14,18,10,4,1,5,0,0
+2,staged,screen,18,17,mutate,16,grasp,0,12,10,candidate:33667a0e795927ad2658b78427f3d797933586d5d8b55ef664380e0715fc6464,16,10,0,892,50,13,0,45,75,14,18,10,4,1,5,0,0
+2,staged,screen,19,18,mutate,13,approach,0,12,10,candidate:b46d98eed88212165e3fcb1ed3742ef8a64df2f2a426c1a6809c96914f8771f7,16,10,0,892,50,15,0,45,71,14,18,10,4,1,8,0,0
+2,staged,validate,1,12,mutate,3,grasp,1,12,21,candidate:bd75ecf692773c12ae385155eefeac333a24e07ab789a2968f9da37b32f97346,32,21,0,1869,50,15,0,45,75,14,18,10,4,1,6,0,0
+2,staged,validate,2,13,mutate,12,align,0,12,21,candidate:4130f245ce8b4afef4bbe68dff27e914cd46815aa8bbee246a0c679908569d87,32,21,0,1869,50,15,0,45,75,14,18,10,4,1,8,0,0
+2,staged,validate,3,16,mutate,12,align,0,12,21,candidate:a6e8911f37e68dabac54d9d9c7a003b801b08364e2aec3c3fc9e2c9326ef66b7,32,21,0,1869,50,15,0,45,75,14,18,10,4,1,5,0,0
+2,blind,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+2,blind,screen,2,1,blind,0,grasp approach align,0,1,7,candidate:abc6698762534cf43068fd3966dbbc5ded0dbef3d6d5807998e5d3195f86d2c7,16,7,0,583,41,0,0,45,43,10,14,12,4,1,6,0,0
+2,blind,screen,3,2,nearby,1,grasp approach align,0,1,7,candidate:f99a7d6b7dffd504bf3f2ea49b5ccb2c19c068ea1f6a44f2d3971f462c05f449,16,5,0,422,37,0,0,45,43,10,15,12,4,1,6,0,-6
+2,blind,screen,4,3,nearby,1,grasp approach align,1,3,12,candidate:5cc80865868b4e42cf031c0328c44b384e7e2769c258b81518296a6db70e5e3a,16,12,0,1008,41,67,0,45,43,10,14,13,4,2,6,0,0
+2,blind,screen,5,4,blind,0,grasp approach align,0,3,12,candidate:83329056c5f7f251083834d01f23fdd491b2e2e523395966e4bd5eb98ba9af1e,16,8,0,728,61,0,7,52,43,16,19,9,4,1,7,3,-10
+2,blind,screen,6,5,nearby,4,grasp approach align,0,3,12,candidate:c63017c52d60e8ba2989b7400a0cf9fb4689c6df9465934587277b21c5d803a7,16,0,0,0,61,63,7,52,43,16,19,9,7,0,7,3,-10
+2,blind,screen,7,6,nearby,4,grasp approach align,0,3,12,candidate:9cc88919b29e3fa95994bbf7a4f60b59b5febf483410f1338de85bd2c640bb3a,16,7,0,630,64,0,7,52,43,15,19,9,4,1,7,1,-10
+2,blind,screen,8,7,blind,0,grasp approach align,0,3,12,candidate:c614f59fd946fcdccec72480575e230cbbb284d0217f458761816d6870b53523,16,12,0,1032,48,0,0,47,77,12,14,13,6,1,7,-8,0
+2,blind,screen,9,8,nearby,7,grasp approach align,0,3,12,candidate:6ec257687a4d4ebb888e8c02e694c5c717a120a470ee233c26fade5504c160b4,16,11,0,944,48,51,0,47,72,12,14,13,6,1,7,-8,-5
+2,blind,screen,10,9,nearby,7,grasp approach align,0,3,12,candidate:e23647777c8568b12f31100a0480a8dde86c07146f1bb02f45268addc60fb1d0,16,12,0,1030,48,52,0,47,79,12,14,13,6,1,7,-8,-2
+2,blind,screen,11,10,mutate,9,grasp approach align,0,3,12,candidate:b246683ae6cc188e7297b9eedf3691b6f388288a4bb6b20de0395b4baac08b30,16,2,0,170,50,52,0,47,79,11,14,13,6,0,7,-8,-2
+2,blind,screen,12,11,mutate,9,grasp approach align,1,11,13,candidate:6095018b2d59294906eec807fb5466b1f54f64c8a19847740ee928f2fa3e4406,16,13,0,1142,48,52,1,47,79,14,14,13,6,1,7,-8,-5
+2,blind,screen,13,12,mutate,11,grasp approach align,0,11,13,candidate:ab8fab8b0c3772294291573490b726bb4482e0e1436a0c7c88d9819450b1a73c,16,12,0,1053,53,52,1,47,82,14,14,13,6,1,7,-8,0
+2,blind,screen,14,13,mutate,11,grasp approach align,0,11,13,candidate:afa7dfe87348bbc760e9cd3ffea826a84bbdfb6480756bb281154f1bff16c73f,16,11,0,935,48,52,3,47,79,14,11,13,6,1,5,-8,-5
+2,blind,screen,15,14,mutate,9,grasp approach align,0,11,13,candidate:81b812634230e3200f9245bfb6e834b67e5113a016e3f9711891ac9532416179,16,12,0,1033,47,52,0,52,79,12,14,13,6,2,7,-8,-2
+2,blind,screen,16,15,mutate,3,grasp approach align,1,11,13,candidate:70bc4e343fd89121ffda5701ed14bcdd3ac60fd3d73aa326b51682dd33db25ff,16,12,0,1008,38,67,0,42,43,10,14,13,4,2,6,0,4
+2,blind,screen,17,16,mutate,11,grasp approach align,0,11,13,candidate:7cbccc4526903f1f1015eafe654f3694ed78173f4c24a07ee1e0f9d3ca4ba5d4,16,9,0,791,46,52,1,47,81,14,14,13,6,1,7,-10,-5
+2,blind,screen,18,17,mutate,15,grasp approach align,0,11,13,candidate:6a3774e2e6dc1b272f4de0c3c7e4f63cbb1b6f9961c328e215e04ae10fed8b6a,16,11,0,920,38,65,0,42,43,10,14,13,6,1,6,0,4
+2,blind,screen,19,18,mutate,3,grasp approach align,0,11,13,candidate:7143bd19af12788326a61ae053015736bdf68381945928000e5b712465a25241,16,11,0,902,39,67,0,45,43,10,12,13,4,1,6,0,0
+2,blind,validate,1,11,mutate,9,grasp approach align,1,11,23,candidate:6095018b2d59294906eec807fb5466b1f54f64c8a19847740ee928f2fa3e4406,32,23,0,2019,48,52,1,47,79,14,14,13,6,1,7,-8,-5
+2,blind,validate,2,3,nearby,1,grasp approach align,0,11,23,candidate:5cc80865868b4e42cf031c0328c44b384e7e2769c258b81518296a6db70e5e3a,32,18,0,1512,41,67,0,45,43,10,14,13,4,2,6,0,0
+2,blind,validate,3,15,mutate,3,grasp approach align,0,11,23,candidate:70bc4e343fd89121ffda5701ed14bcdd3ac60fd3d73aa326b51682dd33db25ff,32,18,0,1510,38,67,0,42,43,10,14,13,4,2,6,0,4
+3,joint,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+3,joint,screen,2,1,proposal,0,grasp approach align,0,1,10,candidate:552db35e7d3a5d19d87b80e52b8d6cd3f7dc4d32c013ca7d9197980b63bca774,16,10,0,890,35,45,20,45,80,13,18,11,5,1,5,0,0
+3,joint,screen,3,2,nearby,1,grasp approach align,0,1,10,candidate:9fa19ae026f3b17875b85e16726c39fc7431679be406244527ce6ff5b98c8671,16,8,0,704,36,45,20,45,80,12,18,11,5,1,4,0,0
+3,joint,screen,4,3,nearby,1,grasp approach align,1,3,12,candidate:1ecd771415fab36a2a7532e33759510e338663649d2b1f2188e37853889ac9c0,16,12,0,1092,35,48,20,45,80,13,20,11,5,1,5,0,3
+3,joint,screen,5,4,proposal,0,grasp approach align,0,3,12,candidate:2ed39ca3338e193398c12160191b9f3f703c2f046d90037f719f48967f05d990,16,1,0,86,26,8,0,44,78,13,17,9,2,2,6,0,0
+3,joint,screen,6,5,nearby,4,grasp approach align,0,3,12,candidate:d371b1a3aef311ba446f5aa0805ab2f8e0acbe25b4cf2820c70e09c4b6f1f130,16,1,0,86,20,8,0,38,78,13,17,9,2,2,6,5,0
+3,joint,screen,7,6,nearby,4,grasp approach align,0,3,12,candidate:227e20d440deccc4016d111545f2edf18a1ba78986d4d365e92d74198e0b755e,16,1,0,86,29,8,0,44,78,13,17,9,4,2,5,0,0
+3,joint,screen,8,7,proposal,0,grasp approach align,0,3,12,candidate:2681e1f8b7bc80c4d2803ed0c496561b3220d7de4a3ad2214cb6cb943cff25bf,16,11,0,979,48,12,-6,44,76,13,18,11,4,2,6,3,5
+3,joint,screen,9,8,nearby,7,grasp approach align,0,3,12,candidate:b5bf6568a74c2daecd7e9c05c7964b30c8b2bd324308160002bf7a50e8fc8e27,16,11,0,979,48,12,0,44,76,13,18,11,5,2,6,3,11
+3,joint,screen,10,9,nearby,7,grasp approach align,0,3,12,candidate:41a3466d045b36adb7a9aa9170d52376f79ae3659c108d979364bb4c127f7a61,16,11,0,979,48,12,-3,44,76,13,18,11,3,2,6,2,5
+3,joint,screen,11,10,mutate,3,grasp approach align,0,3,12,candidate:cdf8fb6d05893b84119f0f3aec8024046e541bdfee57e88b515c21babb00a810,16,10,0,900,33,48,20,45,80,13,20,10,5,2,5,0,3
+3,joint,screen,12,11,mutate,3,grasp approach align,1,11,13,candidate:f49bae818fc3be90bf26fc40301a5dd0b2d4721b3671a4816e08f2050e465e70,16,13,0,1185,35,47,20,45,80,13,20,11,1,1,5,-1,3
+3,joint,screen,13,12,mutate,3,grasp approach align,0,11,13,candidate:0e6c3caeabd7b9b8ba495296d60b3ea54f27c9786c2017bd2237bcbcd28b48c6,16,9,0,801,35,46,20,45,80,11,20,11,5,1,5,-4,3
+3,joint,screen,14,13,mutate,11,grasp approach align,0,11,13,candidate:cdb60ccb1f00e9718d3d9256743f55911aadc3238daef7e4be0d3afd4288cfc8,16,1,0,91,30,47,20,45,82,13,20,11,1,0,7,-1,3
+3,joint,screen,15,14,mutate,11,grasp approach align,0,11,13,candidate:0510aa69c99707c1e1d6753bb44642dbb8cff4178687863d6f58f30b00f38d46,16,11,0,1002,35,47,17,44,80,13,20,11,1,1,7,-1,3
+3,joint,screen,16,15,mutate,3,grasp approach align,0,11,13,candidate:eb859c355a619cfd41e6326819e6bd893247aa9506c45994f9b883610d65a7a1,16,10,0,900,35,48,18,45,80,13,20,10,5,1,5,0,0
+3,joint,screen,17,16,mutate,7,grasp approach align,0,11,13,candidate:705122a08358c994777539bd2cf7bf0a463518adc2a27c96a5af8484dcf73cbc,16,11,0,979,48,12,-9,44,74,13,18,11,4,2,5,3,5
+3,joint,screen,18,17,mutate,3,grasp approach align,0,11,13,candidate:34854311a370a1578cb4afd0de678c28e392f85dd85f95684b10494a8998ccc0,16,11,0,1001,35,48,19,45,84,13,20,11,5,1,4,0,3
+3,joint,screen,19,18,mutate,3,grasp approach align,1,11,13,candidate:032b037bb1ca763085531d503dd71f72e8b46fa791653ac8acd930f61f0e3c37,16,12,0,1093,35,48,17,45,83,13,20,11,5,1,6,0,3
+3,joint,validate,1,11,mutate,3,grasp approach align,0,11,26,candidate:f49bae818fc3be90bf26fc40301a5dd0b2d4721b3671a4816e08f2050e465e70,32,26,0,2367,35,47,20,45,80,13,20,11,1,1,5,-1,3
+3,joint,validate,2,3,nearby,1,grasp approach align,1,3,26,candidate:1ecd771415fab36a2a7532e33759510e338663649d2b1f2188e37853889ac9c0,32,26,0,2366,35,48,20,45,80,13,20,11,5,1,5,0,3
+3,joint,validate,3,18,mutate,3,grasp approach align,0,3,26,candidate:032b037bb1ca763085531d503dd71f72e8b46fa791653ac8acd930f61f0e3c37,32,26,0,2366,35,48,17,45,83,13,20,11,5,1,6,0,3
+3,staged,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+3,staged,screen,2,1,add_approach,0,approach,0,1,1,candidate:384bb21e62eb9ef402503b06376f56e27a5830cfba09d39bc7bef453e704990a,16,1,0,89,30,0,0,45,80,13,18,11,5,0,7,0,0
+3,staged,screen,3,2,add_align,1,align,0,1,1,candidate:d256b5af1cb4c0aecd3ced871286434edbfe9f318efdfd84bff5dc7f64624109,16,1,0,89,30,0,0,45,80,13,18,11,5,1,5,0,0
+3,staged,screen,4,3,add_grasp,2,grasp,0,3,10,candidate:552db35e7d3a5d19d87b80e52b8d6cd3f7dc4d32c013ca7d9197980b63bca774,16,10,0,890,35,45,20,45,80,13,18,11,5,1,5,0,0
+3,staged,screen,5,4,add_approach,0,approach,0,3,10,candidate:39f987de55ea03f7f5808423aa09f1e31794456b9b995cd749477bba16a7a123,16,1,0,86,30,0,0,44,78,13,17,9,2,0,7,0,0
+3,staged,screen,6,5,add_grasp,4,grasp,0,3,10,candidate:436ad2bebb34e29e39bb088164d497eaf4125372844d9189c8b6622df25b3b67,16,1,0,86,26,8,0,44,78,13,17,9,2,0,7,0,0
+3,staged,screen,7,6,add_align,5,align,0,3,10,candidate:2ed39ca3338e193398c12160191b9f3f703c2f046d90037f719f48967f05d990,16,1,0,86,26,8,0,44,78,13,17,9,2,2,6,0,0
+3,staged,screen,8,7,add_grasp,0,grasp,0,3,10,candidate:2c9a6e7edb4fe3f72d87db3e66e3c8202e0b611fd86101277171b13abcb28657,16,0,0,0,48,12,-6,50,80,15,20,12,0,0,7,0,0
+3,staged,screen,9,8,add_align,7,align,0,8,14,candidate:2a7507a2aa1c8bd6bfb3c63cdd5abba0dcbfe27ebd859ea243acc37bd28be479,16,14,0,1317,48,12,-6,50,80,15,20,12,0,2,6,3,5
+3,staged,screen,10,9,add_approach,8,approach,0,8,14,candidate:2681e1f8b7bc80c4d2803ed0c496561b3220d7de4a3ad2214cb6cb943cff25bf,16,11,0,979,48,12,-6,44,76,13,18,11,4,2,6,3,5
+3,staged,screen,11,10,mutate,8,align,0,8,14,candidate:8f0b7f753dc9579980a2f33e49f56a066d4a5d93b39a715a1dae3530742e9733,16,14,0,1317,48,12,-6,50,80,15,20,12,0,1,6,3,5
+3,staged,screen,12,11,mutate,8,grasp,0,8,14,candidate:478de4c760c11dc052afacc28efa77be6f636cf53e205d38bbe8ab1646f8bf45,16,14,0,1317,48,11,-6,50,80,15,20,12,0,2,6,3,5
+3,staged,screen,13,12,mutate,10,approach,1,12,14,candidate:58974b3aaca7353df12a7924728c468a0877acdf1be9daedd0e9d32d634a3938,16,14,0,1302,48,12,-6,50,80,15,19,12,0,1,6,3,5
+3,staged,screen,14,13,mutate,12,align,0,12,14,candidate:865d5e4d14d608c4d5154f3f470d9d41fd97ecfac30dd5b184df725253ec42b5,16,14,0,1303,48,12,-6,50,80,15,19,12,0,1,5,3,5
+3,staged,screen,15,14,mutate,12,approach,0,12,14,candidate:e99538e71841ed52553de8553399794bccde00651faf2d05c828a14ffaec79be,16,14,0,1330,48,12,-6,50,80,15,19,14,0,1,6,3,5
+3,staged,screen,16,15,mutate,13,grasp,0,12,14,candidate:bb0f68cf491692582336f3afe08ae35436ab66a4b2bdda396d60eba7827cdfd5,16,14,0,1303,48,12,-4,50,80,15,19,12,0,1,5,3,5
+3,staged,screen,17,16,mutate,15,grasp,1,12,14,candidate:502bdc3fb4d1b057799fd438d5d8fcbcd125125f0e32cb775db734d212847fea,16,14,0,1302,48,12,-7,50,80,15,19,12,0,1,5,3,5
+3,staged,screen,18,17,mutate,16,align,0,12,14,candidate:fff275e75530e9b3ca2648279f0eacb139698f037800ba73eae85900a2ed9363,16,14,0,1302,48,12,-7,50,80,15,19,12,0,1,4,3,5
+3,staged,screen,19,18,mutate,16,approach,1,18,14,candidate:71f17b05beb5fa5e325b01bf8fdb0358a72dfae871bc00d0c713682eca1e474d,16,14,0,1289,48,12,-7,50,80,15,19,11,0,1,5,3,5
+3,staged,validate,1,18,mutate,16,approach,0,18,25,candidate:71f17b05beb5fa5e325b01bf8fdb0358a72dfae871bc00d0c713682eca1e474d,32,25,0,2300,48,12,-7,50,80,15,19,11,0,1,5,3,5
+3,staged,validate,2,12,mutate,10,approach,1,12,26,candidate:58974b3aaca7353df12a7924728c468a0877acdf1be9daedd0e9d32d634a3938,32,26,0,2418,48,12,-6,50,80,15,19,12,0,1,6,3,5
+3,staged,validate,3,16,mutate,15,grasp,0,12,26,candidate:502bdc3fb4d1b057799fd438d5d8fcbcd125125f0e32cb775db734d212847fea,32,25,0,2325,48,12,-7,50,80,15,19,12,0,1,5,3,5
+3,blind,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+3,blind,screen,2,1,blind,0,grasp approach align,0,1,8,candidate:76b1b2279e0b459bbe4f1bf10aab21a247fe5fb7f77ea5228c89aebba6553be7,16,8,0,728,70,49,0,33,59,15,17,13,9,1,4,6,0
+3,blind,screen,3,2,nearby,1,grasp approach align,0,1,8,candidate:1bc37de8ae470a58a2933ccb60c21b86f5621ea0005bc12c53bb7f51fb67bce7,16,7,0,630,71,49,0,33,59,14,17,13,9,1,3,6,0
+3,blind,screen,4,3,nearby,1,grasp approach align,0,1,8,candidate:a3a2100e18f3f7cd8d07827d7ac5485d5fbbde637b5b3fafac3c4071bf128ef1,16,8,0,744,70,52,0,33,59,15,19,13,9,1,4,6,3
+3,blind,screen,5,4,blind,0,grasp approach align,0,4,11,candidate:3dd5ec685cdad541aa2397b36eccc85a38fe056fb0b208e18f5065dc6db67643,16,11,0,1034,36,60,0,33,44,15,20,12,3,1,5,2,0
+3,blind,screen,6,5,nearby,4,grasp approach align,0,5,12,candidate:1bc463e8a00ae887b8347295c45a0ab90eef9ad551b2bbc2e5ae3113268a9307,16,12,0,1128,30,60,0,27,44,15,20,12,3,1,5,7,0
+3,blind,screen,7,6,nearby,5,grasp approach align,0,6,12,candidate:db1d6ece56c5bf8eb85a25347972b574c8ee24437d954387435e419c34cb2bbd,16,12,0,1125,33,60,0,27,44,15,20,12,5,1,4,7,0
+3,blind,screen,8,7,blind,0,grasp approach align,0,6,12,candidate:43014f67502839823ea1bba28d504bd726d206ba5c7f88841c1431a0d6ed6dc9,16,7,0,693,51,72,0,31,85,16,21,15,0,2,3,0,7
+3,blind,screen,9,8,nearby,7,grasp approach align,0,6,12,candidate:00944ce94964f12651c111a30b2ba7c9418a9c6a6eaafe7a00ac867465e08ffa,16,9,0,887,51,72,6,31,85,16,21,15,1,2,3,0,13
+3,blind,screen,10,9,nearby,8,grasp approach align,0,6,12,candidate:a08a21fb2df8b4361ccb358c387c28633bbf95559ee32e912c3bada9087ed521,16,8,0,792,51,72,9,31,85,16,21,15,0,2,3,-1,13
+3,blind,screen,11,10,mutate,6,grasp approach align,0,10,12,candidate:f4aad21f0ba5ff31d4f74da3f8e1f7cda784dd35ebfbee24a812b93217bd7503,16,12,0,1116,31,60,0,27,44,15,20,11,5,2,4,7,0
+3,blind,screen,12,11,mutate,10,grasp approach align,0,10,12,candidate:e33746385a26bce7c50f2fd0492bd105e48a15360f37a6719ddd69d9779b9e86,16,11,0,1023,31,59,0,27,44,15,20,11,1,2,4,6,0
+3,blind,screen,13,12,mutate,6,grasp approach align,1,12,13,candidate:444f0b0e7c050435a254b3eda240e0972308d6e28bc2d757c9b99bc9ff0298ab,16,13,0,1192,33,58,0,27,44,13,20,12,5,1,4,3,0
+3,blind,screen,14,13,mutate,12,grasp approach align,0,12,13,candidate:19dbf7e2fb574fe59dd517e3720b025b126fe3259efee7f94b634bc39920c7e3,16,0,0,0,28,58,0,27,46,13,20,12,5,0,7,3,0
+3,blind,screen,15,14,mutate,12,grasp approach align,1,12,13,candidate:962e280c421b2a68fd0531f3865c162454551533fa0f0f346c4d1f8890f6b3b0,16,12,0,1100,33,58,3,26,44,13,20,12,5,1,6,3,0
+3,blind,screen,16,15,mutate,14,grasp approach align,0,12,13,candidate:938a49d2ecb3a755024ae96f6d617d4b063e5d13e6a431d2fbd7068abf69c5a5,16,9,0,819,33,58,5,26,44,13,20,11,5,1,6,3,-3
+3,blind,screen,17,16,mutate,10,grasp approach align,0,12,13,candidate:f85d0ea182d06e25a5f194138437f6318c8b782b60bcd5850ab4f5da352fc576,16,9,0,837,31,60,-3,27,42,15,20,11,5,2,3,7,0
+3,blind,screen,18,17,mutate,14,grasp approach align,1,12,13,candidate:e07cea9a8c1766ef24bf6ccfa412bea2fcc52ff4a0adb5c6904c407e409f9ee5,16,12,0,1100,33,58,4,26,48,13,20,12,5,1,5,3,0
+3,blind,screen,19,18,mutate,14,grasp approach align,0,12,13,candidate:bf51ffef321e9f8403da88d2409bf7bf1c59ce6af2cc05102284aef38f804d3b,16,12,0,1100,33,58,6,26,47,13,20,12,5,1,7,3,0
+3,blind,validate,1,12,mutate,6,grasp approach align,0,12,24,candidate:444f0b0e7c050435a254b3eda240e0972308d6e28bc2d757c9b99bc9ff0298ab,32,24,0,2197,33,58,0,27,44,13,20,12,5,1,4,3,0
+3,blind,validate,2,14,mutate,12,grasp approach align,1,14,26,candidate:962e280c421b2a68fd0531f3865c162454551533fa0f0f346c4d1f8890f6b3b0,32,26,0,2381,33,58,3,26,44,13,20,12,5,1,6,3,0
+3,blind,validate,3,17,mutate,14,grasp approach align,0,14,26,candidate:e07cea9a8c1766ef24bf6ccfa412bea2fcc52ff4a0adb5c6904c407e409f9ee5,32,23,0,2105,33,58,4,26,48,13,20,12,5,1,5,3,0
+4,joint,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+4,joint,screen,2,1,proposal,0,grasp approach align,0,1,8,candidate:620af5393f6724f41fca068dd0a227558d019b0b5937a5341316f9f2e47eef42,16,8,0,720,45,10,0,45,75,13,18,12,2,1,6,0,0
+4,joint,screen,3,2,nearby,1,grasp approach align,0,2,9,candidate:97135520244f6e1cbfad8b06d5a18e4cb8922da4ddcaa5665c595a2b776fb773,16,9,0,810,49,10,0,47,75,13,18,12,2,2,6,0,0
+4,joint,screen,4,3,nearby,2,grasp approach align,0,3,11,candidate:4263457bbf440aae5db07089bba49f8c12c7a721fd38325873b0134d4ce42028,16,11,0,1007,49,13,0,47,75,14,18,12,2,2,6,0,-3
+4,joint,screen,5,4,proposal,0,grasp approach align,0,3,11,candidate:1753e8b7381090c82cefea94bee762edba804fced2d20fcac6d381eb859e6960,16,3,0,286,38,18,0,44,76,16,22,10,6,2,8,0,0
+4,joint,screen,6,5,nearby,4,grasp approach align,0,3,11,candidate:677b483011bdc336842a6b90b823ede8a0372007e4420b2fa81fc8a304cf1ee5,16,3,0,284,38,18,4,44,76,16,21,10,6,2,8,0,-6
+4,joint,screen,7,6,nearby,5,grasp approach align,0,3,11,candidate:f7a804702a62769531f687facadf713e3d786e5125e02e96479ce30cba04eeff,16,5,0,466,41,18,4,44,76,15,21,10,6,2,7,0,-6
+4,joint,screen,8,7,proposal,0,align,0,3,11,candidate:9d7cac13ea083f2f4d1ca77a84ee04ede9808e29084312164976ce8f42b4fe62,16,0,0,0,30,0,0,50,80,15,20,12,0,2,7,0,0
+4,joint,screen,9,8,nearby,7,grasp approach align,0,8,12,candidate:204f233afa3dae1e5334e79f4f09d3e0a9d891146f40aa8ae7d7b94f4ac44069,16,12,0,1133,30,45,0,50,80,15,20,12,4,2,6,0,0
+4,joint,screen,10,9,nearby,8,grasp approach align,1,9,13,candidate:c5466c3a0a650bff0564d9c56ebdbf798801184ee60e8a49f086077e4d2a9e04,16,13,0,1224,32,45,0,48,80,15,20,12,4,2,5,0,0
+4,joint,screen,11,10,mutate,8,grasp approach align,0,9,13,candidate:fb09dad941bb3b7650d39fd12b74ef53611a592e739aafd94bc44759c7ec3456,16,11,0,1034,30,45,-5,50,85,15,20,12,4,2,5,0,0
+4,joint,screen,12,11,mutate,3,grasp approach align,0,9,13,candidate:26d02158e1306e6b8c27600a28b9e471d96fcc6804a36224dbc391b5ee1e5018,16,11,0,1023,49,13,6,47,75,14,18,14,2,2,6,0,-8
+4,joint,screen,13,12,mutate,9,grasp approach align,1,9,13,candidate:6994fc0faea1dff39f6814569d680e126a4d0fe65d75c245e9c4248e2fb588dc,16,12,0,1110,32,45,-3,48,80,13,20,12,4,1,5,0,0
+4,joint,screen,14,13,mutate,9,grasp approach align,0,9,13,candidate:d94776f01b0999ff8991af22caabfa6881bd22d41f54e33435b2a146c33d376e,16,10,0,950,32,45,-2,48,80,15,20,13,4,2,3,0,0
+4,joint,screen,15,14,mutate,12,grasp approach align,0,9,13,candidate:28d2c9e6924993083d7dce84f975589318ccc01a6d858cc077a6c0138405909c,16,12,0,1121,33,45,-3,48,80,14,20,12,4,2,5,0,0
+4,joint,screen,16,15,mutate,9,grasp approach align,1,15,13,candidate:587afd6b066152140b1f0df3b62ceeb0d059acdce5f63200848e37aebff435ab,16,13,0,1219,32,45,2,48,80,15,20,12,8,2,5,0,2
+4,joint,screen,17,16,mutate,15,grasp approach align,0,15,13,candidate:2559d2bd8c63ec9e4bd0372d52c091f63f400685cc236ae1973f188001be60e0,16,11,0,1038,32,43,2,50,80,15,20,12,8,2,6,0,2
+4,joint,screen,18,17,mutate,9,grasp approach align,0,15,13,candidate:a463353bb28910055a86d247cc0341309990ecf235dee05c56c6e83df2e6d56e,16,11,0,1034,32,45,3,48,79,15,20,12,4,1,5,0,0
+4,joint,screen,19,18,mutate,9,grasp approach align,0,15,13,candidate:4a2d31453ed15d35c112aad4504af5c471f71e0f723a6326dfaf151577cd69d5,16,11,0,1023,32,46,0,48,80,14,20,12,4,2,6,0,0
+4,joint,validate,1,15,mutate,9,grasp approach align,1,15,26,candidate:587afd6b066152140b1f0df3b62ceeb0d059acdce5f63200848e37aebff435ab,32,26,0,2440,32,45,2,48,80,15,20,12,8,2,5,0,2
+4,joint,validate,2,9,nearby,8,grasp approach align,0,15,26,candidate:c5466c3a0a650bff0564d9c56ebdbf798801184ee60e8a49f086077e4d2a9e04,32,26,0,2445,32,45,0,48,80,15,20,12,4,2,5,0,0
+4,joint,validate,3,12,mutate,9,grasp approach align,0,15,26,candidate:6994fc0faea1dff39f6814569d680e126a4d0fe65d75c245e9c4248e2fb588dc,32,25,0,2301,32,45,-3,48,80,13,20,12,4,1,5,0,0
+4,staged,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+4,staged,screen,2,1,add_approach,0,approach,0,0,0,candidate:cab296179aab639c815318c8dd282686860024f18222f018e569a25e9c5e6528,16,0,0,0,30,0,0,45,75,13,18,12,2,0,7,0,0
+4,staged,screen,3,2,add_grasp,1,grasp,0,2,1,candidate:91b4e8beba03158c93e274150d58d942bfadce98f5d9219387633349e40a6898,16,1,0,90,45,10,0,45,75,13,18,12,2,0,7,0,0
+4,staged,screen,4,3,add_align,2,align,1,3,8,candidate:620af5393f6724f41fca068dd0a227558d019b0b5937a5341316f9f2e47eef42,16,8,0,720,45,10,0,45,75,13,18,12,2,1,6,0,0
+4,staged,screen,5,4,add_align,0,align,0,3,8,candidate:da14a793bcc6f0bfae13d0c90c994b70f556ff5d74663cc38961776f725f15b1,16,0,0,0,30,0,0,50,80,15,20,12,0,2,8,0,0
+4,staged,screen,6,5,add_approach,4,approach,0,3,8,candidate:54d0e3b111ecc3f15a7f2cefa7f8821dc39cf6c65906f492e471ae82d2d1bb3f,16,0,0,0,30,0,0,44,76,16,22,10,6,2,8,0,0
+4,staged,screen,7,6,add_grasp,5,grasp,0,3,8,candidate:1753e8b7381090c82cefea94bee762edba804fced2d20fcac6d381eb859e6960,16,3,0,286,38,18,0,44,76,16,22,10,6,2,8,0,0
+4,staged,screen,8,7,add_approach,0,,0,3,8,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+4,staged,screen,9,8,add_grasp,7,,0,3,8,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+4,staged,screen,10,9,add_align,8,align,0,3,8,candidate:9d7cac13ea083f2f4d1ca77a84ee04ede9808e29084312164976ce8f42b4fe62,16,0,0,0,30,0,0,50,80,15,20,12,0,2,7,0,0
+4,staged,screen,11,10,mutate,6,approach,0,3,8,candidate:cf89ac2c2d524c9d04f0414d1fbad0c51d3cce7bc304bb939d6bcb463ecbe96e,16,3,0,287,38,18,0,44,76,16,22,10,5,2,8,0,0
+4,staged,screen,12,11,mutate,10,align,0,3,8,candidate:5231b6a95ba2e6edd314f26c641e3380f1f29bc970bb1f56a7c915ce7a7804c0,16,3,0,286,38,18,0,44,76,16,22,10,5,2,8,5,0
+4,staged,screen,13,12,mutate,3,grasp,1,3,8,candidate:f2434cdd693e0afed670b9a8be859b20fe130085b0764c52dfd71f154b0b440e,16,8,0,720,45,10,-3,45,75,13,18,12,2,1,6,0,0
+4,staged,screen,14,13,mutate,3,approach,0,3,8,candidate:0c62162d4aebd482c77cbe8e780ab9118d2cdde84cabf70849fc0e8b40224681,16,8,0,722,45,10,0,45,75,13,18,12,0,1,6,0,0
+4,staged,screen,15,14,mutate,12,align,1,3,8,candidate:370fffe7a78ba2e913427779af2388830096bb159c38e601da1f973af30f6914,16,8,0,720,45,10,-3,45,75,13,18,12,2,1,7,0,0
+4,staged,screen,16,15,mutate,3,grasp,0,3,8,candidate:32c70356109d5e39a6f7d7ca4687b05419d41d90515bdee37666eb4fba9ce5f9,16,8,0,720,45,10,2,45,75,13,18,12,2,1,6,0,0
+4,staged,screen,17,16,mutate,3,align,0,3,8,candidate:b222812d871fd924c9740dba99990899d60d2cc6f6463f555d4965cd195c4f05,16,8,0,720,45,10,0,45,75,13,18,12,2,1,6,-1,0
+4,staged,screen,18,17,mutate,12,approach,0,3,8,candidate:88de5092afddedfde6d8fe0cafbdbeee2b3041c3fb92fe55c3e03f5188bfdb08,16,7,0,624,45,10,-3,45,75,13,18,11,2,1,6,0,0
+4,staged,screen,19,18,mutate,12,grasp,0,3,8,candidate:0cacd6af6ef3a3217c3bdf10b8f0b7c2ea2ec2ac4e567b32c4fa553d43fcc710,16,8,0,720,45,11,-3,45,75,13,18,12,2,1,6,0,0
+4,staged,validate,1,3,add_align,2,align,0,3,20,candidate:620af5393f6724f41fca068dd0a227558d019b0b5937a5341316f9f2e47eef42,32,20,0,1802,45,10,0,45,75,13,18,12,2,1,6,0,0
+4,staged,validate,2,12,mutate,3,grasp,0,12,21,candidate:f2434cdd693e0afed670b9a8be859b20fe130085b0764c52dfd71f154b0b440e,32,21,0,1892,45,10,-3,45,75,13,18,12,2,1,6,0,0
+4,staged,validate,3,14,mutate,12,align,1,14,22,candidate:370fffe7a78ba2e913427779af2388830096bb159c38e601da1f973af30f6914,32,22,0,1982,45,10,-3,45,75,13,18,12,2,1,7,0,0
+4,blind,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+4,blind,screen,2,1,blind,0,grasp approach align,0,1,9,candidate:34cc6353351a3830ba8b903b26ded12e17b7d6b9c52f36ec8a4fdf8885ca8373,16,9,0,767,50,0,4,38,73,16,13,9,-2,1,7,0,0
+4,blind,screen,3,2,nearby,1,grasp approach align,0,2,10,candidate:62d5ba9960d3435aa6fcdc29a5e665790d4d58519571e6dba29ff1e053beedf1,16,10,0,853,54,0,4,40,73,16,13,9,-2,2,7,0,0
+4,blind,screen,4,3,nearby,2,grasp approach align,0,2,10,candidate:a6d9212b5277d149868c4956c38f4b0f3ea6fd4d79862f70f09e588e7472841b,16,10,0,873,54,54,4,40,73,16,15,9,-2,1,7,0,0
+4,blind,screen,5,4,blind,0,grasp approach align,0,2,10,candidate:28926a8d004e3d737db3589fdf51a6e3d4f614ba927d0f336fd8b7e4c75505f2,16,9,0,801,49,0,9,30,47,11,18,13,1,2,7,12,0
+4,blind,screen,6,5,nearby,4,grasp approach align,0,2,10,candidate:d6c3ea1660f05b070bfd989666d4e199105463dd8299f36ce95cd71766dd10f8,16,8,0,704,49,0,13,30,47,11,17,13,1,2,7,12,-6
+4,blind,screen,7,6,nearby,4,grasp approach align,1,6,12,candidate:f36fab991825d9db69018c60cb38840659d4a2bb6789197c4e63279c5e5cc3f4,16,12,0,1058,52,0,9,30,47,10,18,13,1,2,8,12,0
+4,blind,screen,8,7,blind,0,grasp approach align,1,6,12,candidate:6c7ac458b0bd66f6cf27f4852bb3d0469fac13642ee72479e5bae34768be1858,16,12,0,1097,46,51,0,46,48,14,19,12,9,1,3,0,12
+4,blind,screen,9,8,nearby,7,grasp approach align,0,6,12,candidate:b744d0b01df3b51a9973f04ff87c8538b9d5baf191f9e00963c45e73588999ee,16,12,0,1098,46,46,0,52,48,14,19,12,9,1,3,0,10
+4,blind,screen,10,9,nearby,7,grasp approach align,0,6,12,candidate:c1997172fb7d9ed200e0c9def6d7ddc76c149cc12fef59b989dff67138e9f148,16,12,0,1102,48,51,0,44,48,14,19,12,9,1,4,0,12
+4,blind,screen,11,10,mutate,7,grasp approach align,0,6,12,candidate:f38cd8f564faf2788798efc8dd8d99f1e360c68aa1a6e0ce3c831b548f131d5d,16,11,0,1006,46,51,-5,46,53,14,19,12,9,1,4,0,12
+4,blind,screen,12,11,mutate,8,grasp approach align,0,6,12,candidate:a99ccabe51d604141ee05f3255eab2e42ab217d6961565678205f726aaf5d3b8,16,12,0,1118,46,46,6,52,48,14,19,14,9,1,3,0,5
+4,blind,screen,13,12,mutate,6,grasp approach align,0,6,12,candidate:1c6a28781ed3e28901c47e0316fbcc3f961e36e4cb988ed59a249ec95aea4e01,16,11,0,990,52,0,6,30,47,12,18,13,1,1,8,12,0
+4,blind,screen,14,13,mutate,6,grasp approach align,0,6,12,candidate:659e87c3d88ba083e400717ad0764b317ebabf3cac0a01fb38258d1101c98937,16,11,0,978,52,0,7,30,47,10,18,14,1,2,6,12,0
+4,blind,screen,15,14,mutate,7,grasp approach align,0,6,12,candidate:b702deb11121b1e727cb317edb4c699e367dd279a9c4bc767e51012b0f8e5392,16,11,0,1016,47,51,0,46,48,15,19,12,9,2,3,0,12
+4,blind,screen,16,15,mutate,6,grasp approach align,1,15,12,candidate:8b4cd216783c0c21c679db914947a0e6b77a4dfad739df74431092dc90f0834b,16,12,0,1050,52,0,11,30,47,10,18,13,5,2,8,12,2
+4,blind,screen,17,16,mutate,15,grasp approach align,0,15,12,candidate:ecd5c0f6b2c13b8accbc288df4dbf6284ce819b164d285fafccf90dafbab2fba,16,11,0,961,52,71,11,32,47,10,18,13,5,2,7,12,2
+4,blind,screen,18,17,mutate,6,grasp approach align,0,15,12,candidate:7b1e7678ccad1d2ad2ca79fa99dcbd529fa62951ec0256841af85cee466a33b4,16,11,0,969,52,0,12,30,46,10,18,13,1,1,8,12,0
+4,blind,screen,19,18,mutate,6,grasp approach align,0,15,12,candidate:e7d55f135b9fcec059b0721869942a6fe03889a85135db6699a8c866e47cc69b,16,10,0,870,52,72,9,30,47,9,18,13,1,2,7,12,0
+4,blind,validate,1,15,mutate,6,grasp approach align,0,15,20,candidate:8b4cd216783c0c21c679db914947a0e6b77a4dfad739df74431092dc90f0834b,32,20,0,1751,52,0,11,30,47,10,18,13,5,2,8,12,2
+4,blind,validate,2,6,nearby,4,grasp approach align,0,15,20,candidate:f36fab991825d9db69018c60cb38840659d4a2bb6789197c4e63279c5e5cc3f4,32,20,0,1761,52,0,9,30,47,10,18,13,1,2,8,12,0
+4,blind,validate,3,7,blind,0,grasp approach align,1,7,26,candidate:6c7ac458b0bd66f6cf27f4852bb3d0469fac13642ee72479e5bae34768be1858,32,26,0,2379,46,51,0,46,48,14,19,12,9,1,3,0,12
+5,joint,screen,1,0,initial,,,0,0,2,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,2,0,188,30,0,0,50,80,15,20,12,0,0,7,0,0
+5,joint,screen,2,1,proposal,0,grasp approach align,1,1,15,candidate:4972e33b3722ca5d01ea3f7b7c2327bff9cf1a756e11acc7bb4eecd4443b8173,16,15,0,1335,58,18,-4,42,74,13,18,11,6,1,6,0,0
+5,joint,screen,3,2,nearby,1,grasp approach align,0,1,15,candidate:e467b9791f8f3cbb70461934d1e07d375b51b456b81827c472beb15c2ab3d198,16,14,0,1246,58,14,-4,39,74,13,18,11,6,2,6,0,0
+5,joint,screen,4,3,nearby,1,grasp approach align,1,1,15,candidate:9f96c6222bcfd1a4c4103cad36501ef7c0d6b021056bd70cfdc5063f0567d1e1,16,15,0,1335,58,18,-3,40,74,13,18,11,6,1,6,3,0
+5,joint,screen,5,4,proposal,0,grasp approach align,0,1,15,candidate:c3db3b414d5022f9855f5d73e3453d5a04bb322e76dbc293d11bdacf783faf50,16,10,0,850,45,10,0,45,70,12,16,10,2,2,5,0,0
+5,joint,screen,6,5,nearby,4,grasp approach align,0,1,15,candidate:ac51922f9cf31156d9d798bb06d1a01e9106f5f2e3e92bcdafc9156395ddb14f,16,6,0,504,41,10,0,45,70,12,15,10,2,2,5,0,6
+5,joint,screen,7,6,nearby,4,grasp approach align,0,1,15,candidate:02a5731a08d07771b445f603772845096f23a2216f5cb19afe5fbff9bee7182f,16,8,0,680,43,10,0,45,70,12,16,10,0,1,5,0,0
+5,joint,screen,8,7,proposal,0,grasp approach align,0,1,15,candidate:cea1165d46c420ceb1eb36869f3d14cd807ccfe10a3c8f6f9a2ccb3565decebf,16,9,0,765,45,10,2,40,70,12,16,10,6,2,5,0,0
+5,joint,screen,9,8,nearby,7,grasp approach align,0,1,15,candidate:c91bd2e6ad038d18887fc3a112e4c7f368ff1d9c447e05f62ccd7169e71880c9,16,10,0,869,45,10,4,40,70,12,16,12,6,1,5,0,0
+5,joint,screen,10,9,nearby,8,grasp approach align,0,1,15,candidate:2b111f30982881bd88b10dd33e636983713ac7bf4d4702e461970606895e74fb,16,9,0,773,45,12,4,40,70,12,15,12,6,1,4,0,0
+5,joint,screen,11,10,mutate,3,grasp approach align,0,1,15,candidate:0a6afda6b03aec4054af5775b030e8d9acdd10fa3232a52684f0c69d54b4fc80,16,15,0,1335,58,21,-3,40,75,13,18,11,6,1,5,3,0
+5,joint,screen,12,11,mutate,1,grasp approach align,0,1,15,candidate:d6292838f855e611de1ee0b0b0ed8f15edda454cc61a81bb55ebdc01c59fbe27,16,3,0,276,58,18,-8,42,74,13,21,11,6,0,7,0,0
+5,joint,screen,13,12,mutate,3,grasp approach align,0,1,15,candidate:0bde94c8f1b6ae2ac55036ca4b7040f0d854758f89f888e09cd2538b6188a464,16,14,0,1246,58,25,-3,39,74,13,18,11,6,1,6,3,2
+5,joint,screen,14,13,mutate,3,grasp approach align,0,1,15,candidate:e2126de3c5cb27b943de0b5117bc1e69abb1ed737a2c0012f56af34568660f61,16,15,0,1335,58,19,-3,40,74,13,18,11,2,2,6,3,0
+5,joint,screen,15,14,mutate,3,grasp approach align,0,1,15,candidate:046981b37a8f5410934607cee83e0fb7ba97b391b8b913015b7c3e348e37ec28,16,15,0,1335,58,18,-7,41,74,13,18,11,6,1,5,3,0
+5,joint,screen,16,15,mutate,1,grasp approach align,0,1,15,candidate:c5387783a83d86b5f6a9e439f5d1eb3f0415d7a18e1d54d57f9a281ae9c2a484,16,13,0,1157,64,18,-4,42,77,13,18,11,6,1,6,0,2
+5,joint,screen,17,16,mutate,1,grasp approach align,0,1,15,candidate:38334a5baec5f582dcd648802c7ec9eeb0a3693be292ee96896ed458608ab292,16,3,0,267,58,21,-4,42,74,13,18,11,5,0,7,0,0
+5,joint,screen,18,17,mutate,1,grasp approach align,0,1,15,candidate:7eff40e7cbd709f703b93fa7908be1b0d0d518335105ca122e5028763baf2a8b,16,15,0,1335,58,18,-7,42,71,13,18,11,6,1,6,0,3
+5,joint,screen,19,18,mutate,3,grasp approach align,1,18,15,candidate:4dd92624d9c3ffec77d9064d77237721e08821ea453cb0ed2cc0549e63787ecf,16,15,0,1320,58,18,-6,40,74,12,18,11,6,2,6,3,0
+5,joint,validate,1,18,mutate,3,grasp approach align,0,18,24,candidate:4dd92624d9c3ffec77d9064d77237721e08821ea453cb0ed2cc0549e63787ecf,32,24,0,2112,58,18,-6,40,74,12,18,11,6,2,6,3,0
+5,joint,validate,2,1,proposal,0,grasp approach align,1,1,25,candidate:4972e33b3722ca5d01ea3f7b7c2327bff9cf1a756e11acc7bb4eecd4443b8173,32,25,0,2225,58,18,-4,42,74,13,18,11,6,1,6,0,0
+5,joint,validate,3,3,nearby,1,grasp approach align,0,1,25,candidate:9f96c6222bcfd1a4c4103cad36501ef7c0d6b021056bd70cfdc5063f0567d1e1,32,24,0,2136,58,18,-3,40,74,13,18,11,6,1,6,3,0
+5,staged,screen,1,0,initial,,,0,0,2,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,2,0,188,30,0,0,50,80,15,20,12,0,0,7,0,0
+5,staged,screen,2,1,add_approach,0,approach,0,1,2,candidate:94f9b40a7e1489d8064381db41c91bd50c4dae72c094e87aa545f6dfe762d7a6,16,2,0,178,30,0,0,42,74,13,18,11,6,0,7,0,0
+5,staged,screen,3,2,add_align,1,align,0,1,2,candidate:d31da531607e77a9dcc12d40955a8a06e5e626d333d82e9f84ddfd96cf15de32,16,2,0,178,30,0,0,42,74,13,18,11,6,1,6,0,0
+5,staged,screen,4,3,add_grasp,2,grasp,1,3,15,candidate:4972e33b3722ca5d01ea3f7b7c2327bff9cf1a756e11acc7bb4eecd4443b8173,16,15,0,1335,58,18,-4,42,74,13,18,11,6,1,6,0,0
+5,staged,screen,5,4,add_grasp,0,grasp,0,3,15,candidate:e8dad8cb7c33a759bfdedfc4150a09e570aef3e2a4416448ba88c3a6c668765f,16,6,0,564,45,10,0,50,80,15,20,12,0,0,7,0,0
+5,staged,screen,6,5,add_align,4,align,0,3,15,candidate:8cc97dcf1140261edac12cf2f5bce9dff1d5788934afefd04f44acf9e731c025,16,12,0,1128,45,10,0,50,80,15,20,12,0,2,5,0,0
+5,staged,screen,7,6,add_approach,5,approach,0,3,15,candidate:c3db3b414d5022f9855f5d73e3453d5a04bb322e76dbc293d11bdacf783faf50,16,10,0,850,45,10,0,45,70,12,16,10,2,2,5,0,0
+5,staged,screen,8,7,add_align,0,align,0,3,15,candidate:67fc2c3ccc77ea83376d65a3893207d2d91031ec7d26a8ed583984d2938b44df,16,2,0,188,30,0,0,50,80,15,20,12,0,2,5,0,0
+5,staged,screen,9,8,add_approach,7,approach,0,3,15,candidate:399cd0c983aaa29f91835447b7a3c852efcaf96cbefbc86193102eea845ee5fa,16,2,0,170,30,0,0,40,70,12,16,10,6,2,5,0,0
+5,staged,screen,10,9,add_grasp,8,grasp,0,3,15,candidate:cea1165d46c420ceb1eb36869f3d14cd807ccfe10a3c8f6f9a2ccb3565decebf,16,9,0,765,45,10,2,40,70,12,16,10,6,2,5,0,0
+5,staged,screen,11,10,mutate,5,grasp,0,3,15,candidate:c04699376c66b800e4a681a9fc104cd11d9fd42a1f07e7e111cabcd089f572c5,16,12,0,1128,45,13,0,50,80,15,20,12,0,2,5,0,0
+5,staged,screen,12,11,mutate,3,approach,1,3,15,candidate:d770d3117bb5493e4ed68b505b1d83fbb2c73ad32b5d49ffe10965e1a54b5085,16,15,0,1335,58,18,-4,42,74,13,18,11,2,1,6,0,0
+5,staged,screen,13,12,mutate,11,align,1,3,15,candidate:4caca403c40444f4e1b057d9150227ff605c3d5272f2caa3869d2140d2f4d785,16,15,0,1335,58,18,-4,42,74,13,18,11,2,1,6,0,-3
+5,staged,screen,14,13,mutate,11,align,0,3,15,candidate:e23f1d33059e7556b7663941dfa244261617a38381a4bd5e7fc38ed994337d16,16,15,0,1335,58,18,-4,42,74,13,18,11,2,1,6,1,0
+5,staged,screen,15,14,mutate,11,approach,0,3,15,candidate:a84e8fb24a050c7f541eb372e2cf326430bf157359b488b75b731afae561d291,16,15,0,1335,58,18,-4,42,74,13,18,11,-2,1,6,0,0
+5,staged,screen,16,15,mutate,3,grasp,0,3,15,candidate:85aca737ce7275e2d620d575b69997495fafe1e7552b42e2d785e0ceb1b8f305,16,13,0,1157,64,18,-4,42,74,13,18,11,6,1,6,0,0
+5,staged,screen,17,16,mutate,3,approach,0,3,15,candidate:9691aa08b131e806d0acb63abe51e226a6b74a412bcce9925298b41f537cf5b9,16,15,0,1350,58,18,-4,42,74,14,18,11,6,1,6,0,0
+5,staged,screen,18,17,mutate,3,grasp,0,3,15,candidate:302ca10e79fc20d039c58984ee35069577f3ef36024d64753be528cd43dd95e1,16,15,0,1335,58,18,-7,42,74,13,18,11,6,1,6,0,0
+5,staged,screen,19,18,mutate,11,align,0,3,15,candidate:ec3875bf9018452a4060d2596990a8efd8c5efb93ace22ad2ff8166bf14a7cab,16,15,0,1336,58,18,-4,42,74,13,18,11,2,2,6,0,0
+5,staged,validate,1,3,add_grasp,2,grasp,1,3,25,candidate:4972e33b3722ca5d01ea3f7b7c2327bff9cf1a756e11acc7bb4eecd4443b8173,32,25,0,2225,58,18,-4,42,74,13,18,11,6,1,6,0,0
+5,staged,validate,2,11,mutate,3,approach,0,3,25,candidate:d770d3117bb5493e4ed68b505b1d83fbb2c73ad32b5d49ffe10965e1a54b5085,32,25,0,2225,58,18,-4,42,74,13,18,11,2,1,6,0,0
+5,staged,validate,3,12,mutate,11,align,0,3,25,candidate:4caca403c40444f4e1b057d9150227ff605c3d5272f2caa3869d2140d2f4d785,32,25,0,2225,58,18,-4,42,74,13,18,11,2,1,6,0,-3
+5,blind,screen,1,0,initial,,,0,0,2,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,2,0,188,30,0,0,50,80,15,20,12,0,0,7,0,0
+5,blind,screen,2,1,blind,0,grasp approach align,0,1,9,candidate:f13d4bfe1f0ef34f636c349bb9e91718b4371c0a9cb27ec70302e671d3450f15,16,9,0,753,71,62,-9,35,85,12,12,11,3,1,5,0,0
+5,blind,screen,3,2,nearby,1,grasp approach align,0,2,10,candidate:26464e7da5352275b8feb2049c198757a243c327aafa9fdefdd6eb2a07a5ad56,16,10,0,835,71,58,-9,32,85,12,12,11,3,2,5,0,0
+5,blind,screen,4,3,nearby,2,grasp approach align,0,2,10,candidate:4c907dcb4394d5325c65192ab901bf5d4d428e3deea99ab0bc9c4c04b33f115e,16,10,0,835,71,58,-8,30,85,12,12,11,3,2,5,3,0
+5,blind,screen,5,4,blind,0,grasp approach align,0,2,10,candidate:d8b083be45cbd1e0ac762df53746ffceae4bd23a70afee23c26990c2e5bfe25a,16,5,0,464,60,0,0,33,54,10,14,9,7,0,7,5,-7
+5,blind,screen,6,5,nearby,4,grasp approach align,0,2,10,candidate:9cabedcd338c5a620a43c9bfade3714be494b500dd83ed39d233a6c72f4c38f6,16,7,0,634,56,0,0,33,54,10,13,9,7,0,7,5,-3
+5,blind,screen,7,6,nearby,5,grasp approach align,0,2,10,candidate:b49c84f994733cca5a97ac7c67703ac392fad22f488c0fa57dc3da205a0fb722,16,6,0,540,54,0,0,33,54,10,13,9,5,0,7,5,-4
+5,blind,screen,8,7,blind,0,grasp approach align,0,2,10,candidate:7a4185699cf14069c284876b821f85c43325b9da88439ca5159e4e2b2f31516e,16,7,0,637,42,0,0,44,85,15,18,11,8,2,7,-1,0
+5,blind,screen,9,8,nearby,7,grasp approach align,0,2,10,candidate:8c026219347b4a9d12b8756c371755dfe3bafc45383e84b883c0d1c0f1638e9e,16,9,0,834,42,0,2,44,85,15,18,13,8,1,7,-1,0
+5,blind,screen,10,9,nearby,8,grasp approach align,1,9,15,candidate:c7923c36ddfdacfb8645dd32d40af195ac9a94de11578f375709c12104f8354c,16,15,0,1375,42,57,2,44,85,15,18,12,8,1,6,-1,0
+5,blind,screen,11,10,mutate,2,grasp approach align,0,9,15,candidate:58107690c6f2f2bc2d172bae795f6811107b22b1cb399337c5bcb868e298860a,16,10,0,849,71,61,-9,32,86,12,12,11,3,2,4,0,0
+5,blind,screen,12,11,mutate,9,grasp approach align,0,9,15,candidate:d2959032adff00eaa32ad43e02bc65dbf637c92ce0a98d3bd0330989d6535e37,16,2,0,188,42,57,-2,44,85,15,21,12,8,0,7,-1,0
+5,blind,screen,13,12,mutate,2,grasp approach align,0,9,15,candidate:5675f225101107cb03c7167261f36038ebfda0c1553f9f1d66c46ddda56ac749,16,10,0,835,71,65,-9,31,85,12,12,11,3,2,5,0,2
+5,blind,screen,14,13,mutate,2,grasp approach align,0,9,15,candidate:1a683ac55d10e82235ed11c58e042a84582d9fc3c6f4511fa90ccdf1e8b723cc,16,10,0,835,71,59,-9,32,85,12,12,11,-1,1,5,0,0
+5,blind,screen,15,14,mutate,2,grasp approach align,0,9,15,candidate:58549416e4212eacab10051d9f8e8a329d2eb2aa878140e584683e56de4075d8,16,9,0,753,71,58,-13,33,85,12,12,11,3,2,4,0,0
+5,blind,screen,16,15,mutate,9,grasp approach align,1,9,15,candidate:55b5c0d3e3cbd9f9b446dc0a1658de8a37d1338ed67a85a410b85d67f14cd7f2,16,15,0,1375,48,57,2,44,88,15,18,12,8,1,6,-1,2
+5,blind,screen,17,16,mutate,9,grasp approach align,0,9,15,candidate:83f72d2199036d0387bbdd8ae8cf22bcdb41b319c187a456b89a442a2e89adda,16,0,0,0,42,60,2,44,85,15,18,12,7,0,7,-1,0
+5,blind,screen,18,17,mutate,9,grasp approach align,0,9,15,candidate:b92392cd21e37055ee69579ccbb0099885b1c4d9353ebf70099d1b3677345901,16,15,0,1375,42,57,-1,44,82,15,18,12,8,1,6,-1,3
+5,blind,screen,19,18,mutate,15,grasp approach align,1,18,15,candidate:7ea0f3bfc919a07dd83483e1338fcb489369c939ce5ef01a68cc52a963cb692b,16,15,0,1360,48,57,-1,44,88,14,18,12,8,2,6,-1,2
+5,blind,validate,1,18,mutate,15,grasp approach align,1,18,27,candidate:7ea0f3bfc919a07dd83483e1338fcb489369c939ce5ef01a68cc52a963cb692b,32,27,0,2447,48,57,-1,44,88,14,18,12,8,2,6,-1,2
+5,blind,validate,2,9,nearby,8,grasp approach align,0,18,27,candidate:c7923c36ddfdacfb8645dd32d40af195ac9a94de11578f375709c12104f8354c,32,26,0,2382,42,57,2,44,85,15,18,12,8,1,6,-1,0
+5,blind,validate,3,15,mutate,9,grasp approach align,0,18,27,candidate:55b5c0d3e3cbd9f9b446dc0a1658de8a37d1338ed67a85a410b85d67f14cd7f2,32,27,0,2474,48,57,2,44,88,15,18,12,8,1,6,-1,2
+6,joint,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+6,joint,screen,2,1,proposal,0,grasp approach align,0,1,2,candidate:f7a9de7b5a9a9b64ff3dc2b40e3d35479883f46494609d705719e769772d3bef,16,2,0,177,35,10,0,50,80,13,16,11,2,1,5,0,0
+6,joint,screen,3,2,nearby,1,grasp approach align,0,1,2,candidate:581419ef40d9b9d5dcec2761dcd8b78d3c02357fa42fca3e9b1abb652193a18d,16,2,0,177,35,12,0,53,80,13,16,11,2,1,5,0,-6
+6,joint,screen,4,3,nearby,1,grasp approach align,0,3,4,candidate:111fa4819b746bb502cf45071e607420cb2a265f5b73bf40c9e3ab87b4e93699,16,4,0,348,36,10,0,50,80,13,16,11,0,1,5,0,-3
+6,joint,screen,5,4,proposal,0,grasp approach align,0,3,4,candidate:df7206299b7a514922d5637d8351b0e9aaba3d76e1633af1235409e741aa04dc,16,4,0,349,36,8,0,44,68,11,17,12,3,2,6,0,0
+6,joint,screen,6,5,nearby,4,grasp approach align,0,5,5,candidate:68a3fca03ac75aef0bc224e4ea91dace149906f424d4bc20a528d7af3c138606,16,5,0,440,36,11,0,44,68,12,17,12,3,2,6,0,1
+6,joint,screen,7,6,nearby,5,grasp approach align,0,5,5,candidate:695edc2f8942e555fd25b0eafaac4563892ee081896f55e88743b3001768b7a5,16,5,0,440,38,11,0,44,68,12,17,12,4,2,6,-3,1
+6,joint,screen,8,7,proposal,0,grasp approach align,0,5,5,candidate:15a4c0f01d73a074ca65dc28a2a23b3f691d7a45c05504071e4656b443c528eb,16,1,0,94,30,0,5,50,80,15,20,12,4,1,7,0,5
+6,joint,screen,9,8,nearby,7,grasp approach align,1,8,13,candidate:9a261526faf5aed084c2adc8fa28bf42e3e53ab70d52b4b951d73ad3d43c87ea,16,13,0,1183,30,61,5,50,80,15,17,12,4,1,7,0,11
+6,joint,screen,10,9,nearby,8,grasp approach align,1,8,13,candidate:ed051f6373a970fb10cf852ca7cc0064282a58e69293b332fd20ed624fd81b65,16,13,0,1183,30,61,2,50,80,15,17,12,6,1,7,0,12
+6,joint,screen,11,10,mutate,5,grasp approach align,0,8,13,candidate:2dbbd9a5a549ea23b87b5593259010f5bf5e2944d4f0eb74bab7822bba4957ee,16,5,0,440,36,18,0,44,64,12,17,12,3,2,6,5,1
+6,joint,screen,12,11,mutate,8,grasp approach align,0,8,13,candidate:da2f4bebf6d01e5752a485c782145261cce7a65715548a8d6793b28d36613e49,16,12,0,1092,30,55,5,50,80,15,17,12,6,1,7,0,5
+6,joint,screen,13,12,mutate,8,grasp approach align,1,8,13,candidate:9c42e6e5e554e621179f987bd13ba554c3f10fc212cbfc0be4ecb951aa580628,16,13,0,1207,30,61,9,50,80,15,17,14,4,1,7,5,11
+6,joint,screen,14,13,mutate,9,grasp approach align,0,8,13,candidate:e335ac4dc7cb202b17f3539cbbc008eaadb03462990da526c64092f408a2d92d,16,13,0,1222,36,61,2,50,80,15,20,12,6,1,7,-5,12
+6,joint,screen,15,14,mutate,9,grasp approach align,0,8,13,candidate:3d99551abe86f988e2b357d8a6fd6816270c35358f32861fbd5a1fbbca1f40b7,16,1,0,91,36,61,2,50,85,15,17,12,6,0,7,0,12
+6,joint,screen,16,15,mutate,9,grasp approach align,0,8,13,candidate:a66fdebde335f561f245e29d00dbdd2ac1708e4ced8b48133c4f28bc619b0a20,16,12,0,1068,33,61,2,50,80,15,17,10,6,1,7,0,14
+6,joint,screen,17,16,mutate,8,grasp approach align,0,8,13,candidate:556c830570ca59adb7c26d2751ec8a017b2c6b7260865196ea8142bd0608f7f4,16,12,0,1080,30,64,5,50,80,15,16,12,4,1,7,0,9
+6,joint,screen,18,17,mutate,8,grasp approach align,0,8,13,candidate:d06ef08f4d71d543f748ffdf6b81f0b350dc67153d5e0fc3033602825b245460,16,1,0,92,30,60,5,50,80,16,17,12,4,0,7,0,11
+6,joint,screen,19,18,mutate,12,grasp approach align,0,8,13,candidate:04f5544b93ab665b9f18ffb6d32c3c6a35e9a258c2fd6dd612e00841ade9520b,16,13,0,1208,30,59,9,50,85,15,17,14,4,1,7,5,12
+6,joint,validate,1,8,nearby,7,grasp approach align,0,8,24,candidate:9a261526faf5aed084c2adc8fa28bf42e3e53ab70d52b4b951d73ad3d43c87ea,32,24,0,2184,30,61,5,50,80,15,17,12,4,1,7,0,11
+6,joint,validate,2,9,nearby,8,grasp approach align,0,8,24,candidate:ed051f6373a970fb10cf852ca7cc0064282a58e69293b332fd20ed624fd81b65,32,23,0,2093,30,61,2,50,80,15,17,12,6,1,7,0,12
+6,joint,validate,3,12,mutate,8,grasp approach align,1,12,25,candidate:9c42e6e5e554e621179f987bd13ba554c3f10fc212cbfc0be4ecb951aa580628,32,25,0,2321,30,61,9,50,80,15,17,14,4,1,7,5,11
+6,staged,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+6,staged,screen,2,1,add_align,0,align,0,0,1,candidate:95f6f8d8c4f3036153655eaf2e6addea7e6b9c1416f92ddfeebfe2b7a210c896,16,1,0,94,30,0,0,50,80,15,20,12,0,1,5,0,0
+6,staged,screen,3,2,add_approach,1,approach,0,2,1,candidate:708c7ce84e220b49b2e4142c7f2f4ddb38d43666b434d45660d3cbf0b2974a65,16,1,0,87,30,0,0,50,80,13,16,11,2,1,5,0,0
+6,staged,screen,4,3,add_grasp,2,grasp,0,3,2,candidate:f7a9de7b5a9a9b64ff3dc2b40e3d35479883f46494609d705719e769772d3bef,16,2,0,177,35,10,0,50,80,13,16,11,2,1,5,0,0
+6,staged,screen,5,4,add_grasp,0,grasp,0,3,2,candidate:613742e94bf4c4c2490a69317ebb0d57e8cde0be64704b9446379dec423039cd,16,1,0,94,36,8,0,50,80,15,20,12,0,0,7,0,0
+6,staged,screen,6,5,add_align,4,align,0,5,5,candidate:22da758309048d2501b54f28f69d54a7a91f2384b388e5b5dc1ee42c2b0564f3,16,5,0,470,36,8,0,50,80,15,20,12,0,2,6,0,0
+6,staged,screen,7,6,add_approach,5,approach,0,5,5,candidate:df7206299b7a514922d5637d8351b0e9aaba3d76e1633af1235409e741aa04dc,16,4,0,349,36,8,0,44,68,11,17,12,3,2,6,0,0
+6,staged,screen,8,7,add_grasp,0,grasp,0,5,5,candidate:4b4ec6e7472ca2df9545685a5cb264ac03d657a248fd48ddc3a8351f7c8ab467,16,1,0,94,30,0,5,50,80,15,20,12,0,0,7,0,0
+6,staged,screen,9,8,add_align,7,align,0,5,5,candidate:601111494da5a5dff81136d0c886e83df23a32a6b5de0960c20d0533febe128b,16,1,0,94,30,0,5,50,80,15,20,12,0,1,7,0,5
+6,staged,screen,10,9,add_approach,8,approach,0,5,5,candidate:15a4c0f01d73a074ca65dc28a2a23b3f691d7a45c05504071e4656b443c528eb,16,1,0,94,30,0,5,50,80,15,20,12,4,1,7,0,5
+6,staged,screen,11,10,mutate,3,grasp,0,5,5,candidate:f6c1722dc64bc3fee8b87f5fa2a52342f60d6dba94a0020ba20785777cf700a2,16,2,0,177,35,17,0,50,80,13,16,11,2,1,5,0,0
+6,staged,screen,12,11,mutate,5,approach,0,11,5,candidate:f6ea99b995b8211a1e2ef0d85015a59b66a99fe788f69726686e8a693a4dc381,16,5,0,465,36,8,0,50,80,14,20,12,0,2,6,0,0
+6,staged,screen,13,12,mutate,11,align,0,11,5,candidate:48570a7016480e6a1d73b3b539226edf1f3c18afb8d4e7cf5891197ffd8b4427,16,5,0,465,36,8,0,50,80,14,20,12,0,2,6,0,4
+6,staged,screen,14,13,mutate,12,approach,0,11,5,candidate:d1e7f00d038305a5823960cf5f9c3dbdea3915f589424bb7dcbc17d67fa8ca3e,16,5,0,465,36,8,0,56,80,14,20,12,0,2,6,0,4
+6,staged,screen,15,14,mutate,12,align,0,11,5,candidate:fe583c4bfe8c31ab65603be94eb3b0bc3533e9a75cc8cb4e6b720e359d626d89,16,5,0,466,36,8,0,50,80,14,20,12,0,2,4,0,4
+6,staged,screen,16,15,mutate,12,grasp,1,15,9,candidate:38bb31a04b51da1dcd660f28e6bb923ecb8685f110aacef5765dba420450a0d5,16,9,0,837,39,8,0,50,80,14,20,12,0,2,6,0,4
+6,staged,screen,17,16,mutate,15,align,1,15,9,candidate:9959b53197579b6929fe4e0da6469fd417a03bfb127951f66189d4ef3e0a5885,16,9,0,837,39,8,0,50,80,14,20,12,0,2,6,2,4
+6,staged,screen,18,17,mutate,15,approach,1,17,9,candidate:983f748ff57d85ac9939c6e327e0817f44f202d2fa0d20e6ce3a1657edd70638,16,9,0,828,39,8,0,50,80,13,20,12,0,2,6,0,4
+6,staged,screen,19,18,mutate,16,grasp,0,17,9,candidate:9ee914137556fa7104770d2ce5d9bee13f9fdeec07409de7efc2d29c7322b1bb,16,9,0,837,39,6,0,50,80,14,20,12,0,2,6,2,4
+6,staged,validate,1,17,mutate,15,approach,0,17,13,candidate:983f748ff57d85ac9939c6e327e0817f44f202d2fa0d20e6ce3a1657edd70638,32,13,0,1197,39,8,0,50,80,13,20,12,0,2,6,0,4
+6,staged,validate,2,15,mutate,12,grasp,1,15,14,candidate:38bb31a04b51da1dcd660f28e6bb923ecb8685f110aacef5765dba420450a0d5,32,14,0,1303,39,8,0,50,80,14,20,12,0,2,6,0,4
+6,staged,validate,3,16,mutate,15,align,0,15,14,candidate:9959b53197579b6929fe4e0da6469fd417a03bfb127951f66189d4ef3e0a5885,32,14,0,1303,39,8,0,50,80,14,20,12,0,2,6,2,4
+6,blind,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+6,blind,screen,2,1,blind,0,grasp approach align,0,1,9,candidate:748fc55dcbb61bbe2204e86cef08a3db518ef6da757e12d942dc13061c51c535,16,9,0,802,52,67,0,51,62,12,20,10,0,1,6,0,0
+6,blind,screen,3,2,nearby,1,grasp approach align,0,2,9,candidate:98c1a5516aba36f670ee973e7d151a38f3bd72a98c854aeccc57d0790f1bd6b0,16,9,0,801,52,69,0,54,62,12,20,10,0,1,6,0,-6
+6,blind,screen,4,3,nearby,2,grasp approach align,0,2,9,candidate:8901c5fe8757322adcebab33755e4a6bf767fdf4abd7a031a424135c018ba159,16,9,0,806,53,69,0,54,62,12,20,10,-2,1,6,0,-9
+6,blind,screen,5,4,blind,0,grasp approach align,0,2,9,candidate:809e0321e5c4d4b5c705ef09944ae338545369aa60b38db211ce9a23fce02101,16,7,0,595,48,48,-6,29,49,14,13,11,4,1,5,0,4
+6,blind,screen,6,5,nearby,4,grasp approach align,0,2,9,candidate:3ba2a2a2e33850943dfb839cdc9b656aa7b9e5c8936de0299228b91ea403e8f8,16,8,0,688,48,51,-6,29,49,15,13,11,4,1,5,0,5
+6,blind,screen,7,6,nearby,5,grasp approach align,0,2,9,candidate:1c0ffc896c1ff64c0628615135c71fe70a87223b9965e35268e4b74d9faa079f,16,7,0,602,50,51,-6,29,49,15,13,11,5,1,5,-3,5
+6,blind,screen,8,7,blind,0,approach align,0,2,9,candidate:2802520f7c9dfe3a0953d7fc62d13ae5f447c9e04c49d597299ef8b76a54f359,16,1,0,81,30,0,0,59,60,10,14,10,2,2,8,2,0
+6,blind,screen,9,8,nearby,7,grasp approach align,1,8,13,candidate:c0e24c5bdd36cadf329e1ef0814c39df7f601456986aad420f53664af1bb1d0d,16,13,0,1093,30,61,0,59,60,10,17,10,2,2,8,2,6
+6,blind,screen,10,9,nearby,8,grasp approach align,1,8,13,candidate:d196f2521115f7e51f5399e5d2e2df5a630ddb27a0f963f9d353045ab23a6198,16,13,0,1093,30,61,-3,59,60,10,17,10,4,2,8,2,7
+6,blind,screen,11,10,mutate,2,grasp approach align,0,8,13,candidate:632de16083baeb56ea21a4806aef510eb445ce8accd706047e85dab422d5aa0d,16,11,0,979,52,62,0,54,58,12,20,10,0,1,6,5,-6
+6,blind,screen,12,11,mutate,8,grasp approach align,0,8,13,candidate:3f759d166ad44d4b7f94bc3e8c1dd6d533a51d439c6a0e87b49673503231f16b,16,11,0,924,30,55,0,59,60,10,17,10,4,2,8,2,0
+6,blind,screen,13,12,mutate,8,grasp approach align,1,8,13,candidate:119cc911636d7cf5bd330389318676b2f675357983afdcacdc0004de60a52c72,16,13,0,1118,30,61,4,59,60,10,17,12,2,2,8,7,6
+6,blind,screen,14,13,mutate,9,grasp approach align,0,8,13,candidate:68ed9df7bdb1c1b2082a861fe1a341a753c53f0e9d9ce66ff5d592785b706d26,16,11,0,957,36,61,-3,59,60,10,20,10,4,2,8,-3,7
+6,blind,screen,15,14,mutate,9,grasp approach align,0,8,13,candidate:1dce18e5c87932736d95426a146d2f9f9ba58bfb67e20938c0c24aaa961b7f11,16,12,0,1013,36,61,-3,59,65,10,17,10,4,1,8,2,7
+6,blind,screen,16,15,mutate,9,grasp approach align,0,8,13,candidate:d48db4d8a7dbb7f66fb1fcfb313a1cb507048892bcc4e3228bca2b92aea39a47,16,10,0,821,33,61,-3,59,60,10,17,8,4,2,8,2,9
+6,blind,screen,17,16,mutate,8,grasp approach align,0,8,13,candidate:1b9ea8fc2bd0a1af2b501a94a0c21afb627ffd1dadf4baf14ca48352d21b83b5,16,11,0,914,30,64,0,59,60,10,16,10,2,2,8,2,4
+6,blind,screen,18,17,mutate,8,grasp approach align,0,8,13,candidate:7a1c63d9125ed48f0c915acf990715542ed9f4e644506d87b72db74140d3aec8,16,11,0,935,30,60,0,59,60,11,17,10,2,1,8,2,6
+6,blind,screen,19,18,mutate,12,grasp approach align,0,8,13,candidate:e2a0a7bdfa1715e449e4238961e24b899cf04a6b80fc8207085c961453ecea7f,16,13,0,1118,30,59,4,59,65,10,17,12,2,2,8,7,7
+6,blind,validate,1,8,nearby,7,grasp approach align,0,8,20,candidate:c0e24c5bdd36cadf329e1ef0814c39df7f601456986aad420f53664af1bb1d0d,32,20,0,1680,30,61,0,59,60,10,17,10,2,2,8,2,6
+6,blind,validate,2,9,nearby,8,grasp approach align,0,8,20,candidate:d196f2521115f7e51f5399e5d2e2df5a630ddb27a0f963f9d353045ab23a6198,32,19,0,1596,30,61,-3,59,60,10,17,10,4,2,8,2,7
+6,blind,validate,3,12,mutate,8,grasp approach align,1,12,23,candidate:119cc911636d7cf5bd330389318676b2f675357983afdcacdc0004de60a52c72,32,23,0,1978,30,61,4,59,60,10,17,12,2,2,8,7,6
+7,joint,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+7,joint,screen,2,1,proposal,0,grasp approach align,0,1,3,candidate:20cd420120bfc033bc19b3d2d9f410d12c88aeadd1d55c2fa6c691b8d4bb4652,16,3,0,282,35,15,-5,45,80,15,20,12,5,1,7,0,0
+7,joint,screen,3,2,nearby,1,grasp approach align,0,2,4,candidate:352fd25af417620c559ef8b562383056ec8cef2fc82fd9fdac88c744479c1e79,16,4,0,376,36,15,-5,48,80,15,20,12,5,1,5,0,0
+7,joint,screen,4,3,nearby,2,grasp approach align,0,2,4,candidate:9614f0c1a8006feeff4e25d91b74e908e36e65fc6c02e9fc32d8f223d8a11df6,16,3,0,279,33,15,-5,48,80,15,20,11,5,1,5,2,0
+7,joint,screen,5,4,proposal,0,grasp approach align,0,4,4,candidate:9557dc8a8ccfa7082925ce373c8d28f530d292d31e5fe10c32bd060cfc2717c8,16,4,0,364,35,0,0,50,80,14,18,12,0,2,6,0,0
+7,joint,screen,6,5,nearby,4,grasp approach align,0,5,12,candidate:37868d1af6c2e572a87734c279682de6e3cbd878cd0e63f04030f389c5c48ab8,16,12,0,1092,35,56,0,51,80,14,18,12,0,2,6,0,-4
+7,joint,screen,7,6,nearby,5,grasp approach align,0,5,12,candidate:de1056f3735df02f38ade929da61a04656f5cb1ced888a618e08283de5e7bf82,16,12,0,1092,35,59,0,51,76,14,18,12,0,2,6,-3,-4
+7,joint,screen,8,7,proposal,0,grasp approach align,0,5,12,candidate:63499e6bd3c6320541bbe282bc5507115a28d56b450a3458cf3670987aed9ca7,16,1,0,89,24,12,0,42,72,13,18,11,4,1,6,0,0
+7,joint,screen,9,8,nearby,7,grasp approach align,0,5,12,candidate:c904a92e908114f6cd623a6c2c173f8defc5412af79e4146ce74b822efd01b5e,16,1,0,87,27,12,0,42,72,11,18,11,4,1,8,0,0
+7,joint,screen,10,9,nearby,8,grasp approach align,0,5,12,candidate:9ab842bba6f95d35f4a32fa40b667c0c87e8ba79202686fc23099df459552da3,16,1,0,88,27,12,-1,42,72,11,18,12,4,0,7,0,0
+7,joint,screen,11,10,mutate,4,grasp approach align,0,5,12,candidate:1cdf548bcd8c4434d9ff92ce4e12fcc0a32d535a1a399dc0b46176c02ad7a4d5,16,10,0,930,35,68,0,50,80,14,20,12,0,2,6,-5,0
+7,joint,screen,12,11,mutate,5,grasp approach align,0,5,12,candidate:5a8e69df940afc18b6c2a8b9c6980def78d6f6505327c713fe80cd8d3d3729be,16,12,0,1092,35,59,0,53,80,14,18,12,0,2,6,-1,-4
+7,joint,screen,13,12,mutate,11,grasp approach align,0,5,12,candidate:d236f6f518c19f23ebfc48446f1d7afc8f97b587a69cd588c625971d42de898c,16,12,0,1116,35,59,-1,53,80,16,18,12,0,2,6,2,-4
+7,joint,screen,14,13,mutate,5,grasp approach align,1,13,13,candidate:a74856f27c0cd6e3cd6e69f3847b23538dcfbf63703c22c5fd32d1bdbfb455d2,16,13,0,1183,35,50,0,45,80,14,18,12,0,1,6,0,-4
+7,joint,screen,15,14,mutate,6,grasp approach align,0,13,13,candidate:2ee05a673fa8480e95f5dcdf7778e6b100293503159eede10897259cc697acb7,16,12,0,1128,39,59,0,51,76,14,21,12,0,2,7,-3,-4
+7,joint,screen,16,15,mutate,6,grasp approach align,0,13,13,candidate:2b19b0608f24189a52172a09db920a720aa3870b3f08c492196d6b130ca415ae,16,12,0,1080,32,59,0,51,76,13,18,12,0,2,6,-8,-4
+7,joint,screen,17,16,mutate,13,grasp approach align,1,13,13,candidate:fd56536689f7ad4aad95bc3d03f9a7d17ef86d2907f7ea26f7029a5c2946dfb3,16,13,0,1196,35,52,0,45,80,15,18,12,0,1,5,0,-4
+7,joint,screen,18,17,mutate,16,grasp approach align,0,13,13,candidate:8de47868b53c628a042b67cd1b22337c27e1ec48ee46d2773230fc183e995f90,16,13,0,1209,35,52,1,45,80,16,18,12,0,1,5,1,-4
+7,joint,screen,19,18,mutate,13,grasp approach align,1,13,13,candidate:97812be87efc02431621e360744cc30e4e8f93b5304fa0fb94ae774857510234,16,13,0,1183,35,49,0,43,80,14,18,12,0,1,5,0,-4
+7,joint,validate,1,13,mutate,5,grasp approach align,1,13,30,candidate:a74856f27c0cd6e3cd6e69f3847b23538dcfbf63703c22c5fd32d1bdbfb455d2,32,30,0,2730,35,50,0,45,80,14,18,12,0,1,6,0,-4
+7,joint,validate,2,18,mutate,13,grasp approach align,0,13,30,candidate:97812be87efc02431621e360744cc30e4e8f93b5304fa0fb94ae774857510234,32,29,0,2640,35,49,0,43,80,14,18,12,0,1,5,0,-4
+7,joint,validate,3,16,mutate,13,grasp approach align,0,13,30,candidate:fd56536689f7ad4aad95bc3d03f9a7d17ef86d2907f7ea26f7029a5c2946dfb3,32,29,0,2668,35,52,0,45,80,15,18,12,0,1,5,0,-4
+7,staged,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+7,staged,screen,2,1,add_align,0,align,0,0,1,candidate:0b5ef44080268e3febe59cd3035864f96c6b618aee4b8b5d44920f1a11e60a53,16,1,0,94,30,0,0,50,80,15,20,12,0,1,7,0,0
+7,staged,screen,3,2,add_grasp,1,grasp,0,2,3,candidate:3761d88bb101128932800cd148691a38d198cf7812a19152ea9e69aa4f4caeef,16,3,0,282,35,15,-5,50,80,15,20,12,0,1,7,0,0
+7,staged,screen,4,3,add_approach,2,approach,0,2,3,candidate:20cd420120bfc033bc19b3d2d9f410d12c88aeadd1d55c2fa6c691b8d4bb4652,16,3,0,282,35,15,-5,45,80,15,20,12,5,1,7,0,0
+7,staged,screen,5,4,add_approach,0,approach,0,2,3,candidate:797d842534fd8a6199a15336a1798cbddbbbd12ac12a0a257bf4ce2086f6cac8,16,1,0,91,30,0,0,50,80,14,18,12,0,0,7,0,0
+7,staged,screen,6,5,add_grasp,4,grasp,0,2,3,candidate:a9b1ff34be8fe4c71121427494d1f967a1b2deb44484ebdce7c896a038bec756,16,1,0,91,35,0,0,50,80,14,18,12,0,0,7,0,0
+7,staged,screen,7,6,add_align,5,align,1,6,4,candidate:9557dc8a8ccfa7082925ce373c8d28f530d292d31e5fe10c32bd060cfc2717c8,16,4,0,364,35,0,0,50,80,14,18,12,0,2,6,0,0
+7,staged,screen,8,7,add_approach,0,approach,0,6,4,candidate:20166b244302fdb1732b3e7bce81d8e98321d7d876ddbc4447ea5f5607204128,16,1,0,89,30,0,0,42,72,13,18,11,4,0,7,0,0
+7,staged,screen,9,8,add_grasp,7,grasp,0,6,4,candidate:3e4532725c143270cf69758c257eb04cc2cde9c9c3cdbe8bb909d177ea936c4b,16,1,0,89,24,12,0,42,72,13,18,11,4,0,7,0,0
+7,staged,screen,10,9,add_align,8,align,0,6,4,candidate:63499e6bd3c6320541bbe282bc5507115a28d56b450a3458cf3670987aed9ca7,16,1,0,89,24,12,0,42,72,13,18,11,4,1,6,0,0
+7,staged,screen,11,10,mutate,3,grasp,0,6,4,candidate:16196355e254182525b1cfd57160d3b79535414dfa83b353c16b6846f255b036,16,3,0,282,35,17,-5,45,80,15,20,12,5,1,7,0,0
+7,staged,screen,12,11,mutate,6,approach,0,6,4,candidate:afbf466a9d11126e9e8355b4b93d0fa5dffbda20e185b4d7eb1cf18f14381a9e,16,4,0,372,35,0,0,50,80,14,20,12,0,2,6,0,0
+7,staged,screen,13,12,mutate,2,align,0,6,4,candidate:fe6d1ec9bb041a35848b877cfc88352dd207b52badcd0d2586f628f23323d966,16,3,0,282,35,15,-5,50,80,15,20,12,0,2,7,0,0
+7,staged,screen,14,13,mutate,6,align,1,6,4,candidate:64750b08bc1d50be0e6f81dc5f95075318aeb2d169c76f060083efea7460b931,16,4,0,364,35,0,0,50,80,14,18,12,0,2,6,0,-6
+7,staged,screen,15,14,mutate,11,approach,0,6,4,candidate:dc9d0e67bc194abf2725e467d4134142763adf92f4e8cbafabd977d0463a3ddf,16,4,0,372,35,0,0,50,87,14,20,12,0,2,6,0,0
+7,staged,screen,16,15,mutate,11,grasp,0,6,4,candidate:36a783cb41ea8183efef26c21c2d534c75155af1d5cf581cf6ac9e914b1cec5f,16,4,0,372,32,0,0,50,80,14,20,12,0,2,6,0,0
+7,staged,screen,17,16,mutate,6,approach,0,6,4,candidate:7b9cbf364b7e5d8a2f666b4a0fffb8e3d1675e477c1605a89366e6f5f54c82c6,16,4,0,368,35,0,0,50,80,15,18,12,0,2,6,0,0
+7,staged,screen,18,17,mutate,13,grasp,1,6,4,candidate:0e319c50ed03c44ea7a5e289dabdb036c063ced56695288e8559ce4371f75b0d,16,4,0,364,35,0,1,50,80,14,18,12,0,2,6,0,-6
+7,staged,screen,19,18,mutate,6,align,0,6,4,candidate:80ba55d0df29132a3b6d7b005f3152276eb109262ba90285064f6ec67701895e,16,4,0,364,35,0,0,50,80,14,18,12,0,2,6,0,-1
+7,staged,validate,1,6,add_align,5,align,1,6,9,candidate:9557dc8a8ccfa7082925ce373c8d28f530d292d31e5fe10c32bd060cfc2717c8,32,9,0,819,35,0,0,50,80,14,18,12,0,2,6,0,0
+7,staged,validate,2,13,mutate,6,align,0,6,9,candidate:64750b08bc1d50be0e6f81dc5f95075318aeb2d169c76f060083efea7460b931,32,9,0,819,35,0,0,50,80,14,18,12,0,2,6,0,-6
+7,staged,validate,3,17,mutate,13,grasp,0,6,9,candidate:0e319c50ed03c44ea7a5e289dabdb036c063ced56695288e8559ce4371f75b0d,32,9,0,819,35,0,1,50,80,14,18,12,0,2,6,0,-6
+7,blind,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+7,blind,screen,2,1,blind,0,grasp approach align,0,1,3,candidate:26fc2361c9f26e23efa4b5aaf74b49df38030696acebefa88a4d4df4c8a25e5d,16,3,0,273,45,62,7,45,56,16,19,9,2,1,3,-4,-12
+7,blind,screen,3,2,nearby,1,grasp approach align,0,2,4,candidate:33537e801f18c30ae1f356c363b8dba084b35d8944618353d0d9016e35fdf820,16,4,0,365,46,62,7,48,56,16,19,9,2,1,5,-4,-12
+7,blind,screen,4,3,nearby,2,grasp approach align,0,2,4,candidate:83a00ace4c5630864510486a27887040b91f435dac4f271f7678f1fddf827c38,16,2,0,180,43,62,7,48,56,16,19,8,2,1,5,-2,-12
+7,blind,screen,5,4,blind,0,grasp approach align,0,4,10,candidate:d09da270d78f105ab90cab25977408f5764d21e41200509f6aab0e0f65f33559,16,10,0,910,60,0,0,51,49,16,17,11,2,1,8,0,3
+7,blind,screen,6,5,nearby,4,grasp approach align,0,4,10,candidate:4331e5f513a0dc27d36678ea9f83009a2e339f0efce245756160986ac63be5ae,16,10,0,910,60,56,0,52,49,16,17,11,2,1,8,0,-1
+7,blind,screen,7,6,nearby,4,grasp approach align,0,4,10,candidate:16df2a47e19d5577be7e90bd66b3e6d0421f3ef55c06e37716678671058c63f8,16,10,0,920,60,50,0,51,49,16,18,11,2,2,8,0,3
+7,blind,screen,8,7,blind,0,grasp approach align,0,4,10,candidate:d44b8da4e8c179e22ad01815ce3e18b4aa4860b6ba2e48f57f5a9bcd1e8d6f1c,16,7,0,617,65,0,-10,55,46,16,16,9,2,1,5,-2,0
+7,blind,screen,9,8,nearby,7,grasp approach align,0,4,10,candidate:b8752addd38eea6b8be9ddb0a86e8346e916dfa141ab5e395b8a0f9847dab92b,16,6,0,517,68,0,-10,55,46,14,16,9,2,1,7,-2,0
+7,blind,screen,10,9,nearby,7,grasp approach align,0,4,10,candidate:6a9eefcd0af9b90c5418804f8a3f93dd68ca3f47e2afb2dbbe9c7bdf1dcef14c,16,1,0,89,65,0,-11,55,46,16,16,10,2,0,7,-2,0
+7,blind,screen,11,10,mutate,6,grasp approach align,0,4,10,candidate:1a34a8e9a83d6851b828e1b94b13748af3284fe994733e7248a1c10c278e8f84,16,9,0,846,60,52,0,51,49,16,20,11,2,2,8,-5,3
+7,blind,screen,12,11,mutate,4,grasp approach align,0,4,10,candidate:0c75748324131694d5e9bcbd9c652c6ae71aa722b085dc9e8380afbb2250e428,16,4,0,364,60,47,0,51,55,16,17,11,2,0,7,0,3
+7,blind,screen,13,12,mutate,6,grasp approach align,1,12,10,candidate:29d378ac9a25b4c1110eb145c53169e082fbeee6bf95ff71d22a70c98cfcdfaf,16,10,0,900,60,50,-1,51,49,14,18,11,2,2,8,3,3
+7,blind,screen,14,13,mutate,12,grasp approach align,1,12,10,candidate:154126be6b72fd44ae9eeab15dee6e114b995389321f46af60c24a1808edfa8c,16,10,0,900,60,44,-1,45,49,14,18,11,2,1,8,3,3
+7,blind,screen,15,14,mutate,4,grasp approach align,0,12,10,candidate:497eafabda92b7c64a451014110cbb2e5ed2d6b724860c40fbdfa8831ef787b0,16,10,0,940,64,0,0,51,49,16,20,11,2,1,7,0,3
+7,blind,screen,16,15,mutate,4,grasp approach align,0,12,10,candidate:dd66c27ba6d9f9f251c04e4c25afd17b28ef3d044188a43cc7133f7cf81165b6,16,9,0,810,57,0,0,51,49,15,17,11,2,1,8,-5,3
+7,blind,screen,17,16,mutate,12,grasp approach align,0,12,10,candidate:60168c6eed0c393dcbb25957682dc0d2485f4da9780aa7f8e15fab523ace5bd8,16,10,0,910,60,52,-1,51,49,15,18,11,2,2,7,3,3
+7,blind,screen,18,17,mutate,13,grasp approach align,0,12,10,candidate:49670ca2ea649de79ba5aebdd5518762a471780542856801d63da0ab45156660,16,10,0,910,60,44,0,45,49,15,18,11,2,1,8,4,3
+7,blind,screen,19,18,mutate,12,grasp approach align,1,12,10,candidate:1141655bb865d63530693bbb1b0910496a069f48f5e82ac5f003c57853ab3765,16,10,0,900,60,49,-1,49,49,14,18,11,2,2,7,3,3
+7,blind,validate,1,12,mutate,6,grasp approach align,1,12,28,candidate:29d378ac9a25b4c1110eb145c53169e082fbeee6bf95ff71d22a70c98cfcdfaf,32,28,0,2520,60,50,-1,51,49,14,18,11,2,2,8,3,3
+7,blind,validate,2,13,mutate,12,grasp approach align,0,12,28,candidate:154126be6b72fd44ae9eeab15dee6e114b995389321f46af60c24a1808edfa8c,32,27,0,2430,60,44,-1,45,49,14,18,11,2,1,8,3,3
+7,blind,validate,3,18,mutate,12,grasp approach align,0,12,28,candidate:1141655bb865d63530693bbb1b0910496a069f48f5e82ac5f003c57853ab3765,32,27,0,2430,60,49,-1,49,49,14,18,11,2,2,7,3,3
+8,joint,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+8,joint,screen,2,1,proposal,0,grasp approach align,0,1,9,candidate:e6b588322215effa8439db0b7d0cd0c6cd123d51af6918a64561427ff3352332,16,9,0,810,45,10,5,45,70,13,16,14,3,1,6,0,0
+8,joint,screen,3,2,nearby,1,grasp approach align,0,2,9,candidate:422a8bee472427d3cd72f1d005ca55ae6607e87c221a290d597b83d39da8fd57,16,9,0,801,45,7,5,45,70,13,16,13,3,1,6,1,0
+8,joint,screen,4,3,nearby,2,grasp approach align,0,2,9,candidate:46de533fcdafed2cb1991bbf261d32638a0901527b5c81e3d32aa0590408692a,16,8,0,720,45,7,2,45,70,14,16,13,3,1,6,4,0
+8,joint,screen,5,4,proposal,0,grasp approach align,0,2,9,candidate:863f4e5e5066e75cb734f4abb6ccf5d592842a4175f75d6eb9ff0e99ae2962f8,16,2,0,178,36,6,0,46,78,13,18,11,4,1,6,0,0
+8,joint,screen,6,5,nearby,4,grasp approach align,0,2,9,candidate:ee37f85afc7f6e984741488287d2fc4edc12b90598d68e633465115b89bcc8e0,16,2,0,178,35,6,0,46,78,13,18,11,1,2,6,0,0
+8,joint,screen,7,6,nearby,4,grasp approach align,0,2,9,candidate:bd270b32eeed405d0501792d0a54f7feb4f6c7211c47633bfd108dbfba2c26a3,16,3,0,267,37,6,0,43,78,13,18,11,4,1,6,3,0
+8,joint,screen,8,7,proposal,0,grasp approach align,0,2,9,candidate:7d550c545a0cc94a1e54251d1150057a464c3123a248997e47922e617b322b35,16,3,0,270,38,8,2,44,78,14,18,11,6,2,6,0,0
+8,joint,screen,9,8,nearby,7,grasp approach align,0,2,9,candidate:ac32b258ef51578c631521c0959fd8bfbc8a5ebce23aed410fe141ac640c1cec,16,3,0,276,38,7,2,44,78,16,18,11,6,1,6,0,0
+8,joint,screen,10,9,nearby,7,grasp approach align,0,2,9,candidate:e5e0e7a52fda6ea8bc686b1b50761f14a931d796a4f5efd68b8b992f2d6081a8,16,3,0,270,38,8,-1,42,78,14,18,11,6,2,6,3,0
+8,joint,screen,11,10,mutate,3,grasp approach align,0,2,9,candidate:5e65dfc79533c5dfa5937365b3baf404613dea16769a52bde45873d5e9a7ee7f,16,2,0,176,45,7,3,45,70,14,16,11,3,0,7,4,0
+8,joint,screen,12,11,mutate,1,grasp approach align,0,11,10,candidate:44240c7273e951cbb1b513ec4930da1d16d387e78e299445be9826debad8baae,16,10,0,930,45,10,4,45,70,13,19,14,3,1,7,0,0
+8,joint,screen,13,12,mutate,2,grasp approach align,0,11,10,candidate:057a88ae3ad34960968af8aa49c02b4e81aba2fdae6bd4ca1875929eae2e408d,16,9,0,801,45,3,5,44,70,13,16,13,3,1,6,-3,0
+8,joint,screen,14,13,mutate,11,grasp approach align,0,11,10,candidate:47ee8e9b991fcea84b286922c367a47ca0614508d8a9e6d092c12a5f9553211f,16,10,0,944,45,10,5,45,70,13,19,16,3,2,7,0,0
+8,joint,screen,15,14,mutate,13,grasp approach align,0,11,10,candidate:277beeb8f75af22cb2df2c8960d436e7cb31051b43d24c4188c879148d12effb,16,10,0,934,45,10,-1,45,70,12,19,16,3,1,7,0,0
+8,joint,screen,16,15,mutate,11,grasp approach align,0,11,10,candidate:44ff73a075a3942bb958425ef2cf7aff8656ce33a1f7cefd28e16ac6872aa470,16,9,0,837,44,10,4,45,70,13,19,14,-1,1,5,0,0
+8,joint,screen,17,16,mutate,14,grasp approach align,1,16,12,candidate:d5fe995a5b6e89729d5d2a123fbe40b57b7f23f5f107dc09e201871d7ec840e2,16,12,0,1112,48,10,-1,45,70,12,19,15,3,2,7,0,0
+8,joint,screen,18,17,mutate,16,grasp approach align,1,16,12,candidate:72275820722b5d78b3084f8fdd747e18c0c71b55c23d8640a1ba463c8884d8be,16,12,0,1115,48,8,-1,45,70,12,19,15,2,2,7,0,-3
+8,joint,screen,19,18,mutate,17,grasp approach align,1,16,12,candidate:f120e77e321dcd58316d1cd8c9b5988474401befe05f72f387dcbf4e46215d97,16,10,0,929,46,8,-1,46,70,12,19,15,2,2,7,-1,-3
+8,joint,validate,1,16,mutate,14,grasp approach align,0,16,22,candidate:d5fe995a5b6e89729d5d2a123fbe40b57b7f23f5f107dc09e201871d7ec840e2,32,22,0,2040,48,10,-1,45,70,12,19,15,3,2,7,0,0
+8,joint,validate,2,17,mutate,16,grasp approach align,1,17,23,candidate:72275820722b5d78b3084f8fdd747e18c0c71b55c23d8640a1ba463c8884d8be,32,23,0,2138,48,8,-1,45,70,12,19,15,2,2,7,0,-3
+8,joint,validate,3,18,mutate,17,grasp approach align,0,17,23,candidate:f120e77e321dcd58316d1cd8c9b5988474401befe05f72f387dcbf4e46215d97,32,21,0,1954,46,8,-1,46,70,12,19,15,2,2,7,-1,-3
+8,staged,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+8,staged,screen,2,1,add_approach,0,approach,0,1,1,candidate:84132260ed105ebb652b03d5447bc8971072e9408194735155eeb4cf62b7b2a9,16,1,0,89,30,0,0,45,70,13,16,14,3,0,7,0,0
+8,staged,screen,3,2,add_grasp,1,grasp,0,2,2,candidate:f7cb9f6563474500d17d28130d602c9e30b27c919ce21e6a5bed825f18287023,16,2,0,179,45,10,5,45,70,13,16,14,3,0,7,0,0
+8,staged,screen,4,3,add_align,2,align,0,3,9,candidate:e6b588322215effa8439db0b7d0cd0c6cd123d51af6918a64561427ff3352332,16,9,0,810,45,10,5,45,70,13,16,14,3,1,6,0,0
+8,staged,screen,5,4,add_grasp,0,grasp,0,3,9,candidate:072e9aa36e134350e6272c2de3287ae8049f7c50efa470addf42c58b0b4e245f,16,1,0,94,36,6,0,50,80,15,20,12,0,0,7,0,0
+8,staged,screen,6,5,add_align,4,align,0,3,9,candidate:4ee0e2c99e4746cfc13f38c6dae40b5b45a5b50005ca3923bdf1bf781b7d919e,16,2,0,188,36,6,0,50,80,15,20,12,0,1,6,0,0
+8,staged,screen,7,6,add_approach,5,approach,0,3,9,candidate:863f4e5e5066e75cb734f4abb6ccf5d592842a4175f75d6eb9ff0e99ae2962f8,16,2,0,178,36,6,0,46,78,13,18,11,4,1,6,0,0
+8,staged,screen,8,7,add_grasp,0,grasp,0,3,9,candidate:fa793b61bcd37a42e94c3ac3e52034775c4c519403e6344d343e42515e876941,16,1,0,94,38,8,2,50,80,15,20,12,0,0,7,0,0
+8,staged,screen,9,8,add_align,7,align,0,3,9,candidate:821f80e76226ba23de4c72a8ed6de629dc7bfe493b6660ddc950c794b08efc14,16,4,0,376,38,8,2,50,80,15,20,12,0,2,6,0,0
+8,staged,screen,10,9,add_approach,8,approach,0,3,9,candidate:7d550c545a0cc94a1e54251d1150057a464c3123a248997e47922e617b322b35,16,3,0,270,38,8,2,44,78,14,18,11,6,2,6,0,0
+8,staged,screen,11,10,mutate,9,grasp,0,3,9,candidate:d6797d378996e32dc48fede2e0db6c1cee1bd28466a413fed2f83a1ab3cce484,16,3,0,270,38,8,3,44,78,14,18,11,6,2,6,0,0
+8,staged,screen,12,11,mutate,8,align,0,3,9,candidate:2caee22e4d6d419366cd7789e055af0982ddc77212915b08daceeed3b694e49a,16,4,0,376,38,8,2,50,80,15,20,12,0,1,6,0,0
+8,staged,screen,13,12,mutate,8,approach,0,3,9,candidate:4efa7ce9d39bdb20aab9bdd0f64b2d89e2c90dfc81182c137224baf99239a2a2,16,4,0,368,38,8,2,50,80,13,20,12,0,2,6,0,0
+8,staged,screen,14,13,mutate,3,grasp,0,3,9,candidate:5c234469e5f334b201c24d1b2e331434bd3a3ba4ea91913a44b12d9b6de82548,16,8,0,720,45,10,6,45,70,13,16,14,3,1,6,0,0
+8,staged,screen,15,14,mutate,13,approach,0,3,9,candidate:e604f1e439d802805cefc09c02b3d878e38f6cfea87cfe5e2846113d013c706b,16,8,0,727,45,10,6,45,70,13,16,15,3,1,6,0,0
+8,staged,screen,16,15,mutate,3,align,0,3,9,candidate:2f1f5d04b77348798c9283c950b53a683b60ee256df67fac427f7bdb4effe007,16,9,0,810,45,10,5,45,70,13,16,14,3,1,5,0,0
+8,staged,screen,17,16,mutate,15,grasp,1,16,11,candidate:d6816d4cf8b85541e3eea1587ac6286852c748246f00031ba2db84274cd4c50c,16,11,0,990,48,10,5,45,70,13,16,14,3,1,5,0,0
+8,staged,screen,18,17,mutate,16,align,1,16,11,candidate:660c173c393dc966f17e8b66b3be6c3ce0d1cb61562a1e03aab917cd1f2dbaea,16,11,0,990,48,10,5,45,70,13,16,14,3,1,5,-3,0
+8,staged,screen,19,18,mutate,17,approach,1,16,11,candidate:daf124f5b6811cf0872548c951631a040157474c23eaf7173d43166550c7b6a6,16,11,0,990,48,10,5,45,67,13,16,14,3,1,5,-3,0
+8,staged,validate,1,16,mutate,15,grasp,1,16,21,candidate:d6816d4cf8b85541e3eea1587ac6286852c748246f00031ba2db84274cd4c50c,32,21,0,1890,48,10,5,45,70,13,16,14,3,1,5,0,0
+8,staged,validate,2,17,mutate,16,align,0,16,21,candidate:660c173c393dc966f17e8b66b3be6c3ce0d1cb61562a1e03aab917cd1f2dbaea,32,21,0,1890,48,10,5,45,70,13,16,14,3,1,5,-3,0
+8,staged,validate,3,18,mutate,17,approach,0,16,21,candidate:daf124f5b6811cf0872548c951631a040157474c23eaf7173d43166550c7b6a6,32,21,0,1890,48,10,5,45,67,13,16,14,3,1,5,-3,0
+8,blind,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+8,blind,screen,2,1,blind,0,grasp approach align,0,1,9,candidate:22bcae1c98a086aafa2fe3aa73a33f0c42aaff6f5e9472768ba21e156f9f71a8,16,9,0,828,45,47,0,28,55,16,18,11,5,2,3,0,5
+8,blind,screen,3,2,nearby,1,grasp approach align,0,1,9,candidate:1bdd3ce3f474e234cd8c647cd02ea80ecbb51f0c1869d6cb7a2532f6fa6aebf0,16,8,0,728,45,44,0,28,55,16,18,10,5,2,3,1,5
+8,blind,screen,4,3,nearby,1,grasp approach align,0,3,11,candidate:67da3b7bd1227c51cdc810a72010dc4620f4d905d7c7410b7986659a6fa48b62,16,11,0,1001,45,47,-3,28,55,15,18,11,5,2,3,3,5
+8,blind,screen,5,4,blind,0,grasp approach align,1,4,12,candidate:743a11123d2aa8914ede5b5d74c94eb5ef2ccac781026fa1fcdd8c7cb6641195,16,12,0,1092,39,54,0,61,58,12,18,14,1,1,3,0,0
+8,blind,screen,6,5,nearby,4,grasp approach align,1,4,12,candidate:e2f219cd84f0e831b4cd6971c1f76926dcfdcda8358ab008b3aab73461d8944a,16,12,0,1092,38,54,0,61,58,12,18,14,-2,2,3,0,0
+8,blind,screen,7,6,nearby,4,grasp approach align,0,4,12,candidate:f8a407a4add9751895747954e5956d5e34aff84591692f196c659f04c8eb35d4,16,11,0,1001,40,54,0,58,58,12,18,14,1,1,3,3,0
+8,blind,screen,8,7,blind,0,grasp approach align,0,4,12,candidate:eea4754b0a89bd49d9003ea1e9913199f05dde82099d12cab994392cde2216cd,16,11,0,1030,34,70,0,50,51,14,20,13,7,1,6,-9,-8
+8,blind,screen,9,8,nearby,7,grasp approach align,0,4,12,candidate:f7bdcb058e5319e94cf1b45bcdff570fd51758349d4534341674137772f048f2,16,12,0,1148,34,69,0,50,51,16,20,13,7,2,6,-9,-8
+8,blind,screen,10,9,nearby,8,grasp approach align,0,4,12,candidate:b352dd97bc1157643aeef57bd0c2768331071ee3a72f1ad3e01090ed46ede7a0,16,12,0,1147,34,69,-3,48,51,16,20,13,7,2,6,-6,-8
+8,blind,screen,11,10,mutate,9,grasp approach align,0,4,12,candidate:872479cecd8dcd2f2fc6c61d16d1d178c28736b77f9d783934a4f7070d0ffeed,16,11,0,1034,34,69,-2,48,51,16,20,11,7,1,6,-6,-8
+8,blind,screen,12,11,mutate,5,grasp approach align,0,4,12,candidate:8bdb5da9f1b639bf3e7400d2a633a94128ac5b1000f8561d64d174ddfad1537e,16,12,0,1128,38,54,-1,61,58,12,21,14,-2,2,4,0,0
+8,blind,screen,13,12,mutate,5,grasp approach align,1,4,12,candidate:7a2aa6893bfc1fecb3e1e8d34add65a8f0689c8d85266673b1ad3094f5b5de0b,16,12,0,1092,38,50,0,60,58,12,18,14,-2,2,3,-4,0
+8,blind,screen,14,13,mutate,4,grasp approach align,0,4,12,candidate:804066c8dce4fa74207866f7de345cf6c885a8df58573d51d08c746f37bac149,16,12,0,1116,39,54,1,61,58,12,18,16,1,2,3,0,0
+8,blind,screen,15,14,mutate,5,grasp approach align,0,4,12,candidate:dfe94828f29989717a6a4caf367f485f94f735f62e421ead2de24e982ca08c37,16,11,0,990,38,54,-6,61,58,11,18,14,-2,1,3,0,0
+8,blind,screen,16,15,mutate,4,grasp approach align,0,4,12,candidate:7b19de8cacb60c1ebfc9025577d5c5881f7b9bbdd9293c8c9e018f8330b24e53,16,12,0,1092,38,54,0,61,58,12,18,14,-3,1,5,0,0
+8,blind,screen,17,16,mutate,5,grasp approach align,0,4,12,candidate:eac1b05e919a6bed5c1056e820538a1999d1ff98c728018f62a313c685c3a616,16,12,0,1104,41,54,0,61,58,12,18,15,-2,1,3,0,0
+8,blind,screen,18,17,mutate,4,grasp approach align,0,4,12,candidate:0537ab371155b0e2c763273dd904fb9775db0ef228d1ed80d74da9639620b1a7,16,11,0,1001,39,52,0,61,58,12,18,14,0,1,3,0,-3
+8,blind,screen,19,18,mutate,5,grasp approach align,0,4,12,candidate:4ec6ff8951f10d857e53d3105930def586456852ed1e2e4f4a6f79bf117b8091,16,12,0,1092,36,54,0,62,58,12,18,14,-2,2,3,-1,0
+8,blind,validate,1,4,blind,0,grasp approach align,1,4,24,candidate:743a11123d2aa8914ede5b5d74c94eb5ef2ccac781026fa1fcdd8c7cb6641195,32,24,0,2184,39,54,0,61,58,12,18,14,1,1,3,0,0
+8,blind,validate,2,5,nearby,4,grasp approach align,0,4,24,candidate:e2f219cd84f0e831b4cd6971c1f76926dcfdcda8358ab008b3aab73461d8944a,32,23,0,2095,38,54,0,61,58,12,18,14,-2,2,3,0,0
+8,blind,validate,3,12,mutate,5,grasp approach align,0,4,24,candidate:7a2aa6893bfc1fecb3e1e8d34add65a8f0689c8d85266673b1ad3094f5b5de0b,32,24,0,2184,38,50,0,60,58,12,18,14,-2,2,3,-4,0
+9,joint,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+9,joint,screen,2,1,proposal,0,grasp approach align,0,1,13,candidate:e46fa2ee27c6e59edf344000fc418f2bae75b7953de87f0446d431002bfa1cb6,16,13,0,1199,55,18,0,52,84,14,18,14,8,1,6,0,0
+9,joint,screen,3,2,nearby,1,grasp approach align,0,1,13,candidate:be8e1625444402a25ed5253dcda5003c170a8caea09b7196019ee9bc2f6a1c41,16,13,0,1204,54,18,0,52,84,14,18,14,6,1,8,0,0
+9,joint,screen,4,3,nearby,1,grasp approach align,0,1,13,candidate:830021cf4e9143f3c37781a23aa1069b00f95292d5d5f8bfdd369a9d9b20339f,16,13,0,1199,52,18,0,52,80,14,18,14,8,1,6,-3,0
+9,joint,screen,5,4,proposal,0,grasp approach align,0,1,13,candidate:3c579fb9cb97ac953b13cbf8ac4d2e476f2af42ba58c960290be2f1e679b4aad,16,1,0,85,36,24,0,52,84,12,16,10,6,2,6,0,0
+9,joint,screen,6,5,nearby,4,grasp approach align,0,1,13,candidate:1b0e97387edc9764e744e791a3c818d9a09bc57a15425a944410d223bc6defa4,16,2,0,172,36,23,0,52,84,12,16,10,3,2,6,-1,0
+9,joint,screen,7,6,nearby,5,grasp approach align,0,1,13,candidate:a86fd369db9251d77e5ec1049eed7b4c37b06ba0b8ce0a429f43831a9d52a46c,16,2,0,172,36,23,1,52,84,12,16,11,3,2,5,-1,0
+9,joint,screen,8,7,proposal,0,grasp approach align,0,1,13,candidate:b227f66aaaa4672143491129b526fc8c9de3e347cab969e960165cc7db48bfb6,16,10,0,890,48,3,2,44,78,13,18,11,6,2,7,0,2
+9,joint,screen,9,8,nearby,7,grasp approach align,0,1,13,candidate:7922947cf7333841fd3eef9675741ac87500a5178d79c58d407cd83da0ce2ffb,16,6,0,534,42,3,2,44,78,13,18,11,5,2,7,0,-3
+9,joint,screen,10,9,nearby,7,grasp approach align,0,1,13,candidate:6c8f5893a3aaed3a7e2c50b7c7771f3ffa832fbc92146872619fc3a1d4189463,16,10,0,870,48,7,2,44,78,13,16,11,6,1,7,0,2
+9,joint,screen,11,10,mutate,2,grasp approach align,0,1,13,candidate:8cf4205638895a18535fd4e773322ceaf0107de4de970d4db871d2c072863988,16,11,0,1001,54,18,-4,52,84,14,18,12,6,1,8,0,4
+9,joint,screen,12,11,mutate,1,grasp approach align,0,1,13,candidate:33173db927095c9a137f5e1b25caf1826d3ae0c666ecd9048efc9543549ef6e8,16,12,0,1101,49,18,0,52,84,14,18,13,8,1,6,0,6
+9,joint,screen,13,12,mutate,3,grasp approach align,0,1,13,candidate:d7d81e2ce1501b234fc589ef85afea88d799d879f51a78c85e6d4e08cb8f9a4e,16,13,0,1200,58,18,0,58,80,14,18,14,8,2,6,-3,0
+9,joint,screen,14,13,mutate,1,grasp approach align,0,1,13,candidate:3e61017a7fe68b2b7096a5ad5879ca23106d1f9d41d6ff01fb8dae20128e14ba,16,2,0,186,55,25,0,52,84,14,18,15,8,0,7,0,0
+9,joint,screen,15,14,mutate,1,grasp approach align,0,1,13,candidate:98dd8f0d69306273b19c05f2fd45493fe6a41062b03e35cd23342d552e8a2f46,16,13,0,1200,55,15,0,57,84,14,18,14,8,1,6,0,-6
+9,joint,screen,16,15,mutate,3,grasp approach align,0,1,13,candidate:ec3d892b294df5720b701c83413202e53593ce8b69f258d85f88a4ebdc4772e4,16,13,0,1204,52,20,0,52,80,14,18,14,6,1,5,-3,0
+9,joint,screen,17,16,mutate,1,grasp approach align,1,16,13,candidate:8448190724399cf2a307d3d38f2ead4cb0f139a166ce3a289f0900b0442fc526,16,13,0,1186,53,18,0,52,84,13,18,14,8,1,6,0,-3
+9,joint,screen,18,17,mutate,16,grasp approach align,1,16,13,candidate:c28949e43169c13b3f9a959e803e24b9d1c5d72f7e6ace8f280ed5e690eec483,16,13,0,1186,53,20,0,51,84,13,18,14,8,1,5,0,-3
+9,joint,screen,19,18,mutate,16,grasp approach align,1,16,13,candidate:21d8cb5dd52f49f42e468c51af821c29bca49d71456e9ad7260d2adefa5c5d12,16,13,0,1186,53,17,0,52,79,13,18,14,8,1,5,0,-3
+9,joint,validate,1,16,mutate,1,grasp approach align,0,16,28,candidate:8448190724399cf2a307d3d38f2ead4cb0f139a166ce3a289f0900b0442fc526,32,28,0,2555,53,18,0,52,84,13,18,14,8,1,6,0,-3
+9,joint,validate,2,17,mutate,16,grasp approach align,1,17,28,candidate:c28949e43169c13b3f9a959e803e24b9d1c5d72f7e6ace8f280ed5e690eec483,32,28,0,2553,53,20,0,51,84,13,18,14,8,1,5,0,-3
+9,joint,validate,3,18,mutate,16,grasp approach align,0,17,28,candidate:21d8cb5dd52f49f42e468c51af821c29bca49d71456e9ad7260d2adefa5c5d12,32,28,0,2554,53,17,0,52,79,13,18,14,8,1,5,0,-3
+9,staged,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+9,staged,screen,2,1,add_approach,0,approach,0,0,0,candidate:5e9bdbb03b2b149269492fd69b7d0bad2a9739cf793be41ce6842aee375e9b0c,16,0,0,0,30,0,0,52,84,14,18,14,8,0,7,0,0
+9,staged,screen,3,2,add_align,1,align,0,2,1,candidate:8c5fdaf2cb2a4de48ed03a639af7c948354883a884c686ec609524f00a772d69,16,1,0,94,30,0,0,52,84,14,18,14,8,1,6,0,0
+9,staged,screen,4,3,add_grasp,2,grasp,1,3,13,candidate:e46fa2ee27c6e59edf344000fc418f2bae75b7953de87f0446d431002bfa1cb6,16,13,0,1199,55,18,0,52,84,14,18,14,8,1,6,0,0
+9,staged,screen,5,4,add_approach,0,approach,0,3,13,candidate:041de8e77ba98c25cb1ad96592bab8cf4b7845c0e0772bf19a91fcfb8f38e8c6,16,0,0,0,30,0,0,52,84,12,16,10,6,0,7,0,0
+9,staged,screen,6,5,add_grasp,4,grasp,0,3,13,candidate:f212dbe568e15bd874d0170103bae169a02290a585575e803f4c97052165a438,16,0,0,0,36,24,0,52,84,12,16,10,6,0,7,0,0
+9,staged,screen,7,6,add_align,5,align,0,3,13,candidate:3c579fb9cb97ac953b13cbf8ac4d2e476f2af42ba58c960290be2f1e679b4aad,16,1,0,85,36,24,0,52,84,12,16,10,6,2,6,0,0
+9,staged,screen,8,7,add_align,0,align,0,3,13,candidate:bb59a88c1ccb2f78b4c8075e7f7fce0a9dff719c1ec85cdadd94a77203611600,16,1,0,94,30,0,0,50,80,15,20,12,0,2,7,0,2
+9,staged,screen,9,8,add_grasp,7,grasp,0,3,13,candidate:8cb00801e508c76942478349790c75d97e5704bf2aa60ca53a30d765394c648a,16,11,0,1034,48,3,2,50,80,15,20,12,0,2,7,0,2
+9,staged,screen,10,9,add_approach,8,approach,0,3,13,candidate:b227f66aaaa4672143491129b526fc8c9de3e347cab969e960165cc7db48bfb6,16,10,0,890,48,3,2,44,78,13,18,11,6,2,7,0,2
+9,staged,screen,11,10,mutate,9,align,0,3,13,candidate:cde83d98c0528cb0015f749409d2f8e761740c832c2d36802d916e35ada0d50f,16,10,0,890,48,3,2,44,78,13,18,11,6,2,7,0,4
+9,staged,screen,12,11,mutate,3,approach,1,3,13,candidate:43d515f8f311793c43d2697811f3cb78f1ef611754377d23fb9e9e9a9d0249f9,16,13,0,1199,55,18,0,52,81,14,18,14,8,1,6,0,0
+9,staged,screen,13,12,mutate,11,grasp,1,3,13,candidate:4b359f77a8f564fbf2a0d4d3f5b6f67c6dbc13259063fe82c1ea12c5238ae721,16,13,0,1199,61,18,0,52,81,14,18,14,8,1,6,0,0
+9,staged,screen,14,13,mutate,3,approach,0,3,13,candidate:d95279bb9bb71cf89b054d4f2751ac9470743d800205dc8bac70435031292ae3,16,12,0,1083,55,18,0,52,84,12,18,14,8,1,6,0,0
+9,staged,screen,15,14,mutate,3,align,0,3,13,candidate:09b886288321c243c02b69df4d4eaed89c73e0ca879cd8aea7b3fcef8b640330,16,12,0,1106,55,18,0,52,84,14,18,14,8,1,6,-3,0
+9,staged,screen,16,15,mutate,11,grasp,0,3,13,candidate:39760b50b21b3b88dea2439dc865fd88e2a37c27d81bc9925a60b4f5ef369d03,16,13,0,1199,55,20,0,52,81,14,18,14,8,1,6,0,0
+9,staged,screen,17,16,mutate,3,grasp,0,3,13,candidate:6cfb97adf3ad08036a41e31e084105959a9d3f5a137c5164f96cba3ee298efc6,16,13,0,1199,53,18,0,52,84,14,18,14,8,1,6,0,0
+9,staged,screen,18,17,mutate,3,approach,0,3,13,candidate:78092026193562731f8699f52107e519bf39e7d71021d36ed6dbae64b69da8cd,16,13,0,1212,55,18,0,52,84,14,19,14,8,1,6,0,0
+9,staged,screen,19,18,mutate,3,align,0,3,13,candidate:06f1494d3245eaece4d3b3280c3582443172ae605ddb9f876c51cf3bcc4be795,16,2,0,184,55,18,0,52,84,14,18,14,8,0,7,0,0
+9,staged,validate,1,3,add_grasp,2,grasp,1,3,29,candidate:e46fa2ee27c6e59edf344000fc418f2bae75b7953de87f0446d431002bfa1cb6,32,29,0,2675,55,18,0,52,84,14,18,14,8,1,6,0,0
+9,staged,validate,2,11,mutate,3,approach,0,3,29,candidate:43d515f8f311793c43d2697811f3cb78f1ef611754377d23fb9e9e9a9d0249f9,32,29,0,2675,55,18,0,52,81,14,18,14,8,1,6,0,0
+9,staged,validate,3,12,mutate,11,grasp,0,3,29,candidate:4b359f77a8f564fbf2a0d4d3f5b6f67c6dbc13259063fe82c1ea12c5238ae721,32,27,0,2487,61,18,0,52,81,14,18,14,8,1,6,0,0
+9,blind,screen,1,0,initial,,,0,0,0,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,0,0,0,30,0,0,50,80,15,20,12,0,0,7,0,0
+9,blind,screen,2,1,blind,0,grasp approach align,0,1,13,candidate:7101db540503c8e8e6c9bd4bd0059833e1ef51b5862f75aa882b93cb21adf154,16,13,0,1196,51,0,-7,56,61,13,18,15,9,1,4,11,0
+9,blind,screen,3,2,nearby,1,grasp approach align,0,1,13,candidate:e6217e75db1e0d048984600c5cc76dfa8ba33cbc6d2a169635a7aab3cdee37b9,16,13,0,1200,50,0,-7,56,61,13,18,15,7,1,6,11,0
+9,blind,screen,4,3,nearby,1,grasp approach align,0,1,13,candidate:5cb17926f837e3a70a5c7b13a3aff80bdaf40dc2b017f85a4ccc7731259621b2,16,12,0,1104,48,0,-7,56,57,13,18,15,9,1,4,8,0
+9,blind,screen,5,4,blind,0,grasp approach align,0,1,13,candidate:1375e1449b75eeda0be86fa584f3dbcacaf563d2f88ffb6e2729fb399b3def53,16,4,0,328,41,47,7,29,63,15,12,8,8,2,7,8,-3
+9,blind,screen,6,5,nearby,4,grasp approach align,0,1,13,candidate:de08dd0f81576d893ae564a6763dd43b761401f2f5b04fd99a7c65952c55f94f,16,4,0,328,41,46,7,29,63,15,12,8,5,2,7,7,-3
+9,blind,screen,7,6,nearby,4,grasp approach align,0,1,13,candidate:b0fe2883d0e3155c20303b6096180206e3fc3d798f0024f5431655fb72767531,16,5,0,415,41,47,8,29,63,15,12,9,8,2,6,8,-3
+9,blind,screen,8,7,blind,0,grasp approach align,0,1,13,candidate:54c9829938f66d3e406f471374cee55193ea159a8e9ac0b5d2516f576a4c94eb,16,4,0,336,42,60,0,47,48,11,17,8,-2,1,6,4,-11
+9,blind,screen,9,8,nearby,7,grasp approach align,0,1,13,candidate:5375cce50b7aacf4b1575b867fdfa42fe3e20b4253c0a4681fb6cda0ad1e9474,16,4,0,336,36,60,0,47,48,11,17,8,-3,1,6,4,-16
+9,blind,screen,10,9,nearby,7,grasp approach align,0,1,13,candidate:88a48b512945e38dc039b9b6f0935c81d6acd8c8c8fb9b6c365b8b76d2c83d47,16,3,0,247,42,56,0,47,48,11,15,8,-2,2,6,4,-11
+9,blind,screen,11,10,mutate,3,grasp approach align,0,1,13,candidate:80f4be51398a882f7bb0df2345f0cffad0f72760877677447bb52407b0eb28d9,16,12,0,1087,48,0,-11,56,57,13,18,13,9,1,4,8,4
+9,blind,screen,12,11,mutate,1,grasp approach align,0,1,13,candidate:484ee912a3b4f966f174d51caee0078885df3c810509bfc3035f71dd4578f792,16,11,0,1004,45,0,-7,56,61,13,18,14,9,1,4,11,6
+9,blind,screen,13,12,mutate,2,grasp approach align,0,1,13,candidate:046cd2f62e12d88f90cfaf7348a92d0b499f1688a1b8fe1448724d7c9dcc6241,16,13,0,1199,56,0,-7,62,61,13,18,15,7,2,6,11,0
+9,blind,screen,14,13,mutate,1,grasp approach align,0,1,13,candidate:92cf0e9583727c06b714f6bdccbd60d9a4e9904c1e3ef445c30b762ce9da2ffd,16,0,0,0,51,68,-7,56,61,13,18,16,9,0,7,11,0
+9,blind,screen,15,14,mutate,1,grasp approach align,0,1,13,candidate:9f6a47d733b50372fb7ee29f70dd510b8a206813780b6c213618cdf6a026f9b4,16,1,0,90,51,45,-7,56,61,13,18,13,9,0,7,11,0
+9,blind,screen,16,15,mutate,12,grasp approach align,0,1,13,candidate:d75c1cdac88af5804778dae7a1a0c0f60d63e982aa8eeeef7a3f97424a7e0d58,16,13,0,1200,56,64,-7,62,60,13,18,15,7,2,7,11,0
+9,blind,screen,17,16,mutate,1,grasp approach align,1,16,13,candidate:232f851d4eaf29bc0296d14a13fa7a228b51716a50d5113fd9b7d1bea2106fb1,16,13,0,1186,49,0,-7,56,61,12,18,15,9,1,4,11,-3
+9,blind,screen,18,17,mutate,16,grasp approach align,1,17,13,candidate:636cb8098e3cbad8937382c24dae175157c9e089225ceddd2cb3182070db9f94,16,13,0,1183,49,47,-7,55,61,12,18,15,9,1,5,11,-3
+9,blind,screen,19,18,mutate,17,grasp approach align,1,17,13,candidate:240cfdb7ec6cfb717fdf24e6dc02af1806e6ddbec70d3d6e0c30c22c9379803c,16,13,0,1183,49,46,-7,55,56,12,18,15,9,1,4,11,-3
+9,blind,validate,1,17,mutate,16,grasp approach align,1,17,27,candidate:636cb8098e3cbad8937382c24dae175157c9e089225ceddd2cb3182070db9f94,32,27,0,2457,49,47,-7,55,61,12,18,15,9,1,5,11,-3
+9,blind,validate,2,18,mutate,17,grasp approach align,0,17,27,candidate:240cfdb7ec6cfb717fdf24e6dc02af1806e6ddbec70d3d6e0c30c22c9379803c,32,27,0,2457,49,46,-7,55,56,12,18,15,9,1,4,11,-3
+9,blind,validate,3,16,mutate,1,grasp approach align,0,17,27,candidate:232f851d4eaf29bc0296d14a13fa7a228b51716a50d5113fd9b7d1bea2106fb1,32,26,0,2366,49,0,-7,56,61,12,18,15,9,1,4,11,-3
+10,joint,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+10,joint,screen,2,1,proposal,0,grasp approach align,0,1,1,candidate:de6a22b5811fec3ae372e1dc6fd3a451be45897237a97eb6faa2a040e21af1b6,16,1,0,83,45,18,0,42,72,12,14,10,6,1,5,0,0
+10,joint,screen,3,2,nearby,1,grasp approach align,0,2,5,candidate:8505138912e6777452b805b15d72299541eb72a2e62826c2e3fe80a77b78edfd,16,5,0,420,45,18,2,42,72,12,14,11,6,1,3,0,0
+10,joint,screen,4,3,nearby,2,grasp approach align,0,2,5,candidate:962ba77064a1d0eb8a82570f27dc92bee5b33c9995a2ceb5b84bc4f4fd6261ef,16,3,0,253,45,18,1,42,72,12,14,11,8,2,3,0,0
+10,joint,screen,5,4,proposal,0,grasp approach align,0,2,5,candidate:4bf9cb0279bd8d5ce56706cd668a769b398330688310a51320b3f5fc4cadfdf6,16,2,0,168,35,20,0,50,80,12,14,11,2,2,5,0,0
+10,joint,screen,6,5,nearby,4,grasp approach align,0,2,5,candidate:cb01510e25614b93c374b9f2066abe2aa6a0c7c8ca9685568e6ba73d11561a6f,16,2,0,168,35,21,0,50,82,12,14,11,2,2,5,5,0
+10,joint,screen,7,6,nearby,4,grasp approach align,0,2,5,candidate:a7b8640c4b82d9d40cb6d69a73d86bf2d4d96d3a591ad50f143441156be56258,16,1,0,84,35,22,0,50,80,12,14,11,4,2,4,0,0
+10,joint,screen,8,7,proposal,0,grasp approach align,0,2,5,candidate:dd41d6ffadbfca0350a99ffbe1e717855aaf12033c20946d5623e1c4241c1313,16,4,0,356,45,10,5,40,70,14,18,10,6,1,6,0,0
+10,joint,screen,9,8,nearby,7,grasp approach align,0,2,5,candidate:f7e14731b4f61a7e585912c98743759bc7ea7857ffd4f97135d12de4102720f9,16,0,0,0,45,7,5,40,70,14,18,10,2,0,7,0,0
+10,joint,screen,10,9,nearby,7,grasp approach align,0,2,5,candidate:2ad1ecff9acae91517d777d3b2ea9c8a41ea2eea9bef778b8002c56afdd5d73e,16,0,0,0,47,10,5,40,70,14,20,10,6,0,7,0,0
+10,joint,screen,11,10,mutate,2,grasp approach align,0,10,6,candidate:e1ca543638c64700ad8fffa2f058b72c0fab4cfb9c169c0b859a7034540d5b2f,16,6,0,504,45,11,2,42,72,12,14,11,7,1,5,0,0
+10,joint,screen,12,11,mutate,10,grasp approach align,0,10,6,candidate:89840a56a506851bc1d306c465d9333c9e9f7bfb1f40a87e0fa2ee9593206699,16,5,0,420,45,8,2,42,72,12,14,11,11,2,5,0,0
+10,joint,screen,13,12,mutate,10,grasp approach align,1,12,7,candidate:a13dbe984b5a2f1c1ca275d87e4a74ce7f5975f8c66b086fef5316990dd871e2,16,7,0,588,50,11,2,42,64,12,14,11,7,1,5,0,6
+10,joint,screen,14,13,mutate,2,grasp approach align,0,12,7,candidate:b51c760768b70bd4f201377cabf978c1a4f7f8c2d582abccbb45a8362eb23da5,16,6,0,515,45,11,2,42,72,12,14,13,6,1,4,0,0
+10,joint,screen,15,14,mutate,12,grasp approach align,0,12,7,candidate:884eed41909dde2943850fc1e3bad459b895c0a3c4cca25903253c23da25ddb8,16,5,0,425,46,11,2,42,64,12,14,12,7,1,5,0,1
+10,joint,screen,16,15,mutate,10,grasp approach align,1,12,7,candidate:97a93c280f8f467cfc91b00140a9362edaba86699021e4830c8bd7bf65bdb1b0,16,7,0,595,45,11,-1,42,72,12,15,11,7,1,5,1,0
+10,joint,screen,17,16,mutate,12,grasp approach align,0,12,7,candidate:1e727f8f8fef8547f3a65b36152b5315c3a6fa397294303dcdff72406381d1d7,16,6,0,504,50,11,3,44,64,12,14,11,7,1,5,0,9
+10,joint,screen,18,17,mutate,12,grasp approach align,1,12,7,candidate:3d0e47f92b3f771065ba6db863d71884472a403fd2c0c0353f9cd851fb6ee651,16,7,0,594,50,11,4,42,64,12,14,12,7,1,5,2,6
+10,joint,screen,19,18,mutate,17,grasp approach align,0,12,7,candidate:7fb6b644b865fe8f36d1db39b3c4f40da5072892870f48d40227d77afa93ed37,16,6,0,516,48,11,4,42,64,13,14,12,7,1,5,-1,6
+10,joint,validate,1,12,mutate,10,grasp approach align,0,12,17,candidate:a13dbe984b5a2f1c1ca275d87e4a74ce7f5975f8c66b086fef5316990dd871e2,32,17,0,1428,50,11,2,42,64,12,14,11,7,1,5,0,6
+10,joint,validate,2,17,mutate,12,grasp approach align,1,17,19,candidate:3d0e47f92b3f771065ba6db863d71884472a403fd2c0c0353f9cd851fb6ee651,32,19,0,1609,50,11,4,42,64,12,14,12,7,1,5,2,6
+10,joint,validate,3,15,mutate,10,grasp approach align,0,17,19,candidate:97a93c280f8f467cfc91b00140a9362edaba86699021e4830c8bd7bf65bdb1b0,32,16,0,1360,45,11,-1,42,72,12,15,11,7,1,5,1,0
+10,staged,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+10,staged,screen,2,1,add_grasp,0,grasp,0,0,1,candidate:f71b4604249d9da3fcd2c64ab93f7229673943aa4508365642bea5c888d0b4b8,16,0,0,0,45,18,0,50,80,15,20,12,0,0,7,0,0
+10,staged,screen,3,2,add_align,1,align,1,2,11,candidate:62bcf0060d646daf6b8660d99ef7261cbfdd137bbfc1d5ffc58359186453c0ba,16,11,0,1034,45,18,0,50,80,15,20,12,0,1,5,0,0
+10,staged,screen,4,3,add_approach,2,approach,0,2,11,candidate:de6a22b5811fec3ae372e1dc6fd3a451be45897237a97eb6faa2a040e21af1b6,16,1,0,83,45,18,0,42,72,12,14,10,6,1,5,0,0
+10,staged,screen,5,4,add_align,0,align,0,2,11,candidate:67fc2c3ccc77ea83376d65a3893207d2d91031ec7d26a8ed583984d2938b44df,16,2,0,188,30,0,0,50,80,15,20,12,0,2,5,0,0
+10,staged,screen,6,5,add_approach,4,approach,0,2,11,candidate:73cc27c073489504f8ccb3b2da0768289d542bb37193ce6ec466eb916a6c31d9,16,0,0,0,30,0,0,50,80,12,14,11,2,2,5,0,0
+10,staged,screen,7,6,add_grasp,5,grasp,0,2,11,candidate:4bf9cb0279bd8d5ce56706cd668a769b398330688310a51320b3f5fc4cadfdf6,16,2,0,168,35,20,0,50,80,12,14,11,2,2,5,0,0
+10,staged,screen,8,7,add_grasp,0,grasp,0,2,11,candidate:d00f3eeb9bd58d27068d79c25e492fd3413b24b847eae65e585c5cdd55d36e9f,16,0,0,0,45,10,5,50,80,15,20,12,0,0,7,0,0
+10,staged,screen,9,8,add_align,7,align,1,2,11,candidate:3906b9fc74d53b7c594c42cf0295623b1760d0e9376ca3cfb2af5d1eea49f524,16,11,0,1034,45,10,5,50,80,15,20,12,0,1,6,0,0
+10,staged,screen,10,9,add_approach,8,approach,0,2,11,candidate:dd41d6ffadbfca0350a99ffbe1e717855aaf12033c20946d5623e1c4241c1313,16,4,0,356,45,10,5,40,70,14,18,10,6,1,6,0,0
+10,staged,screen,11,10,mutate,2,align,0,2,11,candidate:5a648c3caecf0cc49c0130e6688f2b4e933037893707d386ec8cf4a164c3e543,16,10,0,940,45,18,0,50,80,15,20,12,0,1,5,-2,0
+10,staged,screen,12,11,mutate,2,approach,0,2,11,candidate:2cea8a55b8cc72a373e9aacae9414f3cf1c6932abbf5e093bc025504b47dfa5f,16,10,0,920,45,18,0,50,80,13,20,12,0,1,5,0,0
+10,staged,screen,13,12,mutate,2,grasp,0,2,11,candidate:966dfb5c1ffb665404fe99ead9b4bc39ef3f1d88cd911f682534636ff98185a2,16,11,0,1034,50,18,0,50,80,15,20,12,0,1,5,0,0
+10,staged,screen,14,13,mutate,12,grasp,0,2,11,candidate:07fc9966b0aaa083d5a0ebe800896e91ef1988aa072a9bc25c503d3b9a0aef40,16,11,0,1034,50,11,0,50,80,15,20,12,0,1,5,0,0
+10,staged,screen,15,14,mutate,2,approach,0,2,11,candidate:e9710ef9aeb1ca6dad9bae965b00bea3048c156b83294615c1d6803fe93cb01a,16,10,0,940,45,18,0,46,80,15,20,12,0,1,5,0,0
+10,staged,screen,16,15,mutate,8,align,1,15,12,candidate:e588bd19c8a5aa83288e30d891d66ecb5827b8b2315e7a75511853f822318231,16,12,0,1128,45,10,5,50,80,15,20,12,0,1,6,2,0
+10,staged,screen,17,16,mutate,15,approach,0,15,12,candidate:8f09d13243fbcb5fbf2b3e10fd2131d0f8e609e4425b63069d34cfd6976695ca,16,10,0,940,45,10,5,50,80,15,20,12,1,1,6,2,0
+10,staged,screen,18,17,mutate,15,grasp,0,15,12,candidate:b09a3d9f215bfe58ac2575c6fc5b2aa4c22e14c9732d2bb125aea527452d4077,16,11,0,1034,45,10,7,50,80,15,20,12,0,1,6,2,0
+10,staged,screen,19,18,mutate,2,align,0,15,12,candidate:ec311128c13dd2ce830a9cf18fa55b6d7f8fc7cf4c52c58aa09a58c4c515b0a6,16,11,0,1034,45,18,0,50,80,15,20,12,0,1,4,0,0
+10,staged,validate,1,15,mutate,8,align,0,15,18,candidate:e588bd19c8a5aa83288e30d891d66ecb5827b8b2315e7a75511853f822318231,32,18,0,1692,45,10,5,50,80,15,20,12,0,1,6,2,0
+10,staged,validate,2,2,add_align,1,align,1,2,18,candidate:62bcf0060d646daf6b8660d99ef7261cbfdd137bbfc1d5ffc58359186453c0ba,32,18,0,1692,45,18,0,50,80,15,20,12,0,1,5,0,0
+10,staged,validate,3,8,add_align,7,align,0,2,18,candidate:3906b9fc74d53b7c594c42cf0295623b1760d0e9376ca3cfb2af5d1eea49f524,32,18,0,1692,45,10,5,50,80,15,20,12,0,1,6,0,0
+10,blind,screen,1,0,initial,,,0,0,1,candidate:af41d739355ddac9869d22c80d3fcb4f8818140cbcc97ad01c199d55cf58e143,16,1,0,94,30,0,0,50,80,15,20,12,0,0,7,0,0
+10,blind,screen,2,1,blind,0,grasp approach align,0,1,8,candidate:617221c800ea279d1cf5ee5c0831a9bb28f0c83ea310a561dd2d0bce5b0facd2,16,8,0,713,59,0,0,61,84,12,19,11,2,1,5,-1,11
+10,blind,screen,3,2,nearby,1,grasp approach align,0,2,9,candidate:12c61d9fce9f79318a879dd222daa575620ba3bf5622b39dff04b19b6682cc97,16,9,0,810,59,0,2,61,84,12,19,12,2,1,3,-1,11
+10,blind,screen,4,3,nearby,2,grasp approach align,0,2,9,candidate:614d3c92104baf2a962971e4ae7b2b5855369d9973ba1418740a1ac0259a2f96,16,9,0,810,59,0,1,61,84,12,19,12,4,2,3,-1,11
+10,blind,screen,5,4,blind,0,grasp approach align,0,2,9,candidate:1ff9bede90bc5e8c877e501cba767299e72bd0d8325d1fd8b2391efe0f1d4c58,16,3,0,260,58,0,0,35,45,10,20,10,9,2,3,0,0
+10,blind,screen,6,5,nearby,4,grasp approach align,0,2,9,candidate:05bbda6bb6863067bb3f3338713e7153efb0de65438489b5fc6796f3c39d0166,16,2,0,174,58,70,0,35,47,10,20,10,9,2,3,5,0
+10,blind,screen,7,6,nearby,4,grasp approach align,0,2,9,candidate:2d5095ac93a3dba4f183690961a974c3b31ffca81583cc34f30644ba8addcd1a,16,2,0,172,58,65,0,35,45,9,20,10,9,2,3,0,-3
+10,blind,screen,8,7,blind,0,grasp approach align,0,2,9,candidate:a813513cba41abec73eab96f7ba54d793688748050784950be993c194d795551,16,0,0,0,31,0,0,54,49,10,12,11,5,1,3,0,0
+10,blind,screen,9,8,nearby,7,grasp approach align,0,2,9,candidate:3dad45ec6d6fd1ea9fc8162facac7c7defa9ac853113b1fcd14da35386af13ed,16,0,0,0,31,66,0,54,49,10,15,11,5,0,7,0,0
+10,blind,screen,10,9,nearby,7,grasp approach align,0,2,9,candidate:84fa216fa92ef954088ebaa7aacc54fd59d0dc22bfc315cf9690784889b6f47f,16,0,0,0,33,0,0,54,49,10,14,11,5,0,7,0,0
+10,blind,screen,11,10,mutate,2,grasp approach align,1,10,10,candidate:84defa226c5732cf59bba6b7044ce9a7e9a09fecf200c8a1db5c84c066f78b57,16,10,0,910,59,66,2,61,84,12,19,13,2,1,5,-1,11
+10,blind,screen,12,11,mutate,10,grasp approach align,0,10,10,candidate:b1cdbb1880ca89805810774cda475c6a1f1c60b798af4adb09f8347784b0fd69,16,9,0,819,59,63,2,61,84,12,19,13,6,2,5,-1,11
+10,blind,screen,13,12,mutate,10,grasp approach align,0,10,10,candidate:b669612b96073ca5d981d00306b2abeb5f523a6a829fecd3114c92c3c6f06f76,16,9,0,819,64,66,2,61,76,12,19,13,2,1,5,-1,17
+10,blind,screen,14,13,mutate,3,grasp approach align,0,10,10,candidate:c616a477cdf5d8aaf2a7d6cea18566d01dcde40eb096181602b5775556ccfc1a,16,9,0,828,59,71,1,61,84,12,19,14,4,2,4,-1,11
+10,blind,screen,15,14,mutate,10,grasp approach align,0,10,10,candidate:19a44fe5a86aa0235e84c6508fa816bf7681046d614b33c92806888618559e12,16,10,0,920,55,66,2,61,84,12,19,14,2,1,5,-1,6
+10,blind,screen,16,15,mutate,14,grasp approach align,0,10,10,candidate:c083f9d8aa9311f7e99be4ae23325a1c8699e2c40898487188627970768ee624,16,9,0,837,55,66,-1,61,84,12,20,14,2,1,5,0,6
+10,blind,screen,17,16,mutate,10,grasp approach align,1,10,10,candidate:abc546afaec13780b971506c21968c63c9d75d69ec9c6d6a9c9e4bc979f791c6,16,10,0,910,59,66,3,63,84,12,19,13,2,1,5,-1,14
+10,blind,screen,18,17,mutate,10,grasp approach align,0,10,10,candidate:54142b47d850d457169fd8b7f828d9b5b5ace02c225e9621702f3461a476df12,16,9,0,828,59,66,4,61,84,12,19,14,2,1,5,1,11
+10,blind,screen,19,18,mutate,16,grasp approach align,1,18,11,candidate:24b6518ca0cf4f59ea3a534c2456ef1dbbf61b558e2e00362d87d585ffc1ff6d,16,11,0,1012,57,66,3,63,84,13,19,13,2,1,5,-4,14
+10,blind,validate,1,18,mutate,16,grasp approach align,0,18,21,candidate:24b6518ca0cf4f59ea3a534c2456ef1dbbf61b558e2e00362d87d585ffc1ff6d,32,21,0,1932,57,66,3,63,84,13,19,13,2,1,5,-4,14
+10,blind,validate,2,10,mutate,2,grasp approach align,1,10,21,candidate:84defa226c5732cf59bba6b7044ce9a7e9a09fecf200c8a1db5c84c066f78b57,32,21,0,1911,59,66,2,61,84,12,19,13,2,1,5,-1,11
+10,blind,validate,3,16,mutate,10,grasp approach align,0,10,21,candidate:abc546afaec13780b971506c21968c63c9d75d69ec9c6d6a9c9e4bc979f791c6,32,21,0,1911,59,66,3,63,84,12,19,13,2,1,5,-1,14
