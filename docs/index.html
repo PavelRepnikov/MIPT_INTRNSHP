@@ -363,6 +363,7 @@ python3 scripts/sync_docs.py --check
 <li><a href="#joint/aperture/PLAN.md">Can a robot find an opening it initially missed?</a> · <code>joint/aperture/PLAN.md</code></li>
 <li><a href="#joint/pace/PLAN.md">Can the robot learn when it is ready to push?</a> · <code>joint/pace/PLAN.md</code></li>
 <li><a href="#joint/route/PLAN.md">Can an initial camera view select a better insertion strategy?</a> · <code>joint/route/PLAN.md</code></li>
+<li><a href="#joint/aperture/schedule/PLAN.md">Can we use just the first image to repair a missing target?</a> · <code>joint/aperture/schedule/PLAN.md</code></li>
 </ul>
 <h2 id="literature">Literature</h2>
 <ul>
@@ -19296,6 +19297,38 @@ python3 scripts/sync_docs.py --check
 </ol>
 <p>The <a href="../joint/route/run.py">runner</a> shares a single recorded result when the fixed and directly selected programs are identical. The adaptive program always runs independently. This gives another 1,536 assigned tests and <strong>4,096 total additional assignments</strong>. Reuse the original attempt limits, worker isolation and interruption accounting. Archive all completed trials.</p>
 <p>The primary comparison is the paired difference in insertion rate between adaptive and fixed strategies. Report gained and lost insertions, the layout distribution across leaves and a 95% paired percentile interval from the same 10,000 bootstrap draws as the main study. Also compare with the original challenger and prior controller on these same starts. The latter comparisons include additional training and are descriptive. The 512 layouts constitute a shared test panel across both studies. This is one trained decision rule on one simulator task.</p>
+</template>
+<template data-page="joint/aperture/schedule/PLAN.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="can-we-use-just-the-first-image-to-repair-a-missing-target">Can we use just the first image to repair a missing target?</h1>
+<p>This is a diagnostic ablation of the <a href="#joint/aperture/PLAN.md">opening repair</a>. It adds one program on a subset of starts after both the <a href="../joint/aperture/assessment.json">opening test</a> and the <a href="#joint/pace/PLAN.md">timing test</a> have finished. It cannot change a choice or enter a search.</p>
+<h2 id="what-we-have-already-seen">What we have already seen</h2>
+<p>We know the outcomes on the 512 original test layouts. On the 25 where the initial program could not find the opening, the chosen rule solved 16. The visible midpoint solved 13. Both looked during pickup. In the three extra wins the first image alone gave essentially the same edge-based aim point as the chosen multi-image rule. In contrast, three other wins had no estimate from the initial image alone. We have also seen screening results for an estimator restricted to the first image.</p>
+<p>This motivated the check. We have not run either version on the 1,024 independent timing test layouts. We specify this comparison before that test. Analyze the two panels separately. The first is exploratory.</p>
+<h2 id="exact-comparison">Exact comparison</h2>
+<p>Use the original search's <a href="../joint/aperture/selection.json">slot 5</a> with trial 14. It has the same edge rule, depth threshold, square size, zero corrections, grasp, late wrist fit, push and recovery as selected slot 2. Only the image schedule for <strong>finding the opening</strong> changes. Slot 5 uses just the base camera at reset. Slot 2 can also retry during pickup and combine several frames. Both keep taking the same other camera measurements, including the wrist fit.</p>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Images before command</th>
+<th>Compiled source SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>1, 7, 17, 28, 36, 46</td>
+<td><code>7f4ab8ceab27bfa4453b9c58cb5d011939294e836550a7b2206987aa03e8451c</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>1</td>
+<td><code>e03abe2fc61095f602f1e6218c508fcafa016dcf31aabd62113e8dc069f19bf6</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use all eligible starts under the <a href="../joint/aperture/fit.py">original camera condition</a>. Eligibility requires usable measurements of the fixture and peg and no target from either original check. Identify these starts from the saved public reset frames alone. Keep the original panel order. Reuse the recorded slot 2 runs from the opening test and the unchanged parent in the timing test. Run slot 5 in the same sandbox from those resets with 100 commands. Only native insertions count. Faults are losses. Check the first 46 commands and corresponding physics states on each pair. Report any mismatch.</p>
+<p>For each panel give counts of eligible layouts, wins, gains and losses for slot 2 relative to slot 5. Give a paired 95% percentile interval for the conditional difference using the <a href="../joint/stats.py">existing 10,000 bootstrap draws</a>. Report these extra executions separately. This isolates the schedule together with its associated retries and pooling. It cannot separate the effects of individual frames. There are no additional proposals, searches or model requests.</p>
 </template>
 <template data-page="references/README.md" data-title="" data-section="Literature">
 <h1 id="assignment-bibliography">Assignment bibliography</h1>
