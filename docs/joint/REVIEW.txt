@@ -21,17 +21,25 @@ Section 6 compares push timing. Choose First gain and step from Before to
 command 85. The estimated offset falls from 25.6 to 5.5 mm. First loss
 shows a similarly small estimated offset followed by a failed push.
 
+The next experiment starts at joint/grip/index.html. It studies which
+pickup to use based on the peg size and how far the arm must reach.
+Select a layout to see the camera measurements, grip and insertion
+outcome. The fourth section lets you restore one pickup setting, filter
+by the first matching condition and inspect a gain or loss when available.
+The companion paper is joint/grip/grip.pdf. The deployment choice is
+joint/grip/results/preferred.py.txt.
+
 To check the results, open a terminal in the extracted directory and use
 Python 3.12. This reads the experiment records without executing the robot
 programs, calling DeepSeek or running simulation.
 
-    python3 -I -S joint/check.py --route --aperture --pace
+    python3 -I -S joint/check.py --route --aperture --pace --grip
 
 If this copy includes the evidence subdirectories under joint, joint/route,
-joint/aperture, joint/aperture/schedule and joint/pace, you can also stream
-the simulator records.
+joint/aperture, joint/aperture/schedule, joint/pace, joint/grip and
+joint/grip/ablation, you can also stream the simulator records.
 
-    python3 -I -S joint/check.py --route --aperture --pace --raw
+    python3 -I -S joint/check.py --route --aperture --pace --grip --raw
 
 SHA256SUMS lists the files in this copy. On Linux, run the following command
 from the same directory to check for accidental damage after extraction.

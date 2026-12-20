@@ -11,8 +11,8 @@ from search import logs
 from .. import diagnose
 from ..pace.retention import BEFORE
 from ..policy import require
+from . import ablate, publish, search
 from . import design as d
-from . import publish, search
 
 TEMPLATE = d.HERE / "viewer.html"
 MARK = "__PICKUP_DATA__"
@@ -23,11 +23,13 @@ def content(folder):
     summary = logs.read(results / "summary.json")
     videos = logs.read(folder / "videos/index.json")
     lock, selection, test = publish.content()
+    fields = logs.read(ablate.RECEIPTS["assessment"])
     data = selection["data"]
     require(
         summary["registration"] == logs.digest(lock)
         and summary["selection"] == logs.digest(selection)
         and summary["assessment"] == logs.digest(test) == videos["assessment"]
+        and summary["ablation"] == logs.digest(fields)
         and summary["preferred"] == test["data"]["preferred"],
         "pickup viewer sources",
     )
@@ -65,6 +67,16 @@ def content(folder):
                     "steps": {k: int(r[k + "_steps"]) for k in publish.LABELS},
                 }
             )
+    with (results / "ablation.csv").open(newline="") as stream:
+        for r, expected in zip(csv.DictReader(stream), publish.restored_rows(fields), strict=True):
+            item = layout[int(r["layout"]) - 1]
+            require(
+                r == {k: str(v) for k, v in expected.items()}
+                and item["seed"] == int(r["seed"])
+                and "restore" not in item,
+                "displayed field comparisons",
+            )
+            item["restore"] = {k: r["restore_" + k] for k in summary["fields"]}
     readings = {}
     with (folder / "carry.csv").open(newline="") as stream:
         for row in csv.DictReader(stream):
@@ -85,6 +97,10 @@ def content(folder):
         )
         and all(set(pair) == {"parent", "double"} for pair in readings.values()),
         "displayed pickup checkpoints",
+    )
+    require(
+        set(readings) == {i for i, item in enumerate(layout, 1) if "restore" in item},
+        "same activated sample",
     )
     return {
         "summary": summary,

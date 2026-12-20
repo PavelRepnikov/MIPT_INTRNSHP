@@ -77,6 +77,12 @@ svg{display:block;width:100%;max-width:100%}
 #caseNote{font-size:.94rem;min-height:3em}
 #caseJump{display:inline-block;margin-top:8px}
 #caseJump[hidden]{display:none}
+#fieldTable button{text-align:left;padding:7px 10px}
+#fieldTable th span{display:block;color:var(--mute);font-weight:500;font-size:.81rem;padding:4px 0}
+#fieldTable{margin:8px 0 18px}
+#caseAblation{margin-top:10px}
+#caseAblation summary{cursor:pointer;color:var(--green);font-weight:600}
+#settingNote{padding:10px 0 5px}
 #eligibility{min-height:3.1em}
 #nearest{padding-top:9px}
 .compact{font-variant-numeric:tabular-nums;font-size:.89rem}
@@ -139,6 +145,9 @@ footer p{max-width:85ch}
  .callout{padding:16px}
 }
 @media(max-width:640px){
+ #fieldTable td,#fieldTable th{padding:7px 3px}
+ #fieldTable button{font-size:.82rem;padding:6px}
+ #fieldTable th span{font-size:.76rem}
  main,header,footer{padding-left:18px;padding-right:18px}
  header{gap:14px;padding-top:16px;padding-bottom:18px}
  nav{column-gap:13px}
@@ -234,6 +243,11 @@ footer p{max-width:85ch}
     <div>
       <table class="compact" id="caseTable"><thead><tr><th>At pickup</th><th>Original</th><th>Compared</th></tr></thead><tbody></tbody></table>
       <p id="caseResult" class="small"></p>
+      <details id="caseAblation" class="small" hidden>
+       <summary>Restore one original setting</summary>
+       <table id="caseFields" class="compact"><thead><tr><th>Setting</th><th>Restored to</th><th>Result</th></tr></thead><tbody></tbody></table>
+       <a href="#fields">See the full comparison ↓</a>
+      </details>
       <a id="caseJump" href="#movies" hidden>Watch this pair ↓</a>
     </div>
   </article>
@@ -286,14 +300,35 @@ footer p{max-width:85ch}
  <h3 class="spaced">Which pickups went to calibration?</h3>
  <p class="small">The search kept the two best overall grips, one for large pegs, one for long reaches, and two that covered remaining misses. It tested these six alternatives and the original pickup on the same fresh layouts. Only the validation results determined which rule to deploy.</p>
  <table id="slots"><thead><tr><th>Slot</th><th>Rear offset</th><th class="wide">Height</th><th>Screen</th><th>Calibration</th></tr></thead><tbody></tbody></table>
+</section>
+<section id="fields">
+ <div class="eyebrow">04 &nbsp; / &nbsp; One change at a time</div>
+ <h2>Which settings helped?</h2>
+ <p>We took the two-threshold program and restored one pickup setting at a time. Every comparison uses the same layouts where the rule called for an edit. Select a row to inspect the difference.</p>
+ <div class="toolbar spaced">
+  <label for="fieldBranch">First match</label>
+  <select id="fieldBranch"><option value="all">All edited pickups</option><option value="volume">Volume</option><option value="reach">Reach</option></select>
+ </div>
+ <p id="fieldLead" aria-live="polite"></p>
+ <table id="fieldTable" class="compact">
+  <thead><tr><th>Original setting</th><th>Wins after reset</th><th>Gains</th><th>Losses</th><th class="wide">Net wins</th></tr></thead>
+  <tbody></tbody>
+ </table>
+ <article class="callout" aria-live="polite">
+   <h3 id="settingTitle"></h3>
+   <p id="settingNote"></p>
+   <p id="settingDetail" class="small"></p>
+   <div class="toolbar spaced"><button id="seeGain" type="button">Inspect first gain ↑</button><button id="seeLoss" type="button">Inspect first loss ↑</button></div>
+   <p class="small">Gains are cases where the complete program succeeded and the restored version missed. Losses are the reverse. The 95% intervals use paired layout resampling. These exploratory comparisons can reflect interactions with the other settings.</p>
+ </article>
  <p class="small spaced" id="cost"></p>
 </section>
 </main>
 <footer id="evidence">
  <h3>Read the study</h3>
- <div class="links"><a href="README.md">Findings</a><a href="PLAN.md">Registered plan</a><a href="grip.pdf">Paper</a><a href="../REPRODUCTION.md">Reproduce</a><a href="../index.html">Earlier experiments</a></div>
+ <div class="links"><a href="README.md">Findings</a><a href="PLAN.md">Registered plan</a><a href="ablation/PLAN.md">Setting comparisons</a><a href="grip.pdf">Paper</a><a href="REPRODUCTION.md">Reproduce</a><a href="../index.html">Earlier experiments</a></div>
  <h3>Check the recordings</h3>
- <div class="links"><a href="results/trials.csv">All pickup settings</a><a href="results/training.csv">Search layouts</a><a href="results/validation.csv">Validation</a><a href="results/test.csv">Test pairs</a><a href="results/branches.csv">Branches</a><a href="carry.csv">Grip checkpoints</a><a href="results/cost.csv">Costs</a><a href="results/summary.json">Summary</a></div>
+ <div class="links"><a href="results/trials.csv">All pickup settings</a><a href="results/training.csv">Search layouts</a><a href="results/validation.csv">Validation</a><a href="results/test.csv">Test pairs</a><a href="results/branches.csv">Branches</a><a href="results/ablation.csv">Restored settings</a><a href="carry.csv">Grip checkpoints</a><a href="results/cost.csv">Costs</a><a href="results/summary.json">Summary</a></div>
  <h3>Download the programs</h3>
  <div class="links"><a href="results/preferred.py.txt">Validation choice</a><a href="results/prior.py.txt">Earlier controller</a><a href="results/parent.py.txt">Timing winner</a><a href="results/fixed.py.txt">Best fixed pickup</a><a href="results/single.py.txt">One threshold</a><a href="results/double.py.txt">Two thresholds</a></div>
  <p class="small">One numerical search in ManiSkill 3 · PegInsertionSide-v1 · Offline edition. The program files are Python source for the isolated evaluator.</p>
@@ -318,6 +353,8 @@ const selected=report.preferred, count=report.test[selected], ref=report.test.pa
 const delta=report.comparisons[selected+"/parent"];
 const labels=data.labels, rules=report.rules, trials=data.history;
 const name={volume:"Volume",reach:"Reach",unchanged:"Original grip",fixed:"Fixed pickup",single:"One threshold",double:"Two thresholds"};
+const settingNames={rear_mm:"Rear offset",height10:"Pinch height",rise_mm:"Lift height",ramp:"Lift duration"};
+const settingValue=(k,v)=>k==="height10"?signed(v/10,1)+" mm":k==="ramp"?v+" command"+(v===1?"":"s"):v+" mm";
 const fNames=["volume","reach"], units=["cm³","mm"];
 const contrast=(value)=>signed(value*100,1);
 const gain=delta.gains, loss=delta.losses;
@@ -515,6 +552,12 @@ function inspect(i,update=true){
   ["Commands",r.steps.parent,r.steps[mode]]
  ]);
  show("caseResult",labels[mode]+" · "+data.status[r.stage[mode]]+". Reset seed "+r.seed+".");
+ $("caseAblation").hidden=mode!=="double"||!r.restore;
+ if(!$("caseAblation").hidden){
+  makeTable("caseFields",Object.entries(settingNames).map(([k,label])=>[
+   label,t[k]===p[k]?"Unchanged":settingValue(k,p[k]),{W:"Win","-":"Miss",E:"Fault"}[r.restore[k]]
+  ]));
+ }
  const movie=data.videos.pairs.findIndex(p=>p.layout===(focus+1)&&p.program===mode);
  $("caseJump").hidden=movie<0;$("caseJump").onclick=()=>loadMovie(movie);
  if(update)params({layout:focus+1,mode});
@@ -699,6 +742,56 @@ $("progress").addEventListener("click",event=>{
  displayTrial(trials.reduce((a,b)=>dist(a.slot)<dist(b.slot)?a:b).slot);
 });
 displayTrial(trial,false);
+let setting=Object.hasOwn(settingNames,query.get("field"))?query.get("field"):"rear_mm";
+function displayFields(key,update=true){
+ setting=key;
+ const branch=$("fieldBranch").value;
+ const included=locations.filter(i=>layouts[i].restore&&(branch==="all"||route("double",layouts[i].x)[0]===branch));
+ const stats=k=>branch==="all"?report.fields[k].paired:report.fields[k].branches[branch];
+ const tbody=$("fieldTable").tBodies[0];
+ if(!tbody.rows.length){
+  for(const [k,title] of Object.entries(settingNames)){
+   const button=document.createElement("button");
+   button.type="button";button.textContent=title;button.onclick=()=>displayFields(k);
+   const tr=row("fieldTable",[button,"","","",""]);
+   tr.dataset.field=k;tr.cells[4].classList.add("wide");
+   const original=document.createElement("span");
+   original.textContent=settingValue(k,trials[0][k]);tr.cells[0].append(original);
+  }
+ }
+ for(const tr of tbody.rows){
+  const k=tr.dataset.field,r=stats(k);
+  tr.querySelector("button").setAttribute("aria-pressed",k===key);
+  const cells=tr.cells;
+  [r?.restored,r?.gains,r?.losses].forEach((v,i)=>{cells[i+1].textContent=r?fmt(v):"—"});
+  cells[4].textContent=r?signed(r.delta):"—";
+  cells[4].className="wide "+(!r?"":r.delta>0?"positive":r.delta<0?"negative":"");
+ }
+ const result=stats(key);
+ show("fieldLead",result?"The complete program won "+fmt(result.full)+" of "+fmt(result.n)+" attempts in this group.":"No layouts selected this branch.");
+ show("settingTitle",settingNames[key]+" · "+settingValue(key,trials[0][key]));
+ show("settingNote",result?"Keeping the learned value changed success by "+contrast(result.delta/result.n)+" percentage points. The 95% interval runs from "+contrast(result.interval[0])+" to "+contrast(result.interval[1])+".":"");
+ const changed=included.filter(i=>trials[route("double",layouts[i].x)[1]][key]!==trials[0][key]).length;
+ show("settingDetail",result?"The requested value changed on "+fmt(changed)+" of "+fmt(result.n)+" layouts. We included all "+fmt(result.n)+" attempts in this comparison.":"");
+ for(const gain of [true,false]){
+  const button=$(gain?"seeGain":"seeLoss");
+  const i=included.find(i=>won(layouts[i],"double")===gain&&(layouts[i].restore[key]==="W")!==gain);
+  button.disabled=i===undefined;
+  button.onclick=()=>{
+   if(i===undefined)return;
+   filter=0;mode="double";$("mode").value=mode;focus=i;
+   refreshed();inspect(i);
+   $("caseAblation").open=true;
+   $("caseAblation").querySelector("summary").focus({preventScroll:true});
+   location.hash="caseDetail";
+   $("caseAblation").scrollIntoView({block:"center"});
+  };
+ }
+ if(update)params({field:key,branch});
+}
+if(["volume","reach"].includes(query.get("branch")))$("fieldBranch").value=query.get("branch");
+$("fieldBranch").onchange=()=>displayFields(setting);
+displayFields(setting,false);
 const costSum=k=>report.cost.reduce((a,r)=>a+r[k],0);
 show("cost",fmt(costSum("assigned"))+" assignments · "+fmt(costSum("executions"))+" unique simulations · "+fmt(costSum("commands"))+" commands · "+(costSum("lower_bound")?"at least ":"")+(costSum("active_s")/60).toFixed(1)+" minutes of active collection · "+costSum("policy_faults")+" program faults · No new model requests.");
 let debounce;

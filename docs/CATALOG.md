@@ -236,6 +236,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Paper source](joint/joint.tex) · `joint/joint.tex`
 - [Can a robot find an opening it initially missed?](joint/aperture/PLAN.md) · `joint/aperture/PLAN.md`
 - [Can the search learn when to change the pickup?](joint/grip/PLAN.md) · `joint/grip/PLAN.md`
+- [Reproduce the pickup experiment](joint/grip/REPRODUCTION.md) · `joint/grip/REPRODUCTION.md`
 - [Paper source](joint/grip/grip.tex) · `joint/grip/grip.tex`
 - [Can the robot learn when it is ready to push?](joint/pace/PLAN.md) · `joint/pace/PLAN.md`
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`

@@ -1,6 +1,6 @@
 # Verify the peg searches or try a new one
 
-[Joint search plan](PLAN.md) · [Camera choice plan](route/PLAN.md) · [Opening repair plan](aperture/PLAN.md) · [Timing plan](pace/PLAN.md) · [Project setup](../PROJECT.md#install)
+[Joint search plan](PLAN.md) · [Camera choice plan](route/PLAN.md) · [Opening repair plan](aperture/PLAN.md) · [Timing plan](pace/PLAN.md) · [Pickup follow-up](grip/REPRODUCTION.md) · [Project setup](../PROJECT.md#install)
 
 Run these commands from the **repository root**, including when reading the copy under `docs/`. The commands below need no DeepSeek key. The only commands that can send a model request are the two historical collection stages with an explicit `--live` flag. Neither can overwrite the sealed study.
 
@@ -16,6 +16,8 @@ The first command checks source digests, the order of the receipts, search budge
 The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.
 
 Including both `--aperture` and `--pace` checks the [first-image comparison](aperture/schedule/PLAN.md) on both test panels. With `--raw` the checker matches the reset frames, commands and physical states through pickup against the earlier tests.
+
+The [pickup reproduction guide](grip/REPRODUCTION.md) adds `--grip` to both commands. It covers the separate 2,048-layout study and the comparisons restoring one pickup setting at a time.
 
 The [independent checker](../../joint/check.py) trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.
 
@@ -132,7 +134,7 @@ Compare the original and repaired challenger on the original machine. On layout 
 
 ## Start an independent search on new layouts
 
-The [repeat command](../../joint/repeat.py) needs the registered model proposals and a simulator. It does not need the raw archives. It reuses the requested group's three DeepSeek strategies, draws a new numerical comparison and explores all three methods on the same 16 screening and 32 validation layouts. A run costs **1,200 assigned simulator attempts** and zero new API calls. The seed also controls the new numerical mutations. All earlier registered panels are excluded from the new draw.
+The [repeat command](../../joint/repeat.py) needs the registered model proposals and a simulator. It does not need the raw archives. It reuses the requested group's three DeepSeek strategies, draws a new numerical comparison and explores all three methods on the same 16 screening and 32 validation layouts. A run costs **1,200 assigned simulator attempts** and zero new API calls. The seed also controls the new numerical mutations. It excludes panels registered through the timing study. We ran the example below and [recorded its 48 layouts](../../joint/grip/rehearsal.json) for exclusion from the subsequent pickup study. If running it with a different seed, check for overlap with later studies before treating any layouts as fresh.
 
 ```sh
 uv run --locked --offline python -m joint.repeat run \

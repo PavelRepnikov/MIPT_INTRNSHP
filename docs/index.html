@@ -377,6 +377,7 @@ python3 scripts/sync_docs.py --check
 <li><a href="joint/joint.tex">Paper source</a> · <code>joint/joint.tex</code></li>
 <li><a href="#joint/aperture/PLAN.md">Can a robot find an opening it initially missed?</a> · <code>joint/aperture/PLAN.md</code></li>
 <li><a href="#joint/grip/PLAN.md">Can the search learn when to change the pickup?</a> · <code>joint/grip/PLAN.md</code></li>
+<li><a href="#joint/grip/REPRODUCTION.md">Reproduce the pickup experiment</a> · <code>joint/grip/REPRODUCTION.md</code></li>
 <li><a href="joint/grip/grip.tex">Paper source</a> · <code>joint/grip/grip.tex</code></li>
 <li><a href="#joint/pace/PLAN.md">Can the robot learn when it is ready to push?</a> · <code>joint/pace/PLAN.md</code></li>
 <li><a href="#joint/route/PLAN.md">Can an initial camera view select a better insertion strategy?</a> · <code>joint/route/PLAN.md</code></li>
@@ -19784,7 +19785,7 @@ python3 scripts/sync_docs.py --check
 </template>
 <template data-page="joint/REPRODUCTION.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="verify-the-peg-searches-or-try-a-new-one">Verify the peg searches or try a new one</h1>
-<p><a href="#joint/PLAN.md">Joint search plan</a> · <a href="#joint/route/PLAN.md">Camera choice plan</a> · <a href="#joint/aperture/PLAN.md">Opening repair plan</a> · <a href="#joint/pace/PLAN.md">Timing plan</a> · <a href="#PROJECT.md#install">Project setup</a></p>
+<p><a href="#joint/PLAN.md">Joint search plan</a> · <a href="#joint/route/PLAN.md">Camera choice plan</a> · <a href="#joint/aperture/PLAN.md">Opening repair plan</a> · <a href="#joint/pace/PLAN.md">Timing plan</a> · <a href="#joint/grip/REPRODUCTION.md">Pickup follow-up</a> · <a href="#PROJECT.md#install">Project setup</a></p>
 <p>Run these commands from the <strong>repository root</strong>, including when reading the copy under <code>docs/</code>. The commands below need no DeepSeek key. The only commands that can send a model request are the two historical collection stages with an explicit <code>--live</code> flag. Neither can overwrite the sealed study.</p>
 <h2 id="recount-the-results-with-standard-python">Recount the results with standard Python</h2>
 <pre><code class="language-sh">python3 -I -S joint/check.py --route --aperture --pace
@@ -19793,6 +19794,7 @@ python3 -I -S joint/check.py --route --aperture --pace --raw
 <p>The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. It also recreates the 24 development pairs (48 layouts) and checks both timing choices on their independent panel. Omit <code>--route</code>, <code>--aperture</code> or <code>--pace</code> to skip the corresponding study.</p>
 <p>The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.</p>
 <p>Including both <code>--aperture</code> and <code>--pace</code> checks the <a href="#joint/aperture/schedule/PLAN.md">first-image comparison</a> on both test panels. With <code>--raw</code> the checker matches the reset frames, commands and physical states through pickup against the earlier tests.</p>
+<p>The <a href="#joint/grip/REPRODUCTION.md">pickup reproduction guide</a> adds <code>--grip</code> to both commands. It covers the separate 2,048-layout study and the comparisons restoring one pickup setting at a time.</p>
 <p>The <a href="../joint/check.py">independent checker</a> trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.</p>
 <h2 id="read-on-another-device">Read on another device</h2>
 <p>The <a href="joint/REVIEW.txt">review ZIP</a> includes the offline viewer, clips, paper, tables, exported programs and all files required by the first check. Extract it before opening <code>joint/index.html</code>. The optional larger edition adds the original journals for the second check. Both checks work with the Python standard library alone.</p>
@@ -19874,7 +19876,7 @@ uv run --locked --offline python -m evaluator replay &quot;$work/repaired-run&qu
 </code></pre>
 <p>Compare the original and repaired challenger on the original machine. On layout 20 both programs completed the insertion on command 94. Every command and physical state matched. On layout 37 the original picked up the peg but had no target and ran out of time. The repair changed the first transport command at 47, entered the opening at 86 and completed the insertion at 94. The <a href="../tests/test_joint_aperture_report.py">simulator regression test</a> checks this example with matched reset frames. The preferred timing program also succeeded at command 94 on both examples. To run it, change the candidate to <code>&quot;$work/preferred.py&quot;</code> and choose a new output directory.</p>
 <h2 id="start-an-independent-search-on-new-layouts">Start an independent search on new layouts</h2>
-<p>The <a href="../joint/repeat.py">repeat command</a> needs the registered model proposals and a simulator. It does not need the raw archives. It reuses the requested group's three DeepSeek strategies, draws a new numerical comparison and explores all three methods on the same 16 screening and 32 validation layouts. A run costs <strong>1,200 assigned simulator attempts</strong> and zero new API calls. The seed also controls the new numerical mutations. All earlier registered panels are excluded from the new draw.</p>
+<p>The <a href="../joint/repeat.py">repeat command</a> needs the registered model proposals and a simulator. It does not need the raw archives. It reuses the requested group's three DeepSeek strategies, draws a new numerical comparison and explores all three methods on the same 16 screening and 32 validation layouts. A run costs <strong>1,200 assigned simulator attempts</strong> and zero new API calls. The seed also controls the new numerical mutations. It excludes panels registered through the timing study. We ran the example below and <a href="../joint/grip/rehearsal.json">recorded its 48 layouts</a> for exclusion from the subsequent pickup study. If running it with a different seed, check for overlap with later studies before treating any layouts as fresh.</p>
 <pre><code class="language-sh">uv run --locked --offline python -m joint.repeat run \
     --group 1 --seed 889102 --workers 2 --out &quot;$work/independent&quot;
 uv run --locked --offline python -m joint.repeat audit &quot;$work/independent&quot;
@@ -20002,6 +20004,57 @@ python3 scripts/sync_docs.py --check
 <h2 id="accounting-and-analysis">Accounting and analysis</h2>
 <p>The maximum training cost is 1,024 + 39 × 80 + 7 × 768 + 4 × 512 = <strong>11,568 assignments</strong>. The parent scores in the balanced screen come from the initial 1,024 and use no additional assignments. Training layout counts differ from the positions shown in screening plots. Testing uses 7 × 2,048 = <strong>14,336 assignments</strong>, including the two branch checks. Every identical controller and layout pair within a stage runs once. Record distinct executions, commands, interrupted trials, faults, and active collection time. A simulator or infrastructure interruption can resume an unfinished trial. A completed outcome always stands.</p>
 <p>Report the paired gain and loss counts, the percentage point difference and a percentile interval from 10,000 paired bootstrap resamples of layouts using the <a href="../joint/stats.py">existing analysis</a>. The primary contrast is the validation choice against the parent. Additional comparisons include the prior controller, the fixed choice, both rules and performance by selected branch. Secondary intervals are exploratory and unadjusted. Show representative gains, losses and shared misses when available. The measurements describe fixed programs on simulated peg insertion. A single search cannot estimate how much its results vary across optimizer seeds.</p>
+</template>
+<template data-page="joint/grip/REPRODUCTION.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="reproduce-the-pickup-experiment">Reproduce the pickup experiment</h1>
+<p><a href="#joint/grip/PLAN.md">Study design</a> · <a href="#joint/grip/ablation/PLAN.md">One-setting comparisons</a> · <a href="#joint/REPRODUCTION.md">Earlier studies</a></p>
+<p>Use the repository root for the commands below, even when reading the copy in <code>docs/</code>. The registration links this experiment to the previously selected <a href="#joint/pace/README.md">push timing controller</a>. Neither the pickup search nor its diagnostics request model responses.</p>
+<h2 id="recount-insertions-with-the-standard-library">Recount insertions with the standard library</h2>
+<p>The first command works in the extracted review package and the full checkout. The second requires the larger evidence package or the full checkout. Use Python 3.12.</p>
+<pre><code class="language-sh">python3 -I -S joint/check.py --route --aperture --pace --grip
+python3 -I -S joint/check.py --route --aperture --pace --grip --raw
+</code></pre>
+<p>The pickup check reconstructs the matched failures and successes, the seven retained candidates, the threshold search and the validation choice. It checks which branch runs first, the execution counts and the paired outcomes. It also recomputes which test layouts belong in the <a href="#joint/grip/ablation/PLAN.md">four field comparisons</a>. The full numerical audit below recomputes mutations and uncertainty intervals.</p>
+<p>With <code>--raw</code> the checker streams the archived simulator records. It recounts native insertions from tip coordinates, checks the exact start frames and compares actions and state histories with those of the selected branches run independently. On the field comparisons it matches every original start and checks unchanged settings against the corresponding full trajectory. It does not execute controller code.</p>
+<h2 id="reconstruct-the-choices-from-the-journals">Reconstruct the choices from the journals</h2>
+<p>This section needs the complete repository and its Git history. Follow the <a href="#PROJECT.md#install">installation instructions</a> once. A restored journal includes saved images, actions and physical state fingerprints. Use new paths outside the study directories.</p>
+<pre><code class="language-sh">unset DEEPSEEK_API_KEY DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+work=$(mktemp -d)
+uv run --locked --offline python -m joint.grip verify
+uv run --locked --offline python -m joint.evidence --grip verify
+uv run --locked --offline python -m joint.evidence --ablate verify
+uv run --locked --offline python -m joint.evidence --grip restore &quot;$work/grip&quot;
+uv run --locked --offline python -m joint.evidence --ablate restore &quot;$work/fields&quot;
+uv run --locked --offline python -m joint.grip audit --root &quot;$work/grip&quot;
+uv run --locked --offline python -m joint.grip.ablate audit \
+    --root &quot;$work/fields&quot; --primary &quot;$work/grip&quot;
+</code></pre>
+<p>Restoration verifies the archive and rebuilds the study in panel order. The audits additionally check Git ancestry. The last command independently links the restored field comparison to the exact reference frames and trajectories in the restored pickup test. The commands require neither rendering nor model access. The original journal, if present, can also be compared byte by byte with <code>joint.evidence --grip verify --against runs/peg-joint-grip-v1</code> and <code>joint.evidence --ablate verify --against runs/peg-joint-grip-ablation-v1</code>.</p>
+<h2 id="run-the-validation-choice-on-example-layouts">Run the validation choice on example layouts</h2>
+<p>Export any of <code>preferred</code>, <code>parent</code>, <code>fixed</code>, <code>single</code>, <code>double</code> or <code>prior</code>. The preferred export follows the committed validation decision even if another program scores higher on test. The file is a complete candidate for the existing sandbox. Seeds 20 and 37 are examples outside the new panels. A local render may differ from the saved frames. Keep the evaluator output separate from the study counts.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m joint.grip deploy --program preferred \
+    --out &quot;$work/pickup.py&quot;
+uv run --locked --offline python -m evaluator run --tasks PegInsertionSide-v1 \
+    --seeds 20 37 --candidate &quot;$work/pickup.py&quot; --output &quot;$work/example&quot; --video
+uv run --locked --offline python -m evaluator replay &quot;$work/example&quot;
+</code></pre>
+<h2 id="rebuild-figures-tables-and-movies">Rebuild figures, tables and movies</h2>
+<p>Use the restored journals above. These checks reproduce the data tables, verify clip identity and timing and compare the offline page with its source. The PDF check uses Tectonic, its local cache and a local copy of the ICML 2025 archive verified by the <a href="../report/build.py">report builder</a>.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m joint.grip.publish --root &quot;$work/grip&quot; --verify
+uv run --locked --offline python -m joint.grip.movies --root &quot;$work/grip&quot; --verify
+uv run --locked --offline python -m joint.grip.view --verify
+uv run --locked --offline python -m joint.grip.paper --check --only-cached \
+    --style /path/to/icml2025.zip
+</code></pre>
+<p>For an independent physics replay, use a simulator-capable machine. The first command repeats the five checkpoints on each edited layout with the timing controller and the two-test controller. It checks every action and state in the original trajectories. The second renders new copies of the representative videos. Local rendering and video encoding can change MP4 bytes even when physics matches. Private simulator measurements for the grip analysis never reach either program.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m joint.grip.carry \
+    --root &quot;$work/grip&quot; --workers 2 --verify
+uv run --locked --offline python -m joint.grip.movies \
+    --root &quot;$work/grip&quot; --out &quot;$work/pickup-movies&quot;
+</code></pre>
+<h2 id="how-this-run-was-collected">How this run was collected</h2>
+<p>The original order was pickup registration, mining and search, field comparison registration during screening, committed validation decision, test, then field comparisons. The commands <code>joint.grip collect search</code> and <code>joint.grip collect assessment</code> use the registered panels and refuse to replace a completed record. The <code>joint.grip.ablate collect</code> command requires both the earlier test and the diagnostic registration. The stages are closed. To study a new idea, choose fresh panels and commit a separate design. All published test layouts are now development evidence for future work.</p>
 </template>
 <template data-page="joint/pace/PLAN.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="can-the-robot-learn-when-it-is-ready-to-push">Can the robot learn when it is ready to push?</h1>
