@@ -740,6 +740,59 @@ def check_offsets(observed, lock, panel, policy, seeds, outcomes, episodes):
         require(row["lag_mm"] == (max(map(abs, v)) if v is not None else None), "tip offset")
 
 
+def check_decisions(log, observations, selection, policies, attempts=None, episodes=None):
+    """Reconstruct when a timed action was due, when each fit was due, and when to drive."""
+    spec = selection["choice"]["learned"]["pace"]
+    program = policies["learned"]["policy"]
+    chosen = [
+        (i, row)
+        for i, row in enumerate(observations["rows"])
+        if row["lag_mm"] is not None and row["lag_mm"] >= spec["trigger"]
+    ]
+    require(
+        log["parent"] == digest(observations)
+        and log["policy"] == program
+        and [row["seed"] for row in log["rows"]] == [row["seed"] for _, row in chosen],
+        "timing activations",
+    )
+    for (i, parent), row in zip(chosen, log["rows"], strict=True):
+        readings = row["readings"]
+        require(
+            row["success"] == int(policies["learned"]["outcomes"][i] == "W")
+            and row["before_mm"] == parent["error_mm"]
+            and 1 <= len(readings) <= row["commands_checked"] <= 19,
+            "replayed push",
+        )
+        if attempts is not None:
+            key = row["seed"], program
+            require(
+                row["episode"] == episodes[key]
+                and row["commands_checked"] == attempts[key][1] - 81,
+                "replayed timing commands",
+            )
+        drive = None
+        for tick, estimate in enumerate(readings):
+            fit_due = (tick == 0 and spec["looks"] > 0) or (
+                spec["looks"] == 2 and tick == spec["wait"] // 2
+            )
+            errors = estimate["error_mm"]
+            require(
+                drive is None
+                and estimate["command"] == 82 + tick
+                and (type(estimate["fit"]) is bool if fit_due else estimate["fit"] is None)
+                and len(errors) == 2
+                and all(math.isfinite(x) for x in errors),
+                "alignment readings",
+            )
+            if tick >= spec["wait"] or max(map(abs, errors)) <= spec["tolerance10"] / 10:
+                drive = estimate["command"]
+        require(
+            row["drive"] == drive
+            and (drive is not None or len(readings) == row["commands_checked"]),
+            "first push command",
+        )
+
+
 def alignment_counts(readings, policies):
     """Recount the exploratory error groups, keeping missing readings in the test."""
     labels = ("Under 3 mm", "3 to <12 mm", "12 to <20 mm", "20 mm or more", "Unavailable")
@@ -861,6 +914,9 @@ def pace_check(layouts, raw, signatures=None, episodes=None, pickups=None, frame
     check_offsets(
         observations, lock, test, codes["parent"], fresh, policies["parent"]["outcomes"], episodes
     )
+    decisions = read((folder / "decisions.json").read_bytes())
+    require(report["decisions"] == digest(decisions), "decision table binding")
+    check_decisions(decisions, observations, fit, policies, test_runs, episodes)
     require(
         alignment_counts(observations["rows"], policies) == report["alignment"], "timing groups"
     )

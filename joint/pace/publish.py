@@ -10,7 +10,7 @@ from evaluator import sandbox
 from report.diagnostics import _csv
 from search import logs
 
-from .. import diagnose, summary
+from .. import check, diagnose, summary
 from ..policy import require
 from . import design as d
 from . import run
@@ -165,6 +165,25 @@ def build(folder, root):
     result = assessed["data"]
     chosen = selection["data"]
     table = list(pairs(root, observations["rows"], result["policies"]))
+    decisions = logs.read(d.HERE / "decisions.json")
+    check.check_decisions(decisions, observations, chosen, result["policies"])
+    timing = {r["seed"]: r for r in decisions["rows"]}
+    for row in table:
+        detail = timing.get(row["seed"])
+        readings = detail["readings"] if detail else []
+        if detail:
+            identifier = result["policies"]["learned"]["policy"]
+            episode = diagnose.trajectory(root / "assessment", row["seed"], identifier)["episode"]
+            require(
+                logs.digest(episode) == detail["episode"]
+                and len(episode["actions"]) - 81 == detail["commands_checked"],
+                "decision replay",
+            )
+        row["activated"] = int(bool(detail))
+        row["extra_fits_tried"] = sum(r["fit"] is not None for r in readings)
+        row["extra_fits_accepted"] = sum(r["fit"] is True for r in readings)
+        row["timed_drive_start"] = detail["drive"] if detail else None
+        row["last_offset_mm"] = max(map(abs, readings[-1]["error_mm"])) if detail else None
     alignment = by_alignment(table)
     report = {
         "registration": logs.digest(lock),
@@ -172,6 +191,7 @@ def build(folder, root):
         "assessment": logs.digest(assessed),
         "development": logs.digest(development),
         "observations": logs.digest(observations),
+        "decisions": logs.digest(decisions),
         "choice": chosen["choice"],
         "preferred": result["preferred"],
         "outcomes": indicators(table, result["policies"]),
@@ -199,11 +219,13 @@ def build(folder, root):
 def materials(folder, videos):
     _, choice, tested, development, observations = content()
     report = logs.read(folder / "results/summary.json")
+    decisions = logs.read(folder / "decisions.json")
     require(
         report["assessment"] == videos["pace"] == logs.digest(tested)
         and report["selection"] == logs.digest(choice)
         and report["development"] == logs.digest(development)
         and report["observations"] == logs.digest(observations)
+        and report["decisions"] == logs.digest(decisions)
         and report["preferred"] == tested["data"]["preferred"]
         and report["comparisons"] == tested["data"]["comparisons"],
         "same timing test",
@@ -228,6 +250,7 @@ def materials(folder, videos):
         "history": list(trials(choice["data"])),
         "outcomes": {k: v["outcomes"] for k, v in tested["data"]["policies"].items()},
         "measurements": measurements,
+        "decisions": {r["seed"]: r for r in decisions["rows"]},
     }
 
 

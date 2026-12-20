@@ -211,6 +211,9 @@ th:last-child,td:last-child {padding-right:2px}
 #pacePlotNote {margin-bottom:10px}
 #paceInspect .small {line-height:1.55}
 #paceInspect button {padding:8px 10px}
+#paceInspect #paceSteps {gap:5px;margin:6px 0 0}
+#paceSteps button {font-variant-numeric:tabular-nums;min-width:34px;padding:6px 8px}
+#paceSteps button[aria-pressed=true] {background:#0b5047;border-color:#0b5047;color:white}
 #paceLinks {margin-top:24px;max-width:none}
 #extraCost {margin-top:16px}
 #files .split {gap:15px 40px}
@@ -564,7 +567,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       <a href="pace/results/learned.py.txt" download="learned-timing.py">Learned timing ↓</a></div>
     </article>
     <article class="frame" id="paceInspect">
-      <div class="line"><h3>Before command 82</h3><a href="#replays" id="paceLink">Watch this pair ↑</a></div>
+      <div class="line"><h3 id="paceHeading">Before command 82</h3><a href="#replays" id="paceLink">Watch this pair ↑</a></div>
       <div class="toolbar">
         <label for="paceInput" class="tag">Timing layout</label>
         <input type="number" id="paceInput" min="1" max="1024" step="1">
@@ -572,6 +575,10 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
         <button id="paceNext" aria-label="Next timing layout">→</button>
       </div>
       <div class="toolbar"><button id="paceWin">First gain</button><button id="paceLoss">First loss</button><button id="paceMiss">Both miss</button></div>
+      <div id="paceWalk" hidden>
+        <p class="small">Follow the correction up to the first push. Select a command to see why the robot waited or pushed.</p>
+        <div id="paceSteps" class="toolbar" role="group" aria-label="Timing decision by command"></div>
+      </div>
       <svg id="paceDiagram" role="img" aria-label="Estimated tip and threshold relative to the intended insertion axis" viewBox="0 0 310 242"></svg>
       <p id="pacePlotNote" class="small">The dot is the estimated tip seen along the push direction. The cross marks the desired axis. Outside the dashed square the learned rule takes over. The scale adjusts to the layout.</p>
       <div aria-live="polite">
@@ -581,7 +588,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       </div>
     </article>
   </div>
-  <p class="small" id="paceLinks"><a href="pace/README.md">Findings</a> · <a href="pace/PLAN.md">Plan</a> · <a href="pace/results/trials.csv">Search</a> · <a href="pace/results/test.csv">Layout pairs</a> · <a href="pace/results/alignment.csv">Alignment groups</a> · <a href="pace/development.json">Development readings</a> · <a href="pace/observations.json">Test readings</a> · <a href="pace/results/summary.json">Summary</a> · <a href="pace/results/cost.csv">Costs</a> · <a href="pace/results/wait.py.txt">Fixed wait</a> · <a href="pace/results/feedback.py.txt">Simple feedback</a></p>
+  <p class="small" id="paceLinks"><a href="pace/README.md">Findings</a> · <a href="pace/PLAN.md">Plan</a> · <a href="pace/results/trials.csv">Search</a> · <a href="pace/results/test.csv">Layout pairs</a> · <a href="pace/results/alignment.csv">Alignment groups</a> · <a href="pace/development.json">Development readings</a> · <a href="pace/observations.json">Test readings</a> · <a href="pace/decisions.json">Push decisions</a> · <a href="pace/results/summary.json">Summary</a> · <a href="pace/results/cost.csv">Costs</a> · <a href="pace/results/wait.py.txt">Fixed wait</a> · <a href="pace/results/feedback.py.txt">Simple feedback</a></p>
 </section>
 <section id="files">
   <div class="eyebrow">07 &nbsp; Evidence</div>
@@ -1300,13 +1307,19 @@ set("paceAdjustments",`While waiting, it ${shift} and uses a correction gain of 
 set("paceDetails",`The learned rule changed commands on ${learned.changed} layouts. Through command 81, ${fmt(sampleSize-learned.prefix_mismatches)} of ${fmt(sampleSize)} trajectories matched the parent in every command and physical state.`);
 set("paceDecision",`The search screened ${assigned-3} generated strategies and three fixed controls on 48 development cases. Of the seven finalists on 192 new layouts, “${labels[t.preferred]}” won validation with ${t.choice.preferred.wins} insertions. We kept that choice for the independent test.`);
 const startHere=(i,mark)=>outcomes.parent[i]===mark[0]&&outcomes.learned[i]===mark[1];
-function plot(point,lag){
+const tolerance=rule.tolerance10/10;
+const initialNote=$("pacePlotNote").textContent;
+const magnitude=p=>Math.max(...p.map(Math.abs));
+function plot(point,lag,sequence,index){
   const diagram=$("paceDiagram"),show=point!==null;
   diagram.style.display=show?"block":"none";
   $("pacePlotNote").hidden=!show;
   if(!show){diagram.replaceChildren();return}
-  const extent=Math.max(10,Math.ceil(Math.max(lag,rule.trigger)*1.25/5)*5);
-  const factor=99/extent,r=rule.trigger*factor;
+  const active=index>=0, bound=active?tolerance:rule.trigger;
+  const outside=active?lag>bound:lag>=bound;
+  const extent=Math.max(10,Math.ceil(Math.max(...sequence.map(magnitude),rule.trigger,tolerance)*1.25/5)*5);
+  const factor=99/extent,r=bound*factor;
+  const trail=sequence.slice(1,index+2).map(([x,y])=>[155+x*factor,110-y*factor].join(",")).join(" ");
   const px=155+point[0]*factor,py=110-point[1]*factor;
   const bar=extent>=60?20:extent>=20?10:5;
   diagram.innerHTML=`<rect x="0" y="0" width="310" height="242" rx="8" fill="#eff3f1"/>
@@ -1314,29 +1327,54 @@ function plot(point,lag){
     <rect x="${155-r}" y="${110-r}" width="${2*r}" height="${2*r}" stroke="#597978" stroke-width="1.5" stroke-dasharray="4 3" fill="#e1ede8" fill-opacity=".72"/>
     <path d="M148 110h14 M155 103v14" stroke="#173b44" stroke-width="1.8"/>
     <path d="M155 110 L${px} ${py}" stroke="#28444c" stroke-width="1" opacity=".65"/>
-    <circle cx="${px}" cy="${py}" r="5.4" fill="${lag>=rule.trigger?"#ae471b":"#027761"}" stroke="#fff" stroke-width="1.7"/>
+    ${index>0?`<polyline points="${trail}" fill="none" stroke="#a34813" stroke-width="1.9" opacity=".8"/>`:""}
+    <circle cx="${px}" cy="${py}" r="5.4" fill="${outside?"#ae471b":"#027761"}" stroke="#fff" stroke-width="1.7"/>
     <path d="M15 221v6m0 -3h${bar*factor}m0 -3v6" stroke="#173b44" stroke-width="1.6"/>
     <text x="${22+bar*factor}" y="228" font-size="11" fill="#163a43">${bar} mm</text>
-    <text x="296" y="228" font-size="11" text-anchor="end" fill="#163a43">Threshold ${rule.trigger} mm</text>`;
+    <text x="296" y="228" font-size="11" text-anchor="end" fill="#163a43">${active?"Tolerance":"Threshold"} ${bound} mm</text>`;
 }
 const result=mark=>mark==="W"?"insertion":mark==="E"?"fault":"miss";
 let current=0;
-function inspect(i,update=true){
+function inspect(i,update=true,command=0){
   current=Math.max(0,Math.min(sampleSize-1,Number.isInteger(i)?i:0));
   const [seed,lag,accepted,point,change]=measurements[current];
   $("paceInput").value=current+1;
   $("paceBack").disabled=current===0;
   $("paceNext").disabled=current===sampleSize-1;
-  plot(point,lag);
   set("paceOut",`Parent ${result(outcomes.parent[current])} · Learned rule ${result(outcomes.learned[current])}`);
   const where=point?`Estimated offset ${signed(point[0],1)} mm sideways and ${signed(point[1],1)} mm vertically. The larger absolute error was ${lag.toFixed(1)} mm. ${accepted?"The late wrist fit was accepted.":"The robot kept its earlier grip estimate."}`:"No usable pre-push estimate on this attempt.";
-  set("paceReason",where);
-  const note=point&&lag>=rule.trigger?"The learned rule activated.":"The parent kept control.";
+  const decision=D.timing.decisions[seed],steps=decision?.readings||[];
+  const sequence=[point,...steps.map(r=>r.error_mm)];
+  const note=!decision?"The parent kept control.":decision.drive?`The learned push started at command ${decision.drive}.`:"The run ended during alignment.";
   set("paceChange",`${note} ${change?"The first change was command "+change+".":"The commands matched throughout."} Seed ${seed}.`);
   const clip=films.pairs.find(p=>p.panel==="timing"&&p.layout===current+1&&p.tag.startsWith("pace-drive-"));
   $("paceLink").hidden=!clip;
-  if(clip)$("paceLink").onclick=()=>selectExample(clip.tag,Math.max(0,clip.first_change-1));
-  if(update)remember({timing:current+1});
+  const walk=$("paceSteps");
+  $("paceWalk").hidden=!steps.length;
+  walk.replaceChildren();
+  function show(index,write=true){
+    const r=steps[index],error=r?magnitude(r.error_mm):lag;
+    set("paceHeading",r?`Command ${r.command}`:"Before command 82");
+    set("pacePlotNote",r?"The dashed square now shows the push tolerance around the adjusted aim. The trail follows the estimated tip at each alignment check.":initialNote);
+    plot(r?r.error_mm:point,error,sequence,index);
+    if(r){
+      const fit=r.fit===true?"New wrist fit accepted.":r.fit===false?"Wrist fit failed. Kept the last estimate.":"Kept the current wrist estimate.";
+      const action=r.command!==decision.drive?"Keep aligning.":error<=tolerance?"Push now. Within tolerance.":"Push now. The waiting limit was reached.";
+      set("paceReason",`${action} ${fit} Offset ${signed(r.error_mm[0],1)} mm sideways and ${signed(r.error_mm[1],1)} mm vertically.`);
+    }else set("paceReason",where);
+    [...walk.children].forEach((b,j)=>b.setAttribute("aria-pressed",j===index+1));
+    if(clip)$("paceLink").onclick=()=>selectExample(clip.tag,Math.max(0,(r?.command||clip.first_change)-1));
+    if(write)remember({timing:current+1,decision:r?.command||0});
+  }
+  if(steps.length){
+    walk.append(btn("Before",()=>show(-1)));
+    steps.forEach((s,j)=>{
+      const b=btn(String(s.command),()=>show(j));
+      b.setAttribute("aria-label",`Decision at command ${s.command}`);
+      walk.append(b);
+    });
+  }
+  show(steps.findIndex(s=>s.command===command),update);
 }
 for(const [id,pair] of [["paceWin","-W"],["paceLoss","W-"],["paceMiss","--"]]){
   const first=measurements.findIndex((_,i)=>startHere(i,pair));
@@ -1347,7 +1385,7 @@ $("paceInput").onchange=e=>inspect(parseInt(e.target.value)-1);
 $("paceBack").onclick=()=>inspect(current-1);
 $("paceNext").onclick=()=>inspect(current+1);
 const first=measurements.findIndex((_,i)=>startHere(i,"-W"));
-inspect(params.has("timing")?parseInt(params.get("timing"))-1:Math.max(first,0),false);
+inspect(params.has("timing")?parseInt(params.get("timing"))-1:Math.max(first,0),false,Number(params.get("decision")));
 })();
 </script>
 </body>

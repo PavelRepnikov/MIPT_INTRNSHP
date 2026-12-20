@@ -128,7 +128,7 @@ uv run --locked --offline python -m evaluator run \
 uv run --locked --offline python -m evaluator replay "$work/repaired-run"
 ```
 
-Compare the two exports on the original machine. On layout 20 both programs completed the insertion on command 94. Every command and physical state matched. On layout 37 the original picked up the peg but had no target and ran out of time. The repair changed the first transport command at 47, entered the opening at 86 and completed the insertion at 94. The [simulator regression test](../../tests/test_joint_aperture_report.py) checks this example with matched reset frames.
+Compare the original and repaired challenger on the original machine. On layout 20 both programs completed the insertion on command 94. Every command and physical state matched. On layout 37 the original picked up the peg but had no target and ran out of time. The repair changed the first transport command at 47, entered the opening at 86 and completed the insertion at 94. The [simulator regression test](../../tests/test_joint_aperture_report.py) checks this example with matched reset frames. The preferred timing program also succeeded at command 94 on both examples. To run it, change the candidate to `"$work/preferred.py"` and choose a new output directory.
 
 ## Start an independent search on new layouts
 
@@ -161,6 +161,7 @@ The movie check compares identities, hashes, durations and frame counts. The fol
 uv run --locked --offline python -m joint.aperture.trace --root "$work/repair" --verify
 uv run --locked --offline python -m joint.pace.probe --development --root "$work/selector" --verify
 uv run --locked --offline python -m joint.pace.probe --root "$work/timing" --verify
+uv run --locked --offline python -m joint.pace.decisions --root "$work/timing" --verify
 uv run --locked --offline python -m joint.movies --root "$work/main" \
     --aperture-root "$work/repair" --pace-root "$work/timing" --out "$work/new-videos"
 ```
@@ -187,4 +188,5 @@ For a fresh build, omit `--check` and choose new `--out` and `--plots` paths. If
 - `route/selection.json` and `route/assessment.json` contain the training decisions, fitted cutoffs, shared test choices and trajectory agreement. Library index zero is the prior controller with recovery. It differs from slot zero of the original searches.
 - `aperture/selection.json` and `aperture/assessment.json` hold the opening rules, validation rankings, eligible test layouts, fixed comparisons and transfer results. `aperture/rays.json` records each eligible layout. The [camera replay](../../joint/aperture/trace.py) checks the selected estimator and visible center control separately, requiring identical commands and physical states through pickup. The viewer shows both final estimates on every frame. The first paired gain against this control occurred on layout 115. The point coordinates are rounded to 0.1 mm for display and the target coordinates to 0.001 mm.
 - `pace/selection.json` and `pace/assessment.json` contain 36 screening positions, seven finalists and seven test programs. The test includes earlier references. `pace/development.json` and `pace/observations.json` hold the tip estimates reconstructed from camera and joint observations. The new panel has its own layout numbers starting at one.
+- `pace/decisions.json` follows every activation of the chosen timing strategy. The [decision replay](../../joint/pace/decisions.py) reconstructs the grip and uses public observations to compute the waiting targets and push. It checks every action from command 82 through termination against the learned program's recording. A fit field of `null` means no fit was requested. A value of `false` means the camera fit failed. The first activation measurement uses the original axis. Subsequent offsets use the corrected axis. These are estimates of where the tip is, so they can be wrong if the peg slips.
 - `cost.csv` in each results directory distinguishes assignments from physical executions. Active time sums collection sessions. Concurrent worker seconds overlap and cannot be added to wall time.
