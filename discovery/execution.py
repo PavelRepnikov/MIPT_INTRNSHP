@@ -157,6 +157,10 @@ def attach(book, row, live):
             if 0 <= index < len(source) and re.match(r"^\s*(from|import)\s", source[index]):
                 row["execution"] = {"admission": "Imports are unavailable. np is already provided."}
         return
+    check(
+        all(len(v["train"]) == len(book.seeds) > 0 for v in row["versions"]),
+        "complete training observations before sampling",
+    )
     index = readings.choose(row)
     seed = book.seeds[index]
     folder = book.root / "returns"

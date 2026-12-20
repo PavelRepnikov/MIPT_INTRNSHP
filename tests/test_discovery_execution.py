@@ -7,7 +7,7 @@ import pytest
 from benchmarks import deepseek
 from discovery import execution, lab, probes, program, prompts
 from search import model
-from tests.test_discovery_loop import fixture, generated
+from tests.test_discovery_loop import fixture, generated, report
 from tests.test_discovery_program import Sensors
 
 TEXT = """def helper():
@@ -119,6 +119,31 @@ def test_rejection_advice_does_not_change_source_or_spend_a_call():
     execution.attach(SimpleNamespace(), row, False)
     assert "np is already provided" in row["execution"]["admission"]
     assert row["text"] == "import numpy as np\n" + TEXT and not row["versions"]
+
+
+def test_select_diagnostic_layout_after_training_and_repeat_on_audit(tmp_path, monkeypatch):
+    spec = lab.Experiment(("peg",), seed=2, mode="local", train=3, feedback="execution")
+    _, slot = next(lab.schedule(spec))
+    selected = []
+
+    def observe(book, row, live):
+        selected.append((live, execution.readings.choose(row)))
+
+    def outcomes(programs, **_):
+        trials = {name: report(n=3) for name in programs}
+        trials[slot.name + ".2"][1]["result"] = "success"
+        return trials, []
+
+    monkeypatch.setattr(model, "propose", lambda _: generated())
+    monkeypatch.setattr(execution, "attach", observe)
+    book = SimpleNamespace(
+        root=tmp_path, measure=outcomes, timer=SimpleNamespace(checkpoint=lambda: None)
+    )
+    manifest = lab.describe(spec)
+    first = lab.proposal(slot, {}, book, manifest, True)
+    monkeypatch.setattr(model, "propose", lambda _: pytest.fail("unwanted new request"))
+    assert first == lab.proposal(slot, {}, book, manifest, False)
+    assert selected == [(True, 1), (False, 1)]
 
 
 @pytest.mark.sim

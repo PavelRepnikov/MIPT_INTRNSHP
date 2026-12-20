@@ -207,10 +207,10 @@ def proposal(slot, rows, book, manifest, live):
     programs = evolution.materialize({slot.name: row})
     observed, diffs = book.measure(programs, probe=row["code"].get("probe", False))
     row["first_move_diff"] = diffs
-    if diagnose:
-        execution.attach(book, row, live)
     for v in row["versions"]:
         v["train"] = observed[v["name"]]
+    if diagnose:
+        execution.attach(book, row, live)
     if live:
         book.timer.checkpoint()
         print(slot.name, prompts.outcomes(row) or row["problem"], flush=True)
