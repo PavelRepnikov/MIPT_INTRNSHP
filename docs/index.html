@@ -399,6 +399,7 @@ python3 scripts/sync_docs.py --check
 <h2 id="autonomous-controller-discovery">Autonomous controller discovery</h2>
 <ul>
 <li><a href="#discovery/README.md">Can DeepSeek discover a robot controller from scratch?</a> · <code>discovery/README.md</code></li>
+<li><a href="#discovery/BLIND_SPOTS.md">Can repeated misses hide physical progress?</a> · <code>discovery/BLIND_SPOTS.md</code></li>
 <li><a href="#discovery/LAB_RU.md">Как запустить самостоятельный поиск</a> · <code>discovery/LAB_RU.md</code></li>
 <li><a href="#discovery/OBSERVATIONS.md">Checks on what the agent discovered</a> · <code>discovery/OBSERVATIONS.md</code></li>
 <li><a href="#discovery/PROTOCOL.md">Protocol for the first autonomous controller pilot</a> · <code>discovery/PROTOCOL.md</code></li>
@@ -20712,6 +20713,19 @@ uv run --locked --offline python -m joint.grip.movies \
 <h2 id="pilot-scope">Pilot scope</h2>
 <p>The pilot covers peg insertion, procedural kits, Three Piece Assembly D2 and ToolHang. Each task gets five initial requests. Two branches then receive five more requests each. One can draw on the other tasks' initial experiments. The other sees its own history only. This consumes at most <strong>60 live requests</strong>. One fork per task can establish feasibility and expose failures. Replication across independent model searches will be needed to estimate the general effect of transfer.</p>
 <p>We judge success by the original simulator checks. A plausible explanation, a different program, a successful intermediate motion and an entire completed task are distinct observations. We'll report them separately.</p>
+</template>
+<template data-page="discovery/BLIND_SPOTS.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="can-repeated-misses-hide-physical-progress">Can repeated misses hide physical progress?</h1>
+<p>This is a secondary diagnostic of the feedback loop. It was specified after seeing the first two independent peg replies, before any physical pilot trials. It has no effect on generation, ranking, or the <a href="#discovery/PROTOCOL.md">primary transfer comparison</a>. We will run it on the released data after the test closes.</p>
+<h2 id="question">Question</h2>
+<p>A new controller can have exactly the same six failures as its predecessor and still lift an object that used to slip. Can such a difference persist on fresh layouts? Conversely, can a rewrite discard a previously reliable pickup while both programs still run to the end? We expect both kinds of change. If neither appears, we will report that too.</p>
+<h2 id="a-comparison">A comparison</h2>
+<p>Take every accepted version after the two independent draws that has a recorded training leader. Compare it with the specific version of that leader used when constructing its request. The leader can be named in the prompt without its full code being present. Use each common turn once. Treat different versions and separate branches as separate comparisons.</p>
+<p>The focus set consists of pairs in which <strong>both controllers missed the full task on all six training starts without an execution fault or interruption</strong>. Their success and fault counts tie. Only recency and version order can then separate their training ranks. Public measurements may still help the model reason about differences. Record all comparison rows so the exclusions are visible.</p>
+<h2 id="measurement">Measurement</h2>
+<p>For the peg, kit piece, first assembly insert and hanging frame respectively, use the evaluator's existing grasp and lift events. The primary diagnostic is <strong>ever lifted</strong>. It requires the simulator's grasp check and height more than 30 mm above rest. Also report ever grasped as a secondary measurement. These are transient events. Neither implies a stable grasp or a solved task. Their private labels are unavailable to selection and to DeepSeek.</p>
+<p>For each pair count gains and losses on identical starts and take the difference in event counts. Classify training differences by sign. For each nonzero difference ask whether it has the same sign, is zero or reverses on the 16 validation layouts. Count validation execution faults as no completion and keep events actually reached before faults. Interrupted trials have no events. Also record validation completion changes. No event is used to choose a policy for the held-out test.</p>
+<p>This compares repeated physical behavior conditional on the observed search path. Versions often share code, leaders and layouts. Counts can characterize blind spots in the ranking rule. They cannot establish how another feedback rule would change the search. Testing that question requires a new randomized comparison with independent generation runs.</p>
 </template>
 <template data-page="discovery/LAB_RU.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="как-запустить-самостоятельный-поиск">Как запустить самостоятельный поиск</h1>
