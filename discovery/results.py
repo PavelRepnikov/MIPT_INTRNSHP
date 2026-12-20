@@ -253,6 +253,20 @@ def learning(record):
     return curves
 
 
+def diagnostics(result):
+    """Keep measured wall times and bounded failure labels, never error messages."""
+    data = result or {}
+    ep, notes, fault = data.get("episode", {}), data.get("notes") or {}, data.get("fault") or {}
+    return {
+        "episode_seconds": num(ep["elapsed_s"]) if ep else None,
+        "policy_seconds": num(ep["policy_s"]) if ep else None,
+        "probe_seconds": num(notes["seconds"]) if notes else None,
+        "worker_error": ep.get("error_type"),
+        "exception": fault.get("exception"),
+        "source_line": fault.get("line"),
+    }
+
+
 def traces(root, record, plan):
     assignments = []
     for key in d.TASKS:
@@ -297,6 +311,7 @@ def traces(root, record, plan):
                             "milestones": events,
                             "probe": observations.get("status", ""),
                             "readings": len(observations.get("events", [])),
+                            **diagnostics(result),
                             "motion_sha256": hashlib.sha256(
                                 np.asarray(ep.get("actions", []), dtype="<f4").tobytes()
                             ).hexdigest()

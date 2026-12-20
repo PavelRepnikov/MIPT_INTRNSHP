@@ -96,6 +96,28 @@ def test_raw_table_safety_and_private_events():
     assert counts == {"near": 1, "grasped": 1, "lifted": 1, "entered": 0}
 
 
+def test_trial_diagnostics_keep_missing_values_distinct_from_zero():
+    assert set(results.diagnostics(None).values()) == {None}
+    packet = {
+        "episode": {"elapsed_s": 1.1, "policy_s": 0, "error_type": "CandidateException"},
+        "notes": {"seconds": 0.000123456},
+        "fault": {"exception": "TypeError", "line": 29, "message": "must not appear"},
+    }
+    assert results.diagnostics(packet) == {
+        "episode_seconds": 1.1,
+        "policy_seconds": 0.0,
+        "probe_seconds": 0.000123,
+        "worker_error": "CandidateException",
+        "exception": "TypeError",
+        "source_line": 29,
+    }
+    packet.update(notes=None, fault={})
+    packet["episode"]["error_type"] = "CandidateExited"
+    values = results.diagnostics(packet)
+    assert values["worker_error"] == "CandidateExited"
+    assert values["exception"] is values["probe_seconds"] is values["source_line"] is None
+
+
 def test_archive_uses_exact_grammars_and_never_uses_unrelated_files(tmp_path):
     assert evidence.allowed("prefix", "requests/kits-prefix-01/request.json")
     assert evidence.allowed("fork", "requests/assembly-local-10/response.json")
