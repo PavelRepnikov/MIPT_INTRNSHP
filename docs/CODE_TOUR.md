@@ -174,6 +174,21 @@ For both timing layouts, you can jump to the matched videos and pause at the fir
 
 The executable [validation winner](joint/pace/results/preferred.py.txt) contains the entire controller. The [reproduction guide](joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers) shows how to export and run it without an API key.
 
+## 8. Choose where to grip
+
+Open [pickup layout 163](joint/grip/index.html?mode=double&layout=163#caseDetail). The original program never registered a grasp. The new one grasped the peg on command 31, lifted it on 37, reached the opening on 86 and finished on 94. You can [watch both attempts](joint/grip/index.html?mode=double&layout=163&movie=2&step=31#movies).
+
+Here is the decision in the [exported program](joint/grip/results/preferred.py.txt). The search selected these numbers using separate training and validation layouts.
+
+1. **Measure once.** The [camera routine](../joint/grip/controller.py) estimates volume from length, width and height. It also measures how far the arm would reach to use the original pickup. Both measurements use the initial view.
+2. **Choose a pickup.** On this layout, the estimated volume is 380 cm³. That misses the first cutoff of 460. The planned reach is 804 mm, over the second cutoff of 790. The robot chooses [slot 19](joint/grip/index.html?slot=19#search). A peg that passes both cutoffs takes the first branch.
+3. **Run it.** Slot 19 grips 45 mm behind the measured center instead of 58 mm and lifts 92 mm instead of 100 mm. Pinch height, lift duration and the later control code stay fixed. New camera images can still change how the later code acts.
+4. **Test what mattered.** Expand “Restore one original setting” at the bottom of the layout card. Restoring the old grip point loses this insertion. Restoring only the lift height still succeeds. The [comparison across all 359 switches](joint/grip/index.html#fields) checks how often each effect occurred.
+
+Now inspect [layout 493](joint/grip/index.html?mode=double&layout=493#caseDetail). Its reach of 791 mm just passes the threshold. Both programs grasped the peg and reached the opening, but only the original finished. The rule changed a pickup that already worked.
+
+The [calibration table](joint/grip/index.html?calibration=19#calibration) explains why the search kept both pickups. Using slot 19 everywhere lost 12 insertions on balance. Switching on the two camera measurements gained 14. These numbers come from the layouts used to learn the thresholds. The [fresh test](joint/grip/README.md#what-did-we-compare) measures whether that choice generalized.
+
 ## Where to go next
 
 * **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
@@ -186,7 +201,7 @@ The executable [validation winner](joint/pace/results/preferred.py.txt) contains
 uv run --locked --offline python -m pytest -q tests/test_search.py -k saved_search
 uv run --locked --offline python -I -S guard/review.py
 python3 -I -S rewind/check.py --tables --supplements
-python3 -I -S joint/check.py --route --aperture --pace
+python3 -I -S joint/check.py --route --aperture --pace --grip
 ```
 
-The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. All three checks work without repeating the physics. A local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
+The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. All four checks work without repeating the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.

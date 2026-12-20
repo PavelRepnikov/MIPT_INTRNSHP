@@ -1,6 +1,6 @@
 # When should the robot change its pickup?
 
-[Search plan](PLAN.md) · [One-setting comparisons](ablation/PLAN.md) · [Reproduction guide](REPRODUCTION.md) · [Previous timing experiment](../pace/README.md)
+[Interactive viewer](index.html) · [Companion paper](grip.pdf) · [Run the program](REPRODUCTION.md#run-the-validation-choice-on-example-layouts) · [Search plan](PLAN.md) · [One-setting comparisons](ablation/PLAN.md) · [Reproduction guide](REPRODUCTION.md) · [Previous timing experiment](../pace/README.md)
 
 **The chosen program completed 1,982 of 2,048 insertions (96.8%).** Giving the robot a second way to pick up the peg reduced failures from 97 to 66 on the same starts. It recovered 40 misses but gave up nine successes. The improvement over the timing controller was **1.51 percentage points** with a paired 95% bootstrap interval of **+0.88 to +2.20**.
 
@@ -70,6 +70,21 @@ The volume condition accounted for 25 of the 31 net gains. The reach condition a
 
 For each conditional program we also ran its chosen pickup directly on each layout. All **4,096** comparisons reproduced the commands, physical states, milestones and outcomes. When neither condition fired, the chosen program reproduced the original motion.
 
+## Did the peg actually tilt less?
+
+Yes. We replayed both programs on all 359 switched layouts. Each replay matched the stored physical states and outcome. Just before command 74, the observer measured the peg's downward angle relative to the hand. It also tried to fit the peg using the calibrated wrist camera.
+
+| First match | Held by both | Median tilt, original → changed | Held with a valid fit, original → changed |
+|---|---:|---:|---:|
+| Large peg | 327 of 327 | 8.84° → 4.39° | 303 → 326 |
+| Long reach only | 18 of 32 | 2.37° → 1.09° | 18 → 30 |
+
+Angles use only layouts where both programs held the peg. The changed pickup reduced tilt in **all 345 paired grasps**. The last column counts all layouts in each group. Of 24 large-peg failures without a wrist fit in the original program, 22 gained both a fit and a successful insertion. This supports the tilt explanation. The experiment did not vary tilt independently of grip position.
+
+- [Layout 54](index.html?mode=double&layout=54&movie=1&step=73#movies) was the first gain. Before command 74, tilt fell from 16.55° to 7.55°. Before command 82, the original pickup left the tip 51.9 mm below the opening center. With the new pickup it was 4.0 mm below the center at the same time. The robot finished on command 94. Either one of the two edits was sufficient on this layout.
+- [Layout 163](index.html?mode=double&layout=163&movie=2&step=31#movies) required an 804 mm reach. The original controller never grasped the peg. The new grip grasped it on command 31 and finished on 94. Restoring the original grip point lost this insertion.
+- [Layout 188](index.html?mode=double&layout=188&movie=3&step=87#movies) shows a cost. Both programs entered the opening on command 87. The changed pickup reduced tilt from 5.36° to 3.05°, yet only the original completed insertion.
+
 ## Which setting helped?
 
 **Grip position made the clearest difference.** The rule switched pickups on 359 layouts. Restoring the original grip distance cost 33 wins on balance. Restoring only the original lift height cost two.
@@ -105,3 +120,21 @@ The closer grip added 29 net wins with the original lift and 33 with the shorter
 Each miss appears once. These counts describe the mix of failures for each program. Of the 40 gains, nine followed a missed grasp, 23 followed a lift without entry and eight followed an incomplete insertion. Of the nine losses, two stopped after lifting and seven after entry.
 
 The largest remaining group contains 33 attempts that reached the opening. The peg pressed against the fixture with more than 1 N of force on each of the last five commands in 21 of these cases. No remaining miss triggered the existing recovery warning. Of all 66 failures, 44 occurred where the original pickup was kept, and 51 defeated every program in the comparison. Contact alone cannot establish why progress stopped.
+
+## What did it cost?
+
+| Stage | Assigned | Executed | Commands | Active collection time |
+|---|---:|---:|---:|---:|
+| Mining, search, calibration and validation | 11,568 | 11,056 | 1,052,748 | ≥136.3 min |
+| Test and independent branch checks | 14,336 | 8,551 | 808,254 | 124.8 min |
+| Restore individual settings | 1,436 | 1,077 | 101,835 | 18.6 min |
+| **Total** | **27,340** | **20,684** | **1,962,837** | **≥279.7 min** |
+
+Identical program and layout pairs run once per stage. Session interruptions during training and a pause during testing left 16 unfinished attempts that had to restart, 12 during search and four during testing. The journal retained all completed outcomes. Time excludes pauses, diagnostic replays, audits and reporting. An interrupted timer makes the total a lower bound. No program faults occurred. These counts exclude the [earlier experiments](../README.md#cost).
+
+## Inspect the evidence
+
+- [Chosen program](results/preferred.py.txt) · [Timing controller](results/parent.py.txt) · [All seven calibration choices](results/regions.csv)
+- [Search history](results/trials.csv) · [Training layouts](results/training.csv) · [Validation outcomes](results/validation.csv)
+- [All 2,048 layouts](results/test.csv) · [Branch checks](results/branches.csv) · [The 359 switched layouts](results/ablation.csv)
+- [Grip checkpoints](carry.csv) · [Stage costs](results/cost.csv) · [Summary and intervals](results/summary.json)

@@ -8,7 +8,15 @@ The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agen
 
 The [code tour](CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. It also shows how the robot [decides when to push](CODE_TOUR.md#7-follow-a-correction-before-the-push). You can inspect the examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
 
-> **Latest experiment · [What should the robot do before pushing?](joint/README.md)**
+> **Latest experiment · [When should the robot change its pickup?](joint/grip/README.md)**
+>
+> The selected program completed **1,982 of 2,048 insertions (96.8%)** in ManiSkill 3. The previous timing winner completed **1,951 (95.3%)** on the same starts. The pickup rule recovered 40 misses and lost nine successes. The paired improvement was **1.51 percentage points** with a 95% interval of +0.88 to +2.20.
+>
+> The search learned to grip 13 mm closer to the center on large pegs or long reaches. It kept the original pickup on the other 1,689 layouts. The [four setting comparisons](joint/grip/index.html#fields) point to the grip position as the main contributor. This stage used numerical search with no new model requests.
+>
+> [Follow the decision](CODE_TOUR.md#8-choose-where-to-grip) · [Watch a gain](joint/grip/index.html?mode=double&layout=163&movie=2&step=31#movies) · [Inspect a regression](joint/grip/index.html?mode=double&layout=188#caseDetail) · [Read the paper](joint/grip/grip.pdf) · [Run the program or verify the study](joint/grip/REPRODUCTION.md)
+
+> **Earlier experiment · [What should the robot do before pushing?](joint/README.md)**
 >
 > On 1,024 unseen layouts in ManiSkill 3, the selected program inserted the peg **958 times (93.6%)**. Our previous strong controller managed **786 (76.8%)**. On the same starts the new program gained 179 wins and lost seven. The improvement was **16.8 percentage points** with a paired 95% interval of +14.4 to +19.2.
 >

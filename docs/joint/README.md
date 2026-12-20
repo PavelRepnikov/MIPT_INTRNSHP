@@ -2,6 +2,8 @@
 
 [Watch matched attempts](index.html) · [Read the paper](joint.pdf) · [Review the plan](PLAN.md) · [Reproduce the study](REPRODUCTION.md) · [Check the records](../../joint/check.py)
 
+> **Latest follow-up** · On [2,048 new layouts](grip/README.md), choosing the pickup from the first camera view improved the timing winner from 1,951 insertions to **1,982 (96.8%)**. [Inspect the learned pickup](grip/index.html), [read the companion paper](grip/grip.pdf) or [run the chosen controller](grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts). The earlier results below explain how we reached the timing controller.
+
 The task is to put a long peg through a square opening in 100 commands. The fingers can hold the peg in several places. A grip near the middle can bring the wrist camera housing too close to the fixture. Gripping farther back leaves more room but amplifies small errors in angle at the tip. **We let the search change the grasp, approach and alignment together.**
 
 **The selected program completed 958/1,024 insertions (93.6%)** on an independent test. Our previous strong program completed **786 (76.8%)** on the same starts. We gained 179 wins and lost seven. The improvement was **16.8 percentage points**, with a paired 95% interval of +14.4 to +19.2.
@@ -116,6 +118,8 @@ The intervals use 10,000 paired bootstrap draws. For search methods we resample 
 
 ¹ Collection time excludes analysis, illustration and verification. We rounded incomplete times down. Interrupted sessions leave lower bounds. The studies reused 1,216 exact duplicate program and layout pairs within stages. We charged each repeated position to its search. Twelve interrupted attempts without complete results were restarted. No recorded program faults occurred. Completed runs used 3,657,964 commands.
 
-The search made **34 DeepSeek Flash requests**. All 34 supplied valid strategies. The logs record 29,278 input tokens, 4,529 output tokens and 36.4 seconds of provider time. All three follow-ups and the first-image comparison ran without further model requests.
+The search made **34 DeepSeek Flash requests**. All 34 supplied valid strategies. The logs record 29,278 input tokens, 4,529 output tokens and 36.4 seconds of provider time. All follow-ups ran without further model requests.
+
+The later [pickup test and setting comparisons](grip/results/cost.csv) added 27,340 assignments, 20,684 simulations and 1,962,837 commands. Across both papers the combined totals are **67,133 assignments, 59,261 executions and 5,620,801 commands**, with 28 interrupted attempts restarted, zero recorded program faults and at least 995.4 minutes of active collection. The [separate reproduction exercise](../../joint/grip/rehearsal.json), diagnostic replays and tests of the software are outside these totals.
 
 Use the [reproduction guide](REPRODUCTION.md) for a standard-library recount, evidence restoration, individual controller runs and a fresh search without a model key. The [offline viewer](index.html) works from the checkout with the accompanying video and results directories.

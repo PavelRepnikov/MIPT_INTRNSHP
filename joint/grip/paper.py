@@ -78,10 +78,10 @@ def numbers(choice, assessment, report, trials):
             "double": "two-test rule",
         }[selected],
         "Chosen": LABELS[selected],
-        "ChosenHits": report["test"][selected],
+        "ChosenHits": f"{report['test'][selected]:,}",
         "ChosenRate": f"{100 * report['test'][selected] / row['n']:.2f}",
         "PriorHits": report["test"]["prior"],
-        "ParentHits": report["test"]["parent"],
+        "ParentHits": f"{report['test']['parent']:,}",
         "Gains": row["gains"],
         "Losses": row["losses"],
         "EffectPP": benefit(row),
@@ -208,7 +208,7 @@ def numbers(choice, assessment, report, trials):
                 result["restored"],
                 result["gains"],
                 result["losses"],
-                interval(result),
+                interval(result) if entry["changed"] else "--",
             ]
         )
     values["FieldRows"] = paper.rows(restored)

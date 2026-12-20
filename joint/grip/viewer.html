@@ -225,7 +225,7 @@ footer p{max-width:85ch}
    <thead><tr><th scope="col">Program</th><th scope="col" class="wide">Validation</th><th scope="col">Test wins</th><th scope="col">Success</th><th scope="col">Net wins</th></tr></thead>
    <tbody></tbody>
  </table>
- <p class="small" id="limits">All programs faced the same test layouts with 100 commands per attempt. Net wins compare each program with the timing winner. The earlier controller predates joint tuning. The best fixed pickup was the timing winner itself, so those two rows share the same runs. <a href="#calibration">Why change only some pickups?</a></p>
+ <p class="small" id="limits">All programs faced the same test layouts with 100 commands per attempt. Net wins compare each program with the timing winner. The earlier controller predates joint tuning. The best fixed pickup was the timing winner itself, so those two rows share the same runs. <a href="#calibration">Why change only some pickups?</a> · <a href="#fields">Which setting helped?</a></p>
  <details id="remaining" class="callout">
    <summary id="remainingTitle">What still went wrong?</summary>
    <table class="compact" id="missTable">
@@ -298,6 +298,7 @@ footer p{max-width:85ch}
    <svg id="tilt" role="img" aria-label="Downward tilt of the held peg at five checkpoints"></svg>
    <div><p id="reading"></p><p class="small">Measurements are taken just before the numbered commands. Positive tilt means the tip points down relative to the hand. Angles are omitted when the grasp check fails. The simulator supplies these measurements for diagnosis only.</p></div>
   </div>
+  <p id="motionSummary" class="banner"></p>
  </div>
 </section>
 <section id="search">
@@ -348,7 +349,7 @@ footer p{max-width:85ch}
  </div>
  <p id="fieldLead" aria-live="polite"></p>
  <table id="fieldTable" class="compact">
-  <thead><tr><th>Original setting</th><th>Wins after reset</th><th>Gains</th><th>Losses</th><th class="wide">Net wins</th></tr></thead>
+  <thead><tr><th>Original setting</th><th>Restored wins</th><th>Gains</th><th>Losses</th><th class="wide">Net wins</th></tr></thead>
   <tbody></tbody>
  </table>
  <article class="callout" aria-live="polite">
@@ -654,6 +655,11 @@ function drawTilt(){
  const el=$("tilt"),{w,h,L,R,T,B,size}=axes(el);
  const xs=i=>L+(R-L)*i/(data.before.length-1);
  const which=["parent","double"];
+ const stats=report.before_74[scene.branch];
+ const startStats=stats.parent,endStats=stats.double;
+ show("motionSummary",scene.branch==="volume"?
+   "Across all "+fmt(stats.starts)+" large pegs, both pickups held the peg before command 74. Median downward tilt fell from "+startStats.paired_tilt.toFixed(2)+"° to "+endStats.paired_tilt.toFixed(2)+"°. The wrist camera accepted "+endStats.paired_fits+" fits, up from "+startStats.paired_fits+".":
+   "On the "+stats.starts+" long reaches outside the large-peg group, the original pickup held the peg before command 74 on "+startStats.held_74+" attempts. The closer pickup held it on "+endStats.held_74+". The rule added "+(endStats.stages.success-startStats.stages.success)+" wins on balance in this group.");
  const vals=which.flatMap(k=>group[k].filter(q=>q&&q[0]).map(q=>q[1]));
  const max=Math.ceil(Math.max(10,...vals)/5)*5,min=Math.floor(Math.min(0,...vals)/5)*5;
  const py=q=>B-(B-T)*(q-min)/(max-min);
@@ -824,7 +830,7 @@ $("inspectSlot").onclick=()=>{displayTrial(Number($("alwaysSlot").value));$("tri
 compareFixed(false);
 const cross=report.grip_by_lift;
 cross.wins.forEach((v,i)=>row("combinations",[(i?"45":"58")+" mm",...v.map(wins=>fmt(wins)+" / "+fmt(cross.n))]));
-show("interaction","In this exploratory comparison, "+cross.patterns["--WW"]+" layouts succeeded only with the closer grip at both heights. "+cross.patterns["WW--"]+" showed the reverse. The difference between the two grip effects was "+contrast(cross.interaction.delta/cross.n)+" percentage points, with a paired 95% interval of "+contrast(cross.interaction.interval[0])+" to "+contrast(cross.interaction.interval[1])+".");
+show("interaction","On "+cross.patterns["--WW"]+" layouts the closer grip succeeded at both lift heights and the original grip failed at both. The reverse happened on "+cross.patterns["WW--"]+" layouts. In this exploratory comparison, the difference between the two grip effects was "+contrast(cross.interaction.delta/cross.n)+" percentage points, with a paired 95% interval of "+contrast(cross.interaction.interval[0])+" to "+contrast(cross.interaction.interval[1])+".");
 let setting=Object.hasOwn(settingNames,query.get("field"))?query.get("field"):"rear_mm";
 function displayFields(key,update=true){
  setting=key;

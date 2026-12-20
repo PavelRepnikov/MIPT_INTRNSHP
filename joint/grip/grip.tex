@@ -78,7 +78,7 @@ A candidate changes up to four integers. The search varies rear distance from 18
 The algorithm makes 18 draws, cycling through distance only, the other three fields and all four. It then mutates one or two fields in 21 further candidates. The selection objective cycles through the upper quarter of measured volumes, the upper quarter of reaches and all matched starts. Parents are sampled from the top four with weights $4,3,2,1$. Native insertions determine rank. Ties favor fewer faults, fewer commands on wins and earlier position. A specialist first ranks wins and faults in its subgroup.
 
 \paragraph{Preserving alternatives.}
-Slot 10 moved the grip to 44\,mm and won 59 of \PanelSize{}. Its descendant, slot \BestSlot{}, moved to 45\,mm and reduced lift to 92\,mm. It tied for first at \BestScreen{} wins. We kept the original, the best two overall, one specialist per upper quartile and two further edits to cover unresolved cases.
+Slot 10 moved the grip to 44\,mm and won 59 of \PanelSize{}. Its descendant (slot \BestSlot{}) used a 45\,mm grip and a 92\,mm lift. It tied for first with \BestScreen{} wins. We kept the original, the top two edits, one specialist for each upper quartile and two more edits to cover unsolved cases.
 
 \begin{table}[!ht]
 \caption{Retained programs in selection order. The three distances are in millimeters. Ramp is the number of commands to full lift. The last columns count screen and calibration wins.}
@@ -134,7 +134,7 @@ First / second & Gain & Loss & Diff. & 95\% interval\\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{examples.pdf}
-\caption{Final frames of matched attempts. We take the first gain and first loss for the two-test rule in panel order, using the first shared miss or win when a contrast is absent. Distance remaining is Euclidean distance from the tip to the native success region.}
+\caption{Final frames of the first gain and first loss in test order. On layout 54 the new pickup kept the peg visible to the wrist estimator. On layout 188 both pickups reached the opening at command 87. Only the original finished. Distances measure the gap from the peg tip to the success region.}
 \label{fig:examples}
 \end{figure*}
 
@@ -154,7 +154,7 @@ We resampled layouts in 10,000 paired bootstrap draws. Only the validation choic
 
 \section{What happened in the hand?}
 
-On every edited pickup we replayed both programs, checked states and outcomes and measured tilt relative to the hand at five checkpoints. The robot had no access to the replay measurements.
+We replayed both programs on all switched layouts. After checking states and outcomes, we compared tilt in the hand at five checkpoints. The replay measurements were private.
 
 \begin{table}[!ht]
 \caption{Before command 74. Held counts detected grasps. Fit counts held pegs with an accepted fit. Tilt is the median in degrees on layouts where both programs held the peg.}
@@ -167,11 +167,13 @@ Branch & Pickup & $N$ & Held & Fit & Tilt\\
 \bottomrule\end{tabular}
 \end{table}
 
+Tilt fell on all 327 large pegs before command 74. Of 24 failures without a wrist fit, 22 gained both a fit and a win. All nine gains on long reaches followed a missed grasp. The added value of the reach test remains uncertain.
+
 \paragraph{Which settings helped?}
 During screening we registered four comparisons for the two-test rule. The complete rule won \FullWins{} of \Eligible{} attempts on edited layouts. We restored one field at a time in both branches. Effects can interact.
 
 \begin{table}[!ht]
-\caption{$C$ counts changed settings and wins refer to the restored program. Gains, losses and intervals in percentage points compare the complete rule to each restoration on all \Eligible{} starts.}
+\caption{$C$ counts layouts where the setting changed. Wins refer to the restored program. Gains and losses compare the complete rule with each restoration. Intervals are in percentage points. Unchanged settings serve as repeatability checks.}
 \label{tab:restore}
 \centering\footnotesize\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{lrrrrr}\toprule
@@ -180,6 +182,8 @@ Restored & $C$ & Wins & Gain & Loss & 95\% interval\\
 \FieldRows\\
 \bottomrule\end{tabular}
 \end{table}
+
+Grip position mattered most. The change from 58 to 45\,mm gained 33 net wins at a lift of 92\,mm. An exploratory comparison at the original 100\,mm lift gave 29. Pinch height and duration did not change.
 
 \section{Cost and scope}
 
@@ -202,5 +206,5 @@ The starting program descends from a DeepSeek proposal. No new model requests we
 The repository includes registrations, programs, choices, paired videos and journals. An offline checker repeats rule selection with integer bitsets. The full audit reconstructs the camera features from saved images.
 
 \paragraph{Limits.}
-This is one search on one simulated task. Volume is a proxy for load. Varying search seeds and materials and testing on physical hardware would address further uncertainties.
+This is one search on one simulated task. We have yet to test variation across searches, materials or real hardware. Of the 66 remaining misses, 33 reached the opening. In 21 of those, the peg pressed against the fixture with over 1\,N of force on each of the last five commands. Whether the robot can recognize these stalls from its own sensors in time to recover is still open.
 \end{document}

@@ -238,7 +238,9 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Can a robot find an opening it initially missed?](joint/aperture/PLAN.md) · `joint/aperture/PLAN.md`
 - [Can the search learn when to change the pickup?](joint/grip/PLAN.md) · `joint/grip/PLAN.md`
 - [Reproduce the pickup experiment](joint/grip/REPRODUCTION.md) · `joint/grip/REPRODUCTION.md`
+- [Learning When to Change the Grip for Peg Insertion](joint/grip/grip.pdf) · `joint/grip/grip.pdf`
 - [Paper source](joint/grip/grip.tex) · `joint/grip/grip.tex`
+- [Where to grip · Peg insertion](joint/grip/index.html) · `joint/grip/index.html`
 - [Can the robot learn when it is ready to push?](joint/pace/PLAN.md) · `joint/pace/PLAN.md`
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`
 - [Can we use just the first image to repair a missing target?](joint/aperture/schedule/PLAN.md) · `joint/aperture/schedule/PLAN.md`

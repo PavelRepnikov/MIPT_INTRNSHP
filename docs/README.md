@@ -4,7 +4,7 @@
 
 DeepSeek proposes a program or its settings. The simulator tests the compiled program and the search chooses what to try next. To see the loop in action, [step through two StackCube attempts](stackcube.html). At command 44, the edited program opens its fingers. The parent is still positioning the cube.
 
-The [latest peg controller](joint/README.md) completed **958 of 1,024** new layouts. Our earlier controller completed 786. The new one changes where to grip, checks the peg in the fingers again and decides whether to delay the push. [Walk through a gain](joint/index.html?timing=91#paceInspect), [inspect the only lost win against its immediate parent](joint/index.html?timing=400#paceInspect) or [run the chosen controller](joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers).
+The [latest peg controller](joint/grip/README.md) completed **1,982 of 2,048** fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. [Walk through a gain](CODE_TOUR.md#8-choose-where-to-grip), [inspect a loss](joint/grip/index.html?mode=double&layout=188#caseDetail), [check the four pickup settings](joint/grip/index.html#fields) or [run the selected controller](joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts).
 
 In the [preceding experiment](rewind/README.md), numerical search found one movement that helped other programs insert a peg. On fresh layouts they went from **3 to 64 insertions in 640 attempts**. [Watch the recovery](rewind/index.html#examples) or [compare two programs on the same layout](rewind/index.html#contrast).
 
@@ -16,12 +16,14 @@ In the [preceding experiment](rewind/README.md), numerical search found one move
 4. **[Compare studies](RESULTS.md).** Separate the early tests, the registered study and the follow-up experiments. The [matched search](joint/README.md#which-search-should-we-use) compares three ways of spending the same budget.
 5. **[Follow the camera warning](CODE_TOUR.md#5-when-a-movement-takes-over).** Watch the arm pull back at command 44 and finish the insertion at command 60. [Try a case where it misses](rewind/index.html?case=2/334221528&move=22#examples).
 6. **[Trace the peg search](CODE_TOUR.md#6-change-the-grip-and-alignment-together).** Follow 13 numbers from a model response to a robot motion. Then [see why the arm waited three commands](CODE_TOUR.md#7-follow-a-correction-before-the-push).
+7. **[Choose a pickup](CODE_TOUR.md#8-choose-where-to-grip).** See how the search learned two cutoffs. The [calibration table](joint/grip/index.html#calibration) lets you compare all seven pickups.
 
 ## Explore the experiments
 
 | Study | Findings | Interactive replay or analysis | Paper | Verification |
 |---|---|---|---|---|
-| Grip, alignment and timing | [All four studies](joint/README.md) | [Follow a search and watch the push](joint/index.html) | [PDF](joint/joint.pdf) | [Steps](joint/REPRODUCTION.md) |
+| Pickup selection | [The 2,048-layout test](joint/grip/README.md) | [Explore grips and matched replays](joint/grip/index.html) | [PDF](joint/grip/grip.pdf) | [Steps](joint/grip/REPRODUCTION.md) |
+| Grip, alignment and timing | [Earlier studies](joint/README.md) | [Follow a search and watch the push](joint/index.html) | [PDF](joint/joint.pdf) | [Steps](joint/REPRODUCTION.md) |
 | Recovery during insertion | [Which stalls were recoverable](rewind/README.md) | [Compare 32 movements on 40 stalls](rewind/index.html#branches) | [PDF](rewind/rewind.pdf) | [Steps](rewind/REPRODUCTION.md) |
 | Branch-restricted repair | [When to apply a fix](guard/README.md) | [Compare guarded and unrestricted edits](guard/index.html) | [PDF](guard/branch.pdf) | [Steps](guard/REPRODUCTION.md) |
 | Autonomous failure repair | [Which errors cleared](recovery/README.md) | [Inspect edits and motions](recovery/index.html) | [PDF](recovery/repair.pdf) | [Steps](recovery/REPRODUCTION.md) |
