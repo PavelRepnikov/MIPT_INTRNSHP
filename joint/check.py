@@ -1073,11 +1073,265 @@ def schedule_check(raw, parent_frames=None, parent_pickups=None):
     )
 
 
+def grip_pairs(starts, features, scores):
+    good = [i for i, c in enumerate(scores) if c == "W"]
+    result = []
+    for i, c in enumerate(scores):
+        if not good or len(result) == 80:
+            break
+        if c != "-":
+            continue
+        v, r = features[i]
+        _, nearest = min(
+            ((v - features[j][0]) ** 2 + 4 * (r - features[j][1]) ** 2, j) for j in good
+        )
+        result.extend((starts[i], starts[nearest]))
+        good.remove(nearest)
+    return result
+
+
+def grip_library(screen, features):
+    """Reconstruct the two generalists, two specialists and two coverage choices."""
+    keep = [0]
+    for step in range(6):
+        group = []
+        if step in (2, 3):
+            values = [x[step - 2] for x in features]
+            group = sorted(range(len(values)), key=lambda i, a=values: (-a[i], i))
+            group = group[: math.ceil(len(values) / 4)]
+        if step >= 4:
+            group = [
+                i
+                for i in range(len(features))
+                if not any(screen[k]["outcomes"][i] == "W" for k in keep)
+            ]
+        ranking = []
+        for j, r in enumerate(screen):
+            if j in keep:
+                continue
+            marks = [r["outcomes"][i] for i in group]
+            ranking.append(
+                (-marks.count("W"), marks.count("E"), -r["wins"], r["errors"], r["win_steps"], j)
+            )
+        keep.append(min(ranking)[-1])
+    return keep
+
+
+def grip_fit(features, rows):
+    """Independent exhaustive fit using Python integer bitsets of wins and faults."""
+
+    def bits(flags):
+        return sum(1 << i for i, flag in enumerate(flags) if flag)
+
+    n = len(features)
+    full = (1 << n) - 1
+    wins = {r["slot"]: bits(c == "W" for c in r["outcomes"]) for r in rows}
+    errors = {r["slot"]: bits(c == "E" for c in r["outcomes"]) for r in rows}
+    branches = []
+    for k, unit in enumerate((10, 5)):
+        for t in range(0, max(x[k] for x in features), unit):
+            high = bits(x[k] > t for x in features)
+            if 4 <= high.bit_count() <= n - 4:
+                branches.append((k, t, high))
+
+    def best_edit(mask):
+        return min(
+            (-(v & mask).bit_count(), (errors[s] & mask).bit_count(), s)
+            for s, v in wins.items()
+            if s
+        )
+
+    def default(mask):
+        return (-(wins[0] & mask).bit_count(), (errors[0] & mask).bit_count())
+
+    single, double = [], []
+    for k, t, a in branches:
+        w, e, s = best_edit(a)
+        first = [k, t, s]
+        base_w, base_e = default(full ^ a)
+        single.append((w + base_w, e + base_e, a.bit_count(), [first]))
+        for j, u, b in branches:
+            remaining = full ^ (a | b)
+            second = b & ~a
+            if j == k or min(remaining.bit_count(), second.bit_count()) < 4:
+                continue
+            w2, e2, s2 = best_edit(second)
+            base_w, base_e = default(remaining)
+            double.append(
+                (w + w2 + base_w, e + e2 + base_e, (a | b).bit_count(), [first, [j, u, s2]])
+            )
+    return {
+        "parent": {"default": 0, "tests": []},
+        "fixed": {"default": best(rows, 1)[0]["slot"], "tests": []},
+        "single": {"default": 0, "tests": min(single)[-1]},
+        "double": {"default": 0, "tests": min(double)[-1]},
+    }
+
+
+def grip_attempts(receipt, groups, attempts, extra=()):
+    planned = set(extra)
+    for row, scenes in groups:
+        keys = [(s, row["policy"]) for s in scenes]
+        planned.update(keys)
+        marks = row["outcomes"]
+        require(
+            set(marks) <= set("WE-")
+            and len(marks) == len(keys) == row["starts"]
+            and marks.count("W") == row["wins"]
+            and marks.count("E") == row["errors"],
+            "pickup indicators",
+        )
+        if attempts is not None:
+            require(
+                "".join(attempts[k][0] for k in keys) == marks
+                and sum(attempts[k][1] for k in keys if attempts[k][0] == "W") == row["win_steps"],
+                "pickup execution scores",
+            )
+    require(
+        len(planned) == receipt["executions"] and (attempts is None or planned == set(attempts)),
+        "distinct pickup executions",
+    )
+
+
+def grip_check(raw, *, search_only=False):
+    """Recount selection and compare both conditional programs to their branches."""
+    folder = HERE / "grip"
+    lock = read((folder / "registration.json").read_bytes())
+    for name, value in lock["inputs"].items():
+        require(sha256((HERE.parent / name).read_bytes()).hexdigest() == value, name)
+    parent = read((HERE / "pace/assessment.json").read_bytes())
+    rehearsal = read((folder / "rehearsal.json").read_bytes())
+    training = read((folder / "selection.json").read_bytes())
+    require(
+        digest(parent) == lock["timing_assessment"]
+        and parent["data"]["policies"]["learned"]["policy"] == lock["programs"]["parent"]
+        and parent["data"]["policies"]["prior"]["policy"] == lock["programs"]["prior"]
+        and lock["live_requests"] == 0
+        and not training["calls"]
+        and training["stage"] == "search"
+        and training["previous"] == digest(lock),
+        "pickup search order",
+    )
+    panel, calibration = lock["plan"]["groups"]
+    mine, fit, validate = panel["screen"], calibration["screen"], panel["validate"]
+    test = lock["plan"]["assessment"]
+    all_seeds = mine + fit + validate + test
+    old = set(rehearsal["layouts"].values())
+    old_seeds = set(map(int, rehearsal["layouts"])) | {20, 37}
+    for path in (
+        "search",
+        "refine",
+        "assessment",
+        "route/selection",
+        "pace/selection",
+        "pace/assessment",
+    ):
+        previous = read((HERE / f"{path}.json").read_bytes())["layouts"]
+        old.update(previous.values())
+        old_seeds.update(map(int, previous))
+    require(
+        tuple(map(len, (mine, fit, validate, test))) == (1024, 768, 512, 2048)
+        and len(set(all_seeds)) == len(all_seeds)
+        and old_seeds.isdisjoint(all_seeds)
+        and set(training["layouts"]) == set(map(str, mine + fit + validate))
+        and len(set(training["layouts"].values())) == len(training["layouts"])
+        and old.isdisjoint(training["layouts"].values()),
+        "fresh pickup panels",
+    )
+    data = training["data"]
+    census = data["census"]
+    measured = data["observed"]
+    cases = grip_pairs(mine, measured, census["outcomes"])
+    table = data["screen"]
+    chosen = data["finalists"]
+    lookup = dict(zip(mine, measured, strict=True))
+    require(
+        cases == data["matched"]
+        and table[0]["outcomes"] == "-W" * (len(cases) // 2)
+        and table[0]["policy"] == census["policy"] == lock["programs"]["parent"]
+        and [row["slot"] for row in table] == list(range(40))
+        and len({row["policy"] for row in table}) == 40
+        and chosen == grip_library(table, [lookup[s] for s in cases])
+        and [r["slot"] for r in data["calibration"]] == chosen
+        and all(r["policy"] == table[r["slot"]]["policy"] for r in data["calibration"])
+        and training["assignments"] == 1024 + 39 * len(cases) + 7 * 768 + 4 * 512,
+        "matched screen and pickup library",
+    )
+    rules = grip_fit(data["features"], data["calibration"])
+    val = data["validation"]
+    preferred = min(rules, key=lambda k: (-val[k]["wins"], val[k]["errors"]))
+    require(
+        len(data["features"]) == 768
+        and rules == data["rules"]
+        and preferred == data["preferred"]
+        and set(val) == set(rules)
+        and {k: r["policy"] for k, r in val.items()} | {"prior": lock["programs"]["prior"]}
+        == data["programs"]
+        and val["fixed"]["policy"] == table[rules["fixed"]["default"]]["policy"]
+        and val["parent"]["policy"] == census["policy"],
+        "pickup fit and validation choice",
+    )
+    groups = [(census, mine)] + [(r, cases) for r in table]
+    groups.extend((r, fit) for r in data["calibration"])
+    groups.extend((r, validate) for r in val.values())
+    trials = records("search", training, folder / "evidence") if raw else None
+    grip_attempts(training, groups, trials)
+    print(f"pickup · {preferred} on validation · {val[preferred]['wins']}/512", flush=True)
+    if search_only:
+        return
+    assessment = read((folder / "assessment.json").read_bytes())
+    scores = assessment["data"]
+    outcomes = scores["policies"]
+    old.update(training["layouts"].values())
+    require(
+        assessment["previous"] == digest(training)
+        and assessment["stage"] == "assessment"
+        and set(assessment["layouts"]) == set(map(str, test))
+        and len(set(assessment["layouts"].values())) == len(test)
+        and old.isdisjoint(assessment["layouts"].values())
+        and assessment["assignments"] == 7 * len(test)
+        and not assessment["calls"]
+        and preferred == scores["preferred"]
+        and {k: r["policy"] for k, r in outcomes.items()} == data["programs"],
+        "frozen pickup programs and test",
+    )
+    signatures = {}
+    trials = (
+        records("assessment", assessment, folder / "evidence", signatures=signatures)
+        if raw
+        else None
+    )
+    extra = set()
+    for mode in ("single", "double"):
+        expected = scores["direct"][mode]
+        for s, x, slot, matched in zip(
+            test, scores["features"], expected["slots"], expected["matched"], strict=True
+        ):
+            actual = next((i for k, t, i in rules[mode]["tests"] if x[k] > t), 0)
+            require(actual == slot and type(matched) is bool, "pickup routing")
+            key = (s, table[slot]["policy"])
+            extra.add(key)
+            if raw:
+                require(
+                    matched == (signatures[key] == signatures[s, outcomes[mode]["policy"]]),
+                    "direct pickup replay",
+                )
+        print(f"pickup · {mode} · {sum(expected['matched'])}/{len(test)} branch matches")
+    grip_attempts(assessment, [(row, test) for row in outcomes.values()], trials, extra)
+    require(f"{preferred}/parent" in scores["comparisons"], "primary pickup contrast")
+    for label, contrast in scores["comparisons"].items():
+        a, b = label.split("/")
+        paired([(outcomes[a], outcomes[b])], contrast)
+    for k, row in outcomes.items():
+        print(f"pickup · {k} · {row['wins']}/{len(test)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", choices=STAGES, default="assessment")
     parser.add_argument("--route", action="store_true", help="also check the camera selector")
     parser.add_argument("--pace", action="store_true", help="also check the fresh timing study")
+    parser.add_argument("--grip", action="store_true", help="also check the pickup study")
     parser.add_argument(
         "--aperture", action="store_true", help="also check the guarded opening repair"
     )
@@ -1085,7 +1339,7 @@ def main():
         "--raw", action="store_true", help="also recount all archived commands and native successes"
     )
     args = parser.parse_args()
-    if (args.route or args.aperture or args.pace) and args.through != "assessment":
+    if (args.route or args.aperture or args.pace or args.grip) and args.through != "assessment":
         parser.error("supplements require the complete primary study")
     lock = read((HERE / "registration.json").read_bytes())
     for name, expected in lock["inputs"].items():
@@ -1144,6 +1398,8 @@ def main():
         pace_check(layouts, args.raw, signatures, episodes, pickups, frames if both else None)
     if both:
         schedule_check(args.raw, frames, pickups)
+    if args.grip:
+        grip_check(args.raw)
 
 
 if __name__ == "__main__":

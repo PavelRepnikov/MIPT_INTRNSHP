@@ -1,0 +1,109 @@
+"""Guard the reporting path independently of which pickup wins."""
+
+import pytest
+
+from joint.grip import carry, movies, publish
+
+
+def test_slot_history_charges_census_once_and_reports_all_losses():
+    history = [
+        {
+            "slot": i,
+            "parent": None,
+            "focus": None,
+            "wins": marks.count("W"),
+            "outcomes": marks,
+            "grasp": None,
+            "errors": 0,
+            "policy": "P",
+        }
+        for i, marks in enumerate(("-W-W", "WWW-", "---W"))
+    ]
+    data = {
+        "screen": history,
+        "census": {"starts": 20},
+        "matched": [1, 2, 3, 4],
+        "finalists": [0, 1],
+    }
+    rows = list(publish.history(data))
+    assert [(r["assigned"], r["gains"], r["losses"], r["best"]) for r in rows] == [
+        (20, 0, 0, 2),
+        (24, 2, 1, 3),
+        (28, 0, 1, 3),
+    ]
+    assert [r["retained"] for r in rows] == [1, 1, 0]
+
+
+def test_pickup_checkpoints_distinguish_branches_and_require_a_hold_for_tilt():
+    rows = []
+    samples = []
+    for i, held in enumerate(((1, 1), (0, 1)), 1):
+        rows.append(
+            {
+                "layout": i,
+                "seed": i + 1,
+                "parent_stage": "no_entry" if held[0] else "no_grasp",
+                "double_stage": "success",
+                "double_slot": 10,
+                "double_measurement": "reach",
+                "volume_cm3": 220,
+                "reach_mm": 802,
+            }
+        )
+        for j, k in enumerate(("parent", "double")):
+            samples.append(
+                {
+                    "layout": str(i),
+                    "seed": str(i + 1),
+                    "slot": "0" if j == 0 else "10",
+                    "volume_cm3": "220",
+                    "reach_mm": "802",
+                    "measurement": "reach",
+                    "fit_74": str(j),
+                    "held_74": str(held[j]),
+                    "down_deg_74": str(i * 10 - j),
+                    "program": k,
+                    "category": rows[-1][k + "_stage"],
+                }
+            )
+    r = publish.mechanics(rows, samples)["reach"]
+    assert (r["starts"], r["both_held"]) == (2, 1)
+    assert (r["parent"]["paired_tilt"], r["double"]["paired_tilt"]) == (10, 9)
+    assert r["double"]["fit_and_held_74"] == 2
+    with pytest.raises(ValueError, match="linked pickup observations"):
+        publish.mechanics(rows, samples[::-1])
+
+
+def test_pair_selection_uses_panel_order_even_when_win_step_counts_differ():
+    rule = {"default": 0, "tests": [[0, 480, 22], [1, 770, 36]]}
+    choice = {"rules": {"double": rule}}
+    data = {
+        "features": [[500, 795], [500, 792], [400, 801], [405, 801], [475, 771], [460, 655]],
+        "policies": {
+            "double": {"outcomes": "WWW--W"},
+            "parent": {"outcomes": "--WW-W"},
+        },
+        "preferred": "double",
+    }
+    assert carry.route(rule, [480, 770]) == ("unchanged", 0)
+    assert list(movies.examples(choice, data)) == [
+        (0, "double", "volume", "Gain"),
+        (3, "double", "reach", "Loss"),
+        (4, "double", "reach", "Both miss"),
+        (2, "double", "reach", "Both win"),
+    ]
+    rows = []
+    for i, x in enumerate(data["features"]):
+        label, slot = carry.route(rule, x)
+        rows.append(
+            {
+                "double_measurement": label,
+                "double_slot": slot,
+                "double_matched": int(i != 3),
+                "double_first_change": 3 if slot else None,
+                **{k: row["outcomes"][i] for k, row in data["policies"].items()},
+            }
+        )
+    changes = {r["measurement"]: r for r in publish.changes(rows, "double")}
+    assert changes["volume"]["gains"] == 2 and changes["reach"]["losses"] == 1
+    assert changes["reach"]["matched"] == 2 and changes["unchanged"]["unchanged_actions"] == 1

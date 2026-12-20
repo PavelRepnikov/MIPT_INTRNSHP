@@ -214,7 +214,7 @@ def label(name):
     return summary.METHOD[name.split("/")[1]]
 
 
-def clip(folder, env, position, name, result):
+def clip(folder, env, position, name, result, *, display=None):
     path = folder / f"layout-{position:03}-{name.replace('/', '-')}.mp4"
     episode = rollout.Episode(**result["episode"])
     settings = result["simulator"]
@@ -228,7 +228,7 @@ def clip(folder, env, position, name, result):
     )
     return {
         "name": name,
-        "label": label(name),
+        "label": label(name) if display is None else display,
         "file": path.name,
         "sha256": sha256(path.read_bytes()).hexdigest(),
         "program": result["policy"],
