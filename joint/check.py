@@ -105,7 +105,9 @@ def outcome(r, scene):
     return mark, steps
 
 
-def records(stage, receipt, folder=HERE / "evidence", *, signatures=None, frames=None):
+def records(
+    stage, receipt, folder=HERE / "evidence", *, signatures=None, frames=None, prefixes=None
+):
     attempts = {}
     resets = {}
     starts = {}
@@ -160,6 +162,8 @@ def records(stage, receipt, folder=HERE / "evidence", *, signatures=None, frames
         expected = (physical, ep["reset_sensor_hash"])
         require(resets.setdefault(scene, expected) == expected, "matched initial state")
         attempts[scene, program] = outcome(result, scene)
+        if prefixes is not None:
+            prefixes[scene, program] = digest([ep["actions"][:81], ep["state_hashes"][:82]])
         if signatures is not None:
             signatures[scene, program] = digest(
                 {k: v for k, v in ep.items() if k not in ("elapsed_s", "policy_s")}
@@ -348,7 +352,7 @@ def follow(tree, features):
     return tree
 
 
-def route_check(earlier, layouts, primary_frames, raw):
+def route_check(earlier, layouts, primary_frames, raw, calibration=None):
     folder = HERE / "route"
     archive_dir = folder / "evidence"
     lock = read((folder / "registration.json").read_bytes())
@@ -385,7 +389,7 @@ def route_check(earlier, layouts, primary_frames, raw):
         "confirmation library",
     )
     seeds = lock["plan"]["groups"][0]["screen"]
-    train_runs = records("search", training, archive_dir) if raw else {}
+    train_runs = records("search", training, archive_dir, signatures=calibration) if raw else {}
     for program, results in zip(library, data["programs"], strict=True):
         require(
             len(results["outcomes"]) == len(seeds) == 256
@@ -641,10 +645,163 @@ def aperture_check(primary_frames, dev_frames, parent_hashes, raw):
         paired([(subset, item)], report["conditional"][k])
 
 
+def timing_cases(calibration, starts, source):
+    """Rebuild the development pairing from measured lengths, widths and outcomes."""
+    data = calibration["data"]
+    (result,) = [row for row in data["programs"] if row["policy"] == source]
+    sizes = dict(zip(starts, data["features"], strict=True))
+    flags = dict(zip(starts, result["outcomes"], strict=True))
+    pool = [s for s in starts if flags[s] == "W" and sizes[s][0]]
+    pairs = []
+    for s in starts:
+        if not sizes[s][0] or flags[s] != "-":
+            continue
+        x, y = sizes[s][:2]
+        closest = min(
+            pool,
+            key=lambda k, x=x, y=y: (sizes[k][0] - x) ** 2 + (3 * (sizes[k][1] - y)) ** 2,
+        )
+        pairs.extend([s, closest])
+        pool.remove(closest)
+    return pairs
+
+
+def timing_choice(screen, validation, picked, preferred):
+    fixed = ["parent", "wait", "feedback"]
+    require(
+        [r["slot"] for r in screen] == list(range(36))
+        and [r["origin"] for r in screen[:3]] == fixed
+        and screen[0]["outcomes"] == "-W" * 24,
+        "timing controls",
+    )
+    for r in screen[3:]:
+        if r["slot"] < 18:
+            require(r["origin"] == "sample" and r["parent"] is None, "initial timing draws")
+        else:
+            require(
+                r["origin"] == "mutate"
+                and r["parent"] in {v["slot"] for v in best(screen[2 : r["slot"]], 4)},
+                "timing parents",
+            )
+            parent = screen[r["parent"]]["pace"]
+            require(sum(r["pace"][key] != parent[key] for key in parent) == 2, "two timing changes")
+        require(r["pace"]["wait"] + r["pace"]["ramp"] <= 19, "timing budget")
+    for a, b in zip(screen[:3] + best(screen[3:], 4), validation, strict=True):
+        require(
+            all(a[k] == b[k] for k in ("slot", "parent", "policy", "pace", "origin")),
+            "timing finalists",
+        )
+    require(
+        best(validation, 1) == [picked["preferred"]]
+        and best(validation[3:], 1) == [picked["learned"]],
+        "timing choices",
+    )
+    name = picked["preferred"]["origin"]
+    require(preferred == (name if name in fixed else "learned"), "timing deployment")
+
+
+def pace_check(layouts, raw, signatures=None):
+    folder = HERE / "pace"
+    lock = read((folder / "registration.json").read_bytes())
+    for name, value in lock["inputs"].items():
+        require(sha256((HERE.parent / name).read_bytes()).hexdigest() == value, name)
+    original = read((HERE / "assessment.json").read_bytes())
+    route = read((HERE / "route/registration.json").read_bytes())
+    calibration = read((HERE / "route/selection.json").read_bytes())
+    repair = read((HERE / "aperture/selection.json").read_bytes())
+    training = read((folder / "selection.json").read_bytes())
+    test = read((folder / "assessment.json").read_bytes())
+    report = read((folder / "results/summary.json").read_bytes())
+    require(
+        lock["calibration"] == digest(calibration)
+        and lock["repair"] == digest(repair)
+        and calibration["previous"] == digest(route)
+        and training["previous"] == digest([digest(lock), digest(original)])
+        and test["previous"] == digest(training) == report["selection"]
+        and digest(test) == report["assessment"]
+        and digest(lock) == report["registration"],
+        "timing order",
+    )
+    panel = lock["plan"]["groups"][0]
+    old, valid, fresh = panel["screen"], panel["validate"], lock["plan"]["assessment"]
+    prior = route["plan"]["groups"][0]["screen"]
+    codes = lock["programs"]
+    require(
+        codes["challenger"] == original["data"]["policies"]["selected"]["policy"]
+        and codes["prior"] == original["data"]["policies"]["incumbent"]["policy"]
+        and codes["parent"] == repair["data"]["patched"]["selected"]
+        and codes["repaired_prior"] == repair["data"]["patched"]["incumbent"]
+        and old == timing_cases(calibration, prior, codes["challenger"]),
+        "matched development cases",
+    )
+    ids = {int(s): h for r in [training, test] for s, h in r["layouts"].items()}
+    new_layouts = {ids[s] for s in valid + fresh}
+    require(
+        (len(old), len(valid), len(fresh)) == (48, 192, 1024)
+        and len(set(old + valid + fresh)) == 1264
+        and set(training["layouts"]) == set(map(str, old + valid))
+        and set(test["layouts"]) == set(map(str, fresh))
+        and len(new_layouts) == 1216
+        and new_layouts.isdisjoint(layouts)
+        and new_layouts.isdisjoint(calibration["layouts"].values())
+        and all(ids[s] == calibration["layouts"][str(s)] for s in old),
+        "timing panels",
+    )
+    fit, data = training["data"], test["data"]
+    screen, validation, preferred = fit["screen"], fit["validate"], fit["preferred"]
+    timing_choice(screen, validation, fit["choice"], preferred)
+    policies = data["policies"]
+    require(
+        {k: v["policy"] for k, v in policies.items()}
+        == fit["programs"]
+        == {**codes, "learned": fit["choice"]["learned"]["policy"]}
+        and all(codes[r["origin"]] == r["policy"] for r in screen[:3])
+        and preferred == data["preferred"] == report["preferred"]
+        and data["comparisons"] == report["comparisons"]
+        and {"learned/parent", "learned/wait", "learned/feedback"} <= set(data["comparisons"]),
+        "timing test identities",
+    )
+    train_runs = test_runs = None
+    if raw:
+        if signatures is None:
+            signatures = {}
+            records("search", calibration, HERE / "route/evidence", signatures=signatures)
+        hashes, prefixes = {}, {}
+        train_runs = records("search", training, folder / "evidence", signatures=hashes)
+        test_runs = records("assessment", test, folder / "evidence", prefixes=prefixes)
+        require(
+            all(hashes[s, codes["parent"]] == signatures[s, codes["challenger"]] for s in old),
+            "replicated timing cases",
+        )
+        for key in ("learned", "wait", "feedback"):
+            misses = sum(
+                prefixes[s, codes["parent"]] != prefixes[s, policies[key]["policy"]] for s in fresh
+            )
+            require(misses == report["outcomes"][key]["prefix_mismatches"], "timing prefixes")
+    require(
+        not training["calls"]
+        and not test["calls"]
+        and aperture_tallies([(old, screen), (valid, validation)], train_runs)
+        == training["assignments"]
+        == 3072
+        and aperture_tallies([(fresh, policies.values())], test_runs)
+        == test["assignments"]
+        == 7168,
+        "timing costs",
+    )
+    for k, row in policies.items():
+        require(row["wins"] == report["outcomes"][k]["wins"], "timing wins")
+        print(f"timing · {k} · {row['wins']}/1024")
+    for key, delta in data["comparisons"].items():
+        a, b = key.split("/")
+        paired([(policies[a], policies[b])], delta)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--through", choices=STAGES, default="assessment")
     parser.add_argument("--route", action="store_true", help="also check the camera selector")
+    parser.add_argument("--pace", action="store_true", help="also check the fresh timing study")
     parser.add_argument(
         "--aperture", action="store_true", help="also check the guarded opening repair"
     )
@@ -652,7 +809,7 @@ def main():
         "--raw", action="store_true", help="also recount all archived commands and native successes"
     )
     args = parser.parse_args()
-    if (args.route or args.aperture) and args.through != "assessment":
+    if (args.route or args.aperture or args.pace) and args.through != "assessment":
         parser.error("supplements require the complete primary study")
     lock = read((HERE / "registration.json").read_bytes())
     for name, expected in lock["inputs"].items():
@@ -699,10 +856,13 @@ def main():
             print(f"{m} · {wins}/1280")
         for name, r in results["policies"].items():
             print(f"{name} · {r['wins']}/512")
+    signatures = {} if args.route and args.pace and args.raw else None
     if args.route:
-        route_check(earlier, layouts, frames, args.raw)
+        route_check(earlier, layouts, frames, args.raw, signatures)
     if args.aperture:
         aperture_check(frames, dev_frames, parent_hashes, args.raw)
+    if args.pace:
+        pace_check(layouts, args.raw, signatures)
 
 
 if __name__ == "__main__":

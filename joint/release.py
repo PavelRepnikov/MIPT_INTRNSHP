@@ -16,6 +16,7 @@ from search import logs
 
 from . import design, view
 from .aperture import design as aperture
+from .pace import design as pace
 from .policy import PROJECT, require
 from .route import design as route
 
@@ -32,7 +33,7 @@ def members(*, raw):
         Path("joint/videos/index.json"),
         *Viewer(index, (PROJECT / index).read_text(encoding="utf-8")).links,
     }
-    for study in (design, route, aperture):
+    for study in (design, route, aperture, pace):
         names.add(study.LOCK.relative_to(PROJECT))
         names.update(Path(k) for k in logs.read(study.LOCK)["inputs"])
         names.update(p.relative_to(PROJECT) for p in study.RECEIPTS.values())
@@ -120,6 +121,7 @@ def main():
             "joint/check.py",
             "--route",
             "--aperture",
+            "--pace",
             *(["--raw"] if args.raw else []),
         ],
         cwd=PROJECT,

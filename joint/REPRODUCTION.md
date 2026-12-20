@@ -1,17 +1,17 @@
 # Verify the peg searches or try a new one
 
-[Joint search plan](PLAN.md) · [Camera choice plan](route/PLAN.md) · [Opening repair plan](aperture/PLAN.md) · [Project setup](../README.md#install)
+[Joint search plan](PLAN.md) · [Camera choice plan](route/PLAN.md) · [Opening repair plan](aperture/PLAN.md) · [Timing plan](pace/PLAN.md) · [Project setup](../README.md#install)
 
 Run these commands from the **repository root**, including when reading the copy under `docs/`. The commands below need no DeepSeek key. The only commands that can send a model request are the two historical collection stages with an explicit `--live` flag. Neither can overwrite the sealed study.
 
 ## Recount the results with standard Python
 
 ```sh
-python3 -I -S joint/check.py --route --aperture
-python3 -I -S joint/check.py --route --aperture --raw
+python3 -I -S joint/check.py --route --aperture --pace
+python3 -I -S joint/check.py --route --aperture --pace --raw
 ```
 
-The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It also walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. Omit `--route` or `--aperture` to skip the corresponding supplement.
+The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. It also recreates the 48 development pairs and checks both timing choices on their independent panel. Omit `--route`, `--aperture` or `--pace` to skip the corresponding study.
 
 The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.
 
@@ -39,30 +39,36 @@ work=$(mktemp -d)
 uv run --locked --offline python -m joint verify
 uv run --locked --offline python -m joint.route verify
 uv run --locked --offline python -m joint.aperture verify
+uv run --locked --offline python -m joint.pace verify
 uv run --locked --offline python -m pytest -q tests/test_joint*.py
 ```
 
 The last command runs the unit tests. Simulator tests are a separate step. The [main registration](registration.json) records the package versions, machine, controller identities, random streams and excluded panels. The [selector design](route/design.py) binds its ten controllers to the earlier confirmation result. The [opening repair design](aperture/design.py) fixes the two parent programs and the split of the 41 development layouts that lacked a target.
 
-## Restore and reconstruct all three searches
+## Restore and reconstruct all four searches
 
 ```sh
 uv run --locked --offline python -m joint.evidence verify
 uv run --locked --offline python -m joint.evidence --route verify
 uv run --locked --offline python -m joint.evidence --aperture verify
+uv run --locked --offline python -m joint.evidence --pace verify
 uv run --locked --offline python -m joint.evidence restore "$work/main"
 uv run --locked --offline python -m joint.evidence --route restore "$work/selector"
 uv run --locked --offline python -m joint.evidence --aperture restore "$work/repair"
+uv run --locked --offline python -m joint.evidence --pace restore "$work/timing"
 uv run --locked --offline python -m joint audit --root "$work/main"
 uv run --locked --offline python -m joint.route audit --root "$work/selector" --primary "$work/main"
 uv run --locked --offline python -m joint.aperture audit --root "$work/repair" --primary "$work/main"
+uv run --locked --offline python -m joint.pace audit --root "$work/timing" --calibration "$work/selector"
 ```
 
 Restoration requires fresh destination directories. Each part has a byte count and hash. The reader checks the file names, sizes, content digests and complete experiment before publishing the directory. For an existing restoration, use `verify --against "$work/main"` or `--route verify --against "$work/selector"` instead of restoring over it.
 
 The [runner](runner.py) rebuilds the prompts, parses the recorded replies, compiles each program and reconstructs every change, cache hit and ranking. It also recomputes the paired intervals. The [camera audit](route/run.py) remeasures the public starting frames and refits the tree. The [opening audit](aperture/run.py) reruns the original target checks, rebuilds the choice of estimator and compares the two repaired programs with their parents. Passing `--primary` checks that each of the 512 original test starts was reused byte for byte.
 
-For a source export without the Git graph, skip the three `verify` commands that check publication history. Add `--no-history` to all three `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
+The [timing audit](pace/run.py) matches the 48 reused attempts against the calibration journal. It then verifies the 192 validation and 1,024 independent test starts. The standard library check with `--raw` also compares the first 81 commands and the corresponding physical states with those of the unchanged parent.
+
+For a source export without the Git graph, skip the four `verify` commands that check publication history. Add `--no-history` to all four `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
 
 ## Follow one complete search
 
@@ -84,11 +90,17 @@ uv run --locked --offline python -m joint deploy --out "$work/selected.py"
 uv run --locked --offline python -m joint.route deploy --out "$work/camera.py"
 uv run --locked --offline python -m joint.aperture deploy --out "$work/repaired.py"
 uv run --locked --offline python -m joint.aperture deploy --parent incumbent --out "$work/transfer.py"
+uv run --locked --offline python -m joint.pace deploy --out "$work/preferred.py"
+uv run --locked --offline python -m joint.pace deploy --program learned --out "$work/learned.py"
 cmp "$work/selected.py" joint/results/controller.py.txt
 cmp "$work/camera.py" joint/route/results/adaptive.py.txt
 cmp "$work/repaired.py" joint/aperture/results/selected.py.txt
 cmp "$work/transfer.py" joint/aperture/results/incumbent.py.txt
+cmp "$work/preferred.py" joint/pace/results/preferred.py.txt
+cmp "$work/learned.py" joint/pace/results/learned.py.txt
 ```
+
+`preferred.py` is the strongest of the controls and generated programs on timing validation. `learned.py` is the strongest generated timing strategy on that panel. The files will be identical if the generated program won overall.
 
 The remaining simulation examples require the [GPU and sandbox setup](../README.md#local-evaluator-check). Layouts 20 and 37 are old development examples. These checks do not contribute to any test score.
 
@@ -129,15 +141,18 @@ uv run --locked --offline python -m joint.export --root "$work/main" --verify
 uv run --locked --offline python -m joint.route.publish --verify
 uv run --locked --offline python -m joint.aperture.publish \
     --root "$work/repair" --primary "$work/main" --verify
+uv run --locked --offline python -m joint.pace.publish --root "$work/timing" --verify
 uv run --locked --offline python -m joint.movies --root "$work/main" \
     --aperture-root "$work/repair" --verify
 uv run --locked --offline python -m joint.view --verify
 ```
 
-The movie check compares identities, hashes, durations and frame counts. The following two additional checks require the simulator. The first replays each eligible test attempt by the repaired challenger and compares the camera readings with `joint/aperture/rays.json`. The second renders the clips again and verifies every action, physics state, milestone and native outcome. Video encoding can differ across platforms.
+The movie check compares identities, hashes, durations and frame counts. The following additional checks require the simulator. These replays compare the opening measurements with `joint/aperture/rays.json` and reconstruct the predicted tip offset before command 82 on the 48 development cases and all 1,024 timing test layouts. Rendering the clips again verifies every action, physics state, milestone and native outcome. Video encoding can differ across platforms.
 
 ```sh
 uv run --locked --offline python -m joint.aperture.trace --root "$work/repair" --verify
+uv run --locked --offline python -m joint.pace.probe --development --root "$work/selector" --verify
+uv run --locked --offline python -m joint.pace.probe --root "$work/timing" --verify
 uv run --locked --offline python -m joint.movies --root "$work/main" \
     --aperture-root "$work/repair" --out "$work/new-videos"
 ```
@@ -162,4 +177,5 @@ For a fresh build, omit `--check` and choose new `--out` and `--plots` paths. If
 - The [extra group clips](movies.py) illustrate the two largest positive and the largest negative differences between joint and one-stage search. Inside each group the example is the first outcome change in that direction. We chose this illustration after seeing the group scores. Switch the trace from distance to peg or camera contact force, then select **First entry** to compare the rest of the push. Contact readings are rounded for display.
 - `route/selection.json` and `route/assessment.json` contain the training decisions, fitted cutoffs, shared test choices and trajectory agreement. Library index zero is the prior controller with recovery. It differs from slot zero of the original searches.
 - `aperture/selection.json` and `aperture/assessment.json` hold the opening rules, validation rankings, eligible test layouts, fixed comparisons and transfer results. `aperture/rays.json` records the camera evidence the viewer displays for each eligible layout.
+- `pace/selection.json` and `pace/assessment.json` contain 36 screening positions, seven finalists and seven test programs. The test includes earlier references. `pace/development.json` and `pace/observations.json` hold the tip estimates reconstructed from camera and joint observations. The new panel has its own layout numbers starting at one.
 - `cost.csv` in each results directory distinguishes assignments from physical executions. Active time sums collection sessions. Concurrent worker seconds overlap and cannot be added to wall time.

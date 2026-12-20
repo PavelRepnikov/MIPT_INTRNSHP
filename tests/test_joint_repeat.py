@@ -6,6 +6,7 @@ import pytest
 
 from evaluator import sandbox
 from joint import design, evolution, repeat
+from joint.pace import design as pace
 from joint.policy import START, controller
 from joint.route import design as route
 from search import logs, model
@@ -23,6 +24,8 @@ def test_new_draw_keeps_the_proposals_and_excludes_all_panels():
     for stage in design.STAGES:
         assert set(new).isdisjoint(design.panels(plan, stage))
     assert set(new).isdisjoint(design.panels(route.panels(plan), "search"))
+    for stage in pace.STAGES:
+        assert set(new).isdisjoint(design.panels(logs.read(pace.LOCK)["plan"], stage))
 
 
 def test_refuse_an_unrelated_or_official_output(tmp_path):
