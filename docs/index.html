@@ -376,6 +376,7 @@ python3 scripts/sync_docs.py --check
 <li><a href="joint/joint.pdf">Searching Grasp and Alignment Together for Robotic Insertion</a> · <code>joint/joint.pdf</code></li>
 <li><a href="joint/joint.tex">Paper source</a> · <code>joint/joint.tex</code></li>
 <li><a href="#joint/aperture/PLAN.md">Can a robot find an opening it initially missed?</a> · <code>joint/aperture/PLAN.md</code></li>
+<li><a href="#joint/grip/PLAN.md">Can the search learn when to change the pickup?</a> · <code>joint/grip/PLAN.md</code></li>
 <li><a href="#joint/pace/PLAN.md">Can the robot learn when it is ready to push?</a> · <code>joint/pace/PLAN.md</code></li>
 <li><a href="#joint/route/PLAN.md">Can an initial camera view select a better insertion strategy?</a> · <code>joint/route/PLAN.md</code></li>
 <li><a href="#joint/aperture/schedule/PLAN.md">Can we use just the first image to repair a missing target?</a> · <code>joint/aperture/schedule/PLAN.md</code></li>
@@ -19507,7 +19508,47 @@ python3 scripts/sync_docs.py --check
 </tbody>
 </table>
 <p>On 23 misses the peg pressed against the fixture above one newton for all five final commands. The camera housing never showed this pattern on a miss. These are measurements from the evaluator. Neither the controller nor the search had access to them.</p>
-<p>The wrist measurement before command 74 failed on 28 attempts with a target. <strong>All 28 missed</strong>, including nine with no recorded grasp and 19 that lifted without ever entering. A failed fit could signal a dropped peg, an unusual grip or poor visibility. These outcomes do not show that trying another image would recover them.</p>
+<p>The wrist measurement before command 74 failed on 28 attempts with a target. <strong>All 28 missed</strong>, including nine with no recorded grasp and 19 that lifted without ever entering.</p>
+<h3 id="did-the-peg-fall-out">Did the peg fall out?</h3>
+<p>We <a href="../joint/pace/retention.py">replayed the shared pickup</a> on all 1,024 layouts. The simulator still detected a grasp on all 19 lifted cases at each of five checkpoints. By command 74 the median gap between the fingers was 45.2 mm. On the nine attempts with no grasp the median gap was zero. In eight of those nine attempts a camera fit still succeeded just after the attempted lift. Seeing a peg does not guarantee that the fingers hold it.</p>
+<table>
+<thead>
+<tr>
+<th>Before command</th>
+<th align="right">Fits accepted on the 19 lifted cases</th>
+<th align="right">Median downward tilt in the hand</th>
+<th align="right">Median tilt on 958 successes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>46, after lift</td>
+<td align="right">19</td>
+<td align="right">6.9°</td>
+<td align="right">2.0°</td>
+</tr>
+<tr>
+<td>61, during transport</td>
+<td align="right">6</td>
+<td align="right">15.3°</td>
+<td align="right">3.6°</td>
+</tr>
+<tr>
+<td>74, wrist update</td>
+<td align="right">0</td>
+<td align="right">16.9°</td>
+<td align="right">3.4°</td>
+</tr>
+<tr>
+<td>82, timing decision</td>
+<td align="right">0</td>
+<td align="right">16.9°</td>
+<td align="right">3.4°</td>
+</tr>
+</tbody>
+</table>
+<p>Just before command 82 all 19 tips were between 48.4 and 76.3 mm below the opening, with a median of 53.2 mm. The <a href="../evaluator/vision/peg.py">wrist estimator</a> rejects fitted surface normals inclined by more than about 15.2° from its prediction. That is consistent with the pattern. Other checks in the estimator can also reject a fit.</p>
+<p>The <a href="joint/pace/retention.csv">five checkpoints</a> are an exploratory diagnostic. A fit at each checkpoint uses the original estimate at closure independently. Only the measurement at command 74 is part of the controller's scheduled wrist update. The gap comes from the robot's joints. The grasp flag, angle of the peg relative to the hand, and tip position use private evaluator data. The <a href="#joint/grip/PLAN.md">next experiment</a> tests whether the search can learn different pickups for larger pegs and long reaches.</p>
 <p>The offset and failure breakdowns are exploratory. The primary comparison is learned timing against the parent. The other comparisons help distinguish the effects of timing, a simpler delay and the missing-target repair. Each interval comes from 10,000 paired bootstrap draws over layouts with no adjustment for multiple comparisons. We ran one timing search.</p>
 <h2 id="evidence">Evidence</h2>
 <ul>
@@ -19747,7 +19788,7 @@ python3 scripts/sync_docs.py --check
 <pre><code class="language-sh">python3 -I -S joint/check.py --route --aperture --pace
 python3 -I -S joint/check.py --route --aperture --pace --raw
 </code></pre>
-<p>The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. It also recreates the 48 development pairs and checks both timing choices on their independent panel. Omit <code>--route</code>, <code>--aperture</code> or <code>--pace</code> to skip the corresponding study.</p>
+<p>The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. It also recreates the 24 development pairs (48 layouts) and checks both timing choices on their independent panel. Omit <code>--route</code>, <code>--aperture</code> or <code>--pace</code> to skip the corresponding study.</p>
 <p>The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.</p>
 <p>Including both <code>--aperture</code> and <code>--pace</code> checks the <a href="#joint/aperture/schedule/PLAN.md">first-image comparison</a> on both test panels. With <code>--raw</code> the checker matches the reset frames, commands and physical states through pickup against the earlier tests.</p>
 <p>The <a href="../joint/check.py">independent checker</a> trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.</p>
@@ -19852,6 +19893,7 @@ uv run --locked --offline python -m joint.view --verify
 uv run --locked --offline python -m joint.pace.probe --development --root &quot;$work/selector&quot; --verify
 uv run --locked --offline python -m joint.pace.probe --root &quot;$work/timing&quot; --verify
 uv run --locked --offline python -m joint.pace.decisions --root &quot;$work/timing&quot; --verify
+uv run --locked --offline python -m joint.pace.retention --root &quot;$work/timing&quot; --verify
 uv run --locked --offline python -m joint.movies --root &quot;$work/main&quot; \
     --aperture-root &quot;$work/repair&quot; --pace-root &quot;$work/timing&quot; --out &quot;$work/new-videos&quot;
 </code></pre>
@@ -19875,6 +19917,7 @@ python3 scripts/sync_docs.py --check
 <li><code>pace/selection.json</code> and <code>pace/assessment.json</code> contain 36 screening positions, seven finalists and seven test programs. The test includes earlier references. <code>pace/development.json</code> and <code>pace/observations.json</code> hold the tip estimates reconstructed from camera and joint observations. The new panel has its own layout numbers starting at one.</li>
 <li><code>pace/decisions.json</code> follows every activation of the chosen timing strategy. The <a href="../joint/pace/decisions.py">decision replay</a> reconstructs the grip and uses public observations to compute the waiting targets and push. It checks every action from command 82 through termination against the learned program's recording. A fit field of <code>null</code> means no fit was requested. A value of <code>false</code> means the camera fit failed. The first activation measurement uses the original axis. Subsequent offsets use the corrected axis. These are estimates of where the tip is, so they can be wrong if the peg slips.</li>
 <li><code>pace/results/test.csv</code> also records which milestone the learned program reached, whether each part was pressing against the fixture above one newton for all five final commands, and how many of the seven programs succeeded. The failure clips cover the first shared miss in panel order for each observed category. The missing-target category requires a lift without entry and no estimated target. A missed grasp takes precedence. The <code>--raw</code> check recounts the failure groups and contact figures from the archived trajectories.</li>
+<li><code>pace/retention.csv</code> reports the shared pickup at five points before the timing choice. The suffix is the <strong>next</strong> command. <code>gap_mm</code> sums the two finger joints and <code>fit</code> attempts a wrist fit using the same closure estimate at each point. The simulator supplies <code>held</code>, the peg axis for <code>down_deg</code> (positive toward the hand's local Z axis), and <code>tip_z_mm_82</code> in the opening frame after command 81. Use <code>layout</code> and <code>seed</code> together to join these diagnostics with <code>pace/results/test.csv</code>.</li>
 <li><code>cost.csv</code> in each results directory distinguishes assignments from physical executions. Active time sums collection sessions. Concurrent worker seconds overlap and cannot be added to wall time.</li>
 </ul>
 </template>
@@ -19902,6 +19945,61 @@ python3 scripts/sync_docs.py --check
 <p>Run the patched challenger on all 512 test layouts. Compare to the unmodified challenger in the main study. Also apply the same measurement rule to the earlier strong program <strong>without</strong> its recovery wrapper. Compare this second program with the exact earlier program from the main test. Each attempt starts at reset with the same public frame, 100 commands and the native insertion criterion. Controller faults are losses.</p>
 <p>The primary contrast is the paired difference for the challenger. Report gains, losses and the same 10,000-draw paired bootstrap interval as the main study. Also count any difference in commands, physics states or outcomes on the starts outside the guard. On starts that qualify, run both fixed alternatives with the challenger and compare completions on that subset. An identical program on the same layout within a stage reuses its record. Record transfer to the earlier controller and the difference between the patched challenger and that original controller as secondary comparisons. An improvement over an unmodified parent alone cannot tell us whether search beat a fixed rule.</p>
 <p>Screening and validation cost 24 × 16 + 6 × 25 = <strong>534 assignments</strong>. The two full tests cost 1,024. The two conditional controls add twice the number of eligible test starts. The extension adds <strong>at most 2,582 assignments</strong>, with no new layouts or paid requests. The two unmodified reference runs already count in the main study. Additional development and a shared test panel limit the interpretation of comparisons across studies.</p>
+</template>
+<template data-page="joint/grip/PLAN.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="can-the-search-learn-when-to-change-the-pickup">Can the search learn when to change the pickup?</h1>
+<p>This experiment follows the <a href="#joint/pace/README.md">push timing test</a>. We have seen its results. We will make a new choice and compare it with the unchanged timing winner on <strong>2,048 new layouts</strong>. This is one numerical search with no new model requests.</p>
+<h2 id="motivation-and-scope">Motivation and scope</h2>
+<p>The timing controller can recover an alignment error in the last 19 commands. It still assumes a single way of picking up the peg is adequate across layouts. Two possible exceptions suggested by the earlier study are a heavy peg rotating between the fingers and a grasp point near the limit of the arm's reach.</p>
+<p>On the previous 192 validation layouts, five of eight failures had estimated peg volumes above 550 cm³. On the previous test, 19 lifted pegs had no accepted wrist fit before command 74 and failed to enter. Their tips were well below the opening before the push. In all nine cases without a grasp, the nominal pickup was at least 790 mm from the arm base in the table plane. These patterns motivated the two features and the direction of their tests. We will learn the actual cutoffs and motions from fresh data. The timing test is now development evidence for this experiment.</p>
+<p><strong>Primary question.</strong> Does the procedure below select a controller with more native insertions than the timing winner? A secondary question is whether choosing among grips from the camera improves over using one fixed grip from the same library. We will report negative or tied results and keep the validation choice even if a different program wins the test.</p>
+<h2 id="what-can-change">What can change</h2>
+<p>Start from the exact program selected by the timing study. Keep the 100-command horizon, cameras, sandbox, opening repair, transport code, wrist updates, timing and fallback. The <a href="../joint/grip/controller.py">compiler</a> can change four quantities during pickup only. A change to the grasp can of course change every subsequent image and action.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th align="right">Range</th>
+<th align="right">Original</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distance behind the measured center</td>
+<td align="right">18–70 mm, capped at 80% of half length</td>
+<td align="right">58 mm</td>
+</tr>
+<tr>
+<td>Pinch height relative to the center</td>
+<td align="right">−4.5 to +4.0 mm in 0.1 mm steps</td>
+<td align="right">+0.8 mm</td>
+</tr>
+<tr>
+<td>Height added to the pinch point on lift</td>
+<td align="right">70–120 mm</td>
+<td align="right">100 mm</td>
+</tr>
+<tr>
+<td>Commands before requesting the full lift</td>
+<td align="right">1–10, linear ramp</td>
+<td align="right">1</td>
+</tr>
+</tbody>
+</table>
+<p>All inputs come from the original calibrated cameras, robot model and joints. The pickup rule uses the initial peg measurement. It estimates volume as the product of the three full dimensions rounded to the nearest cm³. This is a proxy for load assuming common material. It estimates reach as the horizontal distance in millimeters from the known base at (−615, 0) mm to the nominal 58 mm grip, rounded to the nearest millimeter. A missing peg measurement keeps the parent's existing handling. No private diagnostic signal is passed to the search or controller.</p>
+<h2 id="design">Design</h2>
+<p>The registration binds the code, seeds, earlier results and stage order before collection. <a href="../joint/grip/design.py">The panel generator</a> excludes earlier registered layouts, the <a href="../joint/grip/rehearsal.json">48 layouts from a reproduction run</a>, and example seeds 20 and 37. The ledger checks physical layout fingerprints across panels and reuses the same saved reset image and physical state within each layout. All split sizes, candidate counts and preferences below are fixed.</p>
+<ol>
+<li><strong>Find failures.</strong> Run the parent on 1,024 new starts. Take the first 40 native misses in panel order, or all if fewer. Match each to the unused parent success minimizing squared volume difference plus four times squared reach difference, with ties in panel order. Stop when either pool runs out. Exclude faults from the matched sample but count them as failures in every reported score. The matched sample is deliberately difficult.</li>
+<li><strong>Search on the pairs.</strong> Reuse the recorded parent attempts and run 39 distinct edits on the matched starts. The <a href="../joint/grip/search.py">search</a> cycles among changing only grip distance, changing only the other three fields and drawing all four. This makes 18 independent draws. For 21 mutations, cycle among overall performance and performance on the upper quartile of the matched sample by volume or reach. The first mutation uses volume. Pick among the top four with weights 4, 3, 2 and 1. Change one or two fields with equal probability. Each change samples a different integer from either its whole range or a neighborhood with radius one sixth of the range rounded down, at least one, clipped at both ends. Reject repeated settings.</li>
+<li><strong>Retain different solutions.</strong> Rank by wins, then fewer faults, fewer total commands on wins and earlier slot. For a specialist, rank first by wins and then fewer faults within the focus group, then by the overall ranking. Keep the parent and six edits. Take the two best overall, then the best remaining edit for each upper quartile, volume first. Twice more, take the best remaining edit on the layouts that none of the retained programs solved, recomputing that set after each choice. Use overall ranking if every layout is covered.</li>
+<li><strong>Fit decisions on a separate panel.</strong> Execute all seven on the same 768 new layouts. Use this same outcome matrix to select one fixed program, including the parent, and fit rules with one and two threshold tests. A rule checks whether volume or reach exceeds a cutoff. Enumerate volume cutoffs in multiples of 10 cm³ and reach cutoffs in multiples of 5 mm. The two-test rule uses each feature once and tries both orders. The first matching condition selects one of the six edits. Otherwise retain the parent. Allow the same edit in both branches. Require at least four calibration starts per branch, including the default. Maximize native completions, then minimize faults and the number of changed pickups. Break ties lexicographically on the ordered triples of feature index (volume first), cutoff and original search slot.</li>
+<li><strong>Choose on validation.</strong> Run the parent, best fixed program, one-test rule and two-test rule on <strong>512 additional starts</strong>. Choose by wins, then fewer faults, then the order just listed. Commit the full selection before starting the test. The parent stays available even if all edits fail.</li>
+<li><strong>Test once.</strong> Evaluate those same four programs and the earlier strong controller from before joint tuning on all <strong>2,048 untouched starts</strong>. For each conditional rule, also run the selected branch by itself on every test layout. Record exact matches of resets, actions, physical states, milestones and outcomes. Include discrepancies in the results. The validation choice remains fixed. No test score, trace or diagnostic enters training.</li>
+</ol>
+<h2 id="accounting-and-analysis">Accounting and analysis</h2>
+<p>The maximum training cost is 1,024 + 39 × 80 + 7 × 768 + 4 × 512 = <strong>11,568 assignments</strong>. The parent scores in the balanced screen come from the initial 1,024 and use no additional assignments. Training layout counts differ from the positions shown in screening plots. Testing uses 7 × 2,048 = <strong>14,336 assignments</strong>, including the two branch checks. Every identical controller and layout pair within a stage runs once. Record distinct executions, commands, interrupted trials, faults, and active collection time. A simulator or infrastructure interruption can resume an unfinished trial. A completed outcome always stands.</p>
+<p>Report the paired gain and loss counts, the percentage point difference and a percentile interval from 10,000 paired bootstrap resamples of layouts using the <a href="../joint/stats.py">existing analysis</a>. The primary contrast is the validation choice against the parent. Additional comparisons include the prior controller, the fixed choice, both rules and performance by selected branch. Secondary intervals are exploratory and unadjusted. Show representative gains, losses and shared misses when available. The measurements describe fixed programs on simulated peg insertion. A single search cannot estimate how much its results vary across optimizer seeds.</p>
 </template>
 <template data-page="joint/pace/PLAN.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="can-the-robot-learn-when-it-is-ready-to-push">Can the robot learn when it is ready to push?</h1>

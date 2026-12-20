@@ -11,7 +11,7 @@ python3 -I -S joint/check.py --route --aperture --pace
 python3 -I -S joint/check.py --route --aperture --pace --raw
 ```
 
-The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. It also recreates the 48 development pairs and checks both timing choices on their independent panel. Omit `--route`, `--aperture` or `--pace` to skip the corresponding study.
+The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. It also recreates the 24 development pairs (48 layouts) and checks both timing choices on their independent panel. Omit `--route`, `--aperture` or `--pace` to skip the corresponding study.
 
 The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.
 
@@ -162,6 +162,7 @@ uv run --locked --offline python -m joint.aperture.trace --root "$work/repair" -
 uv run --locked --offline python -m joint.pace.probe --development --root "$work/selector" --verify
 uv run --locked --offline python -m joint.pace.probe --root "$work/timing" --verify
 uv run --locked --offline python -m joint.pace.decisions --root "$work/timing" --verify
+uv run --locked --offline python -m joint.pace.retention --root "$work/timing" --verify
 uv run --locked --offline python -m joint.movies --root "$work/main" \
     --aperture-root "$work/repair" --pace-root "$work/timing" --out "$work/new-videos"
 ```
@@ -190,4 +191,5 @@ For a fresh build, omit `--check` and choose new `--out` and `--plots` paths. If
 - `pace/selection.json` and `pace/assessment.json` contain 36 screening positions, seven finalists and seven test programs. The test includes earlier references. `pace/development.json` and `pace/observations.json` hold the tip estimates reconstructed from camera and joint observations. The new panel has its own layout numbers starting at one.
 - `pace/decisions.json` follows every activation of the chosen timing strategy. The [decision replay](pace/decisions.py) reconstructs the grip and uses public observations to compute the waiting targets and push. It checks every action from command 82 through termination against the learned program's recording. A fit field of `null` means no fit was requested. A value of `false` means the camera fit failed. The first activation measurement uses the original axis. Subsequent offsets use the corrected axis. These are estimates of where the tip is, so they can be wrong if the peg slips.
 - `pace/results/test.csv` also records which milestone the learned program reached, whether each part was pressing against the fixture above one newton for all five final commands, and how many of the seven programs succeeded. The failure clips cover the first shared miss in panel order for each observed category. The missing-target category requires a lift without entry and no estimated target. A missed grasp takes precedence. The `--raw` check recounts the failure groups and contact figures from the archived trajectories.
+- `pace/retention.csv` reports the shared pickup at five points before the timing choice. The suffix is the **next** command. `gap_mm` sums the two finger joints and `fit` attempts a wrist fit using the same closure estimate at each point. The simulator supplies `held`, the peg axis for `down_deg` (positive toward the hand's local Z axis), and `tip_z_mm_82` in the opening frame after command 81. Use `layout` and `seed` together to join these diagnostics with `pace/results/test.csv`.
 - `cost.csv` in each results directory distinguishes assignments from physical executions. Active time sums collection sessions. Concurrent worker seconds overlap and cannot be added to wall time.

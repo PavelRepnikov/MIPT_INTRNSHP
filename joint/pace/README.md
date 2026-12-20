@@ -94,7 +94,22 @@ All 66 misses ran out of time. All seven programs missed on 56 of those layouts.
 
 On 23 misses the peg pressed against the fixture above one newton for all five final commands. The camera housing never showed this pattern on a miss. These are measurements from the evaluator. Neither the controller nor the search had access to them.
 
-The wrist measurement before command 74 failed on 28 attempts with a target. **All 28 missed**, including nine with no recorded grasp and 19 that lifted without ever entering. A failed fit could signal a dropped peg, an unusual grip or poor visibility. These outcomes do not show that trying another image would recover them.
+The wrist measurement before command 74 failed on 28 attempts with a target. **All 28 missed**, including nine with no recorded grasp and 19 that lifted without ever entering.
+
+### Did the peg fall out?
+
+We [replayed the shared pickup](retention.py) on all 1,024 layouts. The simulator still detected a grasp on all 19 lifted cases at each of five checkpoints. By command 74 the median gap between the fingers was 45.2 mm. On the nine attempts with no grasp the median gap was zero. In eight of those nine attempts a camera fit still succeeded just after the attempted lift. Seeing a peg does not guarantee that the fingers hold it.
+
+| Before command | Fits accepted on the 19 lifted cases | Median downward tilt in the hand | Median tilt on 958 successes |
+|---|---:|---:|---:|
+| 46, after lift | 19 | 6.9° | 2.0° |
+| 61, during transport | 6 | 15.3° | 3.6° |
+| 74, wrist update | 0 | 16.9° | 3.4° |
+| 82, timing decision | 0 | 16.9° | 3.4° |
+
+Just before command 82 all 19 tips were between 48.4 and 76.3 mm below the opening, with a median of 53.2 mm. The [wrist estimator](../../evaluator/vision/peg.py) rejects fitted surface normals inclined by more than about 15.2° from its prediction. That is consistent with the pattern. Other checks in the estimator can also reject a fit.
+
+The [five checkpoints](retention.csv) are an exploratory diagnostic. A fit at each checkpoint uses the original estimate at closure independently. Only the measurement at command 74 is part of the controller's scheduled wrist update. The gap comes from the robot's joints. The grasp flag, angle of the peg relative to the hand, and tip position use private evaluator data. The [next experiment](../grip/PLAN.md) tests whether the search can learn different pickups for larger pegs and long reaches.
 
 The offset and failure breakdowns are exploratory. The primary comparison is learned timing against the parent. The other comparisons help distinguish the effects of timing, a simpler delay and the missing-target repair. Each interval comes from 10,000 paired bootstrap draws over layouts with no adjustment for multiple comparisons. We ran one timing search.
 
