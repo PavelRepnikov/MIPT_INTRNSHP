@@ -240,6 +240,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Can the robot learn when it is ready to push?](joint/pace/PLAN.md) · `joint/pace/PLAN.md`
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`
 - [Can we use just the first image to repair a missing target?](joint/aperture/schedule/PLAN.md) · `joint/aperture/schedule/PLAN.md`
+- [What changes when one pickup setting returns to its original value?](joint/grip/ablation/PLAN.md) · `joint/grip/ablation/PLAN.md`
 
 ## Literature
 
