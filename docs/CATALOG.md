@@ -4,7 +4,7 @@
 
 The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
 
-[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Literature](#literature)
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Cross-task generalization](#cross-task-generalization) · [Literature](#literature)
 
 ## Project guide
 
@@ -245,6 +245,10 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`
 - [Can we use just the first image to repair a missing target?](joint/aperture/schedule/PLAN.md) · `joint/aperture/schedule/PLAN.md`
 - [What changes when one pickup setting returns to its original value?](joint/grip/ablation/PLAN.md) · `joint/grip/ablation/PLAN.md`
+
+## Cross-task generalization
+
+- [Can one controller reach all three tasks?](cross/PILOT.md) · `cross/PILOT.md`
 
 ## Literature
 

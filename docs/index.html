@@ -154,7 +154,7 @@ python3 scripts/sync_docs.py --check
 <h1 id="documentation-catalog">Documentation catalog</h1>
 <p><a href="#README.md">Start here</a> · <a href="index.html">Search all guides offline</a></p>
 <p>The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the <a href="#references/README.md">bibliography</a>.</p>
-<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#literature">Literature</a></p>
+<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#cross-task-generalization">Cross-task generalization</a> · <a href="#CATALOG.md#literature">Literature</a></p>
 <h2 id="project-guide">Project guide</h2>
 <ul>
 <li><a href="#README.md">Documentation home</a> · <code>README.md</code></li>
@@ -394,6 +394,10 @@ python3 scripts/sync_docs.py --check
 <li><a href="#joint/route/PLAN.md">Can an initial camera view select a better insertion strategy?</a> · <code>joint/route/PLAN.md</code></li>
 <li><a href="#joint/aperture/schedule/PLAN.md">Can we use just the first image to repair a missing target?</a> · <code>joint/aperture/schedule/PLAN.md</code></li>
 <li><a href="#joint/grip/ablation/PLAN.md">What changes when one pickup setting returns to its original value?</a> · <code>joint/grip/ablation/PLAN.md</code></li>
+</ul>
+<h2 id="cross-task-generalization">Cross-task generalization</h2>
+<ul>
+<li><a href="#cross/PILOT.md">Can one controller reach all three tasks?</a> · <code>cross/PILOT.md</code></li>
 </ul>
 <h2 id="literature">Literature</h2>
 <ul>
@@ -20638,6 +20642,76 @@ uv run --locked --offline python -m joint.grip.movies \
 <p>Run all four assignments per eligible layout, up to 8,192. Randomize program order within a layout with the existing journal and order seed 2026122053. Identical source and layout pairs run once within this check. Count faults as misses. Restart only interrupted attempts. Report interruptions, commands and active time separately.</p>
 <p>For each comparison count gains and losses of the complete program over the restored version and show the difference in native completion rates. Use the same 10,000 paired layout resamples as in the main pickup study. The denominator for the overall comparison includes eligible starts where that setting already had its original value. Report how many starts actually change the requested setting. Compare trajectories on the unchanged subset to check reproducibility. A branch without cases has no estimate.</p>
 <p>These four comparisons and their branch breakdowns are exploratory. Intervals have no adjustment for multiple tests. A small or zero effect can reflect clipping, interactions or limited coverage. The results apply to the observed settings on the activated layouts and cannot rank the importance of these quantities in general.</p>
+</template>
+<template data-page="cross/PILOT.md" data-title="" data-section="Cross-task generalization">
+<h1 id="can-one-controller-reach-all-three-tasks">Can one controller reach all three tasks?</h1>
+<p>The previous <a href="#joint/grip/README.md">peg experiment</a> held the task fixed. Here the robot gets a different job. It must fill a recess in a board, mount a frame and hang a wrench, or put two wooden parts into a ring. This page documents the engineering and simulator checks that preceded the comparison. The starting program is a human contribution.</p>
+<h2 id="what-the-tasks-share">What the tasks share</h2>
+<p>Every object uses the same <a href="../cross/motion.py">motion function</a>. Measure an object, choose a pair of faces, approach, pinch, lift, carry, align, insert, release and withdraw. If another part is required, use the expected or remeasured assembly as the next target. One program can combine different choices for the first and second objects.</p>
+<p>We supplied the <a href="../cross/geometry.py">geometry</a>, the object order, allowed contact surfaces, mating relations, search ranges, action schedule and camera fitters. The <a href="../cross/program.py">compiler</a> emits standalone Python for a fresh isolated worker. The program can see joint measurements and the calibrated RGB-D views. Grasp contacts and object coordinates from the simulator stay with the evaluator. The <a href="../cross/signals.py">observer</a> repeats the public calculation and checks that every command agrees with the isolated program. Finger separation is evidence for a grasp. It can be wrong.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Geometry supplied to the program</th>
+<th>What must be measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProceduralKits</td>
+<td>Thickness, square cell spacing and clearance</td>
+<td>Loose outline, accessible faces, matching empty socket and rotation</td>
+</tr>
+<tr>
+<td>Three Piece Assembly D2</td>
+<td>Fin, foot, ring, roof and knob dimensions</td>
+<td>Poses of three red wooden parts and the possible slot directions</td>
+</tr>
+<tr>
+<td>ToolHang</td>
+<td>Handle, shaft, hook and wrench dimensions</td>
+<td>Stand rim, handle frames and the position of the assembled hook</td>
+</tr>
+</tbody>
+</table>
+<p>These are the existing <a href="../evaluator/kits.py">procedural kit variant</a>, <a href="#benchmarks/ASSEMBLY.md">D2 port</a> and robosuite ToolHang. The fixed time allowance is 200 commands for the kit and 408 commands per operation for the two longer tasks. The latter use 816 of the 1,000 available commands. Changing a program does not buy additional commands. Both simulators run at 20 Hz.</p>
+<h2 id="check-the-closing-axis-before-searching">Check the closing axis before searching</h2>
+<p>The previous <a href="../evaluator/prompts.py">shared prompt</a> describes fingers that close along local Y. The robot models use different tool frames. We projected the line between the two finger references onto the wrist axes at three development resets per task. The <a href="../cross/calibration.json">measurements</a> show the same axis at all three starts.</p>
+<table>
+<thead>
+<tr>
+<th>Robot model</th>
+<th>Finger separation in the local tool frame</th>
+<th>Vertical reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ManiSkill Panda</td>
+<td>Y</td>
+<td>The finger link origins are 45 mm behind the tool center. These are link origins.</td>
+</tr>
+<tr>
+<td>robosuite Panda on both tasks</td>
+<td>X</td>
+<td>The centers of the contact pads are 3.6 mm behind the tool center.</td>
+</tr>
+</tbody>
+</table>
+<p>The new compiler maps a physical grasp to the correct actuator frame. The old prompt and historical results are preserved for reproduction. A second issue affects early images. The ToolHang frame grip starts around 41.5 mm above the table and falls to about 12.3 mm after six commands. The measured insert on D2 drops about 1 mm and the loose kit piece stays near the same height. A program can choose when to look.</p>
+<p>Run the diagnostic from the project root after <a href="#PROJECT.md#install">installation</a>. Omit the loop to verify only the stored rows without simulation.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m cross.calibration --verify
+for task in kits assembly hang
+do
+    uv run --locked --offline python -m cross.calibration --task &quot;$task&quot; --verify
+done
+uv run --locked --offline python -m pytest -q -o addopts= tests/test_cross_motion.py
+</code></pre>
+<h2 id="what-influenced-the-design">What influenced the design</h2>
+<p>We inspected camera frames on development seeds 0, 1 and 17, measured arm response and replayed variants of the shared program. In <a href="../cross/pilots.csv">41 development attempts</a> the task code and settings were still changing. The kit tests succeeded on two of eight starts. The D2 tests succeeded on two of three. All 30 ToolHang attempts used the <strong>same</strong> start, seed 17. Twenty-four seated the frame at some point, 14 lifted the wrench and none hung it. The two counts can overlap.</p>
+<p>A missed second pickup can follow an earlier error. In one ToolHang trajectory the elbow hit a joint limit during withdrawal from a seated frame. Shorter withdrawal and a different return pose let the robot reach the wrench. The search space therefore includes edits to the transition between operations. It also offers alternative grip faces, orientation and release settings. These choices were informed by the pilots.</p>
+<p>The pilot table preserves the session labels, provisional settings, commands, elapsed seconds rounded to hundredths and private event summaries. Those runs used 27,250 commands and about 568 summed episode seconds. Early versions used 720 commands on the long tasks. The pilot counts omit engineering probes and software tests. These exploratory logs cannot reproduce each old development build. They supply no evidence of improvement by the optimizer. None of the development seeds enter the new experiment.</p>
 </template>
 <template data-page="references/README.md" data-title="" data-section="Literature">
 <h1 id="assignment-bibliography">Assignment bibliography</h1>
