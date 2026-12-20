@@ -121,6 +121,10 @@ article .compact td,article .compact th,.tight td,.tight th{padding-top:8px;padd
 #thresholds{margin-top:22px}
 #thresholds strong{color:var(--green)}
 #slots{margin-top:12px}
+#calibration {margin-top:26px}
+#calibration h3{margin-bottom:10px}
+#byRegion{margin-top:12px}
+#byRegion .total{background:var(--faint);font-weight:650}
 #progress{cursor:pointer}
 #trialBox .row{margin-bottom:10px}
 #pairs{display:grid;gap:3px;grid-template-columns:repeat(20,minmax(0,1fr));margin:12px 0}
@@ -214,7 +218,7 @@ footer p{max-width:85ch}
    <thead><tr><th scope="col">Program</th><th scope="col" class="wide">Validation</th><th scope="col">Test wins</th><th scope="col">Success</th><th scope="col">Net wins</th></tr></thead>
    <tbody></tbody>
  </table>
- <p class="small" id="limits">All programs faced the same test layouts with 100 commands per attempt. Net wins compare each program with the timing winner. The timing winner is the program we started from. The earlier controller predates joint tuning. Each slot is a pickup the search tried, starting with the original pickup in slot 0.</p>
+ <p class="small" id="limits">All programs faced the same test layouts with 100 commands per attempt. Net wins compare each program with the timing winner. The earlier controller predates joint tuning. The best fixed pickup was the timing winner itself, so those two rows share the same runs. <a href="#calibration">Why change only some pickups?</a></p>
 </section>
 <section id="layouts">
  <div class="eyebrow">01 &nbsp; / &nbsp; Independent test</div>
@@ -300,6 +304,18 @@ footer p{max-width:85ch}
  <h3 class="spaced">Which pickups went to calibration?</h3>
  <p class="small">The search kept the two best overall grips, one for large pegs, one for long reaches, and two that covered remaining misses. It tested these six alternatives and the original pickup on the same fresh layouts. Only the validation results determined which rule to deploy.</p>
  <table id="slots"><thead><tr><th>Slot</th><th>Rear offset</th><th class="wide">Height</th><th>Screen</th><th>Calibration</th></tr></thead><tbody></tbody></table>
+ <article id="calibration" class="callout">
+   <h3>Why change only some pickups?</h3>
+   <p>The search ran all seven pickups on every calibration layout. Compare using one pickup everywhere with switching under the two learned conditions. The first matching condition determines each row.</p>
+   <div class="toolbar spaced">
+    <label for="alwaysSlot">Use on every layout</label>
+    <select id="alwaysSlot"></select>
+    <button id="inspectSlot" type="button">View pickup ↑</button>
+   </div>
+   <p id="calibrationNote" aria-live="polite"></p>
+   <table class="compact" id="byRegion"><thead><tr><th>First match</th><th>Starts</th><th>Original</th><th id="slotHeading"></th><th>Rule</th></tr></thead><tbody></tbody></table>
+   <p class="small spaced">Cells show completed insertions. The same layouts determined the cutoffs. The <a href="#overview">validation and test results</a> use separate layouts. <a href="results/regions.csv">Download calibration counts</a></p>
+ </article>
 </section>
 <section id="fields">
  <div class="eyebrow">04 &nbsp; / &nbsp; One change at a time</div>
@@ -742,6 +758,30 @@ $("progress").addEventListener("click",event=>{
  displayTrial(trials.reduce((a,b)=>dist(a.slot)<dist(b.slot)?a:b).slot);
 });
 displayTrial(trial,false);
+const calSlots=data.calibration.map(row=>row[0]);
+const slotDefault=query.has("calibration")&&calSlots.includes(+query.get("calibration"))?+query.get("calibration"):rules.double.tests[0][2];
+for(const slot of calSlots)$("alwaysSlot").add(new Option("Slot "+slot,slot,false,slot===slotDefault));
+function compareFixed(update=true){
+ const slot=Number($("alwaysSlot").value);
+ const order=[...rules.double.tests.map(([k])=>fNames[k]),"unchanged"];
+ const sum=[0,0,0,0], records=report.regions;
+ show("slotHeading","Slot "+slot);
+ $("byRegion").tBodies[0].replaceChildren();
+ for(const region of order){
+  const subset=records.filter(r=>r.region===region);
+  if(!subset.length)continue;
+  const counts=[subset[0].starts,0,slot,subset[0].chosen];
+  for(let i=1;i<counts.length;i++)counts[i]=subset.find(r=>r.slot===counts[i]).wins;
+  counts.forEach((v,i)=>sum[i]+=v);
+  row("byRegion",[region==="unchanged"?"Neither":name[region],...counts.map(fmt)]);
+ }
+ row("byRegion",["Total",...sum.map(fmt)]).className="total";
+ show("calibrationNote","On "+fmt(sum[0])+" calibration starts, slot "+slot+" won "+fmt(sum[2])+" when used everywhere. The original won "+fmt(sum[1])+" and the rule won "+fmt(sum[3])+".");
+ if(update)params({calibration:slot});
+}
+$("alwaysSlot").onchange=()=>compareFixed();
+$("inspectSlot").onclick=()=>{displayTrial(Number($("alwaysSlot").value));$("trial").scrollIntoView({block:"center"})};
+compareFixed(false);
 let setting=Object.hasOwn(settingNames,query.get("field"))?query.get("field"):"rear_mm";
 function displayFields(key,update=true){
  setting=key;

@@ -77,6 +77,28 @@ def panels(plan, data):
             }
 
 
+def regions(choice):
+    """Recount all fixed pickups on each region of the frozen calibration rule."""
+    rule = choice["rules"]["double"]
+    groups = {}
+    for i, x in enumerate(choice["features"]):
+        groups.setdefault(carry.route(rule, x), []).append(i)
+    original = next(row["outcomes"] for row in choice["calibration"] if row["slot"] == 0)
+    for (name, selected), indices in groups.items():
+        for row in choice["calibration"]:
+            marks = row["outcomes"]
+            require(len(marks) == len(original) == len(choice["features"]), "calibration matrix")
+            yield {
+                "region": name,
+                "chosen": selected,
+                "slot": row["slot"],
+                "starts": len(indices),
+                "wins": sum(marks[i] == "W" for i in indices),
+                "gains": sum(marks[i] == "W" and original[i] != "W" for i in indices),
+                "losses": sum(marks[i] != "W" and original[i] == "W" for i in indices),
+            }
+
+
 def test_rows(folder, plan, choice, data):
     policies = data["policies"]
     for i, (seed, x) in enumerate(zip(plan["assessment"], data["features"], strict=True)):
@@ -226,6 +248,7 @@ def build(dest, root):
         },
         "preferred": selected,
         "rules": choice["rules"],
+        "regions": list(regions(choice)),
         "branches": branches,
         "validation": {k: r["wins"] for k, r in choice["validation"].items()},
         "test": {k: r["wins"] for k, r in data["policies"].items()},
@@ -239,6 +262,7 @@ def build(dest, root):
         require(r == run.difference(data["policies"][a], data["policies"][b]), "pickup interval")
     _csv(dest / "trials.csv", list(history(choice)))
     _csv(dest / "training.csv", list(panels(lock["plan"], choice)))
+    _csv(dest / "regions.csv", report["regions"])
     _csv(
         dest / "validation.csv",
         [

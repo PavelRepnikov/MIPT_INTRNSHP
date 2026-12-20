@@ -4,7 +4,27 @@ import json
 
 import pytest
 
+from joint import check
 from joint.grip import carry, movies, publish, view
+
+
+def test_calibration_regions_count_a_double_match_only_once():
+    choice = {
+        "rules": {"double": {"default": 0, "tests": [[0, 460, 19], [1, 790, 19]]}},
+        "features": [[461, 791], [460, 791], [460, 790], [200, 500]],
+        "calibration": [{"slot": 0, "outcomes": "-WWW"}, {"slot": 19, "outcomes": "WE--"}],
+    }
+    rows = list(publish.regions(choice))
+    assert len(rows) == 6 and sum(r["starts"] for r in rows if r["slot"] == 19) == 4
+    volume, reach, other = (r for r in rows if r["slot"] == 19)
+    assert volume["region"] == "volume" and volume["gains"] == 1
+    assert reach["region"] == "reach" and reach["losses"] == 1
+    assert other["chosen"] == 0 and other["losses"] == 2
+    assert sum(r["wins"] for r in rows if r["slot"] == r["chosen"]) == 3
+    check.check_regions(choice, rows)
+    reach["wins"] += 1
+    with pytest.raises(ValueError, match="pickup calibration region"):
+        check.check_regions(choice, rows)
 
 
 def test_offline_layout_payload_is_inert_and_embeds_exact_readings():

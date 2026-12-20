@@ -367,6 +367,7 @@ python3 scripts/sync_docs.py --check
 <ul>
 <li><a href="#joint/README.md">Before the push</a> · <code>joint/README.md</code></li>
 <li><a href="#joint/aperture/README.md">Finding the opening during pickup</a> · <code>joint/aperture/README.md</code></li>
+<li><a href="#joint/grip/README.md">When should the robot change its pickup?</a> · <code>joint/grip/README.md</code></li>
 <li><a href="#joint/pace/README.md">Can the robot tell when it is ready to push?</a> · <code>joint/pace/README.md</code></li>
 <li><a href="#joint/route/README.md">Can the first camera view tell the robot which grip to use?</a> · <code>joint/route/README.md</code></li>
 <li><a href="#joint/PLAN.md">Can joint search discover a better grasp and approach?</a> · <code>joint/PLAN.md</code></li>
@@ -19335,6 +19336,97 @@ python3 scripts/sync_docs.py --check
 <li>Check the <a href="joint/aperture/rays.json">replayed depth points</a>, <a href="joint/aperture/results/summary.json">summary and intervals</a> and <a href="joint/aperture/results/cost.csv">costs</a>.</li>
 <li>Run the <a href="joint/aperture/results/selected.py.txt">repaired challenger</a> or the <a href="joint/aperture/results/incumbent.py.txt">repaired prior</a> using the <a href="#joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers">controller instructions</a>.</li>
 </ul>
+</template>
+<template data-page="joint/grip/README.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="when-should-the-robot-change-its-pickup">When should the robot change its pickup?</h1>
+<p><a href="#joint/grip/PLAN.md">Search plan</a> · <a href="#joint/grip/ablation/PLAN.md">One-setting comparisons</a> · <a href="#joint/grip/REPRODUCTION.md">Reproduction guide</a> · <a href="#joint/pace/README.md">Previous timing experiment</a></p>
+<h2 id="what-the-camera-decides">What the camera decides</h2>
+<p>The robot has 100 commands to pick up a peg, turn it and push it through a square opening in ManiSkill 3. One of the hardest failures begins <strong>before the push</strong>. A long peg can turn in the fingers during transport. The robot may reach the opening with the tip pointing down. Waiting near the opening helps only if the robot can still measure where the peg is.</p>
+<p>On the <a href="#joint/pace/README.md">previous 1,024 layouts</a>, 19 failures stood out. The robot had lifted the peg and found the opening, yet could no longer fit the peg in the wrist view. The simulator still detected a grasp in all 19 at each of five checkpoints. Median downward tilt in the hand grew from 6.9° after lift to 16.9° before the usual wrist update. The tip ended up a median 53.2 mm below the opening before the push. In nine other failures the grasp never took. All nine required a long reach.</p>
+<p>That earlier test informed this experiment. We supplied two measurements the robot can get from its initial camera image. Estimated volume is a proxy for weight under a common material assumption. Reach is the horizontal distance from the base to the usual grasp point. <strong>The search learned the cutoffs, pickup settings and which rule to use.</strong> It chose the same alternative for both conditions.</p>
+<table>
+<thead>
+<tr>
+<th>First matching condition</th>
+<th align="right">Slot</th>
+<th align="right">Grip behind center</th>
+<th align="right">Lift above grip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Estimated volume above 460 cm³</td>
+<td align="right">19</td>
+<td align="right">45 mm</td>
+<td align="right">92 mm</td>
+</tr>
+<tr>
+<td>Otherwise, nominal reach above 790 mm</td>
+<td align="right">19</td>
+<td align="right">45 mm</td>
+<td align="right">92 mm</td>
+</tr>
+<tr>
+<td>Otherwise</td>
+<td align="right">0</td>
+<td align="right">58 mm</td>
+<td align="right">100 mm</td>
+</tr>
+</tbody>
+</table>
+<p>The program rounds both measurements to integers before the strict comparisons. The same grip handles a peg that satisfies both conditions. We count such a layout once under volume. Both pickups pinch 0.8 mm above the measured center and request the full lift in one command. Transport, camera updates, the timing rule and fallback are unchanged. A change to pickup can still change every later observation and motion.</p>
+<h2 id="how-the-robot-learned-the-rule">How the robot learned the rule</h2>
+<ol>
+<li><strong>Find useful examples.</strong> The timing controller solved 976 of 1,024 new starts. The search paired the first 40 failures with 40 similar successes. This deliberately difficult sample exposes both repairs and regressions.</li>
+<li><strong>Generate pickups.</strong> The <a href="../joint/grip/search.py">numerical search</a> tried 18 draws and 21 mutations. Slot 10 moved the grip to 44 mm and won 59 of 80. Its descendant, slot 19, moved to 45 mm and shortened the lift from 100 to 92 mm. It recovered 22 misses and lost one success for a total of 61. Several edits tied. The <a href="../joint/grip/controller.py">compiler</a> embeds the chosen settings in the earlier program descended from a DeepSeek proposal. This stage made no model requests.</li>
+<li><strong>Test where a pickup works.</strong> The search kept six edits and the original. It ran all seven on the same 768 calibration layouts. It chose the best fixed pickup and fit both a one-condition and a two-condition rule. The search could choose different edits for different conditions.</li>
+<li><strong>Select once.</strong> We compared the four options on 512 new validation layouts. The two-condition rule won 497, gaining 10 and losing two against the timing controller. The <a href="../joint/grip/selection.json">choice</a> was committed at <code>df921f2</code> before the 2,048-layout test.</li>
+</ol>
+<h3 id="why-use-the-new-grip-only-sometimes">Why use the new grip only sometimes?</h3>
+<p>Using slot 19 everywhere actually lost 12 insertions on balance during calibration. The camera rule used it only where it had helped. The table comes from the same data used to choose the thresholds, so it explains the decision. Generalization has to be judged on separate layouts.</p>
+<table>
+<thead>
+<tr>
+<th>Calibration layouts grouped by first match</th>
+<th align="right">Starts</th>
+<th align="right">Original wins</th>
+<th align="right">Always slot 19</th>
+<th align="right">Two-condition rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Large peg</td>
+<td align="right">126</td>
+<td align="right">107</td>
+<td align="right">119</td>
+<td align="right">119</td>
+</tr>
+<tr>
+<td>Long reach only</td>
+<td align="right">6</td>
+<td align="right">3</td>
+<td align="right">5</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Neither</td>
+<td align="right">636</td>
+<td align="right">621</td>
+<td align="right">595</td>
+<td align="right">621</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>768</strong></td>
+<td align="right"><strong>731</strong></td>
+<td align="right"><strong>719</strong></td>
+<td align="right"><strong>745</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Only six calibration layouts triggered the reach condition alone. On validation, adding reach to volume contributed one net win. The best <strong>fixed</strong> candidate was the original controller. Slot 18 tied its 731 wins but used 14 more commands across successes. Fixed and original therefore have exactly the same code and share runs.</p>
+<p>The <a href="../joint/grip/registration.json">registration</a> fixes the panels and optimizer. We registered <a href="#joint/grip/ablation/PLAN.md">four pickup comparisons</a> during training after seeing some early screen results and before validating or testing any choice. These comparisons can explain the two-condition program even if its performance on the test is disappointing.</p>
 </template>
 <template data-page="joint/pace/README.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="can-the-robot-tell-when-it-is-ready-to-push">Can the robot tell when it is ready to push?</h1>

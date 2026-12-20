@@ -1297,6 +1297,35 @@ def field_check(folder, lock, training, assessment, raw=False, frames=None, sign
     return test
 
 
+def check_regions(data, recorded):
+    """Recount gains and losses by first match, including ties and the default."""
+    matrix = {r["slot"]: r["outcomes"] for r in data["calibration"]}
+    counts = {}
+    for i, x in enumerate(data["features"]):
+        chosen = next(
+            (
+                (["volume", "reach"][k], s)
+                for k, cut, s in data["rules"]["double"]["tests"]
+                if x[k] > cut
+            ),
+            ("unchanged", 0),
+        )
+        for slot, outcomes in matrix.items():
+            cells = counts.setdefault((*chosen, slot), [0, 0, 0, 0])
+            before, after = matrix[0][i] == "W", outcomes[i] == "W"
+            cells[0] += 1
+            cells[1] += after
+            cells[2] += after and not before
+            cells[3] += before and not after
+    require(len(recorded) == len(counts), "pickup region count")
+    for r in recorded:
+        key = (r["region"], r["chosen"], r["slot"])
+        require(
+            counts.pop(key, None) == [r["starts"], r["wins"], r["gains"], r["losses"]],
+            "pickup calibration region",
+        )
+
+
 def grip_check(raw, *, search_only=False, published=False):
     """Recount selection and compare both conditional programs to their branches."""
     folder = HERE / "grip"
@@ -1431,6 +1460,7 @@ def grip_check(raw, *, search_only=False, published=False):
     if published:
         exports = folder / "results"
         report = read((exports / "summary.json").read_bytes())
+        check_regions(data, report["regions"])
         fields = field_check(
             folder / "ablation", lock, training, assessment, raw, frames, signatures
         )

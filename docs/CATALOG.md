@@ -226,6 +226,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 
 - [Before the push](joint/README.md) · `joint/README.md`
 - [Finding the opening during pickup](joint/aperture/README.md) · `joint/aperture/README.md`
+- [When should the robot change its pickup?](joint/grip/README.md) · `joint/grip/README.md`
 - [Can the robot tell when it is ready to push?](joint/pace/README.md) · `joint/pace/README.md`
 - [Can the first camera view tell the robot which grip to use?](joint/route/README.md) · `joint/route/README.md`
 - [Can joint search discover a better grasp and approach?](joint/PLAN.md) · `joint/PLAN.md`
