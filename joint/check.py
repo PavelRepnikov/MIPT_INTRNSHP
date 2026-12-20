@@ -1193,7 +1193,7 @@ def grip_attempts(receipt, groups, attempts, extra=()):
     )
 
 
-def grip_check(raw, *, search_only=False):
+def grip_check(raw, *, search_only=False, published=False):
     """Recount selection and compare both conditional programs to their branches."""
     folder = HERE / "grip"
     lock = read((folder / "registration.json").read_bytes())
@@ -1324,6 +1324,23 @@ def grip_check(raw, *, search_only=False):
         paired([(outcomes[a], outcomes[b])], contrast)
     for k, row in outcomes.items():
         print(f"pickup · {k} · {row['wins']}/{len(test)}")
+    if published:
+        exports = folder / "results"
+        report = read((exports / "summary.json").read_bytes())
+        require(
+            report["registration"] == digest(lock)
+            and report["selection"] == digest(training)
+            and report["assessment"] == digest(assessment)
+            and report["comparisons"] == scores["comparisons"]
+            and report["preferred"] == preferred
+            and report["rules"] == rules
+            and report["validation"] == {k: r["wins"] for k, r in val.items()}
+            and report["test"] == {k: r["wins"] for k, r in outcomes.items()},
+            "published pickup results",
+        )
+        for k, r in {**outcomes, "preferred": outcomes[preferred]}.items():
+            path = exports / f"{k}.py.txt"
+            require("candidate:" + sha256(path.read_bytes()).hexdigest() == r["policy"], path)
 
 
 def main():
@@ -1399,7 +1416,7 @@ def main():
     if both:
         schedule_check(args.raw, frames, pickups)
     if args.grip:
-        grip_check(args.raw)
+        grip_check(args.raw, published=True)
 
 
 if __name__ == "__main__":

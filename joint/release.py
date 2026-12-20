@@ -17,6 +17,8 @@ from search import logs
 from . import design, view
 from .aperture import design as aperture
 from .aperture import once
+from .grip import design as grip
+from .grip import view as grip_view
 from .pace import design as pace
 from .policy import PROJECT, require
 from .route import design as route
@@ -34,7 +36,16 @@ def members(*, raw):
         Path("joint/videos/index.json"),
         *Viewer(index, (PROJECT / index).read_text(encoding="utf-8")).links,
     }
-    for study in (design, route, aperture, pace, once):
+    studies = [design, route, aperture, pace, once]
+    viewers = [index]
+    extra = Path("joint/grip/index.html")
+    if (PROJECT / extra).is_file():
+        studies.append(grip)
+        viewers.append(extra)
+        names.add(extra)
+        names.add(extra.parent / "grip.tex")
+        names.update(Viewer(extra, (PROJECT / extra).read_text(encoding="utf-8")).links)
+    for study in studies:
         names.add(study.LOCK.relative_to(PROJECT))
         names.update(Path(k) for k in logs.read(study.LOCK)["inputs"])
         names.update(p.relative_to(PROJECT) for p in study.RECEIPTS.values())
@@ -48,8 +59,13 @@ def members(*, raw):
                 for i, part in enumerate(packet["parts"], 1):
                     require(part["name"] == f"{stage}-{i:03}.tar.xz", "journal name")
                     names.add(folder / part["name"])
-    for clip in logs.read(PROJECT / "joint/videos/index.json")["videos"].values():
-        names.add(Path("joint/videos") / clip["file"])
+    for page in viewers:
+        manifest = page.parent / "videos/index.json"
+        names.add(manifest)
+        for clip in logs.read(PROJECT / manifest)["videos"].values():
+            path = manifest.parent / clip["file"]
+            require(path.parent == manifest.parent and path.suffix == ".mp4", "review movie")
+            names.add(path)
     tracked = set(
         subprocess.check_output(["git", "ls-files", "-z"], cwd=PROJECT).decode().split("\0")
     )
@@ -123,12 +139,18 @@ def main():
             "--route",
             "--aperture",
             "--pace",
+            *(["--grip"] if Path("joint/grip/index.html") in paths else []),
             *(["--raw"] if args.raw else []),
         ],
         cwd=PROJECT,
         check=True,
     )
     require(view.render(view.content(design.HERE)) == member(Path("joint/index.html")), "viewer")
+    if Path("joint/grip/index.html") in paths:
+        require(
+            grip_view.render(grip_view.content(grip.HERE)) == member(Path("joint/grip/index.html")),
+            "pickup viewer",
+        )
     write(args.out, paths)
     with args.out.open("rb") as f:
         print(hashlib.file_digest(f, "sha256").hexdigest(), args.out)

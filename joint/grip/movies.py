@@ -63,6 +63,7 @@ def describe(root, folder, env=None):
                     root / "assessment", seeds[i], data["policies"][k]["policy"]
                 )
                 clips[key] = movies.clip(folder, env, i + 1, k, result, display=publish.LABELS[k])
+                clips[key]["fps"] = result["simulator"]["control_hz"]
             names.append(clips[key]["file"])
         pairs.append(
             {

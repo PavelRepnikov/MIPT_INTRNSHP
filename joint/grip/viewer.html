@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+<title>Where to grip · Peg insertion</title>
+<style>
+:root{
+ --ink:#15363b;--green:#00695b;--bright:#159780;--orange:#b24c25;--mute:#52676c;
+ --paper:#f8f8f4;--line:#cbd6d3;--faint:#eaf1ed;--blue:#405f95;--amber:#f4b373;
+ --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.53 system-ui,-apple-system,sans-serif}
+html{scroll-padding-top:14px}
+main,header,footer{max-width:1180px;padding:0 36px;margin:auto}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{color:var(--orange)}
+nav,header, .row, .buttons, .key{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;padding-top:24px;padding-bottom:24px}
+header a{font-size:.92em;font-weight:620;text-decoration:none}
+nav{column-gap:20px;row-gap:5px}
+section{padding:42px 0;border-top:1px solid var(--line)}
+#overview{padding-top:36px;border-top:3px solid var(--ink)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(3rem,7.3vw,6.45rem);letter-spacing:-.05em}
+h2{font-size:clamp(2rem,4vw,3.35rem);letter-spacing:-.035em;margin:8px 0 16px}
+h3{font-size:1.09rem;line-height:1.3}
+p+p{margin-top:10px}
+p{max-width:77ch}
+small,.small,figcaption{font-size:.87rem;line-height:1.48;color:var(--mute)}
+.eyebrow{font:650 .78rem/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--green)}
+.hero{display:grid;grid-template-columns:1.3fr .7fr;align-items:center;gap:44px}
+.hero h1{margin:13px 0 22px}
+.intro{font-size:1.14rem;line-height:1.52;color:#2e494d;max-width:65ch}
+.score{border-left:1px solid var(--line);padding-left:34px}
+.score b{display:block;color:var(--green);font:500 clamp(3.2rem,6.4vw,5.25rem)/1.15 var(--serif);letter-spacing:-.05em}
+.score span{font-variant-numeric:tabular-nums}
+#headscore{font-weight:670;font-size:1.02rem}
+.banner{margin:30px 0 10px;padding:16px 21px;background:var(--faint);border-left:4px solid var(--green)}
+#limits{margin-top:12px}
+.row{justify-content:space-between}
+.spaced{margin:20px 0 16px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button,input,select{font:inherit;max-width:100%;accent-color:var(--green);color:inherit;min-height:40px}
+button,input:not([type=range]),select{background:white;border:1px solid #b2c2bf;border-radius:6px;padding:7px 12px}
+button,select{cursor:pointer}
+button{font-size:.89rem;font-weight:600;line-height:1.3}
+button:hover:enabled,select:hover{border-color:var(--green);background:#eff7f3}
+button[aria-pressed=true],button.strong{border-color:var(--green);background:var(--green);color:white}
+button[aria-pressed=true] .dot{background:white}
+button[aria-pressed=true]:hover:enabled,button.strong:hover:enabled{background:#11574d}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #bb662a;outline-offset:3px}
+label{font-size:.87rem;font-weight:650}
+input[type=number]{width:90px;font:1rem var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:0;cursor:pointer}
+.callout{border:1px solid var(--line);border-radius:11px;padding:20px;background:#fff;min-width:0}
+.split{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(312px,1fr);gap:22px;align-items:start}
+figure{margin:0;min-width:0}
+figcaption{margin-top:9px}
+svg{display:block;width:100%;max-width:100%}
+#map{touch-action:pan-y;cursor:crosshair}
+.chartText{font:13px system-ui;fill:var(--mute)}
+.key{margin:14px 0 10px;gap:7px}
+.key button{display:inline-flex;align-items:center;gap:7px;padding:7px 9px}
+.key button:nth-child(3) .dot{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}
+.key button:nth-child(4) .dot{border-radius:1px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--color);box-shadow:0 0 0 1px #fff}
+#caseTitle{font:500 1.65rem var(--serif);margin-bottom:6px}
+#peg{margin:12px auto 8px;max-width:430px}
+#caseNote{font-size:.94rem;min-height:3em}
+#caseJump{display:inline-block;margin-top:8px}
+#caseJump[hidden]{display:none}
+#eligibility{min-height:3.1em}
+#nearest{padding-top:9px}
+.compact{font-variant-numeric:tabular-nums;font-size:.89rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+th{font-size:.83rem;color:var(--mute);font-weight:600}
+th[scope=row]{font-weight:650;font-size:.93rem;color:var(--ink)}
+tr.selected{background:#e2eee8}
+tr.selected th{padding-left:8px}
+tr.selected td:last-child{padding-right:8px}
+#results{margin:12px 0}
+#results b{color:var(--green)}
+#results th span{display:block;font:600 .74rem var(--mono);color:var(--green)}
+#results td:first-child{width:30%}
+#results tbody tr:hover{background:#e2eee8}
+.meter{height:5px;background:#d6e0db;border-radius:3px;overflow:hidden;margin-top:4px;min-width:60px}
+.meter i{display:block;height:100%;background:var(--bright)}
+article .compact td,article .compact th,.tight td,.tight th{padding-top:8px;padding-bottom:8px}
+.numbers{font-family:var(--mono)}
+.positive{color:var(--green)}
+.negative{color:var(--orange)}
+.filmstrip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:17px 0 10px}
+.filmstrip figure{background:white;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.filmstrip video{display:block;background:var(--ink);width:100%;aspect-ratio:1/1;object-fit:contain}
+.filmstrip figcaption{padding:11px 13px 14px;margin:0}
+.filmstrip h3{padding:12px 13px;font-size:1rem}
+.filmstrip strong{color:var(--ink)}
+.track{display:grid;grid-template-columns:auto minmax(115px,1fr) auto;align-items:center;gap:14px}
+#clock{font-family:var(--mono);font-size:.9rem}
+#stepStats{margin:12px 0}
+#trace{margin-top:18px;padding:18px 22px}
+#traceTitle{margin-bottom:12px}
+#tilt{max-width:660px}
+#thresholds{margin-top:22px}
+#thresholds strong{color:var(--green)}
+#slots{margin-top:12px}
+#progress{cursor:pointer}
+#trialBox .row{margin-bottom:10px}
+#pairs{display:grid;gap:3px;grid-template-columns:repeat(20,minmax(0,1fr));margin:12px 0}
+#pairs i{height:11px;background:var(--line);border-radius:1px}
+#pairs i.win{background:var(--bright)}
+#pairs i.error{background:var(--orange)}
+#slots .active{color:var(--green);font-weight:bold}
+.links{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
+footer{padding-bottom:42px}
+footer .links{font-size:.91rem;margin:10px 0 20px}
+footer h3{border-top:1px solid var(--line);padding-top:18px}
+footer p{max-width:85ch}
+@media(min-width:1040px){
+ .filmstrip{max-width:950px;margin-left:auto;margin-right:auto}
+}
+@media(max-width:890px){
+ .hero{grid-template-columns:1.08fr .92fr;gap:25px}
+ .score{padding-left:20px}
+ .split{grid-template-columns:1fr}
+ #caseDetail{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ #caseNote{min-height:0}
+ .callout{padding:16px}
+}
+@media(max-width:640px){
+ main,header,footer{padding-left:18px;padding-right:18px}
+ header{gap:14px;padding-top:16px;padding-bottom:18px}
+ nav{column-gap:13px}
+ section,#overview{padding-top:26px;padding-bottom:28px}
+ .hero,#caseDetail{display:block}
+ .intro{font-size:1.04rem}
+ .score{border-left:0;padding:16px 0 0;margin-top:20px;border-top:1px solid var(--line)}
+ .score b{font-size:3.4rem}
+ .banner{margin-top:18px;padding:12px 14px}
+ #layoutTools,#mapControls{align-items:flex-start;flex-direction:column}
+ .filmstrip{gap:7px}
+ .filmstrip h3{font-size:.86rem;padding:8px 7px;min-height:3.8em}
+ .filmstrip figcaption{font-size:.78rem;padding:9px 7px}
+ .filmstrip figcaption strong, .filmstrip figcaption a{display:block}
+ .track{grid-template-columns:auto 1fr;gap:6px 12px}
+ #clock{grid-column:1/-1}
+ #trace{padding:13px 11px}
+ .chartText{font-size:15px}
+ td,th{font-size:.84rem;padding:10px 4px}
+ th[scope=row]{font-size:.85rem}
+ button{font-size:.84rem}
+ .key button{font-size:.8rem}
+ .wide{display:none}
+ #results{font-size:.88rem}
+ #results tbody th{max-width:8.2em}
+ #results td:nth-child(3){width:23%}
+ .buttons{gap:7px}
+ .spaced{margin:15px 0 12px}
+ #thresholds td{font-size:.81rem}
+ .tiny{font-size:.76rem}
+}
+@media(max-width:369px){
+ main,header,footer{padding-left:12px;padding-right:12px}
+ .callout{padding:11px}
+ #layoutTools input[type=number]{width:82px}
+ #results .meter{min-width:42px}
+ td,th,th[scope=row]{font-size:.79rem}
+ .key button{padding:6px}
+}
+</style>
+</head>
+<body>
+<header>
+ <a href="../index.html">← Before the push</a>
+ <nav aria-label="Pickup study"><a href="#layouts">Layouts</a><a href="#movies">Replays</a><a href="#search">Search</a><a href="#evidence">Data</a></nav>
+</header>
+<main>
+<section id="overview">
+ <div class="hero">
+  <div>
+   <div class="eyebrow">Peg insertion &nbsp;/&nbsp; Pickup study</div>
+   <h1>Where to grip</h1>
+   <p class="intro">A peg can tilt down as the robot carries it, even while both fingers hold it. Can the robot use its first camera view to choose where to grip and how to lift?</p>
+  </div>
+  <div class="score">
+   <div class="eyebrow" id="scoreLabel">Chosen on validation</div>
+   <b id="rate"></b>
+   <div id="headscore"></div>
+   <p class="small" id="comparison"></p>
+  </div>
+ </div>
+ <div class="banner" id="story"></div>
+ <table id="results">
+   <thead><tr><th scope="col">Program</th><th scope="col" class="wide">Validation</th><th scope="col">Test wins</th><th scope="col">Success</th><th scope="col">Net wins</th></tr></thead>
+   <tbody></tbody>
+ </table>
+ <p class="small" id="limits">All programs faced the same test layouts with 100 commands per attempt. Net wins compare each program with the timing winner. The timing winner is the program we started from. The earlier controller predates joint tuning. Each slot is a pickup the search tried, starting with the original pickup in slot 0.</p>
+</section>
+<section id="layouts">
+ <div class="eyebrow">01 &nbsp; / &nbsp; Independent test</div>
+ <h2>Which pickups changed?</h2>
+ <p>Each dot represents one start. The robot measures peg volume from the three dimensions. Reach is the horizontal distance from the base to the original grip point. The rules use these measurements before the fingers move.</p>
+ <div id="mapControls" class="row spaced">
+   <div class="toolbar"><label for="mode">Compare to timing winner</label><select id="mode"><option value="double">Two thresholds</option><option value="single">One threshold</option><option value="fixed">Best fixed pickup</option></select></div>
+   <div id="layoutTools" class="toolbar">
+    <div class="buttons"><button id="prev" type="button" aria-label="Previous matching layout">←</button><label for="layout">Layout</label><input id="layout" min="1" type="number" step="1"><button id="next" type="button" aria-label="Next matching layout">→</button></div>
+   </div>
+ </div>
+ <div id="eligibility"></div>
+ <div class="key" role="group" id="filters" aria-label="Filter by outcome"></div>
+ <div class="split">
+  <figure>
+   <svg id="map" role="img" aria-label="Insertion results by measured volume and reach"></svg>
+   <figcaption id="nearest">Select a point for its actual camera readings and outcomes. Use the arrows to step through the active filter. Each dashed line marks a threshold.</figcaption>
+  </figure>
+  <article class="callout" id="caseDetail" aria-live="polite">
+    <div>
+      <div class="eyebrow" id="caseTag"></div>
+      <h3 id="caseTitle"></h3>
+      <p id="caseNote"></p>
+      <svg id="peg" viewBox="0 0 340 142" role="img" aria-label="Measured peg and original and chosen grip points"></svg>
+    </div>
+    <div>
+      <table class="compact" id="caseTable"><thead><tr><th>At pickup</th><th>Original</th><th>Compared</th></tr></thead><tbody></tbody></table>
+      <p id="caseResult" class="small"></p>
+      <a id="caseJump" href="#movies" hidden>Watch this pair ↓</a>
+    </div>
+  </article>
+ </div>
+ <div id="thresholds"></div>
+ <p class="small" id="direct"></p>
+</section>
+<section id="movies">
+ <div class="eyebrow">02 &nbsp; / &nbsp; Same start, two attempts</div>
+ <h2>Follow the motion</h2>
+ <p>These are the first examples of each observed outcome in test order. Play both videos together or inspect the frames near lift, the final wrist check and the push.</p>
+ <div class="toolbar spaced"><label for="example">Example</label><select id="example"></select><a id="findCase" href="#layouts">Locate on map ↑</a></div>
+ <div class="filmstrip">
+  <figure><h3 id="labelA"></h3><video muted playsinline preload="auto" id="filmA"></video><figcaption id="statsA"></figcaption></figure>
+  <figure><h3 id="labelB"></h3><video muted playsinline preload="auto" id="filmB"></video><figcaption id="statsB"></figcaption></figure>
+ </div>
+ <div class="track"><button type="button" id="play" class="strong">Play both</button><input id="step" type="range" min="0" max="100" step="1" value="0" aria-label="Command"><span id="clock"></span></div>
+ <div class="toolbar" id="steppers">
+   <button id="back" type="button" aria-label="Previous frame">−1</button><button type="button" data-jump="0">Reset</button><button type="button" data-jump="45">Lift</button>
+   <button type="button" data-jump="73">Wrist check</button><button type="button" data-jump="81">Before push</button>
+   <button type="button" data-jump="100">End</button><button id="forward" type="button" aria-label="Next frame">+1</button>
+ </div>
+ <p id="stepStats" class="small">Distance remaining measures the tip's distance to the simulator's success region. Each video stops at its own last command. Open the MP4 links if playback is unavailable.</p>
+ <div class="callout" id="trace">
+  <h3 id="traceTitle">Did the peg tilt while the robot held it?</h3>
+  <div class="split">
+   <svg id="tilt" role="img" aria-label="Downward tilt of the held peg at five checkpoints"></svg>
+   <div><p id="reading"></p><p class="small">Measurements are taken just before the numbered commands. Positive tilt means the tip points down relative to the hand. Angles are omitted when the grasp check fails. The simulator supplies these measurements for diagnosis only.</p></div>
+  </div>
+ </div>
+</section>
+<section id="search">
+ <div class="eyebrow">03 &nbsp; / &nbsp; Finding the grips</div>
+ <h2>How did the search choose?</h2>
+ <p id="searchLead"></p>
+ <div class="toolbar spaced"><label for="trial">Screening slot</label><select id="trial"></select><button id="ancestor" type="button">View parent</button></div>
+ <div class="split">
+  <figure>
+   <svg id="progress" role="img" aria-label="Screening insertions and best score so far by simulation assignments"></svg>
+   <figcaption>Each dot is one pickup. The green line tracks the best result so far. The initial runs used to find the matched pairs count toward the horizontal axis. Select a dot to inspect its grip.</figcaption>
+  </figure>
+  <article class="callout" id="trialBox" aria-live="polite">
+    <div class="row"><h3 id="trialName"></h3><div id="retained" class="eyebrow"></div></div>
+    <p id="trialInfo"></p>
+    <div id="pairs" aria-label="Individual matched outcomes"></div>
+    <p class="small" id="pairInfo"></p>
+    <table class="compact" id="trialParams"><tbody></tbody></table>
+  </article>
+ </div>
+ <h3 class="spaced">Which pickups went to calibration?</h3>
+ <p class="small">The search kept the two best overall grips, one for large pegs, one for long reaches, and two that covered remaining misses. It tested these six alternatives and the original pickup on the same fresh layouts. Only the validation results determined which rule to deploy.</p>
+ <table id="slots"><thead><tr><th>Slot</th><th>Rear offset</th><th class="wide">Height</th><th>Screen</th><th>Calibration</th></tr></thead><tbody></tbody></table>
+ <p class="small spaced" id="cost"></p>
+</section>
+</main>
+<footer id="evidence">
+ <h3>Read the study</h3>
+ <div class="links"><a href="README.md">Findings</a><a href="PLAN.md">Registered plan</a><a href="grip.pdf">Paper</a><a href="../REPRODUCTION.md">Reproduce</a><a href="../index.html">Earlier experiments</a></div>
+ <h3>Check the recordings</h3>
+ <div class="links"><a href="results/trials.csv">All pickup settings</a><a href="results/training.csv">Search layouts</a><a href="results/validation.csv">Validation</a><a href="results/test.csv">Test pairs</a><a href="results/branches.csv">Branches</a><a href="carry.csv">Grip checkpoints</a><a href="results/cost.csv">Costs</a><a href="results/summary.json">Summary</a></div>
+ <h3>Download the programs</h3>
+ <div class="links"><a href="results/preferred.py.txt">Validation choice</a><a href="results/prior.py.txt">Earlier controller</a><a href="results/parent.py.txt">Timing winner</a><a href="results/fixed.py.txt">Best fixed pickup</a><a href="results/single.py.txt">One threshold</a><a href="results/double.py.txt">Two thresholds</a></div>
+ <p class="small">One numerical search in ManiSkill 3 · PegInsertionSide-v1 · Offline edition. The program files are Python source for the isolated evaluator.</p>
+</footer>
+<script type="application/json" id="source">__PICKUP_DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,text)=>{$(id).textContent=text};
+const fmt=v=>v.toLocaleString("en-US");
+const signed=(v,d=0)=>((v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d));
+const data=JSON.parse($("source").textContent), report=data.summary, layouts=data.layouts;
+const n=layouts.length, pct=(wins,total=n)=>(100*wins/total).toFixed(1)+"%";
+const limit=(v,min,max)=>Math.min(max,Math.max(min,Math.round(Number(v)||0)));
+const url=new URL(location.href), query=url.searchParams;
+const params=obj=>{
+  for(const [k,v] of Object.entries(obj)) query.set(k,v);
+  url.hash=location.hash;
+  try {history.replaceState(null,"",url.href)} catch {}
+};
+const selected=report.preferred, count=report.test[selected], ref=report.test.parent;
+const delta=report.comparisons[selected+"/parent"];
+const labels=data.labels, rules=report.rules, trials=data.history;
+const name={volume:"Volume",reach:"Reach",unchanged:"Original grip",fixed:"Fixed pickup",single:"One threshold",double:"Two thresholds"};
+const fNames=["volume","reach"], units=["cm³","mm"];
+const contrast=(value)=>signed(value*100,1);
+const gain=delta.gains, loss=delta.losses;
+const starts=Object.values(data.validation)[0];
+show("scoreLabel","Validation choice · "+labels[selected]);
+show("rate",pct(count));
+show("headscore",fmt(count)+" of "+fmt(n)+" insertions");
+show("comparison",fmt(gain)+" gains and "+fmt(loss)+" losses against the timing winner on the same starts.");
+show("story",selected==="parent"?
+ "The timing winner kept its place on validation. The test table shows how each alternative fared.":
+ (selected==="fixed"?"The fixed program":"The rule with "+labels[selected].toLowerCase())+" completed "+fmt(count)+" insertions on the new layouts. The timing winner completed "+fmt(ref)+". The paired difference was "+contrast(delta.delta/n)+" percentage points, with a 95% bootstrap interval of "+contrast(delta.interval[0])+" to "+contrast(delta.interval[1])+".");
+function row(table,cols,highlight=false) {
+ const el=$(table).tBodies[0].insertRow();
+ if(highlight) el.className="selected";
+ cols.forEach((v,i)=>{
+  const cell=document.createElement(i?"td":"th");
+  if(i===0)cell.scope="row";
+  if(v instanceof Node)cell.appendChild(v);else cell.textContent=v;
+  el.append(cell);
+ });
+ return el;
+}
+for(const k of ["prior","parent","fixed","single","double"]){
+ const wins=report.test[k], net=wins-ref;
+ const item=row("results",[labels[k],k==="prior"?"—":report.validation[k]+" / "+starts,fmt(wins),pct(wins),k==="parent"?"—":signed(net)],selected===k);
+ item.cells[1].className="wide";
+ item.cells[4].className=net>0?"positive":net<0?"negative":"";
+ item.cells[3].insertAdjacentHTML("beforeend",'<div class="meter"><i style="width:'+pct(wins)+'"></i></div>');
+ if(selected===k)item.cells[0].insertAdjacentHTML("beforeend","<span>Chosen</span>");
+}
+const SVG_NS="http://www.w3.org/2000/svg";
+function svg(what,attrs={},text){
+ const el=document.createElementNS(SVG_NS,what);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ if(text!==undefined) el.textContent=text;
+ return el;
+}
+function line(parent,x1,y1,x2,y2,stroke,w=1,dash=null){
+ let obj={x1,y1,x2,y2,stroke,"stroke-width":w};
+ if(dash)obj["stroke-dasharray"]=dash;
+ parent.append(svg("line",obj));
+}
+function textAt(parent,x,y,text,anchor="middle",color="#52676c",size=13){
+ parent.append(svg("text",{x,y,"text-anchor":anchor,fill:color,"font-size":size},text))
+}
+const green="#00695b",rust="#b24c25",blue="#405f95",ink="#15363b";
+const axes=el=>{
+ const narrow=el.clientWidth<460;
+ const w=narrow?390:645, h=narrow?345:397;
+ el.setAttribute("viewBox",`0 0 ${w} ${h}`);
+ el.replaceChildren();
+ return {w,h,L:53,R:w-19,T:35,B:h-51,size:narrow?15:13};
+};
+function pointAt(el,event){
+ const p=el.createSVGPoint();
+ p.x=event.clientX;p.y=event.clientY;
+ return p.matrixTransform(el.getScreenCTM().inverse());
+}
+const route=(k,x)=>{
+ const r=rules[k];
+ for(const [j,t,id] of r.tests)if(x[j]>t)return [fNames[j],id];
+ return [k==="fixed"?"fixed":"unchanged",r.default];
+};
+const keys=["All","Gain","Loss","Both miss","Both win"],colors=[ink,green,rust,blue,"#9eb1ac"];
+const won=(r,k)=>r.stage[k]==="success";
+const outcome=(i,k)=>won(layouts[i],"parent")?(won(layouts[i],k)?4:2):(won(layouts[i],k)?1:3);
+let mode=["fixed","single","double"].includes(query.get("mode"))?query.get("mode"):(selected==="parent"?"double":selected);
+let filter=0, focus=0, matches=[], dots=[];
+const locations=layouts.map((_,i)=>i);
+const matching=(key)=>key===0?locations:locations.filter(i=>outcome(i,mode)===key);
+function refreshed(){
+ const choices=rules[mode].tests, used=report.branches.filter(b=>b.rule===mode);
+ const description=choices.map(([j,t,id],p)=>(p?"Otherwise, if ":"If ")+fNames[j]+" exceeds "+t+" "+units[j]+", use slot "+id+".");
+ show("eligibility",mode==="fixed"?
+  "Use slot "+rules.fixed.default+" on every layout. Slot 0 is the original grip.":
+  description.join(" ")+" Keep the original pickup on the remaining layouts. A measurement exactly on a cutoff skips that condition.");
+ const target=$("thresholds");
+ target.replaceChildren();
+ if(used.length){
+  const grid=document.createElement("table");
+  grid.className="tight compact";
+  grid.innerHTML="<thead><tr><th>First match</th><th>Slot</th><th>Starts</th><th>Wins</th><th>Gains</th><th>Losses</th></tr></thead><tbody></tbody>";
+  const order=[...choices.map(([j])=>fNames[j]),"unchanged"];
+  for (const kind of order){
+   const b=used.find(row=>row.measurement===kind);
+   if(!b)continue;
+   const tr=grid.tBodies[0].insertRow();
+   for(const v of [name[kind],b.slot,fmt(b.starts),fmt(b.wins),b.gains,b.losses])tr.insertCell().textContent=v;
+  }
+  target.append(grid);
+  const same=used.reduce((a,b)=>a+b.matched,0);
+  show("direct",fmt(same)+" of "+fmt(n)+" action sequences and physical states matched a separate execution of the chosen branch. Each layout contributes once, in decision order.");
+ }else show("direct","The fixed program comes from the same seven calibration choices as the rules.");
+ $("filters").replaceChildren();
+ matches=matching(filter);
+ if(!matches.length){filter=0;matches=locations}
+ keys.forEach((key,i)=>{
+  const button=document.createElement("button"), total=matching(i).length;
+  button.type="button";button.disabled=!total;
+  button.setAttribute("aria-pressed",i===filter);
+  if(i>0){
+   const dot=document.createElement("i");dot.className="dot";
+   dot.style.setProperty("--color",colors[i]);button.append(dot);
+  }
+  button.append(document.createTextNode(key+" "+fmt(total)));
+  button.addEventListener("click",()=>{filter=i;refreshed();inspect(matches[0])});
+  $("filters").append(button);
+ });
+ drawMap();
+}
+function drawMap(){
+ const el=$("map"),a=axes(el);
+ const {L,R,T,B,w,h,size}=a;
+ const upper=j=>Math.max(...layouts.map(r=>r.x[j]));
+ const lower=j=>Math.min(...layouts.map(r=>r.x[j]));
+ const loV=Math.floor(lower(0)/50)*50,hiV=Math.ceil(upper(0)/50)*50;
+ const loR=Math.floor(lower(1)/50)*50,hiR=Math.ceil(upper(1)/50)*50;
+ const px=v=>L+(R-L)*(v-loV)/(hiV-loV||1);
+ const py=r=>B-(B-T)*(r-loR)/(hiR-loR||1);
+ el.append(svg("rect",{x:L,y:T,width:R-L,height:B-T,fill:"#fff"}));
+ const bg=["#fff2e4","#eaf1f8"];
+ for(const [j,t] of rules[mode].tests.slice().reverse()){
+  el.append(svg("rect",{x:j?L:px(t),y:T,width:j?R-L:R-px(t),height:j?py(t)-T:B-T,fill:bg[j]}));
+ }
+ for(let v=Math.ceil(loV/100)*100;v<=hiV;v+=100){
+  line(el,px(v),T,px(v),B,"#dbe1de");textAt(el,px(v),B+20,v,"middle","#52676c",size);
+ }
+ for(let r=Math.ceil(loR/100)*100;r<=hiR;r+=100){
+  line(el,L,py(r),R,py(r),"#dbe1de");textAt(el,L-8,py(r)+5,r,"end","#52676c",size);
+ }
+ textAt(el,L,18,"Reach (mm)","start",ink,size);
+ textAt(el,(L+R)/2,h-5,"Estimated peg volume (cm³)","middle",ink,size);
+ for(const [j,t] of rules[mode].tests){
+  if(j===0)line(el,px(t),T,px(t),B,rust,1.3,"5 3");
+  else line(el,L,py(t),R,py(t),blue,1.3,"5 3");
+ }
+ dots=layouts.map(({x})=>[px(x[0]),py(x[1])]);
+ for(const k of [4,3,1,2]){
+  const group=svg("g",{opacity:filter!==0&&filter!==k ? .09 : 1});
+  for (const i of matching(k)){
+   const [x,y]=dots[i];let dot;
+   if(k===2||k===3){
+    dot=svg("path",{d:k===2?`M${x} ${y-4.9}l4.8 8.6h-9.6z`:`M${x-3.1} ${y-3.1}h6.2v6.2h-6.2z`,fill:colors[k],stroke:"#fff","stroke-width":.6});
+   }else dot=svg("circle",{cx:x,cy:y,r:k===4?1.95:4.15,fill:colors[k],"fill-opacity":k===4 ? .57 : 1,stroke:k===4?"none":"#fff","stroke-width":.6});
+   group.append(dot);
+  }
+  el.append(group);
+ }
+ highlight();
+}
+function highlight(){
+ const el=$("map"),[x,y]=dots[focus];
+ el.querySelectorAll(".current").forEach(dot=>dot.remove());
+ for(const [r,stroke,width] of [[8,"#fff",4],[8,ink,1.9]]){
+  el.append(svg("circle",{cx:x,cy:y,r,fill:"none",stroke,"stroke-width":width,class:"current"}));
+ }
+}
+function sketch(r,t){
+ const g=$("peg");g.replaceChildren();
+ if(!r.length){textAt(g,170,72,"No measured peg");return}
+ const scale=1.18,m=170,half=scale*r.length/2,ht=scale*r.width;
+ const px=d=>m-Math.min(d,r.length*.4)*scale;
+ const orig=px(58),chosen=px(t.rear_mm);
+ const top=70-ht/2,bottom=70+ht/2;
+ g.append(svg("rect",{x:m-half,y:top,width:half*2,height:ht,rx:2,fill:"#e9edea",stroke:"#7f9290"}));
+ g.append(svg("rect",{x:m,y:top,width:half,height:ht,fill:"#ec9e52",rx:1}));
+ line(g,m,top-5,m,bottom+5,"#5d614d",1.3,"3 2");
+ line(g,orig,top-16,orig,bottom,blue,2,"4 2");
+ line(g,chosen,top,chosen,bottom+17,green,3);
+ g.append(svg("circle",{cx:chosen,cy:70-(t.height10/10)*scale,r:5,fill:green,stroke:"#fff","stroke-width":1.8}));
+ textAt(g,orig,top-23,"Original","middle",blue,14);
+ textAt(g,chosen,bottom+32,"Slot "+t.slot,"middle",green,14);
+ textAt(g,m+half*.5,75,"Tip →","middle",ink,14);
+}
+function makeTable(id,entries){
+ $(id).tBodies[0].replaceChildren();entries.forEach(cols=>row(id,cols));
+}
+function inspect(i,update=true){
+ focus=matches.includes(i)?i:matches[0];
+ const r=layouts[focus],[branch,slot]=route(mode,r.x), t=trials[slot], p=trials[0];
+ $("layout").value=focus+1;
+ $("prev").disabled=$("next").disabled=matches.length<=1;
+ const key=outcome(focus,mode);
+ show("caseTag",keys[key]+" · Layout "+(focus+1));
+ $("caseTag").style.color=key===4?ink:colors[key];
+ show("caseTitle",fmt(r.x[0])+" cm³ · "+fmt(r.x[1])+" mm reach");
+ show("caseNote",(slot===0?"Keep the original grip.":name[branch]+" selects slot "+slot+".")+" "+(r.length?"The measured peg is "+r.length.toFixed(1)+" mm long and "+r.width.toFixed(1)+" mm wide.":""));
+ sketch(r,t);
+ makeTable("caseTable",[
+  ["Rear offset",p.rear_mm+" mm",t.rear_mm+" mm"],
+  ["Pinch height",signed(p.height10/10,1)+" mm",signed(t.height10/10,1)+" mm"],
+  ["Lift",p.rise_mm+" mm",t.rise_mm+" mm"],
+  ["Ramp steps",p.ramp,t.ramp],
+  ["Outcome",won(r,"parent")?"Win":"Miss",won(r,mode)?"Win":"Miss"],
+  ["Commands",r.steps.parent,r.steps[mode]]
+ ]);
+ show("caseResult",labels[mode]+" · "+data.status[r.stage[mode]]+". Reset seed "+r.seed+".");
+ const movie=data.videos.pairs.findIndex(p=>p.layout===(focus+1)&&p.program===mode);
+ $("caseJump").hidden=movie<0;$("caseJump").onclick=()=>loadMovie(movie);
+ if(update)params({layout:focus+1,mode});
+ highlight();
+}
+$("map").addEventListener("click",event=>{
+ const p=pointAt($("map"),event);
+ const dist=i=>(dots[i][0]-p.x)**2+(dots[i][1]-p.y)**2;
+ inspect(matches.reduce((i,j)=>dist(i)<dist(j)?i:j));
+});
+function go(step=1){inspect(matches[(matches.indexOf(focus)+step+matches.length)%matches.length])}
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+$("layout").max=n;$("layout").onchange=()=>{
+ const i=limit($("layout").value,1,n)-1;
+ if(!matches.includes(i)){filter=0;refreshed()}
+ inspect(i);
+};
+$("mode").value=mode;
+$("mode").onchange=()=>{mode=$("mode").value;filter=0;refreshed();inspect(focus)};
+refreshed();
+inspect(query.has("layout")?limit(query.get("layout"),1,n)-1:(matching(1)[0]??matching(2)[0]??0),false);
+let scene,clips=[],step=0,last=0,frame=0;
+function stop(){
+ if(frame)cancelAnimationFrame(frame);
+ frame=0;show("play","Play both");
+}
+function seek(i){
+ const player=$(i===0?"filmA":"filmB");
+ if(player.readyState<1)return;
+ const clip=clips[i];
+ const desired=(Math.min(step,clip.steps)+.06)/clip.fps;
+ if(Math.abs(desired-player.currentTime)>.009)player.currentTime=desired;
+}
+function drawTilt(){
+ const group=scene?.program==="double"?data.readings[scene.layout]:null;
+ $("trace").hidden=!group;
+ if(!group)return;
+ const el=$("tilt"),{w,h,L,R,T,B,size}=axes(el);
+ const xs=i=>L+(R-L)*i/(data.before.length-1);
+ const which=["parent","double"];
+ const vals=which.flatMap(k=>group[k].filter(q=>q&&q[0]).map(q=>q[1]));
+ const max=Math.ceil(Math.max(10,...vals)/5)*5,min=Math.floor(Math.min(0,...vals)/5)*5;
+ const py=q=>B-(B-T)*(q-min)/(max-min);
+ textAt(el,L,18,"Downward tilt (°)","start",ink,size);
+ for(let a=min;a<=max;a+=Math.max(5,Math.ceil((max-min)/30)*5)){
+   line(el,L,py(a),R,py(a),"#dbe1de");textAt(el,L-8,py(a)+4,a,"end",ink,size);
+ }
+ for(let i=0;i<data.before.length;i++)textAt(el,xs(i),B+20,data.before[i],"middle",ink,size);
+ textAt(el,(L+R)/2,h-5,"Before command","middle",ink,size);
+ which.forEach((key,j)=>{
+   const c=[blue,green][j];
+   let prev=null;
+   group[key].forEach((q,i)=>{
+    if(!q||!q[0]){prev=null;return}
+    const x=xs(i),y=py(q[1]);
+    if(prev)line(el,prev[0],prev[1],x,y,c,2.4);
+    el.append(svg("circle",{cx:x,cy:y,r:j?4:6,fill:q[2]?c:"white",stroke:c,"stroke-width":2}));
+    prev=[x,y];
+   });
+ });
+ const reading=q=>!q?"No reading":(!q[0]?"No grasp":q[1].toFixed(1)+"°, "+(q[2]?"fit accepted":"fit rejected"));
+ $("reading").innerHTML=`Before command 74<br><b style="color:${blue}">Timing winner</b> · ${reading(group.parent[3])}<br><b style="color:${green}">Two thresholds</b> · ${reading(group.double[3])}<br><br>Empty circles show rejected wrist fits.${!vals.length?" Neither program held the peg at a checkpoint.":""}`;
+}
+function drawStep(t,update=true){
+ step=limit(t,0,last);
+ $("step").value=step;
+ for(let i=0;i<2;i++){
+  const clip=clips[i],n=Math.min(step,clip.steps);
+  const gap=n?clip.gap_mm[n-1].toFixed(1)+" mm left":"Initial frame";
+  const progress=n===clip.steps?(clip.outcome==="success"?"Inserted":"Missed"):n>=clip.milestones.entered?"Entered":n>=clip.milestones.lifted?"Lifted":n>=clip.milestones.grasped?"Grasped":"Before grasp";
+  const info=i?"statsB":"statsA";
+  if(!$(info).firstChild){
+   const title=document.createElement("strong"),measure=document.createElement("span"),link=document.createElement("a");
+   link.href="videos/"+clip.file;link.textContent="Open MP4";link.target="_blank";link.rel="noopener";
+   $(info).append(title,document.createTextNode(" "),measure,document.createTextNode(" "),link);
+  }
+  $(info).querySelector("strong").textContent=progress+" · "+n+"/"+clip.steps;
+  $(info).querySelector("span").textContent=gap;
+  seek(i);
+ }
+ show("clock","Command "+step+" / "+last+" · "+(step/clips[0].fps).toFixed(2)+" s");
+ $("back").disabled=step===0;$("forward").disabled=step===last;
+ if(update)params({step});
+}
+function loadMovie(i,t=0,update=true){
+ stop();scene=data.videos.pairs[i];
+ $("example").value=i;
+ clips=[scene.left,scene.right].map(f=>data.videos.videos[f]);
+ last=Math.max(...clips.map(c=>c.steps));
+ $("step").max=last;
+ for(let j=0;j<2;j++){
+  const suffix=j?"B":"A",el=$("film"+suffix);
+  show("label"+suffix,clips[j].label+" · "+(clips[j].outcome==="success"?"Win":"Miss"));
+  $("stats"+suffix).replaceChildren();
+  el.onloadedmetadata=()=>seek(j);
+  el.src="videos/"+clips[j].file;
+ }
+ $("findCase").onclick=()=>{
+   mode=scene.program;$("mode").value=mode;filter=0;refreshed();inspect(scene.layout-1);
+ };
+ drawTilt();drawStep(t,false);
+ if(update)params({movie:i+1,step});
+}
+data.videos.pairs.forEach((p,i)=>{
+ $("example").add(new Option(p.kind+" · "+name[p.branch]+" · Layout "+p.layout,i));
+});
+$("example").onchange=()=>loadMovie(Number($("example").value));
+$("step").oninput=()=>{stop();drawStep($("step").value)};
+$("back").onclick=()=>{stop();drawStep(step-1)};
+$("forward").onclick=()=>{stop();drawStep(step+1)};
+document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{stop();drawStep(b.dataset.jump)});
+$("play").onclick=()=>{
+ if(frame){stop();params({step});return}
+ if(step===last)drawStep(0,false);
+ show("play","Pause");
+ let since=performance.now();
+ function tick(now){
+   if(now-since>=1000/clips[0].fps){
+    if(clips.every((c,j)=>{const v=$(j?"filmB":"filmA");return v.error||(!v.seeking&&v.readyState>=2)})){
+     drawStep(step+1,false);since=now;
+    }
+    if(step===last){stop();params({step});return}
+   }
+   frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+if(data.videos.pairs.length){
+ loadMovie(limit(query.get("movie"),1,data.videos.pairs.length)-1,Number(query.get("step")),false);
+}else $("movies").hidden=true;
+const cases=trials[0].outcomes.length;
+show("searchLead",`The timing winner solved ${data.census.wins} of ${fmt(data.census.starts)} fresh starts. The search paired ${cases/2} misses with similar wins, then tested ${trials.length-1} new grips on those ${cases} starts. The search varied the contact point, lift height and how quickly to lift. These scores describe a deliberately difficult sample.`);
+let trial=limit(query.get("slot"),0,trials.length-1),slotPoints=[];
+trials.forEach(r=>$("trial").add(new Option("Slot "+r.slot+" · "+r.wins+" / "+cases,r.slot)));
+function curve(){
+ const el=$("progress"),{w,h,L,R,T,B,size}=axes(el);
+ const px=i=>L+(R-L)*i/(trials.length-1);
+ const py=v=>B-(B-T)*v/cases;
+ slotPoints=trials.map((r,i)=>px(i));
+ for(let v=0;v<=cases;v+=cases/4){
+  textAt(el,L-8,py(v)+4,Number(v.toFixed(1)),"end",ink,size);
+  line(el,L,py(v),R,py(v),"#cdd7d6");
+ }
+ textAt(el,L,18,"Screening wins","start",ink,size);
+ for(const i of [0,13,26,trials.length-1])textAt(el,px(i),B+21,fmt(trials[i].assigned),"middle",ink,size);
+ textAt(el,(L+R)/2,h-4,"Simulator assignments","middle",ink,size);
+ el.append(svg("path",{d:trials.map((r,i)=>(i?"H"+px(i)+" V":"M"+px(0)+" ")+py(r.best)).join(" "),stroke:green,"stroke-width":2.2,fill:"none"}));
+ for(const r of trials)el.append(svg("circle",{cx:px(r.slot),cy:py(r.wins),r:r.retained?5.4:3.7,fill:r.retained?green:"#91a6a4",stroke:"#fff","stroke-width":.8}));
+ el.append(svg("circle",{cx:px(trial),cy:py(trials[trial].wins),r:8.7,fill:"none",stroke:rust,"stroke-width":2.4}));
+}
+function displayTrial(slot,update=true){
+ trial=slot;const t=trials[trial];
+ $("trial").value=trial;
+ const edit=t.ancestor!==null;
+ show("trialName","Slot "+trial+" · "+t.wins+"/"+cases);
+ show("retained",t.retained?"Retained":"Screened");
+ $("ancestor").disabled=!edit;
+ show("ancestor",edit?"Go to slot "+t.ancestor:"No parent");
+ $("ancestor").onclick=()=>{if(edit)displayTrial(t.ancestor)};
+ const source=edit?"Mutation of slot "+t.ancestor+(t.focus==="all"?" using the overall score.":" using the upper quarter by "+t.focus+"."):trial===0?"Original pickup.":"Independent draw.";
+ show("trialInfo",source+" "+t.gains+" gains and "+t.losses+" losses against slot 0.");
+ $("pairs").replaceChildren();
+ [...t.outcomes].forEach(x=>{const box=document.createElement("i");box.className=x==="W"?"win":x==="E"?"error":"";$("pairs").append(box)});
+ show("pairInfo","Each adjacent pair starts with an original miss followed by a matched win. Green denotes an insertion. Gray denotes a miss.");
+ makeTable("trialParams",[["Behind the center",t.rear_mm+" mm"],["Height from center",signed(t.height10/10,1)+" mm"],["Lift height",t.rise_mm+" mm"],["Commands to full lift",t.ramp]]);
+ document.querySelectorAll("#slots tr[data-slot]").forEach(tr=>tr.classList.toggle("selected",+tr.dataset.slot===trial));
+ curve();
+ if(update)params({slot:trial});
+}
+data.calibration.forEach(([slot,wins,total])=>{
+ const t=trials[slot],b=document.createElement("button");
+ b.textContent=slot;b.type="button";b.setAttribute("aria-label","Inspect slot "+slot);
+ b.onclick=()=>{displayTrial(slot);$("trial").scrollIntoView({block:"center"})};
+ const tr=row("slots",[b,t.rear_mm+" mm",signed(t.height10/10,1)+" mm",t.wins+"/"+cases,wins+"/"+total]);
+ tr.cells[2].className="wide";tr.dataset.slot=slot;
+});
+$("trial").onchange=()=>displayTrial(Number($("trial").value));
+$("progress").addEventListener("click",event=>{
+ const p=pointAt($("progress"),event);
+ const dist=i=>Math.abs(p.x-slotPoints[i]);
+ displayTrial(trials.reduce((a,b)=>dist(a.slot)<dist(b.slot)?a:b).slot);
+});
+displayTrial(trial,false);
+const costSum=k=>report.cost.reduce((a,r)=>a+r[k],0);
+show("cost",fmt(costSum("assigned"))+" assignments · "+fmt(costSum("executions"))+" unique simulations · "+fmt(costSum("commands"))+" commands · "+(costSum("lower_bound")?"at least ":"")+(costSum("active_s")/60).toFixed(1)+" minutes of active collection · "+costSum("policy_faults")+" program faults · No new model requests.");
+let debounce;
+window.addEventListener("resize",()=>{
+ clearTimeout(debounce);
+ debounce=setTimeout(()=>{drawMap();drawTilt();curve()},100);
+});
+if(location.hash){requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())}
+</script>
+</body>
+</html>

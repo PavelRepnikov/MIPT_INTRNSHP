@@ -1,8 +1,19 @@
 """Guard the reporting path independently of which pickup wins."""
 
+import json
+
 import pytest
 
-from joint.grip import carry, movies, publish
+from joint.grip import carry, movies, publish, view
+
+
+def test_offline_layout_payload_is_inert_and_embeds_exact_readings():
+    item = {"readings": [0.0, 2.4, -3.0], "title": "</script><script>alert('x')</script>"}
+    page = view.render(item).decode()
+    payload = page.split('id="source">', 1)[1].split("</script>", 1)[0]
+    assert json.loads(payload) == item
+    assert page.count("<script>") == 1 and view.MARK not in page
+    assert "fetch(" not in page
 
 
 def test_slot_history_charges_census_once_and_reports_all_losses():

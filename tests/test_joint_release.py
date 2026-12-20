@@ -107,6 +107,35 @@ def test_review_includes_dynamic_clips_and_only_declared_journal_parts(tmp_path,
     assert all("evidence" not in p.parts for p in small)
     assert not any("unused" in p.name for p in large)
     assert small < large and len(large) == len(small) + 10
+    pickup = tmp_path / "joint/grip"
+    (pickup / "videos").mkdir(parents=True)
+    (pickup / "index.html").write_text(
+        '<a href="grip.pdf">Paper</a><a href="results/test.csv">Pairs</a>'
+    )
+    logs.write(pickup / "videos/index.json", {"videos": {"a": {"file": "comparison.mp4"}}})
+    logs.write(pickup / "registration.json", {"inputs": {}})
+    monkeypatch.setattr(
+        release,
+        "grip",
+        SimpleNamespace(
+            HERE=pickup,
+            LOCK=pickup / "registration.json",
+            RECEIPTS={},
+            STAGES=[],
+        ),
+    )
+    required = {
+        "index.html",
+        "registration.json",
+        "grip.pdf",
+        "grip.tex",
+        "videos/index.json",
+        "videos/comparison.mp4",
+        "results/test.csv",
+    }
+    new_paths = {Path("joint/grip") / p for p in required}
+    names.update(str(p) for p in new_paths)
+    assert set(release.members(raw=False)) == small | new_paths
     names.remove("joint/route/evidence/search-001.tar.xz")
     with pytest.raises(ValueError, match="published review files"):
         release.members(raw=True)

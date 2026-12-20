@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 from statistics import median
 
-from evaluator import sandbox
+from evaluator import protocol, robot, sandbox
 from report.diagnostics import _csv
 from search import logs
 
@@ -21,8 +21,8 @@ LABELS = {
     "prior": "Earlier controller",
     "parent": "Timing winner",
     "fixed": "Best fixed pickup",
-    "single": "One test",
-    "double": "Two tests",
+    "single": "One threshold",
+    "double": "Two thresholds",
 }
 
 
@@ -82,6 +82,12 @@ def test_rows(folder, plan, choice, data):
     for i, (seed, x) in enumerate(zip(plan["assessment"], data["features"], strict=True)):
         pairs = {k: diagnose.trajectory(folder, seed, row["policy"]) for k, row in policies.items()}
         row = {"layout": i + 1, "seed": seed, "volume_cm3": x[0], "reach_mm": x[1]}
+        start = (folder / "starts" / f"{seed}.bin").read_bytes()
+        lm = robot.landmarks(protocol.decode(start[96:], False), "peg")
+        observed = [0, 0] if lm is None else list(controller.dimensions(lm["pose"], lm["half"]))
+        require(x == observed, "published initial measurements")
+        for j, field in enumerate(("length_mm", "width_mm")):
+            row[field] = None if lm is None else round(float(lm["half"][j]) * 2000, 3)
         for k, r in pairs.items():
             ep = r["episode"]
             result = policies[k]["outcomes"][i]
