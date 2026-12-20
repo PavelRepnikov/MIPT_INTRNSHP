@@ -588,6 +588,10 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       </div>
     </article>
   </div>
+  <h3 class="title">What still failed?</h3>
+  <p id="stillMissing"></p>
+  <div id="missVideos" class="toolbar" aria-label="First shared failure of each kind"></div>
+  <p class="small">Counts cover all misses by the learned controller. Each link shows the first example of that kind where both the parent and the learned rule missed. These labels describe where progress stopped. They use simulator measurements that the robot cannot see.</p>
   <p class="small" id="paceLinks"><a href="pace/README.md">Findings</a> · <a href="pace/PLAN.md">Plan</a> · <a href="pace/results/trials.csv">Search</a> · <a href="pace/results/test.csv">Layout pairs</a> · <a href="pace/results/alignment.csv">Alignment groups</a> · <a href="pace/development.json">Development readings</a> · <a href="pace/observations.json">Test readings</a> · <a href="pace/decisions.json">Push decisions</a> · <a href="pace/results/summary.json">Summary</a> · <a href="pace/results/cost.csv">Costs</a> · <a href="pace/results/wait.py.txt">Fixed wait</a> · <a href="pace/results/feedback.py.txt">Simple feedback</a></p>
 </section>
 <section id="files">
@@ -1288,6 +1292,19 @@ openView(Number(params.get("opening")),parseInt(params.get("reading")),false);
 <script>
 (()=>{
 const {labels,report:t,measurements,history:trials,outcomes}=D.timing;
+const failed=t.residual;
+set("stillMissing",`The learned controller missed ${failed.misses} times. All seven programs missed on ${failed.all_failed} of those layouts. The peg pressed against the fixture above one newton through the final five commands on ${failed.learned_peg_last5} misses.`);
+for(const [kind,count] of Object.entries(failed.groups)){
+  if(!count)continue;
+  const pair=films.pairs.find(p=>p.tag==="pace-drive-miss-"+kind);
+  const link=document.createElement(pair?"a":"span");
+  link.textContent=`${D.timing.milestones[kind]} (${count})`;
+  if(pair){
+    link.href="#replays";
+    link.onclick=()=>selectExample(pair.tag,Math.max(0,(pair.first_change||82)-1));
+  }
+  $("missVideos").append(link);
+}
 const rule=t.choice.learned.pace,programs=t.outcomes;
 const delta=t.comparisons["learned/parent"],sampleSize=measurements.length;
 const win=programs[t.preferred],learned=programs.learned;

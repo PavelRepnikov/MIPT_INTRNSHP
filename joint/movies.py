@@ -1,6 +1,7 @@
 """Matched examples chosen in panel order. Replay every state before accepting a clip."""
 
 import argparse
+import csv
 import tempfile
 from contextlib import closing
 from hashlib import sha256
@@ -19,6 +20,7 @@ from . import diagnose, summary
 from .aperture import design as aperture
 from .pace import design as pace
 from .pace.publish import LABELS as TIMING_LABELS
+from .pace.publish import MILESTONE
 from .policy import require
 
 OUT = d.HERE / "videos"
@@ -175,6 +177,31 @@ def timing_examples(data):
                 )
 
 
+def remaining_misses(data, seeds, rows):
+    """First shared miss per observed failure type, in independent layout order."""
+    seen = set()
+    methods = data["policies"]
+    for i, (seed, row) in enumerate(zip(seeds, rows, strict=True)):
+        stage = row["learned_category"]
+        require(
+            seed == int(row["seed"])
+            and i + 1 == int(row["layout"])
+            and all(row[k] == methods[k]["outcomes"][i] for k in ("parent", "learned"))
+            and stage in MILESTONE
+            and (stage == "success") == (row["learned"] == "W"),
+            "independent failure example",
+        )
+        if stage not in seen and row["learned"] == row["parent"] == "-":
+            seen.add(stage)
+            yield (
+                "pace-drive-miss-" + stage,
+                "Both miss · " + MILESTONE[stage],
+                i,
+                "pace_parent",
+                "pace_learned",
+            )
+
+
 def label(name):
     if name == "patched_center":
         return "Visible center"
@@ -236,6 +263,8 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT, pace_root=p
     clips = {}
     cases = []
     original = list(examples(plan, final))
+    with (pace.HERE / "results/test.csv").open(newline="") as stream:
+        failures = list(remaining_misses(new["data"], timing_seeds, csv.DictReader(stream)))
     selected = [
         *original,
         *ablation_examples(final, original),
@@ -243,6 +272,7 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT, pace_root=p
         *repairs(plan, final, extra["data"]),
         *center_examples(plan, extra["data"]),
         *timing_examples(new["data"]),
+        *failures,
     ]
     for tag, title, i, left, right in selected:
         timing = tag.startswith("pace-")

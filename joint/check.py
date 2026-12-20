@@ -115,6 +115,7 @@ def records(
     prefixes=None,
     pickups=None,
     episodes=None,
+    diagnostics=None,
 ):
     attempts = {}
     resets = {}
@@ -170,6 +171,14 @@ def records(
         expected = (physical, ep["reset_sensor_hash"])
         require(resets.setdefault(scene, expected) == expected, "matched initial state")
         attempts[scene, program] = outcome(result, scene)
+        if diagnostics is not None and program == diagnostics[0]:
+            traces = result["contact"]
+            require(len(traces) == len(ep["actions"]), "contact coverage")
+            diagnostics[1][scene] = (
+                set(ep["milestones"]),
+                result["end"] is not None,
+                [len(traces) >= 5 and all(c[i] > 1 for c in traces[-5:]) for i in (0, 1)],
+            )
         if episodes is not None:
             episodes[scene, program] = digest(ep)
         if prefixes is not None:
@@ -811,6 +820,44 @@ def alignment_counts(readings, policies):
     return [dict(band=k, **r) for k, r in zip(labels, counts, strict=True) if r["layouts"]]
 
 
+def check_residual(observations, decisions, policies, diagnostics, expected):
+    """Recount the remaining misses by observed milestone, without assigning a cause."""
+    active = {r["seed"] for r in decisions["rows"]}
+    counts = dict.fromkeys(("fault", "no_grasp", "no_lift", "no_entry", "short", "missing"), 0)
+    remaining = dict.fromkeys(
+        (
+            "misses",
+            "all_failed",
+            "learned_camera_last5",
+            "learned_peg_last5",
+            "activated",
+            "recovery",
+        ),
+        0,
+    )
+    for j, row in enumerate(observations["rows"]):
+        flags, recovery, contact = diagnostics[row["seed"]]
+        remaining["recovery"] += recovery
+        mark = policies["learned"]["outcomes"][j]
+        if mark == "W":
+            continue
+        remaining["misses"] += 1
+        remaining["all_failed"] += all(p["outcomes"][j] != "W" for p in policies.values())
+        remaining["activated"] += row["seed"] in active
+        remaining["learned_camera_last5"] += contact[0]
+        remaining["learned_peg_last5"] += contact[1]
+        if mark == "E":
+            name = "fault"
+        elif "entered" in flags:
+            name = "short"
+        elif "lifted" in flags:
+            name = "no_entry" if row["target"] else "missing"
+        else:
+            name = "no_lift" if "grasped" in flags else "no_grasp"
+        counts[name] += 1
+    require({**remaining, "groups": counts} == expected, "remaining timing failures")
+
+
 def pace_check(layouts, raw, signatures=None, episodes=None, pickups=None, frames=None):
     folder = HERE / "pace"
     lock = read((folder / "registration.json").read_bytes())
@@ -888,7 +935,7 @@ def pace_check(layouts, raw, signatures=None, episodes=None, pickups=None, frame
                 episodes=episodes,
             )
         require(episodes is not None, "timing replay hashes")
-        hashes, prefixes = {}, {}
+        hashes, prefixes, diagnostics = {}, {}, {}
         train_runs = records("search", training, folder / "evidence", signatures=hashes)
         test_runs = records(
             "assessment",
@@ -898,6 +945,7 @@ def pace_check(layouts, raw, signatures=None, episodes=None, pickups=None, frame
             episodes=episodes,
             pickups=pickups,
             frames=frames,
+            diagnostics=(policies["learned"]["policy"], diagnostics),
         )
         require(
             all(hashes[s, codes["parent"]] == signatures[s, codes["challenger"]] for s in old),
@@ -917,6 +965,8 @@ def pace_check(layouts, raw, signatures=None, episodes=None, pickups=None, frame
     decisions = read((folder / "decisions.json").read_bytes())
     require(report["decisions"] == digest(decisions), "decision table binding")
     check_decisions(decisions, observations, fit, policies, test_runs, episodes)
+    if raw:
+        check_residual(observations, decisions, policies, diagnostics, report["residual"])
     require(
         alignment_counts(observations["rows"], policies) == report["alignment"], "timing groups"
     )

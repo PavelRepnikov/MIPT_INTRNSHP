@@ -3,6 +3,7 @@
 import argparse
 import csv
 import tempfile
+from collections import Counter
 from pathlib import Path
 from statistics import median
 
@@ -27,6 +28,11 @@ LABELS = {
 }
 TIMED = ("learned", "feedback", "wait")
 BANDS = ("Under 3 mm", "3 to <12 mm", "12 to <20 mm", "20 mm or more", "Unavailable")
+MILESTONE = {
+    **diagnose.FAILURE,
+    "no_entry": "Target found, no entry",
+    "missing": "Lift without a target",
+}
 
 
 def band(lag):
@@ -113,6 +119,24 @@ def pairs(root, observations, policies):
                 row[k + "_same_through_81"] = int(same)
                 row[k + "_first_change"] = change
                 row[k + "_matched_until_change"] = int(matched)
+        final = diagnose.row(trials["learned"], parent, None, j + 1, "learned")
+        # A failed pickup takes precedence. Split lifted attempts with no entry
+        # according to whether the parent had a transport target.
+        reason = final["category"]
+        row["learned_category"] = (
+            "missing" if reason == "no_entry" and not row["target"] else reason
+        )
+        for field in (
+            "grasped",
+            "lifted",
+            "camera_last5",
+            "peg_last5",
+            "best_gap_mm",
+            "best_command",
+        ):
+            row["learned_" + field] = final[field]
+        row["learned_recovery"] = int(final["eligible_after"] is not None)
+        row["programs_succeeded"] = sum(row[name] == "W" for name in policies)
         yield row
 
 
@@ -136,6 +160,22 @@ def indicators(table, policies):
         require(len(durations) == scores["wins"] and sum(durations) == scores["win_steps"], k)
         outcomes[k] = entry
     return outcomes
+
+
+def residual(table):
+    """Characterize misses after selection, without treating any label as a cause."""
+    failed = [r for r in table if r["learned"] != "W"]
+    groups = Counter(r["learned_category"] for r in failed)
+    return {
+        "misses": len(failed),
+        "groups": {k: groups[k] for k in MILESTONE if k != "success"},
+        "all_failed": sum(not r["programs_succeeded"] for r in failed),
+        "recovery": sum(r["learned_recovery"] for r in table),
+        **{
+            f: sum(r[f] for r in failed)
+            for f in ("learned_camera_last5", "learned_peg_last5", "activated")
+        },
+    }
 
 
 def by_alignment(table):
@@ -197,6 +237,7 @@ def build(folder, root):
         "outcomes": indicators(table, result["policies"]),
         "comparisons": result["comparisons"],
         "alignment": alignment,
+        "residual": residual(table),
         "cost": costs,
     }
     for k, data in {
@@ -246,6 +287,8 @@ def materials(folder, videos):
         )
     return {
         "labels": LABELS,
+        "milestones": MILESTONE,
+        "categories": [row["learned_category"] for row in rows],
         "report": report,
         "history": list(trials(choice["data"])),
         "outcomes": {k: v["outcomes"] for k, v in tested["data"]["policies"].items()},
