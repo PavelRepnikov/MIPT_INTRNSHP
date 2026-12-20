@@ -1,0 +1,309 @@
+{
+  "training": "d206467d0f8ea8bbb375324e9d6ab01a65676c27a6647898b8e54d86e9efa6f0",
+  "assessment": "85b3cfbfe0f1add369d389232e2440f7b3b1f1cb2b9578290f41d09cdb955c19",
+  "features": [
+    [
+      "length",
+      "Peg length",
+      "mm"
+    ],
+    [
+      "width",
+      "Peg width",
+      "mm"
+    ],
+    [
+      "pickup",
+      "Pickup heading",
+      "degrees"
+    ],
+    [
+      "fixture",
+      "Fixture heading",
+      "degrees"
+    ],
+    [
+      "turn",
+      "Required turn",
+      "degrees"
+    ],
+    [
+      "travel",
+      "Planar travel",
+      "mm"
+    ],
+    [
+      "height",
+      "Opening height",
+      "mm"
+    ],
+    [
+      "side",
+      "Opening offset along the face",
+      "mm"
+    ]
+  ],
+  "selection": {
+    "candidates": [
+      {
+        "depth": 0,
+        "folds": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "held": {
+          "starts": 256,
+          "wins": 217,
+          "errors": 0,
+          "win_steps": 20401
+        },
+        "fit": {
+          "starts": 256,
+          "wins": 217,
+          "errors": 0,
+          "win_steps": 20401
+        },
+        "tree": 9,
+        "splits": 0
+      },
+      {
+        "depth": 1,
+        "folds": [
+          [
+            7,
+            41,
+            8,
+            5
+          ],
+          [
+            0,
+            2047,
+            0,
+            9
+          ],
+          [
+            7,
+            184,
+            9,
+            1
+          ],
+          [
+            0,
+            2063,
+            0,
+            9
+          ]
+        ],
+        "held": {
+          "starts": 256,
+          "wins": 214,
+          "errors": 0,
+          "win_steps": 20063
+        },
+        "fit": {
+          "starts": 256,
+          "wins": 220,
+          "errors": 0,
+          "win_steps": 20683
+        },
+        "tree": [
+          0,
+          2164,
+          0,
+          9
+        ],
+        "splits": 1
+      },
+      {
+        "depth": 2,
+        "folds": [
+          [
+            7,
+            41,
+            8,
+            5
+          ],
+          [
+            0,
+            2047,
+            0,
+            9
+          ],
+          [
+            7,
+            184,
+            9,
+            1
+          ],
+          [
+            0,
+            2063,
+            0,
+            9
+          ]
+        ],
+        "held": {
+          "starts": 256,
+          "wins": 214,
+          "errors": 0,
+          "win_steps": 20063
+        },
+        "fit": {
+          "starts": 256,
+          "wins": 220,
+          "errors": 0,
+          "win_steps": 20683
+        },
+        "tree": [
+          0,
+          2164,
+          0,
+          9
+        ],
+        "splits": 1
+      }
+    ],
+    "fixed": 9,
+    "depth": 1,
+    "tree": [
+      0,
+      2164,
+      0,
+      9
+    ],
+    "any_training_win": 222
+  },
+  "leaves": [
+    {
+      "program": 0,
+      "conditions": [
+        [
+          0,
+          "<=",
+          2164
+        ]
+      ],
+      "starts": 320,
+      "adaptive": 270,
+      "fixed": 270,
+      "gains": 3,
+      "losses": 3
+    },
+    {
+      "program": 9,
+      "conditions": [
+        [
+          0,
+          ">",
+          2164
+        ]
+      ],
+      "starts": 192,
+      "adaptive": 168,
+      "fixed": 168,
+      "gains": 0,
+      "losses": 0
+    }
+  ],
+  "cost": [
+    {
+      "stage": "calibration",
+      "layouts": 256,
+      "assigned": 2560,
+      "executions": 2560,
+      "commands": 240821,
+      "policy_faults": 0,
+      "interrupted": 0,
+      "rounded": 0,
+      "active_s": 2412.142,
+      "lower_bound": 0,
+      "episode_s": 8944.395,
+      "model_slots": 0,
+      "answers": 0,
+      "parsed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_s": 0
+    },
+    {
+      "stage": "selector test",
+      "layouts": 512,
+      "assigned": 1536,
+      "executions": 1344,
+      "commands": 127530,
+      "policy_faults": 0,
+      "interrupted": 3,
+      "rounded": 0,
+      "active_s": 1781.597,
+      "lower_bound": 1,
+      "episode_s": 5947.69,
+      "model_slots": 0,
+      "answers": 0,
+      "parsed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_s": 0
+    }
+  ],
+  "fixed": {
+    "policy": "candidate:96bfb3733b56272989593d13469b0996a062b784d8bfd54b2253f9a118f2ab75",
+    "starts": 512,
+    "wins": 438,
+    "errors": 0,
+    "win_steps": 41175,
+    "outcomes": "WWWWWW-WWWW-WWW-WWWWW-WWWWW-WWWW-WWWW-WWWW-WWWWWWWWWWWWWWWWWWWWWWWW-WWWWWW-WWWWWWWWWWWWWWWWWWWW-WWWWW--W-WWWWWWWWW-WWWWW-WWW-WWWWWWWWWW-WWWWWWWWWWWWW-WWWW-WWWWW-W--WWW-WWWWWW--WWWWW-WWW-WWWWWWW-WWWWWWWW-WW-W-WWWWWWWWWWWWWWWWWWWWW-WWWWWWWWWWWWW-WWWWWWWWW--WWW-WWWW--W-W-WWWW-WW--WWW--WWWWWWW-WWWWWWWWWWWWWWWWWW-WWWWWWW-WWWWWWWWWWWWWWWWWWWWWWWWWW-WWWWWWWWWWWWWWWWW-W-WWWWWWWWWWWWWWWWWWWWW--WWW-WWWWWWWW--W-WWWWWWWW-W-WWW--WW-WWWWWW--WWWWWWWWWWWWWWW-WWWWWWWWWWWWWW-WW-W-WWWW-W-WWWWWWWWW-WWWWWWWWWWWW-WWWW-WWWWWWWWWW"
+  },
+  "adaptive": {
+    "policy": "candidate:a99c22bce97b691a4fefae89b40c543ff54d31526de9b25267ce3e7f500487ab",
+    "starts": 512,
+    "wins": 438,
+    "errors": 0,
+    "win_steps": 41175,
+    "outcomes": "WWWWWW-WWWW-WWW-WWWWW-WWWWW-WWWW-WWWW-WWWW-WWWWWWWWWWWWWWWWWWWWWWWW-WWWWWW-WWWWWWWWWWWWWWWW-WWW-WWWWW--W-WWWWWWWWW-WWWWW-WWW-WWWWWWWWWW-WWWWWWWWWWWWW-WWWW-WWWWW-W--WWW-WWWWWW--WWWWW-WWW-WWWWWWW-WWWWWWWWWWW-W-WWWWWWWWWWWWWWWWWWWWW-WWWWWWWWWWWWWWWWWWWWWWW--WWW-WWWW--W-W-WWWW-WW--WWW--WWWWWWW-WWWWWWWWWWWWWWWWWW-WW-WWWW-WWWWWWWWWWWWWWWWWWWWWWWWWW-WWWWWWWWWWWWWWWWW-W-WWWWWWWWWWWWWWWWWWWWW--WWW-WWWWWWWW--W-WWWWWWWW-W-WWW--WW-WWWWWW--WWW-WWWWWWWWWWW-WWWWWWWWWWWWWW-WW-WWWWWW-W-WWWWWWWWW-WWWWWWWWWWWW-WWWW-WWWWWWWWWW"
+  },
+  "comparisons": {
+    "fixed": {
+      "n": 512,
+      "gains": 3,
+      "losses": 3,
+      "delta": 0,
+      "interval": [
+        -0.00976562,
+        0.00976562
+      ],
+      "by_group": [
+        0
+      ]
+    },
+    "prior": {
+      "n": 512,
+      "gains": 35,
+      "losses": 1,
+      "delta": 34,
+      "interval": [
+        0.04492188,
+        0.08984375
+      ],
+      "by_group": [
+        34
+      ]
+    },
+    "challenger": {
+      "n": 512,
+      "gains": 6,
+      "losses": 5,
+      "delta": 1,
+      "interval": [
+        -0.00976562,
+        0.01367188
+      ],
+      "by_group": [
+        1
+      ]
+    }
+  },
+  "mismatches": 0,
+  "checksum": "713b84317af70d43a6c166176b7312ab144acfddc722ed410427792bde5f4a72"
+}
