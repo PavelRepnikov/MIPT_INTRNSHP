@@ -88,6 +88,8 @@ svg{display:block;width:100%;max-width:100%}
 #caseAblation{margin-top:10px}
 #caseAblation summary{cursor:pointer;color:var(--green);font-weight:600}
 #settingNote{padding:10px 0 5px}
+#combinations{margin:12px 0 17px}
+#combinations tr:last-child td:last-child{background:var(--faint);font-weight:700;color:var(--green)}
 #eligibility{min-height:3.1em}
 #nearest{padding-top:9px}
 .compact{font-variant-numeric:tabular-nums;font-size:.89rem}
@@ -335,6 +337,10 @@ footer p{max-width:85ch}
 <section id="fields">
  <div class="eyebrow">04 &nbsp; / &nbsp; One change at a time</div>
  <h2>Which settings helped?</h2>
+ <p>Moving the grip closer to the center helped at both lift heights. This table combines the recorded attempts for all four combinations on the same switched layouts. Each cell gives the number of wins.</p>
+ <table id="combinations" class="compact"><thead><tr><th>Behind center</th><th>Lift 100 mm</th><th>Lift 92 mm</th></tr></thead><tbody></tbody></table>
+ <p class="small" id="interaction"></p>
+ <h3 class="spaced">Restore one original setting</h3>
  <p>We took the two-threshold program and restored one pickup setting at a time. Every comparison uses the same layouts where the rule called for an edit. Select a row to inspect the difference.</p>
  <div class="toolbar spaced">
   <label for="fieldBranch">First match</label>
@@ -816,6 +822,9 @@ function compareFixed(update=true){
 $("alwaysSlot").onchange=()=>compareFixed();
 $("inspectSlot").onclick=()=>{displayTrial(Number($("alwaysSlot").value));$("trial").scrollIntoView({block:"center"})};
 compareFixed(false);
+const cross=report.grip_by_lift;
+cross.wins.forEach((v,i)=>row("combinations",[(i?"45":"58")+" mm",...v.map(wins=>fmt(wins)+" / "+fmt(cross.n))]));
+show("interaction","In this exploratory comparison, "+cross.patterns["--WW"]+" layouts succeeded only with the closer grip at both heights. "+cross.patterns["WW--"]+" showed the reverse. The difference between the two grip effects was "+contrast(cross.interaction.delta/cross.n)+" percentage points, with a paired 95% interval of "+contrast(cross.interaction.interval[0])+" to "+contrast(cross.interaction.interval[1])+".");
 let setting=Object.hasOwn(settingNames,query.get("field"))?query.get("field"):"rear_mm";
 function displayFields(key,update=true){
  setting=key;

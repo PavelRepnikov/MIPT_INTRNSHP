@@ -11,9 +11,9 @@ from evaluator import protocol, robot, sandbox
 from report.diagnostics import _csv
 from search import logs
 
-from .. import check, diagnose, summary
+from .. import check, diagnose, stats, summary
 from ..policy import require
-from . import carry, controller, run
+from . import ablate, carry, controller, run
 from . import design as d
 
 OUT = d.HERE / "results"
@@ -229,7 +229,36 @@ def misses(rows, name):
     }
 
 
-def restored_rows(record):
+def grip_by_lift(record, original):
+    """Exploratory cross-tabulation of existing attempts on the same switched starts."""
+    data = record["data"]
+    rows = data["results"]
+    n = len(data["cases"])
+    require(
+        n
+        and rows["rear_mm"]["changed"] == rows["rise_mm"]["changed"] == n
+        and rows["height10"]["changed"] == rows["ramp"]["changed"] == 0,
+        "only offset and lift vary in this analysis",
+    )
+    baseline = ablate.subset(original, [i - 1 for i, *_ in data["cases"]])
+    lift = rows["rear_mm"]["score"]
+    offset = rows["rise_mm"]["score"]
+    full = data["full"]
+    short_lift = stats.successes(full) - stats.successes(lift)
+    original_lift = stats.successes(offset) - stats.successes(baseline)
+    cross = stats.contrasts((short_lift - original_lift)[None, :])
+    marks = [r["outcomes"] for r in (baseline, lift, offset, full)]
+    return {
+        "n": n,
+        "wins": [[baseline["wins"], lift["wins"]], [offset["wins"], full["wins"]]],
+        "offset_at_original_lift": run.difference(offset, baseline),
+        "lift_at_original_offset": run.difference(lift, baseline),
+        "interaction": {k: cross[k] for k in ("delta", "interval")},
+        "patterns": dict(Counter("".join(t) for t in zip(*marks, strict=True))),
+    }
+
+
+def restored_rows(record, original):
     """Keep the original panel number, even when both branches choose one edit."""
     data = record["data"]
     for j, (layout, seed, branch, slot) in enumerate(data["cases"]):
@@ -238,6 +267,7 @@ def restored_rows(record):
             "seed": seed,
             "branch": branch,
             "slot": slot,
+            "parent": original["outcomes"][layout - 1],
             "double": data["full"]["outcomes"][j],
             **{"restore_" + k: r["score"]["outcomes"][j] for k, r in data["results"].items()},
         }
@@ -259,6 +289,7 @@ def build(dest, root):
         "selection": logs.digest(selection),
         "assessment": logs.digest(test),
         "ablation": logs.digest(fields),
+        "grip_by_lift": grip_by_lift(fields, data["policies"]["parent"]),
         "fields": {
             name: {k: v for k, v in r.items() if k != "score"}
             for name, r in fields["data"]["results"].items()
@@ -294,7 +325,7 @@ def build(dest, root):
     )
     _csv(dest / "test.csv", rows)
     if fields["data"]["cases"]:
-        _csv(dest / "ablation.csv", list(restored_rows(fields)))
+        _csv(dest / "ablation.csv", list(restored_rows(fields, data["policies"]["parent"])))
     _csv(dest / "branches.csv", branches)
     _csv(dest / "cost.csv", summary_rows)
     logs.write(dest / "summary.json", report)

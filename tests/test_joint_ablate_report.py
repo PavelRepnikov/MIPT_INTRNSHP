@@ -52,7 +52,8 @@ def test_recount_and_export(tmp_path, monkeypatch):
     monkeypatch.setattr(ablate, "episode", lambda *_: "same")
     inputs = fixture(tmp_path)
     checked = check.field_check(tmp_path, *inputs)
-    a, b = publish.restored_rows(checked)
+    a, b = publish.restored_rows(checked, {"outcomes": "--W"})
+    assert a["parent"] == "-" and b["parent"] == "W"
     assert a["layout"] == 1 and a["branch"] == "reach" and a["restore_height10"] == "-"
     assert b["layout"] == 3 and b["branch"] == "volume" and b["restore_height10"] == "W"
     assert a["slot"] == b["slot"] == 1
@@ -88,3 +89,22 @@ def test_matched_resets_and_unchanged_trajectories(tmp_path, monkeypatch):
     logs.write(tmp_path / "assessment.json", record)
     with pytest.raises(ValueError, match="unchanged pickup mechanics"):
         check.field_check(tmp_path, *inputs, True, frames, signatures)
+
+
+def test_exploratory_cross_tabulation_uses_parent_from_activated_starts(tmp_path, monkeypatch):
+    monkeypatch.setattr(ablate, "episode", lambda *_: "same")
+    record = check.field_check(tmp_path, *fixture(tmp_path))
+    rows = record["data"]["results"]
+    parent = {"policy": "timing", "outcomes": "-WW"}
+    with pytest.raises(ValueError, match="only offset and lift"):
+        publish.grip_by_lift(record, parent)
+    rows["rear_mm"]["changed"], rows["height10"]["changed"] = 2, 0
+    rows["rear_mm"]["score"] = ablate.subset({"policy": "b", "outcomes": "WW"}, range(2))
+    table = publish.grip_by_lift(record, parent)
+    assert table["wins"] == [[1, 2], [1, 1]]
+    assert table["patterns"] == {"-W-W": 1, "WWW-": 1}
+    assert table["interaction"]["delta"] == -1
+    check.check_grip_by_lift(record, parent, table)
+    table["wins"][0][0] = 2
+    with pytest.raises(ValueError, match="pickup offset and lift"):
+        check.check_grip_by_lift(record, parent, table)

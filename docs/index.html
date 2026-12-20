@@ -19515,6 +19515,67 @@ python3 scripts/sync_docs.py --check
 </table>
 <p>The volume condition accounted for 25 of the 31 net gains. The reach condition added six. All nine gains from reach occurred where the timing controller failed to grasp. When we compared the two-condition rule with volume alone, the difference was +0.29 percentage points across the full test, with a 95% interval of −0.05 to +0.63. The added value of reach is still uncertain.</p>
 <p>For each conditional program we also ran its chosen pickup directly on each layout. All <strong>4,096</strong> comparisons reproduced the commands, physical states, milestones and outcomes. When neither condition fired, the chosen program reproduced the original motion.</p>
+<h2 id="which-setting-helped">Which setting helped?</h2>
+<p><strong>Grip position made the clearest difference.</strong> The rule switched pickups on 359 layouts. Restoring the original grip distance cost 33 wins on balance. Restoring only the original lift height cost two.</p>
+<table>
+<thead>
+<tr>
+<th>What ran on those 359 starts</th>
+<th align="right">Wins</th>
+<th align="right">Complete rule gained</th>
+<th align="right">Complete rule lost</th>
+<th align="right">Difference in percentage points, paired 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete rule</td>
+<td align="right">337</td>
+<td align="right">—</td>
+<td align="right">—</td>
+<td align="right">—</td>
+</tr>
+<tr>
+<td>Restore 58 mm grip distance</td>
+<td align="right">304</td>
+<td align="right">41</td>
+<td align="right">8</td>
+<td align="right">+9.19 [+5.57, +12.81]</td>
+</tr>
+<tr>
+<td>Restore 100 mm lift</td>
+<td align="right">335</td>
+<td align="right">3</td>
+<td align="right">1</td>
+<td align="right">+0.56 [−0.56, +1.67]</td>
+</tr>
+</tbody>
+</table>
+<p>Pinch height and lift duration already had their original values. Both restorations compiled to the same unchanged program. One fresh execution per layout checked those two assignments. The trajectories matched the complete rule on all 359 starts. This checks repeatability and tells us little about alternative pinch heights or lift schedules.</p>
+<h3 id="does-moving-the-grip-help-at-both-lift-heights">Does moving the grip help at both lift heights?</h3>
+<p>This exploratory table combines the registered comparisons with the original controller on exactly those same layouts. All cells count successful insertions out of 359.</p>
+<table>
+<thead>
+<tr>
+<th>Grip behind center</th>
+<th align="right">Lift 100 mm</th>
+<th align="right">Lift 92 mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>58 mm</td>
+<td align="right">306</td>
+<td align="right">304</td>
+</tr>
+<tr>
+<td>45 mm</td>
+<td align="right">335</td>
+<td align="right">337</td>
+</tr>
+</tbody>
+</table>
+<p>The closer grip added 29 net wins with the original lift and 33 with the shorter lift. On 35 layouts it succeeded at either height while the original grip failed at both. Eight layouts showed the reverse pattern. The difference between the two grip effects was +1.11 points (95% interval −0.84 to +3.34). This sample gives little evidence of a dependence on lift height. These secondary intervals are unadjusted. The decision to compare all four combinations in one table came after seeing the results.</p>
 <h2 id="where-did-the-robot-still-struggle">Where did the robot still struggle?</h2>
 <table>
 <thead>

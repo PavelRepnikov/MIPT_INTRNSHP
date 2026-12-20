@@ -1298,6 +1298,26 @@ def field_check(folder, lock, training, assessment, raw=False, frames=None, sign
     return test
 
 
+def check_grip_by_lift(record, original, table):
+    """Recount the exploratory comparison directly from all four outcome strings."""
+    data = record["data"]
+    a = {"outcomes": "".join(original["outcomes"][i - 1] for i, *_ in data["cases"])}
+    b = data["results"]["rear_mm"]["score"]
+    c = data["results"]["rise_mm"]["score"]
+    d = data["full"]
+    scores = [r["outcomes"] for r in (a, b, c, d)]
+    baseline, lift, offset, both = [r.count("W") for r in scores]
+    require(
+        table["n"] == len(data["cases"])
+        and table["wins"] == [[baseline, lift], [offset, both]]
+        and table["patterns"] == dict(Counter("".join(row) for row in zip(*scores, strict=True)))
+        and table["interaction"]["delta"] == (both - lift) - (offset - baseline),
+        "pickup offset and lift table",
+    )
+    paired([(c, a)], table["offset_at_original_lift"])
+    paired([(b, a)], table["lift_at_original_offset"])
+
+
 def check_regions(data, recorded):
     """Recount gains and losses by first match, including ties and the default."""
     matrix = {r["slot"]: r["outcomes"] for r in data["calibration"]}
@@ -1522,6 +1542,7 @@ def grip_check(raw, *, search_only=False, published=False):
         fields = field_check(
             folder / "ablation", lock, training, assessment, raw, frames, signatures
         )
+        check_grip_by_lift(fields, outcomes["parent"], report["grip_by_lift"])
         require(
             report["registration"] == digest(lock)
             and report["ablation"] == digest(fields)

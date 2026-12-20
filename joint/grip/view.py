@@ -68,7 +68,10 @@ def content(folder):
                 }
             )
     with (results / "ablation.csv").open(newline="") as stream:
-        for r, expected in zip(csv.DictReader(stream), publish.restored_rows(fields), strict=True):
+        baseline = test["data"]["policies"]["parent"]
+        for r, expected in zip(
+            csv.DictReader(stream), publish.restored_rows(fields, baseline), strict=True
+        ):
             item = layout[int(r["layout"]) - 1]
             require(
                 r == {k: str(v) for k, v in expected.items()}

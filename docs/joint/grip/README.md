@@ -70,6 +70,29 @@ The volume condition accounted for 25 of the 31 net gains. The reach condition a
 
 For each conditional program we also ran its chosen pickup directly on each layout. All **4,096** comparisons reproduced the commands, physical states, milestones and outcomes. When neither condition fired, the chosen program reproduced the original motion.
 
+## Which setting helped?
+
+**Grip position made the clearest difference.** The rule switched pickups on 359 layouts. Restoring the original grip distance cost 33 wins on balance. Restoring only the original lift height cost two.
+
+| What ran on those 359 starts | Wins | Complete rule gained | Complete rule lost | Difference in percentage points, paired 95% interval |
+|---|---:|---:|---:|---:|
+| Complete rule | 337 | — | — | — |
+| Restore 58 mm grip distance | 304 | 41 | 8 | +9.19 [+5.57, +12.81] |
+| Restore 100 mm lift | 335 | 3 | 1 | +0.56 [−0.56, +1.67] |
+
+Pinch height and lift duration already had their original values. Both restorations compiled to the same unchanged program. One fresh execution per layout checked those two assignments. The trajectories matched the complete rule on all 359 starts. This checks repeatability and tells us little about alternative pinch heights or lift schedules.
+
+### Does moving the grip help at both lift heights?
+
+This exploratory table combines the registered comparisons with the original controller on exactly those same layouts. All cells count successful insertions out of 359.
+
+| Grip behind center | Lift 100 mm | Lift 92 mm |
+|---|---:|---:|
+| 58 mm | 306 | 304 |
+| 45 mm | 335 | 337 |
+
+The closer grip added 29 net wins with the original lift and 33 with the shorter lift. On 35 layouts it succeeded at either height while the original grip failed at both. Eight layouts showed the reverse pattern. The difference between the two grip effects was +1.11 points (95% interval −0.84 to +3.34). This sample gives little evidence of a dependence on lift height. These secondary intervals are unadjusted. The decision to compare all four combinations in one table came after seeing the results.
+
 ## Where did the robot still struggle?
 
 | Furthest milestone on failed attempts | Timing winner | Chosen program |
