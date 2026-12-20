@@ -1,0 +1,420 @@
+"""Independent development runs of the discovery loop, separate from the sealed pilot."""
+
+import argparse
+import json
+import multiprocessing
+import random
+import re
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager, nullcontext
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from benchmarks import splits
+from evaluator import sandbox
+from evaluator import simulator as sim
+from experiments import records
+from search import engine, logs
+
+from . import collect, evolution, export, prompts, registry, run
+from . import design as d
+from .design import check
+
+LAB = d.PROJECT / "runs" / "discovery-lab"
+
+
+@dataclass(frozen=True)
+class Experiment:
+    tasks: tuple[str, ...]
+    seed: int
+    rounds: int = 6
+    common: int = 3
+    mode: str = "paired"
+    train: int = 4
+    validation: int = 8
+    test: int = 16
+
+    @property
+    def arms(self):
+        return d.ARMS if self.mode == "paired" else (self.mode,)
+
+    @property
+    def calls(self):
+        return len(self.tasks) * (self.common + len(self.arms) * (self.rounds - self.common))
+
+    def __post_init__(self):
+        check(
+            bool(self.tasks)
+            and len(set(self.tasks)) == len(self.tasks)
+            and set(self.tasks) <= d.TASKS.keys(),
+            "task list",
+        )
+        check(self.mode in (*d.ARMS, "paired"), "study type")
+        check(self.mode == "local" or len(self.tasks) > 1, "multiple tasks for transfer")
+        check(
+            all(
+                type(n) is int
+                for n in (
+                    self.seed,
+                    self.common,
+                    self.rounds,
+                    self.train,
+                    self.validation,
+                    self.test,
+                )
+            ),
+            "integer settings",
+        )
+        check(
+            0 <= self.seed < 2**32 and 2 <= self.common < self.rounds and self.calls <= d.REQUESTS,
+            "two founders, revisions and bounded request count",
+        )
+        check(
+            min(self.train, self.validation, self.test) >= 1
+            and max(self.train, self.validation, self.test) <= 10000,
+            "panel sizes",
+        )
+
+
+@dataclass(frozen=True)
+class Trial(d.Slot):
+    experiment: Experiment
+
+    def history(self):
+        return [
+            d.Slot(self.key, "prefix" if r <= self.experiment.common else self.arm, r).name
+            for r in range(1, self.turn)
+        ]
+
+    def peers(self):
+        if self.arm != "transfer":
+            return {}
+        return {
+            key: [d.Slot(key, "prefix", r).name for r in range(1, self.experiment.common + 1)]
+            for key in self.experiment.tasks
+            if key != self.key
+        }
+
+
+def schedule(config):
+    for stage in ("prefix", "fork"):
+        turns = (
+            range(1, config.common + 1)
+            if stage == "prefix"
+            else range(config.common + 1, config.rounds + 1)
+        )
+        for i, k in enumerate(config.tasks):
+            for r in turns:
+                arms = config.arms if (r + i) % 2 == 0 else config.arms[::-1]
+                for arm in ("prefix",) if stage == "prefix" else arms:
+                    yield stage, Trial(k, arm, r, config)
+
+
+def panels(spec):
+    """Exclude the pilot, earlier registered splits and early development setups."""
+    old = json.loads(splits.MANIFEST.read_bytes())["scenes"]
+    used = set(range(128))
+    boards = {splits.kit_for_seed(seed, 512) for seed in used}
+    for task, groups in old.items():
+        for seeds in groups.values():
+            used.update(seeds)
+            if task == sim.PROCEDURAL:
+                boards.update(splits.kit_for_seed(s, 512) for s in seeds)
+    for groups in d.layouts().values():
+        boards.update(groups["boards"].values())
+        for s in d.SIZES:
+            used.update(groups[s])
+    if "kits" in spec.tasks:
+        check(
+            spec.train + spec.validation + spec.test <= 512 - len(boards), "available unused boards"
+        )
+    rng = random.Random(spec.seed)
+    result = {}
+    for task in spec.tasks:
+        result[task] = {}
+        for phase in d.SIZES:
+            starts = []
+            while len(starts) < getattr(spec, phase):
+                seed = rng.randrange(128, 2**31)
+                if seed in used:
+                    continue
+                if task == "kits":
+                    board = splits.kit_for_seed(seed, 512)
+                    if board in boards:
+                        continue
+                    boards.add(board)
+                used.add(seed)
+                starts.append(seed)
+            result[task][phase] = starts
+    return result
+
+
+def describe(config):
+    slots = [s.name for _, s in schedule(config)]
+    check(len(set(slots)) == len(slots) == config.calls, "planned calls")
+    return {
+        "spec": {**asdict(config), "tasks": list(config.tasks)},
+        "slots": slots,
+        "request_cap": len(slots),
+        "panels": panels(config),
+        "max_rollouts": {
+            "training": config.calls * d.VARIANTS * config.train,
+            "validation": config.calls * d.VARIANTS * config.validation,
+            "test": len(config.tasks) * len(config.arms) * config.test,
+        },
+        "api_settings": {"max_tokens": d.MAX_TOKENS, "max_body_bytes": d.MAX_BYTES},
+        "evaluator": logs.code_hash(),
+        "inputs": {
+            p: records.file_hash(d.HERE / p) for p in (*registry.SOURCES, "lab.py", "export.py")
+        },
+    }
+
+
+def proposal(slot, rows, book, manifest, live):
+    req = prompts.request(slot, rows)
+    path = book.root / "requests" / slot.name
+    if live:
+        if (book.root / "PAUSE").exists():
+            raise collect.Paused("Paused between programs")
+        paid = {p.parent.name for p in path.parent.glob("*/request.json")}
+        check(
+            paid | {slot.name} <= set(manifest["slots"])
+            and len(paid | {slot.name}) <= manifest["request_cap"],
+            "development request cap",
+        )
+        check(
+            not (path / "response.json").exists() or (path / "request.json").exists(),
+            "complete request",
+        )
+        path.mkdir(parents=True, exist_ok=True)
+        if slot.name not in paid:
+            print(f"DeepSeek {len(paid) + 1}/{manifest['request_cap']} · {slot.name}", flush=True)
+        engine._response(path, req, None)
+    check(logs.read(path / "request.json") == req, "reconstructed development prompt")
+    answer = logs.read(path / "response.json")
+    check(answer["request"] == logs.digest(req), "development reply")
+    gen = answer["generation"]
+    row = evolution.family(slot, gen, [rows[n] for n in slot.history()])
+    row.update(shown=req["shown"], leader=req["leader"], response=logs.digest(answer))
+    row["usage"] = {k: v for k, v in gen.items() if k != "source"} if gen else None
+    programs = evolution.materialize({slot.name: row})
+    observed, diffs = book.measure(programs, probe=row["code"].get("probe", False))
+    row["first_move_diff"] = diffs
+    for v in row["versions"]:
+        v["train"] = observed[v["name"]]
+    if live:
+        book.timer.checkpoint()
+        print(slot.name, prompts.outcomes(row) or row["problem"], flush=True)
+    return row
+
+
+def choose(config, rows, results):
+    winners = {}
+    for arm in config.arms:
+        options = []
+        for row, v in evolution.variants(rows.values()):
+            if row["arm"] not in ("prefix", arm):
+                continue
+            score = evolution.score(results[v["name"]])
+            check(score["n"] == config.validation, "validation count")
+            rank = (score["success"], -score["fault"], *evolution.rank(row, v))
+            options.append((rank, v["name"]))
+        winners[arm] = max(options)[1] if options else None
+    return winners
+
+
+@contextmanager
+def stage_book(root, stage, key, starts, previous, exclude, workers):
+    folder = root / stage / key
+    if workers:
+        (root / "frames" / key / ".locks").mkdir(exist_ok=True, parents=True)
+        folder.mkdir(parents=True, exist_ok=True)
+        clock = records.ActiveTimer(folder)
+        executor = ProcessPoolExecutor(
+            max_workers=workers,
+            mp_context=multiprocessing.get_context("spawn"),
+            initializer=collect.initialize,
+            initargs=(key,),
+        )
+    else:
+        clock = executor = nullcontext()
+    with clock as timer, executor as pool:
+        yield collect.Book(root, stage, key, starts, previous, exclude, pool, timer)
+
+
+def conduct(root, spec, manifest, workers):
+    """Reconstruct every prompt and decision before spending another request."""
+    rows = {}
+    selections = {}
+    excluded = {k: set() for k in spec.tasks}
+    previous = logs.digest(manifest)
+    trials = {}
+    for stage in d.STAGES:
+        for key in spec.tasks:
+            stamp = root / stage / key / "seal.json"
+            active = workers if not stamp.exists() else 0
+            phase = "train" if stage in ("prefix", "fork") else stage
+            starts = manifest["panels"][key][phase]
+            with stage_book(
+                root,
+                stage,
+                key,
+                starts,
+                previous,
+                excluded[key] if phase != "train" else (),
+                active,
+            ) as book:
+                if phase == "train":
+                    fresh = {}
+                    for part, slot in schedule(spec):
+                        if part == stage and slot.key == key:
+                            row = proposal(slot, rows, book, manifest, bool(active))
+                            fresh[slot.name] = rows[slot.name] = row
+                    data = {"rows": fresh}
+                else:
+                    local = {n: r for n, r in rows.items() if r["task"] == key}
+                    sources = evolution.materialize(local)
+                    if stage == "validation":
+                        evaluated, _ = book.measure(sources)
+                        values = run.results_only(evaluated)
+                        selections[key] = choose(spec, local, values)
+                        data = {"selected": selections[key], "validation": values}
+                    else:
+                        data = assessment(book, sources, selections[key])
+                        trials[key] = data["test_scores"]
+            summary = book.summary()
+            excluded[key].update(summary["layouts"].values())
+            seal = {
+                "stage": stage,
+                "task": key,
+                "previous": previous,
+                "summary": summary,
+                "timing": logs.read(stamp.parent / "timing.json"),
+                "data": data,
+            }
+            if active:
+                logs.write(stamp, seal)
+            check(logs.read(stamp) == seal, "development stage order and recorded decisions")
+            previous = logs.digest(seal)
+    return {
+        "manifest": logs.digest(manifest),
+        "final": previous,
+        "selected": selections,
+        "test_scores": trials,
+        "requests": spec.calls,
+    }
+
+
+def assessment(book, sources, selected):
+    records, _ = book.measure({a: sources[n] for a, n in selected.items() if n})
+    for arm, n in selected.items():
+        if not n:
+            records[arm] = [{"result": "interrupted"} for _ in book.seeds]
+    outcomes = run.results_only(records)
+    return {
+        "outcomes": outcomes,
+        "selected": selected,
+        "test_scores": {k: evolution.score(v) for k, v in outcomes.items()},
+    }
+
+
+def directory(name):
+    check(re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,62}", name) is not None, "development run name")
+    path = LAB / name
+    check(path.resolve() == LAB.resolve() / name and not path.is_symlink(), "development directory")
+    return path
+
+
+def execute(root, spec, *, workers=0, limit=None):
+    if workers:
+        check(
+            root.parent == LAB
+            and root == directory(root.name)
+            and 1 <= workers <= collect.MAX_WORKERS,
+            "separate live directory and worker count",
+        )
+        check(limit == spec.calls, "explicit exact request allocation")
+        root.mkdir(exist_ok=True, parents=True)
+    path = root / "manifest.json"
+    with logs.locked(root) if workers else nullcontext():
+        metadata = describe(spec)
+        if workers and not path.exists():
+            check({p.name for p in root.iterdir()} == {".lock"}, "unused development directory")
+            logs.write(path, metadata)
+        check(logs.read(path) == metadata, "same invocation and implementation on resume")
+        result = conduct(root, spec, metadata, workers)
+        if workers:
+            check(result == conduct(root, spec, metadata, 0), "offline replay")
+            if not (root / "summary.json").exists():
+                logs.write(root / "summary.json", result)
+        check(logs.read(root / "summary.json") == result, "assessment")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    cli = parser.add_subparsers(dest="action", required=True)
+    for name in ("plan", "run"):
+        cmd = cli.add_parser(name)
+        cmd.add_argument("--tasks", choices=d.TASKS, nargs="+", required=True)
+        cmd.add_argument("--seed", type=int, required=True)
+        cmd.add_argument("--mode", choices=(*d.ARMS, "paired"), default="paired")
+        for field in ("rounds", "common", "train", "validation", "test"):
+            cmd.add_argument("--" + field, type=int, default=getattr(Experiment, field))
+        if name == "run":
+            cmd.add_argument("name")
+            cmd.add_argument("--workers", type=int, choices=range(1, 7), default=2)
+            cmd.add_argument(
+                "--live-deepseek",
+                type=int,
+                required=True,
+                metavar="REQUESTS",
+                help="Billable request cap, must match the plan",
+            )
+    audit = cli.add_parser("audit")
+    audit.add_argument("name")
+    deploy = cli.add_parser("export")
+    deploy.add_argument("name")
+    deploy.add_argument("task", choices=d.TASKS)
+    deploy.add_argument("arm", choices=d.ARMS)
+    deploy.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    if args.action in ("audit", "export"):
+        root = directory(args.name)
+        fields = logs.read(root / "manifest.json")["spec"]
+        result = execute(root, Experiment(**{**fields, "tasks": tuple(fields["tasks"])}))
+        if args.action == "export":
+            task = args.task
+            version = result["selected"][task][args.arm]
+            if not version:
+                parser.error("No runnable selection")
+            prefix = logs.read(root / "prefix" / task / "seal.json")["data"]["rows"]
+            fork = logs.read(root / "fork" / task / "seal.json")["data"]["rows"]
+            source = evolution.materialize({**prefix, **fork})[version]
+            export.save(args.out, source)
+            print(version, sandbox.identifier(source))
+            return
+    else:
+        spec = Experiment(
+            tuple(args.tasks),
+            args.seed,
+            args.rounds,
+            args.common,
+            args.mode,
+            args.train,
+            args.validation,
+            args.test,
+        )
+        if args.action == "plan":
+            result = describe(spec)
+            result.pop("inputs")
+            result.pop("panels")
+        else:
+            result = execute(
+                directory(args.name), spec, workers=args.workers, limit=args.live_deepseek
+            )
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

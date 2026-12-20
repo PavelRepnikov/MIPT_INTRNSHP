@@ -399,6 +399,7 @@ python3 scripts/sync_docs.py --check
 <h2 id="autonomous-controller-discovery">Autonomous controller discovery</h2>
 <ul>
 <li><a href="#discovery/README.md">Can DeepSeek discover a robot controller from scratch?</a> · <code>discovery/README.md</code></li>
+<li><a href="#discovery/LAB_RU.md">Как запустить самостоятельный поиск</a> · <code>discovery/LAB_RU.md</code></li>
 <li><a href="#discovery/OBSERVATIONS.md">Checks on what the agent discovered</a> · <code>discovery/OBSERVATIONS.md</code></li>
 <li><a href="#discovery/PROTOCOL.md">Protocol for the first autonomous controller pilot</a> · <code>discovery/PROTOCOL.md</code></li>
 <li><a href="#discovery/START_RU.md">Как DeepSeek учится управлять роботом</a> · <code>discovery/START_RU.md</code></li>
@@ -20661,7 +20662,7 @@ uv run --locked --offline python -m joint.grip.movies \
 </template>
 <template data-page="discovery/README.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="can-deepseek-discover-a-robot-controller-from-scratch">Can DeepSeek discover a robot controller from scratch?</h1>
-<p><a href="#discovery/START_RU.md">Коротко по-русски</a> · <a href="#discovery/PROTOCOL.md">Pilot protocol</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment</a> · <a href="#joint/grip/README.md">Engineering reference</a></p>
+<p><a href="#discovery/START_RU.md">Коротко по-русски</a> · <a href="#discovery/LAB_RU.md">Запустить свою серию</a> · <a href="#discovery/PROTOCOL.md">Pilot protocol</a> · <a href="#discovery/OBSERVATIONS.md">Diagnostic plan</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment</a> · <a href="#joint/grip/README.md">Engineering reference</a></p>
 <p><strong>Research question.</strong> When DeepSeek writes an entire robot program, does seeing other tasks' experiments help it solve more new layouts than learning from its own task alone?</p>
 <p>The previous <strong>96.8%</strong> result came from 1,982 insertions on 2,048 new peg layouts. People chose the motion family, perception tools and places to intervene. Search found effective settings. That program stays available for engineering comparisons. Neither its code nor its settings seed this experiment. We also stopped the hand-designed <a href="#cross/PILOT.md">multi-task controller project</a> before registration.</p>
 <h2 id="what-changes">What changes</h2>
@@ -20711,6 +20712,78 @@ uv run --locked --offline python -m joint.grip.movies \
 <h2 id="pilot-scope">Pilot scope</h2>
 <p>The pilot covers peg insertion, procedural kits, Three Piece Assembly D2 and ToolHang. Each task gets five initial requests. Two branches then receive five more requests each. One can draw on the other tasks' initial experiments. The other sees its own history only. This consumes at most <strong>60 live requests</strong>. One fork per task can establish feasibility and expose failures. Replication across independent model searches will be needed to estimate the general effect of transfer.</p>
 <p>We judge success by the original simulator checks. A plausible explanation, a different program, a successful intermediate motion and an entire completed task are distinct observations. We'll report them separately.</p>
+</template>
+<template data-page="discovery/LAB_RU.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="как-запустить-самостоятельный-поиск">Как запустить самостоятельный поиск</h1>
+<p><a href="#discovery/START_RU.md">Как устроен цикл</a> · <a href="#discovery/PROTOCOL.md">Протокол пилота</a> · <a href="#PROJECT.md#install">Установка</a></p>
+<p>Модуль <code>discovery.lab</code> позволяет запускать новые эксперименты без правки контроллеров и без ручных решений между поколениями. Он использует тот же интерфейс DeepSeek, способ передачи опыта и изолированный симулятор, что и пилот. Данные отдельного запуска хранятся в <code>runs/discovery-lab/ИМЯ</code>. Каждое имя обозначает свой бюджет. Журнал основного пилота хранится отдельно.</p>
+<h2 id="1-посмотреть-план-бесплатно">1. Посмотреть план бесплатно</h2>
+<p>Из корня проекта после установки выполните команду ниже. Она не читает ключ и не создаёт платных запросов.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m discovery.lab plan --tasks peg kits --seed 701
+</code></pre>
+<p>В этом примере две задачи. В каждой сначала будет три общих запроса, затем ещё по три для двух независимых веток. Это <strong>18 запросов</strong> с лимитом в 6 144 выходных токена на каждый. До 216 эпизодов уйдёт на обучение, 432 на отбор и 64 на проверку. Каждая программа создаётся с нуля или на основе истории этой серии. Готовые программы прошлых серий агент в начале не получает.</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Как влияет на эксперимент</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--tasks peg kits assembly hang</code></td>
+<td>Можно указать подмножество четырёх задач. Для переноса нужны минимум две.</td>
+</tr>
+<tr>
+<td><code>--mode paired</code></td>
+<td>Обе ветки получают общую историю. Только вторая видит начальные эксперименты других задач.</td>
+</tr>
+<tr>
+<td><code>--mode local</code></td>
+<td>Одна ветка с опытом своей задачи. Поддерживает одну задачу.</td>
+</tr>
+<tr>
+<td><code>--mode transfer</code></td>
+<td>Одна ветка с доступом к опытам других задач.</td>
+</tr>
+<tr>
+<td><code>--common 3</code></td>
+<td>Длина общей истории. Первые две программы независимы.</td>
+</tr>
+<tr>
+<td><code>--rounds 6</code></td>
+<td>Число запросов на одну задачу вдоль одной ветки, включая общую часть.</td>
+</tr>
+<tr>
+<td><code>--train 4 --validation 8 --test 16</code></td>
+<td>Число начальных сцен для одного варианта на каждом этапе.</td>
+</tr>
+<tr>
+<td><code>--seed 701</code></td>
+<td>Определяет начальные сцены. Ответы сервиса могут отличаться при повторном обращении.</td>
+</tr>
+</tbody>
+</table>
+<p>Для каждой новой серии генератор исключает старые официальные разбиения и все сцены данного пилота. Для фигур он также исключает целиком использованные доски. Два пользовательских запуска с одинаковыми входными данными используют одни и те же сцены. Если меняете эксперимент после просмотра результатов, для независимой проверки нужно новое разбиение. Проверяйте пересечения между пользовательскими сериями по <code>manifest.json</code>.</p>
+<h2 id="2-провести-новый-платный-эксперимент">2. Провести новый платный эксперимент</h2>
+<p>Следующая команда предназначена для <strong>новой серии</strong> с отдельным бюджетом. Для изучения готовых результатов она не нужна. Флаг <code>--offline</code> ограничивает менеджер пакетов uv. Само приложение при явном указании <code>--live-deepseek</code> обращается к API. Ключ хранится в локальном <code>.env</code>.</p>
+<pre><code class="language-sh">unset DISPLAY WAYLAND_DISPLAY DEEPSEEK_API_KEY
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --locked --offline python -m discovery.lab run pair701 \
+  --tasks peg kits --seed 701 --workers 2 --live-deepseek 18
+</code></pre>
+<p>Указанный лимит должен точно совпасть с числом запросов в плане. В одной серии допускается до 60 запросов. Программа сама соберёт исходные варианты, проверит их в симуляторе, вернёт модели результаты, запросит следующие версии и сравнит ветки. После генерации она автоматически проверит все принятые варианты на отборочных сценах и зафиксирует выбор до тестирования. Затем выполнит тест и проверит решения по журналу.</p>
+<p>Любая гипотеза может оказаться ошибочной. Программа с синтаксической ошибкой или незавершённый ответ расходует один запрос. Повторный запуск с тем же именем и аргументами продолжит серию. Если после отправки запроса ответ потерялся, система учтёт попытку и пропустит её без повторной оплаты. Для паузы между испытаниями можно создать пустой файл <code>PAUSE</code> в каталоге серии. Для продолжения переименуйте этот файл и повторите исходную команду.</p>
+<h2 id="3-проверить-и-извлечь-выбранную-программу">3. Проверить и извлечь выбранную программу</h2>
+<p>Эти команды работают по готовым журналам локально. Они не обращаются к модели.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m discovery.lab audit pair701
+work=$(mktemp -d)
+uv run --locked --offline python -m discovery.lab export pair701 peg transfer --out &quot;$work/peg.py&quot;
+uv run --locked --offline python -m evaluator run --tasks PegInsertionSide-v1 \
+  --seeds 20 37 --candidate &quot;$work/peg.py&quot; --output &quot;$work/playback&quot; --video
+</code></pre>
+<p>В каталоге серии хранится <code>summary.json</code> с выбором по каждой задаче и результатами. Точные подсказки и ответы лежат в <code>requests</code>. Решения по этапам находятся в файлах <code>seal.json</code> внутри <code>prefix</code>, <code>fork</code>, <code>validation</code> и <code>test</code>. Каждый запуск получает отдельные файлы с командами и отпечатками состояний.</p>
+<p>Код модели остаётся недоверенным. Не запускайте файл контроллера как обычный Python-скрипт. Используйте изолированный оценщик. Для воспроизведения исходного исследования обратитесь к <a href="#discovery/PROTOCOL.md">протоколу</a>. Пользовательские серии не входят в опубликованную выборку.</p>
 </template>
 <template data-page="discovery/OBSERVATIONS.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="checks-on-what-the-agent-discovered">Checks on what the agent discovered</h1>
@@ -20807,7 +20880,7 @@ uv run --locked --offline python -m joint.grip.movies \
 </template>
 <template data-page="discovery/START_RU.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="как-deepseek-учится-управлять-роботом">Как DeepSeek учится управлять роботом</h1>
-<p><a href="#discovery/README.md">Описание эксперимента</a> · <a href="test_task_evolve%20%283%29.pdf">Исходное задание</a> · <a href="#joint/grip/README.md">Инженерный ориентир</a></p>
+<p><a href="#discovery/LAB_RU.md">Запуск своей серии</a> · <a href="#discovery/README.md">Описание эксперимента</a> · <a href="test_task_evolve%20%283%29.pdf">Исходное задание</a> · <a href="#joint/grip/README.md">Инженерный ориентир</a></p>
 <p><strong>Мы проверяем, сможет ли модель сама придумать работающий алгоритм.</strong> Результат 96,8% сохраняется как ориентир для вставки штифта. Там люди заранее определили структуру движений и пространство поиска. Переносить этот контроллер, его параметры или конкретные советы из экспериментов в подсказку DeepSeek мы не будем.</p>
 <h2 id="что-происходит-за-один-цикл">Что происходит за один цикл</h2>
 <ol>
