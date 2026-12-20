@@ -249,6 +249,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 ## Autonomous controller discovery
 
 - [Can DeepSeek discover a robot controller from scratch?](discovery/README.md) · `discovery/README.md`
+- [Does the assembly stay together?](discovery/ASSEMBLY_CHECK.md) · `discovery/ASSEMBLY_CHECK.md`
 - [Can repeated misses hide physical progress?](discovery/BLIND_SPOTS.md) · `discovery/BLIND_SPOTS.md`
 - [Какая строка программы управляла рукой](discovery/EXECUTION_RU.md) · `discovery/EXECUTION_RU.md`
 - [Как запустить самостоятельный поиск](discovery/LAB_RU.md) · `discovery/LAB_RU.md`

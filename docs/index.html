@@ -399,6 +399,7 @@ python3 scripts/sync_docs.py --check
 <h2 id="autonomous-controller-discovery">Autonomous controller discovery</h2>
 <ul>
 <li><a href="#discovery/README.md">Can DeepSeek discover a robot controller from scratch?</a> · <code>discovery/README.md</code></li>
+<li><a href="#discovery/ASSEMBLY_CHECK.md">Does the assembly stay together?</a> · <code>discovery/ASSEMBLY_CHECK.md</code></li>
 <li><a href="#discovery/BLIND_SPOTS.md">Can repeated misses hide physical progress?</a> · <code>discovery/BLIND_SPOTS.md</code></li>
 <li><a href="#discovery/EXECUTION_RU.md">Какая строка программы управляла рукой</a> · <code>discovery/EXECUTION_RU.md</code></li>
 <li><a href="#discovery/LAB_RU.md">Как запустить самостоятельный поиск</a> · <code>discovery/LAB_RU.md</code></li>
@@ -20714,6 +20715,17 @@ uv run --locked --offline python -m joint.grip.movies \
 <h2 id="pilot-scope">Pilot scope</h2>
 <p>The pilot covers peg insertion, procedural kits, Three Piece Assembly D2 and ToolHang. Each task gets five initial requests. Two branches then receive five more requests each. One can draw on the other tasks' initial experiments. The other sees its own history only. This consumes at most <strong>60 live requests</strong>. One fork per task can establish feasibility and expose failures. Replication across independent model searches will be needed to estimate the general effect of transfer.</p>
 <p>We judge success by the original simulator checks. A plausible explanation, a different program, a successful intermediate motion and an entire completed task are distinct observations. We'll report them separately.</p>
+</template>
+<template data-page="discovery/ASSEMBLY_CHECK.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="does-the-assembly-stay-together">Does the assembly stay together?</h1>
+<p>This is an exploratory physical check, added after observing two training successes on the fourth layout in <code>assembly-transfer-09</code>. It precedes validation and the first test episode. The <a href="#discovery/PROTOCOL.md">registered benchmark and search</a> remain unchanged. No output of this check reaches the language model or selection.</p>
+<h2 id="why-look-beyond-the-first-success">Why look beyond the first success?</h2>
+<p>The <a href="../evaluator/mimicgen/d2.py">preserved MimicGen D2 predicate</a> requires a released first piece within 20 mm of the base in the horizontal plane. The second piece must be released and within 20 mm of the first horizontally. Its center must be 80 mm above the base center with a tolerance of 20 mm. The three inequalities are strict. A release here means that the gripper's native grasp check is false. Orientation and the first piece's height have no separate thresholds. The evaluator stops on the first successful control step.</p>
+<h2 id="intervention-and-accounting">Intervention and accounting</h2>
+<p>After closing the test, take every <strong>distinct successful recorded D2 episode</strong> across training, validation and test. A single record selected by several test pools gets one replay. Include every such episode regardless of the controller's other results. Replay the original actions with the original reset and require exact states, native outcome and event times. Replaying a recorded action cannot change the action or win a new trial.</p>
+<p>Continue the terminal MuJoCo dynamics with the robot excluded from contacts. Keep all three objects, the table, gravity and object velocities. Run 500 physics steps of 2 ms with no policy calls and no further robot commands. Evaluate the original goal geometry every 25 steps, giving 20 checks over one second. Robot contact with either part is unavailable by construction. Check that the modified scene produces no robot contacts.</p>
+<p>Report the number of episodes that still pass at one second and the number that pass every sampled check. Include the 20 individual indicators and the first sampled loss. Report the two horizontal distances, the signed error in second-piece height, the first piece's center height above the tabletop and the angle between the normals of the fin and slot, ignoring a sign reversal. The latter uses both objects' local X axes and ranges from 0 to 90 degrees. Report these measures at native success and after one second. Apply no extra geometric threshold.</p>
+<p>A robot disappearing at the terminal instant is an artificial test for unsupported motion. This does not model withdrawal, a physical load or long-term stability. A moving piece may settle correctly. Passing the geometry checks does not prove correct engagement. The original task score, the outcome of this one-second check and the effect of access to peer programs answer different questions. Count all replays and additional physics steps separately from search and test assignments.</p>
 </template>
 <template data-page="discovery/BLIND_SPOTS.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="can-repeated-misses-hide-physical-progress">Can repeated misses hide physical progress?</h1>
