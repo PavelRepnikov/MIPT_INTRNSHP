@@ -227,12 +227,10 @@ def attach(book, row, live):
     row["diagnostics"] = audit
 
 
-def request(slot, rows):
+def request(slot, rows, *, compact_only=False):
     """Only add a diagnostic for a local attempt already shown to this branch."""
-    data = prompts.request(slot, rows)
-    for minimal in (False, True):
-        if minimal:
-            data = prompts.request(slot, rows, minimal=True)
+    for minimal in (True,) if compact_only else (False, True):
+        data = prompts.request(slot, rows, minimal=minimal)
         details = {
             name: rows[name]["execution"] for name in data["shown"] if rows[name].get("execution")
         }

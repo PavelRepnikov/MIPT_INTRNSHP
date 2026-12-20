@@ -16,12 +16,13 @@ from evaluator import simulator as sim
 from experiments import records
 from search import engine, logs
 
-from . import collect, evolution, execution, export, prompts, registry, run
+from . import collect, contrast, evolution, execution, export, prompts, registry, run
 from . import design as d
 from .design import check
 
 LAB = d.PROJECT / "runs" / "discovery-lab"
 FEEDBACK_ARMS = ("standard", "execution")
+CONTEXTS = ("local", *contrast.ARMS)
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,8 @@ class Experiment:
     def arms(self):
         if self.feedback == "compare":
             return FEEDBACK_ARMS
+        if self.mode == "compare-reuse":
+            return contrast.ARMS
         return d.ARMS if self.mode == "paired" else (self.mode,)
 
     @property
@@ -53,11 +56,11 @@ class Experiment:
             and set(self.tasks) <= d.TASKS.keys(),
             "task list",
         )
-        check(self.mode in (*d.ARMS, "paired"), "study type")
+        check(self.mode in (*CONTEXTS, "paired", "compare-reuse"), "study type")
         check(self.feedback in (*FEEDBACK_ARMS, "compare"), "feedback mode")
         check(
-            self.feedback != "compare" or self.mode in d.ARMS,
-            "compare feedback at fixed context using --mode local or --mode transfer",
+            self.feedback != "compare" or self.mode in CONTEXTS,
+            "compare feedback at fixed context using --mode local, transfer or contrast",
         )
         check(self.mode == "local" or len(self.tasks) > 1, "multiple tasks for transfer")
         check(
@@ -90,6 +93,14 @@ class Trial(d.Slot):
     experiment: Experiment
 
     @property
+    def context(self):
+        return self.experiment.mode if self.arm in FEEDBACK_ARMS else self.arm
+
+    @property
+    def test_reuse(self):
+        return self.context == "contrast"
+
+    @property
     def show_diagnostics(self):
         return self.experiment.feedback == "execution" or self.arm == "execution"
 
@@ -108,9 +119,7 @@ class Trial(d.Slot):
         ]
 
     def peers(self):
-        if self.arm != "transfer" and not (
-            self.arm in FEEDBACK_ARMS and self.experiment.mode == "transfer"
-        ):
+        if self.context not in contrast.ARMS:
             return {}
         return {
             key: [d.Slot(key, "prefix", r).name for r in range(1, self.experiment.common + 1)]
@@ -177,7 +186,7 @@ def panels(spec):
 def describe(config):
     slots = [s.name for _, s in schedule(config)]
     check(len(set(slots)) == len(slots) == config.calls, "planned calls")
-    sources = [*registry.SOURCES, "lab.py", "export.py"]
+    sources = [*registry.SOURCES, "lab.py", "export.py", "contrast.py"]
     if config.feedback != "standard":
         sources.extend(("_mark.py", "execution.py", "movies.py", "readings.py", "telemetry.py"))
     return {
@@ -199,7 +208,13 @@ def describe(config):
 
 
 def proposal(slot, rows, book, manifest, live):
-    req = execution.request(slot, rows) if slot.show_diagnostics else prompts.request(slot, rows)
+    study_reuse = slot.experiment.mode in ("contrast", "compare-reuse") and slot.arm != "prefix"
+    if study_reuse:
+        req = contrast.request(slot, rows)
+    else:
+        req = (
+            execution.request(slot, rows) if slot.show_diagnostics else prompts.request(slot, rows)
+        )
     path = book.root / "requests" / slot.name
     if live:
         if (book.root / "PAUSE").exists():
@@ -230,6 +245,8 @@ def proposal(slot, rows, book, manifest, live):
     row["first_move_diff"] = diffs
     for v in row["versions"]:
         v["train"] = observed[v["name"]]
+    if study_reuse:
+        row["reuse"] = contrast.inspect(slot, rows, row)
     if slot.measure_diagnostics:
         execution.attach(book, row, live)
     if live:
@@ -280,6 +297,7 @@ def conduct(root, spec, manifest, workers):
     previous = logs.digest(manifest)
     trials = {}
     comparisons = {}
+    reuse = {}
     for stage in d.STAGES:
         for key in spec.tasks:
             stamp = root / stage / key / "seal.json"
@@ -309,6 +327,7 @@ def conduct(root, spec, manifest, workers):
                         evaluated, _ = book.measure(sources)
                         values = run.results_only(evaluated)
                         selections[key] = choose(spec, local, values)
+                        reuse.update(contrast.evaluate(local, values))
                         data = {"selected": selections[key], "validation": values}
                     else:
                         data = assessment(book, sources, selections[key])
@@ -337,6 +356,7 @@ def conduct(root, spec, manifest, workers):
         "selected": selections,
         "test_scores": trials,
         "paired": comparisons,
+        **({"reuse": reuse} if reuse else {}),
         "usage": {
             arm: usage([r for r in rows.values() if r["arm"] == arm])
             for arm in ("prefix", *spec.arms)
@@ -435,12 +455,17 @@ def main():
         cmd = cli.add_parser(name)
         cmd.add_argument("--tasks", choices=d.TASKS, nargs="+", required=True)
         cmd.add_argument("--seed", type=int, required=True)
-        cmd.add_argument("--mode", choices=(*d.ARMS, "paired"), default="paired")
+        cmd.add_argument(
+            "--mode",
+            choices=(*CONTEXTS, "paired", "compare-reuse"),
+            default="paired",
+            help="Use compare-reuse to compare optional transfer with a model-designed paired test.",
+        )
         cmd.add_argument(
             "--feedback",
             choices=(*FEEDBACK_ARMS, "compare"),
             default="standard",
-            help="Use compare with fixed --mode local or transfer to branch on feedback only.",
+            help="Use compare with fixed --mode local, transfer or contrast to branch on feedback only.",
         )
         for field in ("rounds", "common", "train", "validation", "test"):
             cmd.add_argument("--" + field, type=int, default=getattr(Experiment, field))
@@ -459,7 +484,7 @@ def main():
     deploy = cli.add_parser("export")
     deploy.add_argument("name")
     deploy.add_argument("task", choices=d.TASKS)
-    deploy.add_argument("arm", choices=(*d.ARMS, *FEEDBACK_ARMS))
+    deploy.add_argument("arm", choices=(*CONTEXTS, *FEEDBACK_ARMS))
     deploy.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.action in ("audit", "export"):
