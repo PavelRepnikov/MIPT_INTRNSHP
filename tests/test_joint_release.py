@@ -136,6 +136,22 @@ def test_review_includes_dynamic_clips_and_only_declared_journal_parts(tmp_path,
     new_paths = {Path("joint/grip") / p for p in required}
     names.update(str(p) for p in new_paths)
     assert set(release.members(raw=False)) == small | new_paths
+    fields = pickup / "ablation"
+    fields.mkdir()
+    logs.write(fields / "registration.json", {"inputs": {}})
+    monkeypatch.setattr(
+        release,
+        "ablate",
+        SimpleNamespace(
+            HERE=fields,
+            LOCK=fields / "registration.json",
+            RECEIPTS={"assessment": fields / "assessment.json"},
+            STAGES=[],
+        ),
+    )
+    checks = {Path("joint/grip/ablation") / p for p in ("registration.json", "assessment.json")}
+    names.update(str(p) for p in checks)
+    assert set(release.members(raw=False)) == small | new_paths | checks
     names.remove("joint/route/evidence/search-001.tar.xz")
     with pytest.raises(ValueError, match="published review files"):
         release.members(raw=True)

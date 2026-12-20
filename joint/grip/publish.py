@@ -190,20 +190,40 @@ def content():
     return lock, selection, test
 
 
+def restored_rows(record):
+    """Keep the original panel number, even when both branches choose one edit."""
+    data = record["data"]
+    for j, (layout, seed, branch, slot) in enumerate(data["cases"]):
+        yield {
+            "layout": layout,
+            "seed": seed,
+            "branch": branch,
+            "slot": slot,
+            "double": data["full"]["outcomes"][j],
+            **{"restore_" + k: r["score"]["outcomes"][j] for k, r in data["results"].items()},
+        }
+
+
 def build(dest, root):
     check.grip_check(False)
     lock, selection, test = content()
+    fields = check.field_check(d.HERE / "ablation", lock, selection, test)
     choice, data = selection["data"], test["data"]
     rows = list(test_rows(root / "assessment", lock["plan"], choice, data))
     with carry.OUT.open(newline="") as stream:
         obs = list(csv.DictReader(stream))
     branches = [row for mode in ("single", "double") for row in changes(rows, mode)]
-    summary_rows = summary.accounting({"search": selection, "assessment": test})
+    summary_rows = summary.accounting({"search": selection, "assessment": test, "ablation": fields})
     selected = data["preferred"]
     report = {
         "registration": logs.digest(lock),
         "selection": logs.digest(selection),
         "assessment": logs.digest(test),
+        "ablation": logs.digest(fields),
+        "fields": {
+            name: {k: v for k, v in r.items() if k != "score"}
+            for name, r in fields["data"]["results"].items()
+        },
         "preferred": selected,
         "rules": choice["rules"],
         "branches": branches,
@@ -231,6 +251,8 @@ def build(dest, root):
         ],
     )
     _csv(dest / "test.csv", rows)
+    if fields["data"]["cases"]:
+        _csv(dest / "ablation.csv", list(restored_rows(fields)))
     _csv(dest / "branches.csv", branches)
     _csv(dest / "cost.csv", summary_rows)
     logs.write(dest / "summary.json", report)

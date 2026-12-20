@@ -195,7 +195,7 @@ def numbers(choice, assessment, report, trials):
     values["Budget"] = paper.rows(
         [
             [
-                "Search" if r["stage"] == "search" else "Test",
+                {"search": "Search", "assessment": "Test", "ablation": "Ablation"}[r["stage"]],
                 f"{r['assigned']:,}",
                 f"{r['executions']:,}",
                 f"{r['commands']:,}",

@@ -1193,6 +1193,110 @@ def grip_attempts(receipt, groups, attempts, extra=()):
     )
 
 
+def field_contrast(full, restored, indices, expected):
+    """Recount a whole activated panel, or one first-match branch."""
+    if not indices:
+        require(expected is None, "empty pickup branch")
+        return
+    pair = [{"outcomes": "".join(r["outcomes"][i] for i in indices)} for r in (full, restored)]
+    require(
+        pair[0]["outcomes"].count("W") == expected["full"]
+        and pair[1]["outcomes"].count("W") == expected["restored"],
+        "pickup field counts",
+    )
+    paired([pair], expected)
+
+
+def field_check(folder, lock, training, assessment, raw=False, frames=None, signatures=None):
+    """Independently match the four diagnostics to the two-threshold test."""
+    plan = read((folder / "registration.json").read_bytes())
+    for name, value in plan["inputs"].items():
+        require(sha256((HERE.parent / name).read_bytes()).hexdigest() == value, name)
+    test = read((folder / "assessment.json").read_bytes())
+    original = {"rear_mm": 58, "height10": 8, "rise_mm": 100, "ramp": 1}
+    require(
+        plan["pickup_design"] == digest(lock)
+        and plan["mode"] == "double"
+        and plan["original"] == original
+        and plan["order_seed"] == 2026122053
+        and test["previous"] == digest([digest(plan), digest(assessment)])
+        and test["stage"] == "assessment"
+        and not test["calls"],
+        "pickup field registration",
+    )
+    data = test["data"]
+    chosen = training["data"]
+    policy = assessment["data"]["policies"]["double"]
+    cases = []
+    for i, (s, x) in enumerate(
+        zip(lock["plan"]["assessment"], assessment["data"]["features"], strict=True), 1
+    ):
+        for k, cut, slot in chosen["rules"]["double"]["tests"]:
+            if x[k] > cut:
+                cases.append([i, s, ["volume", "reach"][k], slot])
+                break
+    scenes = [s for _, s, *_ in cases]
+    marks = "".join(policy["outcomes"][i - 1] for i, *_ in cases)
+    require(
+        cases == data["cases"]
+        and len(data["reference"]) == len(cases)
+        and test["layouts"] == {str(s): assessment["layouts"][str(s)] for s in scenes}
+        and test["assignments"] == 4 * len(scenes)
+        and set(data["results"]) == (set(original) if scenes else set())
+        and data["full"]
+        == {
+            "outcomes": marks,
+            "starts": len(scenes),
+            "wins": marks.count("W"),
+            "errors": marks.count("E"),
+            "policy": policy["policy"],
+        },
+        "all edited pickups in panel order",
+    )
+    stamps, starts = {}, {}
+    attempts = None
+    if raw:
+        attempts = records(
+            "assessment", test, folder / "evidence", frames=starts, signatures=stamps
+        )
+        for s, ref in zip(scenes, data["reference"], strict=True):
+            require(
+                starts[s] == frames[s] == tuple(ref["reset"])
+                and ref["signature"] == signatures[s, policy["policy"]],
+                "pickup field reference",
+            )
+    grip_attempts(test, [(r["score"], scenes) for r in data["results"].values()], attempts)
+    for field, row in data["results"].items():
+        unchanged = [
+            (i, s)
+            for i, s, _, slot in cases
+            if chosen["screen"][slot]["grasp"][field] == original[field]
+        ]
+        restored = row["score"]
+        require(
+            row["changed"] == len(cases) - len(unchanged)
+            and set(row["branches"]) == {"volume", "reach"}
+            and set(row["unchanged_mismatches"]) <= {i for i, _ in unchanged},
+            "restored field coverage",
+        )
+        if raw:
+            require(
+                row["unchanged_mismatches"]
+                == [
+                    i
+                    for i, s in unchanged
+                    if stamps[s, restored["policy"]] != signatures[s, policy["policy"]]
+                ],
+                "unchanged pickup mechanics",
+            )
+        field_contrast(data["full"], restored, range(len(scenes)), row["paired"])
+        for branch, result in row["branches"].items():
+            idx = [j for j, c in enumerate(cases) if c[2] == branch]
+            field_contrast(data["full"], restored, idx, result)
+        print(f"pickup · restore {field} · {restored['wins']}/{len(scenes)}")
+    return test
+
+
 def grip_check(raw, *, search_only=False, published=False):
     """Recount selection and compare both conditional programs to their branches."""
     folder = HERE / "grip"
@@ -1295,9 +1399,9 @@ def grip_check(raw, *, search_only=False, published=False):
         and {k: r["policy"] for k, r in outcomes.items()} == data["programs"],
         "frozen pickup programs and test",
     )
-    signatures = {}
+    signatures, frames = {}, {}
     trials = (
-        records("assessment", assessment, folder / "evidence", signatures=signatures)
+        records("assessment", assessment, folder / "evidence", signatures=signatures, frames=frames)
         if raw
         else None
     )
@@ -1327,8 +1431,17 @@ def grip_check(raw, *, search_only=False, published=False):
     if published:
         exports = folder / "results"
         report = read((exports / "summary.json").read_bytes())
+        fields = field_check(
+            folder / "ablation", lock, training, assessment, raw, frames, signatures
+        )
         require(
             report["registration"] == digest(lock)
+            and report["ablation"] == digest(fields)
+            and report["fields"]
+            == {
+                name: {k: v for k, v in r.items() if k != "score"}
+                for name, r in fields["data"]["results"].items()
+            }
             and report["selection"] == digest(training)
             and report["assessment"] == digest(assessment)
             and report["comparisons"] == scores["comparisons"]

@@ -17,6 +17,7 @@ from search import logs
 from . import design, view
 from .aperture import design as aperture
 from .aperture import once
+from .grip import ablate
 from .grip import design as grip
 from .grip import view as grip_view
 from .pace import design as pace
@@ -41,6 +42,8 @@ def members(*, raw):
     extra = Path("joint/grip/index.html")
     if (PROJECT / extra).is_file():
         studies.append(grip)
+        if (PROJECT / extra.parent / "ablation/registration.json").is_file():
+            studies.append(ablate)
         viewers.append(extra)
         names.add(extra)
         names.add(extra.parent / "grip.tex")

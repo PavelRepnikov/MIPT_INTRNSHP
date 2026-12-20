@@ -137,6 +137,7 @@ def restore(dest, directory=ARCHIVE, *, study=d, audit=runner.verify_stage):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--ablate", action="store_true", help="use the pickup field comparisons")
     variants.add_argument("--grip", action="store_true", help="use the pickup experiment")
     variants.add_argument("--once", action="store_true", help="use the first-image ablation")
     variants.add_argument("--pace", action="store_true", help="use the independent timing study")
@@ -151,7 +152,10 @@ def main():
     verify.add_argument("--stage", choices=d.STAGES)
     cli.add_parser("restore").add_argument("destination", type=Path, nargs="?")
     args = parser.parse_args()
-    if args.grip:
+    if args.ablate:
+        from .grip import ablate as study
+        from .grip.ablate import verify_stage
+    elif args.grip:
         from .grip import design as study
         from .grip.run import verify_stage
     elif args.once:
