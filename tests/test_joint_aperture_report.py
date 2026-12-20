@@ -61,6 +61,24 @@ def test_opening_examples_only_use_the_eligible_subset_in_order():
     }
 
 
+def test_visible_center_clips_follow_the_subset_of_eligible_layouts():
+    plan = {"assessment": [2, 5, 6, 8, 1, 3]}
+    results = {
+        "eligible": [2, 6, 1, 3],
+        "controls": {"center": {"outcomes": "W-W-"}},
+        "policies": {"selected": {"outcomes": "WWW--W"}},
+    }
+    clips = list(movies.center_examples(plan, results))
+    assert [(tag, i) for tag, _, i, *_ in clips] == [
+        ("opening-center-gain", 2),
+        ("opening-center-loss", 4),
+    ]
+    assert all(
+        movies.label(a) == "Visible center" and b == "patched_selected" for _, _, _, a, b in clips
+    )
+    assert not list(movies.center_examples(plan, {"eligible": []}))
+
+
 def test_hidden_opening_summary_reports_unexpected_changes_separately():
     rows = [
         {
@@ -128,6 +146,7 @@ def test_camera_example_is_bound_to_the_corresponding_parent_and_repair(tmp_path
         "policies": {"selected": {"policy": "with-repair", "outcomes": "WW"}},
     }
     test = {"data": data}
+    data["controls"]["center"]["policy"] = "visible-center"
     monkeypatch.setattr(publish, "content", lambda: (lock, train, main, test))
     videos = {"aperture": logs.digest(test), "assessment": logs.digest(main)}
     report = {
@@ -140,7 +159,13 @@ def test_camera_example_is_bound_to_the_corresponding_parent_and_repair(tmp_path
         "conditional": publish.conditional([4, 7], data),
         "paired": {},
     }
-    row = {"layout": 2, "seed": 7, "original": "-", "repaired": "W"}
+    row = {
+        "layout": 2,
+        "seed": 7,
+        "original": "-",
+        "repaired": "W",
+        "midpoint": {"policy": "visible-center", "outcome": "-"},
+    }
     rays = {
         "examples": [row],
         "assessment": logs.digest(test),
@@ -155,6 +180,11 @@ def test_camera_example_is_bound_to_the_corresponding_parent_and_repair(tmp_path
         "validation": [choice],
         "supplied": 8,
     }
+    row["midpoint"]["outcome"] = "W"
+    logs.write(tmp_path / "rays.json", rays)
+    with pytest.raises(ValueError, match="same opening example"):
+        publish.materials(tmp_path, videos)
+    row["midpoint"]["outcome"] = "-"
     row["layout"] = 1
     logs.write(tmp_path / "rays.json", rays)
     with pytest.raises(ValueError, match="same opening example"):

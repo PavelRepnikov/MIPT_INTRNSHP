@@ -312,11 +312,11 @@ Depth limit & Final splits & Fitting wins & Cross-validation wins\\
 \end{table}
 
 \paragraph{Paired test.}
-The deployed camera rule completed \RoutedWins{} of the same 512 test layouts. Always running program \ConstantID{} completed \ConstantWins{}. We also ran each chosen component directly on the same initial camera image and physical reset. The full command, state and outcome record matched in \Matches{} cases.
+The camera rule and the fixed competitor each completed \RoutedWins{} of the same 512 layouts. All six changes occurred when the rule chose program 0, the prior with recovery. Its three gains were offset by three losses. We ran each chosen component directly on the same initial camera image and physical reset. The full command, state and outcome record matched in \Matches{} cases.
 
 \begin{table}[!ht]
 \centering\small
-\caption{How the camera rule partitioned the test panel. Each row compares the chosen program with the same constant competitor on the indicated starts.}
+\caption{Program 0 also receives 25 incomplete measurements. Both rules missed those starts. The fixed competitor is program \ConstantID{}, trial 36 from extra tuning.}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{.46\textwidth}rrrr@{}}
 \toprule
 Condition at reset & Program & Starts & Camera wins & Fixed wins\\
@@ -350,12 +350,12 @@ All ten confirmation programs missed the same 13 of 64 layouts. On five of these
 Only a missing target activates the repair. The robot can inspect the base camera again while picking up the peg. It needs the target for transport at command 47. At each scheduled retry, it accepts the first successful estimate from the existing checks. If these fail, a camera ray that passes through the front plane of the fixture constrains the location of the opening. A ray that stops at the plane can help place a boundary. We know the half width of the square to within the error of our peg measurement and the assumed 3\,mm clearance.
 
 \paragraph{Selection.}
-People specified the geometry, candidate estimators and limits. Numerical search varied the measurement times, combination of frames, depth threshold, square size and center corrections. On the challenger we screened 24 rules on 16 of the 41 starts. Four finalists joined two fixed controls on the remaining 25. One control only retries the original checks. The other also tries the midpoint of the passing rays' extents. Both use six frames. We ranked by native insertions, breaking ties by faults, commands on wins and earlier position. The chosen rule, slot \RepairSlot{}, scored \RepairValidation{}/25. Its instructions were to inspect the images before commands \RepairWindows{} and, if needed, \RepairRule{}.
+We supplied the geometry, candidate estimators and limits. Numerical search varied the measurement times, frame pooling, depth threshold, square size and center corrections. We screened 24 rules on 16 of the 41 starts. Four finalists joined two fixed controls on the remaining 25. One control only retries the original checks. The other also tries the midpoint of the passing rays' extents. Both use six frames. Three strategies tied at \RepairValidation{}/25 with identical fault counts and total commands on wins. The earliest, slot \RepairSlot{}, was a supplied rule. It inspects images before commands \RepairWindows{} and can \RepairRule{}.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.94\textwidth]{opening.pdf}
-\caption{Last image inspected in each example. Gray rays stop at the fitted face and orange rays pass through it. The green cross and square show the final estimate and nominal opening when available. Earlier frames can contribute. Each bar spans 20\,mm. We show the first insertion using a retry, the first insertion using a new geometric estimate and the first miss, when present.}
+\caption{Gray rays stop at the fitted face and orange rays pass through it. The green square shows the final estimate. Each bar spans 20\,mm. We show the first successful retry, the first insertion using a new geometric estimate and the first miss. The edge estimator combines all six images. Retries use the last image shown.}
 \end{figure}
 
 \begin{table}[!ht]
@@ -371,7 +371,7 @@ Parent & Before & After & Gains & Losses & Difference (pp) & 95\% interval (pp)\
 \end{table}
 
 \paragraph{Where did the changes occur?}
-The check activated on \GuardCount{} test layouts. There the repaired challenger completed \GuardWins{} insertions, compared with \GuardRetry{} for retries alone and \GuardCenter{} for the midpoint control. The prior controller with the same repair completed \GuardPriorWins{}. On the other \Unguarded{} layouts, every command, physical state and outcome agreed with the original on \GuardMatchA{} runs for the challenger and \GuardMatchB{} for the prior. Against the original prior, the repaired challenger changed the overall success rate by \RepairVsPrior{} points, with interval \RepairVsPriorCI{}.
+The check activated on \GuardCount{} test layouts. The repaired challenger completed \GuardWins{} insertions there, compared with \GuardRetry{} for retries and \GuardCenter{} for the midpoint. The three gains over the midpoint had no offsetting losses. The paired interval on that subset runs from 0 to $+24$ points, leaving the advantage uncertain. On the other \Unguarded{} layouts, commands, states and outcomes agreed with the originals on \GuardMatchA{} runs for the challenger and \GuardMatchB{} for the prior. Against the unmodified prior, the repaired challenger gained \RepairVsPrior{} points \RepairVsPriorCI{}.
 
 \paragraph{Scope.}
 The extension used \ApertureAssigned{} additional assignments, \ApertureActual{} executions and \ApertureMinutes{} active minutes with no new model requests. Its test reuses the main layouts. The two parents are different programs on one task, and the same failures motivated this repair.

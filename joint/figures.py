@@ -284,7 +284,7 @@ def opening_examples(rays):
 
 
 def opening(rays):
-    """Plot final public depth samples in the plane of the fixture, in mm."""
+    """Plot the camera rays available to the estimator in the plane of the fixture."""
     methods = {
         "full": "Four edges",
         "square": "Lower edge",
@@ -303,13 +303,16 @@ def opening(rays):
         ax = fig.add_axes((x, 0.098, 0.292, 0.751))
         ax.set_aspect("equal", adjustable="box")
         ax.axis("off")
-        frame = row["frames"][-1]
+        single = row["method"] in ("square", "full")
+        frames = row["frames"][-1:] if single else row["frames"]
+        label = f"Frame {frames[0]['step']}" if single else f"{len(frames)} images"
         center = np.asarray(row["center"])
         limit = row["half_view"]
         ax.set(xlim=(-limit, limit), ylim=(-limit, limit))
         ax.add_patch(Rectangle((-limit, -limit), 2 * limit, 2 * limit, color="#f4f6f5"))
         for key, color, size in (("surface", "#84949a", 0.9), ("passing", "#ae400d", 1.6)):
-            points = np.reshape(frame[key], (-1, 2)) / 10 - center
+            observed = [v for frame in frames for v in frame[key]]
+            points = np.reshape(observed, (-1, 2)) / 10 - center
             ax.scatter(*points.T, s=size, marker="o", c=color, linewidths=0)
         if row["aim"] is not None:
             target = np.asarray(row["aim"]) - center
@@ -331,7 +334,7 @@ def opening(rays):
         fig.text(
             x + 0.146,
             0.017,
-            f"{methods[row['method']]}   /   Frame {frame['step']}",
+            f"{methods[row['method']]}   /   {label}",
             ha="center",
             fontsize=7.25,
         )

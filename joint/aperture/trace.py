@@ -116,6 +116,28 @@ class Observed(MatchedStarts):
         return values
 
 
+def midpoint(env, folder, seed, original, control, mark):
+    """Reconstruct the fixed comparator separately from its own recorded trajectory."""
+    data = diagnose.trajectory(folder, seed, control)
+    r = data["episode"]
+    require(
+        r["actions"][:46] == original["actions"][:46]
+        and r["state_hashes"][:47] == original["state_hashes"][:47]
+        and (r["outcome"] == "success") == (mark == "W"),
+        "same pickup for midpoint",
+    )
+    env.observer = Readings(fit.Fit(1))
+    recording.replay(env, rollout.Episode(**r), data["simulator"])
+    comparison = env.observer.packet()
+    return {
+        "policy": control,
+        "episode": logs.digest(r),
+        "aim": comparison["aim"],
+        "method": comparison["method"],
+        "outcome": mark,
+    }
+
+
 def build(root):
     lock, selection, primary, assessment = publish.content()
     program = assessment["data"]["policies"]["selected"]
@@ -124,14 +146,19 @@ def build(root):
     rows = []
     folder = root / "assessment"
     if assessment["data"]["eligible"]:
+        control = assessment["data"]["controls"]["center"]
         with closing(sim.make_env(sim.PEG, False)) as raw:
             env = Observed(raw, folder, replay=True)
-            for s in assessment["data"]["eligible"]:
+            for j, s in enumerate(assessment["data"]["eligible"]):
                 index = lock["plan"]["assessment"].index(s)
                 result = diagnose.trajectory(folder, s, program["policy"])
                 env.observer = Readings(chosen)
                 episode = rollout.Episode(**result["episode"])
                 recording.replay(env, episode, result["simulator"])
+                reading = env.observer.packet()
+                other = midpoint(
+                    env, folder, s, result["episode"], control["policy"], control["outcomes"][j]
+                )
                 rows.append(
                     {
                         "seed": s,
@@ -140,7 +167,8 @@ def build(root):
                         "repaired": program["outcomes"][index],
                         "steps": len(episode.actions),
                         "episode": logs.digest(result["episode"]),
-                        **env.observer.packet(),
+                        **reading,
+                        "midpoint": other,
                     }
                 )
                 print(

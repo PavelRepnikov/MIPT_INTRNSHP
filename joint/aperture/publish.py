@@ -53,13 +53,15 @@ def materials(folder, videos):
         and rays["spec"] == extra["choice"]["fit"],
         "same guarded estimator",
     )
-    for row in rays["examples"]:
+    for j, row in enumerate(rays["examples"]):
         i = row["layout"] - 1
         require(
             0 <= i < len(lock["plan"]["assessment"])
             and lock["plan"]["assessment"][i] == row["seed"]
             and primary["data"]["policies"]["selected"]["outcomes"][i] == row["original"]
-            and data["policies"]["selected"]["outcomes"][i] == row["repaired"],
+            and data["policies"]["selected"]["outcomes"][i] == row["repaired"]
+            and row["midpoint"]["policy"] == data["controls"]["center"]["policy"]
+            and row["midpoint"]["outcome"] == data["controls"]["center"]["outcomes"][j],
             "same opening example",
         )
     return {

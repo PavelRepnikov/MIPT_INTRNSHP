@@ -131,6 +131,27 @@ def repairs(plan, final, patched):
                 )
 
 
+def center_examples(plan, data):
+    """Compare two estimates on the first shared start that separates them in each direction."""
+    if not data["eligible"]:
+        return
+    layouts = {s: i for i, s in enumerate(plan["assessment"])}
+    remaining = {"-W": "gain", "W-": "loss"}
+    for seed, first in zip(data["eligible"], data["controls"]["center"]["outcomes"], strict=True):
+        i = layouts[seed]
+        second = data["policies"]["selected"]["outcomes"][i]
+        change = "".join("W" if x == "W" else "-" for x in (first, second))
+        if change in remaining:
+            sign = remaining.pop(change)
+            yield (
+                f"opening-center-{sign}",
+                f"Opening repair vs visible center · {sign}",
+                i,
+                "patched_center",
+                "patched_selected",
+            )
+
+
 def timing_examples(data):
     """Keep the independent layout numbers and comparison directions explicit."""
     for tag, label, left, right in (
@@ -155,6 +176,8 @@ def timing_examples(data):
 
 
 def label(name):
+    if name == "patched_center":
+        return "Visible center"
     if name.startswith("pace_"):
         return TIMING_LABELS[name.removeprefix("pace_")]
     if name.startswith("patched_"):
@@ -207,6 +230,7 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT, pace_root=p
         **final["policies"],
         **final["groups"],
         **{"patched_" + k: v for k, v in extra["data"]["policies"].items()},
+        **{"patched_" + k: v for k, v in extra["data"]["controls"].items()},
         **{"pace_" + k: v for k, v in new["data"]["policies"].items()},
     }
     clips = {}
@@ -217,6 +241,7 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT, pace_root=p
         *ablation_examples(final, original),
         *group_examples(plan, final),
         *repairs(plan, final, extra["data"]),
+        *center_examples(plan, extra["data"]),
         *timing_examples(new["data"]),
     ]
     for tag, title, i, left, right in selected:

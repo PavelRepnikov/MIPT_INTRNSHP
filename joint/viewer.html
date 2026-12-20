@@ -190,7 +190,9 @@ th:last-child,td:last-child {padding-right:2px}
 #apertureResults td:first-child {white-space:normal}
 #apertureResults .row {gap:10px 18px}
 #rayView {display:block;width:100%;max-width:385px;margin:12px auto;border-radius:6px;background:#eef3f1}
-#raySteps {margin-top:12px;gap:6px}
+#raySteps {gap:6px}
+#rayOptions {margin-top:12px;gap:6px}
+#rayOptions>button {padding:6px 9px}
 #raySteps button {min-width:36px;padding:6px}
 #rayPicker {max-width:100%;min-width:0}
 #rayMethod {min-height:3em;margin-top:10px}
@@ -517,13 +519,18 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       <div class="line"><h3>What the base camera saw</h3><a href="#replays" id="rayLink">Watch this pair ↑</a></div>
       <div class="toolbar" id="rayFrames">
         <select id="rayPicker" aria-label="Opening repair example"></select>
-        <label class="small"><input type="checkbox" id="rayTarget" checked> Final estimate</label>
+        <label class="small"><input type="checkbox" id="rayTarget" checked> Final estimates</label>
       </div>
-      <div class="toolbar" id="raySteps" aria-label="Image before command"></div>
+      <div class="toolbar" id="rayOptions">
+        <button id="rayCombined">All images</button>
+        <div class="toolbar" id="raySteps" aria-label="Image before command"></div>
+      </div>
       <svg id="rayView" viewBox="0 0 300 300" role="img" aria-label="Depth samples projected onto the front face of the fixture"></svg>
       <figcaption class="small" aria-live="polite" id="rayMethod"></figcaption>
       <p class="small" id="rayControls" aria-live="polite"></p>
-      <p class="small">Orange dots pass through the front plane. Gray dots hit the face. The green outline shows the final estimate, including on earlier views. These measurements come from replaying the challenger with the repair.</p>
+      <p class="small" id="rayMidpoint"></p>
+      <a href="#replays" id="rayCenterLink" class="small">Compare the two estimates in motion ↑</a>
+      <p class="small">Orange dots pass through the front plane. Gray dots hit the face. The green square shows the final estimate on every frame. A blue diamond marks the other aim point when the visible center rule makes a different estimate. Both come from replaying recorded attempts.</p>
     </figure>
   </div>
 </section>
@@ -1188,8 +1195,11 @@ const timingCosts=D.timing.report.cost;
 const supplements=[...R.cost,...A.cost,...timingCosts];
 set("extraCost",`Separate from the table, camera selection used ${fmt(extraTotal(R.cost,"executions"))} runs, opening repair used ${fmt(extraTotal(A.cost,"executions"))} and timing used ${fmt(extraTotal(timingCosts,"executions"))}. Their active times sum to ${duration(extraTotal(supplements,"active_s"),extraTotal(supplements,"lower_bound"))}. No further model calls were made. The first three experiments share 512 test layouts. Timing uses another 1,024.`);
 function drawRays(item,idx,update=true){
-  const j=Number.isInteger(idx)&&idx>=0&&idx<item.frames.length?idx:item.frames.length-1;
-  const snap=item.frames[j],scale=132/item.half_view;
+  const single=["full","square"].includes(item.method);
+  const j=Number.isInteger(idx)&&idx>=-1&&idx<item.frames.length?idx:(single?item.frames.length-1:-1);
+  const snap=j===-1?{
+    passing:item.frames.flatMap(f=>f.passing),surface:item.frames.flatMap(f=>f.surface)
+  }:item.frames[j],scale=132/item.half_view;
   const x=v=>150+(v-item.center[0])*scale,y=v=>144-(v-item.center[1])*scale;
   const circles=(dots,c,r)=>{
     let markup=`<g fill="${c}">`;
@@ -1201,10 +1211,19 @@ function drawRays(item,idx,update=true){
     const [u,v]=item.aim,w=item.radius*scale;
     html+=`<g transform="translate(${x(u)},${y(v)})" fill="none" stroke="#00604d" stroke-width="2">
       <rect x="${-w}" y="${-w}" width="${2*w}" height="${2*w}"/><path d="M-5 0 H5 M0 -5 V5"/></g>`;
+    const alt=item.midpoint.aim;
+    if(alt&&(alt[0]!==u||alt[1]!==v)){
+      html+=`<path id="rayDiamond" transform="translate(${x(alt[0])},${y(alt[1])})" d="M0 -4.5L4.5 0L0 4.5L-4.5 0Z" fill="#11529e" fill-opacity=".72" stroke="white" stroke-width=".75"/>`;
+    }
   }
   $("rayView").innerHTML=html+`<path stroke="#183f49" stroke-width="2" d="M18 281v6m0 -3h${20*scale}m0 -3v6"/>
     <text x="${25+20*scale}" y="288" fill="#183f49" font-size="10">20 mm</text>`;
-  set("rayMethod",`Image before command ${snap.step} · ${snap.passing.length/2} passing rays. ${readingNames[item.method]}${item.aim?" at command "+item.frames.at(-1).step:""}. Seed ${item.seed}.`);
+  const frameLabel=j===-1?`All ${item.frames.length} images overlaid`:`Image before command ${snap.step}`;
+  const evidence=single?"The original check used its final image.":"The edge estimator could combine all six images.";
+  set("rayMethod",`${frameLabel} · ${snap.passing.length/2} passing rays. ${readingNames[item.method]}${item.aim?" at command "+item.frames.at(-1).step:""}. ${evidence} Seed ${item.seed}.`);
+  $("rayCombined").classList.toggle("active",j===-1);
+  $("rayCombined").setAttribute("aria-pressed",j===-1);
+  $("rayCombined").onclick=()=>drawRays(item,-1);
   for(const [i,b] of [...$("raySteps").children].entries()){
     b.classList.toggle("active",i===j); b.setAttribute("aria-pressed",i===j);
   }
@@ -1228,6 +1247,12 @@ function openView(layout,idx,update=true){
   const pair=films.pairs.find(p=>p.layout===item.layout&&p.tag.startsWith("opening-challenger-"));
   $("rayLink").hidden=!pair;
   $("rayLink").onclick=()=>{if(pair)selectExample(pair.tag,pair.first_change||0)};
+  const alt=item.midpoint.aim;
+  const dist=item.aim&&alt?Math.hypot(item.aim[0]-alt[0],item.aim[1]-alt[1]):null;
+  set("rayMidpoint",dist===null?"At least one program had no target.":dist===0?"Both programs used the same target.":`The two target estimates were ${dist.toFixed(2)} mm apart.`);
+  const center=films.pairs.find(p=>p.layout===item.layout&&p.tag.startsWith("opening-center-"));
+  $("rayCenterLink").hidden=!center;
+  $("rayCenterLink").onclick=()=>{if(center)selectExample(center.tag,Math.max(0,center.first_change-1))};
   drawRays(item,idx,update);
 }
 for(const item of views)choose("rayPicker",item.layout,`Layout ${item.layout} · ${item.repaired==="W"?"insertion":"miss"}`);
