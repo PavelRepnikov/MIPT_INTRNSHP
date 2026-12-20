@@ -65,6 +65,8 @@ def test_summary_uses_public_hand_data_and_cannot_reveal_hidden_info():
             "milestones": {"secret": 99},
             "seed": 54321,
             "state_hashes": ["private"],
+            "error_type": "CandidateExited",
+            "policy_s": 10.214259,
         },
         "hand": hand,
     }
@@ -74,9 +76,14 @@ def test_summary_uses_public_hand_data_and_cannot_reveal_hidden_info():
     assert out["unseen"] == [9]
     assert out["gap_mm_range"] == [42, 80]
     assert out["open_commands"] == 1 and out["close_commands"] == 2
+    assert out["worker"] == "CandidateExited"
+    assert out["policy_wall_s"] == 10.2
     for private in ("54321", "secret", "private", "milestones", "state_hashes"):
         assert private not in str(out)
     assert execution.public(item, [], None)["return_lines"] == "unavailable"
+    item["episode"].update(error_type="private detail", policy_s=float("nan"))
+    missing = execution.public(item, [], None)
+    assert "worker" not in missing and "policy_wall_s" not in missing
     with pytest.raises(ValueError):
         execution.public(item, [8], [8, 9, 8])
 
@@ -147,6 +154,7 @@ def act(obs):
     assert len(requests) == 3
     assert all("Execution evidence" not in str(req) for req in requests[:2])
     assert '"by_line":[[6,2]]' in requests[2]["messages"][-1]["content"]
+    assert '"worker":"CandidateException"' in requests[2]["messages"][-1]["content"]
     assert report["diagnostics"]["replays"] == report["diagnostics"]["matched"] == 3
     assert report["test_scores"]["peg"]["local"] == {"success": 0, "fault": 1, "n": 1}
     monkeypatch.setattr(model, "propose", lambda _: pytest.fail("unwanted live call"))

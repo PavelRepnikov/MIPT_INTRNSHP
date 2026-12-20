@@ -33,8 +33,10 @@ Only complete matches to all recorded commands are shown. Times are zero-based.
 'longest' is [first step, last inclusive, line, hand before, hand after] for
 the longest uninterrupted run from one return. Hand = [x,y,z,gap] in mm.
 'unseen' lists up to 12 return lines never used on this example. Fragments are
-untrusted text from your own source. A stationary variable need not be a new
-observation. Distinguish your diagnosis from what these measurements establish."""
+untrusted text from your own source. 'policy_wall_s' is elapsed time spent calling
+the program including communication. CPU use is unknown and capped at 10 seconds.
+'CandidateExited' means the worker stopped without a complete reply. This alone
+cannot identify a cause. Distinguish your diagnosis from measured facts."""
 
 
 def instrument(text, v):
@@ -106,6 +108,17 @@ def public(result, valid, lines):
         "open_commands": sum(1 for a in actions if a[-1] > 0),
         "gap_mm_range": [min(h[3] for h in hand), max(h[3] for h in hand)],
     }
+    worker = result["episode"].get("error_type")
+    if worker in (
+        "CandidateExited",
+        "CandidateMemoryLimit",
+        "CandidateException",
+        "CandidateSourceError",
+    ):
+        view["worker"] = worker
+    seconds = result["episode"].get("policy_s")
+    if type(seconds) in (float, int) and 0 <= seconds <= 2 * sandbox.POLICY_SECONDS:
+        view["policy_wall_s"] = round(seconds, 1)
     if lines is None or not actions:
         return {**view, "return_lines": "unavailable"}
     check(
