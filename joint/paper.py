@@ -468,7 +468,7 @@ def write(folder, numbers, info, data, videos, rays, traces, movie_dir=d.HERE / 
     )
 
 
-def compile_pdf(folder, style, cached):
+def compile_pdf(folder, style, cached, *, basename="joint", epoch=EPOCH):
     build.install_style(folder, style)
     subprocess.run(
         [
@@ -476,13 +476,13 @@ def compile_pdf(folder, style, cached):
             "--untrusted",
             "--keep-logs",
             *(["--only-cached"] if cached else []),
-            "joint.tex",
+            basename + ".tex",
         ],
         cwd=folder,
         check=True,
-        env={**os.environ, "SOURCE_DATE_EPOCH": EPOCH},
+        env={**os.environ, "SOURCE_DATE_EPOCH": epoch},
     )
-    for line in (folder / "joint.log").read_text(errors="replace").splitlines():
+    for line in (folder / (basename + ".log")).read_text(errors="replace").splitlines():
         if any(
             s in line
             for s in (

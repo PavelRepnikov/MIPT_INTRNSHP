@@ -1,0 +1,191 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006858}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Learning When to Change the Grip for Peg Insertion},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Research report for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Learning When to Change the Grip for Peg Insertion}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Learning When to Change the Grip for Peg Insertion}
+\begin{center}
+\small Autonomous program discovery in ManiSkill 3 \quad $\cdot$ \quad MIPT follow-up study \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip .14in
+]
+\raggedbottom
+
+\begin{abstract}
+A grasp that leaves room for insertion can let the peg tilt during transport. We ask whether numerical search can learn when to use a different pickup from two initial camera measurements. We screened 39 edits on failures and matched successes, then calibrated decision rules and fixed one choice on a separate validation panel. On 2,048 new layouts the \Program{} inserted \ChosenHits{} pegs, compared with \ParentHits{} for the starting program. It gained \Gains{} insertions and lost \Losses{}. The paired effect was $\EffectPP$ percentage points with a 95\% interval of \EffectCI.
+\end{abstract}
+
+\section{Motivation}
+
+In ManiSkill 3 \texttt{PegInsertionSide-v1}, a Panda must pick up a rectangular peg, turn it and push it through a square opening in 100 commands. The side clearance is 3\,mm. Carrying the peg near its rear helps keep the wrist camera clear of the fixture. The same choice increases the lever arm between the fingers and the peg's center of mass.
+
+Our earlier study searched grasp, approach and alignment together, then added a camera repair for missing openings and selected when to start pushing. This timing winner grips 58\,mm behind the estimated center. It updates the grip estimate before command 74, and can correct the tip's position before driving forward. It solved 958 of 1,024 layouts on the earlier test. We used those results to design this experiment. All new choices and comparisons use separate layouts.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{screen.pdf}
+\caption{Screening performance on the \PanelSize{} selected starts. The horizontal axis in A includes the 1,024 parent runs used to find the matched cases. B shows all retained and discarded programs. Green marks an original failure that became a success, red an original success that was lost. Gray indicates no change. Within each half the columns follow pair order.}
+\label{fig:screen}
+\end{figure*}
+
+\paragraph{Still holding, but pointing down.}
+The earlier controller failed to measure the peg at command 74 on 28 layouts with a target. Nine had no grasp. On the other 19, replay confirmed that the fingers held the peg at five checkpoints. Its median tilt grew from $6.9^\circ$ after lift to $16.9^\circ$ before the scheduled wrist update. The wrist estimator accepted all 19 fits just after lift, six before command 61 and none before 74.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\columnwidth]{tilt.pdf}
+\caption{Earlier test, used here for development. Median and interquartile range of downward tilt relative to the hand. The 19 failures were selected for having lifted the peg and lost the wrist fit.}
+\label{fig:tilt}
+\end{figure}
+
+A tip about 180\,mm from the grip moves roughly 52\,mm vertically under a $17^\circ$ rotation. On those 19 layouts the measured median shortfall before command 82 was 53.2\,mm below the opening. The simulator supplied grasp, tilt and tip position for diagnosis only. A camera fit alone is insufficient to identify a grasp. On eight of the nine layouts without a grasp, the estimator still saw the peg after the attempted lift.
+
+\paragraph{Two clues available at reset.}
+A larger peg may exert more torque at the same grasp point. A long reach can also make the commanded pickup difficult. The nine missed grasps all required at least 790\,mm of nominal horizontal reach. We supplied these two hypotheses and searched for motions and thresholds. Our primary question is whether the entire selection procedure improves on the timing winner.
+
+\section{Discovery and selection}
+
+The controller observes calibrated RGB-D images and robot joints. It estimates volume $V$ in cm$^3$ from the product of the measured dimensions. This is a proxy for load under a common material assumption. It estimates $R$, the horizontal distance in millimeters from the robot base to the original grasp point. Both measurements are rounded to the nearest integer. The rule uses the initial image, before any movement can depend on the chosen pickup.
+
+\paragraph{A matched screen.}
+The timing winner completed \MineHits{} of 1,024 new starts. We took its first \Pairs{} native misses and matched each to an unused success minimizing $(\Delta V)^2+4(\Delta R)^2$. The units and weight were fixed before this search. Including nearby successes exposes collateral failures. The screen is deliberately hard and its scores are unsuitable as estimates of deployment success.
+
+\paragraph{Program edits.}
+A candidate changes up to four integers. The search varies rear distance from 18 to 70\,mm, pinch height from $-4.5$ to $+4.0$\,mm relative to the center, lift height from 70 to 120\,mm, and the number of commands to request the full lift from 1 to 10. Heights use 0.1\,mm steps for the pinch and 1\,mm for the lift. The rear offset cannot exceed 80\% of the measured half length. The remaining code stays fixed, including opening estimation, transport, timing and recovery.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{map.pdf}
+\caption{All 2,048 independent starts. The two-test rule evaluates the conditions in B in order and takes the first match. Green circles and red triangles show gains and losses against the timing winner. The shaded regions show where each alternative applies. Points can overlap.}
+\label{fig:map}
+\end{figure*}
+
+The algorithm makes 18 draws, cycling through distance only, the other three fields and all four. It then mutates one or two fields in 21 further candidates. The selection objective cycles through the upper quarter of measured volumes, the upper quarter of reaches and all matched starts. Parents are sampled from the top four with weights $4,3,2,1$. Native insertions determine rank. Ties favor fewer faults, fewer commands on wins and earlier position. A specialist first ranks wins and faults in its subgroup.
+
+\paragraph{Preserving alternatives.}
+The strongest screen result was \BestScreen{} out of \PanelSize{} at slot \BestSlot{}. We retained the original pickup, the best two overall, one remaining candidate for each upper quartile, and two further candidates chosen sequentially to cover unresolved cases.
+
+\begin{table}[!ht]
+\caption{Retained programs in selection order. The three distances are in millimeters. Ramp is the number of commands to full lift. The last columns count screen and calibration wins.}
+\label{tab:choices}
+\centering\small\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{rrrrrrr}\toprule
+Slot & Rear & Pinch & Lift & Ramp & /\PanelSize & /768\\
+\midrule
+\Library\\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{Fitting the rules.}
+All seven programs faced 768 fresh calibration layouts. The best fixed pickup was slot \FixedSlot{}. On the same outcome matrix we also fit one-test and two-test rules. Both keep the original pickup by default. Thresholds use multiples of 10\,cm$^3$ or 5\,mm. We tried both orders for two tests and required at least four calibration cases per branch. We maximized insertions, breaking ties by fewer faults, fewer changes from the original pickup and then a fixed ordering.
+
+\paragraph{Choosing once.}
+We evaluated the timing winner, the best fixed pickup and both rules on 512 new validation layouts. We prioritized wins, then fewer faults, then the order just listed. This selected the \Program{}. We committed the choice before testing.
+
+\section{Independent test}
+
+The test used 2,048 disjoint layouts. Each program ran separately in the evaluator sandbox with the same initial physical state and stored reset image per layout. In addition to the four validation candidates we evaluated the strong controller from before joint tuning. Each conditional program was also checked against a separate execution of the pickup it selected.
+
+\begin{table}[!ht]
+\caption{Paired starts with the validation choice in bold. The earlier reference was excluded from selection.}
+\label{tab:test}
+\centering\small
+\begin{tabular}{lrrr}\toprule
+Program & Val.\ /512 & Test /2,048 & Test \% \\
+\midrule
+\Selection\\
+\bottomrule\end{tabular}
+\end{table}
+
+The \Program{} succeeded on \ChosenRate\% of the test layouts. Relative to the timing winner the change was $\EffectPP$ percentage points, 95\% interval \EffectCI. Relative to the earlier controller it gained \OldGain{} and lost \OldLoss{}, a difference of $\LegacyDelta$ points \LegacyRange. This latter contrast includes the earlier discovery, perception and timing work.
+
+\paragraph{Which program ran?}
+The one-test rule works as follows. \SingleRule{}
+The two-test rule uses both measurements (Figure~\ref{fig:map}). \DoubleRule{}
+Across both rules, \Matches{} of 4,096 branch checks reproduced the actions, physical states, milestones and outcomes of the chosen pickup in isolation.
+
+\begin{table}[!ht]
+\caption{Additional contrasts. Gains and losses favor the first program and the second respectively. Differences and paired intervals are in percentage points.}
+\label{tab:paired}
+\centering\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrr}\toprule
+First / second & Gain & Loss & Diff. & 95\% interval\\
+\midrule
+\Paired\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{examples.pdf}
+\caption{Final frames of matched attempts. We take the first gain and first loss for the two-test rule in panel order, using the first shared miss or win when a contrast is absent. Distance remaining is Euclidean distance from the tip to the native success region.}
+\label{fig:examples}
+\end{figure*}
+
+\begin{table}[!ht]
+\caption{Two-test outcomes by first matching condition. $N$ counts layouts. Original and changed wins are counted on that subset.}
+\label{tab:slices}
+\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrrr}\toprule
+Branch & Slot & $N$ & Orig. & New & Gain & Loss\\
+\midrule
+\Branches\\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{Uncertainty.}
+We resampled whole layouts in 10,000 paired bootstrap draws. The primary contrast is the validation choice against the timing winner. Other comparisons are exploratory, without multiplicity adjustment. The intervals condition on this search and estimate variation across layouts.
+
+\section{What happened in the hand?}
+
+We replayed both programs wherever the two-test rule requested a pickup change. Each replay checked the recorded physical states and outcomes. We measured the direction of the peg relative to the hand and attempted a visual fit independently at five checkpoints. No diagnostic measurement affected the robot program.
+
+\begin{table}[!ht]
+\caption{Before command 74. Held counts detected grasps. Fit counts held pegs with an accepted fit. Tilt is the median in degrees on layouts where both programs held the peg.}
+\label{tab:hold}
+\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{llrrrr}\toprule
+Branch & Pickup & $N$ & Held & Fit & Tilt\\
+\midrule
+\Mechanics\\
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Cost and scope}
+
+\begin{table}[!ht]
+\caption{The search includes discovery, calibration and validation. The test includes both branch checks. Collection minutes exclude analysis and replay. Interrupted sessions give lower bounds.}
+\label{tab:cost}
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}\toprule
+Stage & Assigned & Executed & Commands & Min.\\
+\midrule
+\Budget\\
+\bottomrule\end{tabular}
+\end{table}
+
+In total, \Assigned{} assignments required \Actual{} simulations and \TotalSteps{} commands. The ledger shares identical program and layout pairs within a stage. It records \Interrupted{} incomplete attempts restarted after interruption and \Faults{} program faults. A fault counts as a miss. The screen reuses the parent observations from the first 1,024 runs.
+
+This study starts with a program descended from an earlier DeepSeek proposal. The numerical search made no new language model requests. People chose the features, search ranges, edit locations and comparison design. The algorithm proposed the settings, chose parents, fit both rules, and selected a deployment program from results on separate layouts.
+
+\paragraph{Reproduction.}
+The accompanying offline explorer links every tested layout to the measured features and outcome. The repository includes the registration, generated controllers, selection record, paired videos and compressed journals. The standalone checker independently repeats rule selection with integer bitsets. The simulator audit also reconstructs the measured features from saved images.
+
+\paragraph{Limits.}
+We tested a fixed controller family on one simulated task. Two thresholds do not capture all sources of difficulty. Neither the load proxy nor a successful fit proves the peg is securely held. Repeated searches, changes of material and testing on physical hardware would address other sources of uncertainty.
+\end{document}
