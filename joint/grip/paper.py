@@ -192,6 +192,28 @@ def numbers(choice, assessment, report, trials):
                 ]
             )
     values["Mechanics"] = paper.rows(effects)
+    restored = []
+    for key, label in [
+        ("rear_mm", "Rear offset"),
+        ("height10", "Pinch height"),
+        ("rise_mm", "Lift height"),
+        ("ramp", "Lift duration"),
+    ]:
+        entry = report["fields"][key]
+        result = entry["paired"]
+        restored.append(
+            [
+                label,
+                entry["changed"],
+                result["restored"],
+                result["gains"],
+                result["losses"],
+                interval(result),
+            ]
+        )
+    values["FieldRows"] = paper.rows(restored)
+    values["Eligible"] = f"{result['n']:,}"
+    values["FullWins"] = f"{result['full']:,}"
     values["Budget"] = paper.rows(
         [
             [

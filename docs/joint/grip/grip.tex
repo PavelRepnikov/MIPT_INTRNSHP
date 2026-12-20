@@ -99,7 +99,7 @@ We evaluated the timing winner, the best fixed pickup and both rules on 512 new 
 
 \section{Independent test}
 
-The test used 2,048 disjoint layouts. Each program ran separately in the evaluator sandbox with the same initial physical state and stored reset image per layout. In addition to the four validation candidates we evaluated the strong controller from before joint tuning. Each conditional program was also checked against a separate execution of the pickup it selected.
+On 2,048 disjoint layouts, the four candidates and the earlier controller shared a physical start and reset image. We also ran each chosen branch separately in the sandbox.
 
 \begin{table}[!ht]
 \caption{Paired starts with the validation choice in bold. The earlier reference was excluded from selection.}
@@ -112,7 +112,7 @@ Program & Val.\ /512 & Test /2,048 & Test \% \\
 \bottomrule\end{tabular}
 \end{table}
 
-The \Program{} succeeded on \ChosenRate\% of the test layouts. Relative to the timing winner the change was $\EffectPP$ percentage points, 95\% interval \EffectCI. Relative to the earlier controller it gained \OldGain{} and lost \OldLoss{}, a difference of $\LegacyDelta$ points \LegacyRange. This latter contrast includes the earlier discovery, perception and timing work.
+The \Program{} achieved \ChosenRate\% on test, a change of $\EffectPP$ percentage points \EffectCI{} from the timing winner. Compared with the earlier controller it gained \OldGain{} and lost \OldLoss{}, a difference of $\LegacyDelta$ points \LegacyRange{} including joint tuning, perception and timing.
 
 \paragraph{Which program ran?}
 The one-test rule works as follows. \SingleRule{}
@@ -149,11 +149,11 @@ Branch & Slot & $N$ & Orig. & New & Gain & Loss\\
 \end{table}
 
 \paragraph{Uncertainty.}
-We resampled whole layouts in 10,000 paired bootstrap draws. The primary contrast is the validation choice against the timing winner. Other comparisons are exploratory, without multiplicity adjustment. The intervals condition on this search and estimate variation across layouts.
+We resampled layouts in 10,000 paired bootstrap draws. Only the validation choice versus the timing winner is primary. Other intervals are exploratory and unadjusted. All condition on a single search.
 
 \section{What happened in the hand?}
 
-We replayed both programs wherever the two-test rule requested a pickup change. Each replay checked the recorded physical states and outcomes. We measured the direction of the peg relative to the hand and attempted a visual fit independently at five checkpoints. No diagnostic measurement affected the robot program.
+On every edited pickup we replayed both programs, checked states and outcomes and measured tilt relative to the hand at five checkpoints. The robot had no access to the replay measurements.
 
 \begin{table}[!ht]
 \caption{Before command 74. Held counts detected grasps. Fit counts held pegs with an accepted fit. Tilt is the median in degrees on layouts where both programs held the peg.}
@@ -163,6 +163,20 @@ We replayed both programs wherever the two-test rule requested a pickup change. 
 Branch & Pickup & $N$ & Held & Fit & Tilt\\
 \midrule
 \Mechanics\\
+\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{Which settings helped?}
+During screening we registered four comparisons for the two-test rule. The complete rule won \FullWins{} of \Eligible{} attempts on edited layouts. We restored one field at a time in both branches. Effects can interact.
+
+\begin{table}[!ht]
+\caption{$C$ counts changed settings and wins refer to the restored program. Gains, losses and intervals in percentage points compare the complete rule to each restoration on all \Eligible{} starts.}
+\label{tab:restore}
+\centering\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrrr}\toprule
+Restored & $C$ & Wins & Gain & Loss & 95\% interval\\
+\midrule
+\FieldRows\\
 \bottomrule\end{tabular}
 \end{table}
 
@@ -179,13 +193,13 @@ Stage & Assigned & Executed & Commands & Min.\\
 \bottomrule\end{tabular}
 \end{table}
 
-In total, \Assigned{} assignments required \Actual{} simulations and \TotalSteps{} commands. The ledger shares identical program and layout pairs within a stage. It records \Interrupted{} incomplete attempts restarted after interruption and \Faults{} program faults. A fault counts as a miss. The screen reuses the parent observations from the first 1,024 runs.
+The \Assigned{} assignments required \Actual{} simulations and \TotalSteps{} commands. Identical program and layout pairs run once per stage. We restarted \Interrupted{} interrupted attempts and recorded \Faults{} program faults, scored as misses.
 
-This study starts with a program descended from an earlier DeepSeek proposal. The numerical search made no new language model requests. People chose the features, search ranges, edit locations and comparison design. The algorithm proposed the settings, chose parents, fit both rules, and selected a deployment program from results on separate layouts.
+The starting program descends from a DeepSeek proposal. No new model requests were made. People chose features, bounds and edit locations. The search proposed the settings, chose parents, fit the rules and selected a program.
 
 \paragraph{Reproduction.}
-The accompanying offline explorer links every tested layout to the measured features and outcome. The repository includes the registration, generated controllers, selection record, paired videos and compressed journals. The standalone checker independently repeats rule selection with integer bitsets. The simulator audit also reconstructs the measured features from saved images.
+The repository includes registrations, programs, choices, paired videos and journals. An offline checker repeats rule selection with integer bitsets. The full audit reconstructs the camera features from saved images.
 
 \paragraph{Limits.}
-We tested a fixed controller family on one simulated task. Two thresholds do not capture all sources of difficulty. Neither the load proxy nor a successful fit proves the peg is securely held. Repeated searches, changes of material and testing on physical hardware would address other sources of uncertainty.
+This is one search on one simulated task. Volume is a proxy for load. Varying search seeds and materials and testing on physical hardware would address further uncertainties.
 \end{document}
