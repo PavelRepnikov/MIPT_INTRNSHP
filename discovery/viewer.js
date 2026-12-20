@@ -10,6 +10,18 @@
   };
   const labels = {initial:"Две независимые попытки",prefix:"Первые пять запросов",local:"Своя история",transfer:"С переносом",local_v0:"Своя история · только V=0",transfer_v0:"С переносом · только V=0"};
   const colors = {local:"#36449e",transfer:"#006451"};
+  const events = {
+    near:"Рука приблизилась к предмету",grasped:"Захват",lifted:"Подъём",
+    entered:"Конец штифта у отверстия",at_slot:"Деталь над нужным местом",aligned:"Положение и угол совпали",
+    first_piece_assembled:"Вставка установлена",lost_insert:"Вставка сместилась после установки",
+    assembled:"Стойка установлена",lost_assembly:"Стойка сместилась после установки",
+    hanging:"Ключ подвешен"
+  };
+  for(const [object,title] of Object.entries({piece_1:"Вставка",piece_2:"Крышка",frame:"Стойка",tool:"Ключ"})){
+    events[object+"_near"]=title+" · приближение";
+    events[object+"_grasped"]=title+" · захват";
+    events[object+"_lifted"]=title+" · подъём";
+  }
   const outcome = {S:["✓","yes","Успех"],M:["−","miss","Задача не завершена"],E:["×","bad","Ошибка"],I:["?","bad","Прервано"]};
   const query = new URLSearchParams(location.search);
   const from = (k,f,lo,hi) => {
@@ -105,6 +117,12 @@
       item("p",`Только с переносом удалось завершить ${e.gains} из 128 сцен. Только со своей историей — ${e.losses}.`),
       item("p",e.gains+e.losses?`Парный интервал 95% от ${signed(e.low)} до ${signed(e.high)} п.п.`:"На этих сценах исходы совпали. Один поиск не позволяет установить равенство методов.","fine")
     );
+    $("events").replaceChildren();
+    for(const [name,counts] of Object.entries(data.posthoc.events[key])){
+      const tr=item("tr");
+      for(const field of [events[name]||name,counts.local,counts.transfer])tr.append(item("td",field));
+      $("events").append(tr);
+    }
     chart();
   }
   function chart(){
@@ -237,6 +255,16 @@
       timing.append(item("p",sentence));
     }
     timing.append(item("p",`После поиска этот вариант выполнил ${version.validation.success} из 16 отборочных сцен. Модель не видела эти результаты.`,"fine"));
+    const hidden=$("private");
+    const trail=Object.entries(data.posthoc.steps[version.name][sample]);
+    hidden.replaceChildren(item("p","События симулятора не участвовали в отборе и не попадали к модели.","fine"));
+    if(!trail.length)hidden.append(item("p","В этой попытке ни одно событие не зафиксировано."));
+    for(const [id,n] of trail)hidden.append(item("p",`Действие ${n} · ${events[id]||id}`));
+    const pair=data.posthoc.tied[version.name];
+    if(pair){
+      hidden.append(item("p",`Этот вариант и лидер ${pair.leader} не решили ни одну из шести учебных сцен. Оба выполнились без ошибок. Сравним, удалось ли поднять первый предмет.`));
+      hidden.append(item("p",`Из 6 учебных сцен подъём только у нового варианта в ${pair.train_lifted_gains}, только у лидера в ${pair.train_lifted_losses}. Из 16 отборочных сцен соответственно в ${pair.validation_lifted_gains} и ${pair.validation_lifted_losses}.`));
+    }
     const camera=$("camera");camera.replaceChildren();
     const measured=version.camera;
     if(measured){

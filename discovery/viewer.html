@@ -37,6 +37,10 @@
 <p class="fine">Линии показывают лучший учебный результат к этому запросу. До конца пятого запроса история общая. При совпадении линий видны оба цвета.</p>
 </div>
 </div>
+<details class="card"><summary>Каких промежуточных результатов достиг робот</summary>
+<p>Для выбранной задачи здесь указано число сцен из 128, в которых симулятор хотя бы раз отметил событие. Робот мог потерять предмет позже. Эти сведения остались у проверяющего.</p>
+<div class="scroll"><table><thead><tr><th>Событие</th><th>Своя история</th><th>С переносом</th></tr></thead><tbody id="events"></tbody></table></div>
+</details>
 <details class="card"><summary>Все четыре задачи и неопределённость</summary>
 <div class="scroll"><table><thead><tr><th>Задача</th><th>Своя история</th><th>С переносом</th><th>Разность, п.п.</th><th>Интервал 95%</th></tr></thead><tbody id="all"></tbody></table></div>
 <p>В каждой задаче только одно разветвление поиска. Интервал учитывает замену тестовых сцен у уже выбранных программ. Он не показывает, насколько повторяем поиск. Прочерк означает, что исходы обоих вариантов совпали на всех проверенных стартах. Даже в этом случае разница на других сценах возможна.</p>
@@ -66,6 +70,7 @@
 <p class="fine"><b class="yes">✓ Успех</b> · <b class="miss">− Не завершено</b> · <b class="bad">× Ошибка</b> · ? Прервано</p>
 <p id="verdict"></p><div id="timing"></div>
 <div id="camera" class="notice"></div>
+<details><summary>Что заметил только проверяющий</summary><div id="private"></div></details>
 <details id="samples"><summary>Показания датчиков в этой попытке</summary><div id="raw"></div></details>
 </div>
 </div>
@@ -109,6 +114,7 @@
 <div class="over">06 · Воспроизводимость</div>
 <h2>Материалы для проверки</h2>
 <div class="links">
+<a href="LAB_RU.md">Запустить свою серию</a><a href="BLIND_SPOTS.md">Как сравнить неудачи</a><a href="results/progress.csv">Прогресс при неудачах</a>
 <a href="START_RU.md">Введение</a><a href="discovery.pdf">Статья PDF</a><a href="PROTOCOL.md">Протокол</a><a href="OBSERVATIONS.md">План диагностики</a><a href="REPRODUCTION.md">Повторить анализ</a><a href="../joint/grip/index.html">Инженерный ориентир</a>
 <a href="results/journal.json">Полный журнал</a><a href="results/programs.csv">Программы</a><a href="results/trials.csv">Эпизоды</a><a href="results/learning.csv">Динамика</a><a href="results/scores.csv">Оценки</a><a href="results/effects.csv">Разности</a><a href="results/events.csv">События</a><a href="results/cost.csv">Ресурсы</a><a href="results/reuse.csv">Перенос</a><a href="results/variants.csv">Варианты</a>
 </div>

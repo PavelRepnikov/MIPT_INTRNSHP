@@ -1,13 +1,14 @@
 """Build the offline discovery notebook. No generated Python runs in the browser."""
 
 import argparse
+import csv
 import difflib
 import json
 from pathlib import Path
 
 from search import logs
 
-from . import check, lineage, movies, program, prompts, results
+from . import check, lineage, movies, program, progress, prompts, results
 from . import design as d
 
 HERE = d.HERE
@@ -24,6 +25,39 @@ def edits(before, after):
         if tag in ("replace", "insert")
         for i in range(start, end)
     ]
+
+
+def diagnostics(record, trials):
+    """Keep evaluator-only fields outside the model's training observations."""
+    events = {}
+    for r in results.failures(trials):
+        if r["arm"] in d.ARMS:
+            events.setdefault(r["task"], {}).setdefault(r["ever"], {})[r["arm"]] = r["count"]
+    comparisons = progress.analyze(results.programs(record), trials)
+    tied = {
+        r["version"]: {
+            name: r[name]
+            for name in (
+                "leader",
+                "train_lifted_gains",
+                "train_lifted_losses",
+                "validation_lifted_gains",
+                "validation_lifted_losses",
+            )
+        }
+        for r in comparisons
+        if r["focus"]
+    }
+    steps = {}
+    for r in trials:
+        if r["stage"] not in ("prefix", "fork"):
+            continue
+        key = r["version"]
+        row = steps.setdefault(key, {})
+        d.check(r["index"] not in row, "one assignment per version and scene")
+        flags = {s.split("=")[0]: int(s.split("=")[1]) for s in r["milestones"].split()}
+        row[r["index"]] = dict(sorted(flags.items(), key=lambda p: p[1]))
+    return {"events": events, "tied": tied, "steps": steps}
 
 
 def collect():
@@ -54,7 +88,10 @@ def collect():
                 "local movie",
             )
         clips[k] = items
+    with (results.DATA / "trials.csv").open(newline="", encoding="utf-8") as file:
+        posthoc = diagnostics(record, list(csv.DictReader(file)))
     return {
+        "posthoc": posthoc,
         "rows": rows,
         "scores": scores,
         "effects": effects,
