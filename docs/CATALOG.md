@@ -229,6 +229,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [REVIEW.txt](joint/REVIEW.txt) · `joint/REVIEW.txt`
 - [Paper source](joint/joint.tex) · `joint/joint.tex`
 - [Can a robot find an opening it initially missed?](joint/aperture/PLAN.md) · `joint/aperture/PLAN.md`
+- [Can the robot learn when it is ready to push?](joint/pace/PLAN.md) · `joint/pace/PLAN.md`
 - [Can an initial camera view select a better insertion strategy?](joint/route/PLAN.md) · `joint/route/PLAN.md`
 
 ## Literature

@@ -361,6 +361,7 @@ python3 scripts/sync_docs.py --check
 <li><a href="joint/REVIEW.txt">REVIEW.txt</a> · <code>joint/REVIEW.txt</code></li>
 <li><a href="joint/joint.tex">Paper source</a> · <code>joint/joint.tex</code></li>
 <li><a href="#joint/aperture/PLAN.md">Can a robot find an opening it initially missed?</a> · <code>joint/aperture/PLAN.md</code></li>
+<li><a href="#joint/pace/PLAN.md">Can the robot learn when it is ready to push?</a> · <code>joint/pace/PLAN.md</code></li>
 <li><a href="#joint/route/PLAN.md">Can an initial camera view select a better insertion strategy?</a> · <code>joint/route/PLAN.md</code></li>
 </ul>
 <h2 id="literature">Literature</h2>
@@ -19166,6 +19167,63 @@ python3 scripts/sync_docs.py --check
 <p>Run the patched challenger on all 512 test layouts. Compare to the unmodified challenger in the main study. Also apply the same measurement rule to the earlier strong program <strong>without</strong> its recovery wrapper. Compare this second program with the exact earlier program from the main test. Each attempt starts at reset with the same public frame, 100 commands and the native insertion criterion. Controller faults are losses.</p>
 <p>The primary contrast is the paired difference for the challenger. Report gains, losses and the same 10,000-draw paired bootstrap interval as the main study. Also count any difference in commands, physics states or outcomes on the starts outside the guard. On starts that qualify, run both fixed alternatives with the challenger and compare completions on that subset. An identical program on the same layout within a stage reuses its record. Record transfer to the earlier controller and the difference between the patched challenger and that original controller as secondary comparisons. An improvement over an unmodified parent alone cannot tell us whether search beat a fixed rule.</p>
 <p>Screening and validation cost 24 × 16 + 6 × 25 = <strong>534 assignments</strong>. The two full tests cost 1,024. The two conditional controls add twice the number of eligible test starts. The extension adds <strong>at most 2,582 assignments</strong>, with no new layouts or paid requests. The two unmodified reference runs already count in the main study. Additional development and a shared test panel limit the interpretation of comparisons across studies.</p>
+</template>
+<template data-page="joint/pace/PLAN.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="can-the-robot-learn-when-it-is-ready-to-push">Can the robot learn when it is ready to push?</h1>
+<p>This follow-up uses an independent test. We have seen the <a href="#joint/PLAN.md">earlier joint search</a>, its 128-layout method comparison and part of the 512-layout controller evaluation. We have also seen the <a href="#joint/route/PLAN.md">camera selector's calibration</a> and the <a href="#joint/aperture/PLAN.md">opening repair's development results</a>. Nothing in this study can change those experiments. The earlier assessment supplies an exclusion list of physical layouts.</p>
+<h2 id="what-led-to-this-test">What led to this test</h2>
+<p>The joint and one-stage search winners reached the opening 1,133 and 1,136 times on the first 128 layouts across ten groups. Insertion counts differed by 180. Most of the gains came from two groups. That suggested looking more closely at the push. Those comparisons concern different programs from the one we study here.</p>
+<p>We reviewed the calibration outcomes of trial 14, the original challenger. Of 256 starts, 17 lacked complete initial camera measurements. Among the remaining 239, the program completed 215 insertions. The 24 failures were still far from the native success region at the time limit. We compared them with 24 successes matched by measured peg size. Replay showed that even with a target, the tip could still be far off axis just before the scheduled push.</p>
+<p>For each failure in calibration order, take the nearest unused success by squared length difference plus nine times squared width difference. Use measured dimensions, with ties going to the earlier success. From each replay, predict the tip using the measured peg size, the wrist-to-peg transform used by the controller and forward kinematics. Compare it to the desired axis including the controller's existing lateral and vertical corrections. Use the larger absolute sideways or vertical deviation. Before command 82 this exceeded or equaled 20 mm on 18 failures and no matched successes. We inspected several thresholds and command times. This is exploratory evidence on a selected subset.</p>
+<h2 id="hypothesis-and-controls">Hypothesis and controls</h2>
+<p>The hypothesis is that a strategy that adjusts the last part of the approach according to the estimated alignment can increase completed insertions on fresh starts. Keep trial 14's grasp, wrist update and early fallback. Include the already chosen missing-target repair. This is the <strong>parent</strong>. If the repair does nothing on a particular start, the parent retains the original movements.</p>
+<p>Do not change any command through 81. After that, if the original controller has no approach target or has already switched to recovery, it retains control. Only public observations and the controller's own estimates can affect the decision. There are no additional model calls or changes to the task, native criterion or 100-command budget.</p>
+<p>Use three fixed programs in both rounds of selection.</p>
+<ol>
+<li><strong>Parent</strong> starts driving on command 82 with the existing 13-command ramp.</li>
+<li><strong>Wait</strong> holds the approach target for five more commands, then uses the same ramp.</li>
+<li><strong>Feedback</strong> waits only while the estimated maximum cross-axis error is above 3 mm, for at most five commands. If it is already below the threshold at 82, keep the parent. Use the same ramp.</li>
+</ol>
+<h2 id="strategy-search">Strategy search</h2>
+<p>The <a href="../joint/pace/controller.py">strategy code</a> makes one decision at the start of placement. Below a threshold from 0 to 32 mm, retain the parent. Otherwise it can keep aligning for up to 2–11 commands, starting the drive earlier if the remaining error reaches a tolerance of 0.5–11 mm. The drive takes 7–14 commands. Their sum cannot exceed 19. The search can select the following changes together.</p>
+<ul>
+<li>Request another wrist fit at activation and optionally another halfway through the maximum wait if still aligning. Keep the last accepted estimate if a fit fails.</li>
+<li>While waiting, shift the approach target gradually by up to 20 mm backward or 32 mm forward. Adjust the correction for lateral error using a gain from 0.7 to 2.4, limiting each additional displacement to 30 mm.</li>
+<li>Adjust the cross-axis target by up to 1.6 mm horizontally and vertically. Keep the final commanded depth 4 mm beyond the face for the peg center.</li>
+</ul>
+<p>These bounds and the program structure are human choices. <a href="../joint/pace/search.py">Numerical search</a> tries 15 independent draws followed by 18 mutations. With probability one third the draw keeps the waypoint, gain and cross-axis corrections unchanged before the duration check. Draw mutation parents with weights 4, 3, 2 and 1 from the best four eligible programs. The feedback control is eligible as a parent. The unmodified parent and unconditional wait are excluded from mutation. Change two fields per mutation. Reject duplicate settings and invalid durations.</p>
+<p>Screen the three controls and 33 generated settings on the 48 previously inspected starts. The parent must reproduce all 48 original trajectories. Use the same ranking throughout, by more native insertions, fewer program faults, fewer total commands on wins and earlier position. Program faults count as losses. On <strong>192 fresh validation starts</strong>, test the four best distinct generated programs and all three controls. Select the highest-ranked generated strategy and also record the overall validation winner for deployment. Freeze both choices before testing, even if a fixed control wins. Neither score on the balanced subset estimates population success.</p>
+<h2 id="independent-assessment">Independent assessment</h2>
+<p>Draw <strong>1,024 new starts</strong> disjoint from all earlier registered panels and the new validation set. Test seven programs from reset on every start. Include the three controls and the learned strategy. The other three references are the original trial 14 without opening repair, the earlier strong controller without recovery, and that earlier controller with the same opening repair. Use the existing matched camera frames, reset checks, isolated executions and interruption accounting. Archive all completed trials.</p>
+<p>The <strong>primary comparison</strong> is learned strategy minus parent, in percentage points of native success. Report gains and losses and use 10,000 seeded bootstrap draws over paired layouts as in the main study. Compare against both wait controls to distinguish improvements due to a simple delay. Report the two opening-repair contrasts, the earlier reference comparisons and the performance of the overall validation winner as secondary results. The <a href="../joint/pace/run.py">runner</a> records the exact contrasts. Additional analyses are exploratory. Intervals are unadjusted. This tests one search on a single simulated task. It cannot establish a general advantage of optimizing timing.</p>
+<p>Check that every attempt by each timing variant matches the parent's commands and physical states through command 81 or earlier termination. Count any changes before the first permitted command. Inspect estimated deviation and contact for interpretation only.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th align="right">Assigned episodes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Screening on 48 reused starts</td>
+<td align="right">1,728</td>
+</tr>
+<tr>
+<td>Validation on 192 fresh starts</td>
+<td align="right">1,344</td>
+</tr>
+<tr>
+<td>Seven programs on 1,024 independent test starts</td>
+<td align="right">7,168</td>
+</tr>
+<tr>
+<td>Total</td>
+<td align="right">10,240</td>
+</tr>
+</tbody>
+</table>
+<p>Record actual simulations separately from assignments. Replays for illustration or analysis do not count as new outcomes.</p>
 </template>
 <template data-page="joint/route/PLAN.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="can-an-initial-camera-view-select-a-better-insertion-strategy">Can an initial camera view select a better insertion strategy?</h1>
