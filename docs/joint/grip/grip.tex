@@ -78,7 +78,7 @@ A candidate changes up to four integers. The search varies rear distance from 18
 The algorithm makes 18 draws, cycling through distance only, the other three fields and all four. It then mutates one or two fields in 21 further candidates. The selection objective cycles through the upper quarter of measured volumes, the upper quarter of reaches and all matched starts. Parents are sampled from the top four with weights $4,3,2,1$. Native insertions determine rank. Ties favor fewer faults, fewer commands on wins and earlier position. A specialist first ranks wins and faults in its subgroup.
 
 \paragraph{Preserving alternatives.}
-The strongest screen result was \BestScreen{} out of \PanelSize{} at slot \BestSlot{}. We retained the original pickup, the best two overall, one remaining candidate for each upper quartile, and two further candidates chosen sequentially to cover unresolved cases.
+Slot 10 moved the grip to 44\,mm and won 59 of \PanelSize{}. Its descendant, slot \BestSlot{}, moved to 45\,mm and reduced lift to 92\,mm. It tied for first at \BestScreen{} wins. We kept the original, the best two overall, one specialist per upper quartile and two further edits to cover unresolved cases.
 
 \begin{table}[!ht]
 \caption{Retained programs in selection order. The three distances are in millimeters. Ramp is the number of commands to full lift. The last columns count screen and calibration wins.}
@@ -92,10 +92,10 @@ Slot & Rear & Pinch & Lift & Ramp & /\PanelSize & /768\\
 \end{table}
 
 \paragraph{Fitting the rules.}
-All seven programs faced 768 fresh calibration layouts. The best fixed pickup was slot \FixedSlot{}. On the same outcome matrix we also fit one-test and two-test rules. Both keep the original pickup by default. Thresholds use multiples of 10\,cm$^3$ or 5\,mm. We tried both orders for two tests and required at least four calibration cases per branch. We maximized insertions, breaking ties by fewer faults, fewer changes from the original pickup and then a fixed ordering.
+All seven programs faced 768 fresh layouts. Slot \FixedSlot{}, the original, won the fixed comparison on commands after tying slot 18. We fit one-test and two-test rules to the same outcomes. Thresholds use multiples of 10\,cm$^3$ or 5\,mm. We tried both orders and required four or more cases per branch. Ties in wins favor fewer faults, then fewer changes from the original, then a fixed ordering.
 
 \paragraph{Choosing once.}
-We evaluated the timing winner, the best fixed pickup and both rules on 512 new validation layouts. We prioritized wins, then fewer faults, then the order just listed. This selected the \Program{}. We committed the choice before testing.
+On 512 fresh validation layouts we compared the timing winner, best fixed pickup and both rules, in that tie order after wins and faults. We committed the \Program{} before testing.
 
 \section{Independent test}
 
@@ -115,9 +115,10 @@ Program & Val.\ /512 & Test /2,048 & Test \% \\
 The \Program{} achieved \ChosenRate\% on test, a change of $\EffectPP$ percentage points \EffectCI{} from the timing winner. Compared with the earlier controller it gained \OldGain{} and lost \OldLoss{}, a difference of $\LegacyDelta$ points \LegacyRange{} including joint tuning, perception and timing.
 
 \paragraph{Which program ran?}
-The one-test rule works as follows. \SingleRule{}
-The two-test rule uses both measurements (Figure~\ref{fig:map}). \DoubleRule{}
-Across both rules, \Matches{} of 4,096 branch checks reproduced the actions, physical states, milestones and outcomes of the chosen pickup in isolation.
+\DoubleRule{} The one-test rule omits the reach condition. Across both rules, \Matches{} of 4,096 checks reproduced the actions, states, milestones and outcomes of the selected pickup run in isolation.
+
+\paragraph{Why switch?}
+On calibration layouts, always using slot 19 won 719 versus 731 for the original. It gained 14 net wins on the 132 layouts where the rule used it and lost 26 net wins elsewhere. Switching won 745. The reach condition alone applied on just six calibration layouts.
 
 \begin{table}[!ht]
 \caption{Additional contrasts. Gains and losses favor the first program and the second respectively. Differences and paired intervals are in percentage points.}

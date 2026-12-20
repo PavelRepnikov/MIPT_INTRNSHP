@@ -8,6 +8,45 @@ from joint import check
 from joint.grip import carry, movies, publish, view
 
 
+def test_remaining_misses_have_disjoint_branches_and_verified_contact():
+    policies = {k: {"outcomes": "WE--" if k != "prior" else "W-W-"} for k in publish.LABELS}
+    scores = {
+        "preferred": "double",
+        "features": [[210, 700], [490, 780], [500, 810], [180, 810]],
+        "policies": policies,
+    }
+    rows = [
+        {
+            "double_stage": stage,
+            "double_measurement": branch,
+            "double_peg_last5": int(i == 2),
+            "double_camera_last5": 0,
+            "double_warning": 40 if i == 3 else None,
+            **{k: item["outcomes"][i] for k, item in policies.items()},
+        }
+        for i, (stage, branch) in enumerate(
+            [
+                ("success", "unchanged"),
+                ("fault", "volume"),
+                ("short", "volume"),
+                ("no_grasp", "reach"),
+            ]
+        )
+    ]
+    report = publish.misses(rows, "double")
+    assert report["all_miss"] == 2
+    rule = {"tests": [[0, 460, 19], [1, 790, 19]]}
+    traces = {
+        2: (set(), False, [False, False]),
+        3: ({"grasped", "lifted", "entered"}, False, [False, True]),
+        4: (set(), True, [False, False]),
+    }
+    check.check_pickup_misses([1, 2, 3, 4], scores, rule, report, traces)
+    report["peg_last5"] += 1
+    with pytest.raises(ValueError, match="pickup miss diagnostics"):
+        check.check_pickup_misses([1, 2, 3, 4], scores, rule, report, traces)
+
+
 def test_calibration_regions_count_a_double_match_only_once():
     choice = {
         "rules": {"double": {"default": 0, "tests": [[0, 460, 19], [1, 790, 19]]}},

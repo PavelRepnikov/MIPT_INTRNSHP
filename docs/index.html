@@ -19340,6 +19340,53 @@ python3 scripts/sync_docs.py --check
 <template data-page="joint/grip/README.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="when-should-the-robot-change-its-pickup">When should the robot change its pickup?</h1>
 <p><a href="#joint/grip/PLAN.md">Search plan</a> · <a href="#joint/grip/ablation/PLAN.md">One-setting comparisons</a> · <a href="#joint/grip/REPRODUCTION.md">Reproduction guide</a> · <a href="#joint/pace/README.md">Previous timing experiment</a></p>
+<p><strong>The chosen program completed 1,982 of 2,048 insertions (96.8%).</strong> Giving the robot a second way to pick up the peg reduced failures from 97 to 66 on the same starts. It recovered 40 misses but gave up nine successes. The improvement over the timing controller was <strong>1.51 percentage points</strong> with a paired 95% bootstrap interval of <strong>+0.88 to +2.20</strong>.</p>
+<p>The change is simple. On large pegs or long reaches, move the fingers 13 mm closer to the center and lift 8 mm less. Keep everything else. The camera, joint measurements and earlier program were available to the robot. We used the simulator's internal measurements only to study the motion afterwards.</p>
+<h2 id="what-did-we-compare">What did we compare?</h2>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th align="right">Validation wins / 512</th>
+<th align="right">Test wins / 2,048</th>
+<th align="right">Test rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Earlier controller from before joint tuning</td>
+<td align="right">—</td>
+<td align="right">1,639</td>
+<td align="right">80.0%</td>
+</tr>
+<tr>
+<td>Timing winner</td>
+<td align="right">489</td>
+<td align="right">1,951</td>
+<td align="right">95.3%</td>
+</tr>
+<tr>
+<td>Best fixed pickup, identical to the timing winner</td>
+<td align="right">489</td>
+<td align="right">1,951</td>
+<td align="right">95.3%</td>
+</tr>
+<tr>
+<td>Switch by volume</td>
+<td align="right">496</td>
+<td align="right">1,976</td>
+<td align="right">96.5%</td>
+</tr>
+<tr>
+<td><strong>Switch by volume or reach</strong></td>
+<td align="right"><strong>497</strong></td>
+<td align="right"><strong>1,982</strong></td>
+<td align="right"><strong>96.8%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Compared with the earlier controller, the change was <strong>+16.75 points</strong> (95% interval +15.04 to +18.46). That comparison includes joint optimization, camera repair and push timing. We can attribute <strong>+1.51 points</strong> to the pickup rule added on top of the timing winner. The previous timing study scored 93.6% on a different sample. Its 1,024 layouts helped design this follow-up and are excluded from the new panels.</p>
+<p>The paired intervals resample complete layouts 10,000 times. They describe variation over layouts for fixed programs. The test does not measure variability across independent search seeds, compare model providers or establish performance on hardware.</p>
 <h2 id="what-the-camera-decides">What the camera decides</h2>
 <p>The robot has 100 commands to pick up a peg, turn it and push it through a square opening in ManiSkill 3. One of the hardest failures begins <strong>before the push</strong>. A long peg can turn in the fingers during transport. The robot may reach the opening with the tip pointing down. Waiting near the opening helps only if the robot can still measure where the peg is.</p>
 <p>On the <a href="#joint/pace/README.md">previous 1,024 layouts</a>, 19 failures stood out. The robot had lifted the peg and found the opening, yet could no longer fit the peg in the wrist view. The simulator still detected a grasp in all 19 at each of five checkpoints. Median downward tilt in the hand grew from 6.9° after lift to 16.9° before the usual wrist update. The tip ended up a median 53.2 mm below the opening before the push. In nine other failures the grasp never took. All nine required a long reach.</p>
@@ -19426,7 +19473,82 @@ python3 scripts/sync_docs.py --check
 </tbody>
 </table>
 <p>Only six calibration layouts triggered the reach condition alone. On validation, adding reach to volume contributed one net win. The best <strong>fixed</strong> candidate was the original controller. Slot 18 tied its 731 wins but used 14 more commands across successes. Fixed and original therefore have exactly the same code and share runs.</p>
-<p>The <a href="../joint/grip/registration.json">registration</a> fixes the panels and optimizer. We registered <a href="#joint/grip/ablation/PLAN.md">four pickup comparisons</a> during training after seeing some early screen results and before validating or testing any choice. These comparisons can explain the two-condition program even if its performance on the test is disappointing.</p>
+<p>The <a href="../joint/grip/registration.json">registration</a> fixes the panels and optimizer. We registered <a href="#joint/grip/ablation/PLAN.md">four pickup comparisons</a> during training after seeing some early screen results and before validation or testing. These comparisons did not choose the deployment program.</p>
+<h2 id="where-did-the-gains-come-from">Where did the gains come from?</h2>
+<table>
+<thead>
+<tr>
+<th>First matching condition</th>
+<th align="right">Starts</th>
+<th align="right">Timing wins</th>
+<th align="right">Chosen wins</th>
+<th align="right">Gained</th>
+<th align="right">Lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Large peg</td>
+<td align="right">327</td>
+<td align="right">289</td>
+<td align="right">314</td>
+<td align="right">31</td>
+<td align="right">6</td>
+</tr>
+<tr>
+<td>Long reach only</td>
+<td align="right">32</td>
+<td align="right">17</td>
+<td align="right">23</td>
+<td align="right">9</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Neither</td>
+<td align="right">1,689</td>
+<td align="right">1,645</td>
+<td align="right">1,645</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>The volume condition accounted for 25 of the 31 net gains. The reach condition added six. All nine gains from reach occurred where the timing controller failed to grasp. When we compared the two-condition rule with volume alone, the difference was +0.29 percentage points across the full test, with a 95% interval of −0.05 to +0.63. The added value of reach is still uncertain.</p>
+<p>For each conditional program we also ran its chosen pickup directly on each layout. All <strong>4,096</strong> comparisons reproduced the commands, physical states, milestones and outcomes. When neither condition fired, the chosen program reproduced the original motion.</p>
+<h2 id="where-did-the-robot-still-struggle">Where did the robot still struggle?</h2>
+<table>
+<thead>
+<tr>
+<th>Furthest milestone on failed attempts</th>
+<th align="right">Timing winner</th>
+<th align="right">Chosen program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No grasp</td>
+<td align="right">14</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Lifted without reaching the opening</td>
+<td align="right">52</td>
+<td align="right">31</td>
+</tr>
+<tr>
+<td>Reached the opening without completing insertion</td>
+<td align="right">31</td>
+<td align="right">33</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>97</strong></td>
+<td align="right"><strong>66</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Each miss appears once. These counts describe the mix of failures for each program. Of the 40 gains, nine followed a missed grasp, 23 followed a lift without entry and eight followed an incomplete insertion. Of the nine losses, two stopped after lifting and seven after entry.</p>
+<p>The largest remaining group contains 33 attempts that reached the opening. The peg pressed against the fixture with more than 1 N of force on each of the last five commands in 21 of these cases. No remaining miss triggered the existing recovery warning. Of all 66 failures, 44 occurred where the original pickup was kept, and 51 defeated every program in the comparison. Contact alone cannot establish why progress stopped.</p>
 </template>
 <template data-page="joint/pace/README.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="can-the-robot-tell-when-it-is-ready-to-push">Can the robot tell when it is ready to push?</h1>

@@ -2,6 +2,24 @@
 
 [Search plan](PLAN.md) · [One-setting comparisons](ablation/PLAN.md) · [Reproduction guide](REPRODUCTION.md) · [Previous timing experiment](../pace/README.md)
 
+**The chosen program completed 1,982 of 2,048 insertions (96.8%).** Giving the robot a second way to pick up the peg reduced failures from 97 to 66 on the same starts. It recovered 40 misses but gave up nine successes. The improvement over the timing controller was **1.51 percentage points** with a paired 95% bootstrap interval of **+0.88 to +2.20**.
+
+The change is simple. On large pegs or long reaches, move the fingers 13 mm closer to the center and lift 8 mm less. Keep everything else. The camera, joint measurements and earlier program were available to the robot. We used the simulator's internal measurements only to study the motion afterwards.
+
+## What did we compare?
+
+| Program | Validation wins / 512 | Test wins / 2,048 | Test rate |
+|---|---:|---:|---:|
+| Earlier controller from before joint tuning | — | 1,639 | 80.0% |
+| Timing winner | 489 | 1,951 | 95.3% |
+| Best fixed pickup, identical to the timing winner | 489 | 1,951 | 95.3% |
+| Switch by volume | 496 | 1,976 | 96.5% |
+| **Switch by volume or reach** | **497** | **1,982** | **96.8%** |
+
+Compared with the earlier controller, the change was **+16.75 points** (95% interval +15.04 to +18.46). That comparison includes joint optimization, camera repair and push timing. We can attribute **+1.51 points** to the pickup rule added on top of the timing winner. The previous timing study scored 93.6% on a different sample. Its 1,024 layouts helped design this follow-up and are excluded from the new panels.
+
+The paired intervals resample complete layouts 10,000 times. They describe variation over layouts for fixed programs. The test does not measure variability across independent search seeds, compare model providers or establish performance on hardware.
+
 ## What the camera decides
 
 The robot has 100 commands to pick up a peg, turn it and push it through a square opening in ManiSkill 3. One of the hardest failures begins **before the push**. A long peg can turn in the fingers during transport. The robot may reach the opening with the tip pointing down. Waiting near the opening helps only if the robot can still measure where the peg is.
@@ -38,4 +56,29 @@ Using slot 19 everywhere actually lost 12 insertions on balance during calibrati
 
 Only six calibration layouts triggered the reach condition alone. On validation, adding reach to volume contributed one net win. The best **fixed** candidate was the original controller. Slot 18 tied its 731 wins but used 14 more commands across successes. Fixed and original therefore have exactly the same code and share runs.
 
-The [registration](registration.json) fixes the panels and optimizer. We registered [four pickup comparisons](ablation/PLAN.md) during training after seeing some early screen results and before validating or testing any choice. These comparisons can explain the two-condition program even if its performance on the test is disappointing.
+The [registration](registration.json) fixes the panels and optimizer. We registered [four pickup comparisons](ablation/PLAN.md) during training after seeing some early screen results and before validation or testing. These comparisons did not choose the deployment program.
+
+## Where did the gains come from?
+
+| First matching condition | Starts | Timing wins | Chosen wins | Gained | Lost |
+|---|---:|---:|---:|---:|---:|
+| Large peg | 327 | 289 | 314 | 31 | 6 |
+| Long reach only | 32 | 17 | 23 | 9 | 3 |
+| Neither | 1,689 | 1,645 | 1,645 | 0 | 0 |
+
+The volume condition accounted for 25 of the 31 net gains. The reach condition added six. All nine gains from reach occurred where the timing controller failed to grasp. When we compared the two-condition rule with volume alone, the difference was +0.29 percentage points across the full test, with a 95% interval of −0.05 to +0.63. The added value of reach is still uncertain.
+
+For each conditional program we also ran its chosen pickup directly on each layout. All **4,096** comparisons reproduced the commands, physical states, milestones and outcomes. When neither condition fired, the chosen program reproduced the original motion.
+
+## Where did the robot still struggle?
+
+| Furthest milestone on failed attempts | Timing winner | Chosen program |
+|---|---:|---:|
+| No grasp | 14 | 2 |
+| Lifted without reaching the opening | 52 | 31 |
+| Reached the opening without completing insertion | 31 | 33 |
+| **Total** | **97** | **66** |
+
+Each miss appears once. These counts describe the mix of failures for each program. Of the 40 gains, nine followed a missed grasp, 23 followed a lift without entry and eight followed an incomplete insertion. Of the nine losses, two stopped after lifting and seven after entry.
+
+The largest remaining group contains 33 attempts that reached the opening. The peg pressed against the fixture with more than 1 N of force on each of the last five commands in 21 of these cases. No remaining miss triggered the existing recovery warning. Of all 66 failures, 44 occurred where the original pickup was kept, and 51 defeated every program in the comparison. Contact alone cannot establish why progress stopped.

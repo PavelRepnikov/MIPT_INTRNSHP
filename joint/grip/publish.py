@@ -114,18 +114,22 @@ def test_rows(folder, plan, choice, data):
             ep = r["episode"]
             result = policies[k]["outcomes"][i]
             require((result == "W") == (ep["outcome"] == "success"), "pickup trial outcome")
-            change, prefix = diagnose.divergence(pairs["parent"], r)
-            require(prefix, "paired pickup prefix")
+            detail = diagnose.row(r, pairs["parent"], None, i + 1, k)
+            require(detail["same_prefix_state"], "paired pickup prefix")
             row.update(
                 {
                     k: result,
                     k + "_steps": len(ep["actions"]),
                     k + "_stage": diagnose.category(ep),
-                    k + "_first_change": change,
+                    k + "_first_change": detail["first_difference_from_selected"],
                     k + "_grasped": ep["milestones"].get("grasped"),
                     k + "_lifted": ep["milestones"].get("lifted"),
                     k + "_entered": ep["milestones"].get("entered"),
                     k + "_warning": r["end"],
+                    **{
+                        k + "_" + field: detail[field]
+                        for field in ("camera_last5", "peg_last5", "best_gap_mm", "best_command")
+                    },
                 }
             )
             if k in data["direct"]:
@@ -212,6 +216,19 @@ def content():
     return lock, selection, test
 
 
+def misses(rows, name):
+    remaining = [row for row in rows if row[name] != "W"]
+    return {
+        "total": len(remaining),
+        "warning": sum(r[name + "_warning"] is not None for r in remaining),
+        "camera_last5": sum(r[name + "_camera_last5"] for r in remaining),
+        "peg_last5": sum(r[name + "_peg_last5"] for r in remaining),
+        "all_miss": sum(all(r[k] != "W" for k in LABELS) for r in remaining),
+        "by_first_match": dict(Counter(r["double_measurement"] for r in remaining)),
+        "by_stage": dict(Counter(r[name + "_stage"] for r in remaining)),
+    }
+
+
 def restored_rows(record):
     """Keep the original panel number, even when both branches choose one edit."""
     data = record["data"]
@@ -255,6 +272,7 @@ def build(dest, root):
         "comparisons": data["comparisons"],
         "stages": {k: dict(Counter(row[k + "_stage"] for row in rows)) for k in data["policies"]},
         "before_74": mechanics(rows, obs),
+        "misses": misses(rows, selected),
         "cost": summary_rows,
     }
     for k, r in report["comparisons"].items():

@@ -8,6 +8,7 @@ import argparse
 import json
 import math
 import tarfile
+from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
@@ -1326,6 +1327,53 @@ def check_regions(data, recorded):
         )
 
 
+def check_pickup_misses(test, scores, rule, reported, traces=None):
+    results = scores["policies"]
+    outcomes = results[scores["preferred"]]["outcomes"]
+    failed = [i for i, mark in enumerate(outcomes) if mark != "W"]
+    keys, stages = [], []
+    for i in failed:
+        x = scores["features"][i]
+        keys.append(
+            next((["volume", "reach"][k] for k, cut, _ in rule["tests"] if x[k] > cut), "unchanged")
+        )
+        if traces is None:
+            continue
+        flags = traces[test[i]][0]
+        if outcomes[i] == "E":
+            stages.append("fault")
+        else:
+            stages.append(
+                next(
+                    (
+                        label
+                        for key, label in [
+                            ("entered", "short"),
+                            ("lifted", "no_entry"),
+                            ("grasped", "no_lift"),
+                        ]
+                        if key in flags
+                    ),
+                    "no_grasp",
+                )
+            )
+    require(
+        len(failed) == reported["total"]
+        and reported["by_first_match"] == dict(Counter(keys))
+        and sum(all(r["outcomes"][i] != "W" for r in results.values()) for i in failed)
+        == reported["all_miss"],
+        "pickup misses",
+    )
+    if traces is not None:
+        require(
+            reported["by_stage"] == dict(Counter(stages))
+            and reported["warning"] == sum(traces[test[i]][1] for i in failed)
+            and reported["camera_last5"] == sum(traces[test[i]][2][0] for i in failed)
+            and reported["peg_last5"] == sum(traces[test[i]][2][1] for i in failed),
+            "pickup miss diagnostics",
+        )
+
+
 def grip_check(raw, *, search_only=False, published=False):
     """Recount selection and compare both conditional programs to their branches."""
     folder = HERE / "grip"
@@ -1428,9 +1476,16 @@ def grip_check(raw, *, search_only=False, published=False):
         and {k: r["policy"] for k, r in outcomes.items()} == data["programs"],
         "frozen pickup programs and test",
     )
-    signatures, frames = {}, {}
+    signatures, frames, traces = {}, {}, {}
     trials = (
-        records("assessment", assessment, folder / "evidence", signatures=signatures, frames=frames)
+        records(
+            "assessment",
+            assessment,
+            folder / "evidence",
+            signatures=signatures,
+            frames=frames,
+            diagnostics=(outcomes[preferred]["policy"], traces),
+        )
         if raw
         else None
     )
@@ -1461,6 +1516,9 @@ def grip_check(raw, *, search_only=False, published=False):
         exports = folder / "results"
         report = read((exports / "summary.json").read_bytes())
         check_regions(data, report["regions"])
+        check_pickup_misses(
+            test, scores, rules["double"], report["misses"], traces if raw else None
+        )
         fields = field_check(
             folder / "ablation", lock, training, assessment, raw, frames, signatures
         )

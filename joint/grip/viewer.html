@@ -44,6 +44,11 @@ small,.small,figcaption{font-size:.87rem;line-height:1.48;color:var(--mute)}
 #headscore{font-weight:670;font-size:1.02rem}
 .banner{margin:30px 0 10px;padding:16px 21px;background:var(--faint);border-left:4px solid var(--green)}
 #limits{margin-top:12px}
+#remaining{margin-top:16px}
+#remaining summary{cursor:pointer;font-weight:650;color:var(--green)}
+#missTable {margin:12px 0}
+#missTable button{min-height:34px;padding:4px 8px}
+#missTable tr.total{font-weight:650;background:var(--faint)}
 .row{justify-content:space-between}
 .spaced{margin:20px 0 16px}
 .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
@@ -219,11 +224,21 @@ footer p{max-width:85ch}
    <tbody></tbody>
  </table>
  <p class="small" id="limits">All programs faced the same test layouts with 100 commands per attempt. Net wins compare each program with the timing winner. The earlier controller predates joint tuning. The best fixed pickup was the timing winner itself, so those two rows share the same runs. <a href="#calibration">Why change only some pickups?</a></p>
+ <details id="remaining" class="callout">
+   <summary id="remainingTitle">What still went wrong?</summary>
+   <table class="compact" id="missTable">
+    <thead><tr><th>Where it stopped</th><th>Original</th><th>Chosen</th><th>Example</th></tr></thead>
+    <tbody></tbody>
+   </table>
+   <p class="small" id="remainingNote"></p>
+   <p class="small">Each failure appears once, at its furthest milestone. Entry means the tip reached the opening within its cross section. The example buttons open the first such miss of the chosen program in layout order.</p>
+ </details>
 </section>
 <section id="layouts">
  <div class="eyebrow">01 &nbsp; / &nbsp; Independent test</div>
  <h2>Which pickups changed?</h2>
  <p>Each dot represents one start. The robot measures peg volume from the three dimensions. Reach is the horizontal distance from the base to the original grip point. The rules use these measurements before the fingers move.</p>
+ <p>For a large peg or a long reach the chosen program grips 13 mm closer to the center and lifts 8 mm less. It keeps the original pinch height and lift duration.</p>
  <div id="mapControls" class="row spaced">
    <div class="toolbar"><label for="mode">Compare to timing winner</label><select id="mode"><option value="double">Two thresholds</option><option value="single">One threshold</option><option value="fixed">Best fixed pickup</option></select></div>
    <div id="layoutTools" class="toolbar">
@@ -595,6 +610,25 @@ $("mode").value=mode;
 $("mode").onchange=()=>{mode=$("mode").value;filter=0;refreshed();inspect(focus)};
 refreshed();
 inspect(query.has("layout")?limit(query.get("layout"),1,n)-1:(matching(1)[0]??matching(2)[0]??0),false);
+const failures=report.misses;
+show("remainingTitle","What happened on the "+fmt(failures.total)+" remaining misses?");
+for(const stage of ["no_grasp","no_lift","no_entry","short","fault"]){
+ const remaining=locations.filter(i=>layouts[i].stage[selected]===stage);
+ const original=layouts.filter(r=>r.stage.parent===stage).length;
+ if(!remaining.length&&!original)continue;
+ const link=document.createElement("button");
+ link.type="button";link.textContent=remaining.length?fmt(remaining[0]+1):"—";link.disabled=!remaining.length;
+ if(remaining.length)link.setAttribute("aria-label","Inspect layout "+(remaining[0]+1));
+ link.onclick=()=>{
+   mode=selected;$("mode").value=mode;filter=0;refreshed();inspect(remaining[0]);
+   location.hash="caseDetail";
+   $("caseDetail").scrollIntoView({block:"center"});
+ };
+ row("missTable",[data.status[stage],fmt(original),fmt(remaining.length),link]);
+}
+row("missTable",["Total",fmt(n-ref),fmt(failures.total),""]).className="total";
+show("remainingNote",fmt(failures.all_miss)+" of these layouts defeated every program in the table. On "+fmt(failures.peg_last5)+", the peg pressed against the fixture with more than 1 N of force on each of the last five commands. This measurement is for diagnosis only.");
+if(location.hash==="#remaining")$("remaining").open=true;
 let scene,clips=[],step=0,last=0,frame=0;
 function stop(){
  if(frame)cancelAnimationFrame(frame);
@@ -810,8 +844,8 @@ function displayFields(key,update=true){
  const result=stats(key);
  show("fieldLead",result?"The complete program won "+fmt(result.full)+" of "+fmt(result.n)+" attempts in this group.":"No layouts selected this branch.");
  show("settingTitle",settingNames[key]+" · "+settingValue(key,trials[0][key]));
- show("settingNote",result?"Keeping the learned value changed success by "+contrast(result.delta/result.n)+" percentage points. The 95% interval runs from "+contrast(result.interval[0])+" to "+contrast(result.interval[1])+".":"");
  const changed=included.filter(i=>trials[route("double",layouts[i].x)[1]][key]!==trials[0][key]).length;
+ show("settingNote",!result?"":changed===0?"This setting already had its original value. Repeating the same request checks reproducibility. It cannot tell us whether another value would help.":"Keeping the learned value changed success by "+contrast(result.delta/result.n)+" percentage points. The 95% interval runs from "+contrast(result.interval[0])+" to "+contrast(result.interval[1])+".");
  show("settingDetail",result?"The requested value changed on "+fmt(changed)+" of "+fmt(result.n)+" layouts. We included all "+fmt(result.n)+" attempts in this comparison.":"");
  for(const gain of [true,false]){
   const button=$(gain?"seeGain":"seeLoss");
