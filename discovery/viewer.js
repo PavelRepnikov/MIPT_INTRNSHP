@@ -124,7 +124,26 @@
       for(const field of [events[name]||name,counts.local,counts.transfer])tr.append(item("td",field));
       $("events").append(tr);
     }
+    $("free").hidden=key!=="assembly";
+    if(key==="assembly")stability();
     chart();
+  }
+  function stability(){
+    const {summary:s,trials}=data.settling;
+    $("freeSummary").textContent=`Уникальных успешных эпизодов на всех этапах — ${s.replays}. Через секунду условие выполнялось в ${s.after_1s}, при каждой из 20 проверок — в ${s.every_sample}.`;
+    const phase={prefix:"Общий этап",fork:"Продолжение",validation:"Отбор",test:"Тест"};
+    const angle=x=>Number(x).toLocaleString("ru-RU",{maximumFractionDigits:1})+"°";
+    $("freeRows").replaceChildren(...trials.map(r=>{
+      const tr=item("tr"), name=item("td");
+      name.append(button(r.version,()=>go(r.version,"source",["fork","prefix"].includes(r.stage)?+r.index:0)));
+      tr.append(
+        item("td",phase[r.stage]+" · "+(+r.index+1)),name,
+        item("td",r.first_loss_ms?r.first_loss_ms+" мс":"—"),
+        item("td",r.after_1s==="True"?"Собрано":"Условие нарушено"),
+        item("td",angle(r.angle_deg_start)+" → "+angle(r.angle_deg_end))
+      );
+      return tr;
+    }));
   }
   function chart(){
     const root=$("chart");

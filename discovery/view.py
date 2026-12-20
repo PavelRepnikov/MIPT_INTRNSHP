@@ -8,7 +8,7 @@ from pathlib import Path
 
 from search import logs
 
-from . import check, lineage, movies, program, progress, prompts, results, telemetry
+from . import check, lineage, movies, program, progress, prompts, results, settling, telemetry
 from . import design as d
 
 HERE = d.HERE
@@ -105,8 +105,13 @@ def collect():
 
     with (results.DATA / "trials.csv").open(newline="", encoding="utf-8") as file:
         posthoc = diagnostics(record, list(csv.DictReader(file)))
+    free = logs.read(settling.OUT)
+    d.check(free["test"] == record["receipt"], "post-test D2 data")
+    with settling.CSV.open(newline="", encoding="utf-8") as file:
+        physics = {"summary": free["summary"], "trials": list(csv.DictReader(file))}
     return {
         "posthoc": posthoc,
+        "settling": physics,
         "rows": rows,
         "scores": scores,
         "effects": effects,
