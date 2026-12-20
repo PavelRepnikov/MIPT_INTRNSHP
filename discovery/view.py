@@ -77,17 +77,21 @@ def collect():
             held = record["decisions"]["validation"][rec["task"]]["outcomes"][v["name"]]
             v["validation"] = check.score(held, 16)
             v["camera"] = checks.get(v["name"])
-    clips = {}
-    for k in d.TASKS:
-        items = logs.read(movies.OUT / f"{k}.json")["clips"]
-        for item in items:
-            d.check(
-                item["file"].startswith(k + "-")
-                and Path(item["file"]).name == item["file"]
-                and item["file"].endswith(".mp4"),
-                "local movie",
-            )
-        clips[k] = items
+
+    def clips(folder):
+        output = {}
+        for k in d.TASKS:
+            items = logs.read(folder / f"{k}.json")["clips"]
+            for item in items:
+                d.check(
+                    item["file"].startswith(k + "-")
+                    and Path(item["file"]).name == item["file"]
+                    and item["file"].endswith(".mp4"),
+                    "local movie",
+                )
+            output[k] = items
+        return output
+
     with (results.DATA / "trials.csv").open(newline="", encoding="utf-8") as file:
         posthoc = diagnostics(record, list(csv.DictReader(file)))
     return {
@@ -101,7 +105,8 @@ def collect():
         },
         "reuse": {r["id"]: r for r in lineage.reuse(record)},
         "reference": logs.read(HERE / "reference.json"),
-        "clips": clips,
+        "clips": clips(movies.OUT),
+        "revisions": clips(movies.OUT / "revisions"),
         "prefix": program.HEADER,
     }
 

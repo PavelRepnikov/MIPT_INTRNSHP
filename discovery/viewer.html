@@ -89,7 +89,9 @@
 </section>
 <section id="replay">
 <div class="over">04 · Проверка в симуляторе</div>
-<h2>Одна сцена, две ветки</h2>
+<h2>Две программы на одной сцене</h2>
+<div id="panels" class="chips" role="group" aria-label="Набор записей"></div>
+<p id="methodClip"></p>
 <div id="examples" class="chips" role="group" aria-label="Тестовая сцена"></div>
 <div id="movies" class="columns"></div>
 <div id="transport" class="chips">
@@ -99,7 +101,7 @@
 <button id="forward" aria-label="Следующий кадр">+1</button>
 <output id="frame" for="step"></output>
 </div>
-<p class="fine">Один кадр равен 50 мс. Справа расположены камеры робота. Большой обзор доступен только наблюдателю. Отдельная копия программы отмечает обращения к функциям зрения, если все выданные ею команды совпали с оригиналом.</p>
+<p class="fine">Один кадр равен 50 мс. Справа расположены камеры робота. Большой обзор и отметки событий симулятора доступны только наблюдателю. Отдельная копия программы отмечает обращения к функциям зрения, если все выданные ею команды совпали с оригиналом. Кнопки событий перемещают обе записи к выбранному действию.</p>
 </section>
 <section id="method">
 <div class="over">05 · Как читать результат</div>
@@ -120,6 +122,7 @@
 </div>
 <details><summary>Контрольные записи</summary><div class="links">
 <a href="registration.json">Регистрация</a><a href="prefix.json">Общий старт</a><a href="fork.json">Разделение</a><a href="validation.json">Отбор</a><a href="test.json">Тест</a><a href="reference.json">Ориентир</a><a href="readings.json">Камеры</a><a href="movies/peg.json">Штифт</a><a href="movies/kits.json">Фигуры</a><a href="movies/assembly.json">Сборка</a><a href="movies/hang.json">Инструмент</a>
+<a href="movies/revisions/peg.json">Правки · штифт</a><a href="movies/revisions/kits.json">Правки · фигуры</a><a href="movies/revisions/assembly.json">Правки · сборка</a><a href="movies/revisions/hang.json">Правки · инструмент</a>
 </div></details>
 </section>
 </main>

@@ -34,6 +34,7 @@
   let variant = from("v",0,0,2);
   let sample = from("i",0,0,5);
   let scene = from("scene",-1,0,127);
+  let panel = query.get("panel")==="train"?"train":"test";
   let videos=[], running=false, raf=0;
   function item(tag,text,cls) {
     const el = document.createElement(tag);
@@ -55,12 +56,12 @@
   const current = (t=turn)=> data.rows[`${key}-${t<=5?"prefix":arm}-${pad(t)}`];
   function updateUrl(target) {
     const url=new URL(location.href);
-    url.search=new URLSearchParams({task:key,arm,turn,v:variant,i:sample,scene}).toString();
+    url.search=new URLSearchParams({task:key,arm,turn,v:variant,i:sample,scene,panel}).toString();
     if(target)url.hash=target;
     try{history.replaceState(null,"",url);}catch{/* Some file viewers block URL replacement. */}
     if(target)$(target).scrollIntoView();
   }
-  function go(id,target="loop") {
+  function go(id,target="loop",whichSample=0) {
     const [name,v]=id.split(".");
     const r=data.rows[name];
     const switched=key!==r.task;
@@ -68,7 +69,7 @@
     if(r.arm!=="prefix")arm=r.arm;
     turn=r.turn;
     variant=Number(v||0);
-    sample=0;
+    sample=whichSample;
     if(switched){scene=-1;results();showMovies();}
     experiment();
     updateUrl(target);
@@ -315,8 +316,15 @@
   }
   function showMovies(){
     stop();videos=[];
-    const clips=data.clips[key];
-    const tags={gain:"Выигрыш с переносом",loss:"Потеря с переносом",both:"Общий успех",neither:"Обе ветки не справились"};
+    $("panels").replaceChildren(...[["test","Итоговый тест"],["train","До и после правки"]].map(([value,label])=>
+      button(label,()=>{panel=value;scene=-1;showMovies();updateUrl();},panel===value)));
+    const training=panel==="train";
+    const clips=training?data.revisions[key]:data.clips[key];
+    const tags={gain:"Выигрыш с переносом",loss:"Потеря с переносом",both:"Общий успех",neither:"Обе ветки не справились",
+      counter:"Ограничение времени подъёма",win:"Новый успех",lift:"Новый подъём",runs:"Выполнение без ошибки",motion:"Разные движения"};
+    $("methodClip").textContent=training?
+      "Учебный пример. Сравниваем с лидером на момент запроса. Пример подобран для разбора поведения и не оценивает частоту успеха.":
+      "Здесь две ветки проверены на новой сцене. Если они выбрали одну и ту же программу, показана одна запись.";
     const ids=[...new Set(clips.map(c=>c.index))];
     if(!ids.includes(scene))scene=ids[0]??-1;
     $("movies").replaceChildren();
@@ -326,42 +334,67 @@
         scene=i;showMovies();updateUrl();
       },i===scene)));
     if(!ids.length){
-      $("movies").append(item("p","Нет завершённых записей."));
+      $("movies").append(item("p",training?"Не нашлось двух разных движений у лидера и новой версии.":"Нет завершённых записей."));
       return;
     }
     const selected=clips.filter(c=>c.index===scene);
     for(const c of selected){
       if(videos.some(v=>v.file===c.file))continue;
       const column=item("article",undefined,"card");
-      const title=selected.filter(m=>m.file===c.file).length===2?"Обе ветки выбрали одну программу":labels[c.arm];
+      const title=training?(c.arm==="leader"?"Предыдущий лидер":"Новая версия"):
+        selected.filter(m=>m.file===c.file).length===2?"Обе ветки выбрали одну программу":labels[c.arm];
       column.append(item("h3",title));
       const el=item("video");
       el.muted=true;el.playsInline=true;el.controls=true;el.preload="metadata";
       el.setAttribute("aria-label",title+" · "+c.version);
-      el.src="movies/"+c.file;
+      el.src=(training?"movies/revisions/":"movies/")+c.file;
       const state=item("p",undefined,"fine");
       const direct=item("a","Открыть MP4");
-      direct.href="movies/"+c.file;
+      direct.href=el.src;
       const buttons=item("div",undefined,"chips");
-      buttons.append(button("Код "+c.version,()=>{arm=c.arm;go(c.version,"source");}),direct);
-      column.append(el,item("p",`${c.outcome==="success"?"Успех":"Без успеха"} · ${c.commands} действий · seed ${c.seed}`),state,buttons);
+      buttons.append(button("Код "+c.version,()=>{
+        if(!training)arm=c.arm;
+        else if(selected[1])arm=data.rows[selected[1].version.split(".")[0]].arm==="local"?"local":"transfer";
+        go(c.version,"source",training?c.index:0);
+      }),direct);
+      const marks=item("div",undefined,"chips marks");
+      for(const [id,n] of Object.entries(c.milestones).sort((a,b)=>a[1]-b[1])){
+        marks.append(button(n+" · "+(events[id]||id),()=>manual(n)));
+      }
+      const hand=item("p",undefined,"pose");
+      const outcomeLabel=c.outcome==="success"?"Успех":(["invalid_action","policy_timeout","policy_error"].includes(c.outcome)?"Ошибка исполнения":"Задача не завершена");
+      column.append(el,item("p",`${outcomeLabel} · ${c.commands} действий · seed ${c.seed}`),hand,state,marks,buttons);
       $("movies").append(column);
-      videos.push({el,detail:c,state,file:c.file});
+      const clip={el,detail:c,state,hand,file:c.file};
+      videos.push(clip);
+      el.addEventListener("loadedmetadata",()=>{
+        if(!running&&videos.includes(clip))el.currentTime=Math.min(Number($("step").value),c.commands)/20;
+      });
+      el.addEventListener("timeupdate",()=>{
+        if(!running&&videos.includes(clip))describeFrame(clip,Math.floor(el.currentTime*20+0.001));
+      });
     }
     $("step").max=Math.max(...videos.map(v=>v.detail.commands));
+    $("play").disabled=Number($("step").max)===0;
+    $("play").textContent=videos.length===1?"Пуск ▶":"Вместе ▶";
     showFrame(0,true);
+  }
+  function describeFrame({detail,state,hand},number){
+    const f=Math.max(0,Math.min(number,detail.commands));
+    const latest=detail.camera.calls.findLast(c=>c[0]<f);
+    const note=latest?`Последний вызов зрения на действии ${latest[0]+1} · ${latest[1]}${latest[2]?"":" без оценки"}`:
+      detail.camera.status==="matched"?"Вызовов функций зрения пока не видно.":"Измерения не подтверждены.";
+    const [x,y,z,gap]=detail.hand[f];
+    hand.textContent=`Высота ${z} мм · захват ${gap} мм · X ${x} · Y ${y}`;
+    state.textContent=`Кадр ${f}. ${note}`;
   }
   function showFrame(number,seek){
     const t=Math.max(0,Math.min(Number($("step").max),number));
     $("step").value=t;
     $("frame").textContent=t+" / "+$("step").max;
-    for(const {el,detail,state} of videos){
-      const f=Math.min(t,detail.commands);
-      if(seek && el.readyState>=1)el.currentTime=f/20;
-      const latest=detail.camera.calls.filter(c=>c[0]<f).at(-1);
-      const note=latest?`Последний вызов зрения на действии ${latest[0]+1} · ${latest[1]}${latest[2]?"":" без оценки"}`:
-        detail.camera.status==="matched"?"Вызовов функций зрения пока не видно.":"Измерения не подтверждены.";
-      state.textContent=`Кадр ${f}. ${note}`;
+    for(const clip of videos){
+      if(seek && clip.el.readyState>=1)clip.el.currentTime=Math.min(t,clip.detail.commands)/20;
+      describeFrame(clip,t);
     }
   }
   async function play(){

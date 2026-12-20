@@ -11,7 +11,7 @@ from evaluator.rollout import Episode
 from search import logs
 from search.resets import MatchedStarts
 
-from . import collect, evolution, probes, registry
+from . import collect, evolution, examples, probes, registry
 from . import design as d
 from .design import check
 
@@ -78,48 +78,80 @@ def selected_cases(values):
     return sorted(output)
 
 
-def scheduled(root, key):
+def spec(key, rows, choices, revisions):
+    if revisions:
+        pair = examples.choose(key, rows, examples.load())
+        if pair:
+            label, a, b = pair
+            for role, trial in (("leader", a), ("revision", b)):
+                yield (
+                    role,
+                    int(trial["index"]),
+                    label,
+                    trial["stage"],
+                    trial["version"],
+                    trial["outcome"],
+                    trial["record"],
+                )
+        return
+    for index, kind in selected_cases(choices["outcomes"]):
+        for arm in d.ARMS:
+            name = choices["selected"][arm]
+            if name is not None:
+                yield (
+                    arm,
+                    index,
+                    kind,
+                    "test",
+                    name,
+                    choices["outcomes"][arm][index]["result"],
+                    None,
+                )
+
+
+def scheduled(root, key, revisions=False):
     plan, _, prior = registry.context("test")
     prior["test"] = logs.read(d.RECEIPTS["test"])
     choices = registry.load(root, "test", key, prior)
     rows = registry.history_for(root, "test", key, prior)
     sources = evolution.materialize(rows)
     cases = []
-    for index, kind in selected_cases(choices["outcomes"]):
-        seed = plan["layouts"][key]["test"][index]
-        for arm in d.ARMS:
-            name = choices["selected"][arm]
-            if name is None:
-                continue
-            source = sources[name]
-            pid = sandbox.identifier(source)
-            path = collect.path_for(root / "test" / key, pid, seed)
-            item = logs.read(path)
-            check(item["binding"]["previous"] == prior["test"]["previous"], "sealed episode")
-            if item["result"] is None:
-                continue
-            ep = item["result"]["episode"]
-            check(ep["outcome"] == choices["outcomes"][arm][index]["result"], "example score")
-            check(item["result"]["policy"] == pid and ep["seed"] == seed, "example and reset")
-            cases.append(
-                (
-                    {
-                        "task": key,
-                        "index": index,
-                        "case": kind,
-                        "arm": arm,
-                        "seed": seed,
-                        "version": name,
-                        "policy": pid,
-                        "record": logs.digest(item),
-                        "commands": len(ep["actions"]),
-                        "outcome": ep["outcome"],
-                        "milestones": ep["milestones"],
-                    },
-                    source,
-                    item["result"],
-                )
+    for arm, index, kind, stage, name, outcome, expected in spec(key, rows, choices, revisions):
+        check(stage in (("prefix", "fork") if revisions else ("test",)), "movie stage")
+        seed = plan["layouts"][key]["train" if revisions else "test"][index]
+        source = sources[name]
+        pid = sandbox.identifier(source)
+        path = collect.path_for(root / stage / key, pid, seed)
+        item = logs.read(path)
+        check(item["binding"]["previous"] == prior[stage]["previous"], "sealed episode")
+        if expected is not None:
+            check(expected == logs.digest(item), "training example")
+        if item["result"] is None:
+            continue
+        ep = item["result"]["episode"]
+        check(ep["outcome"] == outcome, "example score")
+        check(item["result"]["policy"] == pid and ep["seed"] == seed, "example and reset")
+        cases.append(
+            (
+                {
+                    "task": key,
+                    "stage": stage,
+                    "index": index,
+                    "case": kind,
+                    "arm": arm,
+                    "seed": seed,
+                    "version": name,
+                    "policy": pid,
+                    "record": logs.digest(item),
+                    "commands": len(ep["actions"]),
+                    "outcome": ep["outcome"],
+                    "milestones": ep["milestones"],
+                    "hand": item["result"]["hand"],
+                },
+                source,
+                item["result"],
             )
+        )
     return cases
 
 
@@ -148,8 +180,8 @@ def film(root, key, env, case, source, result, path):
     }
 
 
-def build(root, key, folder):
-    paths = scheduled(root, key)
+def build(root, key, folder, *, revisions=False):
+    paths = scheduled(root, key, revisions)
     folder.mkdir(exist_ok=True, parents=True)
     receipt = folder / (key + ".json")
     check(not receipt.exists(), "fresh movie set")
@@ -174,10 +206,10 @@ def build(root, key, folder):
     logs.write(receipt, {"clips": records})
 
 
-def verify(root, key, folder):
+def verify(root, key, folder, *, revisions=False):
     import imageio_ffmpeg
 
-    planned = scheduled(root, key)
+    planned = scheduled(root, key, revisions)
     records = logs.read(folder / (key + ".json"))["clips"]
     seen = {}
     for (case, _, _), row in zip(planned, records, strict=True):
@@ -188,6 +220,9 @@ def verify(root, key, folder):
         check(hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"], "film digest")
         n, _ = imageio_ffmpeg.count_frames_and_secs(str(path))
         check(n == row["commands"] + 1, "frame count")
+        check(len(row["hand"]) == n, "state per frame")
+        check(row["camera"]["status"] in {"matched", "unavailable", "diverged"}, "camera status")
+        check(not row["camera"]["calls"] or row["camera"]["status"] == "matched", "confirmed calls")
         for t, api, _ in row["camera"]["calls"]:
             check(0 <= t < row["commands"] and api in APIS, "observer event")
     check({p.name for p in folder.glob(key + "-*.mp4")} == set(seen.values()), "movie coverage")
@@ -199,14 +234,20 @@ def main():
     parser.add_argument("--root", type=Path, default=d.ROOT)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--task", choices=d.TASKS)
+    parser.add_argument(
+        "--revisions", action="store_true", help="Illustrative before/after training examples"
+    )
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
+    folder = args.out / "revisions" if args.revisions else args.out
     if not args.verify:
         if not args.task:
             parser.error("Use a separate process per task when filming")
-        build(args.root, args.task, args.out)
+        build(args.root, args.task, folder, revisions=args.revisions)
     for k in (args.task,) if args.task else d.TASKS:
-        print(k, len(verify(args.root, k, args.out)), "assignments verified")
+        print(
+            k, len(verify(args.root, k, folder, revisions=args.revisions)), "assignments verified"
+        )
 
 
 if __name__ == "__main__":

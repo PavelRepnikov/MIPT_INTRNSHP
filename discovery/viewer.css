@@ -87,6 +87,9 @@ code,pre{font:14px/1.55 ui-monospace,"DejaVu Sans Mono",monospace}
 #movies{gap:14px}
 #movies:has(>:only-child){grid-template-columns:minmax(0,850px);justify-content:center}
 #movies .card{padding:14px}
+#movies .pose{font-weight:650;font-variant-numeric:tabular-nums;margin:10px 0}
+#movies .marks button{background:#e8f4ef;border-color:#cfe2dc;font-size:.84rem;padding:6px 9px;min-height:34px}
+#movies .marks:empty{display:none}
 video{display:block;width:100%;aspect-ratio:3/2;background:#112e34;border-radius:10px;margin:10px 0}
 #transport{margin-bottom:8px}
 #step{min-width:100px;flex:1;accent-color:var(--green)}
