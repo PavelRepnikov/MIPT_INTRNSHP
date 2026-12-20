@@ -40,15 +40,17 @@
   <template data-page="README.md" data-title="Documentation home" data-section="Project guide">
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
-<p>DeepSeek writes a controller, the simulator runs it, and the search chooses what to try next. To see the loop in action, <a href="stackcube.html">step through two StackCube attempts</a>. At command 44, the edited program opens its fingers. The parent is still positioning the cube.</p>
-<p>In the <a href="#rewind/README.md">latest experiment</a>, numerical search found one movement that helped other programs insert a peg. On fresh layouts they went from <strong>3 to 64 insertions in 640 attempts</strong>. <a href="rewind/index.html#examples">Watch the recovery</a> or <a href="rewind/index.html#contrast">compare two programs on the same layout</a>.</p>
+<p>DeepSeek proposes a program or its settings. The simulator tests the compiled program and the search chooses what to try next. To see the loop in action, <a href="stackcube.html">step through two StackCube attempts</a>. At command 44, the edited program opens its fingers. The parent is still positioning the cube.</p>
+<p>The <a href="#joint/README.md">latest peg controller</a> completed <strong>958 of 1,024</strong> new layouts. Our earlier controller completed 786. The new one changes where to grip, checks the peg in the fingers again and decides whether to delay the push. <a href="joint/index.html?timing=91#paceInspect">Walk through a gain</a>, <a href="joint/index.html?timing=400#paceInspect">inspect the only lost win against its immediate parent</a> or <a href="#joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers">run the chosen controller</a>.</p>
+<p>In the <a href="#rewind/README.md">preceding experiment</a>, numerical search found one movement that helped other programs insert a peg. On fresh layouts they went from <strong>3 to 64 insertions in 640 attempts</strong>. <a href="rewind/index.html#examples">Watch the recovery</a> or <a href="rewind/index.html#contrast">compare two programs on the same layout</a>.</p>
 <h2 id="understand-the-code">Understand the code</h2>
 <ol>
 <li><strong><a href="#CODE_TOUR.md">Follow one edit from Python to motion</a>.</strong> See what the robot observes, which function runs on each command and who decides whether the stack succeeded.</li>
 <li><strong><a href="#PROJECT.md#evaluation-contract">Read the evaluator contract</a></strong> and the <a href="#PROJECT.md#worker-boundary">worker boundary</a>. See what a generated program can access and how the evaluator treats failures.</li>
 <li><strong><a href="#search/README.md">Trace a search</a>.</strong> Follow parent selection, feedback and ranking. The <a href="#search/REPAIR.md">repair rule</a> explains how the search chooses which function to change.</li>
-<li><strong><a href="#RESULTS.md">Compare studies</a>.</strong> Separate the early tests, the registered study and the follow-up experiments. The <a href="#rewind/README.md">latest experiment</a> asks whether another movement can rescue a stalled insertion.</li>
+<li><strong><a href="#RESULTS.md">Compare studies</a>.</strong> Separate the early tests, the registered study and the follow-up experiments. The <a href="#joint/README.md#which-search-should-we-use">matched search</a> compares three ways of spending the same budget.</li>
 <li><strong><a href="#CODE_TOUR.md#5-when-a-movement-takes-over">Follow the camera warning</a>.</strong> Watch the arm pull back at command 44 and finish the insertion at command 60. <a href="rewind/index.html?case=2/334221528&amp;move=22#examples">Try a case where it misses</a>.</li>
+<li><strong><a href="#CODE_TOUR.md#6-change-the-grip-and-alignment-together">Trace the peg search</a>.</strong> Follow 13 numbers from a model response to a robot motion. Then <a href="#CODE_TOUR.md#7-follow-a-correction-before-the-push">see why the arm waited three commands</a>.</li>
 </ol>
 <h2 id="explore-the-experiments">Explore the experiments</h2>
 <table>
@@ -62,6 +64,13 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Grip, alignment and timing</td>
+<td><a href="#joint/README.md">All four studies</a></td>
+<td><a href="joint/index.html">Follow a search and watch the push</a></td>
+<td><a href="joint/joint.pdf">PDF</a></td>
+<td><a href="#joint/REPRODUCTION.md">Steps</a></td>
+</tr>
 <tr>
 <td>Recovery during insertion</td>
 <td><a href="#rewind/README.md">Which stalls were recoverable</a></td>
@@ -356,9 +365,15 @@ python3 scripts/sync_docs.py --check
 </ul>
 <h2 id="joint-grasp-and-alignment">Joint grasp and alignment</h2>
 <ul>
+<li><a href="#joint/README.md">Before the push</a> · <code>joint/README.md</code></li>
+<li><a href="#joint/aperture/README.md">Finding the opening during pickup</a> · <code>joint/aperture/README.md</code></li>
+<li><a href="#joint/pace/README.md">Can the robot tell when it is ready to push?</a> · <code>joint/pace/README.md</code></li>
+<li><a href="#joint/route/README.md">Can the first camera view tell the robot which grip to use?</a> · <code>joint/route/README.md</code></li>
 <li><a href="#joint/PLAN.md">Can joint search discover a better grasp and approach?</a> · <code>joint/PLAN.md</code></li>
 <li><a href="#joint/REPRODUCTION.md">Verify the peg searches or try a new one</a> · <code>joint/REPRODUCTION.md</code></li>
 <li><a href="joint/REVIEW.txt">REVIEW.txt</a> · <code>joint/REVIEW.txt</code></li>
+<li><a href="joint/index.html">Before the push · A peg insertion experiment</a> · <code>joint/index.html</code></li>
+<li><a href="joint/joint.pdf">Searching Grasp and Alignment Together for Robotic Insertion</a> · <code>joint/joint.pdf</code></li>
 <li><a href="joint/joint.tex">Paper source</a> · <code>joint/joint.tex</code></li>
 <li><a href="#joint/aperture/PLAN.md">Can a robot find an opening it initially missed?</a> · <code>joint/aperture/PLAN.md</code></li>
 <li><a href="#joint/pace/PLAN.md">Can the robot learn when it is ready to push?</a> · <code>joint/pace/PLAN.md</code></li>
@@ -374,7 +389,7 @@ python3 scripts/sync_docs.py --check
 <template data-page="CODE_TOUR.md" data-title="" data-section="Project guide">
 <h1 id="from-a-deepseek-reply-to-a-robot-action">From a DeepSeek reply to a robot action</h1>
 <p><a href="#README.md">All documentation</a> · <a href="stackcube.html">Step through both StackCube clips together</a> · <a href="rewind/index.html?case=2/319086487&amp;move=22#examples">Watch a stalled peg recover</a></p>
-<p><strong>DeepSeek writes Python between attempts. The Python program drives the arm during an attempt.</strong> What evolves is the source code. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.</p>
+<p><strong>The Python program drives the arm during an attempt.</strong> Between attempts DeepSeek can write Python or suggest settings for a compiler. The search evolves the program. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.</p>
 <p>Start with two short clips of the same StackCube layout. Watch the fingers at the end of <a href="benchmarks/search/stack-4-scene-3.mp4">the parent program</a> and <a href="benchmarks/search/stack-5-scene-3.mp4">its edited child</a>. Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.</p>
 <h2 id="1-follow-one-command">1. Follow one command</h2>
 <p>Open <a href="../search/program.py"><code>search/program.py</code></a> at <code>DRIVER</code>. This is the part we wrote. DeepSeek supplies four functions that run in order.</p>
@@ -564,6 +579,50 @@ PY
 <p><strong>Does it rewind on a new layout?</strong> No. The <a href="../rewind/deploy.py">compiler</a> packages the original program, observer and selected movement into one robot program. Each command comes from the current observations and the program's history. A qualifying warning lets it switch once. The <a href="#rewind/FORWARD.md">one-pass check</a> compares that controller with the measured trajectories. DeepSeek supplied the earlier programs. The numerical search made this choice without another model call.</p>
 <p>On <a href="rewind/index.html#transfer">ten programs that never supplied search examples</a>, the fixed switch turned 61 timeouts into insertions. The three original wins had no warning, so the robot left them alone. Look at <a href="rewind/results/controllers.csv">the program totals</a> to see why it matters which program brought the peg to the hole. P15 recovered on 18 of 19 warnings. P14 recovered on none of 21. <a href="rewind/index.html#contrast">Compare them on the same layout</a> and select <strong>+12 commands</strong> to check contact between the wrist camera assembly and the fixture.</p>
 <p>Now <a href="rewind/index.html?case=2/334221528&amp;move=22#examples">switch to the other P02 example</a>. Move 22 fails. Pick move 5 to see a success. This is why the study separates trying many movements on known failures from applying a single choice to new layouts.</p>
+<h2 id="6-change-the-grip-and-alignment-together">6. Change the grip and alignment together</h2>
+<p>In the <a href="#joint/README.md">new peg search</a>, DeepSeek chooses <strong>13 numbers</strong>. Our compiler puts them into a working program, and a numerical search tries variations. The program can still use the recovery from section 5.</p>
+<p>Open <a href="joint/index.html?group=1&amp;method=joint&amp;slot=1#group">group 1, position 1</a>. This was the first <a href="joint/results/strategies.json">DeepSeek proposal</a>. The prompt already told the model that combining a clearance grip and a wrist measurement had worked on one program. Here is how its choices become robot commands.</p>
+<table>
+<thead>
+<tr>
+<th>Proposed settings</th>
+<th>Effect in this program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rear_pct=54</code>, <code>floor_mm=18</code>, <code>height10=2</code></td>
+<td>On a peg that measures 200 mm long, pinch 54 mm behind the center and 0.2 mm above it. The initial setting would put the pinch 30 mm back. The lower limit of 18 mm has no effect in this example.</td>
+</tr>
+<tr>
+<td><code>gap_mm=40</code>, <code>via_mm=82</code>, <code>carry=14</code>, <code>settle=18</code></td>
+<td>Carry the peg toward a waypoint 82 mm above the approach pose, then descend so the tip aims 40 mm short of the opening. The two movements get 14 and 18 commands.</td>
+</tr>
+<tr>
+<td><code>looks=1</code>, <code>lead=6</code>, <code>side10=0</code>, <code>up10=0</code></td>
+<td>Just before command 72, use a fresh wrist image to check how the peg sits between the fingers. If the fit succeeds, update the hand target immediately. Keep the estimated opening center unchanged.</td>
+</tr>
+<tr>
+<td><code>ramp=12</code>, <code>extra_mm=6</code></td>
+<td>From command 80 to 91, move the target progressively inward until the peg center aims 6 mm beyond the front face.</td>
+</tr>
+</tbody>
+</table>
+<p>These are scheduled commands assuming valid estimates and no early exit or recovery. A target can differ from the pose the robot actually reaches. The simulator scores the physical result.</p>
+<p>The <a href="../joint/policy.py">compiler</a> makes the program. The <a href="../joint/evolution.py">mutation rules</a> decide what to vary next. Compare <a href="joint/index.html?group=1&amp;method=joint&amp;slot=1#group">position 1 in joint search</a> with <a href="joint/index.html?group=1&amp;method=staged&amp;slot=3#group">position 3 in one-stage search</a>. They reach the same proposal, which inserted 13 times on 16 layouts. The initial program inserted zero times on those layouts. By position 3 the joint search has also tested two variations.</p>
+<p>The first variation scored only 2/16. The second scored 12/16. A later mutation of that second variation changed the pinch, the carry duration and the sideways correction together. <a href="joint/index.html?group=1&amp;method=joint&amp;slot=12#group">Position 12</a> scored <strong>14/16 on screening</strong>, <strong>26/32 on validation</strong> and <strong>104/128 on the unseen test</strong>. Only the first two scores influenced the search.</p>
+<p>The <a href="joint/index.html#refinement">extra tuning round</a> drew on ten such winners, a strong previous program and four more DeepSeek suggestions. The numbered buttons there lead back through the changes to each program.</p>
+<h2 id="7-follow-a-correction-before-the-push">7. Follow a correction before the push</h2>
+<p>Open <a href="joint/index.html?timing=91#paceInspect">layout 91 in the timing viewer</a>. The first 81 commands are identical between the parent and the version that learned when to push. They start with <a href="joint/index.html?trial=14#refinement">trial 14</a>, the challenger chosen in the extra tuning round.</p>
+<p>Two decisions can change what happens next.</p>
+<ol>
+<li><strong>Find a target.</strong> The robot normally recognizes the opening from four edges or the bottom edge. If it still has no target on the first frame, the <a href="../joint/aperture/fit.py">opening repair</a> gets more chances while the arm is busy picking up the peg. On <a href="joint/index.html?opening=175#rayEvidence">layout 175 in the original panel</a>, the first image wasn't enough. Use the numbered buttons to see what the camera picked up later.</li>
+<li><strong>Choose when to push.</strong> The <a href="../joint/pace/controller.py">timing code</a> uses the current arm position and the last estimate of the peg in the fingers. It calculates how far the tip seems to be from the desired axis. With at least 9 mm of error in either direction, it tries another wrist image and can spend up to eight commands correcting the pose before pushing. If that still leaves a large error, the program has to push by command 90 to leave time for the rest of the movement.</li>
+</ol>
+<p>On timing layout 91, start with <strong>Before</strong>. The first estimate puts the tip 25.6 mm sideways from the desired axis. Select <strong>82</strong>. The wrist measurement succeeded. Even after that measurement and a small change in aim, the estimated error was 24.8 mm. It fell to 15.3 at command 83, 9.2 at 84 and <strong>5.5 mm at 85</strong>, inside the new 8.1 mm tolerance. The robot started its push at 85 and completed the insertion at 94. The parent pushed at 82 and ran out of time.</p>
+<p>Now try <a href="joint/index.html?timing=400&amp;decision=83#paceInspect">layout 400 at command 83</a>. The tip appeared to be 5.7 mm off axis. The robot pushed, but the peg did not go deep enough. The parent succeeded. This was the only lost win relative to the parent across 1,024 layouts. The target estimate and the physical result can disagree.</p>
+<p>For both timing layouts, you can jump to the matched videos and pause at the first changed command. The simulator used the same starting state and initial public images within a pair. It scored insertion from the actual physics. <a href="#joint/pace/README.md">The timing panel</a> has its own layout numbers. Its layout 91 and the original panel's layout 91 are different starts.</p>
+<p>The executable <a href="joint/pace/results/preferred.py.txt">validation winner</a> contains the entire controller. The <a href="#joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers">reproduction guide</a> shows how to export and run it without an API key.</p>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
 <li><strong>Read results</strong> in the <a href="#RESULTS.md">study index</a>. Each row links to the question, evidence and interpretation.</li>
@@ -574,6 +633,7 @@ PY
 <pre><code class="language-bash">uv run --locked --offline python -m pytest -q tests/test_search.py -k saved_search
 uv run --locked --offline python -I -S guard/review.py
 python3 -I -S rewind/check.py --tables --supplements
+python3 -I -S joint/check.py --route --aperture --pace
 </code></pre>
 <p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. All three checks work without repeating the physics. A local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
 </template>
@@ -581,8 +641,9 @@ python3 -I -S rewind/check.py --tables --supplements
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
 <p>Plan for the <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a>. <strong>Steps 1–11 are complete.</strong> The <a href="#experiments/MECHANISM.md#what-the-model-discovered">first autonomous peg insertions</a> came from three independent searches. <a href="experiments/results/discovery/insertions/index.html">Inspect their programs and replays</a>. The <a href="#study/README.md">registered study</a> is exploratory. <a href="#report/results/README.md">Step 10 results</a> are sealed under the <a href="#collection/README.md">amended collection procedure</a>. The <a href="report/final.pdf">final paper</a> and <a href="report/results/index.html">study explorer</a> report the matched comparisons. See the <a href="#PREFLIGHT.md">preflight review</a>, <a href="#study/DEVIATIONS.md">incident log</a> and <a href="#report/IMPROVEMENTS.md">earlier recommendations</a>.</p>
 <p><strong>Reading the project.</strong> Start with the <a href="#CODE_TOUR.md">code tour</a> to follow a controller through the evaluator. The <a href="#RESULTS.md">results index</a> separates the main study and the later peg experiments. Each experiment keeps its own protocol and assessment.</p>
+<p><strong>Grasp, alignment and timing.</strong> The <a href="#joint/README.md">joint search</a> tried combinations of grasp, approach and alignment. The ten validation winners solved 1,004 of 1,280 attempts, versus 824 with one-stage edits and 970 with numerical proposals. We then selected one challenger with additional tuning, <a href="#joint/aperture/README.md">recovered missing targets</a> and <a href="#joint/pace/README.md">searched for the right time to push</a>. On 1,024 independent starts, our validation winner achieved <strong>958 insertions</strong>, compared with 786 for the earlier strong program. <a href="joint/index.html">Compare paired videos</a>, <a href="joint/joint.pdf">read the follow-up paper</a> or <a href="#joint/REPRODUCTION.md">verify all four experiments</a>. The last 66 failures include 56 that defeated all seven programs.</p>
 <p><strong>Recovery during insertion.</strong> We <a href="#rewind/README.md">replayed 40 new stalls</a> from ten independently generated controllers. A numerical search found successful continuations on 16 stalls and one setting that rescued 10. We froze that setting before testing 64 more layouts. Insertions rose from 8 to 83 of 640 starts on the original ten programs and from 3 to 64 of 640 on ten held-back programs. <a href="rewind/index.html">Watch the matched replays</a>, <a href="rewind/index.html#transfer">check the single-choice comparison</a> or <a href="#rewind/REPRODUCTION.md">repeat the experiment</a>.</p>
-<p><strong>Branch-restricted repair.</strong> We <a href="#guard/README.md">tested the restriction</a> twice. On <a href="#guard/case/README.md">one earlier edit</a> it prevented two regressions and retained two gains. On <a href="#guard/RESULTS.md">14 other programs</a> DeepSeek cleared all 701 faults and preserved all 843 wins with identical motion. None of the faults became insertions. <a href="#guard/README.md#why-this-matters-for-autonomous-discovery">Obtaining another camera view</a> remains a hypothesis for future work.</p>
+<p><strong>Branch-restricted repair.</strong> We <a href="#guard/README.md">tested the restriction</a> twice. On <a href="#guard/case/README.md">one earlier edit</a> it prevented two regressions and retained two gains. On <a href="#guard/RESULTS.md">14 other programs</a> DeepSeek cleared all 701 faults and preserved all 843 wins with identical motion. None of the faults became insertions. <a href="#guard/README.md#why-this-matters-for-autonomous-discovery">Obtaining another camera view</a> motivated the <a href="#joint/aperture/README.md">later camera experiment</a>.</p>
 <p><strong>Autonomous failure repair.</strong> The <a href="#recovery/README.md">comparison of diagnostic feedback</a> on 48 programs reduced errors without increasing insertions. In a <a href="#recovery/confirmation/README.md">separate test of one perception edit</a>, two errors became wins but one original win was lost. This motivated the branch experiment.</p>
 <p><strong>Independent allocation replication.</strong> We completed the <a href="#wrist/planning/README.md">proposed study</a> with 48 new sets of initial programs, 96 searches and 86 unseen assessment layouts. Offering edits based on early progress produced 0.775% success against 0.912% for an equal number assigned at random. <a href="quartet/quartets.pdf">Read the paper</a>, <a href="quartet/index.html">trace the generated programs</a> or <a href="#quartet/NOTES.md">check the measurements</a>. The <a href="#quartet/NEXT.md">proposed follow-up</a> tests whether fewer replies hit the length limit. We have checked the new prompt offline only.</p>
 <p><strong>After Step 11.</strong> We tested the first recommendation in <a href="#wrist/README.md">120 new peg searches</a>. The <a href="wrist/pilot.pdf">supplement</a> compares camera feedback against phase-only evolution and fresh generation. The <a href="wrist/index.html">viewer</a> traces code, commands and native wins. The <a href="#wrist/RESULTS.md">secondary analyses</a> separate generation, selection and the effect of spending more calls. No pilot data change the earlier scores.</p>
@@ -884,10 +945,16 @@ python3 -I -S rewind/check.py --tables --supplements
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
 <p><strong><a href="#README.md">All documentation</a></strong> · <a href="index.html">Search and read offline</a> · <a href="stackcube.html">Compare two StackCube programs</a></p>
 <p><strong><a href="#CODE_TOUR.md">Start with the code tour</a></strong> · <a href="#RESULTS.md">Results by study</a> · <a href="report/final.pdf">Main paper</a> · <a href="report/results/index.html">Study explorer</a> · <a href="#PROJECT.md#install">Installation</a> · <a href="#report/REPRODUCTION.md">Reproduce the main study</a></p>
-<p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes Python between attempts. During each attempt, the <a href="#PROJECT.md#worker-boundary">isolated program</a> controls a Panda arm from color, depth and joint measurements. The <a href="#search/README.md">search loop</a> ranks the programs and chooses which ones to revise.</p>
-<p>The <a href="#CODE_TOUR.md">code tour</a> follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. You can inspect all three examples without a GPU or API key. The <a href="#PROJECT.md#what-transferred-to-unseen-layouts">original study</a> tested whether a <a href="#search/REPAIR.md">clearance check</a> could help the agent decide when a placement failure calls for a different grasp.</p>
+<p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. Between attempts DeepSeek writes Python or proposes settings that a compiler turns into Python. During each attempt, the <a href="#PROJECT.md#worker-boundary">isolated program</a> controls a Panda arm from color, depth and joint measurements. The <a href="#search/README.md">search loop</a> ranks the programs and chooses which ones to revise.</p>
+<p>The <a href="#CODE_TOUR.md">code tour</a> follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. It also shows how the robot <a href="#CODE_TOUR.md#7-follow-a-correction-before-the-push">decides when to push</a>. You can inspect the examples without a GPU or API key. The <a href="#PROJECT.md#what-transferred-to-unseen-layouts">original study</a> tested whether a <a href="#search/REPAIR.md">clearance check</a> could help the agent decide when a placement failure calls for a different grasp.</p>
 <blockquote>
-<p><strong>Latest experiment · <a href="rewind/rewind.pdf">Can a stalled peg insertion recover?</a></strong></p>
+<p><strong>Latest experiment · <a href="#joint/README.md">What should the robot do before pushing?</a></strong></p>
+<p>On 1,024 unseen layouts in ManiSkill 3, the selected program inserted the peg <strong>958 times (93.6%)</strong>. Our previous strong controller managed <strong>786 (76.8%)</strong>. On the same starts the new program gained 179 wins and lost seven. The improvement was <strong>16.8 percentage points</strong> with a paired 95% interval of +14.4 to +19.2.</p>
+<p>DeepSeek proposed strategies. Numerical search changed the grip, approach and alignment together. We also tested a missing-target repair and searched for a way to delay the push when the tip looked off center. Each choice was fixed before its test. A simpler delay alone reached 943. The <a href="#joint/README.md#which-search-should-we-use">matched search comparison</a> favors editing the stages together. The advantage of including DeepSeek over numerical search alone remains uncertain.</p>
+<p><a href="joint/index.html#timing">Step through the push</a> · <a href="joint/index.html?compare=no_refit&amp;layout=2#featurePair">Watch the grip comparison</a> · <a href="joint/joint.pdf">Read the paper</a> · <a href="#joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers">Run the controller</a> · <a href="#joint/REPRODUCTION.md#recount-the-results-with-standard-python">Verify the counts without a GPU</a></p>
+</blockquote>
+<blockquote>
+<p><strong>Previous experiment · <a href="rewind/rewind.pdf">Can a stalled peg insertion recover?</a></strong></p>
 <p>On ten held-back programs, <strong>insertions rose from 3 to 64 in 640 attempts</strong> on 64 fresh layouts. Seven of the ten programs improved. The robot used one camera warning to decide when to pull back, realign and advance again.</p>
 <p>We found the movement by trying 32 alternatives on each of 40 simulated stalls from ten other programs. A numerical search selected one setting inside a movement family we designed. It rescued 10 stalls. Across all alternatives, 16 stalls had a solution. We made no new model calls.</p>
 <p>When we <a href="#rewind/README.md#did-the-backward-target-matter">removed only the backward target</a>, the routine still achieved 58 insertions on the held-back programs. The contribution of that one setting remains uncertain.</p>
@@ -1619,6 +1686,36 @@ uv run --locked ruff format --check .
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Can the new peg controller complete more insertions?</td>
+<td><a href="#joint/pace/README.md">Independent test</a> · <a href="joint/index.html?case=pace-deploy-gain#replays">Watch a gain</a></td>
+<td><strong>958/1,024</strong>, compared with <strong>786</strong> for the prior. It gained 179 and lost seven. The +16.8 point improvement includes extra search and perception work.</td>
+</tr>
+<tr>
+<td>Does the learned push add anything over waiting?</td>
+<td><a href="joint/index.html#timing">Timing</a> · <a href="joint/pace/results/test.csv">1,024 shared layouts</a></td>
+<td>The repaired challenger got 897 wins. A fixed delay and simple feedback each got 943. The selected rule got 958. It improved on the two delays by 15 net wins each.</td>
+</tr>
+<tr>
+<td>Do extra images help find an opening?</td>
+<td><a href="#joint/aperture/README.md">Opening repair</a> · <a href="joint/index.html?opening=115#rayEvidence">Camera rays</a></td>
+<td>The repair kept every win and added 16 on 512 starts. It added 68 on 1,024 independent starts. The edge estimator with just the first image also got 63 of those 68.</td>
+</tr>
+<tr>
+<td>Can the first image pick a better program?</td>
+<td><a href="#joint/route/README.md">Camera selector</a> · <a href="joint/index.html#routing">Choice by length</a></td>
+<td>The adaptive and best fixed programs both scored 438/512. The adaptive rule gained three and lost three.</td>
+</tr>
+<tr>
+<td>Should the search change the grip and alignment together?</td>
+<td><a href="#joint/README.md">Matched search</a> · <a href="joint/index.html#search">Ten groups × 128 layouts</a></td>
+<td>Joint search scored <strong>1,004/1,280</strong>, one-stage search 824 and numerical search 970. The advantage over one-stage edits was +14.1 percentage points. The +2.7 point difference from numerical search was uncertain.</td>
+</tr>
+<tr>
+<td>Which changes needed each other?</td>
+<td><a href="joint/index.html?compare=no_refit&amp;layout=2#featurePair">Grip and wrist ablation</a> · <a href="joint/results/outcomes.csv">512 starts</a></td>
+<td>With its selected grip, trial 14 went from 48 to 437 wins when it measured the peg again. With the original grip it went from 49 to 52. Reverting just the approach scored 441. The recovery movement never triggered.</td>
+</tr>
 <tr>
 <td>Does geometry help the agent choose which function to edit?</td>
 <td><a href="#report/results/README.md">Main study</a> · <a href="report/results/index.html">325 searches</a></td>
@@ -18906,6 +19003,619 @@ python3 scripts/sync_docs.py --check
 <li>As a check on what the robot actually did, report the median change in the evaluator's private tip coordinate along the opening axis over the first six commands after the warning for each setting. Positive means advance. If an episode ended earlier use its terminal position and disclose the count. Keep the diagnostic out of the controller.</li>
 </ul>
 <p>These results describe one setting on these starts. They add no independent layouts to the original study. They cannot establish that retreat is necessary in general. Account for the extra simulator work separately. The comparison uses no new language-model requests.</p>
+</template>
+<template data-page="joint/README.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="before-the-push">Before the push</h1>
+<p><a href="joint/index.html">Watch matched attempts</a> · <a href="joint/joint.pdf">Read the paper</a> · <a href="#joint/PLAN.md">Review the plan</a> · <a href="#joint/REPRODUCTION.md">Reproduce the study</a> · <a href="../joint/check.py">Check the records</a></p>
+<p>The task is to put a long peg through a square opening in 100 commands. The fingers can hold the peg in several places. A grip near the middle can bring the wrist camera housing too close to the fixture. Gripping farther back leaves more room but amplifies small errors in angle at the tip. <strong>We let the search change the grasp, approach and alignment together.</strong></p>
+<p><strong>The selected program completed 958/1,024 insertions (93.6%)</strong> on an independent test. Our previous strong program completed <strong>786 (76.8%)</strong> on the same starts. We gained 179 wins and lost seven. The improvement was <strong>16.8 percentage points</strong>, with a paired 95% interval of +14.4 to +19.2.</p>
+<p>The robot grips the peg 58 mm behind its estimated center and measures it again after lifting. If it cannot find the opening, it tries to infer the square from depth images taken during pickup. Just before the push, it estimates how far the tip is from the intended axis. At <strong>9 mm or more</strong>, it can adjust for up to eight commands and remeasure the peg. <a href="joint/index.html#timing">Follow the decision</a> or <a href="#joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers">run the chosen controller</a>.</p>
+<table>
+<thead>
+<tr>
+<th>On the same 1,024 fresh layouts</th>
+<th align="right">Completed</th>
+<th align="right">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Earlier strong program</td>
+<td align="right">786</td>
+<td align="right">76.8%</td>
+</tr>
+<tr>
+<td>Joint search and extra tuning, trial 14</td>
+<td align="right">829</td>
+<td align="right">81.0%</td>
+</tr>
+<tr>
+<td>Trial 14 with the opening repair</td>
+<td align="right">897</td>
+<td align="right">87.6%</td>
+</tr>
+<tr>
+<td>Add a fixed five-command delay</td>
+<td align="right">943</td>
+<td align="right">92.1%</td>
+</tr>
+<tr>
+<td>Instead wait up to five commands using a 3 mm threshold</td>
+<td align="right">943</td>
+<td align="right">92.1%</td>
+</tr>
+<tr>
+<td>Use the selected timing rule in place of either delay</td>
+<td align="right"><strong>958</strong></td>
+<td align="right"><strong>93.6%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>These last three programs all start from the same repaired trial 14. Simple delays captured most of the timing improvement. The learned rule added 15 more wins on balance. It changes several things together, including the wrist measurements, the target while waiting and the speed of the push.</p>
+<p>We designed this last <a href="#joint/pace/README.md">timing experiment</a> after seeing earlier results and locked our choice on a separate validation set. The test compares fixed programs on one simulated task. The first experiment below answers a different question about search with equal resources.</p>
+<h2 id="which-search-should-we-use">Which search should we use?</h2>
+<p>We ran ten groups on ManiSkill 3 <code>PegInsertionSide-v1</code>. Each group started with one program. Each method had 19 positions on 16 layouts. The best three different programs competed on another 32 layouts. That gives every method 400 attempts to select one winner. We tested the 30 winners on the <strong>same 128 new layouts</strong>. The resulting 1,280 attempts per method reuse those layouts across groups.</p>
+<table>
+<thead>
+<tr>
+<th>Search method</th>
+<th>How it spends the budget</th>
+<th align="right">Test wins</th>
+<th align="right">Success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joint</td>
+<td>Try each of three DeepSeek proposals as a whole. Try changes across all three stages.</td>
+<td align="right">1,004</td>
+<td align="right">78.4%</td>
+</tr>
+<tr>
+<td>One stage</td>
+<td>Build up the same proposals one stage per position. Keep intermediate changes even if they score zero. Continue with single-stage edits.</td>
+<td align="right">824</td>
+<td align="right">64.4%</td>
+</tr>
+<tr>
+<td>Numerical</td>
+<td>Draw three starting strategies from a distribution we designed using earlier geometry work. Use the same joint mutations.</td>
+<td align="right">970</td>
+<td align="right">75.8%</td>
+</tr>
+</tbody>
+</table>
+<p>Joint search gained 219 insertions and lost 39 against one-stage search. The difference was <strong>+14.1 percentage points</strong> with a 95% interval of +2.4 to +28.4. Six groups improved, one tied and three got worse.</p>
+<p>Compared with numerical search, joint search gained 87 and lost 53. The difference was <strong>+2.7 points</strong> with an interval of −3.4 to +8.8. Each method won five groups. These results leave the added value of DeepSeek uncertain once we supply the program structure and a good numerical search space.</p>
+<p><img src="joint/plots/search.png" alt="Screening curves and test results for each search group" /></p>
+<h3 id="what-happened-inside-a-search">What happened inside a search?</h3>
+<p>Open <a href="joint/index.html?group=7&amp;method=joint&amp;slot=5&amp;screen=1#screenPatterns">group 7 at position 5</a>. Each column in the grid holds a training layout fixed. Green means success.</p>
+<ol>
+<li>Position 4 tried a complete DeepSeek strategy. It inserted 4 times in 16 attempts. The other method tried the same program in position 6.</li>
+<li>Position 5 moved the minimum grip offset to 56 mm, increased the gap before insertion and shifted the aim down. It gained nine wins and lost one, reaching 12/16.</li>
+<li><a href="joint/index.html?group=7&amp;method=joint&amp;slot=13&amp;screen=1#screenPatterns">Position 13</a> used a 50 mm minimum, a 45 mm gap and one wrist update. It scored 13/16 on screening and 30/32 on validation. On the new layouts it won 106/128. The one-stage search retained the earlier proposal and won 26/128.</li>
+</ol>
+<p>The <a href="joint/index.html?case=group-7&amp;measure=peg_n#replays">paired replay</a> lets you follow the force on the peg after <strong>First entry</strong>. The <a href="joint/index.html?case=group-10&amp;measure=peg_n#replays">group 10 example</a> goes the other way.</p>
+<p>Groups 6 and 7 contributed 132 of the net 180 gains. Across all groups, the joint and one-stage winners brought the tip into the opening 1,133 and 1,136 times. They then failed to finish 129 and 312 of those attempts, respectively. All 30 programs lifted the peg on every layout. <strong>Finishing the push accounted for most of the difference.</strong></p>
+<p>These observations are exploratory. Each method tests a different schedule of edits. Over the ten searches, joint search tried 190 distinct sets of motions, one-stage search tried 177 and numerical search tried 190. Counting only the different patterns of solved layouts gave 108, 67 and 109. We count within a group and add the counts. Matching on 16 starts says little about what happens elsewhere. See the <a href="joint/results/screening.csv">screening records</a> and <a href="joint/results/group_mechanics.csv">group diagnostics</a>.</p>
+<h2 id="which-program-did-we-pick">Which program did we pick?</h2>
+<p>The equal-budget comparison stops at the 30 validation winners. To select a program to run, we gave joint search more attempts, four new DeepSeek requests and access to our <a href="#experiments/SQUARE.md">strongest earlier controller</a>. This second experiment cannot tell us which search method is best.</p>
+<p>We compared the ten joint winners and the earlier controller with recovery on 32 new layouts. DeepSeek saw the settings and aggregate scores for those 11. Its first new proposal, <a href="joint/index.html?trial=11#refinement">trial 11</a>, scored 28/32. All nine challengers that reached confirmation were that proposal or its descendants.</p>
+<p>We <a href="../joint/refine.json">chose trial 14</a> among the challengers on 64 confirmation layouts. It won 48, one fewer than the earlier program with recovery. We committed to testing the best challenger regardless of the reference score.</p>
+<ul>
+<li><strong>Grasp</strong> the peg 58 mm behind its estimated center. Both the proposed 31% and the mutated 29% of half length fall below the 58 mm minimum on every accepted measurement. That numerical edit has no effect on the target.</li>
+<li><strong>Carry</strong> for 16 commands instead of the proposal's 14. Settle for 18. Aim 49 mm short of the opening before driving.</li>
+<li><strong>Measure</strong> how the peg sits in the fingers again just before command 74. Keep the last estimate if the fit fails. The chosen lateral and vertical corrections are +0.6 mm and +0.8 mm.</li>
+<li><strong>Push</strong> from command 82 with a 13-command ramp. The <a href="#rewind/README.md">earlier fallback</a> can take over if a camera warning arrives by command 80.</li>
+</ul>
+<h2 id="did-the-selected-controller-beat-the-previous-one">Did the selected controller beat the previous one?</h2>
+<p><a href="joint/index.html?trial=14#refinement">Trial 14</a> completed <strong>437/512 (85.4%)</strong>, compared with <strong>404/512 (78.9%)</strong> for the earlier controller. The difference was +6.4 percentage points, with a paired 95% interval of +4.1 to +8.8. It gained 37 insertions and lost four. Watch a <a href="joint/index.html?case=gain#replays">gain</a>, a <a href="joint/index.html?case=loss#replays">loss</a> and a <a href="joint/index.html?case=miss#replays">shared failure</a>. The initial search program completed 46/512.</p>
+<h3 id="why-test-the-grip-and-the-wrist-update-together">Why test the grip and the wrist update together?</h3>
+<p>We changed only these two features in four versions of trial 14. They all kept its approach, target corrections and fallback.</p>
+<table>
+<thead>
+<tr>
+<th>Grip</th>
+<th align="right">No late update</th>
+<th align="right">One late wrist update</th>
+<th align="right">Net change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initial grasp</td>
+<td align="right">49</td>
+<td align="right">52</td>
+<td align="right">+3</td>
+</tr>
+<tr>
+<td>Selected grasp</td>
+<td align="right">48</td>
+<td align="right"><strong>437</strong></td>
+<td align="right"><strong>+389</strong></td>
+</tr>
+</tbody>
+</table>
+<p>On <strong>345 layouts</strong> the selected combination was the only one of the four that worked. The wrist update helped much more with the selected grip. The difference between its effects at the two grips was +75.4 percentage points (95% interval +71.5 to +79.3). This interaction concerns the entire grasp setting, which includes pinch height. The prior controller also has a rearward grip and a wrist update. It already solved 310 of those 345 layouts. The comparison with the prior tells us how much better the new recipe performs in practice.</p>
+<p>Take <a href="joint/index.html?compare=no_refit&amp;layout=2#featurePair">layout 2</a>. All four versions lifted the peg by command 37. The versions with the initial grip entered the opening on command 87 but never finished. The selected grip without the update missed the opening. The complete program first differed from that version on command 74, entered on 87 and succeeded on 94. The video links keep this layout and the selected controller fixed.</p>
+<p>Restoring just the initial approach gave <strong>441/512</strong>. The selected approach gained four and lost eight against that version, a difference of −0.8 points (95% interval −2.1 to +0.6). That leaves its contribution uncertain. We kept the registered choice. Disabling recovery left all 437 wins and 75 misses unchanged. The camera observer registered no qualifying warning by command 80. The selected push normally starts two commands after that deadline. All 512 action sequences and physical states were identical with recovery removed.</p>
+<h3 id="where-did-the-other-75-attempts-end">Where did the other 75 attempts end?</h3>
+<p>On 25 layouts the robot lifted the peg with no target for the opening. Another 23 reached lift with a target and failed to enter. On 19 the tip entered but did not advance far enough. Eight had no recorded grasp. Neither the camera nor the peg pressed against the fixture above one newton through all five final commands in any of these misses. The <a href="#joint/aperture/README.md">opening</a> and <a href="#joint/pace/README.md">timing</a> studies look at different parts of this problem.</p>
+<p><a href="joint/index.html#compare">Compare all programs</a> · <a href="joint/results/comparisons.csv">Paired counts and intervals</a> · <a href="joint/results/mechanics.csv">Failure diagnostics</a></p>
+<h2 id="three-follow-up-questions">Three follow-up questions</h2>
+<ol>
+<li><strong>Should the first camera view pick a program?</strong> We tried ten controllers on 256 calibration layouts. The learned rule chose between the prior with recovery and another challenger based on measured peg length. On the original 512 test layouts it gained three and lost three against the best fixed choice. Both finished <strong>438/512</strong>. <a href="#joint/route/README.md">Inspect the rule</a>.</li>
+<li><strong>Can the robot target an opening it initially missed?</strong> The <a href="#joint/aperture/README.md">camera repair</a> raised trial 14 from <strong>437 to 453 wins</strong> on those 512 layouts. The program repeated every command and physical state on all 487 starts that already had a target. On the independent 1,024, the repair added 68 wins relative to trial 14, with no losses. Of those 68, 63 also worked when the edge estimator saw only the first image.</li>
+<li><strong>Is the tip ready for insertion?</strong> On <a href="#joint/pace/README.md">1,024 new starts</a>, the selected timing rule gained 62 and lost one against the repaired trial 14. It kept the 100-command budget. The paired improvement was <strong>6.0 points</strong> (95% interval +4.6 to +7.4). Of the 66 remaining failures, 56 defeated all seven programs.</li>
+</ol>
+<h2 id="what-the-robot-and-the-optimizer-know">What the robot and the optimizer know</h2>
+<p>DeepSeek proposed 13 integer settings and a short explanation. The <a href="../joint/policy.py">compiler</a> put those settings into an existing Python controller. The <a href="../joint/evolution.py">optimizer</a> varied the settings and ranked programs by completed insertions, then faults, total commands on wins and earlier position. We designed the program family, camera geometry, recovery behavior, permitted ranges and prompts using prior work. People also chose which failure patterns to study. No one edited the generated settings or picked the winners by watching the test.</p>
+<p>The isolated controller receives calibrated RGB-D images and joint measurements. It has no access to the simulator, layout identifier, other attempts or score. Each attempt begins from reset. Only native insertion counts. Contact forces and simulator tip coordinates are available to the evaluator for checks and analysis.</p>
+<p>The intervals use 10,000 paired bootstrap draws. For search methods we resample groups and layout columns independently. For a fixed program we resample layouts. Intervals are unadjusted. This is one simulated task and ten searches. Generalization to another task or a physical arm remains open.</p>
+<h2 id="cost">Cost</h2>
+<table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th align="right">Assigned attempts</th>
+<th align="right">Actual simulations</th>
+<th align="right">Active minutes¹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="joint/results/cost.csv">Search, extra tuning and test</a></td>
+<td align="right">23,744</td>
+<td align="right">22,720</td>
+<td align="right">≥411.8</td>
+</tr>
+<tr>
+<td><a href="joint/route/results/cost.csv">Camera selector</a></td>
+<td align="right">4,096</td>
+<td align="right">3,904</td>
+<td align="right">≥69.8</td>
+</tr>
+<tr>
+<td><a href="joint/aperture/results/cost.csv">Opening repair</a></td>
+<td align="right">1,608</td>
+<td align="right">1,608</td>
+<td align="right">≥45.2</td>
+</tr>
+<tr>
+<td><a href="joint/pace/results/cost.csv">Push timing</a></td>
+<td align="right">10,240</td>
+<td align="right">10,240</td>
+<td align="right">≥186.9</td>
+</tr>
+<tr>
+<td><a href="joint/aperture/schedule/assessment.json">First-image comparison</a></td>
+<td align="right">105</td>
+<td align="right">105</td>
+<td align="right">1.7</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>39,793</strong></td>
+<td align="right"><strong>38,577</strong></td>
+<td align="right"><strong>≥715.6</strong></td>
+</tr>
+</tbody>
+</table>
+<p>¹ Collection time excludes analysis, illustration and verification. We rounded incomplete times down. Interrupted sessions leave lower bounds. The studies reused 1,216 exact duplicate program and layout pairs within stages. We charged each repeated position to its search. Twelve interrupted attempts without complete results were restarted. No recorded program faults occurred. Completed runs used 3,657,964 commands.</p>
+<p>The search made <strong>34 DeepSeek Flash requests</strong>. All 34 supplied valid strategies. The logs record 29,278 input tokens, 4,529 output tokens and 36.4 seconds of provider time. All three follow-ups and the first-image comparison ran without further model requests.</p>
+<p>Use the <a href="#joint/REPRODUCTION.md">reproduction guide</a> for a standard-library recount, evidence restoration, individual controller runs and a fresh search without a model key. The <a href="joint/index.html">offline viewer</a> works from the checkout with the accompanying video and results directories.</p>
+</template>
+<template data-page="joint/aperture/README.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="finding-the-opening-during-pickup">Finding the opening during pickup</h1>
+<p><a href="joint/index.html#opening">Inspect the camera rays</a> · <a href="#joint/aperture/PLAN.md">Plan</a> · <a href="#joint/README.md">Main study</a> · <a href="#joint/REPRODUCTION.md">Reproduction</a></p>
+<p>Sometimes the arm picked up the peg perfectly but had nowhere to take it. The software could see the peg and the solid face of the fixture. It could not locate the opening.</p>
+<p><strong>The extra opening estimator raised the challenger from 437 to 453 wins out of 512 (88.5%).</strong> It kept every earlier win. The same repair also improved the previous controller.</p>
+<h2 id="what-the-camera-can-learn-while-the-arm-is-busy">What the camera can learn while the arm is busy</h2>
+<p>The original controller looks for four edges. If that fails, it tries to infer the square from its lower edge and the measured peg width. On 576 development starts those checks supplied 496 and 39 targets, respectively. All 41 remaining starts were already known to be difficult when we designed this follow-up.</p>
+<p><strong>The new code runs only if both checks failed.</strong> The peg and fixture still need usable measurements. The arm is picking up the peg for the first 46 commands. During this time the base camera has several chances to see past the moving arm.</p>
+<ol>
+<li>Inspect the base images available before commands 1, 7, 17, 28, 36 and 46. Retry the original checks on later images. Stop at the first valid target.</li>
+<li>If every retry fails, combine the depth readings. Some camera rays stop on the fixture. Others go more than 5 mm beyond its front plane. A transition between the two can locate an edge.</li>
+<li>Estimate the center using the measured peg half width plus 3 mm of clearance. If the evidence is insufficient, leave the original program in control.</li>
+</ol>
+<p><img src="joint/plots/opening.png" alt="The final camera measurement on matched layouts" /></p>
+<p>The green cross marks the target inferred from all available readings. Orange dots represent rays that passed through the front face. Gray dots represent the surface. The <a href="joint/index.html#opening">viewer</a> shows each reading separately. The arm receives camera and joint observations throughout.</p>
+<h2 id="what-the-search-found">What the search found</h2>
+<p>People designed the possible estimators. On 16 of the 41 starts, numerical search screened 24 programs. It varied when to look, how to combine observations, which geometric rule to use and how much to correct the target. Four finalists joined two fixed comparisons on the other 25 starts.</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th align="right">Screening</th>
+<th align="right">Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retry the original checks only</td>
+<td align="right">5/16</td>
+<td align="right">8/25</td>
+</tr>
+<tr>
+<td>Also try the center of the visible gap</td>
+<td align="right">7/16</td>
+<td align="right">14/25</td>
+</tr>
+<tr>
+<td>Selected edge estimator</td>
+<td align="right">13/16</td>
+<td align="right">18/25</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../joint/aperture/selection.json">Slot 2</a> won the tie with slots 9 and 13 on the earlier-position rule. All three had 18 wins and used 1,692 commands on wins. The winner was one of the supplied geometric strategies, with zero adjustment to the square size or center. The study does not show that tuning offsets was necessary.</p>
+<h2 id="what-changed-on-new-starts">What changed on new starts?</h2>
+<table>
+<thead>
+<tr>
+<th>Controller</th>
+<th align="right">Original wins</th>
+<th align="right">With repair</th>
+<th align="right">Gains</th>
+<th align="right">Losses</th>
+<th>Change in percentage points, 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Challenger</td>
+<td align="right">437</td>
+<td align="right">453</td>
+<td align="right">16</td>
+<td align="right">0</td>
+<td>+3.1 [+1.8, +4.7]</td>
+</tr>
+<tr>
+<td>Earlier strong program</td>
+<td align="right">404</td>
+<td align="right">419</td>
+<td align="right">15</td>
+<td align="right">0</td>
+<td>+2.9 [+1.6, +4.5]</td>
+</tr>
+</tbody>
+</table>
+<p>The check activated on 25 of 512 layouts. Both originals missed all 25. On the other <strong>487 layouts</strong>, every command, physical state and outcome matched the original for each parent. On the 25 eligible layouts, actions actually changed on 23 for the challenger and 24 for the earlier program. No change came before command 47.</p>
+<p>When tested on the challenger, retrying the old checks solved 7/25, the visible center rule solved 13/25, and the selected estimator solved 16/25. The selected rule kept every win from both controls. It added nine wins against retries and three against the visible center, an advantage of +36 points (paired 95% interval +20 to +56) and +12 points (0 to +24) respectively. With only 25 eligible layouts, the advantage over the stronger simple rule remains uncertain.</p>
+<p><a href="joint/index.html?case=opening-center-gain#replays">Watch the first gain against the visible center</a>. On <a href="joint/index.html?opening=115#rayEvidence">layout 115</a>, the blue diamond marks the other program's estimate. The two estimates were 17.6 mm apart. On layouts 150 and 161 the differences were 3.3 mm and 8.4 mm. Both versions used the same first 46 commands. The goal position only begins to influence the movement on command 47.</p>
+<p>In the 25 selected-controller replays, the original four-edge check recovered 10 targets and led to seven wins. Edge estimation supplied 13 more targets and nine wins. On two layouts neither method obtained a target. See the <a href="joint/aperture/rays.json">camera records</a>.</p>
+<p>Compared with the unmodified prior controller, the repaired challenger gained 53 and lost four, for <strong>+9.6 points</strong> (95% interval +6.8 to +12.3). This comparison includes the benefits of the extra perception study. That study used 1,608 additional simulations, no new model requests and no extra robot commands per attempt. Four interrupted attempts were restarted. No program faults occurred.</p>
+<p>We selected the estimator on trial 14 and applied the exact same measurement rule to the earlier strong program. This tests reuse between two programs on a single simulated task. The <a href="#joint/pace/README.md">timing study</a> tests both repairs again on independent starts.</p>
+<p>On <strong>1,024 independent layouts</strong> the repair raised trial 14 from <strong>829 to 897</strong> wins (+68, −0). This was +6.6 points on all starts (95% interval +5.2 to +8.2). The same rule raised the prior controller from 786 to 842 (+56, −0), a gain of +5.5 points (+4.1 to +6.9). These comparisons keep the original push timing. <a href="joint/pace/results/summary.json">Check both contrasts</a>.</p>
+<h2 id="did-the-extra-images-help">Did the extra images help?</h2>
+<p>The two changes in the repair can be separated. We took <a href="../joint/aperture/selection.json">slot 5</a> from the original search. It uses exactly the same edge estimator as slot 2, restricted to the base camera's first image for finding the opening. The later wrist measurement of the peg stays in place. We <a href="#joint/aperture/schedule/PLAN.md">specified this check</a> after seeing the original 512 layouts and before the independent test.</p>
+<table>
+<thead>
+<tr>
+<th>Panel</th>
+<th align="right">Eligible</th>
+<th align="right">First image only</th>
+<th align="right">Look during pickup</th>
+<th align="right">Gains</th>
+<th align="right">Losses</th>
+<th>Change on eligible starts, points (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td align="right">25</td>
+<td align="right">13</td>
+<td align="right">16</td>
+<td align="right">3</td>
+<td align="right">0</td>
+<td>+12.0 [0, +24.0]</td>
+</tr>
+<tr>
+<td>Independent</td>
+<td align="right">80</td>
+<td align="right">63</td>
+<td align="right">68</td>
+<td align="right">5</td>
+<td align="right">0</td>
+<td>+6.25 [+1.25, +12.5]</td>
+</tr>
+</tbody>
+</table>
+<p>On <strong>all 105 pairs</strong>, every command and physics state matched through command 46. The <a href="joint/aperture/schedule/assessment.json">additional runs</a> used 10,044 robot commands, 99.8 seconds of collection time and no additional model calls. The intervals use the same paired bootstrap as the original test. We did not combine the panels.</p>
+<p>The two simple alternatives each gave 13 wins on the original panel. <strong>Only ten wins were shared.</strong> On layouts 115, 150 and 161 the first image was enough for the edge estimator, while the visible midpoint failed even with extra images. On layouts <a href="joint/index.html?opening=175#rayEvidence">175</a>, 365 and 401, the first image gave no target. A later four-edge fit worked with both rules. Combining the shape information and the later images kept all 16 wins.</p>
+<p>On the independent panel, four of the five added wins had no target from the first image alone. Layout 724 had an estimate that did not lead to an insertion. The comparison measures the combined effect of retries and pooling. It cannot say which individual image was most useful.</p>
+<h2 id="evidence">Evidence</h2>
+<ul>
+<li>Read the <a href="../joint/aperture/fit.py">measurement code</a>, <a href="joint/aperture/results/trials.csv">candidate trials</a> and <a href="joint/aperture/results/test.csv">paired results</a>.</li>
+<li>Check the <a href="joint/aperture/rays.json">replayed depth points</a>, <a href="joint/aperture/results/summary.json">summary and intervals</a> and <a href="joint/aperture/results/cost.csv">costs</a>.</li>
+<li>Run the <a href="joint/aperture/results/selected.py.txt">repaired challenger</a> or the <a href="joint/aperture/results/incumbent.py.txt">repaired prior</a> using the <a href="#joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers">controller instructions</a>.</li>
+</ul>
+</template>
+<template data-page="joint/pace/README.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="can-the-robot-tell-when-it-is-ready-to-push">Can the robot tell when it is ready to push?</h1>
+<p><a href="joint/index.html#timing">Inspect the estimated tip position</a> · <a href="#joint/pace/PLAN.md">Plan</a> · <a href="#joint/README.md">Main study</a> · <a href="#joint/REPRODUCTION.md">Reproduction</a></p>
+<p>We kept the grasp and the <a href="#joint/aperture/README.md">opening repair</a> fixed. The robot still gets 100 commands. With 19 left, should it start pushing immediately, take a fixed pause, or spend time aligning only when its sensors suggest a problem?</p>
+<p><strong>The strategy selected on validation completed 958/1,024 (93.6%)</strong> on the independent test. Starting the push on schedule completed 897 (87.6%). Both simple waits completed 943 (92.1%). Timing mattered. A fixed delay already captured 46 of the 61 extra insertions on balance.</p>
+<h2 id="why-we-tried-this">Why we tried this</h2>
+<p>The original challenger, trial 14, had a complete initial measurement on 239 of the 256 <a href="#joint/route/README.md">camera calibration layouts</a>. It succeeded on 215. For each of the 24 misses, we found one unused success with a similar measured peg length and width. We replayed those 48 attempts, checking the recorded physics states and reconstructing the robot's own estimate of the tip.</p>
+<p>Just before command 82 the robot calculates the sideways and vertical distances of the tip from the desired axis. We take the larger absolute distance. This is a prediction from the wrist measurement, the peg size and the joint positions. It can be wrong if the peg slips.</p>
+<table>
+<thead>
+<tr>
+<th>Before command 82</th>
+<th align="right">Misses</th>
+<th align="right">Matched successes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median estimated offset</td>
+<td align="right">30.7 mm</td>
+<td align="right">3.1 mm</td>
+</tr>
+<tr>
+<td>Offset at least 20 mm</td>
+<td align="right">18/24</td>
+<td align="right">0/24</td>
+</tr>
+</tbody>
+</table>
+<p>We examined several thresholds and command times. The numbers above motivated the experiment. We reused these cases for screening, so their scores cannot estimate performance on new layouts.</p>
+<h2 id="how-we-chose-the-timing">How we chose the timing</h2>
+<p>The controller with the opening repair is called the <strong>parent</strong>. Its usual push begins at command 82. The two fixed comparisons use its 13-command ramp. One waits five commands first. The other waits only while the offset exceeds 3 mm and for at most five commands. If there is no target or recovery has already taken over, the parent retains control.</p>
+<p>We gave the search 15 random draws and 18 numerical mutations. A rule could decide when to intervene, whether to take another wrist measurement, how to move while waiting and how quickly to drive. We supplied the decision structure and bounds. There were no additional DeepSeek calls.</p>
+<p>All 36 programs tried the 48 development cases. The three controls and the top four generated strategies then faced 192 fresh validation layouts. We recorded the best generated rule and the overall choice <strong>before</strong> the test. <a href="joint/pace/results/trials.csv">Inspect every trial</a>.</p>
+<p><a href="../joint/pace/selection.json">Strategy 9</a> won on <strong>184/192 validation layouts</strong>, compared with 176 for the parent and 182 for each simple delay. It came from a numerical draw. The best two mutations in screening scored 36/48 there but scored 174/192 and 175/192 in validation. The validation winner was both the best generated strategy and the best overall. Those two exports are byte-identical.</p>
+<p>The strategy leaves the parent alone if the estimated error is under <strong>9 mm</strong>. Otherwise it can use the last 19 commands differently.</p>
+<ol>
+<li>Try to measure the peg again from the wrist. Keep the last grip estimate if that fails. Shift the aim another +0.8 mm sideways and +0.4 mm vertically.</li>
+<li>While the larger absolute error exceeds <strong>8.1 mm</strong>, adjust the alignment. Move the waiting target back 1.875 mm per command for up to eight commands, with a lateral and vertical correction gain of 1.5. If still waiting at command 86, try another wrist measurement.</li>
+<li>Start the push as soon as the error is within tolerance or at command 90, whichever comes first. The target moves inward over ten commands. The robot still has the same 100-command limit.</li>
+</ol>
+<p>These are requested targets. The robot can lag behind them. In particular, a 15 mm change to the target does not imply the peg physically moved back by 15 mm.</p>
+<h2 id="independent-test">Independent test</h2>
+<p>This follow-up was designed after observing part of the earlier study. Its 1,024 layouts are disjoint from all earlier registered panels. All seven programs tried the same starts. Each layout number here refers to this independent panel.</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th align="right">Wins</th>
+<th align="right">Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prior controller</td>
+<td align="right">786</td>
+<td align="right">76.8%</td>
+</tr>
+<tr>
+<td>Prior plus opening repair</td>
+<td align="right">842</td>
+<td align="right">82.2%</td>
+</tr>
+<tr>
+<td>Trial 14</td>
+<td align="right">829</td>
+<td align="right">81.0%</td>
+</tr>
+<tr>
+<td>Parent, trial 14 plus opening repair</td>
+<td align="right">897</td>
+<td align="right">87.6%</td>
+</tr>
+<tr>
+<td>Parent with a five-command wait</td>
+<td align="right">943</td>
+<td align="right">92.1%</td>
+</tr>
+<tr>
+<td>Parent with the simple feedback rule</td>
+<td align="right">943</td>
+<td align="right">92.1%</td>
+</tr>
+<tr>
+<td><strong>Learned timing, strategy 9</strong></td>
+<td align="right"><strong>958</strong></td>
+<td align="right"><strong>93.6%</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Learned timing compared with</th>
+<th align="right">Gains</th>
+<th align="right">Losses</th>
+<th>Percentage points, paired 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parent, primary comparison</td>
+<td align="right">62</td>
+<td align="right">1</td>
+<td>+6.0 [+4.6, +7.4]</td>
+</tr>
+<tr>
+<td>Fixed delay</td>
+<td align="right">19</td>
+<td align="right">4</td>
+<td>+1.5 [+0.6, +2.4]</td>
+</tr>
+<tr>
+<td>Simple feedback</td>
+<td align="right">18</td>
+<td align="right">3</td>
+<td>+1.5 [+0.6, +2.3]</td>
+</tr>
+<tr>
+<td>Prior controller</td>
+<td align="right">179</td>
+<td align="right">7</td>
+<td>+16.8 [+14.4, +19.2]</td>
+</tr>
+<tr>
+<td>Prior plus opening repair</td>
+<td align="right">123</td>
+<td align="right">7</td>
+<td>+11.3 [+9.3, +13.4]</td>
+</tr>
+</tbody>
+</table>
+<p>The paired gains and losses matter. The two waits have identical totals but solve different layouts. They share 941 wins, and each wins two that the other misses. The learned rule beats both by 15 net wins. It also forfeits three or four of their successes. We changed several settings at once, so the extra gain cannot be assigned to any one of the new wrist readings, target adjustments or ramp speed.</p>
+<p>The whole timing study used <a href="joint/pace/results/cost.csv">10,240 simulations and 980,520 commands</a>. Active collection time was at least 186.9 minutes. Two interrupted attempts in the search restarted. All 7,168 test attempts completed without a program fault or interruption.</p>
+<p><img src="joint/plots/alignment.png" alt="Insertion rates by estimated offset" /></p>
+<h2 id="what-actually-changed">What actually changed?</h2>
+<p>All three timing variants matched the parent's recorded commands and physical states through command 81 in <strong>3,072/3,072</strong> comparisons. The learned rule took over on 137 layouts. It won 100 of them. The other 887 attempts followed the parent throughout. Recovery never took control.</p>
+<ul>
+<li>At <strong>20 mm or more</strong> of estimated error, the parent won 6/102, both simple delays won 52/102 and the learned rule won <strong>68/102</strong>. All 62 gains over the parent were here.</li>
+<li>Below 20 mm the learned rule gained no wins and lost one. Three more starts had no usable target. None of the four versions solved them.</li>
+<li>The robot got a usable wrist estimate on 124 of 137 checks at command 82. When it checked again at command 86 it got 73 of 86. The push began between commands 83 and 90. On 42 attempts the estimated error was still above tolerance when the waiting time ran out. Ten of those pushes worked.</li>
+</ul>
+<p>A <a href="../joint/pace/decisions.py">separate replay</a> reconstructed the learned motion from the public observations. It matched <strong>all 2,097 commands</strong> from activation through the end of those 137 attempts. The original error uses the parent's aim. Once active, the rule also shifts its desired axis, so some difference between consecutive estimates can come from the target change. Inspect the <a href="joint/pace/decisions.json">recorded readings</a>.</p>
+<p><img src="joint/plots/decisions.png" alt="Estimated offset before the push and physical distance to completing the task" /></p>
+<p><strong><a href="joint/index.html?timing=91&amp;decision=85#paceInspect">Layout 91</a></strong> was the first gain. The estimated error fell from 25.6 to 5.5 mm. The learned rule waited three commands and pushed at 85. The parent reached the opening at 86 but never finished. The learned rule reached it at 89 and <a href="joint/index.html?case=pace-drive-gain&amp;step=94#replays">finished at 94</a>.</p>
+<p><strong><a href="joint/index.html?timing=400&amp;decision=83#paceInspect">Layout 400</a></strong> was the only loss. The estimate was 5.7 mm after a single correction. Both programs entered on command 86. <a href="joint/index.html?case=pace-drive-loss&amp;step=94#replays">Only the parent finished</a>. Both simple delays solved both examples.</p>
+<h2 id="what-still-went-wrong">What still went wrong?</h2>
+<p>All 66 misses ran out of time. All seven programs missed on 56 of those layouts. The links show the first shared miss of each kind with and without learned timing.</p>
+<table>
+<thead>
+<tr>
+<th>Last milestone or missing measurement</th>
+<th align="right">Misses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="joint/index.html?case=pace-drive-miss-no_grasp#replays">No grasp recorded</a></td>
+<td align="right">9</td>
+</tr>
+<tr>
+<td><a href="joint/index.html?case=pace-drive-miss-missing#replays">Lifted without a target</a></td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td><a href="joint/index.html?case=pace-drive-miss-no_entry#replays">Lifted with a target but never entered</a></td>
+<td align="right">35</td>
+</tr>
+<tr>
+<td><a href="joint/index.html?case=pace-drive-miss-short#replays">Entered but did not finish</a></td>
+<td align="right">19</td>
+</tr>
+</tbody>
+</table>
+<p>On 23 misses the peg pressed against the fixture above one newton for all five final commands. The camera housing never showed this pattern on a miss. These are measurements from the evaluator. Neither the controller nor the search had access to them.</p>
+<p>The wrist measurement before command 74 failed on 28 attempts with a target. <strong>All 28 missed</strong>, including nine with no recorded grasp and 19 that lifted without ever entering. A failed fit could signal a dropped peg, an unusual grip or poor visibility. These outcomes do not show that trying another image would recover them.</p>
+<p>The offset and failure breakdowns are exploratory. The primary comparison is learned timing against the parent. The other comparisons help distinguish the effects of timing, a simpler delay and the missing-target repair. Each interval comes from 10,000 paired bootstrap draws over layouts with no adjustment for multiple comparisons. We ran one timing search.</p>
+<h2 id="evidence">Evidence</h2>
+<ul>
+<li>Read the <a href="../joint/pace/controller.py">controller</a>, <a href="../joint/pace/search.py">proposal and selection rules</a> and <a href="../joint/pace/selection.json">locked choice</a>.</li>
+<li>Verify the offset from the <a href="joint/pace/development.json">development</a> and <a href="joint/pace/observations.json">independent</a> replays. The <a href="../joint/pace/probe.py">replay code</a> reconstructs the parent's observations without passing simulator state to a robot.</li>
+<li>Check <a href="joint/pace/results/test.csv">paired outcomes</a>, <a href="joint/pace/results/alignment.csv">the groups in the figure</a>, <a href="joint/pace/results/summary.json">intervals</a> and <a href="joint/pace/results/cost.csv">costs</a>.</li>
+<li>The <a href="joint/pace/results/preferred.py.txt">validation choice</a> and <a href="joint/pace/results/learned.py.txt">best generated rule</a> are executable in the <a href="#joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers">evaluator sandbox</a>. The <a href="joint/pace/results/wait.py.txt">fixed wait</a> and <a href="joint/pace/results/feedback.py.txt">simple feedback</a> are available for comparison.</li>
+</ul>
+</template>
+<template data-page="joint/route/README.md" data-title="" data-section="Joint grasp and alignment">
+<h1 id="can-the-first-camera-view-tell-the-robot-which-grip-to-use">Can the first camera view tell the robot which grip to use?</h1>
+<p><a href="joint/index.html#routing">Trace a camera decision</a> · <a href="#joint/route/PLAN.md">Plan</a> · <a href="#joint/README.md">Main study</a> · <a href="#joint/REPRODUCTION.md">Reproduction</a></p>
+<p>We asked whether a short peg and a long peg might need different movements. We gave the robot the ten programs that had already reached the <a href="../joint/refine.json">joint search confirmation round</a>. A numerical search could use the initial view to pick one for the entire attempt.</p>
+<p><strong>Both the camera rule and the best fixed program completed 438 of 512 new starts (85.5%).</strong> Choosing from the camera gained three insertions and lost three. This experiment provides no reason to carry the additional selection logic into the next test.</p>
+<h2 id="how-the-robot-chose">How the robot chose</h2>
+<p>We tested every program on exactly the same 256 additional calibration layouts. Each program got one attempt per layout. Using the first camera view, we measured the peg, the two headings, the required turn, the planar travel distance, the opening height and its lateral offset. The <a href="../joint/route/tree.py">tree search</a> could use any of the eight measurements. It favored simpler trees when the gains were small.</p>
+<p>The final <a href="../joint/route/selection.json">decision</a> used one measurement.</p>
+<table>
+<thead>
+<tr>
+<th>First view</th>
+<th>Choice for the entire attempt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Peg length at most 216.4 mm</td>
+<td>Program 0, the earlier strong controller with recovery</td>
+</tr>
+<tr>
+<td>Longer peg</td>
+<td>Program 9, trial 36 from extra tuning</td>
+</tr>
+<tr>
+<td>Incomplete measurements</td>
+<td>Program 0, because all eight inputs are set to zero</td>
+</tr>
+</tbody>
+</table>
+<p>These are measured lengths rounded to 0.1 mm. On calibration the first branch included 160 layouts, 17 of which had incomplete measurements. The competing <strong>fixed</strong> strategy always used program 9. It had access to the same calibration results and also kept recovery.</p>
+<table>
+<thead>
+<tr>
+<th>Maximum number of decisions along a path</th>
+<th align="right">Wins when fitted on the full panel</th>
+<th align="right">Wins on folds excluded from the fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, fixed program</td>
+<td align="right">217/256</td>
+<td align="right">217/256</td>
+</tr>
+<tr>
+<td>1</td>
+<td align="right">220/256</td>
+<td align="right">214/256</td>
+</tr>
+<tr>
+<td>2</td>
+<td align="right">220/256</td>
+<td align="right">214/256</td>
+</tr>
+</tbody>
+</table>
+<p>We chose between depths 1 and 2 using four-fold cross-validation. The fixed program remained the comparison regardless of which depth won. Even with hindsight, choosing among these ten programs could solve only 222 of the calibration layouts. That left five possible gains over the best fixed program on this panel.</p>
+<h2 id="what-happened-on-the-512-test-layouts">What happened on the 512 test layouts?</h2>
+<table>
+<thead>
+<tr>
+<th>Deployed decision</th>
+<th align="right">Test layouts</th>
+<th align="right">Camera rule wins</th>
+<th align="right">Fixed program wins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program 0, including 25 incomplete views</td>
+<td align="right">320</td>
+<td align="right">270</td>
+<td align="right">270</td>
+</tr>
+<tr>
+<td>Program 9, longer measured pegs</td>
+<td align="right">192</td>
+<td align="right">168</td>
+<td align="right">168</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td align="right"><strong>512</strong></td>
+<td align="right"><strong>438</strong></td>
+<td align="right"><strong>438</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The 95% paired interval for the difference was −1.0 to +1.0 percentage points. All six changes occurred where the camera chose program 0. See the <a href="joint/index.html?decision=203#routing">first gain on layout 203</a> and <a href="joint/index.html?decision=92#routing">first loss on layout 92</a>. Both programs missed all 25 incomplete views.</p>
+<p>For each start we also ran the chosen component directly from the same camera frame and physical reset. <strong>All 512</strong> attempts matched the camera program's commands, states and outcomes. When program 9 was chosen, the fixed and direct runs were the same program and shared one result.</p>
+<p>The camera rule won one more layout on balance than the original trial 14, with six gains and five losses. It gained 35 and lost one compared with the earlier strong program. The selector study used 4,096 assigned attempts and 3,904 actual executions including calibration. Three interrupted attempts were restarted. There were no program faults.</p>
+<p>The original controller study and this extension share a test panel. Neither used the outcomes to fit the selection rule. Only the comparison with the calibrated fixed program gives both sides the same additional training. This test covers a single rule in one task. We used no more DeepSeek calls.</p>
+<h2 id="evidence">Evidence</h2>
+<ul>
+<li><a href="../joint/route/geometry.py">Read the eight camera measurements</a> or inspect the <a href="joint/route/results/library.csv">library</a>.</li>
+<li>Check <a href="joint/route/results/calibration.csv">calibration</a>, the <a href="joint/route/results/test.csv">decisions on each test layout</a>, <a href="joint/route/results/summary.json">paired counts and intervals</a> and <a href="joint/route/results/cost.csv">collection costs</a>.</li>
+<li>Compare the <a href="joint/route/results/adaptive.py.txt">camera program</a> with the <a href="joint/route/results/fixed.py.txt">fixed program</a>. The <a href="#joint/REPRODUCTION.md">reproduction guide</a> shows how to verify their identities.</li>
+</ul>
 </template>
 <template data-page="joint/PLAN.md" data-title="" data-section="Joint grasp and alignment">
 <h1 id="can-joint-search-discover-a-better-grasp-and-approach">Can joint search discover a better grasp and approach?</h1>

@@ -66,6 +66,9 @@ button.active,.cta,.primary,button.active:hover,.primary:not(:disabled):hover,.c
 .scoreboard .value {font:normal 2.95rem/1.05 var(--serif);letter-spacing:-.05em}
 .scoreboard .value small {font:1.2rem system-ui;letter-spacing:0}
 .scoreboard .tag {color:var(--green)}
+.scoreboard .toolbar {gap:6px;margin-bottom:16px}
+.scoreboard button {flex-grow:1;font-size:.86rem;padding:8px 10px}
+.scoreboard button[aria-pressed=true] {background:#0b5047;border-color:#0b5047;color:white}
 .meter {background:#e8edeb;border-radius:2px;height:9px;overflow:hidden;margin-top:6px}
 .meter div {height:100%;background:var(--green)}
 #scoreRows>div {margin-top:17px}
@@ -212,7 +215,7 @@ th:last-child,td:last-child {padding-right:2px}
 #paceInspect .small {line-height:1.55}
 #paceInspect button {padding:8px 10px}
 #paceInspect #paceSteps {gap:5px;margin:6px 0 0}
-#paceSteps button {font-variant-numeric:tabular-nums;min-width:34px;padding:6px 8px}
+#paceInspect #paceSteps button {font-variant-numeric:tabular-nums;min-width:36px;padding:6px 8px;flex:0 0 auto}
 #paceSteps button[aria-pressed=true] {background:#0b5047;border-color:#0b5047;color:white}
 #paceLinks {margin-top:24px;max-width:none}
 #extraCost {margin-top:16px}
@@ -298,12 +301,15 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     <h1>Before the push</h1>
     <p class="lead">A robot arm has 100 commands to slide a peg into a hole with 3&nbsp;mm of clearance per side. Can it learn where to grip, how to approach and when to look again?</p>
     <p id="verdict"></p>
-    <p class="small"><a href="#timing" id="paceIntro"></a></p>
-    <div class="row"><a class="button cta" href="#replays">Watch two attempts ↓</a><a href="#search">Compare searches</a></div>
+    <p class="small"><a href="#timing" id="paceIntro">Follow the correction before the push ↓</a></p>
+    <div class="row"><a class="button cta" href="#replays" id="heroPair">Watch two attempts ↓</a><a href="#search">Compare searches</a></div>
   </div>
   <div class="scoreboard" aria-label="Test scores">
-    <div class="line"><div class="tag">Selected controller</div><div class="small">Fresh layouts</div></div>
-    <div class="value num" id="topScore"></div>
+    <div class="toolbar" role="group" aria-label="Test panel">
+      <button id="panelLate">Independent test</button>
+      <button id="panelEarly">Original test</button>
+    </div>
+    <div class="value num" id="topScore" aria-live="polite"></div>
     <div id="scoreRows"></div>
     <p class="small" id="scoreNote"></p>
   </div>
@@ -653,17 +659,35 @@ function remember(values){
   for(const [key,value] of Object.entries(values))params.set(key,value);
   try{history.replaceState(null,"","?"+params.toString()+location.hash)}catch{}
 }
-const row0=C.selected_minus.incumbent;
-$("topScore").innerHTML=`${S.wins} <small>of ${S.starts} layouts solved</small>`;
-for(const [key,name,color] of [["selected","Selected","#00695b"],["incumbent","Prior controller","#385b98"],["start","Initial controller","#778990"]]){
-  const r=P[key],value=percent(r.wins,r.starts);
-  $("scoreRows").insertAdjacentHTML("beforeend",`<div><div class="line"><span>${name}</span><b>${r.wins} · ${value}</b></div><div class="meter"><div style="width:${value};background:${color}"></div></div></div>`);
+const heroTrial=D.timing.report;
+const initialPanel=params.get("panel")!=="original";
+function scores(late,update=true){
+  const methods=late?heroTrial.outcomes:P;
+  const main=late?heroTrial.preferred:"selected";
+  const top=methods[main];
+  const delta=late?heroTrial.comparisons[main+"/prior"]:C.selected_minus.incumbent;
+  const list=late?[[main,"Validation winner"],["parent","Before timing"],["prior","Prior controller"]]:
+    [[main,"Joint search + tuning"],["incumbent","Prior controller"],["start","Initial controller"]];
+  $("panelLate").setAttribute("aria-pressed",late);
+  $("panelEarly").setAttribute("aria-pressed",!late);
+  $("topScore").innerHTML=`${fmt(top.wins)} <small>of ${fmt(top.starts)} layouts solved</small>`;
+  $("scoreRows").replaceChildren();
+  for(const [key,name] of list){
+    const r=methods[key],value=percent(r.wins,r.starts);
+    const color=key===main?"#00695b":["prior","incumbent"].includes(key)?"#385b98":"#778990";
+    $("scoreRows").insertAdjacentHTML("beforeend",`<div><div class="line"><span>${name}</span><b>${r.wins} · ${value}</b></div><div class="meter"><div style="width:${value};background:${color}"></div></div></div>`);
+  }
+  set("scoreNote",`Against the prior controller · ${delta.gains} gains and ${delta.losses} losses. Paired difference ${pp(delta)} percentage points (95% interval ${interval(delta)}).`);
+  set("verdict",late?"The final program grips 58 mm behind the peg’s center, checks the peg in the fingers again and can delay the push to straighten its aim. We selected it before the independent test.":"We let the search change the grip, approach and alignment together. Trial 14 was selected before the original test. We evaluated the camera and timing changes separately.");
+  set("paceIntro",late?"Follow the correction before the push ↓":"Compare the grip and wrist combinations ↓");
+  $("paceIntro").href=late?"#timing":"#featurePair";
+  const tag=late?"pace-deploy-gain":"gain";
+  $("heroPair").onclick=()=>selectExample(tag);
+  if(update){remember({panel:late?"independent":"original"});selectExample(tag)}
 }
-set("scoreNote",`Against our strongest prior program, the new one gained ${row0.gains} insertions and lost ${row0.losses}. The paired change was ${pp(row0)} percentage points.`);
-const headline = row0.interval[0]>0 ? "The selected program improved on the prior controller." :
-  row0.interval[1]<0 ? "The prior controller finished more insertions." :
-  "The comparison with the prior controller remains uncertain.";
-set("verdict",headline+` The 95% interval spans ${interval(row0)} percentage points. This test measures one selected program after extra tuning.`);
+$("panelLate").onclick=()=>scores(true);
+$("panelEarly").onclick=()=>scores(false);
+scores(initialPanel,false);
 </script>
 <script>
 const films=D.movies, players=[$("movie0"),$("movie1")];
@@ -791,7 +815,7 @@ if("IntersectionObserver" in window){
     if(!records.at(-1).isIntersecting&&playing)seek(frame);
   }).observe(document.querySelector(".players"));
 }
-selectExample(params.get("case"),Number(params.get("step")),false);
+selectExample(params.get("case")||(initialPanel?"pace-deploy-gain":"gain"),Number(params.get("step")),false);
 </script>
 <script>
 const searchMethods=Object.keys(D.methodNames), shades=["#00695b","#9c4529","#385b98"];
@@ -1307,9 +1331,8 @@ for(const [kind,count] of Object.entries(failed.groups)){
 }
 const rule=t.choice.learned.pace,programs=t.outcomes;
 const delta=t.comparisons["learned/parent"],sampleSize=measurements.length;
-const win=programs[t.preferred],learned=programs.learned;
+const learned=programs.learned;
 const assigned=trials.filter(v=>v.panel==="screen").length;
-set("paceIntro",`Later timing study · the validation winner completed ${fmt(win.wins)} of ${fmt(sampleSize)} independent layouts ↓`);
 set("paceFinding",`Adding the learned timing rule to the repaired challenger gained ${delta.gains} insertions and lost ${delta.losses}. The difference was ${pp(delta)} percentage points (paired 95% interval ${interval(delta)}).`);
 for(const name of ["prior","repaired_prior","challenger","parent","wait","feedback","learned"]){
   const c=programs[name];

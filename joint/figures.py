@@ -238,6 +238,79 @@ def traces(videos):
     return fig
 
 
+def decisions(videos, timing):
+    """First paired gain and loss. Keep sensor estimates apart from physical distance."""
+    examples = {p["tag"]: p for p in videos["pairs"]}
+    columns = []
+    for kind in ("gain", "loss"):
+        case = examples[f"pace-drive-{kind}"]
+        row = timing["decisions"][case["seed"]]
+        clips = [videos["videos"][key] for key in case["files"]]
+        require(
+            [v["name"] for v in clips] == ["pace_parent", "pace_learned"]
+            and clips[1]["episode"] == row["episode"]
+            and row["drive"] == row["readings"][-1]["command"],
+            "timing figure replays",
+        )
+        readings = [row["before_mm"]] + [item["error_mm"] for item in row["readings"]]
+        columns.append((case["layout"], row["drive"], clips, [max(map(abs, v)) for v in readings]))
+    fig = Figure(figsize=(WIDTH, 3.74))
+    for j, (layout, drive, clips, offsets) in enumerate(columns):
+        x = 0.081 + j * 0.493
+        top = fig.add_axes((x, 0.59, 0.407, 0.294))
+        ax = fig.add_axes((x, 0.12, 0.407, 0.304))
+        title = "Gain" if j == 0 else "Loss"
+        fig.text(
+            x, 0.948, f"{'AB'[j]}   {title} on layout {layout}", fontsize=8.2, fontweight="bold"
+        )
+        for area in (top, ax):
+            area.tick_params(length=0, pad=4, labelsize=6.9, colors=SLATE)
+            area.set_axisbelow(True)
+            area.grid(axis="y", lw=0.5, color=LINE)
+        if j == 0:
+            top.set_ylabel("Estimated offset (mm)")
+            ax.set_ylabel("Remaining distance (mm)")
+        top.set(ylim=(0, 31), yticks=(0, 10, 20, 30))
+        at = np.arange(len(offsets))
+        top.set_xlim(-0.56, len(at) - 0.44)
+        top.set_xticks(at, ["Initial", *[str(n) for n in range(82, drive)], f"{drive} push"])
+        top.bar(at, offsets, color=[BLUE] + [SLATE] * (len(at) - 2) + [TEAL], width=0.53)
+        for k, value in enumerate(offsets):
+            top.text(
+                k,
+                max(value, 8.1) + 0.9,
+                f"{value:.1f}",
+                va="bottom",
+                ha="center",
+                color=INK,
+                fontsize=7,
+            )
+        # The initial trigger and subsequent stop tolerance use different targets.
+        spec = timing["report"]["choice"]["learned"]["pace"]
+        top.hlines(spec["trigger"], -0.5, 0.5, color=RUST, lw=1.2, ls="--")
+        top.hlines(spec["tolerance10"] / 10, 0.5, len(at) - 0.5, color=RUST, lw=1.2, ls="--")
+        ax.set(xlim=(80.5, 100.6), ylim=(-8, 168), xlabel="Command")
+        ax.set_xticks((81, 85, 90, 95, 100))
+        ax.set_yticks((0, 50, 100, 150))
+        ax.axvline(drive, color=SLATE, lw=0.9, ls=":")
+        for k, trial in enumerate(clips):
+            gap = trial["gap_mm"][80:]
+            color = (RUST, TEAL)[k]
+            ax.plot(range(81, trial["steps"] + 1), gap, color=color, lw=1.4, ls=("-", "--")[k])
+            ax.plot(trial["steps"], gap[-1], color=color, marker=("s", "o")[k], ms=4, mew=0)
+            label = ("Parent", "Learned")[k]
+            end = "win" if trial["outcome"] == "success" else "miss"
+            fig.text(
+                x + k * 0.195,
+                0.46,
+                f"{label}  ·  {end} at {trial['steps']}",
+                fontsize=6.9,
+                fontweight="bold",
+                color=color,
+            )
+    return fig
+
+
 def endpoint(path, record):
     """Decode the actual final frame and check the movie length and identity."""
     require(sha256(path.read_bytes()).hexdigest() == record["sha256"], "frame source")

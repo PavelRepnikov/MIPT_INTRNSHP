@@ -436,7 +436,8 @@ def materials(folder):
     numbers.update(routing_values(supplemental))
     repair = aperture.materials(d.HERE / "aperture", videos)
     numbers.update(repair_values(repair))
-    timing = pace.materials(d.HERE / "pace", videos)["report"]
+    traces = pace.materials(d.HERE / "pace", videos)
+    timing = traces["report"]
     numbers.update(timing_values(timing))
     write(
         folder,
@@ -445,11 +446,11 @@ def materials(folder):
         stages["assessment"]["data"],
         videos,
         repair["rays"],
-        timing["alignment"],
+        traces,
     )
 
 
-def write(folder, numbers, info, data, videos, rays, alignment, movie_dir=d.HERE / "videos"):
+def write(folder, numbers, info, data, videos, rays, traces, movie_dir=d.HERE / "videos"):
     (folder / "values.tex").write_text(commands(numbers))
     shutil.copyfile(d.HERE / "joint.tex", folder / "joint.tex")
     figures_to(
@@ -461,7 +462,8 @@ def write(folder, numbers, info, data, videos, rays, alignment, movie_dir=d.HERE
             "traces": (figures.traces, (videos,)),
             "endings": (figures.endings, (videos, movie_dir)),
             "opening": (figures.opening, (rays,)),
-            "alignment": (figures.alignment, (alignment,)),
+            "alignment": (figures.alignment, (traces["report"]["alignment"],)),
+            "decisions": (figures.decisions, (videos, traces)),
         },
     )
 

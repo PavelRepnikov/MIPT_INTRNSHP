@@ -2,7 +2,7 @@
 
 [All documentation](README.md) · [Step through both StackCube clips together](stackcube.html) · [Watch a stalled peg recover](rewind/index.html?case=2/319086487&move=22#examples)
 
-**DeepSeek writes Python between attempts. The Python program drives the arm during an attempt.** What evolves is the source code. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
+**The Python program drives the arm during an attempt.** Between attempts DeepSeek can write Python or suggest settings for a compiler. The search evolves the program. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
 
 Start with two short clips of the same StackCube layout. Watch the fingers at the end of [the parent program](benchmarks/search/stack-4-scene-3.mp4) and [its edited child](benchmarks/search/stack-5-scene-3.mp4). Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.
 
@@ -136,6 +136,44 @@ On [ten programs that never supplied search examples](rewind/index.html#transfer
 
 Now [switch to the other P02 example](rewind/index.html?case=2/334221528&move=22#examples). Move 22 fails. Pick move 5 to see a success. This is why the study separates trying many movements on known failures from applying a single choice to new layouts.
 
+## 6. Change the grip and alignment together
+
+In the [new peg search](joint/README.md), DeepSeek chooses **13 numbers**. Our compiler puts them into a working program, and a numerical search tries variations. The program can still use the recovery from section 5.
+
+Open [group 1, position 1](joint/index.html?group=1&method=joint&slot=1#group). This was the first [DeepSeek proposal](joint/results/strategies.json). The prompt already told the model that combining a clearance grip and a wrist measurement had worked on one program. Here is how its choices become robot commands.
+
+| Proposed settings | Effect in this program |
+|---|---|
+| `rear_pct=54`, `floor_mm=18`, `height10=2` | On a peg that measures 200 mm long, pinch 54 mm behind the center and 0.2 mm above it. The initial setting would put the pinch 30 mm back. The lower limit of 18 mm has no effect in this example. |
+| `gap_mm=40`, `via_mm=82`, `carry=14`, `settle=18` | Carry the peg toward a waypoint 82 mm above the approach pose, then descend so the tip aims 40 mm short of the opening. The two movements get 14 and 18 commands. |
+| `looks=1`, `lead=6`, `side10=0`, `up10=0` | Just before command 72, use a fresh wrist image to check how the peg sits between the fingers. If the fit succeeds, update the hand target immediately. Keep the estimated opening center unchanged. |
+| `ramp=12`, `extra_mm=6` | From command 80 to 91, move the target progressively inward until the peg center aims 6 mm beyond the front face. |
+
+These are scheduled commands assuming valid estimates and no early exit or recovery. A target can differ from the pose the robot actually reaches. The simulator scores the physical result.
+
+The [compiler](../joint/policy.py) makes the program. The [mutation rules](../joint/evolution.py) decide what to vary next. Compare [position 1 in joint search](joint/index.html?group=1&method=joint&slot=1#group) with [position 3 in one-stage search](joint/index.html?group=1&method=staged&slot=3#group). They reach the same proposal, which inserted 13 times on 16 layouts. The initial program inserted zero times on those layouts. By position 3 the joint search has also tested two variations.
+
+The first variation scored only 2/16. The second scored 12/16. A later mutation of that second variation changed the pinch, the carry duration and the sideways correction together. [Position 12](joint/index.html?group=1&method=joint&slot=12#group) scored **14/16 on screening**, **26/32 on validation** and **104/128 on the unseen test**. Only the first two scores influenced the search.
+
+The [extra tuning round](joint/index.html#refinement) drew on ten such winners, a strong previous program and four more DeepSeek suggestions. The numbered buttons there lead back through the changes to each program.
+
+## 7. Follow a correction before the push
+
+Open [layout 91 in the timing viewer](joint/index.html?timing=91#paceInspect). The first 81 commands are identical between the parent and the version that learned when to push. They start with [trial 14](joint/index.html?trial=14#refinement), the challenger chosen in the extra tuning round.
+
+Two decisions can change what happens next.
+
+1. **Find a target.** The robot normally recognizes the opening from four edges or the bottom edge. If it still has no target on the first frame, the [opening repair](../joint/aperture/fit.py) gets more chances while the arm is busy picking up the peg. On [layout 175 in the original panel](joint/index.html?opening=175#rayEvidence), the first image wasn't enough. Use the numbered buttons to see what the camera picked up later.
+2. **Choose when to push.** The [timing code](../joint/pace/controller.py) uses the current arm position and the last estimate of the peg in the fingers. It calculates how far the tip seems to be from the desired axis. With at least 9 mm of error in either direction, it tries another wrist image and can spend up to eight commands correcting the pose before pushing. If that still leaves a large error, the program has to push by command 90 to leave time for the rest of the movement.
+
+On timing layout 91, start with **Before**. The first estimate puts the tip 25.6 mm sideways from the desired axis. Select **82**. The wrist measurement succeeded. Even after that measurement and a small change in aim, the estimated error was 24.8 mm. It fell to 15.3 at command 83, 9.2 at 84 and **5.5 mm at 85**, inside the new 8.1 mm tolerance. The robot started its push at 85 and completed the insertion at 94. The parent pushed at 82 and ran out of time.
+
+Now try [layout 400 at command 83](joint/index.html?timing=400&decision=83#paceInspect). The tip appeared to be 5.7 mm off axis. The robot pushed, but the peg did not go deep enough. The parent succeeded. This was the only lost win relative to the parent across 1,024 layouts. The target estimate and the physical result can disagree.
+
+For both timing layouts, you can jump to the matched videos and pause at the first changed command. The simulator used the same starting state and initial public images within a pair. It scored insertion from the actual physics. [The timing panel](joint/pace/README.md) has its own layout numbers. Its layout 91 and the original panel's layout 91 are different starts.
+
+The executable [validation winner](joint/pace/results/preferred.py.txt) contains the entire controller. The [reproduction guide](joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers) shows how to export and run it without an API key.
+
 ## Where to go next
 
 * **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
@@ -148,6 +186,7 @@ Now [switch to the other P02 example](rewind/index.html?case=2/334221528&move=22
 uv run --locked --offline python -m pytest -q tests/test_search.py -k saved_search
 uv run --locked --offline python -I -S guard/review.py
 python3 -I -S rewind/check.py --tables --supplements
+python3 -I -S joint/check.py --route --aperture --pace
 ```
 
 The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. All three checks work without repeating the physics. A local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.

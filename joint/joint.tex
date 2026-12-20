@@ -27,7 +27,7 @@
 \raggedbottom
 
 \begin{abstract}
-A grasp can leave too little clearance for the camera housing. A different grasp may clear the fixture but change how the peg sits between the fingers. We tested whether robot program search benefits from changing the grasp, approach and visual alignment together. Across ten paired searches, the joint strategy completed \JointHits{} insertions in 1,280 test attempts. A one-stage strategy using the same model proposals completed \StagedHits{}, and a numerical search completed \BlindHits{}. A separate search with additional resources selected one program before testing. It completed \SelectedHits{} of 512 new layouts, compared with \PriorHits{} for our strongest prior controller. On \OnlyTogether{} layouts, removing the selected grasp, the late wrist update or both turned a success into a failure.
+A grasp that clears the camera housing can change how a peg sits between the fingers. We tested whether robot program search benefits from changing grasp, approach and visual alignment together. Across ten paired searches, joint search completed \JointHits{} insertions in 1,280 attempts. One-stage edits using the same model proposals completed \StagedHits{}, and numerical search completed \BlindHits{}. With extra resources we selected a program that solved \SelectedHits{} of 512 layouts, versus \PriorHits{} for the prior controller. On \OnlyTogether{} layouts both the selected grasp and a late wrist update were necessary in a four-way ablation. Further perception and timing experiments yielded \TimingLearned{} wins in 1,024 independent tests, versus \TimingBaseline{} for the prior.
 \end{abstract}
 
 \section{Introduction}
@@ -158,6 +158,9 @@ Ten searches provide limited precision. Groups share a test panel and a provider
 \paragraph{Reproducibility.}
 We committed the controller family, random streams, prompt rules, scoring and analysis before the first model response. We then committed the replies, method choices and final selection in separate stages. All \Calls{} paid request slots are accounted for. \Parsed{} replies supplied bounded settings. Deduplication reduced 23,744 assigned attempts to \Executed{} executions. The recorded program fault count was \Errors{}.
 
+\paragraph{Further tests.}
+Choosing a program from the first camera view tied the best fixed choice. Recovering a missing opening during pickup helped two programs. A further timing search let the arm check alignment before advancing. On 1,024 independent layouts the repaired controller succeeded \TimingParent{} times. A fixed delay yielded 943 wins. Learned timing yielded \TimingLearned{}, a gain of \TimingDelta{} points over the repaired controller \TimingCI{}. All 62 new wins came from the 102 starts on which the arm predicted an error of at least 20\,mm. One earlier win was lost. The three follow-ups used additional resources. Appendices~F--I separate their controls and budgets.
+
 \section{Conclusion}
 
 Testing complete strategies early helped the search find programs that finished the push. The comparison with a strong numerical baseline leaves the model's contribution uncertain. For the selected program, a wrist update became useful with a compatible grasp. Optimizing either component in isolation could easily miss this combination.
@@ -274,16 +277,16 @@ The offline viewer at \texttt{joint/index.html} includes paired video, search hi
 
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=.90\textwidth]{endings.pdf}
+\includegraphics[width=.81\textwidth]{endings.pdf}
 \caption{Final frames of matched attempts. Each column keeps the layout fixed. The top row uses the prior controller and the bottom row uses the selected program. Frames show the external camera beside the base and wrist views. Each replay matched every recorded physical state and native outcome.}
 \par\medskip
-\includegraphics[width=.90\textwidth]{traces.pdf}
-\caption{The remaining Euclidean distance of the leading tip to the native success region, measured after each action. Dashed vertical lines mark the first different command. End markers show termination. The example rule takes the first gain and first loss against the prior controller when available, then fills missing examples from shared outcomes.}
+\includegraphics[width=.86\textwidth]{traces.pdf}
+\caption{Distance of the leading tip to the native success region after each action. Dashed vertical lines mark the first different command. End markers show termination. We show the first gain and first loss against the prior in panel order.}
 \label{fig:motion}
 \end{figure}
 
 \paragraph{Holding the layout fixed while changing two features.}
-Layout 2 was the first test start on which only the complete program succeeded among the four in the grasp and wrist comparison. All four programs lifted the peg by command 37. Both versions with the initial grip entered the opening on command 87 but stalled. The selected grip without the update missed the opening. The complete program first changed its motion relative to this last version on command 74, entered on 87 and succeeded on 94. The offline viewer includes all three comparisons.
+On layout 2 all four programs lifted the peg by command 37. Both versions with the initial grip entered the opening on command 87 but stalled. The selected grip without the wrist update missed the opening. The complete program first diverged from that version on command 74, entered on 87 and succeeded on 94. The offline viewer includes all three comparisons.
 
 \clearpage
 \section{Can an initial camera view help choose a strategy?}
@@ -407,5 +410,26 @@ A & B & A wins & B wins & Gains & Losses & Difference & 95\% interval\\
 
 \paragraph{Checks and cost.}
 Across the three timing variants, \TimingUnchanged{} of 3,072 comparisons matched the parent's commands and physical states through command 81. Learned timing changed at least one command on \TimingChanges{} layouts. The experiment used 10,240 assignments, \TimingActual{} executions and \TimingMinutes{} active minutes with no additional model requests. The intervals condition on this one search and have no multiplicity correction.
+
+\clearpage
+\section{Two alignment decisions and the remaining failures}
+
+The estimated tip offset reached the 9\,mm activation threshold on 137 of 1,024 layouts. A separate observer used the replayed camera and joint readings to reconstruct the grip, wrist estimates, waypoints and first push. All 2,097 reconstructed actions from command 82 through termination matched the recordings. Figure~\ref{fig:timing-decisions} shows the first gain and only loss against the parent in panel order.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.97\textwidth]{decisions.pdf}
+\caption{Top, the robot's maximum absolute cross-axis error before the timing decision and at each subsequent alignment check. The initial trigger is 9\,mm. From command 82 the robot uses the corrected axis and an 8.1\,mm tolerance. Dashes mark these cutoffs. Bottom, the evaluator's distance to the native success region after each command, including the remaining insertion depth. The dotted line marks the first learned push. Only the evaluator can observe this distance.}
+\label{fig:timing-decisions}
+\end{figure}
+
+\paragraph{The same apparent alignment led to different outcomes.}
+On layout 91 the learned rule waited three commands. The estimated error fell from 25.6 to 5.5\,mm. The parent entered the opening on command 86 but never finished. The learned program entered on command 89 and finished on 94. On layout 400 the learned rule waited one command. Its estimate of 5.7\,mm was also within tolerance. Both programs entered on command 86, but only the parent finished. Both simple waits succeeded on both layouts. The estimated tip position can differ from its true position.
+
+\paragraph{How much did later images matter?}
+After seeing the opening repair test, we specified one more ablation before the independent panel. Slot 5 of the original search has the same edge estimator as slot 2 but uses only the first image to locate the opening. It achieved 13/25 on the original eligible layouts, compared with 16/25 for slot 2. On the independent panel, the first image yielded 63/80. Looking again yielded 68/80, gaining five and losing none ($+6.25$ points, paired 95\% interval $[+1.25,+12.5]$). Four gains lacked any target from the first image. Commands and states through pickup matched for all 105 pairs. The ablation cost 105 extra runs and 99.8 active seconds.
+
+\paragraph{Remaining limitations.}
+All 66 remaining failures reached the command limit. All seven programs missed on 56 of those layouts. Nine attempts recorded no grasp, 38 lifted without entering the opening and 19 entered without finishing. The wrist fit at command 74 failed on 28 starts with a target. All 28 missed, including the nine without a grasp. On 23 misses the peg exerted more than one newton against the fixture throughout the final five commands. No miss showed this pattern for the camera housing. These observations describe progress and contact without identifying the cause of failure.
 
 \end{document}

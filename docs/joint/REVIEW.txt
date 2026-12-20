@@ -6,14 +6,20 @@ browser. The page uses local files. Keep the videos and results folders beside
 it. If your device cannot play video inside a page, open the MP4 files directly
 in joint/videos. The paper is in joint/joint.pdf.
 
-First, follow a search in section 2. Compare the first joint trial after the
+The page opens on the 1,024-layout independent test. Choose Original test
+to see the 512-layout comparison before the timing study. Section 1 shows
+the first gain, a regression and examples of the remaining failures.
+
+Follow a search in section 2. Compare the first joint trial after the
 common start with trial 3 of the one-stage search in the same group. These
 programs share a model proposal. Then go to section 3 and expand the tuning
 history to see how the program chosen for deployment evolved. Section 4 covers
 the extra camera-based selection experiment. Section 5 shows how the robot
 inferred the center of a partly visible opening from the camera rays. Expand
 the first-image comparison to see how much later views helped.
-Section 6 compares push timing on 1,024 independent layouts.
+Section 6 compares push timing. Choose First gain and step from Before to
+command 85. The estimated offset falls from 25.6 to 5.5 mm. First loss
+shows a similarly small estimated offset followed by a failed push.
 
 To check the results, open a terminal in the extracted directory and use
 Python 3.12. This reads the experiment records without executing the robot

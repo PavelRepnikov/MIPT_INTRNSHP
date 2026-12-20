@@ -4,11 +4,19 @@
 
 **[Start with the code tour](CODE_TOUR.md)** · [Results by study](RESULTS.md) · [Main paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Installation](#install) · [Reproduce the main study](report/REPRODUCTION.md)
 
-The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes Python between attempts. During each attempt, the [isolated program](#worker-boundary) controls a Panda arm from color, depth and joint measurements. The [search loop](search/README.md) ranks the programs and chooses which ones to revise.
+The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. Between attempts DeepSeek writes Python or proposes settings that a compiler turns into Python. During each attempt, the [isolated program](#worker-boundary) controls a Panda arm from color, depth and joint measurements. The [search loop](search/README.md) ranks the programs and chooses which ones to revise.
 
-The [code tour](CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. You can inspect all three examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
+The [code tour](CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. It also shows how the robot [decides when to push](CODE_TOUR.md#7-follow-a-correction-before-the-push). You can inspect the examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
 
-> **Latest experiment · [Can a stalled peg insertion recover?](rewind/rewind.pdf)**
+> **Latest experiment · [What should the robot do before pushing?](joint/README.md)**
+>
+> On 1,024 unseen layouts in ManiSkill 3, the selected program inserted the peg **958 times (93.6%)**. Our previous strong controller managed **786 (76.8%)**. On the same starts the new program gained 179 wins and lost seven. The improvement was **16.8 percentage points** with a paired 95% interval of +14.4 to +19.2.
+>
+> DeepSeek proposed strategies. Numerical search changed the grip, approach and alignment together. We also tested a missing-target repair and searched for a way to delay the push when the tip looked off center. Each choice was fixed before its test. A simpler delay alone reached 943. The [matched search comparison](joint/README.md#which-search-should-we-use) favors editing the stages together. The advantage of including DeepSeek over numerical search alone remains uncertain.
+>
+> [Step through the push](joint/index.html#timing) · [Watch the grip comparison](joint/index.html?compare=no_refit&layout=2#featurePair) · [Read the paper](joint/joint.pdf) · [Run the controller](joint/REPRODUCTION.md#export-and-execute-the-chosen-controllers) · [Verify the counts without a GPU](joint/REPRODUCTION.md#recount-the-results-with-standard-python)
+
+> **Previous experiment · [Can a stalled peg insertion recover?](rewind/rewind.pdf)**
 >
 > On ten held-back programs, **insertions rose from 3 to 64 in 640 attempts** on 64 fresh layouts. Seven of the ten programs improved. The robot used one camera warning to decide when to pull back, realign and advance again.
 >

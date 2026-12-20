@@ -1,0 +1,176 @@
+{
+  "registration": "3b4f576b389ba2b4fb32914559b7427906489f15248f49a4af2d9f2fe8248332",
+  "training": "529633f64014f1f91fe43cce798fdeacdcbf38cbb0c21700d61d6e71bde74a6d",
+  "assessment": "f210792b37524a588b8e2c61f19c91feced1381d2d2b220c81137111b94593c2",
+  "primary": "78559fc52369c1391365ad8d8e588cc57841db1b7b2fcff8c5691b03993270c6",
+  "choice": {
+    "slot": 2,
+    "parent": null,
+    "fit": {
+      "rule": 2,
+      "window": 2,
+      "merge": 1,
+      "depth10": 50,
+      "size10": 0,
+      "side10": 0,
+      "up10": 0
+    },
+    "policy": "candidate:7f4ab8ceab27bfa4453b9c58cb5d011939294e836550a7b2206987aa03e8451c",
+    "starts": 25,
+    "wins": 18,
+    "errors": 0,
+    "win_steps": 1692,
+    "outcomes": "-WW-WWWWW-WWWW-W-W-WWWWW-"
+  },
+  "eligible": 25,
+  "outcomes": {
+    "selected": {
+      "original": 437,
+      "repaired": 453,
+      "eligible_original": 0,
+      "eligible_repaired": 16,
+      "changed": 23,
+      "earliest": 47,
+      "prefix_mismatches": 0,
+      "outside_mismatches": 0
+    },
+    "incumbent": {
+      "original": 404,
+      "repaired": 419,
+      "eligible_original": 0,
+      "eligible_repaired": 15,
+      "changed": 24,
+      "earliest": 47,
+      "prefix_mismatches": 0,
+      "outside_mismatches": 0
+    }
+  },
+  "controls": {
+    "retry": {
+      "policy": "candidate:4c8c15fdc96ad9f23244a608ddb61de19056c8c579074fdc792a946b670d727c",
+      "starts": 25,
+      "wins": 7,
+      "errors": 0,
+      "win_steps": 658,
+      "outcomes": "-----W---W---WW--W-W-W---"
+    },
+    "center": {
+      "policy": "candidate:aa57da5fd2a5f38e081ec6db10a11ea622e06974fc18de9c0238c6e31c67cb0b",
+      "starts": 25,
+      "wins": 13,
+      "errors": 0,
+      "win_steps": 1222,
+      "outcomes": "WW---W---WWW-WWWWW-W-W---"
+    }
+  },
+  "conditional": {
+    "retry": {
+      "n": 25,
+      "gains": 9,
+      "losses": 0,
+      "delta": 9,
+      "interval": [
+        0.2,
+        0.56
+      ],
+      "by_group": [
+        9
+      ]
+    },
+    "center": {
+      "n": 25,
+      "gains": 3,
+      "losses": 0,
+      "delta": 3,
+      "interval": [
+        0.0,
+        0.24
+      ],
+      "by_group": [
+        3
+      ]
+    }
+  },
+  "paired": {
+    "selected": {
+      "n": 512,
+      "gains": 16,
+      "losses": 0,
+      "delta": 16,
+      "interval": [
+        0.01757812,
+        0.046875
+      ],
+      "by_group": [
+        16
+      ]
+    },
+    "incumbent": {
+      "n": 512,
+      "gains": 15,
+      "losses": 0,
+      "delta": 15,
+      "interval": [
+        0.015625,
+        0.04492188
+      ],
+      "by_group": [
+        15
+      ]
+    }
+  },
+  "against_prior": {
+    "n": 512,
+    "gains": 53,
+    "losses": 4,
+    "delta": 49,
+    "interval": [
+      0.06835938,
+      0.12304688
+    ],
+    "by_group": [
+      49
+    ]
+  },
+  "cost": [
+    {
+      "stage": "estimator search",
+      "layouts": 41,
+      "assigned": 534,
+      "executions": 534,
+      "commands": 51234,
+      "policy_faults": 0,
+      "interrupted": 0,
+      "rounded": 0,
+      "active_s": 1274.904,
+      "lower_bound": 0,
+      "episode_s": 1154.091,
+      "model_slots": 0,
+      "answers": 0,
+      "parsed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_s": 0
+    },
+    {
+      "stage": "estimator test",
+      "layouts": 512,
+      "assigned": 1074,
+      "executions": 1074,
+      "commands": 102056,
+      "policy_faults": 0,
+      "interrupted": 4,
+      "rounded": 0,
+      "active_s": 1441.538,
+      "lower_bound": 1,
+      "episode_s": 4043.692,
+      "model_slots": 0,
+      "answers": 0,
+      "parsed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_s": 0
+    }
+  ],
+  "checksum": "851eb8ac3e52378c3cf5b4fda7c34f1625693bac5d1e464eb782420c099e14e4"
+}

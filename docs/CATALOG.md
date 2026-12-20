@@ -224,9 +224,15 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 
 ## Joint grasp and alignment
 
+- [Before the push](joint/README.md) · `joint/README.md`
+- [Finding the opening during pickup](joint/aperture/README.md) · `joint/aperture/README.md`
+- [Can the robot tell when it is ready to push?](joint/pace/README.md) · `joint/pace/README.md`
+- [Can the first camera view tell the robot which grip to use?](joint/route/README.md) · `joint/route/README.md`
 - [Can joint search discover a better grasp and approach?](joint/PLAN.md) · `joint/PLAN.md`
 - [Verify the peg searches or try a new one](joint/REPRODUCTION.md) · `joint/REPRODUCTION.md`
 - [REVIEW.txt](joint/REVIEW.txt) · `joint/REVIEW.txt`
+- [Before the push · A peg insertion experiment](joint/index.html) · `joint/index.html`
+- [Searching Grasp and Alignment Together for Robotic Insertion](joint/joint.pdf) · `joint/joint.pdf`
 - [Paper source](joint/joint.tex) · `joint/joint.tex`
 - [Can a robot find an opening it initially missed?](joint/aperture/PLAN.md) · `joint/aperture/PLAN.md`
 - [Can the robot learn when it is ready to push?](joint/pace/PLAN.md) · `joint/pace/PLAN.md`
