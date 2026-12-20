@@ -49,6 +49,7 @@ def diagnostics(record, trials):
         if r["focus"]
     }
     steps = {}
+    runtime = {}
     for r in trials:
         if r["stage"] not in ("prefix", "fork"):
             continue
@@ -57,7 +58,12 @@ def diagnostics(record, trials):
         d.check(r["index"] not in row, "one assignment per version and scene")
         flags = {s.split("=")[0]: int(s.split("=")[1]) for s in r["milestones"].split()}
         row[r["index"]] = dict(sorted(flags.items(), key=lambda p: p[1]))
-    return {"events": events, "tied": tied, "steps": steps}
+        if r.get("policy_seconds") not in ("", None):
+            runtime.setdefault(key, {})[r["index"]] = {
+                "seconds": float(r["policy_seconds"]),
+                "worker": r.get("worker_error") or "",
+            }
+    return {"events": events, "tied": tied, "steps": steps, "runtime": runtime}
 
 
 def collect():

@@ -89,10 +89,14 @@ def test_reject_damaged_or_unpaired_evidence():
 def test_diagnostics_are_kept_separate_from_prompt_rows(monkeypatch):
     p, samples = artificial()
     monkeypatch.setattr(view.results, "programs", lambda record: [p])
+    samples[3].update(policy_seconds="10.038952", worker_error="CandidateExited")
     samples.append(
         {"task": "hang", "stage": "test", "assignment": "transfer", "milestones": "frame_near=12"}
     )
     values = view.diagnostics({}, samples)
+    assert values["runtime"] == {
+        p["leader"]: {"3": {"seconds": 10.038952, "worker": "CandidateExited"}}
+    }
     assert values["events"]["hang"]["frame_near"] == {"local": 0, "transfer": 1}
     assert values["tied"]["hang-local-07.2"]["train_lifted_gains"] == 2
     flags = values["steps"]["hang-local-07.0"]["0"]

@@ -249,6 +249,11 @@
        (v.error?` ${v.error}${v.line?", строка "+v.line:""}.`:"");
     const timing=$("timing");
     timing.replaceChildren();
+    if(v.line){
+      timing.append(button("Показать строку "+v.line,()=>{
+        showSource("newText");updateUrl("source");highlight(v.line,"ошибка в строке");
+      }));
+    }
     if(variant>0){
       const diff=r.first_move_diff[variant-1][sample];
       const interrupted=[v.result, r.versions[0].train[sample].result].includes("interrupted");
@@ -261,6 +266,13 @@
     hidden.replaceChildren(item("p","События симулятора не участвовали в отборе и не попадали к модели.","fine"));
     if(!trail.length)hidden.append(item("p","В этой попытке ни одно событие не зафиксировано."));
     for(const [id,n] of trail)hidden.append(item("p",`Действие ${n} · ${events[id]||id}`));
+    const cost=data.posthoc.runtime?.[version.name]?.[sample];
+    if(cost){
+      const secs=cost.seconds.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2});
+      hidden.append(item("p",`Все вызовы программы заняли ${secs} с, включая обмен данными с процессом. Процессорное время отдельно не измерялось.`));
+      if(cost.worker)hidden.append(item("p",cost.worker+(cost.worker==="CandidateExited"?
+        " · процесс не вернул полный ответ. Причина завершения не установлена.":"")));
+    }
     const pair=data.posthoc.tied[version.name];
     if(pair){
       hidden.append(item("p",`Этот вариант и лидер ${pair.leader} не решили ни одну из шести учебных сцен. Оба выполнились без ошибок. Сравним, удалось ли поднять первый предмет.`));
@@ -297,6 +309,15 @@
       span.dataset.line=i+1;pre.append(span);
     }
     pre.scrollTop=0;pre.scrollLeft=0;
+  }
+  function highlight(n,reason){
+    if(!Number.isInteger(n))return;
+    const line=$("code").querySelector('[data-line="'+n+'"]');
+    if(line){
+      line.classList.add("issuing");
+      line.scrollIntoView({block:"center",inline:"nearest"});
+      $("origin").textContent+=` · ${reason} ${n}`;
+    }
   }
   function download(){
     const r=current();
@@ -358,14 +379,7 @@
         if(!training)arm=c.arm;
         else if(selected[1])arm=data.rows[selected[1].version.split(".")[0]].arm==="local"?"local":"transfer";
         go(c.version,"source",training?c.index:0);
-        if(n){
-          const line=$("code").querySelector('[data-line="'+n+'"]');
-          if(line){
-            line.classList.add("issuing");
-            line.scrollIntoView({block:"center",inline:"nearest"});
-            $("origin").textContent+=` · команда из строки ${n}`;
-          }
-        }
+        highlight(n,"команда из строки");
       });
       buttons.append(sourceBtn,direct);
       const marks=item("div",undefined,"chips marks");
