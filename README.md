@@ -8,7 +8,11 @@ The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agen
 
 The [code tour](docs/CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. It also shows how the robot [decides when to push](docs/CODE_TOUR.md#7-follow-a-correction-before-the-push). You can inspect the examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
 
-> **Latest experiment · [When should the robot change its pickup?](joint/grip/README.md)**
+> **Current research · [Can DeepSeek discover a controller from scratch?](discovery/README.md)**
+>
+> DeepSeek writes the entire control program. It can change the algorithm, define what to measure and propose experiments. We compare learning from its own trials with learning from additional tasks. The engineering controllers below stay out of the model's context.
+
+> **Engineering reference · [When should the robot change its pickup?](joint/grip/README.md)**
 >
 > The selected program completed **1,982 of 2,048 insertions (96.8%)** in ManiSkill 3. The previous timing winner completed **1,951 (95.3%)** on the same starts. The pickup rule recovered 40 misses and lost nine successes. The paired improvement was **1.51 percentage points** with a 95% interval of +0.88 to +2.20.
 >

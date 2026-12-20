@@ -44,7 +44,8 @@ SECTIONS = {
     "guard": "Branch-restricted repair",
     "rewind": "Recovery during insertion",
     "joint": "Joint grasp and alignment",
-    "cross": "Cross-task generalization",
+    "discovery": "Autonomous controller discovery",
+    "cross": "Engineering pilots",
     "references": "Literature",
 }
 TITLES = {

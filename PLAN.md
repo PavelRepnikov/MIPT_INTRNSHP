@@ -1,5 +1,13 @@
 # Evolutionary discovery of robot motion planners
 
+## Current priority · Can DeepSeek discover the controller itself?
+
+The [new experiment](discovery/README.md) starts from a task description, a calibrated robot interface and an empty program history. DeepSeek owns the algorithm, data collection inside the controller, hypotheses, variants and reuse of ideas. The infrastructure owns isolation, budgets, matched experiments, selection and independent checks. We will compare learning from the current task alone with access to programs discovered on other tasks.
+
+The [1,982 successes on 2,048 peg layouts](joint/grip/README.md) remain an **engineering reference**. Keep the controller, its parameter choices and the [later engineering pilots](cross/PILOT.md) out of the model's context. The original study below keeps its own protocol and results.
+
+## Original assignment and subsequent experiments
+
 Plan for the [MIPT assignment](test_task_evolve%20%283%29.pdf). **Steps 1–11 are complete.** The [first autonomous peg insertions](experiments/MECHANISM.md#what-the-model-discovered) came from three independent searches. [Inspect their programs and replays](experiments/results/discovery/insertions/index.html). The [registered study](study/README.md) is exploratory. [Step 10 results](report/results/README.md) are sealed under the [amended collection procedure](collection/README.md). The [final paper](report/final.pdf) and [study explorer](report/results/index.html) report the matched comparisons. See the [preflight review](docs/PREFLIGHT.md), [incident log](study/DEVIATIONS.md) and [earlier recommendations](report/IMPROVEMENTS.md).
 
 **Reading the project.** Start with the [code tour](docs/CODE_TOUR.md) to follow a controller through the evaluator. The [results index](docs/RESULTS.md) separates the main study and the later peg experiments. Each experiment keeps its own protocol and assessment.

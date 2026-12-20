@@ -4,7 +4,9 @@
 
 DeepSeek proposes a program or its settings. The simulator tests the compiled program and the search chooses what to try next. To see the loop in action, [step through two StackCube attempts](stackcube.html). At command 44, the edited program opens its fingers. The parent is still positioning the cube.
 
-The [latest peg controller](joint/grip/README.md) completed **1,982 of 2,048** fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. [Walk through a gain](CODE_TOUR.md#8-choose-where-to-grip), [inspect a loss](joint/grip/index.html?mode=double&layout=188#caseDetail), [check the four pickup settings](joint/grip/index.html#fields) or [run the selected controller](joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts).
+**[Current research · Autonomous discovery](discovery/README.md).** DeepSeek writes its own controller, invents experiments and decides what to change after seeing the results. The [Russian guide](discovery/START_RU.md) explains what comes from the model and what we supply.
+
+The [engineering reference for peg insertion](joint/grip/README.md) completed **1,982 of 2,048** fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. [Walk through a gain](CODE_TOUR.md#8-choose-where-to-grip), [inspect a loss](joint/grip/index.html?mode=double&layout=188#caseDetail), [check the four pickup settings](joint/grip/index.html#fields) or [run the selected controller](joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts).
 
 In the [preceding experiment](rewind/README.md), numerical search found one movement that helped other programs insert a peg. On fresh layouts they went from **3 to 64 insertions in 640 attempts**. [Watch the recovery](rewind/index.html#examples) or [compare two programs on the same layout](rewind/index.html#contrast).
 

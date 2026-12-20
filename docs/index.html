@@ -41,7 +41,8 @@
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
 <p>DeepSeek proposes a program or its settings. The simulator tests the compiled program and the search chooses what to try next. To see the loop in action, <a href="stackcube.html">step through two StackCube attempts</a>. At command 44, the edited program opens its fingers. The parent is still positioning the cube.</p>
-<p>The <a href="#joint/grip/README.md">latest peg controller</a> completed <strong>1,982 of 2,048</strong> fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. <a href="#CODE_TOUR.md#8-choose-where-to-grip">Walk through a gain</a>, <a href="joint/grip/index.html?mode=double&amp;layout=188#caseDetail">inspect a loss</a>, <a href="joint/grip/index.html#fields">check the four pickup settings</a> or <a href="#joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts">run the selected controller</a>.</p>
+<p><strong><a href="#discovery/README.md">Current research · Autonomous discovery</a>.</strong> DeepSeek writes its own controller, invents experiments and decides what to change after seeing the results. The <a href="#discovery/START_RU.md">Russian guide</a> explains what comes from the model and what we supply.</p>
+<p>The <a href="#joint/grip/README.md">engineering reference for peg insertion</a> completed <strong>1,982 of 2,048</strong> fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. <a href="#CODE_TOUR.md#8-choose-where-to-grip">Walk through a gain</a>, <a href="joint/grip/index.html?mode=double&amp;layout=188#caseDetail">inspect a loss</a>, <a href="joint/grip/index.html#fields">check the four pickup settings</a> or <a href="#joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts">run the selected controller</a>.</p>
 <p>In the <a href="#rewind/README.md">preceding experiment</a>, numerical search found one movement that helped other programs insert a peg. On fresh layouts they went from <strong>3 to 64 insertions in 640 attempts</strong>. <a href="rewind/index.html#examples">Watch the recovery</a> or <a href="rewind/index.html#contrast">compare two programs on the same layout</a>.</p>
 <h2 id="understand-the-code">Understand the code</h2>
 <ol>
@@ -154,7 +155,7 @@ python3 scripts/sync_docs.py --check
 <h1 id="documentation-catalog">Documentation catalog</h1>
 <p><a href="#README.md">Start here</a> · <a href="index.html">Search all guides offline</a></p>
 <p>The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the <a href="#references/README.md">bibliography</a>.</p>
-<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#cross-task-generalization">Cross-task generalization</a> · <a href="#CATALOG.md#literature">Literature</a></p>
+<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#autonomous-controller-discovery">Autonomous controller discovery</a> · <a href="#CATALOG.md#engineering-pilots">Engineering pilots</a> · <a href="#CATALOG.md#literature">Literature</a></p>
 <h2 id="project-guide">Project guide</h2>
 <ul>
 <li><a href="#README.md">Documentation home</a> · <code>README.md</code></li>
@@ -395,7 +396,12 @@ python3 scripts/sync_docs.py --check
 <li><a href="#joint/aperture/schedule/PLAN.md">Can we use just the first image to repair a missing target?</a> · <code>joint/aperture/schedule/PLAN.md</code></li>
 <li><a href="#joint/grip/ablation/PLAN.md">What changes when one pickup setting returns to its original value?</a> · <code>joint/grip/ablation/PLAN.md</code></li>
 </ul>
-<h2 id="cross-task-generalization">Cross-task generalization</h2>
+<h2 id="autonomous-controller-discovery">Autonomous controller discovery</h2>
+<ul>
+<li><a href="#discovery/README.md">Can DeepSeek discover a robot controller from scratch?</a> · <code>discovery/README.md</code></li>
+<li><a href="#discovery/START_RU.md">Как DeepSeek учится управлять роботом</a> · <code>discovery/START_RU.md</code></li>
+</ul>
+<h2 id="engineering-pilots">Engineering pilots</h2>
 <ul>
 <li><a href="#cross/PILOT.md">Can one controller reach all three tasks?</a> · <code>cross/PILOT.md</code></li>
 </ul>
@@ -669,6 +675,10 @@ python3 -I -S joint/check.py --route --aperture --pace --grip
 </template>
 <template data-page="PLAN.md" data-title="Assignment plan and progress" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
+<h2 id="current-priority--can-deepseek-discover-the-controller-itself">Current priority · Can DeepSeek discover the controller itself?</h2>
+<p>The <a href="#discovery/README.md">new experiment</a> starts from a task description, a calibrated robot interface and an empty program history. DeepSeek owns the algorithm, data collection inside the controller, hypotheses, variants and reuse of ideas. The infrastructure owns isolation, budgets, matched experiments, selection and independent checks. We will compare learning from the current task alone with access to programs discovered on other tasks.</p>
+<p>The <a href="#joint/grip/README.md">1,982 successes on 2,048 peg layouts</a> remain an <strong>engineering reference</strong>. Keep the controller, its parameter choices and the <a href="#cross/PILOT.md">later engineering pilots</a> out of the model's context. The original study below keeps its own protocol and results.</p>
+<h2 id="original-assignment-and-subsequent-experiments">Original assignment and subsequent experiments</h2>
 <p>Plan for the <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a>. <strong>Steps 1–11 are complete.</strong> The <a href="#experiments/MECHANISM.md#what-the-model-discovered">first autonomous peg insertions</a> came from three independent searches. <a href="experiments/results/discovery/insertions/index.html">Inspect their programs and replays</a>. The <a href="#study/README.md">registered study</a> is exploratory. <a href="#report/results/README.md">Step 10 results</a> are sealed under the <a href="#collection/README.md">amended collection procedure</a>. The <a href="report/final.pdf">final paper</a> and <a href="report/results/index.html">study explorer</a> report the matched comparisons. See the <a href="#PREFLIGHT.md">preflight review</a>, <a href="#study/DEVIATIONS.md">incident log</a> and <a href="#report/IMPROVEMENTS.md">earlier recommendations</a>.</p>
 <p><strong>Reading the project.</strong> Start with the <a href="#CODE_TOUR.md">code tour</a> to follow a controller through the evaluator. The <a href="#RESULTS.md">results index</a> separates the main study and the later peg experiments. Each experiment keeps its own protocol and assessment.</p>
 <p><strong>Pickup selection.</strong> The <a href="#joint/grip/README.md">follow-up search</a> found a grip 13 mm closer to the center for large pegs or long reaches. On 2,048 separate layouts it recovered 40 failures and lost nine successes for <strong>1,982 insertions</strong> against 1,951 for the timing winner. <a href="joint/grip/index.html#layouts">Inspect the learned cutoffs</a>, <a href="joint/grip/index.html#fields">compare the settings</a> or <a href="#joint/grip/REPRODUCTION.md">repeat the checks</a>. The next unresolved question is whether the existing camera and joint signals can identify a stalled push in time to intervene. Of the 66 remaining failures, 33 reached the opening without completing insertion.</p>
@@ -979,7 +989,11 @@ python3 -I -S joint/check.py --route --aperture --pace --grip
 <p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. Between attempts DeepSeek writes Python or proposes settings that a compiler turns into Python. During each attempt, the <a href="#PROJECT.md#worker-boundary">isolated program</a> controls a Panda arm from color, depth and joint measurements. The <a href="#search/README.md">search loop</a> ranks the programs and chooses which ones to revise.</p>
 <p>The <a href="#CODE_TOUR.md">code tour</a> follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. It also shows how the robot <a href="#CODE_TOUR.md#7-follow-a-correction-before-the-push">decides when to push</a>. You can inspect the examples without a GPU or API key. The <a href="#PROJECT.md#what-transferred-to-unseen-layouts">original study</a> tested whether a <a href="#search/REPAIR.md">clearance check</a> could help the agent decide when a placement failure calls for a different grasp.</p>
 <blockquote>
-<p><strong>Latest experiment · <a href="#joint/grip/README.md">When should the robot change its pickup?</a></strong></p>
+<p><strong>Current research · <a href="#discovery/README.md">Can DeepSeek discover a controller from scratch?</a></strong></p>
+<p>DeepSeek writes the entire control program. It can change the algorithm, define what to measure and propose experiments. We compare learning from its own trials with learning from additional tasks. The engineering controllers below stay out of the model's context.</p>
+</blockquote>
+<blockquote>
+<p><strong>Engineering reference · <a href="#joint/grip/README.md">When should the robot change its pickup?</a></strong></p>
 <p>The selected program completed <strong>1,982 of 2,048 insertions (96.8%)</strong> in ManiSkill 3. The previous timing winner completed <strong>1,951 (95.3%)</strong> on the same starts. The pickup rule recovered 40 misses and lost nine successes. The paired improvement was <strong>1.51 percentage points</strong> with a 95% interval of +0.88 to +2.20.</p>
 <p>The search learned to grip 13 mm closer to the center on large pegs or long reaches. It kept the original pickup on the other 1,689 layouts. The <a href="joint/grip/index.html#fields">four setting comparisons</a> point to the grip position as the main contributor. This stage used numerical search with no new model requests.</p>
 <p><a href="#CODE_TOUR.md#8-choose-where-to-grip">Follow the decision</a> · <a href="joint/grip/index.html?mode=double&amp;layout=163&amp;movie=2&amp;step=31#movies">Watch a gain</a> · <a href="joint/grip/index.html?mode=double&amp;layout=188#caseDetail">Inspect a regression</a> · <a href="joint/grip/grip.pdf">Read the paper</a> · <a href="#joint/grip/REPRODUCTION.md">Run the program or verify the study</a></p>
@@ -20643,9 +20657,83 @@ uv run --locked --offline python -m joint.grip.movies \
 <p>For each comparison count gains and losses of the complete program over the restored version and show the difference in native completion rates. Use the same 10,000 paired layout resamples as in the main pickup study. The denominator for the overall comparison includes eligible starts where that setting already had its original value. Report how many starts actually change the requested setting. Compare trajectories on the unchanged subset to check reproducibility. A branch without cases has no estimate.</p>
 <p>These four comparisons and their branch breakdowns are exploratory. Intervals have no adjustment for multiple tests. A small or zero effect can reflect clipping, interactions or limited coverage. The results apply to the observed settings on the activated layouts and cannot rank the importance of these quantities in general.</p>
 </template>
-<template data-page="cross/PILOT.md" data-title="" data-section="Cross-task generalization">
+<template data-page="discovery/README.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="can-deepseek-discover-a-robot-controller-from-scratch">Can DeepSeek discover a robot controller from scratch?</h1>
+<p><a href="#discovery/START_RU.md">Коротко по-русски</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment</a> · <a href="#joint/grip/README.md">Engineering reference</a></p>
+<p><strong>Research question.</strong> When DeepSeek writes an entire robot program, does seeing other tasks' experiments help it solve more new layouts than learning from its own task alone?</p>
+<p>The previous <strong>96.8%</strong> result came from 1,982 insertions on 2,048 new peg layouts. People chose the motion family, perception tools and places to intervene. Search found effective settings. That program stays available for engineering comparisons. Neither its code nor its settings seed this experiment. We also stopped the hand-designed <a href="#cross/PILOT.md">multi-task controller project</a> before registration.</p>
+<h2 id="what-changes">What changes</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Who makes it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot observations, calibrated coordinate system, public perception tools, task description and action limits</td>
+<td>Infrastructure</td>
+</tr>
+<tr>
+<td>Python functions, state, transitions, perception calls, movement and responses to failure</td>
+<td>DeepSeek</td>
+</tr>
+<tr>
+<td>Hypothesis, prediction, measurements to collect and alternative implementations to compare</td>
+<td>DeepSeek</td>
+</tr>
+<tr>
+<td>Common initial states, isolated execution, native success, budget accounting and keeping evidence</td>
+<td>Infrastructure</td>
+</tr>
+<tr>
+<td>Interpretation of earlier attempts, whether to reuse another task's idea and how to implement it</td>
+<td>DeepSeek</td>
+</tr>
+<tr>
+<td>Selection on validation layouts, assessment on sealed layouts, reporting all comparisons</td>
+<td>Infrastructure</td>
+</tr>
+</tbody>
+</table>
+<p>The robot receives the usual low-level primitives, RGB-D estimates and joint measurements. The task-specific estimators are existing human engineering. This experiment asks about autonomous <strong>control</strong> discovery given that interface. A credible demonstration of learning perception from raw images would need another design.</p>
+<h2 id="one-experiment-inside-the-loop">One experiment inside the loop</h2>
+<ol>
+<li>DeepSeek returns a complete Python policy with <code>act(obs)</code> as its entry point. Helpers, persistent state and control flow are up to the model.</li>
+<li>The model can write three related alternatives inside the source. It chooses the code, parameter names, values and sensor quantities to record.</li>
+<li>Isolated workers run each program on the same training layouts. The simulator scores task completion. Separate diagnostic workers reconstruct the model's measurements from public observations. Their outputs have no path to the robot or its score.</li>
+<li>DeepSeek receives selected source code, observations, outcomes and matched comparisons. It can replace any part of the controller. Every returned program and rejected attempt goes into the journal.</li>
+<li>The process repeats within a fixed budget. Evaluation and selection use separate layouts. Model weights stay fixed.</li>
+</ol>
+<h2 id="pilot-scope">Pilot scope</h2>
+<p>The pilot covers peg insertion, procedural kits, Three Piece Assembly D2 and ToolHang. Each task gets five initial requests. Two branches then receive five more requests each. One can draw on the other tasks' initial experiments. The other sees its own history only. This consumes at most <strong>60 live requests</strong>. One fork per task can establish feasibility and expose failures. Replication across independent model searches will be needed to estimate the general effect of transfer.</p>
+<p>We judge success by the original simulator checks. A plausible explanation, a different program, a successful intermediate motion and an entire completed task are distinct observations. We'll report them separately.</p>
+</template>
+<template data-page="discovery/START_RU.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="как-deepseek-учится-управлять-роботом">Как DeepSeek учится управлять роботом</h1>
+<p><a href="#discovery/README.md">Описание эксперимента</a> · <a href="test_task_evolve%20%283%29.pdf">Исходное задание</a> · <a href="#joint/grip/README.md">Инженерный ориентир</a></p>
+<p><strong>Мы проверяем, сможет ли модель сама придумать работающий алгоритм.</strong> Результат 96,8% сохраняется как ориентир для вставки штифта. Там люди заранее определили структуру движений и пространство поиска. Переносить этот контроллер, его параметры или конкретные советы из экспериментов в подсказку DeepSeek мы не будем.</p>
+<h2 id="что-происходит-за-один-цикл">Что происходит за один цикл</h2>
+<ol>
+<li>Модель получает описание задачи, сведения о роботе и перечень доступных датчиков и функций.</li>
+<li>DeepSeek формулирует гипотезу, пишет программу на Python и выбирает, что измерить. В программе обязательна только функция <code>act(obs)</code>, которая выдаёт следующую команду.</li>
+<li>Модель может предложить до трёх вариантов своей идеи. Симулятор проверяет их на одних и тех же начальных условиях. Так проще увидеть, какое изменение помогло и какой ценой.</li>
+<li>Система записывает победы, неудачи, ошибки и показания датчиков. Внутренние координаты объектов из симулятора остаются у проверяющего.</li>
+<li>DeepSeek читает результаты и исходный код. Она решает, какую идею развить, заменить или перенести. Новая версия снова проходит проверку.</li>
+<li>После окончания поиска система выбирает программу на отдельных сценах и проверяет её на ещё одной группе сцен. Результаты этой проверки в цикл не возвращаются.</li>
+</ol>
+<p>Модель может сама решить, сколько раз смотреть камерой, как удерживать предмет, когда нужно попробовать ещё раз, добавить ли этап движения и какие величины менять. Эти решения мы ищем в её коде и сверяем с фактическим поведением. Описание идеи само по себе её эффективность не доказывает.</p>
+<h2 id="что-остаётся-нашей-работой">Что остаётся нашей работой</h2>
+<p>Мы задаём задачи, калибровку, безопасную среду исполнения, вычислительные бюджеты и правила сравнения. В наборе инструментов уже есть написанные людьми функции для измерения геометрии по RGB-D. Мы проверяем самостоятельность в разработке управления при наличии этих инструментов. Параметры самой нейросети не обновляются. Опыт хранится в программах и протоколах испытаний.</p>
+<h2 id="как-проверяем-перенос-опыта">Как проверяем перенос опыта</h2>
+<p>Для четырёх сложных задач выделено по пять запросов на общее начало. Дальше у каждой задачи появляются две независимые ветки по пять запросов. Первая видит только свои эксперименты. Вторая дополнительно получает опыт начальных попыток на трёх остальных задачах. Общий предел составляет 60 запросов. Перенос проверяем сравнением завершённых задач на одинаковых новых сценах.</p>
+<p>Один такой запуск покажет, работает ли сам цикл. Чтобы судить об устойчивости эффекта, понадобятся независимые повторы поиска.</p>
+</template>
+<template data-page="cross/PILOT.md" data-title="" data-section="Engineering pilots">
 <h1 id="can-one-controller-reach-all-three-tasks">Can one controller reach all three tasks?</h1>
-<p>The previous <a href="#joint/grip/README.md">peg experiment</a> held the task fixed. Here the robot gets a different job. It must fill a recess in a board, mount a frame and hang a wrench, or put two wooden parts into a ring. This page documents the engineering and simulator checks that preceded the comparison. The starting program is a human contribution.</p>
+<p><strong>Engineering pilot only.</strong> We stopped the proposed parameter comparison before registration. The development rehearsal used 36 additional attempts on familiar starts. No candidate from here enters the <a href="#discovery/README.md">autonomous discovery experiment</a>.</p>
+<p>The previous <a href="#joint/grip/README.md">peg experiment</a> held the task fixed. Here the robot gets a different job. It must fill a recess in a board, mount a frame and hang a wrench, or put two wooden parts into a ring. This page documents development checks on a human-designed starting program.</p>
 <h2 id="what-the-tasks-share">What the tasks share</h2>
 <p>Every object uses the same <a href="../cross/motion.py">motion function</a>. Measure an object, choose a pair of faces, approach, pinch, lift, carry, align, insert, release and withdraw. If another part is required, use the expected or remeasured assembly as the next target. One program can combine different choices for the first and second objects.</p>
 <p>We supplied the <a href="../cross/geometry.py">geometry</a>, the object order, allowed contact surfaces, mating relations, search ranges, action schedule and camera fitters. The <a href="../cross/program.py">compiler</a> emits standalone Python for a fresh isolated worker. The program can see joint measurements and the calibrated RGB-D views. Grasp contacts and object coordinates from the simulator stay with the evaluator. The <a href="../cross/signals.py">observer</a> repeats the public calculation and checks that every command agrees with the isolated program. Finger separation is evidence for a grasp. It can be wrong.</p>
@@ -20710,7 +20798,7 @@ uv run --locked --offline python -m pytest -q -o addopts= tests/test_cross_motio
 </code></pre>
 <h2 id="what-influenced-the-design">What influenced the design</h2>
 <p>We inspected camera frames on development seeds 0, 1 and 17, measured arm response and replayed variants of the shared program. In <a href="../cross/pilots.csv">41 development attempts</a> the task code and settings were still changing. The kit tests succeeded on two of eight starts. The D2 tests succeeded on two of three. All 30 ToolHang attempts used the <strong>same</strong> start, seed 17. Twenty-four seated the frame at some point, 14 lifted the wrench and none hung it. The two counts can overlap.</p>
-<p>A missed second pickup can follow an earlier error. In one ToolHang trajectory the elbow hit a joint limit during withdrawal from a seated frame. Shorter withdrawal and a different return pose let the robot reach the wrench. The search space therefore includes edits to the transition between operations. It also offers alternative grip faces, orientation and release settings. These choices were informed by the pilots.</p>
+<p>A missed second pickup can follow an earlier error. In one ToolHang trajectory the elbow hit a joint limit during withdrawal from a seated frame. Shorter withdrawal and a different return pose let the robot reach the wrench. This observation influenced our proposed edits to the transition between operations. We set these ideas aside when switching to autonomous discovery.</p>
 <p>The pilot table preserves the session labels, provisional settings, commands, elapsed seconds rounded to hundredths and private event summaries. Those runs used 27,250 commands and about 568 summed episode seconds. Early versions used 720 commands on the long tasks. The pilot counts omit engineering probes and software tests. These exploratory logs cannot reproduce each old development build. They supply no evidence of improvement by the optimizer. None of the development seeds enter the new experiment.</p>
 </template>
 <template data-page="references/README.md" data-title="" data-section="Literature">

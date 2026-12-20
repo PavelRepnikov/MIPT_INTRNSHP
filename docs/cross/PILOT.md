@@ -1,6 +1,8 @@
 # Can one controller reach all three tasks?
 
-The previous [peg experiment](../joint/grip/README.md) held the task fixed. Here the robot gets a different job. It must fill a recess in a board, mount a frame and hang a wrench, or put two wooden parts into a ring. This page documents the engineering and simulator checks that preceded the comparison. The starting program is a human contribution.
+**Engineering pilot only.** We stopped the proposed parameter comparison before registration. The development rehearsal used 36 additional attempts on familiar starts. No candidate from here enters the [autonomous discovery experiment](../discovery/README.md).
+
+The previous [peg experiment](../joint/grip/README.md) held the task fixed. Here the robot gets a different job. It must fill a recess in a board, mount a frame and hang a wrench, or put two wooden parts into a ring. This page documents development checks on a human-designed starting program.
 
 ## What the tasks share
 
@@ -42,6 +44,6 @@ uv run --locked --offline python -m pytest -q -o addopts= tests/test_cross_motio
 
 We inspected camera frames on development seeds 0, 1 and 17, measured arm response and replayed variants of the shared program. In [41 development attempts](../../cross/pilots.csv) the task code and settings were still changing. The kit tests succeeded on two of eight starts. The D2 tests succeeded on two of three. All 30 ToolHang attempts used the **same** start, seed 17. Twenty-four seated the frame at some point, 14 lifted the wrench and none hung it. The two counts can overlap.
 
-A missed second pickup can follow an earlier error. In one ToolHang trajectory the elbow hit a joint limit during withdrawal from a seated frame. Shorter withdrawal and a different return pose let the robot reach the wrench. The search space therefore includes edits to the transition between operations. It also offers alternative grip faces, orientation and release settings. These choices were informed by the pilots.
+A missed second pickup can follow an earlier error. In one ToolHang trajectory the elbow hit a joint limit during withdrawal from a seated frame. Shorter withdrawal and a different return pose let the robot reach the wrench. This observation influenced our proposed edits to the transition between operations. We set these ideas aside when switching to autonomous discovery.
 
 The pilot table preserves the session labels, provisional settings, commands, elapsed seconds rounded to hundredths and private event summaries. Those runs used 27,250 commands and about 568 summed episode seconds. Early versions used 720 commands on the long tasks. The pilot counts omit engineering probes and software tests. These exploratory logs cannot reproduce each old development build. They supply no evidence of improvement by the optimizer. None of the development seeds enter the new experiment.
