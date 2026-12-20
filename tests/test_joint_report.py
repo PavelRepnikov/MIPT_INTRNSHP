@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from joint import diagnose, movies, summary, view
+from joint import diagnose, finalists, movies, summary, view
 from joint.policy import START
 from joint.route import publish
 
@@ -76,6 +76,64 @@ def test_select_examples_in_panel_order_with_both_signs():
     groups = {"groups": [{"seed": 7}]}
     examples = {tag: i for tag, _, i, _, _ in movies.examples(groups, data)}
     assert examples == {"gain": 0, "loss": 1, "agree": 2, "miss": 3, "together": 1, "staged": 0}
+
+
+def test_group_replay_examples_include_strongest_reversal_and_break_ties_by_group():
+    plan = {"groups": [{"seed": i} for i in range(5)]}
+    outcomes = [
+        ("-W--", "-W-W"),
+        ("WW--", "W---"),
+        ("-W--", "WWWW"),
+        ("-W--", "WWWW"),
+        ("----", "----"),
+    ]
+    results = {
+        f"{i}/{name}": {"outcomes": seq}
+        for i, pair in enumerate(outcomes)
+        for name, seq in zip(("staged", "joint"), pair, strict=True)
+    }
+    examples = movies.group_examples(plan, {"groups": results})
+    assert [(tag, j, b) for tag, _, j, _, b in examples] == [
+        ("group-3", 0, "2/joint"),
+        ("group-4", 0, "3/joint"),
+        ("group-2", 1, "1/joint"),
+    ]
+
+
+def test_reported_grasp_is_the_clipped_camera_target():
+    settings = {"rear_pct": 35, "floor_mm": 50}
+    assert finalists.grasp(None, settings) is None
+    assert finalists.grasp(120, settings) == 50
+    assert finalists.grasp(85, {**settings, "floor_mm": 74}) == 68
+    assert finalists.grasp(110, {**settings, "floor_mm": 0}) == 38.5
+
+
+def test_group_contact_counts_are_conditioned_on_failure_and_on_joint_gains():
+    records = [
+        {
+            "group": 6,
+            "method": "staged",
+            "layout": j + 1,
+            "slot": 4,
+            "grasp_target_mm": 10 + j,
+            "category": kind,
+            "lifted": 45,
+            "entered": None if kind == "no_entry" else 85,
+            "camera_last5": int(j != 0),
+            "peg_last5": int(j in (0, 3)),
+            "eligible_after": None,
+            "joint_won": j < 2,
+        }
+        for j, kind in enumerate(("short", "no_entry", "short", "success"))
+    ]
+    (result,) = finalists.summarize(records)
+    assert result["median_grasp_target_mm"] == 11.5
+    assert (result["lifted"], result["entered"], result["wins"], result["short"]) == (4, 3, 1, 2)
+    assert result["camera_last5_misses"] == 2 and result["peg_last5_misses"] == 1
+    assert result["joint_gains"] == 2 and result["joint_losses"] == 1
+    assert result["joint_gains_after_entry"] == 1 and result["joint_gains_peg_last5"] == 1
+    with pytest.raises(ValueError, match="layout order"):
+        finalists.summarize(records[::-1])
 
 
 def test_histories_retain_all_positions_and_ties():

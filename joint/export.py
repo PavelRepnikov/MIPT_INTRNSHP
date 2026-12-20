@@ -10,7 +10,7 @@ from report.diagnostics import _csv
 from search import logs
 
 from . import design as d
-from . import diagnose, ideas, policy, runner, summary
+from . import diagnose, finalists, ideas, policy, runner, summary
 from .policy import Recipe, require
 
 OUT = d.HERE / "results"
@@ -49,9 +49,17 @@ def transcript(root, stages):
     return items
 
 
-def write(folder, plan, stages, items, mechanics):
+def write(folder, plan, stages, items, mechanics, attempts):
     tables, methods = summary.tables(plan, stages)
     tables["mechanics"] = mechanics
+    tables["group_trials"] = attempts
+    groups = tables["group_mechanics"] = finalists.summarize(attempts)
+    for r, decision in zip(groups, tables["finalists"], strict=True):
+        require(
+            all(r[k] == decision[k] for k in ("group", "method", "slot", "wins"))
+            and r["layouts"] == decision["starts"],
+            "same validation winners",
+        )
     recipe = stages["refine"]["data"]["choice"]["recipe"]
     source = policy.controller(Recipe(**recipe))
     result = stages["assessment"]["data"]
@@ -67,6 +75,7 @@ def write(folder, plan, stages, items, mechanics):
         "study": d.ID,
         "receipts": {name: logs.digest(r) for name, r in stages.items()},
         "methods": methods,
+        "group_mechanics": groups,
         "choice": stages["refine"]["data"]["choice"],
         "diagnostics": diagnose.summarize(mechanics, recipe),
         "interaction": result["contrasts"]["grasp_by_refit"],
@@ -82,7 +91,12 @@ def build(root, folder, history=True):
     plan, stages = summary.load()
     policies = stages["assessment"]["data"]["policies"]
     mechanics = list(diagnose.diagnose(root, plan["assessment"], policies))
-    return write(folder, plan, stages, transcript(root, stages), mechanics)
+    attempts = list(
+        finalists.attempts(
+            root, plan, stages["search"]["data"]["groups"], stages["assessment"]["data"]
+        )
+    )
+    return write(folder, plan, stages, transcript(root, stages), mechanics, attempts)
 
 
 def main():

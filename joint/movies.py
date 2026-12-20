@@ -63,6 +63,26 @@ def examples(plan, final):
                 break
 
 
+def group_examples(plan, final):
+    """Post hoc illustrations of the two largest gains and the largest reversal."""
+    outcomes = final["groups"]
+    groups = []
+    for i, g in enumerate(plan["groups"], 1):
+        left, right = (f"{g['seed']}/{m}" for m in ("staged", "joint"))
+        changes = [
+            int(b == "W") - int(a == "W")
+            for a, b in zip(outcomes[left]["outcomes"], outcomes[right]["outcomes"], strict=True)
+        ]
+        groups.append((sum(changes), i, changes, left, right))
+    for direction, limit in ((1, 2), (-1, 1)):
+        candidates = [r for r in groups if direction * r[0] > 0]
+        for delta, i, changes, left, right in sorted(candidates, key=lambda x: -direction * x[0])[
+            :limit
+        ]:
+            title = f"Group {i} · joint search {delta:+d} on balance"
+            yield f"group-{i}", title, changes.index(direction), left, right
+
+
 def repairs(plan, final, patched):
     """Keep opening examples distinct from the original motion comparisons."""
     eligible = set(patched["eligible"])
@@ -124,6 +144,7 @@ def clip(folder, env, position, name, result):
         "eligible_after": result["end"],
         "gap_mm": [round(gap_mm(x, result["radius"]), 3) for x in result["tip"]],
         "camera_n": [round(float(x[0]), 2) for x in result["contact"]],
+        "peg_n": [round(float(x[1]), 2) for x in result["contact"]],
     }
 
 
@@ -140,7 +161,11 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT):
     }
     clips = {}
     cases = []
-    selected = [*examples(plan, final), *repairs(plan, final, extra["data"])]
+    selected = [
+        *examples(plan, final),
+        *group_examples(plan, final),
+        *repairs(plan, final, extra["data"]),
+    ]
     for tag, title, i, left, right in selected:
         seed = plan["assessment"][i]
         trials = []

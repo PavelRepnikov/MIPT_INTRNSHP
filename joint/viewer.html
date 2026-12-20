@@ -92,7 +92,9 @@ video {width:100%;height:auto;aspect-ratio:3/2;display:block;background:#0b2028;
 #scrub {width:100%;margin:0;accent-color:#7fe6c3;display:block;cursor:pointer;height:26px}
 .graph {width:100%;height:84px;display:block;cursor:crosshair}
 #replays .toolbar {gap:8px;margin:12px 0 16px}
-#replays button,#replays #rate {min-height:37px;padding:7px 11px;font-size:.86rem}
+#replays button,#replays #rate,#metric {min-height:37px;padding:7px 11px;font-size:.86rem}
+#groupResults {border-top:1px solid var(--rule);margin-top:22px;padding-top:16px}
+#groupResults p {margin:10px 0}
 #clock {margin-left:auto;font-size:.88rem}
 #caseNote {max-width:none;margin-block:12px 6px}
 #replays .legend {font-size:.8rem;color:#c3d6da;gap:8px 18px}
@@ -216,6 +218,8 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
   #combo {width:100%}
   table {font-size:.81rem}
   th,td {padding:9px 6px}
+  #groupResults th,#groupResults td {padding-inline:3px}
+  #groupResults th {font-size:.74rem;white-space:normal;vertical-align:bottom}
   h3.title {font-size:1.18rem}
 }
 @media (max-width:360px) {
@@ -279,7 +283,12 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     </figure>
   </div>
   <div class="legend"><span><i class="swatch left"></i>Left</span><span><i class="swatch right"></i>Right</span>
-    <span>Distance to insertion in mm</span><a id="open0" href="#">Left clip ↗</a><a id="open1" href="#">Right clip ↗</a>
+    <select id="metric" aria-label="Measurement to plot">
+      <option value="gap_mm">Distance to insertion</option>
+      <option value="peg_n">Peg contact force</option>
+      <option value="camera_n">Camera contact force</option>
+    </select>
+    <span id="scaleLabel" class="num"></span><a id="open0" href="#">Left clip ↗</a><a id="open1" href="#">Right clip ↗</a>
   </div>
   <svg class="graph" id="trace" role="img" aria-label="Remaining distance after each command"></svg>
   <input id="scrub" type="range" min="0" max="100" value="0" step="1" aria-label="Command in both replays">
@@ -287,11 +296,12 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     <button id="play">Play both</button>
     <button id="back" aria-label="Previous command">−1</button><button id="next" aria-label="Next command">+1</button>
     <button id="change">First change</button>
+    <button id="entry">First entry</button>
     <select id="rate" aria-label="Playback speed"><option value="0.25">¼ speed</option><option value="0.5" selected>½ speed</option><option value="1">Full speed</option></select>
     <output id="clock" for="scrub"></output>
   </div>
   <p id="warning" role="status" hidden></p>
-  <p class="small">The upper inset shows the base camera and the lower one shows the wrist. The trace uses simulator measurements collected for analysis. Zero means the tip passed the insertion test. Each example is the first matching case in panel order.</p>
+  <p class="small">The upper inset shows the base camera and the lower one shows the wrist. Distance reaches zero at insertion. Forces measure contact with the fixture, in newtons. Only the evaluator can read these measurements. The dashed vertical line marks the first different command. Examples use the first matching layout in each comparison.</p>
 </section>
 <section id="search">
   <div class="eyebrow">02 &nbsp; Matched budgets</div>
@@ -323,6 +333,16 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     <p id="slotNote" aria-live="polite"></p>
     <div id="hypothesis"></div>
     <div class="settings" id="chosenSettings"></div>
+    <div id="groupResults">
+      <h3 id="groupResultTitle"></h3>
+      <div class="tableWrap"><table>
+        <thead><tr><th>Winner</th><th>Joint</th><th>One stage</th><th>Numerical</th></tr></thead>
+        <tbody id="groupResultsTable"></tbody>
+      </table></div>
+      <p class="small">All three winners tried the same 128 layouts. Short counts attempts where the tip entered the opening but the robot failed to complete the insertion. Contact counts misses with peg force against the fixture above 1 N throughout the last five commands.</p>
+      <p id="groupSummary"></p>
+      <a id="groupClip" href="#replays">See the paired attempts ↑</a>
+    </div>
   </article>
   <p id="context">The search inherited a camera estimator, a controller structure, a recovery move and parameter bounds. DeepSeek supplied strategies as numbers within those bounds. A numerical optimizer tested variations. The simulator chose which programs advanced.</p>
 </section>
@@ -471,6 +491,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       <h3>Download the tables</h3>
       <ul>
         <li><a href="results/search.csv">Complete search histories</a> · <a href="results/finalists.csv">Selected programs</a></li>
+        <li><a href="results/group_mechanics.csv">Stages reached by group</a> · <a href="results/group_trials.csv">All 3,840 attempts</a></li>
         <li><a href="results/refinement.csv">Extra refinement</a> · <a href="results/policies.csv">Controller scores</a></li>
         <li><a href="results/outcomes.csv">Layout pairs</a> · <a href="results/comparisons.csv">Paired differences</a></li>
         <li><a href="results/mechanics.csv">Failure diagnostics</a> · <a href="results/cost.csv">Costs</a></li>
@@ -522,16 +543,23 @@ set("verdict",headline+` The 95% interval spans ${interval(row0)} percentage poi
 const films=D.movies, players=[$("movie0"),$("movie1")];
 let scene,videoData,last,frame=0,playing=false,anim=0,due=0;
 films.pairs.forEach(p=>choose("casePick",p.tag,p.title));
+const quantities=["gap_mm","peg_n","camera_n"];
+const savedMetric=params.get("measure");
+if(quantities.includes(savedMetric))$("metric").value=savedMetric;
+$("metric").onchange=()=>{remember({measure:$("metric").value});chart()};
 function chart(){
   const w=Math.max($("trace").clientWidth,260),h=84;
-  const max=Math.max(1,...videoData.flatMap(v=>v.gap_mm));
+  const field=$("metric").value;
+  const max=Math.max(1,Math.ceil(Math.max(...videoData.flatMap(v=>v[field]))));
+  set("scaleLabel",`0 to ${max} ${field==="gap_mm"?"mm":"N"}`);
+  $("trace").setAttribute("aria-label",$("metric").selectedOptions[0].textContent+" after each command");
   const gx=t=>8+(w-16)*t/last;
   const gy=y=>5+(h-12)*(1-y/max);
   const stroke=(x1,y1,x2,y2,c,d="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-dasharray="${d}"/>`;
   let markup=[0,.5,1].map(f=>stroke(8,gy(f*max),w-8,gy(f*max),"#42616a")).join("");
   if(scene.first_change)markup+=stroke(gx(scene.first_change),0,gx(scene.first_change),h,"#9dabad","3 4");
   videoData.forEach((v,i)=>{
-    const points=v.gap_mm.map((x,t)=>gx(t+1)+","+gy(x)).join(" ");
+    const points=v[field].map((x,t)=>gx(t+1)+","+gy(x)).join(" ");
     markup+=`<polyline fill="none" stroke="${i?"#84e4ce":"#f7b467"}" stroke-width="2.4" points="${points}" stroke-dasharray="${i?"6 3":"none"}"/>`;
   });
   $("trace").setAttribute("viewBox",`0 0 ${w} ${h}`);
@@ -547,10 +575,11 @@ function draw(t){
   cursor.setAttribute("x1",x); cursor.setAttribute("x2",x);
   videoData.forEach((v,i)=>{
     const n=Math.min(v.steps,t);
-    const gap=n? v.gap_mm[n-1].toFixed(1)+" mm left" : "Reset";
+    const field=$("metric").value;
+    const reading=n?(field==="gap_mm"?v.gap_mm[n-1].toFixed(1)+" mm left":v[field][n-1].toFixed(2)+" N"):"Reset";
     const status=n===v.steps ? "End" : v.milestones.entered<=n ? "Entered" :
       v.milestones.lifted<=n ? "Lifted" : v.milestones.grasped<=n ? "Grasped" : "Pickup";
-    set("reading"+i,gap+" · "+status);
+    set("reading"+i,reading+" · "+status);
   });
   $("back").disabled=t===0; $("next").disabled=t===last;
 }
@@ -603,6 +632,9 @@ function selectExample(tag,t=0,update=true){
   const difference=scene.first_change?`The first different command was ${scene.first_change}.`:"All executed commands matched.";
   set("caseNote",`Layout ${scene.layout} · Seed ${scene.seed}. ${difference} Each step takes ${1000/scene.fps} ms.`);
   $("change").disabled=scene.first_change===null;
+  const entry=Math.min(...videoData.map(v=>v.milestones.entered??Infinity));
+  $("entry").disabled=!Number.isFinite(entry);
+  $("entry").onclick=()=>seek(entry);
   videoData.forEach((v,i)=>{
     const player=players[i];
     set("name"+i,v.label);
@@ -719,7 +751,29 @@ function showTrial(slot,update=true){
   $("hypothesis").hidden=!founder;
   set("hypothesis",founder?(founder.idea?`Original DeepSeek hypothesis · “${founder.idea}”`:"An unavailable proposal used the registered numerical replacement."):"");
   settings("chosenSettings",r.recipe,r.parent===null?D.start:a.screen[r.parent].recipe);
+  showWinners(i+1,m);
   if(update)remember({group:i+1,method:m,slot:k});
+}
+function showWinners(group,m){
+  set("groupResultTitle",`Group ${group} · how far the three winners got`);
+  $("groupResultsTable").replaceChildren();
+  const rows=["joint","staged","blind"].map(key=>D.report.group_mechanics.find(r=>r.group===group&&r.method===key));
+  const chosen=rows.findIndex(r=>r.method===m)+1;
+  for(const [key,label] of [["lifted","Lifted"],["entered","Entered"],["wins","Inserted"],["short","Short"],["peg_last5_misses","Contact"]]){
+    tr("groupResultsTable",[label,...rows.map(r=>r[key])]);
+    $("groupResultsTable").lastElementChild.cells[chosen].classList.add("owner");
+  }
+  const other=rows.find(r=>r.method===(m==="blind"?"blind":"staged"));
+  const note=other.joint_gains?` On ${other.joint_gains_after_entry} of the gains, the other program reached the opening before it failed.`:"";
+  set("groupSummary",`Against ${D.methodNames[other.method].toLowerCase()}, joint search gained ${other.joint_gains} insertions and lost ${other.joint_losses}.${note}`);
+  const pair=films.pairs.find(p=>p.tag==="group-"+group);
+  const link=$("groupClip");
+  link.hidden=!pair||m==="blind";
+  if(pair)link.onclick=()=>{
+    $("metric").value="peg_n";
+    const t=Math.min(...pair.files.map(f=>films.videos[f].milestones.entered??Infinity));
+    selectExample(pair.tag,Number.isFinite(t)?t:0);remember({measure:"peg_n"});
+  };
 }
 $("groupPick").value=String(Math.max(0,Math.min(9,parseInt(params.get("group"))-1||0)));
 $("methodPick").value=searchMethods.includes(params.get("method"))?params.get("method"):"joint";
