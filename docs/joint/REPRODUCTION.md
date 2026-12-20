@@ -143,7 +143,7 @@ uv run --locked --offline python -m joint.aperture.publish \
     --root "$work/repair" --primary "$work/main" --verify
 uv run --locked --offline python -m joint.pace.publish --root "$work/timing" --verify
 uv run --locked --offline python -m joint.movies --root "$work/main" \
-    --aperture-root "$work/repair" --verify
+    --aperture-root "$work/repair" --pace-root "$work/timing" --verify
 uv run --locked --offline python -m joint.view --verify
 ```
 
@@ -154,7 +154,7 @@ uv run --locked --offline python -m joint.aperture.trace --root "$work/repair" -
 uv run --locked --offline python -m joint.pace.probe --development --root "$work/selector" --verify
 uv run --locked --offline python -m joint.pace.probe --root "$work/timing" --verify
 uv run --locked --offline python -m joint.movies --root "$work/main" \
-    --aperture-root "$work/repair" --out "$work/new-videos"
+    --aperture-root "$work/repair" --pace-root "$work/timing" --out "$work/new-videos"
 ```
 
 The paper uses Tectonic and the ICML 2025 archive pinned by [the project report builder](../../report/build.py). With a populated Tectonic cache and a local style archive, compare every generated PDF and PNG byte with the release.

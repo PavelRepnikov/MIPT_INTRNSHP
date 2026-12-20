@@ -181,6 +181,18 @@ th:last-child,td:last-child {padding-right:2px}
 #rayFrames {margin-top:12px}
 #rayEvidence .line {gap:8px}
 #rayEvidence .line a {font-size:.92em}
+#timing td:first-child {white-space:normal}
+#timing .toolbar {gap:8px;margin-block:14px}
+#timing .row a {font-size:.92rem}
+#paceInspect .line {gap:7px}
+#paceInspect .line a {font-size:.9em}
+#paceInput {width:6.25em}
+#paceDiagram {display:block;width:100%;max-width:342px;margin:12px auto 8px}
+#paceRule {margin:12px 0}
+#pacePlotNote {margin-bottom:10px}
+#paceInspect .small {line-height:1.55}
+#paceInspect button {padding:8px 10px}
+#paceLinks {margin-top:24px;max-width:none}
 #extraCost {margin-top:16px}
 #files .split {gap:15px 40px}
 footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
@@ -222,6 +234,11 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
   #groupResults th {font-size:.74rem;white-space:normal;vertical-align:bottom}
   h3.title {font-size:1.18rem}
 }
+@media (max-width:400px) {
+  #paceInspect .toolbar {align-items:stretch}
+  #paceInspect label {flex-basis:100%}
+  #paceInspect button {flex:1 1 0;padding-inline:5px}
+}
 @media (max-width:360px) {
   .players {grid-template-columns:1fr}
   .players h3 {min-height:0;display:flex}
@@ -244,7 +261,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
   </a>
   <nav aria-label="On this page">
     <a href="#replays">Replays</a><a href="#search">Search</a><a href="#layouts">Test layouts</a>
-    <a href="#routing">Camera choice</a><a href="#opening">Hidden openings</a><a href="#files">Evidence</a><a href="joint.pdf">Paper ↗</a>
+    <a href="#routing">Camera choice</a><a href="#opening">Hidden openings</a><a href="#timing">Timing</a><a href="#files">Evidence</a><a href="joint.pdf">Paper ↗</a>
   </nav>
 </header>
 <main>
@@ -255,6 +272,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     <h1>Before the push</h1>
     <p class="lead">A robot arm has 100 commands to slide a peg into a hole with 3&nbsp;mm of clearance per side. Can it learn where to grip, how to approach and when to look again?</p>
     <p id="verdict"></p>
+    <p class="small"><a href="#timing" id="paceIntro"></a></p>
     <div class="row"><a class="button cta" href="#replays">Watch two attempts ↓</a><a href="#search">Compare searches</a></div>
   </div>
   <div class="scoreboard" aria-label="Test scores">
@@ -468,8 +486,48 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     </figure>
   </div>
 </section>
+<section id="timing">
+  <div class="eyebrow">06 &nbsp; Independent follow-up · 1,024 new layouts</div>
+  <h2>Is the arm ready to push?</h2>
+  <p class="lead">Command 82 used to start the push. The robot can now use its estimate of the peg’s position to decide whether to spend a few more commands lining up.</p>
+  <div class="split">
+    <article>
+      <h3 class="title">Same pickup, different timing</h3>
+      <p id="paceFinding"></p>
+      <div class="tableWrap"><table>
+        <thead><tr><th>Controller</th><th>Wins</th><th>Rate</th></tr></thead>
+        <tbody id="paceRows"></tbody>
+      </table></div>
+      <p id="paceFixed" class="small"></p>
+      <p id="paceRule"></p>
+      <p class="small" id="paceAdjustments"></p>
+      <p class="small" id="paceDetails"></p>
+      <p id="paceDecision"></p>
+      <div class="row"><a href="pace/results/preferred.py.txt" download="validation-winner.py">Validation winner ↓</a>
+      <a href="pace/results/learned.py.txt" download="learned-timing.py">Learned timing ↓</a></div>
+    </article>
+    <article class="frame" id="paceInspect">
+      <div class="line"><h3>Before command 82</h3><a href="#replays" id="paceLink">Watch this pair ↑</a></div>
+      <div class="toolbar">
+        <label for="paceInput" class="tag">Timing layout</label>
+        <input type="number" id="paceInput" min="1" max="1024" step="1">
+        <button id="paceBack" aria-label="Previous timing layout">←</button>
+        <button id="paceNext" aria-label="Next timing layout">→</button>
+      </div>
+      <div class="toolbar"><button id="paceWin">First gain</button><button id="paceLoss">First loss</button><button id="paceMiss">Both miss</button></div>
+      <svg id="paceDiagram" role="img" aria-label="Estimated tip and threshold relative to the intended insertion axis" viewBox="0 0 310 242"></svg>
+      <p id="pacePlotNote" class="small">The dot is the estimated tip seen along the push direction. The cross marks the desired axis. Outside the dashed square the learned rule takes over. The scale adjusts to the layout.</p>
+      <div aria-live="polite">
+        <h3 id="paceOut"></h3>
+        <p id="paceReason" class="small"></p>
+        <p id="paceChange" class="small"></p>
+      </div>
+    </article>
+  </div>
+  <p class="small" id="paceLinks"><a href="pace/README.md">Findings</a> · <a href="pace/PLAN.md">Plan</a> · <a href="pace/results/trials.csv">Search</a> · <a href="pace/results/test.csv">Layout pairs</a> · <a href="pace/results/alignment.csv">Alignment groups</a> · <a href="pace/development.json">Development readings</a> · <a href="pace/observations.json">Test readings</a> · <a href="pace/results/summary.json">Summary</a> · <a href="pace/results/cost.csv">Costs</a> · <a href="pace/results/wait.py.txt">Fixed wait</a> · <a href="pace/results/feedback.py.txt">Simple feedback</a></p>
+</section>
 <section id="files">
-  <div class="eyebrow">06 &nbsp; Evidence</div>
+  <div class="eyebrow">07 &nbsp; Evidence</div>
   <h2>Check the experiment</h2>
   <p class="lead" id="costNote"></p>
   <div class="tableWrap">
@@ -630,7 +688,7 @@ function selectExample(tag,t=0,update=true){
   last=Math.max(...videoData.map(v=>v.steps));
   $("scrub").max=last;
   const difference=scene.first_change?`The first different command was ${scene.first_change}.`:"All executed commands matched.";
-  set("caseNote",`Layout ${scene.layout} · Seed ${scene.seed}. ${difference} Each step takes ${1000/scene.fps} ms.`);
+  set("caseNote",`${scene.panel==="timing"?"Timing layout":"Layout"} ${scene.layout} · Seed ${scene.seed}. ${difference} Each step takes ${1000/scene.fps} ms.`);
   $("change").disabled=scene.first_change===null;
   const entry=Math.min(...videoData.map(v=>v.milestones.entered??Infinity));
   $("entry").disabled=!Number.isFinite(entry);
@@ -908,7 +966,7 @@ function pickLayout(n,update=false){
   box.innerHTML=`<h3>Layout ${n+1} · ${maskNames[tags[n]]}</h3>
     <p>Selected · ${line(a)}<br>Reference · ${line(b)}</p>
     <p class="small">${note}<br>${openings[r.opening]} · Seed ${seed}</p>`;
-  const examples=films.pairs.filter(p=>p.layout===n+1);
+  const examples=films.pairs.filter(p=>p.panel!=="timing"&&p.layout===n+1);
   if(examples.length){
     const p=examples.find(p=>p.files.some(f=>films.videos[f].name===other))||examples[0];
     const a=document.createElement("a");
@@ -1026,8 +1084,9 @@ if(targetCount){
   }
 }
 const extraTotal=(rows,key)=>rows.reduce((total,row)=>total+row[key],0);
-const supplements=[...R.cost,...A.cost];
-set("extraCost",`Separate from the table, camera selection used ${fmt(extraTotal(R.cost,"executions"))} runs and opening repair used ${fmt(extraTotal(A.cost,"executions"))}. Together they took ${duration(extraTotal(supplements,"active_s"),extraTotal(supplements,"lower_bound"))} of active time. Neither needed a model request. All three studies share the same 512 test layouts.`);
+const timingCosts=D.timing.report.cost;
+const supplements=[...R.cost,...A.cost,...timingCosts];
+set("extraCost",`Separate from the table, camera selection used ${fmt(extraTotal(R.cost,"executions"))} runs, opening repair used ${fmt(extraTotal(A.cost,"executions"))} and timing used ${fmt(extraTotal(timingCosts,"executions"))}. Their active times sum to ${duration(extraTotal(supplements,"active_s"),extraTotal(supplements,"lower_bound"))}. No further model calls were made. The first three experiments share 512 test layouts. Timing uses another 1,024.`);
 function drawRays(item,idx,update=true){
   const j=Number.isInteger(idx)&&idx>=0&&idx<item.frames.length?idx:item.frames.length-1;
   const snap=item.frames[j],scale=132/item.half_view;
@@ -1074,6 +1133,78 @@ function openView(layout,idx,update=true){
 for(const item of views)choose("rayPicker",item.layout,`Layout ${item.layout} · ${item.repaired==="W"?"insertion":"miss"}`);
 $("rayPicker").onchange=e=>openView(Number(e.target.value));
 openView(Number(params.get("opening")),parseInt(params.get("reading")),false);
+</script>
+<script>
+(()=>{
+const {labels,report:t,measurements,history:trials,outcomes}=D.timing;
+const rule=t.choice.learned.pace,programs=t.outcomes;
+const delta=t.comparisons["learned/parent"],sampleSize=measurements.length;
+const win=programs[t.preferred],learned=programs.learned;
+const assigned=trials.filter(v=>v.panel==="screen").length;
+set("paceIntro",`Later timing study · the validation winner completed ${fmt(win.wins)} of ${fmt(sampleSize)} independent layouts ↓`);
+set("paceFinding",`Adding the learned timing rule to the repaired challenger gained ${delta.gains} insertions and lost ${delta.losses}. The difference was ${pp(delta)} percentage points (paired 95% interval ${interval(delta)}).`);
+for(const name of ["prior","repaired_prior","challenger","parent","wait","feedback","learned"]){
+  const c=programs[name];
+  tr("paceRows",[labels[name],fmt(c.wins),percent(c.wins,c.starts)],name===t.preferred);
+}
+set("paceFixed",`The last three programs all start from the challenger with the opening repair. One waits five commands. One waits up to five until the estimated offset is at most 3 mm. The third uses the settings selected by search.`);
+const refresh=["Keep the prior wrist estimate.","Try a fresh wrist fit immediately.","Try a wrist fit immediately and another halfway through if still waiting."];
+set("paceRule",`The learned rule activates at ${rule.trigger} mm of error. It allows up to ${rule.wait} more commands to align within ${(rule.tolerance10/10).toFixed(1)} mm, then drives over ${rule.ramp} commands. ${refresh[rule.looks]}`);
+const shift=rule.travel===0?"holds its depth target":`shifts the depth target up to ${Math.abs(rule.travel)} mm ${rule.travel>0?"forward":"back"}`;
+const correction=rule.side10||rule.up10?`It also offsets the target by ${signed(rule.side10/10,1)} mm sideways and ${signed(rule.up10/10,1)} mm vertically.`:"It keeps the original insertion axis.";
+set("paceAdjustments",`While waiting, it ${shift} and uses a correction gain of ${(rule.gain10/10).toFixed(1)}. ${correction}`);
+set("paceDetails",`The learned rule changed commands on ${learned.changed} layouts. Through command 81, ${fmt(sampleSize-learned.prefix_mismatches)} of ${fmt(sampleSize)} trajectories matched the parent in every command and physical state.`);
+set("paceDecision",`The search screened ${assigned-3} generated strategies and three fixed controls on 48 development cases. Of the seven finalists on 192 new layouts, “${labels[t.preferred]}” won validation with ${t.choice.preferred.wins} insertions. We kept that choice for the independent test.`);
+const startHere=(i,mark)=>outcomes.parent[i]===mark[0]&&outcomes.learned[i]===mark[1];
+function plot(point,lag){
+  const diagram=$("paceDiagram"),show=point!==null;
+  diagram.style.display=show?"block":"none";
+  $("pacePlotNote").hidden=!show;
+  if(!show){diagram.replaceChildren();return}
+  const extent=Math.max(10,Math.ceil(Math.max(lag,rule.trigger)*1.25/5)*5);
+  const factor=99/extent,r=rule.trigger*factor;
+  const px=155+point[0]*factor,py=110-point[1]*factor;
+  const bar=extent>=60?20:extent>=20?10:5;
+  diagram.innerHTML=`<rect x="0" y="0" width="310" height="242" rx="8" fill="#eff3f1"/>
+    <path d="M25 110H285 M155 11V209" stroke="#b3c6c2" stroke-width="1"/>
+    <rect x="${155-r}" y="${110-r}" width="${2*r}" height="${2*r}" stroke="#597978" stroke-width="1.5" stroke-dasharray="4 3" fill="#e1ede8" fill-opacity=".72"/>
+    <path d="M148 110h14 M155 103v14" stroke="#173b44" stroke-width="1.8"/>
+    <path d="M155 110 L${px} ${py}" stroke="#28444c" stroke-width="1" opacity=".65"/>
+    <circle cx="${px}" cy="${py}" r="5.4" fill="${lag>=rule.trigger?"#ae471b":"#027761"}" stroke="#fff" stroke-width="1.7"/>
+    <path d="M15 221v6m0 -3h${bar*factor}m0 -3v6" stroke="#173b44" stroke-width="1.6"/>
+    <text x="${22+bar*factor}" y="228" font-size="11" fill="#163a43">${bar} mm</text>
+    <text x="296" y="228" font-size="11" text-anchor="end" fill="#163a43">Threshold ${rule.trigger} mm</text>`;
+}
+const result=mark=>mark==="W"?"insertion":mark==="E"?"fault":"miss";
+let current=0;
+function inspect(i,update=true){
+  current=Math.max(0,Math.min(sampleSize-1,Number.isInteger(i)?i:0));
+  const [seed,lag,accepted,point,change]=measurements[current];
+  $("paceInput").value=current+1;
+  $("paceBack").disabled=current===0;
+  $("paceNext").disabled=current===sampleSize-1;
+  plot(point,lag);
+  set("paceOut",`Parent ${result(outcomes.parent[current])} · Learned rule ${result(outcomes.learned[current])}`);
+  const where=point?`Estimated offset ${signed(point[0],1)} mm sideways and ${signed(point[1],1)} mm vertically. The larger absolute error was ${lag.toFixed(1)} mm. ${accepted?"The late wrist fit was accepted.":"The robot kept its earlier grip estimate."}`:"No usable pre-push estimate on this attempt.";
+  set("paceReason",where);
+  const note=point&&lag>=rule.trigger?"The learned rule activated.":"The parent kept control.";
+  set("paceChange",`${note} ${change?"The first change was command "+change+".":"The commands matched throughout."} Seed ${seed}.`);
+  const clip=films.pairs.find(p=>p.panel==="timing"&&p.layout===current+1&&p.tag.startsWith("pace-drive-"));
+  $("paceLink").hidden=!clip;
+  if(clip)$("paceLink").onclick=()=>selectExample(clip.tag,Math.max(0,clip.first_change-1));
+  if(update)remember({timing:current+1});
+}
+for(const [id,pair] of [["paceWin","-W"],["paceLoss","W-"],["paceMiss","--"]]){
+  const first=measurements.findIndex((_,i)=>startHere(i,pair));
+  $(id).disabled=first<0;
+  if(first>=0)$(id).onclick=()=>inspect(first);
+}
+$("paceInput").onchange=e=>inspect(parseInt(e.target.value)-1);
+$("paceBack").onclick=()=>inspect(current-1);
+$("paceNext").onclick=()=>inspect(current+1);
+const first=measurements.findIndex((_,i)=>startHere(i,"-W"));
+inspect(params.has("timing")?parseInt(params.get("timing"))-1:Math.max(first,0),false);
+})();
 </script>
 </body>
 </html>

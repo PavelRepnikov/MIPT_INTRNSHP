@@ -1,6 +1,7 @@
 """Report timing outcomes, their protected prefix, and exploratory pre-push alignment."""
 
 import argparse
+import csv
 import tempfile
 from pathlib import Path
 from statistics import median
@@ -21,7 +22,7 @@ LABELS = {
     "challenger": "Challenger",
     "parent": "Challenger + opening repair",
     "wait": "Always wait five",
-    "feedback": "Wait within 3 mm",
+    "feedback": "Wait for alignment",
     "learned": "Learned timing",
 }
 TIMED = ("learned", "feedback", "wait")
@@ -207,14 +208,26 @@ def materials(folder, videos):
         and report["comparisons"] == tested["data"]["comparisons"],
         "same timing test",
     )
+    with (folder / "results/test.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    measurements = []
+    for row, item in zip(rows, observations["rows"], strict=True):
+        require(int(row["seed"]) == item["seed"], "timing layout order")
+        measurements.append(
+            [
+                item["seed"],
+                item["lag_mm"],
+                item["updated"],
+                item["error_mm"],
+                int(row["learned_first_change"]) if row["learned_first_change"] else None,
+            ]
+        )
     return {
         "labels": LABELS,
         "report": report,
         "history": list(trials(choice["data"])),
         "outcomes": {k: v["outcomes"] for k, v in tested["data"]["policies"].items()},
-        "measurements": [
-            [item["seed"], item["lag_mm"], item["updated"]] for item in observations["rows"]
-        ],
+        "measurements": measurements,
     }
 
 

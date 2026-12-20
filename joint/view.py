@@ -11,6 +11,7 @@ from search import logs
 from . import design as d
 from . import diagnose, summary
 from .aperture import publish as aperture
+from .pace import publish as pace
 from .policy import require
 from .route import publish
 
@@ -58,6 +59,7 @@ def content(folder):
     require(routing == logs.read(folder / "route/results/summary.json"), "camera choice results")
     return {
         "opening": aperture.materials(folder / "aperture", videos),
+        "timing": pace.materials(folder / "pace", videos),
         "selector": {
             "report": routing,
             "library": route_tables["library"],

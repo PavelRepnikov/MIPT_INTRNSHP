@@ -19127,7 +19127,7 @@ uv run --locked --offline python -m joint.aperture.publish \
     --root &quot;$work/repair&quot; --primary &quot;$work/main&quot; --verify
 uv run --locked --offline python -m joint.pace.publish --root &quot;$work/timing&quot; --verify
 uv run --locked --offline python -m joint.movies --root &quot;$work/main&quot; \
-    --aperture-root &quot;$work/repair&quot; --verify
+    --aperture-root &quot;$work/repair&quot; --pace-root &quot;$work/timing&quot; --verify
 uv run --locked --offline python -m joint.view --verify
 </code></pre>
 <p>The movie check compares identities, hashes, durations and frame counts. The following additional checks require the simulator. These replays compare the opening measurements with <code>joint/aperture/rays.json</code> and reconstruct the predicted tip offset before command 82 on the 48 development cases and all 1,024 timing test layouts. Rendering the clips again verifies every action, physics state, milestone and native outcome. Video encoding can differ across platforms.</p>
@@ -19135,7 +19135,7 @@ uv run --locked --offline python -m joint.view --verify
 uv run --locked --offline python -m joint.pace.probe --development --root &quot;$work/selector&quot; --verify
 uv run --locked --offline python -m joint.pace.probe --root &quot;$work/timing&quot; --verify
 uv run --locked --offline python -m joint.movies --root &quot;$work/main&quot; \
-    --aperture-root &quot;$work/repair&quot; --out &quot;$work/new-videos&quot;
+    --aperture-root &quot;$work/repair&quot; --pace-root &quot;$work/timing&quot; --out &quot;$work/new-videos&quot;
 </code></pre>
 <p>The paper uses Tectonic and the ICML 2025 archive pinned by <a href="../report/build.py">the project report builder</a>. With a populated Tectonic cache and a local style archive, compare every generated PDF and PNG byte with the release.</p>
 <pre><code class="language-sh">uv run --locked --offline python -m joint.paper --check --only-cached \

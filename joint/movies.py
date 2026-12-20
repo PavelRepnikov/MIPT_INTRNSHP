@@ -17,6 +17,8 @@ from search.resets import MatchedStarts
 from . import design as d
 from . import diagnose, summary
 from .aperture import design as aperture
+from .pace import design as pace
+from .pace.publish import LABELS as TIMING_LABELS
 from .policy import require
 
 OUT = d.HERE / "videos"
@@ -111,7 +113,32 @@ def repairs(plan, final, patched):
                 )
 
 
+def timing_examples(data):
+    """Keep the independent layout numbers and comparison directions explicit."""
+    for tag, label, left, right in (
+        ("drive", "Learned timing vs parent", "parent", "learned"),
+        ("deadline", "Learned timing vs simple feedback", "feedback", "learned"),
+        ("deploy", "Validation choice vs prior", "prior", data["preferred"]),
+    ):
+        missing = {"-W": "gain", "W-": "loss"}
+        policies = data["policies"]
+        rows = [policies[k]["outcomes"] for k in (left, right)]
+        for i, marks in enumerate(zip(*rows, strict=True)):
+            change = "".join("W" if status == "W" else "-" for status in marks)
+            if change in missing:
+                sign = missing.pop(change)
+                yield (
+                    f"pace-{tag}-{sign}",
+                    f"{label} · {sign}",
+                    i,
+                    f"pace_{left}",
+                    f"pace_{right}",
+                )
+
+
 def label(name):
+    if name.startswith("pace_"):
+        return TIMING_LABELS[name.removeprefix("pace_")]
     if name.startswith("patched_"):
         return summary.LABEL[name.removeprefix("patched_")] + " + opening repair"
     if name in summary.LABEL:
@@ -148,16 +175,21 @@ def clip(folder, env, position, name, result):
     }
 
 
-def describe(root, folder, env=None, *, aperture_root=aperture.ROOT):
+def describe(root, folder, env=None, *, aperture_root=aperture.ROOT, pace_root=pace.ROOT):
     plan = logs.read(d.LOCK)["plan"]
     receipt = logs.read(d.RECEIPTS["assessment"])
     final = receipt["data"]
     extra = logs.read(aperture.RECEIPTS["assessment"])
     require(extra["layouts"] == receipt["layouts"], "matched aperture replays")
+    new = logs.read(pace.RECEIPTS["assessment"])
+    timing_seeds = logs.read(pace.LOCK)["plan"]["assessment"]
+    require(set(timing_seeds).isdisjoint(plan["assessment"]), "fresh timing replays")
+    timing_env = MatchedStarts(env.env, pace_root / "assessment", replay=True) if env else None
     policies = {
         **final["policies"],
         **final["groups"],
         **{"patched_" + k: v for k, v in extra["data"]["policies"].items()},
+        **{"pace_" + k: v for k, v in new["data"]["policies"].items()},
     }
     clips = {}
     cases = []
@@ -165,24 +197,27 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT):
         *examples(plan, final),
         *group_examples(plan, final),
         *repairs(plan, final, extra["data"]),
+        *timing_examples(new["data"]),
     ]
     for tag, title, i, left, right in selected:
-        seed = plan["assessment"][i]
+        timing = tag.startswith("pace-")
+        seed = timing_seeds[i] if timing else plan["assessment"][i]
         trials = []
         files = []
         for name in (left, right):
             program = policies[name]["policy"]
-            base = aperture_root if name.startswith("patched_") else root
+            base = pace_root if timing else aperture_root if name.startswith("patched_") else root
             r = diagnose.trajectory(base / "assessment", seed, program)
             trials.append(r)
             if (i, name) not in clips:
-                clips[i, name] = clip(folder, env, i + 1, name, r)
+                clips[i, name] = clip(folder, timing_env if timing else env, i + 1, name, r)
             files.append(clips[i, name]["file"])
         change, matched = diagnose.divergence(*trials)
         require(matched, "matched video prefix")
         cases.append(
             {
                 "tag": tag,
+                "panel": "timing" if timing else "original",
                 "title": title,
                 "seed": seed,
                 "layout": i + 1,
@@ -195,12 +230,13 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT):
     return {
         "assessment": logs.digest(receipt),
         "aperture": logs.digest(extra),
+        "pace": logs.digest(new),
         "pairs": cases,
         "videos": {c["file"]: c for c in clips.values()},
     }
 
 
-def build(root, folder, *, aperture_root=aperture.ROOT):
+def build(root, folder, *, aperture_root=aperture.ROOT, pace_root=pace.ROOT):
     require(not folder.exists(), "new video directory")
     folder.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
@@ -208,7 +244,7 @@ def build(root, folder, *, aperture_root=aperture.ROOT):
         path.mkdir()
         with closing(sim.make_env(sim.PEG, False)) as raw:
             env = MatchedStarts(raw, root / "assessment", replay=True)
-            data = describe(root, path, env, aperture_root=aperture_root)
+            data = describe(root, path, env, aperture_root=aperture_root, pace_root=pace_root)
         logs.write(path / "index.json", data)
         path.rename(folder)
     return data
@@ -218,14 +254,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=d.ROOT)
     parser.add_argument("--aperture-root", type=Path, default=aperture.ROOT)
+    parser.add_argument("--pace-root", type=Path, default=pace.ROOT)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
+    roots = {"aperture_root": args.aperture_root, "pace_root": args.pace_root}
     if args.verify:
-        data = describe(args.root, args.out, aperture_root=args.aperture_root)
+        data = describe(args.root, args.out, **roots)
         require(data == logs.read(args.out / "index.json"), "video manifest")
     else:
-        data = build(args.root, args.out, aperture_root=args.aperture_root)
+        data = build(args.root, args.out, **roots)
     print(f"{len(data['videos'])} clips in {len(data['pairs'])} comparisons")
 
 

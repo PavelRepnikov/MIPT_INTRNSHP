@@ -4,7 +4,7 @@ import copy
 
 import pytest
 
-from joint import check
+from joint import check, movies
 from joint.pace import design, publish, run, search
 from search import logs
 
@@ -81,3 +81,28 @@ def test_prefix_comparison_catches_physical_changes_before_first_new_command():
     scores["learned"]["win_steps"] = 100
     with pytest.raises(ValueError, match="learned"):
         publish.indicators(records, scores)
+
+
+def test_replays_take_first_gain_and_loss_against_the_frozen_choices():
+    rows = {
+        "parent": "-W--W",
+        "learned": "W-W-W",
+        "feedback": "W--WW",
+        "prior": "--WW-",
+    }
+    data = {"preferred": "feedback", "policies": {k: {"outcomes": v} for k, v in rows.items()}}
+    clips = [(tag, i, left, right) for tag, _, i, left, right in movies.timing_examples(data)]
+    assert clips == [
+        ("pace-drive-gain", 0, "pace_parent", "pace_learned"),
+        ("pace-drive-loss", 1, "pace_parent", "pace_learned"),
+        ("pace-deadline-gain", 2, "pace_feedback", "pace_learned"),
+        ("pace-deadline-loss", 3, "pace_feedback", "pace_learned"),
+        ("pace-deploy-gain", 0, "pace_prior", "pace_feedback"),
+        ("pace-deploy-loss", 2, "pace_prior", "pace_feedback"),
+    ]
+    assert movies.label("pace_parent") == publish.LABELS["parent"]
+    data["policies"]["feedback"]["outcomes"] = rows["learned"]
+    assert all("deadline" not in tag for tag, *_ in movies.timing_examples(data))
+    data["policies"]["parent"]["outcomes"] = "W"
+    with pytest.raises(ValueError):
+        list(movies.timing_examples(data))
