@@ -9,9 +9,48 @@ from collections import defaultdict
 from statistics import median
 
 from evaluator import protocol, robot
+from search import logs
 
 from . import diagnose, summary
 from .policy import require
+
+
+def screening(root, plan, groups):
+    """Compare exact commands, state hashes and endpoints on each whole screening panel."""
+    for i, (spec, group) in enumerate(zip(plan["groups"], groups, strict=True), 1):
+        require(spec["seed"] == group["seed"], "screening order")
+        cache = {}
+        for method, result in group["methods"].items():
+            motions, outcomes = {}, {}
+            for slot, r in enumerate(result["screen"]):
+                code = r["policy"]
+                if code not in cache:
+                    records = [
+                        diagnose.trajectory(root / "search", s, code)["episode"]
+                        for s in spec["screen"]
+                    ]
+                    motion = logs.digest(
+                        [[e["actions"], e["state_hashes"], e["outcome"]] for e in records]
+                    )
+                    marks = "".join("W" if e["outcome"] == "success" else "-" for e in records)
+                    cache[code] = (motion, marks)
+                motion, marks = cache[code]
+                require(
+                    slot == r["slot"]
+                    and marks.count("W") == r["wins"]
+                    and len(marks) == r["starts"],
+                    "screening results",
+                )
+                yield {
+                    "group": i,
+                    "method": method,
+                    "slot": slot,
+                    "policy": code,
+                    "wins": r["wins"],
+                    "outcomes": marks,
+                    "first_motion": motions.setdefault(motion, slot),
+                    "first_pattern": outcomes.setdefault(marks, slot),
+                }
 
 
 def grasp(half_mm, settings):

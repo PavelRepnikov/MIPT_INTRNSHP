@@ -181,7 +181,7 @@ Tao, S., Xiang, F., Shukla, A., et~al.
 
 \section{The complete paired search}
 
-Table~\ref{tab:groups} shows every validation choice. Search seeds start at 2026121910 and increase by one across rows. The screening panel has 16 layouts per group, validation has 32 and the shared test has 128. The validation count is a selection statistic. Position zero is the common initial policy. A later position may descend from any of the leading candidates.
+Table~\ref{tab:groups} shows every validation choice. Search seeds start at 2026121910 and increase by one per row. The three panels have 16, 32 and 128 layouts. Position zero is the common start.
 
 \begin{table}[h]
 \centering\small
@@ -198,15 +198,20 @@ Group & Pos. & S & V & T & Pos. & S & V & T & Pos. & S & V & T\\
 \end{tabular*}
 \end{table}
 
+Across the ten groups, joint, one-stage and numerical search produced 190, 177 and 190 distinct sets of motions in 190 positions each. We counted a repeat within a group only if commands, state hashes and outcomes matched on all 16 starts. Counting only which layouts succeeded gave 108, 67 and 109 patterns, respectively.
+
 \section{Controller settings}
 
 The offset is the larger of the fraction of half length and the specified minimum, limited to 80\% of half length. The camera fit accepts half lengths $81<h<128$\,mm. Trial 14 therefore requests $\min(0.8h,\max(0.29h,58))=58$\,mm for every accepted fit. The previous strong program requests $0.55h$. Trial 14 aims farther back on shorter pegs and closer to the center on longer ones, with a crossover near $h=105.5$\,mm.
 
-The wrist measurement schedule is relative to the end of settling. An accepted fit updates the peg-to-hand transform and the desired wrist pose. The program retains the preceding estimate if the crop or fit fails. Both the prior and the challenger schedule their fit just before command 74, assuming valid estimates and no earlier recovery.
+The prior and challenger schedule their wrist fit just before command 74. An accepted fit updates the peg-to-hand transform and desired wrist pose. A failed fit preserves the preceding estimate.
 
-\begin{table}[h]
+The nine challengers in confirmation were the first feedback proposal at position 11 and eight descendants. Trial 14 changed the carry duration from 14 to 16 commands and the lateral correction from $+0.3$ to $+0.6$\,mm. Its nominal grasp fraction dropped from 31\% to 29\%. The 58\,mm floor overrides both values.
+
+\begin{table}[!ht]
 \centering\small
-\caption{The starting point, the previous strong program and the selected challenger. The start and challenger include recovery. We test the prior with and without recovery.}
+\renewcommand{\arraystretch}{0.94}
+\caption{The start and challenger include recovery. We test the prior with and without recovery.}
 \begin{tabular*}{.91\textwidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
 Setting & Start & Prior & Selected\\

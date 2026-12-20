@@ -133,7 +133,21 @@ th:last-child,td:last-child {padding-right:2px}
 #hypothesis,#tuneIdea {margin-top:14px;padding-left:14px;border-left:3px solid #9fc2b7;color:var(--muted);font-size:.93rem}
 #hypothesis:empty,#tuneIdea:empty {display:none}
 #refinement {padding-top:17px;padding-bottom:17px;margin-top:12px}
-#refinement summary,#conditional summary {font-weight:650;cursor:pointer;color:var(--green)}
+#refinement summary,#conditional summary,#screenPatterns summary {font-weight:650;cursor:pointer;color:var(--green)}
+#screenPatterns {margin:14px 0}
+.screenSplit {display:grid;grid-template-columns:1.55fr 1fr;gap:24px;margin-top:12px}
+.screenSplit>* {min-width:0}
+#screenRows {display:grid;gap:1px}
+#screenRows>* {display:grid;grid-template-columns:1.75rem repeat(16,minmax(0,1fr)) 2rem;
+  align-items:center;gap:3px;font:12px var(--mono);text-align:center;min-height:1.68rem;
+  padding:1px 3px;border:1px solid transparent;border-radius:4px}
+#screenRows button[aria-pressed=true] {border-color:var(--ink);background:#ecf5f0;color:var(--ink);font-weight:bold}
+#screenRows i {display:block;height:14px;border-radius:2px;background:#dfe4e4}
+#screenRows i.hit {background:var(--green)}
+#screenRows .cols {font-size:10px;color:var(--muted)}
+#screenRows button:hover {border-color:var(--green)}
+#screenSummary {margin-top:0;font-weight:600}
+#screenIdentity {margin-bottom:14px}
 #conditional {margin:0 0 16px}
 #refinement .toolbar {gap:8px;margin:17px 0 12px}
 #refinement summary+p,#tuneNote {margin-top:12px}
@@ -198,6 +212,8 @@ th:last-child,td:last-child {padding-right:2px}
 footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
 [hidden] {display:none!important}
 @media (max-width:900px) {
+  .screenSplit {grid-template-columns:1fr}
+  .screenSplit>article {grid-row:1}
   .intro,.split,#compare {grid-template-columns:1fr}
   .scoreboard {padding:21px}
   .intro {gap:26px}
@@ -235,6 +251,8 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
   h3.title {font-size:1.18rem}
 }
 @media (max-width:400px) {
+  #screenRows>* {gap:2px;padding-inline:0;grid-template-columns:1.3rem repeat(16,minmax(0,1fr)) 1.65rem;min-height:1.92rem}
+  #screenRows .cols {font-size:8px;letter-spacing:-.05em}
   #paceInspect .toolbar {align-items:stretch}
   #paceInspect label {flex-basis:100%}
   #paceInspect button {flex:1 1 0;padding-inline:5px}
@@ -349,6 +367,19 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
     <div id="picks" aria-label="Search positions"></div>
     <div class="small">The top number is the search position from 0 to 18. The lower number counts insertions out of 16. The underline marks the validation winner.</div>
     <p id="slotNote" aria-live="polite"></p>
+    <details id="screenPatterns">
+      <summary>Which training layouts changed?</summary>
+      <div class="screenSplit">
+        <div id="screenRows" aria-label="Screening outcomes by position and layout"></div>
+        <article>
+          <p id="screenSummary" aria-live="polite"></p>
+          <p class="small" id="screenIdentity"></p>
+          <p class="small">Each row is a search position. Each column keeps one layout fixed. Green means insertion and gray means miss. Select a row to compare it with its parent. You can also switch methods above on the same layouts.</p>
+          <p class="small" id="screenDiversity"></p>
+          <a class="small" href="results/screening.csv">Screening outcomes ↓</a>
+        </article>
+      </div>
+    </details>
     <div id="hypothesis"></div>
     <div class="settings" id="chosenSettings"></div>
     <div id="groupResults">
@@ -783,6 +814,44 @@ const rules={
   staged:"Try the same DeepSeek strategies one stage at a time. Every third position completes a strategy. Then change one stage per position.",
   blind:"Start from three numerical samples using the same allowed settings. Use the same joint mutations as the model-assisted search."
 };
+const screenPanel=$("screenPatterns");
+screenPanel.open=params.get("screen")==="1";
+screenPanel.ontoggle=()=>{remember({screen:Number(screenPanel.open)});if(screenPanel.open)showPattern()};
+function showPattern(){
+  const i=Number($("groupPick").value),m=$("methodPick").value,history=D.patterns[`${i+1}/${m}`];
+  const a=D.search[i].methods[m].screen;
+  const k=Number($("picks").querySelector("button.active small").textContent),row=a[k];
+  const [outcomes,motion,pattern]=history[k];
+  const table=$("screenRows");
+  if(table.dataset.search!==i+m){
+    table.dataset.search=i+m;
+    table.innerHTML=`<div class="cols"><span>Pos</span>${Array.from(outcomes,(_,j)=>`<span>${j+1}</span>`).join("")}<span>Won</span></div>`;
+    history.forEach(([marks],j)=>{
+      const b=btn("",()=>showTrial(j));
+      const wins=[];
+      let cells="";
+      for(const [n,mark] of [...marks].entries()){
+        if(mark==="W")wins.push(n+1);
+        cells+=`<i class="${mark==="W"?"hit":""}" title="Layout ${n+1} · ${mark==="W"?"insertion":"miss"}"></i>`;
+      }
+      b.setAttribute("aria-label",`Position ${j}, ${wins.length} wins. Solved layouts ${wins.join(", ")||"none"}.`);
+      b.innerHTML=`<span>${j}</span>${cells}<span>${wins.length}</span>`;
+      table.append(b);
+    });
+  }
+  for(const [j,b] of [...table.querySelectorAll("button")].entries())b.setAttribute("aria-pressed",j===k);
+  const parent=row.parent;
+  let note=`Position ${k} · Common starting point.`;
+  if(parent!==null){
+    const before=history[parent][0],after=Array.from(outcomes);
+    const gains=after.filter((v,j)=>v==="W"&&before[j]!=="W").length;
+    const losses=after.filter((v,j)=>v!=="W"&&before[j]==="W").length;
+    note=`Position ${k} gained ${gains} insertion${gains===1?"":"s"} and lost ${losses} compared with its parent at ${parent}.`;
+  }
+  set("screenSummary",note);
+  set("screenIdentity",motion!==k?`All 16 motion records and outcomes matched position ${motion} exactly.`:pattern!==k?`Position ${pattern} solved the same layouts with different motion.`:"First occurrence of this pattern of wins and misses in this search.");
+  set("screenDiversity",`This search tried ${new Set(a.map(r=>r.policy)).size} distinct programs. They produced ${new Set(history.map(r=>r[1])).size} distinct sets of motion records and ${new Set(history.map(r=>r[2])).size} patterns of wins and misses.`);
+}
 function showTrial(slot,update=true){
   const i=Number($("groupPick").value),m=$("methodPick").value,g=D.search[i],a=g.methods[m];
   const k=Number.isInteger(slot)&&slot>=0&&slot<a.screen.length?slot:a.choice.slot;
@@ -803,6 +872,7 @@ function showTrial(slot,update=true){
   const detail=win?` As the validation winner it completed ${tested.wins}/128 fresh layouts.`:"";
   const parent=r.parent===null?"Common start.":`Parent at position ${r.parent}.`;
   set("slotNote",`Position ${k} · ${r.wins}/16 in screening. ${parent}${val}${detail} Highlighted values differ from the parent.`);
+  if(screenPanel.open)showPattern();
   let ancestor=r;
   while(ancestor.slot>9 && ancestor.parent!==null)ancestor=a.screen[ancestor.parent];
   const founder=ancestor.slot && m!=="blind" ? D.strategies.find(item=>item.tag===`g${g.seed}-${Math.floor((ancestor.slot-1)/3)}`) : null;

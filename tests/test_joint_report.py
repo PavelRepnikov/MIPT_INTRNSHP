@@ -100,6 +100,29 @@ def test_group_replay_examples_include_strongest_reversal_and_break_ties_by_grou
     ]
 
 
+def test_search_pattern_distinguishes_matching_behavior_from_matching_scores(tmp_path, monkeypatch):
+    from report.diagnostics import _csv
+
+    def trace(folder, seed, policy):
+        x = attempt([[int(policy == "D")]])
+        if (seed == 6) == (policy == "C"):
+            x["episode"]["outcome"] = "success"
+        return x
+
+    monkeypatch.setattr(diagnose, "trajectory", trace)
+    screen = [{"slot": i, "policy": k, "wins": 1, "starts": 2} for i, k in enumerate("ABCD")]
+    groups = [{"seed": 93, "methods": {"joint": {"screen": screen}}}]
+    plan = {"groups": [{"seed": 93, "screen": [5, 6]}]}
+    rows = list(finalists.screening(tmp_path, plan, groups))
+    _csv(tmp_path / "screening.csv", rows)
+    assert view.patterns(tmp_path, groups) == {
+        "1/joint": [["W-", 0, 0], ["W-", 0, 0], ["-W", 2, 2], ["W-", 3, 0]]
+    }
+    screen[-1]["wins"] = 0
+    with pytest.raises(ValueError, match="screening marks"):
+        view.patterns(tmp_path, groups)
+
+
 def test_reported_grasp_is_the_clipped_camera_target():
     settings = {"rear_pct": 35, "floor_mm": 50}
     assert finalists.grasp(None, settings) is None

@@ -49,10 +49,11 @@ def transcript(root, stages):
     return items
 
 
-def write(folder, plan, stages, items, mechanics, attempts):
+def write(folder, plan, stages, items, mechanics, attempts, screening):
     tables, methods = summary.tables(plan, stages)
     tables["mechanics"] = mechanics
     tables["group_trials"] = attempts
+    tables["screening"] = screening
     groups = tables["group_mechanics"] = finalists.summarize(attempts)
     for r, decision in zip(groups, tables["finalists"], strict=True):
         require(
@@ -96,7 +97,8 @@ def build(root, folder, history=True):
             root, plan, stages["search"]["data"]["groups"], stages["assessment"]["data"]
         )
     )
-    return write(folder, plan, stages, transcript(root, stages), mechanics, attempts)
+    screening = list(finalists.screening(root, plan, stages["search"]["data"]["groups"]))
+    return write(folder, plan, stages, transcript(root, stages), mechanics, attempts, screening)
 
 
 def main():

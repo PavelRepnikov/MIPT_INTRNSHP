@@ -19,6 +19,29 @@ TEMPLATE = d.HERE / "viewer.html"
 MARK = "__JOINT_STUDY__"
 
 
+def patterns(results, groups):
+    with (results / "screening.csv").open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    data = {}
+    for r in rows:
+        group, method, slot = int(r["group"]), r["method"], int(r["slot"])
+        entry = groups[group - 1]["methods"][method]["screen"][slot]
+        history = data.setdefault(f"{group}/{method}", [])
+        require(
+            slot == len(history) == entry["slot"]
+            and r["policy"] == entry["policy"]
+            and r["outcomes"].count("W") == int(r["wins"]) == entry["wins"]
+            and len(r["outcomes"]) == entry["starts"],
+            "screening marks",
+        )
+        history.append([r["outcomes"], int(r["first_motion"]), int(r["first_pattern"])])
+    require(
+        len(rows) == sum(len(m["screen"]) for g in groups for m in g["methods"].values()),
+        "screening coverage",
+    )
+    return data
+
+
 def content(folder):
     results = folder / "results"
     report = logs.read(results / "summary.json")
@@ -74,6 +97,7 @@ def content(folder):
         "strategies": strategies,
         "seeds": plan["assessment"],
         "search": stages["search"]["data"]["groups"],
+        "patterns": patterns(results, stages["search"]["data"]["groups"]),
         "refine": stages["refine"]["data"],
         "assessment": final,
         "layout": layout,
