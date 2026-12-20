@@ -338,3 +338,68 @@ def opening(rays):
         ax.plot([left, left + 20], [low, low], lw=3, color="white", solid_capstyle="butt")
         ax.plot([left, left + 20], [low, low], lw=1.4, color=INK, solid_capstyle="butt")
     return fig
+
+
+def alignment(bands):
+    """Keep the sizes of the error groups and both directions of change visible."""
+    require(len(bands) > 0 and all(b["layouts"] > 0 for b in bands), "alignment groups")
+    fig = Figure(figsize=(WIDTH, 0.6 + 0.25 * len(bands)))
+    left, width, bottom, height = 0.327, 0.373, 0.18, 0.648
+    ax = fig.add_axes((left, bottom, width, height))
+    ax.set(xlim=(-0.035, 1.035), ylim=(len(bands) - 0.5, -0.5))
+    ax.set_yticks([])
+    ax.set_xticks(np.arange(5) / 4)
+    ax.xaxis.set_major_formatter(PercentFormatter(1, decimals=0))
+    ax.grid(axis="x", lw=0.52, color=LINE)
+    ax.tick_params(length=0, pad=3, labelsize=7.1, colors=SLATE)
+    ax.spines["bottom"].set_visible(False)
+    columns = [
+        (0.003, "Tip offset", INK),
+        (0.255, "Layouts", INK),
+        (0.78, "Parent", BLUE),
+        (0.873, "Learned", TEAL),
+        (0.935, "Gain", TEAL),
+        (0.998, "Loss", RUST),
+    ]
+    for i, (x, label, color) in enumerate(columns):
+        fig.text(
+            x,
+            0.923,
+            label,
+            va="center",
+            ha="right" if i else "left",
+            fontsize=7.2,
+            fontweight="bold",
+            color=color,
+        )
+    fig.text(
+        left + width / 2,
+        0.923,
+        "Insertion rate",
+        ha="center",
+        va="center",
+        fontsize=7.2,
+        fontweight="bold",
+    )
+    for j, b in enumerate(bands):
+        require(b["learned"] - b["parent"] == b["gains"] - b["losses"], "timing changes")
+        n = b["layouts"]
+        y = bottom + height * (1 - (j + 0.5) / len(bands))
+        for i, (x, _, color) in enumerate(columns):
+            name = ("band", "layouts", "parent", "learned", "gains", "losses")[i]
+            fig.text(
+                x,
+                y,
+                str(b[name]),
+                ha="right" if i else "left",
+                va="center",
+                fontsize=7.1,
+                color=color,
+            )
+        if j % 2 == 0:
+            ax.axhspan(j - 0.5, j + 0.5, facecolor="#f4f6f5", zorder=-1)
+        a, c = b["parent"] / n, b["learned"] / n
+        ax.plot([a, c], [j, j], lw=1.55, color=SLATE)
+        ax.plot(a, j, marker="s", ms=5.1, mfc="white", mec=BLUE, mew=0.95)
+        ax.plot(c, j, marker="o", ms=3.7, mfc=TEAL, mec="white", mew=0.36)
+    return fig

@@ -15,6 +15,7 @@ from . import design as d
 from . import figures, summary
 from .aperture import fit
 from .aperture import publish as aperture
+from .pace import publish as pace
 from .policy import require
 from .route import geometry, publish
 
@@ -339,6 +340,82 @@ def repair_values(repair):
     }
 
 
+def timing_values(report):
+    names = {
+        "parent": "Parent",
+        "wait": "Five-command wait",
+        "feedback": "Simple feedback",
+        "learned": "Learned timing",
+        "prior": "Prior",
+        "repaired_prior": "Repaired prior",
+        "challenger": "Challenger",
+    }
+    counts = report["outcomes"]
+    comparisons = report["comparisons"]
+    leader = report["preferred"]
+    tests = []
+    for pair in (
+        "learned/parent",
+        "learned/wait",
+        "learned/feedback",
+        "feedback/parent",
+        "wait/parent",
+        "parent/challenger",
+        "repaired_prior/prior",
+        "challenger/prior",
+        "parent/repaired_prior",
+        f"{leader}/prior",
+        f"{leader}/repaired_prior",
+    ):
+        a, b = pair.split("/")
+        row = comparisons[pair]
+        require(counts[a]["wins"] - counts[b]["wins"] == row["delta"], "timing contrast")
+        entry = [
+            names[a],
+            names[b],
+            counts[a]["wins"],
+            counts[b]["wins"],
+            row["gains"],
+            row["losses"],
+            effect(row),
+            interval(row),
+        ]
+        if entry not in tests:
+            tests.append(entry)
+    primary = comparisons["learned/parent"]
+    chosen = report["choice"]["learned"]
+    p = chosen["pace"]
+    costs = report["cost"]
+    variants = [counts[k] for k in pace.TIMED]
+    return {
+        "TimingRows": rows(tests),
+        "TimingSlot": chosen["slot"],
+        "TimingValidation": chosen["wins"],
+        "TimingPreferred": names[leader],
+        "TimingScore": report["choice"]["preferred"]["wins"],
+        "TimingLeader": counts[leader]["wins"],
+        "TimingBaseline": counts["prior"]["wins"],
+        "TimingRepaired": counts["repaired_prior"]["wins"],
+        "TimingLearned": counts["learned"]["wins"],
+        "TimingParent": counts["parent"]["wins"],
+        "TimingDelta": effect(primary),
+        "TimingCI": interval(primary),
+        "TimingTrigger": p["trigger"],
+        "TimingTolerance": f"{p['tolerance10'] / 10:g}",
+        "TimingWait": p["wait"],
+        "TimingRamp": p["ramp"],
+        "TimingTravel": p["travel"],
+        "TimingGain": f"{p['gain10'] / 10:g}",
+        "TimingSide": f"{p['side10'] / 10:g}",
+        "TimingUp": f"{p['up10'] / 10:g}",
+        "TimingFits": p["looks"],
+        "TimingActual": f"{sum(x['executions'] for x in costs):,}",
+        "TimingMinutes": minutes(costs),
+        "TimingUnchanged": f"{sum(x['starts'] - x['prefix_mismatches'] for x in variants):,}",
+        "TimingChanges": counts["learned"]["changed"],
+    }
+
+
 def materials(folder):
     plan, stages = summary.load()
     report = logs.read(d.HERE / "results" / "summary.json")
@@ -354,10 +431,20 @@ def materials(folder):
     numbers.update(routing_values(supplemental))
     repair = aperture.materials(d.HERE / "aperture", videos)
     numbers.update(repair_values(repair))
-    write(folder, numbers, info, stages["assessment"]["data"], videos, repair["rays"])
+    timing = pace.materials(d.HERE / "pace", videos)["report"]
+    numbers.update(timing_values(timing))
+    write(
+        folder,
+        numbers,
+        info,
+        stages["assessment"]["data"],
+        videos,
+        repair["rays"],
+        timing["alignment"],
+    )
 
 
-def write(folder, numbers, info, data, videos, rays, movie_dir=d.HERE / "videos"):
+def write(folder, numbers, info, data, videos, rays, alignment, movie_dir=d.HERE / "videos"):
     (folder / "values.tex").write_text(commands(numbers))
     shutil.copyfile(d.HERE / "joint.tex", folder / "joint.tex")
     figures_to(
@@ -369,6 +456,7 @@ def write(folder, numbers, info, data, videos, rays, movie_dir=d.HERE / "videos"
             "traces": (figures.traces, (videos,)),
             "endings": (figures.endings, (videos, movie_dir)),
             "opening": (figures.opening, (rays,)),
+            "alignment": (figures.alignment, (alignment,)),
         },
     )
 

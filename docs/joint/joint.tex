@@ -260,7 +260,7 @@ Stage & Assigned & Executed & Commands & Calls & Input tokens & Output tokens & 
 \end{table}
 
 \paragraph{Access to the evidence.}
-The offline viewer at \texttt{joint/index.html} includes paired video, setting histories and all 512 matched outcomes. From the repository root, \texttt{python3 joint/check.py --route --aperture --raw} streams the compressed evidence and verifies the counts and rankings for all three studies using the standard library. The reproduction guide describes full offline search reconstruction, Git checks, simulator replay and exporting each selected controller.
+The offline viewer at \texttt{joint/index.html} includes paired video, search histories and all 512 matched layouts plus the 1,024 in the timing study. From the repository root, \texttt{python3 joint/check.py --route --aperture --pace --raw} streams the compressed evidence and verifies the counts and rankings for all four studies using the standard library. The reproduction guide covers offline search reconstruction, Git checks, simulator replay and controller export.
 
 \clearpage
 \section{Matched examples}
@@ -365,5 +365,37 @@ The check activated on \GuardCount{} test layouts. There the repaired challenger
 
 \paragraph{Scope.}
 The extension used \ApertureAssigned{} additional assignments, \ApertureActual{} executions and \ApertureMinutes{} active minutes with no new model requests. Its test reuses the main layouts. The two parents are different programs on one task, and the same failures motivated this repair.
+
+\clearpage
+\section{Can the robot judge when to push?}
+
+We designed this study after observing the main search comparison and part of the controller test. It uses a fresh test panel. In the 256 camera calibration trials of the challenger, 239 had complete measurements. Among these we compared the 24 misses with 24 successes matched by measured peg size. Just before command 82 the median estimated tip offset was 30.7\,mm for misses and 3.1\,mm for successes. We explored several times and thresholds. These matched cases served as training data.
+
+\paragraph{Decision.}
+The parent is the challenger with the opening repair. The normal push starts at command 82. The robot predicts the tip from its joints, the estimated pose of the peg in the hand and the measured peg length. Its offset is the larger absolute sideways or vertical deviation from the intended axis. With no target or after an earlier switch to recovery, the parent retains control. A fixed control always waits five commands when eligible. A feedback control waits up to five commands while the offset exceeds 3\,mm. Both use the original 13-command drive.
+
+\paragraph{Selection.}
+We compared these three programs with 15 numerical samples and 18 mutations on the 48 matched cases. The controls and four leading generated rules then faced 192 fresh validation layouts. The best generated rule was slot \TimingSlot{} with \TimingValidation{} completions. It triggers at \TimingTrigger{}\,mm, allows up to \TimingWait{} commands to align within \TimingTolerance{}\,mm and then drives over \TimingRamp{} commands. It permits \TimingFits{} further wrist fits. Its waiting waypoint can move \TimingTravel{}\,mm forward with a cross-axis gain of \TimingGain{}. It shifts the target by $\TimingSide$\,mm sideways and $\TimingUp$\,mm vertically. We also froze the overall validation winner, \TimingPreferred{}, with \TimingScore{} wins.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Independent test on 1,024 new layouts. A minus B in percentage points with paired 95\% intervals. The first row is the primary comparison. The repaired prior uses the same opening estimator as the parent.}
+\begin{tabular*}{.99\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+A & B & A wins & B wins & Gains & Losses & Difference & 95\% interval\\
+\midrule
+\TimingRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.94\textwidth]{alignment.pdf}
+\caption{Exploratory breakdown by the robot's estimate before command 82. The squares and dots show rates for the parent and learned timing. Counts at right show wins in each group and paired changes. An unavailable estimate stays in the test.}
+\end{figure}
+
+\paragraph{Checks and cost.}
+Across the three timing variants, \TimingUnchanged{} of 3,072 comparisons matched the parent's commands and physical states through command 81. Learned timing changed at least one command on \TimingChanges{} layouts. The experiment used 10,240 assignments, \TimingActual{} executions and \TimingMinutes{} active minutes with no additional model requests. The intervals condition on this one search and have no multiplicity correction.
 
 \end{document}

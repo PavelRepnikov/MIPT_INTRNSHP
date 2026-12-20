@@ -66,7 +66,7 @@ Restoration requires fresh destination directories. Each part has a byte count a
 
 The [runner](../../joint/runner.py) rebuilds the prompts, parses the recorded replies, compiles each program and reconstructs every change, cache hit and ranking. It also recomputes the paired intervals. The [camera audit](../../joint/route/run.py) remeasures the public starting frames and refits the tree. The [opening audit](../../joint/aperture/run.py) reruns the original target checks, rebuilds the choice of estimator and compares the two repaired programs with their parents. Passing `--primary` checks that each of the 512 original test starts was reused byte for byte.
 
-The [timing audit](../../joint/pace/run.py) matches the 48 reused attempts against the calibration journal. It then verifies the 192 validation and 1,024 independent test starts. The standard library check with `--raw` also compares the first 81 commands and the corresponding physical states with those of the unchanged parent.
+The [timing audit](../../joint/pace/run.py) matches the 48 reused attempts against the calibration journal. It then verifies the 192 validation and 1,024 independent test starts. The standard library checker recounts the wins and losses grouped by estimated tip offset. With `--raw` it matches each replay to its complete recorded episode and compares the first 81 commands and the corresponding physical states with those of the unchanged parent. Reconstructing the offsets from live sensor readings requires the simulator.
 
 For a source export without the Git graph, skip the four `verify` commands that check publication history. Add `--no-history` to all four `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
 
@@ -83,7 +83,7 @@ This produces `joint.py`, `staged.py` and `blind.py`. Choose any group from 1 th
 
 ## Export and execute the chosen controllers
 
-Exporting from the committed choices requires the repository history. You can also copy the saved programs under `joint/results/`, `joint/route/results/` and `joint/aperture/results/`. Keep their bytes intact. Use the evaluator sandbox to run them.
+Exporting from the committed choices requires the repository history. You can also copy the saved programs under `joint/results/`, `joint/route/results/`, `joint/aperture/results/` and `joint/pace/results/`. Keep their bytes intact. Use the evaluator sandbox to run them.
 
 ```sh
 uv run --locked --offline python -m joint deploy --out "$work/selected.py"

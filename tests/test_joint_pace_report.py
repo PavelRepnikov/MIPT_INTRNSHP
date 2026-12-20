@@ -19,6 +19,49 @@ def test_recount_makes_the_same_48_pairs_from_camera_calibration():
     assert check.digest(calibration) == lock["calibration"]
 
 
+def test_replay_links_require_the_matching_parent_episode_and_error():
+    lock, panel = {"strategy": 2}, {"slot": 10}
+    item = {
+        "registration": check.digest(lock),
+        "panel": check.digest(panel),
+        "policy": "P",
+        "rows": [
+            {
+                "seed": 17,
+                "episode": "a",
+                "success": 0,
+                "target": True,
+                "error_mm": [-7.1, 2.4],
+                "lag_mm": 7.1,
+            },
+            {
+                "seed": 21,
+                "episode": "b",
+                "success": 1,
+                "target": False,
+                "error_mm": None,
+                "lag_mm": None,
+            },
+        ],
+    }
+    episodes = {(17, "P"): "a", (21, "P"): "b"}
+
+    def apply():
+        check.check_offsets(item, lock, panel, "P", [17, 21], "-W", episodes)
+
+    apply()
+    episodes[21, "P"] = "mismatch"
+    with pytest.raises(ValueError, match="replay episode"):
+        apply()
+    episodes[21, "P"] = "b"
+    item["rows"][0]["lag_mm"] = 2.4
+    with pytest.raises(ValueError, match="tip offset"):
+        apply()
+    item["rows"].reverse()
+    with pytest.raises(ValueError, match="replay order"):
+        apply()
+
+
 def test_screen_rank_cannot_change_after_validation_or_hide_control_win():
     history = []
     for slot in range(search.SLOTS):
@@ -52,6 +95,8 @@ def test_screen_rank_cannot_change_after_validation_or_hide_control_win():
 
 
 def test_alignment_bins_count_both_signs_and_preserve_unavailable_frames():
+    from joint.figures import alignment
+
     assert [publish.band(v) for v in (1, 3, 12, 20, None)] == list(publish.BANDS)
     table = [
         {"band": publish.band(25), "parent": "W", "wait": "-", "feedback": "-", "learned": "-"},
@@ -61,6 +106,17 @@ def test_alignment_bins_count_both_signs_and_preserve_unavailable_frames():
     large, missing = publish.by_alignment(table)
     assert large["layouts"] == 2 and large["gains"] == large["losses"] == large["learned"] == 1
     assert missing["layouts"] == 1 and missing["learned"] == 0
+    assert check.alignment_counts(
+        [{"lag_mm": v} for v in (25, 20, None)],
+        {
+            k: {"outcomes": "".join(r[k] for r in table)}
+            for k in ("parent", "wait", "feedback", "learned")
+        },
+    ) == [large, missing]
+    axis = alignment([large, missing]).axes[0]
+    assert [line.get_xdata().tolist() for line in axis.lines[:3]] == [[0.5, 0.5], [0.5], [0.5]]
+    with pytest.raises(ValueError, match="timing changes"):
+        alignment([{**large, "gains": 2}])
 
 
 def test_prefix_comparison_catches_physical_changes_before_first_new_command():

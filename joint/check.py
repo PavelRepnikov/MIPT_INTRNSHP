@@ -106,7 +106,14 @@ def outcome(r, scene):
 
 
 def records(
-    stage, receipt, folder=HERE / "evidence", *, signatures=None, frames=None, prefixes=None
+    stage,
+    receipt,
+    folder=HERE / "evidence",
+    *,
+    signatures=None,
+    frames=None,
+    prefixes=None,
+    episodes=None,
 ):
     attempts = {}
     resets = {}
@@ -162,6 +169,8 @@ def records(
         expected = (physical, ep["reset_sensor_hash"])
         require(resets.setdefault(scene, expected) == expected, "matched initial state")
         attempts[scene, program] = outcome(result, scene)
+        if episodes is not None:
+            episodes[scene, program] = digest(ep)
         if prefixes is not None:
             prefixes[scene, program] = digest([ep["actions"][:81], ep["state_hashes"][:82]])
         if signatures is not None:
@@ -352,7 +361,7 @@ def follow(tree, features):
     return tree
 
 
-def route_check(earlier, layouts, primary_frames, raw, calibration=None):
+def route_check(earlier, layouts, primary_frames, raw, calibration=None, episodes=None):
     folder = HERE / "route"
     archive_dir = folder / "evidence"
     lock = read((folder / "registration.json").read_bytes())
@@ -389,7 +398,11 @@ def route_check(earlier, layouts, primary_frames, raw, calibration=None):
         "confirmation library",
     )
     seeds = lock["plan"]["groups"][0]["screen"]
-    train_runs = records("search", training, archive_dir, signatures=calibration) if raw else {}
+    train_runs = (
+        records("search", training, archive_dir, signatures=calibration, episodes=episodes)
+        if raw
+        else {}
+    )
     for program, results in zip(library, data["programs"], strict=True):
         require(
             len(results["outcomes"]) == len(seeds) == 256
@@ -700,7 +713,47 @@ def timing_choice(screen, validation, picked, preferred):
     require(preferred == (name if name in fixed else "learned"), "timing deployment")
 
 
-def pace_check(layouts, raw, signatures=None):
+def check_offsets(observed, lock, panel, policy, seeds, outcomes, episodes):
+    """Bind the camera replay to its parent, including the complete episode in raw mode."""
+    require(
+        observed["registration"] == digest(lock)
+        and observed["panel"] == digest(panel)
+        and observed["policy"] == policy
+        and [row["seed"] for row in observed["rows"]] == seeds,
+        "timing replay order",
+    )
+    for row, mark in zip(observed["rows"], outcomes, strict=True):
+        require(row["success"] == int(mark == "W"), "timing replay outcome")
+        if episodes is not None:
+            require(row["episode"] == episodes[row["seed"], policy], "timing replay episode")
+        v = row["error_mm"]
+        if v is not None:
+            require(
+                row["target"] and len(v) == 2 and all(math.isfinite(x) for x in v),
+                "two finite offsets",
+            )
+        require(row["lag_mm"] == (max(map(abs, v)) if v is not None else None), "tip offset")
+
+
+def alignment_counts(readings, policies):
+    """Recount the exploratory error groups, keeping missing readings in the test."""
+    labels = ("Under 3 mm", "3 to <12 mm", "12 to <20 mm", "20 mm or more", "Unavailable")
+    keys = ("parent", "wait", "feedback", "learned")
+    counts = [dict.fromkeys(("layouts", *keys, "gains", "losses"), 0) for _ in labels]
+    for i, row in enumerate(readings):
+        value = row["lag_mm"]
+        which = 4 if value is None else sum(value >= edge for edge in (3, 12, 20))
+        group = counts[which]
+        wins = {k: policies[k]["outcomes"][i] == "W" for k in keys}
+        group["layouts"] += 1
+        group["gains"] += wins["learned"] and not wins["parent"]
+        group["losses"] += wins["parent"] and not wins["learned"]
+        for key in keys:
+            group[key] += wins[key]
+    return [dict(band=k, **r) for k, r in zip(labels, counts, strict=True) if r["layouts"]]
+
+
+def pace_check(layouts, raw, signatures=None, episodes=None):
     folder = HERE / "pace"
     lock = read((folder / "registration.json").read_bytes())
     for name, value in lock["inputs"].items():
@@ -712,6 +765,8 @@ def pace_check(layouts, raw, signatures=None):
     training = read((folder / "selection.json").read_bytes())
     test = read((folder / "assessment.json").read_bytes())
     report = read((folder / "results/summary.json").read_bytes())
+    development = read((folder / "development.json").read_bytes())
+    observations = read((folder / "observations.json").read_bytes())
     require(
         lock["calibration"] == digest(calibration)
         and lock["repair"] == digest(repair)
@@ -719,6 +774,8 @@ def pace_check(layouts, raw, signatures=None):
         and training["previous"] == digest([digest(lock), digest(original)])
         and test["previous"] == digest(training) == report["selection"]
         and digest(test) == report["assessment"]
+        and digest(development) == report["development"]
+        and digest(observations) == report["observations"]
         and digest(lock) == report["registration"],
         "timing order",
     )
@@ -764,11 +821,20 @@ def pace_check(layouts, raw, signatures=None):
     train_runs = test_runs = None
     if raw:
         if signatures is None:
-            signatures = {}
-            records("search", calibration, HERE / "route/evidence", signatures=signatures)
+            signatures, episodes = {}, {}
+            records(
+                "search",
+                calibration,
+                HERE / "route/evidence",
+                signatures=signatures,
+                episodes=episodes,
+            )
+        require(episodes is not None, "timing replay hashes")
         hashes, prefixes = {}, {}
         train_runs = records("search", training, folder / "evidence", signatures=hashes)
-        test_runs = records("assessment", test, folder / "evidence", prefixes=prefixes)
+        test_runs = records(
+            "assessment", test, folder / "evidence", prefixes=prefixes, episodes=episodes
+        )
         require(
             all(hashes[s, codes["parent"]] == signatures[s, codes["challenger"]] for s in old),
             "replicated timing cases",
@@ -778,6 +844,15 @@ def pace_check(layouts, raw, signatures=None):
                 prefixes[s, codes["parent"]] != prefixes[s, policies[key]["policy"]] for s in fresh
             )
             require(misses == report["outcomes"][key]["prefix_mismatches"], "timing prefixes")
+    check_offsets(
+        development, lock, calibration, codes["challenger"], old, screen[0]["outcomes"], episodes
+    )
+    check_offsets(
+        observations, lock, test, codes["parent"], fresh, policies["parent"]["outcomes"], episodes
+    )
+    require(
+        alignment_counts(observations["rows"], policies) == report["alignment"], "timing groups"
+    )
     require(
         not training["calls"]
         and not test["calls"]
@@ -857,12 +932,13 @@ def main():
         for name, r in results["policies"].items():
             print(f"{name} · {r['wins']}/512")
     signatures = {} if args.route and args.pace and args.raw else None
+    episodes = {} if signatures is not None else None
     if args.route:
-        route_check(earlier, layouts, frames, args.raw, signatures)
+        route_check(earlier, layouts, frames, args.raw, signatures, episodes)
     if args.aperture:
         aperture_check(frames, dev_frames, parent_hashes, args.raw)
     if args.pace:
-        pace_check(layouts, args.raw, signatures)
+        pace_check(layouts, args.raw, signatures, episodes)
 
 
 if __name__ == "__main__":
