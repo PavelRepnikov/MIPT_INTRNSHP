@@ -16,7 +16,7 @@ from evaluator import simulator as sim
 from experiments import records
 from search import engine, logs
 
-from . import collect, evolution, export, prompts, registry, run
+from . import collect, evolution, execution, export, prompts, registry, run
 from . import design as d
 from .design import check
 
@@ -33,6 +33,7 @@ class Experiment:
     train: int = 4
     validation: int = 8
     test: int = 16
+    feedback: str = "standard"
 
     @property
     def arms(self):
@@ -50,6 +51,7 @@ class Experiment:
             "task list",
         )
         check(self.mode in (*d.ARMS, "paired"), "study type")
+        check(self.feedback in ("standard", "execution"), "feedback mode")
         check(self.mode == "local" or len(self.tasks) > 1, "multiple tasks for transfer")
         check(
             all(
@@ -152,10 +154,16 @@ def panels(spec):
 def describe(config):
     slots = [s.name for _, s in schedule(config)]
     check(len(set(slots)) == len(slots) == config.calls, "planned calls")
+    sources = [*registry.SOURCES, "lab.py", "export.py"]
+    if config.feedback == "execution":
+        sources.extend(("_mark.py", "execution.py", "movies.py", "readings.py"))
     return {
         "spec": {**asdict(config), "tasks": list(config.tasks)},
         "slots": slots,
         "request_cap": len(slots),
+        "max_diagnostic_replays": config.calls * d.VARIANTS
+        if config.feedback == "execution"
+        else 0,
         "panels": panels(config),
         "max_rollouts": {
             "training": config.calls * d.VARIANTS * config.train,
@@ -164,14 +172,13 @@ def describe(config):
         },
         "api_settings": {"max_tokens": d.MAX_TOKENS, "max_body_bytes": d.MAX_BYTES},
         "evaluator": logs.code_hash(),
-        "inputs": {
-            p: records.file_hash(d.HERE / p) for p in (*registry.SOURCES, "lab.py", "export.py")
-        },
+        "inputs": {p: records.file_hash(d.HERE / p) for p in sources},
     }
 
 
 def proposal(slot, rows, book, manifest, live):
-    req = prompts.request(slot, rows)
+    diagnose = slot.experiment.feedback == "execution"
+    req = execution.request(slot, rows) if diagnose else prompts.request(slot, rows)
     path = book.root / "requests" / slot.name
     if live:
         if (book.root / "PAUSE").exists():
@@ -200,6 +207,8 @@ def proposal(slot, rows, book, manifest, live):
     programs = evolution.materialize({slot.name: row})
     observed, diffs = book.measure(programs, probe=row["code"].get("probe", False))
     row["first_move_diff"] = diffs
+    if diagnose:
+        execution.attach(book, row, live)
     for v in row["versions"]:
         v["train"] = observed[v["name"]]
     if live:
@@ -296,12 +305,19 @@ def conduct(root, spec, manifest, workers):
                 logs.write(stamp, seal)
             check(logs.read(stamp) == seal, "development stage order and recorded decisions")
             previous = logs.digest(seal)
+    measured = [r for row in rows.values() for r in row.get("diagnostics", {}).values()]
+    check(len(measured) <= manifest["max_diagnostic_replays"], "diagnostic budget")
     return {
         "manifest": logs.digest(manifest),
         "final": previous,
         "selected": selections,
         "test_scores": trials,
         "requests": spec.calls,
+        "diagnostics": {
+            "replays": len(measured),
+            "matched": sum(r["matched"] for r in measured),
+            "worker_seconds": sum(r["seconds"] for r in measured),
+        },
     }
 
 
@@ -359,6 +375,7 @@ def main():
         cmd.add_argument("--tasks", choices=d.TASKS, nargs="+", required=True)
         cmd.add_argument("--seed", type=int, required=True)
         cmd.add_argument("--mode", choices=(*d.ARMS, "paired"), default="paired")
+        cmd.add_argument("--feedback", choices=("standard", "execution"), default="standard")
         for field in ("rounds", "common", "train", "validation", "test"):
             cmd.add_argument("--" + field, type=int, default=getattr(Experiment, field))
         if name == "run":
@@ -404,6 +421,7 @@ def main():
             args.train,
             args.validation,
             args.test,
+            args.feedback,
         )
         if args.action == "plan":
             result = describe(spec)

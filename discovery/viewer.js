@@ -352,11 +352,22 @@
       const direct=item("a","Открыть MP4");
       direct.href=el.src;
       const buttons=item("div",undefined,"chips");
-      buttons.append(button("Код "+c.version,()=>{
+      const sourceBtn=button("Код "+c.version,()=>{
+        const n=c.return_lines?.[Number(sourceBtn.dataset.frame)-1];
+        stop();
         if(!training)arm=c.arm;
         else if(selected[1])arm=data.rows[selected[1].version.split(".")[0]].arm==="local"?"local":"transfer";
         go(c.version,"source",training?c.index:0);
-      }),direct);
+        if(n){
+          const line=$("code").querySelector('[data-line="'+n+'"]');
+          if(line){
+            line.classList.add("issuing");
+            line.scrollIntoView({block:"center",inline:"nearest"});
+            $("origin").textContent+=` · команда из строки ${n}`;
+          }
+        }
+      });
+      buttons.append(sourceBtn,direct);
       const marks=item("div",undefined,"chips marks");
       for(const [id,n] of Object.entries(c.milestones).sort((a,b)=>a[1]-b[1])){
         marks.append(button(n+" · "+(events[id]||id),()=>manual(n)));
@@ -365,7 +376,7 @@
       const outcomeLabel=c.outcome==="success"?"Успех":(["invalid_action","policy_timeout","policy_error"].includes(c.outcome)?"Ошибка исполнения":"Задача не завершена");
       column.append(el,item("p",`${outcomeLabel} · ${c.commands} действий · seed ${c.seed}`),hand,state,marks,buttons);
       $("movies").append(column);
-      const clip={el,detail:c,state,hand,file:c.file};
+      const clip={el,detail:c,state,hand,file:c.file,sourceBtn};
       videos.push(clip);
       el.addEventListener("loadedmetadata",()=>{
         if(!running&&videos.includes(clip))el.currentTime=Math.min(Number($("step").value),c.commands)/20;
@@ -379,7 +390,7 @@
     $("play").textContent=videos.length===1?"Пуск ▶":"Вместе ▶";
     showFrame(0,true);
   }
-  function describeFrame({detail,state,hand},number){
+  function describeFrame({detail,state,hand,sourceBtn},number){
     const f=Math.max(0,Math.min(number,detail.commands));
     const latest=detail.camera.calls.findLast(c=>c[0]<f);
     const note=latest?`Последний вызов зрения на действии ${latest[0]+1} · ${latest[1]}${latest[2]?"":" без оценки"}`:
@@ -387,6 +398,9 @@
     const [x,y,z,gap]=detail.hand[f];
     hand.textContent=`Высота ${z} мм · захват ${gap} мм · X ${x} · Y ${y}`;
     state.textContent=`Кадр ${f}. ${note}`;
+    sourceBtn.dataset.frame=f;
+    const n=detail.return_lines?.[f-1];
+    if(detail.return_lines)sourceBtn.textContent=`Код ${detail.version}`+(n?` · строка ${n}`:"");
   }
   function showFrame(number,seek){
     const t=Math.max(0,Math.min(Number($("step").max),number));

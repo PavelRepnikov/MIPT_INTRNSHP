@@ -400,6 +400,7 @@ python3 scripts/sync_docs.py --check
 <ul>
 <li><a href="#discovery/README.md">Can DeepSeek discover a robot controller from scratch?</a> · <code>discovery/README.md</code></li>
 <li><a href="#discovery/BLIND_SPOTS.md">Can repeated misses hide physical progress?</a> · <code>discovery/BLIND_SPOTS.md</code></li>
+<li><a href="#discovery/EXECUTION_RU.md">Какая строка программы управляла рукой</a> · <code>discovery/EXECUTION_RU.md</code></li>
 <li><a href="#discovery/LAB_RU.md">Как запустить самостоятельный поиск</a> · <code>discovery/LAB_RU.md</code></li>
 <li><a href="#discovery/OBSERVATIONS.md">Checks on what the agent discovered</a> · <code>discovery/OBSERVATIONS.md</code></li>
 <li><a href="#discovery/PROTOCOL.md">Protocol for the first autonomous controller pilot</a> · <code>discovery/PROTOCOL.md</code></li>
@@ -20727,6 +20728,67 @@ uv run --locked --offline python -m joint.grip.movies \
 <p>For each pair count gains and losses on identical starts and take the difference in event counts. Classify training differences by sign. For each nonzero difference ask whether it has the same sign, is zero or reverses on the 16 validation layouts. Count validation execution faults as no completion and keep events actually reached before faults. Interrupted trials have no events. Also record validation completion changes. No event is used to choose a policy for the held-out test.</p>
 <p>This compares repeated physical behavior conditional on the observed search path. Versions often share code, leaders and layouts. Counts can characterize blind spots in the ranking rule. They cannot establish how another feedback rule would change the search. Testing that question requires a new randomized comparison with independent generation runs.</p>
 </template>
+<template data-page="discovery/EXECUTION_RU.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="какая-строка-программы-управляла-рукой">Какая строка программы управляла рукой</h1>
+<p><a href="#discovery/START_RU.md">Цикл поиска</a> · <a href="#discovery/LAB_RU.md">Новые эксперименты</a> · <a href="#PROJECT.md#worker-boundary">Границы изоляции</a></p>
+<p><strong>Вопрос для следующего опыта</strong> — поможет ли DeepSeek точнее исправлять свои ошибки, если она увидит, какая строка её программы действительно выдавала команды роботу?</p>
+<p>Во второй программе для штифта модель написала повторное измерение с камеры на запястье. До этого места код не добрался. На первом учебном старте основной вариант захватил предмет на действии 17 и поднял на действии 28. DeepSeek в следующем ответе предположила, что пальцы вообще не закрылись. О чём здесь могла рассказать сама программа?</p>
+<p>В строках 123–125 вторая программа каждый раз ставила цель на 12 сантиметров выше <strong>текущего</strong> положения руки. Она продолжала подъём, пока оставалось пройти больше 1,5 сантиметра. На следующем шаге цель снова смещалась, и условие продолжения оставалось верным. Модель сама добавила ограничение длительности в третьем ответе. До полного успеха на этой задаче такая правка сама по себе не довела.</p>
+<p>Этот пример мотивировал новую диагностику. В зарегистрированном пилоте она появилась только при разборе записей. <strong>Ни один из 60 запросов не получает эти дополнительные данные.</strong></p>
+<h2 id="что-видит-модель-в-новом-режиме">Что видит модель в новом режиме</h2>
+<p>К результату одного учебного старта для каждого испробованного варианта добавляются наблюдения. Система выбирает первый старт, на котором варианты различались по успеху. Если такого нет, берёт первый, на котором хотя бы одна версия выполнилась без ошибки. В остальных случаях берёт самый первый. Для сравнения версий используется один и тот же старт.</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Что оно означает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>by_line</code></td>
+<td>Номер строки <code>return</code> в исходном <code>act</code> и число выданных оттуда команд. До 12 самых частых строк.</td>
+</tr>
+<tr>
+<td><code>longest</code></td>
+<td>Первый и последний шаг самого длинного непрерывного отрезка с одной строкой возврата. Затем номер строки и состояние руки до и после. Шаги нумеруются с нуля.</td>
+</tr>
+<tr>
+<td><code>unseen</code></td>
+<td>До 12 строк возврата, которые не сработали на этом старте. Они могут выполняться на других стартах.</td>
+</tr>
+<tr>
+<td><code>close_commands</code> и <code>open_commands</code></td>
+<td>Сколько команд послано на сжатие и раскрытие пальцев. Команда на сжатие сама по себе не подтверждает, что робот держит деталь.</td>
+</tr>
+<tr>
+<td><code>gap_mm_range</code></td>
+<td>Минимальная и максимальная ширина между пальцами в миллиметрах.</td>
+</tr>
+<tr>
+<td><code>return_lines</code></td>
+<td>Фрагменты соответствующих строк в программе модели.</td>
+</tr>
+</tbody>
+</table>
+<p>Отчёт получает только та ветка, которой уже доступна данная попытка. Для отклонённого импорта предусмотрена короткая подсказка о том, что NumPy уже доступен как <code>np</code>. Исходный ответ остаётся отклонённым и занимает один запрос.</p>
+<h2 id="как-проверяем-измерение">Как проверяем измерение</h2>
+<ol>
+<li>Симулятор оценивает исходную программу в изолированном процессе. В журнал попадают все принятые действия.</li>
+<li>Отдельный процесс разбирает синтаксическое дерево и помечает места возврата из <code>act</code> в копии программы. Вложенные функции пропускаются.</li>
+<li>Симулятор воспроизводит исходные команды и проверяет совпадение состояний. Изолированная диагностическая копия видит те же открытые наблюдения. Её команды не могут попасть в симулятор.</li>
+<li>Система сравнивает каждую команду копии с фактически выполненной. При расхождении, сбое или неверном номере строки весь список строк для эпизода отбрасывается.</li>
+<li>Следующий запрос может содержать подтверждённое наблюдение. Что изменить в программе и нужно ли менять её вообще, решает DeepSeek. Координаты предметов из симулятора, служебные отметки захвата и результаты закрытой проверки не передаются.</li>
+</ol>
+<p>Совпадение команд необходимо, но само по себе не гарантирует честность недоверенного кода. Разметка отмечает только возвраты из <code>act</code>. Она не доказывает, что сработала конкретная внутренняя ветка вспомогательной функции. Номер строки дан в исходном тексте модели без служебного префикса.</p>
+<h2 id="как-оценить-затраты">Как оценить затраты</h2>
+<p>Бесплатный предварительный расчёт для двух задач можно выполнить из корня репозитория.</p>
+<pre><code class="language-sh">uv run --locked --offline python -m discovery.lab plan --tasks peg kits \
+  --seed 701 --feedback execution
+</code></pre>
+<p>Для 18 запросов предусмотрено до 54 дополнительных воспроизведений уже записанных действий. Они не дают новых попыток получить успех. В <code>summary.json</code> раздельно записываются количество проверок, число совпавших последовательностей и время работы диагностических процессов. Полный журнал диагностики остаётся в каталоге <code>returns</code>. Этот режим может увеличить число входных токенов.</p>
+<p>Для новой серии добавьте <code>--feedback execution</code> к команде запуска из <a href="#discovery/LAB_RU.md">руководства</a> и выберите новое имя. Без флага используется стандартный режим. Чтобы измерить пользу новой информации, сравните режимы по числу решённых задач на независимых сценах при одинаковых лимитах на генерацию и испытания. Для выводов об устойчивости потребуются повторные поиски. Техническая проверка диагностики не устанавливает её влияние на успешность.</p>
+</template>
 <template data-page="discovery/LAB_RU.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="как-запустить-самостоятельный-поиск">Как запустить самостоятельный поиск</h1>
 <p><a href="#discovery/START_RU.md">Как устроен цикл</a> · <a href="#discovery/PROTOCOL.md">Протокол пилота</a> · <a href="#PROJECT.md#install">Установка</a></p>
@@ -20759,6 +20821,14 @@ uv run --locked --offline python -m joint.grip.movies \
 <tr>
 <td><code>--mode transfer</code></td>
 <td>Одна ветка с доступом к опытам других задач.</td>
+</tr>
+<tr>
+<td><code>--feedback standard</code></td>
+<td>Обычная обратная связь, как в зарегистрированном пилоте. Используется по умолчанию.</td>
+</tr>
+<tr>
+<td><code>--feedback execution</code></td>
+<td>На одной из учебных сцен для каждого варианта <a href="#discovery/EXECUTION_RU.md">проверить, какая строка выдавала команды</a>. Требует дополнительных воспроизведений без обращения к DeepSeek.</td>
 </tr>
 <tr>
 <td><code>--common 3</code></td>

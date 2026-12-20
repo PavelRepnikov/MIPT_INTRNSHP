@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import tempfile
+from contextlib import ExitStack
 from pathlib import Path
 
 from evaluator import recording, sandbox
@@ -11,7 +12,7 @@ from evaluator.rollout import Episode
 from search import logs
 from search.resets import MatchedStarts
 
-from . import collect, evolution, examples, probes, registry
+from . import collect, evolution, examples, probes, program, registry
 from . import design as d
 from .design import check
 
@@ -49,18 +50,21 @@ def act(obs):
 class Instrumented(MatchedStarts):
     """Match the original reset and copy only public inputs to the diagnostic worker."""
 
-    def __init__(self, env, path, observer):
+    def __init__(self, env, path, *observers):
         super().__init__(env, path, replay=True)
-        self.observer = observer
+        self.observers = observers
 
     def reset(self, **kwargs):
         obs, info = super().reset(**kwargs)
-        self.observer.observe(obs)
+        for observer in self.observers:
+            observer.observe(obs)
         return obs, info
 
     def step(self, action):
         row = self.env.step(action)
-        self.observer.observe(sim.observe(row[0], False))
+        obs = sim.observe(row[0], False)
+        for observer in self.observers:
+            observer.observe(obs)
         return row
 
 
@@ -166,15 +170,36 @@ def measurements(data):
     return {"status": "matched", "calls": calls}
 
 
+def return_sites(case, source):
+    """Post-test illustration only. The original controller bytes stay untouched."""
+    from . import execution
+
+    v = int(case["version"].split(".")[-1])
+    header = program.HEADER.format(v=v).encode()
+    check(source.startswith(header), "original observer preamble")
+    return execution.instrument(source[len(header) :].decode("utf-8"), v)
+
+
 def film(root, key, env, case, source, result, path):
-    with probes.worker(d.TASKS[key], source + OBSERVE) as observer:
-        observed = Instrumented(env, root / "frames" / key, observer)
+    from . import execution
+
+    sites = return_sites(case, source) if case["stage"] != "test" else None
+    with ExitStack() as stack:
+        observer = stack.enter_context(probes.worker(d.TASKS[key], source + OBSERVE))
+        extra = [stack.enter_context(probes.worker(d.TASKS[key], sites[0]))] if sites else []
+        observed = Instrumented(env, root / "frames" / key, observer, *extra)
         ep = Episode(**result["episode"])
         recording.replay(observed, ep, result["simulator"], path)
         usage = measurements(observer.finish(ep.actions))
+        lines = (
+            execution.decode(extra[0].finish(ep.actions), sites[1], len(ep.actions))
+            if sites
+            else None
+        )
     return {
         **case,
         "camera": usage,
+        "return_lines": lines,
         "file": path.name,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }
@@ -212,7 +237,7 @@ def verify(root, key, folder, *, revisions=False):
     planned = scheduled(root, key, revisions)
     records = logs.read(folder / (key + ".json"))["clips"]
     seen = {}
-    for (case, _, _), row in zip(planned, records, strict=True):
+    for (case, source, _), row in zip(planned, records, strict=True):
         check(all(row[k] == v for k, v in case.items()), "movie choice")
         fn = f"{key}-{case['index']:03d}-{case['arm']}.mp4"
         check(row["file"] == seen.setdefault(row["record"], fn), "movie mapping")
@@ -221,6 +246,10 @@ def verify(root, key, folder, *, revisions=False):
         n, _ = imageio_ffmpeg.count_frames_and_secs(str(path))
         check(n == row["commands"] + 1, "frame count")
         check(len(row["hand"]) == n, "state per frame")
+        if row["return_lines"] is not None:
+            check(revisions and len(row["return_lines"]) == row["commands"], "return coverage")
+            _, allowed = return_sites(case, source)
+            check(all(type(t) is int and t in allowed for t in row["return_lines"]), "return site")
         check(row["camera"]["status"] in {"matched", "unavailable", "diverged"}, "camera status")
         check(not row["camera"]["calls"] or row["camera"]["status"] == "matched", "confirmed calls")
         for t, api, _ in row["camera"]["calls"]:
