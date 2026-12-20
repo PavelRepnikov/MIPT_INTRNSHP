@@ -42,6 +42,23 @@ def patterns(results, groups):
     return data
 
 
+def schedule(folder, videos, camera):
+    """Keep the one-image ablation separate from the chosen estimator's two controls."""
+    spec = logs.read(folder / "registration.json")
+    test = logs.read(folder / "assessment.json")
+    panels = test["data"]["panels"]
+    original = panels["original"]
+    require(
+        spec["original_test"] == videos["aperture"]
+        and test["previous"] == logs.digest([logs.digest(spec), videos["pace"]])
+        and original["layout"] == [r["layout"] for r in camera["rays"]]
+        and original["multi"]["outcomes"] == "".join(r["repaired"] for r in camera["rays"])
+        and test["executions"] == sum(r["multi"]["starts"] for r in panels.values() if r),
+        "first image study",
+    )
+    return {**panels, "cost": summary.accounting({"schedule": test})}
+
+
 def content(folder):
     results = folder / "results"
     report = logs.read(results / "summary.json")
@@ -80,8 +97,10 @@ def content(folder):
     conditional = publish.content()
     routing, route_tables = publish.tables(*conditional)
     require(routing == logs.read(folder / "route/results/summary.json"), "camera choice results")
+    camera = aperture.materials(folder / "aperture", videos)
     return {
-        "opening": aperture.materials(folder / "aperture", videos),
+        "opening": camera,
+        "schedule": schedule(folder / "aperture/schedule", videos, camera),
         "timing": pace.materials(folder / "pace", videos),
         "selector": {
             "report": routing,

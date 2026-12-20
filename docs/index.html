@@ -19039,6 +19039,7 @@ python3 -I -S joint/check.py --route --aperture --pace --raw
 </code></pre>
 <p>The first command checks source digests, the order of the receipts, search budgets, rankings and paired results. It walks the fitted camera rules, recounts the choices on the validation folds and checks the opening repair against its two parents and two controls. It also recreates the 48 development pairs and checks both timing choices on their independent panel. Omit <code>--route</code>, <code>--aperture</code> or <code>--pace</code> to skip the corresponding study.</p>
 <p>The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.</p>
+<p>Including both <code>--aperture</code> and <code>--pace</code> checks the <a href="#joint/aperture/schedule/PLAN.md">first-image comparison</a> on both test panels. With <code>--raw</code> the checker matches the reset frames, commands and physical states through pickup against the earlier tests.</p>
 <p>The <a href="../joint/check.py">independent checker</a> trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.</p>
 <h2 id="read-on-another-device">Read on another device</h2>
 <p>The <a href="joint/REVIEW.txt">review ZIP</a> includes the offline viewer, clips, paper, tables, exported programs and all files required by the first check. Extract it before opening <code>joint/index.html</code>. The optional larger edition adds the original journals for the second check. Both checks work with the Python standard library alone.</p>
@@ -19063,19 +19064,24 @@ uv run --locked --offline python -m pytest -q tests/test_joint*.py
 uv run --locked --offline python -m joint.evidence --route verify
 uv run --locked --offline python -m joint.evidence --aperture verify
 uv run --locked --offline python -m joint.evidence --pace verify
+uv run --locked --offline python -m joint.evidence --once verify
 uv run --locked --offline python -m joint.evidence restore &quot;$work/main&quot;
 uv run --locked --offline python -m joint.evidence --route restore &quot;$work/selector&quot;
 uv run --locked --offline python -m joint.evidence --aperture restore &quot;$work/repair&quot;
 uv run --locked --offline python -m joint.evidence --pace restore &quot;$work/timing&quot;
+uv run --locked --offline python -m joint.evidence --once restore &quot;$work/first&quot;
 uv run --locked --offline python -m joint audit --root &quot;$work/main&quot;
 uv run --locked --offline python -m joint.route audit --root &quot;$work/selector&quot; --primary &quot;$work/main&quot;
 uv run --locked --offline python -m joint.aperture audit --root &quot;$work/repair&quot; --primary &quot;$work/main&quot;
 uv run --locked --offline python -m joint.pace audit --root &quot;$work/timing&quot; --calibration &quot;$work/selector&quot;
+uv run --locked --offline python -m joint.aperture.once audit \
+    --root &quot;$work/first&quot; --opening &quot;$work/repair&quot; --timing &quot;$work/timing&quot;
 </code></pre>
 <p>Restoration requires fresh destination directories. Each part has a byte count and hash. The reader checks the file names, sizes, content digests and complete experiment before publishing the directory. For an existing restoration, use <code>verify --against &quot;$work/main&quot;</code> or <code>--route verify --against &quot;$work/selector&quot;</code> instead of restoring over it.</p>
 <p>The <a href="../joint/runner.py">runner</a> rebuilds the prompts, parses the recorded replies, compiles each program and reconstructs every change, cache hit and ranking. It also recomputes the paired intervals. The <a href="../joint/route/run.py">camera audit</a> remeasures the public starting frames and refits the tree. The <a href="../joint/aperture/run.py">opening audit</a> reruns the original target checks, rebuilds the choice of estimator and compares the two repaired programs with their parents. Passing <code>--primary</code> checks that each of the 512 original test starts was reused byte for byte.</p>
 <p>The <a href="../joint/pace/run.py">timing audit</a> matches the 48 reused attempts against the calibration journal. It then verifies the 192 validation and 1,024 independent test starts. The standard library checker recounts the wins and losses grouped by estimated tip offset. With <code>--raw</code> it matches each replay to its complete recorded episode and compares the first 81 commands and the corresponding physical states with those of the unchanged parent. Reconstructing the offsets from live sensor readings requires the simulator.</p>
-<p>For a source export without the Git graph, skip the four <code>verify</code> commands that check publication history. Add <code>--no-history</code> to all four <code>audit</code> commands and to <code>joint.export</code>. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.</p>
+<p>The <a href="../joint/aperture/once.py">image schedule audit</a> finds every eligible reset from the two original sets of sensor frames. It verifies the first-image target, both source identities, all new trials, any differences through command 46 and the conditional paired comparisons. Only the single-image program required extra simulations.</p>
+<p>For a source export without the Git graph, skip the four <code>verify</code> commands that check publication history. Add <code>--no-history</code> to all five <code>audit</code> commands and to <code>joint.export</code>. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.</p>
 <h2 id="follow-one-complete-search">Follow one complete search</h2>
 <p>The following example regenerates all three validation winners from group 1 using only its saved screening and validation records.</p>
 <pre><code class="language-sh">uv run --locked --offline python -m joint.repeat replay \

@@ -15,6 +15,8 @@ The first command checks source digests, the order of the receipts, search budge
 
 The second command reads the compressed journals without extracting or executing any robot code. It checks every action and reset fingerprint and recounts insertion from the observed tip coordinates. It compares the camera program with the chosen strategy run separately. For the opening repair, it checks whether the actions, states and outcomes of each parent were preserved when the parent already had a target.
 
+Including both `--aperture` and `--pace` checks the [first-image comparison](aperture/schedule/PLAN.md) on both test panels. With `--raw` the checker matches the reset frames, commands and physical states through pickup against the earlier tests.
+
 The [independent checker](../../joint/check.py) trusts the committed evidence as its input. It cannot prove how the trajectories were obtained. The full audit below also reconstructs the search algorithm, verifies Git ancestry and checks the exact camera measurements used by the selector.
 
 ## Read on another device
@@ -52,14 +54,18 @@ uv run --locked --offline python -m joint.evidence verify
 uv run --locked --offline python -m joint.evidence --route verify
 uv run --locked --offline python -m joint.evidence --aperture verify
 uv run --locked --offline python -m joint.evidence --pace verify
+uv run --locked --offline python -m joint.evidence --once verify
 uv run --locked --offline python -m joint.evidence restore "$work/main"
 uv run --locked --offline python -m joint.evidence --route restore "$work/selector"
 uv run --locked --offline python -m joint.evidence --aperture restore "$work/repair"
 uv run --locked --offline python -m joint.evidence --pace restore "$work/timing"
+uv run --locked --offline python -m joint.evidence --once restore "$work/first"
 uv run --locked --offline python -m joint audit --root "$work/main"
 uv run --locked --offline python -m joint.route audit --root "$work/selector" --primary "$work/main"
 uv run --locked --offline python -m joint.aperture audit --root "$work/repair" --primary "$work/main"
 uv run --locked --offline python -m joint.pace audit --root "$work/timing" --calibration "$work/selector"
+uv run --locked --offline python -m joint.aperture.once audit \
+    --root "$work/first" --opening "$work/repair" --timing "$work/timing"
 ```
 
 Restoration requires fresh destination directories. Each part has a byte count and hash. The reader checks the file names, sizes, content digests and complete experiment before publishing the directory. For an existing restoration, use `verify --against "$work/main"` or `--route verify --against "$work/selector"` instead of restoring over it.
@@ -68,7 +74,9 @@ The [runner](../../joint/runner.py) rebuilds the prompts, parses the recorded re
 
 The [timing audit](../../joint/pace/run.py) matches the 48 reused attempts against the calibration journal. It then verifies the 192 validation and 1,024 independent test starts. The standard library checker recounts the wins and losses grouped by estimated tip offset. With `--raw` it matches each replay to its complete recorded episode and compares the first 81 commands and the corresponding physical states with those of the unchanged parent. Reconstructing the offsets from live sensor readings requires the simulator.
 
-For a source export without the Git graph, skip the four `verify` commands that check publication history. Add `--no-history` to all four `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
+The [image schedule audit](../../joint/aperture/once.py) finds every eligible reset from the two original sets of sensor frames. It verifies the first-image target, both source identities, all new trials, any differences through command 46 and the conditional paired comparisons. Only the single-image program required extra simulations.
+
+For a source export without the Git graph, skip the four `verify` commands that check publication history. Add `--no-history` to all five `audit` commands and to `joint.export`. File and trajectory checks still apply. The inspection commands leave the recorded outcomes untouched.
 
 ## Follow one complete search
 

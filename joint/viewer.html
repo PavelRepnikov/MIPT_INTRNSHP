@@ -511,6 +511,14 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
         <p id="versusCenter"></p>
         <p>These exploratory 95% intervals resample only the layouts with a missing target. Each draw keeps both attempts on a layout together.</p>
       </details>
+      <details id="frameSchedule" class="small">
+        <summary>Would the first image have been enough?</summary>
+        <p>We ran the same edge estimator with just the reset image. Only the opening measurement changed. Both versions kept the late wrist update.</p>
+        <p id="frameOriginal"></p>
+        <p id="frameFresh"></p>
+        <p>These paired 95% intervals cover only the eligible starts. We specified this check after inspecting the first panel and before the independent test.</p>
+        <a href="aperture/schedule/PLAN.md">Plan</a> · <a href="aperture/schedule/assessment.json">Results and costs</a>
+      </details>
       <div class="row"><a href="aperture/results/selected.py.txt" download="challenger-repair.py">Repaired challenger ↓</a>
         <a href="aperture/results/incumbent.py.txt" download="prior-repair.py">Repaired prior ↓</a></div>
       <p class="small"><a href="aperture/README.md">Findings</a> · <a href="aperture/PLAN.md">Plan</a> · <a href="aperture/results/trials.csv">Search</a> · <a href="aperture/results/test.csv">Pairs</a> · <a href="aperture/results/cost.csv">Costs</a> · <a href="aperture/results/summary.json">Summary</a> · <a href="aperture/rays.json">Camera rays</a></p>
@@ -529,6 +537,7 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       <figcaption class="small" aria-live="polite" id="rayMethod"></figcaption>
       <p class="small" id="rayControls" aria-live="polite"></p>
       <p class="small" id="rayMidpoint"></p>
+      <p class="small" id="raySchedule"></p>
       <a href="#replays" id="rayCenterLink" class="small">Compare the two estimates in motion ↑</a>
       <p class="small">Orange dots pass through the front plane. Gray dots hit the face. The green square shows the final estimate on every frame. A blue diamond marks the other aim point when the visible center rule makes a different estimate. Both come from replaying recorded attempts.</p>
     </figure>
@@ -1192,8 +1201,14 @@ if(targetCount){
 }
 const extraTotal=(rows,key)=>rows.reduce((total,row)=>total+row[key],0);
 const timingCosts=D.timing.report.cost;
-const supplements=[...R.cost,...A.cost,...timingCosts];
-set("extraCost",`Separate from the table, camera selection used ${fmt(extraTotal(R.cost,"executions"))} runs, opening repair used ${fmt(extraTotal(A.cost,"executions"))} and timing used ${fmt(extraTotal(timingCosts,"executions"))}. Their active times sum to ${duration(extraTotal(supplements,"active_s"),extraTotal(supplements,"lower_bound"))}. No further model calls were made. The first three experiments share 512 test layouts. Timing uses another 1,024.`);
+const frameTrial=D.schedule;
+for(const [id,panel,label] of [["frameOriginal",frameTrial.original,"Original panel"],["frameFresh",frameTrial.independent,"Independent panel"]]){
+  if(!panel){set(id,label+" · No eligible starts.");continue}
+  const {single,multi,paired:r}=panel;
+  set(id,`${label} · On ${r.n} eligible starts, the first image alone led to ${single.wins} insertions. Looking again led to ${multi.wins}, with ${r.gains} gains and ${r.losses} losses. The difference was ${pp(r)} percentage points (interval ${interval(r)}).`);
+}
+const supplements=[...R.cost,...A.cost,...timingCosts,...frameTrial.cost];
+set("extraCost",`Separate from the table, camera selection used ${fmt(extraTotal(R.cost,"executions"))} runs, opening repair used ${fmt(extraTotal(A.cost,"executions"))} and timing used ${fmt(extraTotal(timingCosts,"executions"))}. The single-image check added ${fmt(frameTrial.cost[0].executions)} runs. Their active times sum to ${duration(extraTotal(supplements,"active_s"),extraTotal(supplements,"lower_bound"))}. No further model calls were made. The first three experiments share 512 test layouts. Timing uses another 1,024.`);
 function drawRays(item,idx,update=true){
   const single=["full","square"].includes(item.method);
   const j=Number.isInteger(idx)&&idx>=-1&&idx<item.frames.length?idx:(single?item.frames.length-1:-1);
@@ -1250,6 +1265,10 @@ function openView(layout,idx,update=true){
   const alt=item.midpoint.aim;
   const dist=item.aim&&alt?Math.hypot(item.aim[0]-alt[0],item.aim[1]-alt[1]):null;
   set("rayMidpoint",dist===null?"At least one program had no target.":dist===0?"Both programs used the same target.":`The two target estimates were ${dist.toFixed(2)} mm apart.`);
+  const once=frameTrial.original.first_aim_mm[index];
+  const diff=once&&item.aim?Math.hypot(once[0]-item.aim[0],once[1]-item.aim[1]):null;
+  const firstText=!once?"No target from the first image.":diff===null?"Only the first image gave a target.":diff<.01?"The aim points differ by less than 0.01 mm.":`The aim point shifted ${diff.toFixed(2)} mm with later images.`;
+  set("raySchedule",`Same edge rule with only the first image · ${word(frameTrial.original.single.outcomes[index])}. ${firstText}`);
   const center=films.pairs.find(p=>p.layout===item.layout&&p.tag.startsWith("opening-center-"));
   $("rayCenterLink").hidden=!center;
   $("rayCenterLink").onclick=()=>{if(center)selectExample(center.tag,Math.max(0,center.first_change-1))};
