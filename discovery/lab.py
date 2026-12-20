@@ -21,6 +21,7 @@ from . import design as d
 from .design import check
 
 LAB = d.PROJECT / "runs" / "discovery-lab"
+FEEDBACK_ARMS = ("standard", "execution")
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,8 @@ class Experiment:
 
     @property
     def arms(self):
+        if self.feedback == "compare":
+            return FEEDBACK_ARMS
         return d.ARMS if self.mode == "paired" else (self.mode,)
 
     @property
@@ -51,7 +54,11 @@ class Experiment:
             "task list",
         )
         check(self.mode in (*d.ARMS, "paired"), "study type")
-        check(self.feedback in ("standard", "execution"), "feedback mode")
+        check(self.feedback in (*FEEDBACK_ARMS, "compare"), "feedback mode")
+        check(
+            self.feedback != "compare" or self.mode in d.ARMS,
+            "compare feedback at fixed context using --mode local or --mode transfer",
+        )
         check(self.mode == "local" or len(self.tasks) > 1, "multiple tasks for transfer")
         check(
             all(
@@ -82,6 +89,18 @@ class Experiment:
 class Trial(d.Slot):
     experiment: Experiment
 
+    @property
+    def show_diagnostics(self):
+        return self.experiment.feedback == "execution" or self.arm == "execution"
+
+    @property
+    def measure_diagnostics(self):
+        # A shared proposal can be revisited after the fork. Never add diagnostics
+        # to a common prompt when comparing two feedback conditions.
+        return self.show_diagnostics or (
+            self.experiment.feedback == "compare" and self.arm == "prefix"
+        )
+
     def history(self):
         return [
             d.Slot(self.key, "prefix" if r <= self.experiment.common else self.arm, r).name
@@ -89,7 +108,9 @@ class Trial(d.Slot):
         ]
 
     def peers(self):
-        if self.arm != "transfer":
+        if self.arm != "transfer" and not (
+            self.arm in FEEDBACK_ARMS and self.experiment.mode == "transfer"
+        ):
             return {}
         return {
             key: [d.Slot(key, "prefix", r).name for r in range(1, self.experiment.common + 1)]
@@ -127,8 +148,10 @@ def panels(spec):
         for s in d.SIZES:
             used.update(groups[s])
     if "kits" in spec.tasks:
+        remaining = 512 - len(boards)
         check(
-            spec.train + spec.validation + spec.test <= 512 - len(boards), "available unused boards"
+            spec.train + spec.validation + spec.test <= remaining,
+            f"available unused boards for kits: --train + --validation + --test must be <= {remaining}",
         )
     rng = random.Random(spec.seed)
     result = {}
@@ -155,15 +178,14 @@ def describe(config):
     slots = [s.name for _, s in schedule(config)]
     check(len(set(slots)) == len(slots) == config.calls, "planned calls")
     sources = [*registry.SOURCES, "lab.py", "export.py"]
-    if config.feedback == "execution":
+    if config.feedback != "standard":
         sources.extend(("_mark.py", "execution.py", "movies.py", "readings.py", "telemetry.py"))
     return {
         "spec": {**asdict(config), "tasks": list(config.tasks)},
         "slots": slots,
         "request_cap": len(slots),
-        "max_diagnostic_replays": config.calls * d.VARIANTS
-        if config.feedback == "execution"
-        else 0,
+        "max_diagnostic_replays": sum(s.measure_diagnostics for _, s in schedule(config))
+        * d.VARIANTS,
         "panels": panels(config),
         "max_rollouts": {
             "training": config.calls * d.VARIANTS * config.train,
@@ -177,8 +199,7 @@ def describe(config):
 
 
 def proposal(slot, rows, book, manifest, live):
-    diagnose = slot.experiment.feedback == "execution"
-    req = execution.request(slot, rows) if diagnose else prompts.request(slot, rows)
+    req = execution.request(slot, rows) if slot.show_diagnostics else prompts.request(slot, rows)
     path = book.root / "requests" / slot.name
     if live:
         if (book.root / "PAUSE").exists():
@@ -209,7 +230,7 @@ def proposal(slot, rows, book, manifest, live):
     row["first_move_diff"] = diffs
     for v in row["versions"]:
         v["train"] = observed[v["name"]]
-    if diagnose:
+    if slot.measure_diagnostics:
         execution.attach(book, row, live)
     if live:
         book.timer.checkpoint()
@@ -258,6 +279,7 @@ def conduct(root, spec, manifest, workers):
     excluded = {k: set() for k in spec.tasks}
     previous = logs.digest(manifest)
     trials = {}
+    comparisons = {}
     for stage in d.STAGES:
         for key in spec.tasks:
             stamp = root / stage / key / "seal.json"
@@ -291,6 +313,8 @@ def conduct(root, spec, manifest, workers):
                     else:
                         data = assessment(book, sources, selections[key])
                         trials[key] = data["test_scores"]
+                        if len(spec.arms) == 2:
+                            comparisons[key] = paired(data["outcomes"], *spec.arms)
             summary = book.summary()
             excluded[key].update(summary["layouts"].values())
             seal = {
@@ -312,12 +336,49 @@ def conduct(root, spec, manifest, workers):
         "final": previous,
         "selected": selections,
         "test_scores": trials,
+        "paired": comparisons,
+        "usage": {
+            arm: usage([r for r in rows.values() if r["arm"] == arm])
+            for arm in ("prefix", *spec.arms)
+        },
         "requests": spec.calls,
         "diagnostics": {
             "replays": len(measured),
             "matched": sum(r["matched"] for r in measured),
             "worker_seconds": sum(r["seconds"] for r in measured),
         },
+    }
+
+
+def paired(outcomes, control, intervention):
+    """Matched new starts for two frozen choices, including missing selections as failures."""
+    pairs = [
+        (a["result"] == "success", b["result"] == "success")
+        for a, b in zip(outcomes[control], outcomes[intervention], strict=True)
+    ]
+    gains = pairs.count((False, True))
+    losses = pairs.count((True, False))
+    return {
+        "control": control,
+        "intervention": intervention,
+        "n": len(pairs),
+        "gains": gains,
+        "losses": losses,
+        "both": pairs.count((True, True)),
+        "neither": pairs.count((False, False)),
+        "difference_pp": round(100 * (gains - losses) / len(pairs), 6),
+    }
+
+
+def usage(rows):
+    received = [r["usage"] for r in rows if r["usage"]]
+    return {
+        "reserved": len(rows),
+        "replies": len(received),
+        "input_tokens": sum(u["input_tokens"] for u in received),
+        "output_tokens": sum(u["output_tokens"] for u in received),
+        "training_assignments": sum(len(v["train"]) for _, v in evolution.variants(rows)),
+        "diagnostic_replays": sum(len(r.get("diagnostics", {})) for r in rows),
     }
 
 
@@ -375,7 +436,12 @@ def main():
         cmd.add_argument("--tasks", choices=d.TASKS, nargs="+", required=True)
         cmd.add_argument("--seed", type=int, required=True)
         cmd.add_argument("--mode", choices=(*d.ARMS, "paired"), default="paired")
-        cmd.add_argument("--feedback", choices=("standard", "execution"), default="standard")
+        cmd.add_argument(
+            "--feedback",
+            choices=(*FEEDBACK_ARMS, "compare"),
+            default="standard",
+            help="Use compare with fixed --mode local or transfer to branch on feedback only.",
+        )
         for field in ("rounds", "common", "train", "validation", "test"):
             cmd.add_argument("--" + field, type=int, default=getattr(Experiment, field))
         if name == "run":
@@ -393,7 +459,7 @@ def main():
     deploy = cli.add_parser("export")
     deploy.add_argument("name")
     deploy.add_argument("task", choices=d.TASKS)
-    deploy.add_argument("arm", choices=d.ARMS)
+    deploy.add_argument("arm", choices=(*d.ARMS, *FEEDBACK_ARMS))
     deploy.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.action in ("audit", "export"):
@@ -402,6 +468,8 @@ def main():
         result = execute(root, Experiment(**{**fields, "tasks": tuple(fields["tasks"])}))
         if args.action == "export":
             task = args.task
+            if args.arm not in result["selected"].get(task, {}):
+                parser.error("Choose a task and arm present in this series")
             version = result["selected"][task][args.arm]
             if not version:
                 parser.error("No runnable selection")

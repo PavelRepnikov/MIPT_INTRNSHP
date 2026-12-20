@@ -35,6 +35,8 @@ def test_new_runs_have_explicit_inputs_and_fresh_boards(tmp_path, monkeypatch):
         old["kits"]["boards"].values()
     )
     assert panels == lab.panels(cfg)
+    with pytest.raises(ValueError, match=r"must be <= 124"):
+        lab.panels(lab.Experiment(("peg", "kits"), seed=13, train=4, validation=8, test=113))
     for invalid in ("../escape", ".", "with space", "bad*"):
         with pytest.raises(ValueError):
             lab.directory(invalid)
@@ -105,6 +107,11 @@ def test_one_command_loops_and_audits_without_double_request(tmp_path, monkeypat
     assert len(requests) == spec.calls == 12
     assert result["selected"]["peg"]["transfer"] == "peg-transfer-04.2"
     assert result["test_scores"]["kits"]["local"] == {"success": 1, "fault": 0, "n": 4}
+    assert result["paired"]["kits"] == lab.paired(
+        {"local": report(1, 4), "transfer": report(1, 4)}, "local", "transfer"
+    )
+    assert result["usage"]["prefix"]["reserved"] == 4
+    assert result["usage"]["local"]["training_assignments"] == 4 * 3 * 2
     for (_, slot), req in zip(lab.schedule(spec), requests, strict=True):
         assert ("Independent reports from other tasks" in str(req)) == (slot.arm == "transfer")
     monkeypatch.setattr(model, "propose", lambda _: pytest.fail("unwanted request"))
@@ -115,3 +122,42 @@ def test_one_command_loops_and_audits_without_double_request(tmp_path, monkeypat
     logs.write(path, {**logs.read(path), "shown": ["modified"]})
     with pytest.raises(ValueError):
         lab.execute(root, spec)
+
+
+def test_compare_feedback_holds_peer_access_fixed_and_charges_the_shared_beginning_once():
+    with pytest.raises(ValueError, match="fixed context"):
+        lab.Experiment(("peg", "kits"), seed=13, feedback="compare")
+    spec = lab.Experiment(("peg", "kits"), seed=13, mode="transfer", feedback="compare")
+    slots = [s for _, s in lab.schedule(spec)]
+    assert len(slots) == spec.calls == 18
+    assert lab.describe(spec)["max_diagnostic_replays"] == 36
+    for s in slots:
+        assert s.show_diagnostics == (s.arm == "execution")
+        assert s.measure_diagnostics == (s.arm != "standard")
+        assert len(s.history()) == s.turn - 1
+        assert all(n.split("-")[1] in ("prefix", s.arm) for n in s.history())
+        assert (s.key in s.peers()) is False
+        assert len(s.peers()) == int(s.arm != "prefix")
+        if s.arm == "standard":
+            other = next(
+                a for a in slots if a.key == s.key and a.turn == s.turn and a.arm == "execution"
+            )
+            assert s.peers() == other.peers()
+            if s.turn == spec.common + 1:
+                assert s.history() == other.history()
+
+
+def test_pair_counts_include_regressions_and_faults():
+    labels = {"standard": report(2, 5), "execution": report(3, 5)}
+    labels["execution"].reverse()
+    labels["standard"][3] = {"result": "policy_timeout"}
+    assert lab.paired(labels, *lab.FEEDBACK_ARMS) == {
+        "control": "standard",
+        "intervention": "execution",
+        "n": 5,
+        "gains": 3,
+        "losses": 2,
+        "neither": 0,
+        "both": 0,
+        "difference_pp": 20.0,
+    }

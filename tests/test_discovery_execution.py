@@ -147,7 +147,10 @@ def test_select_diagnostic_layout_after_training_and_repeat_on_audit(tmp_path, m
 
 
 @pytest.mark.sim
-def test_short_lab_search_confirms_real_actions_and_restarts_without_model(tmp_path, monkeypatch):
+@pytest.mark.parametrize("feedback", ["execution", "compare"])
+def test_short_lab_search_confirms_real_actions_and_restarts_without_model(
+    tmp_path, monkeypatch, feedback
+):
     monkeypatch.setattr(lab, "LAB", tmp_path)
     monkeypatch.setattr(deepseek, "token", lambda: "unused")
     requests = []
@@ -174,19 +177,32 @@ def act(obs):
         train=1,
         validation=1,
         test=1,
-        feedback="execution",
+        feedback=feedback,
     )
     root = lab.directory("instrument")
-    report = lab.execute(root, spec, workers=1, limit=3)
-    assert len(requests) == 3
+    report = lab.execute(root, spec, workers=1, limit=spec.calls)
+    assert len(requests) == spec.calls
     assert all("Execution evidence" not in str(req) for req in requests[:2])
     assert '"by_line":[[8,2]]' in requests[2]["messages"][-1]["content"]
     assert '"kept_tags":[[2,2]]' in requests[2]["messages"][-1]["content"]
     assert '"trace_sites":[[6,1,' in requests[2]["messages"][-1]["content"]
     assert '"worker":"CandidateException"' in requests[2]["messages"][-1]["content"]
     assert report["diagnostics"]["replays"] == report["diagnostics"]["matched"] == 3
-    assert report["test_scores"]["peg"]["local"] == {"success": 0, "fault": 1, "n": 1}
+    assert all(
+        r == {"success": 0, "fault": 1, "n": 1} for r in report["test_scores"]["peg"].values()
+    )
+    if feedback == "compare":
+        assert len(requests) == 4
+        assert report["paired"]["peg"]["neither"] == 1
+        assert report["usage"]["execution"]["diagnostic_replays"] == 1
+        assert report["usage"]["standard"]["diagnostic_replays"] == 0
+        assert "Execution evidence" not in str(requests[3])
+        assert "by_line" not in str(requests[3])
+        assert (
+            requests[2]["messages"][-1]["content"].split("\nExecution evidence")[0]
+            == requests[3]["messages"][-1]["content"]
+        )
     monkeypatch.setattr(model, "propose", lambda _: pytest.fail("unwanted live call"))
     assert lab.execute(root, spec) == report
-    assert lab.execute(root, spec, workers=1, limit=3) == report
+    assert lab.execute(root, spec, workers=1, limit=spec.calls) == report
     assert len(list((root / "returns").glob("*.json"))) == 3
