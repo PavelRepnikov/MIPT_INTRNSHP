@@ -1,4 +1,4 @@
-"""Instrument the outer act's return sites, without importing or executing a proposal."""
+"""Locate direct trace calls or instrument returns without executing a proposal."""
 
 import ast
 import json
@@ -33,6 +33,20 @@ def mark(text):
     return {"lines": sorted(marks.lines), "text": ast.unparse(tree) + "\n"}
 
 
+def sites(text):
+    rows = []
+    for node in ast.walk(ast.parse(text, "<policy>")):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+            continue
+        if node.func.id != "trace":
+            continue
+        arg = node.args[0] if node.args else None
+        value = arg.value if isinstance(arg, ast.Constant) else None
+        tag = value if type(value) is int and 1 <= value <= 255 else None
+        rows.append((node.lineno, tag))
+    return sorted(rows, key=lambda x: x[0])
+
+
 if __name__ == "__main__":
     resource.setrlimit(resource.RLIMIT_AS, (160 << 20, 160 << 20))
     resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
@@ -40,4 +54,5 @@ if __name__ == "__main__":
     data = sys.stdin.buffer.read(24577)
     if len(data) > 24576:
         raise SystemExit(1)
-    print(json.dumps(mark(data.decode("utf-8")), ensure_ascii=True))
+    fn = sites if sys.argv[1:] == ["--sites"] else mark
+    print(json.dumps(fn(data.decode("utf-8")), ensure_ascii=True))

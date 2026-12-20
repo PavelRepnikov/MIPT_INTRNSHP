@@ -291,7 +291,35 @@
     raw.append(item("p","Измерения модели. Номер шага с нуля, метка и значения из trace. Нули в конце строки опущены.","fine"));
     const readings=Array.isArray(v.readings)?v.readings.map(h=>JSON.stringify(h)).join("\n"):"";
     raw.append(item("pre",readings||"Нет подтверждённых измерений."));
+    signalTable(raw,r,data.posthoc.tags?.[version.name]?.[sample]);
     $("download").textContent=`Сохранить V=${variant} · .py.txt`;
+  }
+  function signalTable(raw,row,counts){
+    if(!row.tag_sites?.length)return;
+    raw.append(item("h4","Откуда взялись метки"));
+    raw.append(item("p","В таблице показаны прямые вызовы trace в тексте. Нажмите номер строки, чтобы перейти к ней. Одинаковая метка может встречаться в нескольких местах. Вычисляемые метки помечены знаком вопроса.","fine"));
+    const scroll=item("div",undefined,"scroll"), table=item("table"), head=item("tr");
+    for(const text of ["Метка","Сохранено","Строки Python"])head.append(item("th",text));
+    table.append(head);
+    const calls=new Map();
+    for(const [n,t] of row.tag_sites){
+      if(!calls.has(t))calls.set(t,new Set());
+      calls.get(t).add(n);
+    }
+    for(const id of Object.keys(counts||{}))if(!calls.has(+id))calls.set(+id,new Set());
+    for(const [tag,lines] of calls){
+      const tr=item("tr"), links=item("td");
+      for(const line of lines){
+        links.append(button(String(line),()=>{
+          showSource("newText");updateUrl("source");highlight(line,"вызов trace в строке");
+        }));
+      }
+      if(!lines.size)links.textContent="—";
+      tr.append(item("td",tag??"?"),item("td",tag==null||!counts?"—":counts[tag]||0),links);
+      table.append(tr);
+    }
+    scroll.append(table);
+    raw.append(scroll,item("p","Числа относятся ко всем шагам этой попытки до сокращения выборки. На каждом шаге сохраняется только последний вызов. Ноль может означать, что более поздний вызов перезаписал показание. Прочерк означает, что измерение нельзя сопоставить.","fine"));
   }
   function showSource(mode){
     const row=current();

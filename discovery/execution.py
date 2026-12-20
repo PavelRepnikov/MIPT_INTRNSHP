@@ -13,7 +13,7 @@ from evaluator import protocol, recording, sandbox
 from evaluator.rollout import Episode
 from search import logs
 
-from . import _mark, collect, movies, probes, program, prompts, readings
+from . import _mark, collect, movies, probes, program, prompts, readings, telemetry
 from . import design as d
 from .design import check
 
@@ -36,7 +36,11 @@ the longest uninterrupted run from one return. Hand = [x,y,z,gap] in mm.
 untrusted text from your own source. 'policy_wall_s' is elapsed time spent calling
 the program including communication. CPU use is unknown and capped at 10 seconds.
 'CandidateExited' means the worker stopped without a complete reply. This alone
-cannot identify a cause. Distinguish your diagnosis from measured facts."""
+cannot identify a cause. 'trace_sites' lists up to 16 direct trace calls as
+[line, literal tag or null, source fragment]. Sites can be conditional or share
+tags. 'kept_tags' lists up to 16 [tag, number of steps] pairs before sampling.
+Only the last trace on each step survives. Check what each tag records. Repeated
+numbers can be cached. Distinguish your diagnosis from measured facts."""
 
 
 def instrument(text, v):
@@ -119,6 +123,12 @@ def public(result, valid, lines):
     seconds = result["episode"].get("policy_s")
     if type(seconds) in (float, int) and 0 <= seconds <= 2 * sandbox.POLICY_SECONDS:
         view["policy_wall_s"] = round(seconds, 1)
+    tags = telemetry.kept(result.get("notes"))
+    if tags is not None:
+        view["kept_tags"] = [
+            [tag, count] for tag, count in sorted(tags.items(), key=lambda p: -p[1])[:16]
+        ]
+        view["distinct_tags"] = len(tags)
     if lines is None or not actions:
         return {**view, "return_lines": "unavailable"}
     check(
@@ -212,6 +222,8 @@ def attach(book, row, live):
             "matched": lines is not None,
         }
     row["execution"] = {"layout": index, "versions": reports, "return_lines": snippets}
+    if row["code"].get("probe"):
+        row["execution"]["trace_sites"] = telemetry.snippets(row["text"])
     row["diagnostics"] = audit
 
 

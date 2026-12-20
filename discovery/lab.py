@@ -156,7 +156,7 @@ def describe(config):
     check(len(set(slots)) == len(slots) == config.calls, "planned calls")
     sources = [*registry.SOURCES, "lab.py", "export.py"]
     if config.feedback == "execution":
-        sources.extend(("_mark.py", "execution.py", "movies.py", "readings.py"))
+        sources.extend(("_mark.py", "execution.py", "movies.py", "readings.py", "telemetry.py"))
     return {
         "spec": {**asdict(config), "tasks": list(config.tasks)},
         "slots": slots,

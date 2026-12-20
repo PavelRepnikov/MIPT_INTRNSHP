@@ -14,7 +14,7 @@ import numpy as np
 from report.evidence import _PRIVATE
 from search import logs
 
-from . import check, collect, evolution, prompts, registry, run
+from . import check, collect, evolution, prompts, registry, run, telemetry
 from . import design as d
 from .design import check as ensure
 
@@ -298,6 +298,7 @@ def traces(root, record, plan):
                     ensure(ep.get("outcome", "interrupted") == t["result"], "outcome binding")
                     events = " ".join(f"{e}={flags[e]}" for e in FLAGS[key] if e in flags)
                     observations = (result.get("notes") if result else None) or {}
+                    tags = telemetry.kept(observations)
                     assignments.append(
                         {
                             "stage": stage,
@@ -311,6 +312,7 @@ def traces(root, record, plan):
                             "milestones": events,
                             "probe": observations.get("status", ""),
                             "readings": len(observations.get("events", [])),
+                            "trace_counts": prompts.compact(tags) if tags is not None else "",
                             **diagnostics(result),
                             "motion_sha256": hashlib.sha256(
                                 np.asarray(ep.get("actions", []), dtype="<f4").tobytes()
@@ -400,6 +402,7 @@ def generate(root):
         "programs": programs(record),
         "learning": learning(record),
         "trials": trials,
+        "signals": list(telemetry.coverage(record, trials)),
         "events": list(failures(trials)),
         "scores": scores,
         "effects": effects,

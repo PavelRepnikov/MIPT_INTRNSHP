@@ -76,6 +76,8 @@ dd{color:var(--muted);margin:0}
 #matrix span{font-size:.86rem}
 #raw pre,.plain{padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);max-height:460px;margin-bottom:0}
 #samples{margin-top:12px}
+#samples td button{margin:2px;min-height:34px;padding:3px 9px}
+#samples td:last-child{white-space:normal}
 code,pre{font:14px/1.55 ui-monospace,"DejaVu Sans Mono",monospace}
 .plain{white-space:pre-wrap;overflow-wrap:anywhere}
 .codebox{background:#10242e;color:#eef6fa;border-radius:13px;overflow:hidden}

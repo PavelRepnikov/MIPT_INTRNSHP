@@ -159,6 +159,8 @@ def act(obs):
     mem['s'] = mem.get('s',0)+1
     if mem['s']>2:
         raise ValueError("intentional fault to test prefix replay")
+    trace(1, mem['s'])
+    trace(2, mem['s'] * 2)
     return robot.gripper(robot.OPEN)
 """)
 
@@ -178,7 +180,9 @@ def act(obs):
     report = lab.execute(root, spec, workers=1, limit=3)
     assert len(requests) == 3
     assert all("Execution evidence" not in str(req) for req in requests[:2])
-    assert '"by_line":[[6,2]]' in requests[2]["messages"][-1]["content"]
+    assert '"by_line":[[8,2]]' in requests[2]["messages"][-1]["content"]
+    assert '"kept_tags":[[2,2]]' in requests[2]["messages"][-1]["content"]
+    assert '"trace_sites":[[6,1,' in requests[2]["messages"][-1]["content"]
     assert '"worker":"CandidateException"' in requests[2]["messages"][-1]["content"]
     assert report["diagnostics"]["replays"] == report["diagnostics"]["matched"] == 3
     assert report["test_scores"]["peg"]["local"] == {"success": 0, "fault": 1, "n": 1}

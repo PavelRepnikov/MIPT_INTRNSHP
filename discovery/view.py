@@ -8,7 +8,7 @@ from pathlib import Path
 
 from search import logs
 
-from . import check, lineage, movies, program, progress, prompts, results
+from . import check, lineage, movies, program, progress, prompts, results, telemetry
 from . import design as d
 
 HERE = d.HERE
@@ -49,6 +49,7 @@ def diagnostics(record, trials):
         if r["focus"]
     }
     steps = {}
+    tags = {}
     runtime = {}
     for r in trials:
         if r["stage"] not in ("prefix", "fork"):
@@ -58,12 +59,14 @@ def diagnostics(record, trials):
         d.check(r["index"] not in row, "one assignment per version and scene")
         flags = {s.split("=")[0]: int(s.split("=")[1]) for s in r["milestones"].split()}
         row[r["index"]] = dict(sorted(flags.items(), key=lambda p: p[1]))
+        if r.get("trace_counts"):
+            tags.setdefault(key, {})[r["index"]] = json.loads(r["trace_counts"])
         if r.get("policy_seconds") not in ("", None):
             runtime.setdefault(key, {})[r["index"]] = {
                 "seconds": float(r["policy_seconds"]),
                 "worker": r.get("worker_error") or "",
             }
-    return {"events": events, "tied": tied, "steps": steps, "runtime": runtime}
+    return {"events": events, "tied": tied, "steps": steps, "runtime": runtime, "tags": tags}
 
 
 def collect():
@@ -79,6 +82,8 @@ def collect():
         if leader:
             rec["changed"] = edits(rows[leader.split(".")[0]]["text"], rec["text"])
         rec["status"] = prompts.outcomes(rec)
+        if rec["versions"] and rec["code"].get("probe"):
+            rec["tag_sites"] = telemetry.sites(rec["text"])
         for v in rec["versions"]:
             held = record["decisions"]["validation"][rec["task"]]["outcomes"][v["name"]]
             v["validation"] = check.score(held, 16)
