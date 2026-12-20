@@ -134,6 +134,7 @@ def test_pickup_checkpoints_distinguish_branches_and_require_a_hold_for_tilt():
                     "down_deg_74": str(i * 10 - j),
                     "program": k,
                     "category": rows[-1][k + "_stage"],
+                    "episode": f"{i + 1}_{k}",
                 }
             )
     r = publish.mechanics(rows, samples)["reach"]
@@ -142,6 +143,28 @@ def test_pickup_checkpoints_distinguish_branches_and_require_a_hold_for_tilt():
     assert r["double"]["fit_and_held_74"] == 2
     with pytest.raises(ValueError, match="linked pickup observations"):
         publish.mechanics(rows, samples[::-1])
+    rule = {"tests": [[1, 790, 10], [0, 460, 7]]}
+    scores = {
+        "features": [[220, 802], [220, 802]],
+        "direct": {"double": {"slots": [10, 10]}},
+        "policies": {
+            "parent": {"policy": "a", "outcomes": "--"},
+            "double": {"policy": "b", "outcomes": "WW"},
+        },
+    }
+    episodes = {
+        (s, code): f"{s}_{k}" for s in (2, 3) for k, code in (("parent", "a"), ("double", "b"))
+    }
+    args = ([2, 3], scores, rule, {"reach": r}, episodes)
+    check.check_carry(iter(samples), *args)
+    with pytest.raises(ValueError, match="complete paired"):
+        check.check_carry(samples[:-1], *args)
+    with pytest.raises(ValueError, match="carry layout"):
+        check.check_carry(samples + [samples[-1]], *args)
+    with pytest.raises(ValueError, match="carry episode"):
+        check.check_carry([{**samples[0], "episode": "bad"}, *samples[1:]], *args)
+    with pytest.raises(ValueError, match="median tilt"):
+        check.check_carry([{**samples[0], "down_deg_74": "100"}, *samples[1:]], *args)
 
 
 def test_pair_selection_uses_panel_order_even_when_win_step_counts_differ():

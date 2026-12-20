@@ -5,12 +5,14 @@ archived simulator record. This does not execute programs or send requests.
 """
 
 import argparse
+import csv
 import json
 import math
 import tarfile
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
+from statistics import median
 
 HERE = Path(__file__).resolve().parent
 STAGES = ("propose", "search", "refine", "assessment")
@@ -1394,6 +1396,64 @@ def check_pickup_misses(test, scores, rule, reported, traces=None):
         )
 
 
+def check_carry(rows, test, scores, rule, reported, episodes=None):
+    """Match the before-command-74 observations to the original two programs."""
+    groups = {}
+    seen = set()
+    for r in rows:
+        i, s, k = int(r["layout"]) - 1, int(r["seed"]), r["program"]
+        require(0 <= i < len(test) and test[i] == s and (s, k) not in seen, "carry layout")
+        seen.add((s, k))
+        x = scores["features"][i]
+        region = next((["volume", "reach"][j] for j, t, _ in rule["tests"] if x[j] > t), None)
+        slot = scores["direct"]["double"]["slots"][i]
+        require(
+            k in ("parent", "double")
+            and region == r["measurement"]
+            and slot
+            and x == [int(r["volume_cm3"]), int(r["reach_mm"])]
+            and int(r["slot"]) == (slot if k == "double" else 0)
+            and r["held_74"] in ("0", "1")
+            and r["fit_74"] in ("0", "1")
+            and (r["category"] == "success") == (scores["policies"][k]["outcomes"][i] == "W"),
+            "carry branch and outcome",
+        )
+        if episodes is not None:
+            require(episodes[s, scores["policies"][k]["policy"]] == r["episode"], "carry episode")
+        groups.setdefault(region, {}).setdefault(s, {})[k] = r
+    require(
+        seen
+        == {
+            (s, k)
+            for s, slot in zip(test, scores["direct"]["double"]["slots"], strict=True)
+            if slot
+            for k in ("parent", "double")
+        }
+        and set(groups) == set(reported),
+        "complete paired carry observations",
+    )
+    for name, pairs in groups.items():
+        together = [
+            pair for pair in pairs.values() if all(r["held_74"] == "1" for r in pair.values())
+        ]
+        stats = {"starts": len(pairs), "both_held": len(together)}
+        for k in ("parent", "double"):
+            part = [pair[k] for pair in pairs.values()]
+            angles = [float(pair[k]["down_deg_74"]) for pair in together]
+            stats[k] = {
+                "held_74": sum(r["held_74"] == "1" for r in part),
+                "fit_and_held_74": sum(r["fit_74"] == r["held_74"] == "1" for r in part),
+                "paired_tilt": round(median(angles), 3) if angles else None,
+                "paired_fits": sum(pair[k]["fit_74"] == "1" for pair in together),
+                "stages": dict(Counter(r["category"] for r in part)),
+            }
+        require(stats == reported[name], "carry counts, fits and median tilt")
+        lower = sum(
+            float(p["double"]["down_deg_74"]) < float(p["parent"]["down_deg_74"]) for p in together
+        )
+        print(f"pickup · {name} · lower tilt on {lower}/{len(together)} paired grasps")
+
+
 def grip_check(raw, *, search_only=False, published=False):
     """Recount selection and compare both conditional programs to their branches."""
     folder = HERE / "grip"
@@ -1496,7 +1556,7 @@ def grip_check(raw, *, search_only=False, published=False):
         and {k: r["policy"] for k, r in outcomes.items()} == data["programs"],
         "frozen pickup programs and test",
     )
-    signatures, frames, traces = {}, {}, {}
+    signatures, frames, traces, episodes = {}, {}, {}, {}
     trials = (
         records(
             "assessment",
@@ -1505,6 +1565,7 @@ def grip_check(raw, *, search_only=False, published=False):
             signatures=signatures,
             frames=frames,
             diagnostics=(outcomes[preferred]["policy"], traces),
+            episodes=episodes,
         )
         if raw
         else None
@@ -1536,6 +1597,15 @@ def grip_check(raw, *, search_only=False, published=False):
         exports = folder / "results"
         report = read((exports / "summary.json").read_bytes())
         check_regions(data, report["regions"])
+        with (folder / "carry.csv").open(newline="", encoding="utf-8") as readings:
+            check_carry(
+                csv.DictReader(readings),
+                test,
+                scores,
+                rules["double"],
+                report["before_74"],
+                episodes if raw else None,
+            )
         check_pickup_misses(
             test, scores, rules["double"], report["misses"], traces if raw else None
         )

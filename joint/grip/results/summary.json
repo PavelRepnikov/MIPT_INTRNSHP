@@ -1,0 +1,845 @@
+{
+  "registration": "497c330aa05f48764d4e67b7ccb30d9b96d4345ba0990629e634d3f39759f508",
+  "selection": "4df2c7322936ffd2cf396de08f6c3774261b17bb5714a8a5d6561fd29ca3c869",
+  "assessment": "cefdc3f1ab11e6352a9aba6cdb3c25674386ab54f5810c87d25f89e4f26f61f7",
+  "ablation": "5af6e0aefc05fc2504ea274945b06e5c609d849893bfb915eddf02adc7ef109f",
+  "grip_by_lift": {
+    "n": 359,
+    "wins": [
+      [
+        306,
+        304
+      ],
+      [
+        335,
+        337
+      ]
+    ],
+    "offset_at_original_lift": {
+      "n": 359,
+      "gains": 40,
+      "losses": 11,
+      "delta": 29,
+      "interval": [
+        0.04178273,
+        0.11977716
+      ],
+      "by_group": [
+        29
+      ]
+    },
+    "lift_at_original_offset": {
+      "n": 359,
+      "gains": 5,
+      "losses": 7,
+      "delta": -2,
+      "interval": [
+        -0.02506964,
+        0.01392758
+      ],
+      "by_group": [
+        -2
+      ]
+    },
+    "interaction": {
+      "delta": 4,
+      "interval": [
+        -0.00835655,
+        0.03342618
+      ]
+    },
+    "patterns": {
+      "WWWW": 288,
+      "----": 13,
+      "-WWW": 5,
+      "--WW": 35,
+      "W-WW": 6,
+      "WW--": 8,
+      "W-W-": 1,
+      "WW-W": 3
+    }
+  },
+  "fields": {
+    "rear_mm": {
+      "changed": 359,
+      "unchanged_mismatches": [],
+      "paired": {
+        "full": 337,
+        "restored": 304,
+        "n": 359,
+        "gains": 41,
+        "losses": 8,
+        "delta": 33,
+        "interval": [
+          0.05571031,
+          0.1281337
+        ],
+        "by_group": [
+          33
+        ]
+      },
+      "branches": {
+        "volume": {
+          "full": 314,
+          "restored": 287,
+          "n": 327,
+          "gains": 32,
+          "losses": 5,
+          "delta": 27,
+          "interval": [
+            0.04587156,
+            0.11926606
+          ],
+          "by_group": [
+            27
+          ]
+        },
+        "reach": {
+          "full": 23,
+          "restored": 17,
+          "n": 32,
+          "gains": 9,
+          "losses": 3,
+          "delta": 6,
+          "interval": [
+            0.0,
+            0.375
+          ],
+          "by_group": [
+            6
+          ]
+        }
+      }
+    },
+    "height10": {
+      "changed": 0,
+      "unchanged_mismatches": [],
+      "paired": {
+        "full": 337,
+        "restored": 337,
+        "n": 359,
+        "gains": 0,
+        "losses": 0,
+        "delta": 0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "by_group": [
+          0
+        ]
+      },
+      "branches": {
+        "volume": {
+          "full": 314,
+          "restored": 314,
+          "n": 327,
+          "gains": 0,
+          "losses": 0,
+          "delta": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "by_group": [
+            0
+          ]
+        },
+        "reach": {
+          "full": 23,
+          "restored": 23,
+          "n": 32,
+          "gains": 0,
+          "losses": 0,
+          "delta": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "by_group": [
+            0
+          ]
+        }
+      }
+    },
+    "rise_mm": {
+      "changed": 359,
+      "unchanged_mismatches": [],
+      "paired": {
+        "full": 337,
+        "restored": 335,
+        "n": 359,
+        "gains": 3,
+        "losses": 1,
+        "delta": 2,
+        "interval": [
+          -0.00557103,
+          0.01671309
+        ],
+        "by_group": [
+          2
+        ]
+      },
+      "branches": {
+        "volume": {
+          "full": 314,
+          "restored": 312,
+          "n": 327,
+          "gains": 3,
+          "losses": 1,
+          "delta": 2,
+          "interval": [
+            -0.00611621,
+            0.01834862
+          ],
+          "by_group": [
+            2
+          ]
+        },
+        "reach": {
+          "full": 23,
+          "restored": 23,
+          "n": 32,
+          "gains": 0,
+          "losses": 0,
+          "delta": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "by_group": [
+            0
+          ]
+        }
+      }
+    },
+    "ramp": {
+      "changed": 0,
+      "unchanged_mismatches": [],
+      "paired": {
+        "full": 337,
+        "restored": 337,
+        "n": 359,
+        "gains": 0,
+        "losses": 0,
+        "delta": 0,
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "by_group": [
+          0
+        ]
+      },
+      "branches": {
+        "volume": {
+          "full": 314,
+          "restored": 314,
+          "n": 327,
+          "gains": 0,
+          "losses": 0,
+          "delta": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "by_group": [
+            0
+          ]
+        },
+        "reach": {
+          "full": 23,
+          "restored": 23,
+          "n": 32,
+          "gains": 0,
+          "losses": 0,
+          "delta": 0,
+          "interval": [
+            0.0,
+            0.0
+          ],
+          "by_group": [
+            0
+          ]
+        }
+      }
+    }
+  },
+  "preferred": "double",
+  "rules": {
+    "parent": {
+      "default": 0,
+      "tests": []
+    },
+    "fixed": {
+      "default": 0,
+      "tests": []
+    },
+    "single": {
+      "default": 0,
+      "tests": [
+        [
+          0,
+          460,
+          19
+        ]
+      ]
+    },
+    "double": {
+      "default": 0,
+      "tests": [
+        [
+          0,
+          460,
+          19
+        ],
+        [
+          1,
+          790,
+          19
+        ]
+      ]
+    }
+  },
+  "regions": [
+    {
+      "region": "unchanged",
+      "chosen": 0,
+      "slot": 0,
+      "starts": 636,
+      "wins": 621,
+      "gains": 0,
+      "losses": 0
+    },
+    {
+      "region": "unchanged",
+      "chosen": 0,
+      "slot": 19,
+      "starts": 636,
+      "wins": 595,
+      "gains": 3,
+      "losses": 29
+    },
+    {
+      "region": "unchanged",
+      "chosen": 0,
+      "slot": 22,
+      "starts": 636,
+      "wins": 592,
+      "gains": 2,
+      "losses": 31
+    },
+    {
+      "region": "unchanged",
+      "chosen": 0,
+      "slot": 24,
+      "starts": 636,
+      "wins": 598,
+      "gains": 3,
+      "losses": 26
+    },
+    {
+      "region": "unchanged",
+      "chosen": 0,
+      "slot": 27,
+      "starts": 636,
+      "wins": 593,
+      "gains": 2,
+      "losses": 30
+    },
+    {
+      "region": "unchanged",
+      "chosen": 0,
+      "slot": 12,
+      "starts": 636,
+      "wins": 611,
+      "gains": 0,
+      "losses": 10
+    },
+    {
+      "region": "unchanged",
+      "chosen": 0,
+      "slot": 18,
+      "starts": 636,
+      "wins": 617,
+      "gains": 3,
+      "losses": 7
+    },
+    {
+      "region": "volume",
+      "chosen": 19,
+      "slot": 0,
+      "starts": 126,
+      "wins": 107,
+      "gains": 0,
+      "losses": 0
+    },
+    {
+      "region": "volume",
+      "chosen": 19,
+      "slot": 19,
+      "starts": 126,
+      "wins": 119,
+      "gains": 13,
+      "losses": 1
+    },
+    {
+      "region": "volume",
+      "chosen": 19,
+      "slot": 22,
+      "starts": 126,
+      "wins": 118,
+      "gains": 11,
+      "losses": 0
+    },
+    {
+      "region": "volume",
+      "chosen": 19,
+      "slot": 24,
+      "starts": 126,
+      "wins": 117,
+      "gains": 11,
+      "losses": 1
+    },
+    {
+      "region": "volume",
+      "chosen": 19,
+      "slot": 27,
+      "starts": 126,
+      "wins": 118,
+      "gains": 12,
+      "losses": 1
+    },
+    {
+      "region": "volume",
+      "chosen": 19,
+      "slot": 12,
+      "starts": 126,
+      "wins": 74,
+      "gains": 3,
+      "losses": 36
+    },
+    {
+      "region": "volume",
+      "chosen": 19,
+      "slot": 18,
+      "starts": 126,
+      "wins": 111,
+      "gains": 10,
+      "losses": 6
+    },
+    {
+      "region": "reach",
+      "chosen": 19,
+      "slot": 0,
+      "starts": 6,
+      "wins": 3,
+      "gains": 0,
+      "losses": 0
+    },
+    {
+      "region": "reach",
+      "chosen": 19,
+      "slot": 19,
+      "starts": 6,
+      "wins": 5,
+      "gains": 2,
+      "losses": 0
+    },
+    {
+      "region": "reach",
+      "chosen": 19,
+      "slot": 22,
+      "starts": 6,
+      "wins": 5,
+      "gains": 2,
+      "losses": 0
+    },
+    {
+      "region": "reach",
+      "chosen": 19,
+      "slot": 24,
+      "starts": 6,
+      "wins": 5,
+      "gains": 2,
+      "losses": 0
+    },
+    {
+      "region": "reach",
+      "chosen": 19,
+      "slot": 27,
+      "starts": 6,
+      "wins": 5,
+      "gains": 2,
+      "losses": 0
+    },
+    {
+      "region": "reach",
+      "chosen": 19,
+      "slot": 12,
+      "starts": 6,
+      "wins": 0,
+      "gains": 0,
+      "losses": 3
+    },
+    {
+      "region": "reach",
+      "chosen": 19,
+      "slot": 18,
+      "starts": 6,
+      "wins": 3,
+      "gains": 0,
+      "losses": 0
+    }
+  ],
+  "branches": [
+    {
+      "rule": "single",
+      "measurement": "unchanged",
+      "slot": 0,
+      "starts": 1721,
+      "parent_wins": 1662,
+      "wins": 1662,
+      "gains": 0,
+      "losses": 0,
+      "net": 0,
+      "matched": 1721,
+      "unchanged_actions": 1721
+    },
+    {
+      "rule": "single",
+      "measurement": "volume",
+      "slot": 19,
+      "starts": 327,
+      "parent_wins": 289,
+      "wins": 314,
+      "gains": 31,
+      "losses": 6,
+      "net": 25,
+      "matched": 327,
+      "unchanged_actions": 0
+    },
+    {
+      "rule": "double",
+      "measurement": "reach",
+      "slot": 19,
+      "starts": 32,
+      "parent_wins": 17,
+      "wins": 23,
+      "gains": 9,
+      "losses": 3,
+      "net": 6,
+      "matched": 32,
+      "unchanged_actions": 0
+    },
+    {
+      "rule": "double",
+      "measurement": "unchanged",
+      "slot": 0,
+      "starts": 1689,
+      "parent_wins": 1645,
+      "wins": 1645,
+      "gains": 0,
+      "losses": 0,
+      "net": 0,
+      "matched": 1689,
+      "unchanged_actions": 1689
+    },
+    {
+      "rule": "double",
+      "measurement": "volume",
+      "slot": 19,
+      "starts": 327,
+      "parent_wins": 289,
+      "wins": 314,
+      "gains": 31,
+      "losses": 6,
+      "net": 25,
+      "matched": 327,
+      "unchanged_actions": 0
+    }
+  ],
+  "validation": {
+    "parent": 489,
+    "fixed": 489,
+    "single": 496,
+    "double": 497
+  },
+  "test": {
+    "parent": 1951,
+    "fixed": 1951,
+    "single": 1976,
+    "double": 1982,
+    "prior": 1639
+  },
+  "comparisons": {
+    "double/parent": {
+      "n": 2048,
+      "gains": 40,
+      "losses": 9,
+      "delta": 31,
+      "interval": [
+        0.00878906,
+        0.02197266
+      ],
+      "by_group": [
+        31
+      ]
+    },
+    "double/prior": {
+      "n": 2048,
+      "gains": 354,
+      "losses": 11,
+      "delta": 343,
+      "interval": [
+        0.15039062,
+        0.18457031
+      ],
+      "by_group": [
+        343
+      ]
+    },
+    "parent/prior": {
+      "n": 2048,
+      "gains": 320,
+      "losses": 8,
+      "delta": 312,
+      "interval": [
+        0.13671875,
+        0.16894531
+      ],
+      "by_group": [
+        312
+      ]
+    },
+    "double/single": {
+      "n": 2048,
+      "gains": 9,
+      "losses": 3,
+      "delta": 6,
+      "interval": [
+        -0.00048828,
+        0.00634766
+      ],
+      "by_group": [
+        6
+      ]
+    },
+    "double/fixed": {
+      "n": 2048,
+      "gains": 40,
+      "losses": 9,
+      "delta": 31,
+      "interval": [
+        0.00878906,
+        0.02197266
+      ],
+      "by_group": [
+        31
+      ]
+    },
+    "single/parent": {
+      "n": 2048,
+      "gains": 31,
+      "losses": 6,
+      "delta": 25,
+      "interval": [
+        0.00634766,
+        0.01806641
+      ],
+      "by_group": [
+        25
+      ]
+    },
+    "single/fixed": {
+      "n": 2048,
+      "gains": 31,
+      "losses": 6,
+      "delta": 25,
+      "interval": [
+        0.00634766,
+        0.01806641
+      ],
+      "by_group": [
+        25
+      ]
+    },
+    "fixed/parent": {
+      "n": 2048,
+      "gains": 0,
+      "losses": 0,
+      "delta": 0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "by_group": [
+        0
+      ]
+    }
+  },
+  "stages": {
+    "parent": {
+      "success": 1951,
+      "no_grasp": 14,
+      "no_entry": 52,
+      "short": 31
+    },
+    "fixed": {
+      "success": 1951,
+      "no_grasp": 14,
+      "no_entry": 52,
+      "short": 31
+    },
+    "single": {
+      "success": 1976,
+      "no_grasp": 14,
+      "short": 27,
+      "no_entry": 31
+    },
+    "double": {
+      "success": 1982,
+      "no_grasp": 2,
+      "short": 33,
+      "no_entry": 31
+    },
+    "prior": {
+      "short": 117,
+      "success": 1639,
+      "no_grasp": 15,
+      "no_entry": 277
+    }
+  },
+  "before_74": {
+    "volume": {
+      "starts": 327,
+      "both_held": 327,
+      "parent": {
+        "held_74": 327,
+        "fit_and_held_74": 303,
+        "paired_tilt": 8.842,
+        "paired_fits": 303,
+        "stages": {
+          "success": 289,
+          "no_entry": 28,
+          "short": 10
+        }
+      },
+      "double": {
+        "held_74": 327,
+        "fit_and_held_74": 326,
+        "paired_tilt": 4.389,
+        "paired_fits": 326,
+        "stages": {
+          "success": 314,
+          "short": 6,
+          "no_entry": 7
+        }
+      }
+    },
+    "reach": {
+      "starts": 32,
+      "both_held": 18,
+      "parent": {
+        "held_74": 18,
+        "fit_and_held_74": 18,
+        "paired_tilt": 2.369,
+        "paired_fits": 18,
+        "stages": {
+          "no_grasp": 14,
+          "success": 17,
+          "no_entry": 1
+        }
+      },
+      "double": {
+        "held_74": 30,
+        "fit_and_held_74": 30,
+        "paired_tilt": 1.094,
+        "paired_fits": 18,
+        "stages": {
+          "no_grasp": 2,
+          "success": 23,
+          "short": 6,
+          "no_entry": 1
+        }
+      }
+    }
+  },
+  "misses": {
+    "total": 66,
+    "warning": 0,
+    "camera_last5": 1,
+    "peg_last5": 30,
+    "all_miss": 51,
+    "by_first_match": {
+      "reach": 9,
+      "unchanged": 44,
+      "volume": 13
+    },
+    "by_stage": {
+      "no_grasp": 2,
+      "short": 33,
+      "no_entry": 31
+    }
+  },
+  "cost": [
+    {
+      "stage": "search",
+      "layouts": 2304,
+      "assigned": 11568,
+      "executions": 11056,
+      "commands": 1052748,
+      "policy_faults": 0,
+      "interrupted": 12,
+      "rounded": 0,
+      "active_s": 8180.813,
+      "lower_bound": 1,
+      "episode_s": 29737.373,
+      "model_slots": 0,
+      "answers": 0,
+      "parsed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_s": 0
+    },
+    {
+      "stage": "assessment",
+      "layouts": 2048,
+      "assigned": 14336,
+      "executions": 8551,
+      "commands": 808254,
+      "policy_faults": 0,
+      "interrupted": 4,
+      "rounded": 0,
+      "active_s": 7490.697,
+      "lower_bound": 0,
+      "episode_s": 27719.588,
+      "model_slots": 0,
+      "answers": 0,
+      "parsed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_s": 0
+    },
+    {
+      "stage": "ablation",
+      "layouts": 359,
+      "assigned": 1436,
+      "executions": 1077,
+      "commands": 101835,
+      "policy_faults": 0,
+      "interrupted": 0,
+      "rounded": 0,
+      "active_s": 1115.309,
+      "lower_bound": 0,
+      "episode_s": 4110.952,
+      "model_slots": 0,
+      "answers": 0,
+      "parsed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "provider_s": 0
+    }
+  ],
+  "checksum": "9f037824b46f85b6d3e9577af297e91e9698311c2a8c502a4ccf4c2393b23f47"
+}
