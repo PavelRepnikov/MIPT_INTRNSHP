@@ -78,6 +78,23 @@ def test_select_examples_in_panel_order_with_both_signs():
     assert examples == {"gain": 0, "loss": 1, "agree": 2, "miss": 3, "together": 1, "staged": 0}
 
 
+def test_factorial_replay_uses_one_layout_and_reuses_existing_comparisons():
+    policies = {
+        "selected": {"outcomes": "WWW"},
+        "no_refit": {"outcomes": "W--"},
+        "start_grasp": {"outcomes": "---"},
+        "start_grasp_no_refit": {"outcomes": "---"},
+    }
+    original = [("refit", "Measuring again", 1, "no_refit", "selected")]
+    examples = list(movies.ablation_examples({"policies": policies}, original))
+    assert [r[2:] for r in examples] == [
+        (1, "start_grasp_no_refit", "selected"),
+        (1, "start_grasp", "selected"),
+    ]
+    policies["start_grasp"]["outcomes"] = "WWW"
+    assert not list(movies.ablation_examples({"policies": policies}, original))
+
+
 def test_group_replay_examples_include_strongest_reversal_and_break_ties_by_group():
     plan = {"groups": [{"seed": i} for i in range(5)]}
     outcomes = [

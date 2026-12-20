@@ -163,6 +163,9 @@ th:last-child,td:last-child {padding-right:2px}
 #context {border-left:3px solid var(--green);padding-left:17px;color:var(--muted);margin:20px 0}
 #compare {display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin-top:26px;align-items:start}
 #compare>* {min-width:0}
+#featurePair th {white-space:normal;vertical-align:bottom}
+#featurePair td:first-child {white-space:normal}
+#featureClips {display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0 16px;font-size:.92em}
 #mobileInfo {display:none}
 #board {display:grid;grid-template-columns:repeat(32,1fr);gap:3px;margin:15px 0 13px}
 #board button {padding:0;min-height:0;min-width:0;aspect-ratio:1;border:none;font:600 10px/1 var(--mono);border-radius:2px}
@@ -446,8 +449,15 @@ footer {padding-bottom:32px;font-size:.88rem;color:var(--muted)}
       <div class="tableWrap"><table><thead><tr><th>Last milestone</th><th>Selected</th><th id="otherHead">Reference</th></tr></thead><tbody id="failureRows"></tbody></table></div>
       <p class="small">A lift requires a recorded grasp more than 30 mm above the resting height. Entry means the tip crossed the opening. The simulator requires more depth for success.</p>
     </article>
-    <article class="frame">
-      <h3>What changed when a feature was removed?</h3>
+    <article class="frame" id="featurePair">
+      <h3>Do the grip and wrist update work together?</h3>
+      <div class="tableWrap"><table>
+        <thead><tr><th>Grip</th><th>No update</th><th>Wrist update</th></tr></thead>
+        <tbody id="featureRows"></tbody>
+      </table></div>
+      <p id="featureEffect"></p>
+      <p class="small" id="featureExample"></p>
+      <div id="featureClips"></div>
       <p id="ablationText"></p><p id="recoveryText"></p>
       <p class="small">These exploratory comparisons apply to one selected program. They use the same test layouts. Multiple comparisons increase the chance of a misleading difference.</p>
     </article>
@@ -1075,7 +1085,27 @@ $("layoutInput").onchange=e=>{filterBy("all",false);pickLayout(Number(e.target.v
 $("prevLayout").onclick=()=>direction(-1);$("nextLayout").onclick=()=>direction(1);
 const defaultKey=Object.hasOwn(explain,params.get("compare"))?params.get("compare"):"incumbent";
 compare(defaultKey,Number(params.get("layout"))-1,false);
-set("ablationText",`The selected controller finished ${S.wins} insertions. Restoring the initial grip gave ${P.start_grasp.wins}, restoring the initial approach gave ${P.start_approach.wins} and removing late wrist measurements gave ${P.no_refit.wins}.`);
+tr("featureRows",["Initial",P.start_grasp_no_refit.wins,P.start_grasp.wins]);
+tr("featureRows",["Selected",P.no_refit.wins,S.wins]);
+$("featureRows").lastElementChild.lastElementChild.classList.add("owner");
+const factorial=["start_grasp_no_refit","start_grasp","no_refit"];
+const onlyTogether=D.seeds.map((_,j)=>j).filter(j=>S.outcomes[j]==="W"&&factorial.every(k=>P[k].outcomes[j]!=="W"));
+const interaction=C.grasp_by_refit;
+set("featureEffect",`On ${onlyTogether.length} of the 512 layouts, only the combination succeeded among these four programs. The wrist update added ${P.start_grasp.wins-P.start_grasp_no_refit.wins} insertions with the initial grip and ${S.wins-P.no_refit.wins} with the selected grip. That difference is ${pp(interaction)} percentage points (95% interval ${interval(interaction)}).`);
+if(onlyTogether.length){
+  const layout=onlyTogether[0]+1;
+  for(const [j,key] of factorial.entries()){
+    const pair=films.pairs.find(p=>p.panel!=="timing"&&p.layout===layout&&films.videos[p.files[0]].name===key&&films.videos[p.files[1]].name==="selected");
+    if(!pair)continue;
+    const link=document.createElement("a");
+    link.href="#replays";
+    link.textContent=["Initial grip without update","Initial grip with update","Selected grip without update"][j]+" ↑";
+    link.onclick=()=>selectExample(pair.tag,Math.max(0,pair.first_change-1));
+    $("featureClips").append(link);
+  }
+  if($("featureClips").childElementCount)set("featureExample",`Watch layout ${layout}. Each link compares one change with the same successful insertion by the selected controller.`);
+}
+set("ablationText",`All four programs used the same approach and target corrections. In a separate test, restoring only the initial approach gave ${P.start_approach.wins} insertions.`);
 set("recoveryText",`The observer found ${detail.selected.warning} eligible warnings. Removing recovery left ${detail.no_rescue.same_actions} command sequences unchanged. The version without recovery finished ${P.no_rescue.wins} insertions.`);
 const names={propose:"Strategies",search:"Search",refine:"Refinement",assessment:"Test"};
 const sum=key=>D.cost.reduce((total,row)=>total+row[key],0);

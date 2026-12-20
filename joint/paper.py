@@ -199,6 +199,8 @@ def values(plan, stages, report):
     practical = contrast["selected_minus"]["incumbent"]
     selected = control["selected"]
     mechanics = report["diagnostics"]["programs"]
+    variants = ("selected", "start_grasp", "no_refit", "start_grasp_no_refit")
+    matched = zip(*(control[k]["outcomes"] for k in variants), strict=True)
     results = {
         "MethodRows": methods(info),
         "PairRows": comparisons(final),
@@ -225,6 +227,9 @@ def values(plan, stages, report):
         "PriorPct": f"{100 * control['incumbent']['wins'] / selected['starts']:.1f}",
         "NoFit": control["no_refit"]["wins"],
         "InitialGrasp": control["start_grasp"]["wins"],
+        "BothRemoved": control["start_grasp_no_refit"]["wins"],
+        "OnlyTogether": sum(row[0] == "W" and "W" not in row[1:] for row in matched),
+        "InitialApproach": control["start_approach"]["wins"],
         "NoSwitch": control["no_rescue"]["wins"],
         "ChoiceSlot": chosen["slot"],
         "Confirmed": chosen["wins"],

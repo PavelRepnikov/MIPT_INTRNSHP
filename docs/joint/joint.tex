@@ -27,7 +27,7 @@
 \raggedbottom
 
 \begin{abstract}
-A grasp can leave too little clearance for the camera housing. A different grasp may clear the fixture but change how the peg sits between the fingers. We tested whether robot program search benefits from changing the grasp, approach and visual alignment together. Across ten paired searches, the joint strategy completed \JointHits{} insertions in 1,280 test attempts. A one-stage strategy using the same model proposals completed \StagedHits{}, and a numerical search completed \BlindHits{}. A separate search with additional resources selected one program before testing. It completed \SelectedHits{} of 512 new layouts, compared with \PriorHits{} for our strongest prior controller. We distinguish the effect of a search method from the performance of a selected program in a designed family.
+A grasp can leave too little clearance for the camera housing. A different grasp may clear the fixture but change how the peg sits between the fingers. We tested whether robot program search benefits from changing the grasp, approach and visual alignment together. Across ten paired searches, the joint strategy completed \JointHits{} insertions in 1,280 test attempts. A one-stage strategy using the same model proposals completed \StagedHits{}, and a numerical search completed \BlindHits{}. A separate search with additional resources selected one program before testing. It completed \SelectedHits{} of 512 new layouts, compared with \PriorHits{} for our strongest prior controller. On \OnlyTogether{} layouts, removing the selected grasp, the late wrist update or both turned a success into a failure.
 \end{abstract}
 
 \section{Introduction}
@@ -137,13 +137,15 @@ The initial program completed \StartHits{} layouts. Comparing with this start in
 
 \subsection{What matters to insertion?}
 
-Figure~\ref{fig:effects} varies the chosen program one component at a time. Restoring the initial grasp produced \InitialGrasp{} wins. Suppressing late measurements produced \NoFit{}. To measure whether these two changes combine additively, let $p_{ij}$ be success with the selected ($i=1$) or initial ($i=0$) grasp and with the chosen wrist schedule ($j=1$) or no late fit ($j=0$). We hold the approach and target corrections fixed. The difference
+Restoring the initial grasp produced \InitialGrasp{} wins. Suppressing late measurements produced \NoFit{}. Changing both gave \BothRemoved{}. Let $p_{ij}$ be success with the selected ($i=1$) or initial ($i=0$) grasp and with the chosen wrist schedule ($j=1$) or no late fit ($j=0$). We hold the approach and target corrections fixed. The difference
 \[
   100 [(p_{11}-p_{01})-(p_{10}-p_{00})]
 \]
 was \Interaction{} points \InteractionCI{}.
 
-The recovery rule had \Switches{} opportunities in the selected program. Removing the wrapper gave \NoSwitch{} completions. A camera warning is an opportunity to change the movement. Its presence does not establish that the alternative would have failed.
+The wrist update added three insertions with the initial grasp and 389 with the selected grasp. This grasp changes pinch height and offset. The prior controller also uses a rearward grasp and wrist update. It solved 310 of the \OnlyTogether{} layouts requiring both features in our four-way comparison.
+
+Restoring the initial approach gave \InitialApproach{} wins, four more than the challenger (Figure~\ref{fig:effects}). The interval includes zero. We retained the locked choice. The recovery rule had \Switches{} opportunities to intervene. Removing it gave \NoSwitch{} completions.
 
 \section{Discussion}
 
@@ -158,7 +160,7 @@ We committed the controller family, random streams, prompt rules, scoring and an
 
 \section{Conclusion}
 
-A search method must be judged across independent runs. A controller intended for use must also beat strong existing alternatives on the same starts. Our design measures these two outcomes separately and preserves the cases in which an edit loses an earlier success.
+Testing complete strategies early helped the search find programs that finished the push. The comparison with a strong numerical baseline leaves the model's contribution uncertain. For the selected program, a wrist update became useful with a compatible grasp. Optimizing either component in isolation could easily miss this combination.
 
 \begin{thebibliography}{3}
 \small
@@ -279,6 +281,9 @@ The offline viewer at \texttt{joint/index.html} includes paired video, search hi
 \caption{The remaining Euclidean distance of the leading tip to the native success region, measured after each action. Dashed vertical lines mark the first different command. End markers show termination. The example rule takes the first gain and first loss against the prior controller when available, then fills missing examples from shared outcomes.}
 \label{fig:motion}
 \end{figure}
+
+\paragraph{Holding the layout fixed while changing two features.}
+Layout 2 was the first test start on which only the complete program succeeded among the four in the grasp and wrist comparison. All four programs lifted the peg by command 37. Both versions with the initial grip entered the opening on command 87 but stalled. The selected grip without the update missed the opening. The complete program first changed its motion relative to this last version on command 74, entered on 87 and succeeded on 94. The offline viewer includes all three comparisons.
 
 \clearpage
 \section{Can an initial camera view help choose a strategy?}

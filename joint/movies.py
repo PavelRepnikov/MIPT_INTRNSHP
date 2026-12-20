@@ -65,6 +65,24 @@ def examples(plan, final):
                 break
 
 
+def ablation_examples(final, existing):
+    """Illustrate all four settings on the first layout solved only in combination."""
+    policies = final["policies"]
+    variants = {
+        "start_grasp_no_refit": "Initial grip without wrist update",
+        "start_grasp": "Initial grip with wrist update",
+        "no_refit": "Selected grip without wrist update",
+    }
+    marks = [policies[k]["outcomes"] for k in ("selected", *variants)]
+    available = {(i, left, right) for _, _, i, left, right in existing}
+    for i, outcomes in enumerate(zip(*marks, strict=True)):
+        if outcomes[0] == "W" and "W" not in outcomes[1:]:
+            for name, title in variants.items():
+                if (i, name, "selected") not in available:
+                    yield f"ablation-{name}", title, i, name, "selected"
+            break
+
+
 def group_examples(plan, final):
     """Post hoc illustrations of the two largest gains and the largest reversal."""
     outcomes = final["groups"]
@@ -193,8 +211,10 @@ def describe(root, folder, env=None, *, aperture_root=aperture.ROOT, pace_root=p
     }
     clips = {}
     cases = []
+    original = list(examples(plan, final))
     selected = [
-        *examples(plan, final),
+        *original,
+        *ablation_examples(final, original),
         *group_examples(plan, final),
         *repairs(plan, final, extra["data"]),
         *timing_examples(new["data"]),
