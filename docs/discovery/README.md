@@ -1,6 +1,6 @@
 # Can DeepSeek discover a robot controller from scratch?
 
-[Коротко по-русски](START_RU.md) · [Assignment](../test_task_evolve%20%283%29.pdf) · [Engineering reference](../joint/grip/README.md)
+[Коротко по-русски](START_RU.md) · [Pilot protocol](PROTOCOL.md) · [Assignment](../test_task_evolve%20%283%29.pdf) · [Engineering reference](../joint/grip/README.md)
 
 **Research question.** When DeepSeek writes an entire robot program, does seeing other tasks' experiments help it solve more new layouts than learning from its own task alone?
 

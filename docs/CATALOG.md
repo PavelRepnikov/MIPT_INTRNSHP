@@ -249,6 +249,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 ## Autonomous controller discovery
 
 - [Can DeepSeek discover a robot controller from scratch?](discovery/README.md) · `discovery/README.md`
+- [Protocol for the first autonomous controller pilot](discovery/PROTOCOL.md) · `discovery/PROTOCOL.md`
 - [Как DeepSeek учится управлять роботом](discovery/START_RU.md) · `discovery/START_RU.md`
 
 ## Engineering pilots
