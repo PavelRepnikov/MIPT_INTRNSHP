@@ -1,0 +1,846 @@
+{
+  "fork": "0912218701c667943292555448e2b22b4121f5f31db15a356a476b63034b0904",
+  "plan": "c95e61ee59f3663192927c913bd5171d46f3473084304052e6ffd00932b68596",
+  "code": "d4558cdf1924b216941561fc85ace49a6477918398eb3f4c7d8657f7d2575cff",
+  "requests": [
+    {
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-prefix-01.0",
+      "call": "peg-prefix-03",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-prefix-03.0",
+      "call": "peg-report-04",
+      "status": "tied",
+      "case": 1
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-prefix-03.0",
+      "call": "peg-lesson-04",
+      "status": "tied",
+      "case": 1
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-lesson-04.0",
+      "call": "peg-lesson-05",
+      "status": "tied",
+      "case": 2
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-prefix-03.0",
+      "call": "peg-report-05",
+      "status": "tied",
+      "case": 1
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-report-05.0",
+      "call": "peg-report-06",
+      "status": "tied",
+      "case": 3
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-lesson-05.0",
+      "call": "peg-lesson-06",
+      "status": "tied",
+      "case": 4
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-prefix-03",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-prefix-03.0",
+      "call": "assembly-lesson-04",
+      "status": "tied",
+      "case": 5
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-prefix-03.0",
+      "call": "assembly-report-04",
+      "status": "tied",
+      "case": 5
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-report-04.0",
+      "call": "assembly-report-05",
+      "status": "tied",
+      "case": 6
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-lesson-04.0",
+      "call": "assembly-lesson-05",
+      "status": "tied",
+      "case": 7
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-lesson-05.0",
+      "call": "assembly-lesson-06",
+      "status": "tied",
+      "case": 8
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-report-05.1",
+      "call": "assembly-report-06",
+      "status": "wins",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-prefix-01.0",
+      "call": "peg-prefix-03",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-prefix-01.0",
+      "call": "peg-report-04",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-prefix-01.0",
+      "call": "peg-lesson-04",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-prefix-01.0",
+      "call": "peg-lesson-05",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-prefix-01.0",
+      "call": "peg-report-05",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-report-05.1",
+      "call": "peg-report-06",
+      "status": "tied",
+      "case": 9
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-prefix-01.0",
+      "call": "peg-lesson-06",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-prefix-03",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-lesson-04",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-report-04",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-report-05",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-lesson-05",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-lesson-06",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "leader": "assembly-prefix-01.0",
+      "call": "assembly-report-06",
+      "status": "alone",
+      "case": null
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-prefix-02.0",
+      "call": "peg-prefix-03",
+      "status": "tied",
+      "case": 10
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-prefix-03.0",
+      "call": "peg-report-04",
+      "status": "tied",
+      "case": 11
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-prefix-03.0",
+      "call": "peg-lesson-04",
+      "status": "tied",
+      "case": 11
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-lesson-04.0",
+      "call": "peg-lesson-05",
+      "status": "tied",
+      "case": 12
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-report-04.0",
+      "call": "peg-report-05",
+      "status": "tied",
+      "case": 13
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-report-04.0",
+      "call": "peg-report-06",
+      "status": "tied",
+      "case": 13
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-lesson-05.0",
+      "call": "peg-lesson-06",
+      "status": "tied",
+      "case": 14
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "leader": null,
+      "call": "assembly-prefix-03",
+      "status": "empty",
+      "case": null
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "leader": "assembly-prefix-03.0",
+      "call": "assembly-lesson-04",
+      "status": "errors",
+      "case": null
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "leader": "assembly-prefix-03.0",
+      "call": "assembly-report-04",
+      "status": "errors",
+      "case": null
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "leader": "assembly-report-04.0",
+      "call": "assembly-report-05",
+      "status": "errors",
+      "case": null
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "leader": "assembly-lesson-04.0",
+      "call": "assembly-lesson-05",
+      "status": "errors",
+      "case": null
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "leader": "assembly-lesson-05.2",
+      "call": "assembly-lesson-06",
+      "status": "errors",
+      "case": null
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "leader": "assembly-report-05.0",
+      "call": "assembly-report-06",
+      "status": "alone",
+      "case": null
+    }
+  ],
+  "cases": [
+    {
+      "case": 1,
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-prefix-03.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.2",
+      "pool": [
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 500.496848
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 497.109885
+        },
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 476.993028
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-lesson-04.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.2",
+      "pool": [
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 516.221659
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 513.168766
+        },
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 492.56574
+        },
+        {
+          "name": "peg-prefix-03.2",
+          "mm": 114.003481
+        },
+        {
+          "name": "peg-prefix-03.1",
+          "mm": 109.678028
+        },
+        {
+          "name": "peg-prefix-03.0",
+          "mm": 97.616638
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-report-05.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.2",
+      "pool": [
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 494.86223
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 491.123841
+        },
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 470.986814
+        },
+        {
+          "name": "peg-prefix-03.1",
+          "mm": 55.430637
+        },
+        {
+          "name": "peg-prefix-03.2",
+          "mm": 44.727748
+        },
+        {
+          "name": "peg-prefix-03.0",
+          "mm": 18.563277
+        }
+      ]
+    },
+    {
+      "case": 4,
+      "repeat": 1,
+      "task": "peg",
+      "leader": "peg-lesson-05.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.2",
+      "pool": [
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 516.489954
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 513.639519
+        },
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 493.1012
+        },
+        {
+          "name": "peg-prefix-03.2",
+          "mm": 116.13638
+        },
+        {
+          "name": "peg-prefix-03.1",
+          "mm": 111.634004
+        },
+        {
+          "name": "peg-prefix-03.0",
+          "mm": 98.031336
+        },
+        {
+          "name": "peg-lesson-04.1",
+          "mm": 85.850738
+        },
+        {
+          "name": "peg-lesson-04.2",
+          "mm": 18.284567
+        },
+        {
+          "name": "peg-lesson-04.0",
+          "mm": 15.658306
+        }
+      ]
+    },
+    {
+      "case": 5,
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-prefix-03.0",
+      "status": "tied",
+      "chosen": "assembly-prefix-01.0",
+      "pool": [
+        {
+          "name": "assembly-prefix-01.0",
+          "mm": 199.673046
+        },
+        {
+          "name": "assembly-prefix-01.1",
+          "mm": 199.673046
+        },
+        {
+          "name": "assembly-prefix-01.2",
+          "mm": 199.673046
+        }
+      ]
+    },
+    {
+      "case": 6,
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-report-04.0",
+      "status": "tied",
+      "chosen": "assembly-prefix-03.0",
+      "pool": [
+        {
+          "name": "assembly-prefix-03.0",
+          "mm": 161.060572
+        },
+        {
+          "name": "assembly-prefix-03.1",
+          "mm": 161.060572
+        },
+        {
+          "name": "assembly-prefix-03.2",
+          "mm": 161.060572
+        },
+        {
+          "name": "assembly-prefix-01.0",
+          "mm": 127.903516
+        },
+        {
+          "name": "assembly-prefix-01.1",
+          "mm": 127.903516
+        },
+        {
+          "name": "assembly-prefix-01.2",
+          "mm": 127.903516
+        }
+      ]
+    },
+    {
+      "case": 7,
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-lesson-04.0",
+      "status": "tied",
+      "chosen": "assembly-prefix-01.0",
+      "pool": [
+        {
+          "name": "assembly-prefix-01.0",
+          "mm": 194.555435
+        },
+        {
+          "name": "assembly-prefix-01.1",
+          "mm": 194.555435
+        },
+        {
+          "name": "assembly-prefix-01.2",
+          "mm": 194.555435
+        },
+        {
+          "name": "assembly-prefix-03.0",
+          "mm": 52.390172
+        },
+        {
+          "name": "assembly-prefix-03.1",
+          "mm": 52.390172
+        },
+        {
+          "name": "assembly-prefix-03.2",
+          "mm": 52.390172
+        }
+      ]
+    },
+    {
+      "case": 8,
+      "repeat": 1,
+      "task": "assembly",
+      "leader": "assembly-lesson-05.0",
+      "status": "tied",
+      "chosen": "assembly-prefix-01.0",
+      "pool": [
+        {
+          "name": "assembly-prefix-01.0",
+          "mm": 193.327155
+        },
+        {
+          "name": "assembly-prefix-01.1",
+          "mm": 193.327155
+        },
+        {
+          "name": "assembly-prefix-01.2",
+          "mm": 193.327155
+        },
+        {
+          "name": "assembly-prefix-03.0",
+          "mm": 60.556939
+        },
+        {
+          "name": "assembly-prefix-03.1",
+          "mm": 60.556939
+        },
+        {
+          "name": "assembly-prefix-03.2",
+          "mm": 60.556939
+        },
+        {
+          "name": "assembly-lesson-04.0",
+          "mm": 41.224511
+        },
+        {
+          "name": "assembly-lesson-04.1",
+          "mm": 41.224511
+        },
+        {
+          "name": "assembly-lesson-04.2",
+          "mm": 41.224511
+        }
+      ]
+    },
+    {
+      "case": 9,
+      "repeat": 2,
+      "task": "peg",
+      "leader": "peg-report-05.1",
+      "status": "tied",
+      "chosen": "peg-prefix-01.2",
+      "pool": [
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 209.934816
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 143.857927
+        },
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 143.857927
+        }
+      ]
+    },
+    {
+      "case": 10,
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-prefix-02.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.1",
+      "pool": [
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 51.151657
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 43.256067
+        },
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 40.571806
+        }
+      ]
+    },
+    {
+      "case": 11,
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-prefix-03.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.1",
+      "pool": [
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 53.807195
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 46.543204
+        },
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 44.059664
+        },
+        {
+          "name": "peg-prefix-02.1",
+          "mm": 40.492896
+        },
+        {
+          "name": "peg-prefix-02.2",
+          "mm": 26.356982
+        },
+        {
+          "name": "peg-prefix-02.0",
+          "mm": 17.444925
+        }
+      ]
+    },
+    {
+      "case": 12,
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-lesson-04.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.1",
+      "pool": [
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 47.905247
+        },
+        {
+          "name": "peg-prefix-03.1",
+          "mm": 46.913717
+        },
+        {
+          "name": "peg-prefix-02.1",
+          "mm": 44.1783
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 40.589114
+        },
+        {
+          "name": "peg-prefix-03.2",
+          "mm": 39.384853
+        },
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 37.96176
+        },
+        {
+          "name": "peg-prefix-02.2",
+          "mm": 35.135
+        },
+        {
+          "name": "peg-prefix-03.0",
+          "mm": 33.244166
+        },
+        {
+          "name": "peg-prefix-02.0",
+          "mm": 28.299279
+        }
+      ]
+    },
+    {
+      "case": 13,
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-report-04.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.1",
+      "pool": [
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 59.576748
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 50.90857
+        },
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 47.701952
+        },
+        {
+          "name": "peg-prefix-03.2",
+          "mm": 39.602489
+        },
+        {
+          "name": "peg-prefix-02.2",
+          "mm": 34.948602
+        },
+        {
+          "name": "peg-prefix-03.1",
+          "mm": 31.136795
+        },
+        {
+          "name": "peg-prefix-02.1",
+          "mm": 26.051993
+        },
+        {
+          "name": "peg-prefix-03.0",
+          "mm": 24.849068
+        },
+        {
+          "name": "peg-prefix-02.0",
+          "mm": 16.775123
+        }
+      ]
+    },
+    {
+      "case": 14,
+      "repeat": 3,
+      "task": "peg",
+      "leader": "peg-lesson-05.0",
+      "status": "tied",
+      "chosen": "peg-prefix-01.1",
+      "pool": [
+        {
+          "name": "peg-prefix-01.1",
+          "mm": 47.916346
+        },
+        {
+          "name": "peg-prefix-03.1",
+          "mm": 46.929109
+        },
+        {
+          "name": "peg-prefix-02.1",
+          "mm": 44.194645
+        },
+        {
+          "name": "peg-prefix-01.0",
+          "mm": 40.608858
+        },
+        {
+          "name": "peg-prefix-03.2",
+          "mm": 39.392913
+        },
+        {
+          "name": "peg-prefix-01.2",
+          "mm": 37.984333
+        },
+        {
+          "name": "peg-prefix-02.2",
+          "mm": 35.144035
+        },
+        {
+          "name": "peg-prefix-03.0",
+          "mm": 33.260874
+        },
+        {
+          "name": "peg-lesson-04.1",
+          "mm": 29.416953
+        },
+        {
+          "name": "peg-prefix-02.0",
+          "mm": 28.318904
+        },
+        {
+          "name": "peg-lesson-04.2",
+          "mm": 17.77237
+        },
+        {
+          "name": "peg-lesson-04.0",
+          "mm": 0.218218
+        }
+      ]
+    }
+  ],
+  "checksum": "606a88b10bccf49a979ccb51ad5bbf25cb37874328d659b9e566158861e3c33e"
+}
