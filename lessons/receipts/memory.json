@@ -1,0 +1,431 @@
+{
+  "previous": "09e42e320f278b3a862d82e04afb6c55d9d49758cdc6437a7251fa9803331269",
+  "calls": [
+    {
+      "repeat": 1,
+      "role": "extract",
+      "reply": "482b96b95b600e89e51e34b4e394b68e4c665774cc885a115502bda48b8a3d94",
+      "usage": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "input_tokens": 12929,
+        "output_tokens": 553,
+        "seconds": 2.9402393529890105
+      }
+    },
+    {
+      "repeat": 1,
+      "role": "review",
+      "reply": "50e429627fc9a90e246a12205553b722f5faee6fa98857c3bbc75c618924f35e",
+      "usage": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "input_tokens": 13524,
+        "output_tokens": 554,
+        "seconds": 2.3166231469949707
+      }
+    },
+    {
+      "repeat": 2,
+      "role": "extract",
+      "reply": "71de741fc71c45b83b7e08a023f37a6b0ac83610ad79aa534dfde5e5db99a565",
+      "usage": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "input_tokens": 12929,
+        "output_tokens": 505,
+        "seconds": 2.7223241339670494
+      }
+    },
+    {
+      "repeat": 2,
+      "role": "review",
+      "reply": "a7c88ebd4f4861197881c68a16b115f7fe734d39c56ae41043b9b5186c7fc6d2",
+      "usage": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "input_tokens": 13476,
+        "output_tokens": 505,
+        "seconds": 2.688810831052251
+      }
+    },
+    {
+      "repeat": 3,
+      "role": "extract",
+      "reply": "ac0e93155aae1456bd676ab9adf23a0a63861a800ef7d3000de27fbe8fe60055",
+      "usage": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "input_tokens": 12929,
+        "output_tokens": 590,
+        "seconds": 2.9423520249547437
+      }
+    },
+    {
+      "repeat": 3,
+      "role": "review",
+      "reply": "5f9e1d69a121c51a9cdf2b72a55e5642b44986b00b9b06ca292404d9b9ceb173",
+      "usage": {
+        "model": "deepseek-flash",
+        "finish_reason": "stop",
+        "input_tokens": 13561,
+        "output_tokens": 690,
+        "seconds": 2.3106662989594042
+      }
+    }
+  ],
+  "repeats": [
+    {
+      "extract": {
+        "lessons": [
+          {
+            "id": "kits-prefix-03",
+            "on": 0,
+            "off": 2,
+            "witness": 2,
+            "limit": 3,
+            "limit_kind": "reversal",
+            "when": "A lifted piece has a fitted target pose with a known yaw symmetry period and the tool is above the recess before lowering.",
+            "change": "Rotate the held piece to the target-equivalent yaw nearest the current tool yaw instead of skipping yaw alignment.",
+            "expect": "Yaw error at release is smaller and native seating succeeds more often than when yaw alignment is skipped.",
+            "doubt": "At the limit start the skipped-alignment variant alone succeeded, so yaw alignment may be unnecessary or confounded by grasp quality, landmark bias, and the 200-action horizon.",
+            "test": "On a fresh layout, hold grasp and release height fixed, toggle only yaw alignment, and compare release yaw error and seating rate."
+          },
+          {
+            "id": "kits-prefix-05",
+            "on": 1,
+            "off": 0,
+            "witness": 2,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "A loose piece has an irregular occupancy grid whose bbox center differs from the occupied-cell centroid and the tool approaches to grasp it.",
+            "change": "Grasp at the occupied-grid centroid rather than the fitted bounding-box center while keeping seat height and release fixed.",
+            "expect": "Grasp offset magnitude is smaller and native seating succeeds more often than with bbox-center grasping.",
+            "doubt": "At the limit start both variants missed, and the comparison also varies closing-axis alignment and grasp height, so centroid effect is confounded.",
+            "test": "On a fresh layout, fix closing axis and grasp height, toggle only centroid versus bbox-center grasp, and compare grasp offset and seating rate."
+          },
+          {
+            "id": "kits-local-10",
+            "on": 1,
+            "off": 0,
+            "witness": 3,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The gripper closes on a piece whose top surface is near the tool height and the finger gap can be read after closing.",
+            "change": "Close deeper at piece z plus 0.004 m instead of piece z plus 0.012 m with gap verification and one retry.",
+            "expect": "Gap at close is below 60 mm more often and native seating succeeds more often than with the higher close and retry.",
+            "doubt": "At the limit start both variants missed, and the comparison also changes closing-axis selection and retry logic, so depth effect is confounded.",
+            "test": "On a fresh layout, hold grasp point and closing axis fixed, toggle only close height, and compare gap at close and seating rate."
+          }
+        ],
+        "excluded": []
+      },
+      "review": {
+        "lessons": [
+          {
+            "id": "kits-prefix-03",
+            "on": 0,
+            "off": 2,
+            "witness": 2,
+            "limit": 3,
+            "limit_kind": "reversal",
+            "when": "A lifted piece has a fitted target pose with known yaw symmetry period and the tool hovers above the recess before lowering.",
+            "change": "Rotate the held piece to the target-equivalent yaw nearest the current tool yaw instead of skipping yaw alignment.",
+            "expect": "Release yaw error is smaller and native seating succeeds more often than when yaw alignment is skipped.",
+            "doubt": "At the limit start the skipped-alignment variant alone succeeded, so yaw alignment may be unnecessary or confounded by grasp quality, landmark bias, and the 200-action horizon.",
+            "test": "On a fresh layout, hold grasp and release height fixed, toggle only yaw alignment, and compare release yaw error and seating rate."
+          },
+          {
+            "id": "kits-prefix-05",
+            "on": 1,
+            "off": 0,
+            "witness": 2,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "A loose piece has an irregular occupancy grid whose bounding-box center differs from the occupied-cell centroid and the tool approaches to grasp it.",
+            "change": "Grasp at the occupied-grid centroid rather than the fitted bounding-box center while keeping seat height and release fixed.",
+            "expect": "Grasp offset magnitude is smaller and native seating succeeds more often than with bounding-box-center grasping.",
+            "doubt": "At the limit start both variants missed, and the comparison also varies closing-axis alignment and grasp height, so the centroid effect is confounded.",
+            "test": "On a fresh layout, fix closing axis and grasp height, toggle only centroid versus bounding-box-center grasp, and compare grasp offset and seating rate."
+          },
+          {
+            "id": "kits-local-10",
+            "on": 1,
+            "off": 0,
+            "witness": 3,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The gripper closes on a piece whose top surface is near the tool height and the finger gap can be read after closing.",
+            "change": "Close deeper at piece z plus 0.004 m instead of piece z plus 0.012 m with gap verification and one retry.",
+            "expect": "Gap at close is below 60 mm more often and native seating succeeds more often than with the higher close and retry.",
+            "doubt": "At the limit start both variants missed, and the comparison also changes closing-axis selection and retry logic, so the depth effect is confounded.",
+            "test": "On a fresh layout, hold grasp point and closing axis fixed, toggle only close height, and compare gap at close and seating rate."
+          }
+        ],
+        "excluded": []
+      },
+      "views": {
+        "text": {
+          "report": "{\"id\":\"kits-prefix-03\",\"on\":0,\"off\":2,\"witness\":2,\"limit\":3,\"limit_kind\":\"reversal\",\"outcomes\":{\"0\":\"MMSMMM\",\"2\":\"MMMSMM\"},\"first_difference\":[36,37,37,38,37,38],\"claims\":{\"variants\":\"V=0 nominal; V=1 release 0.02 m above seat; V=2 skip yaw alignment.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z).\"},\"samples\":{\"2\":{\"0\":{\"result\":\"success\",\"steps\":57,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[55,66,-130,30,17,1],[57,66,-130,30,57,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.238507,0.0973869,0.119888],[44,3,0.0465127,0.0975483,0.119565],[56,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]},\"2\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[48,66,-130,31,27,1],[200,70,-130,220,80,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.0,0.0973869,0.119888],[199,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]}},\"3\":{\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[86,66,1,31,26,1],[200,71,1,220,80,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,-1.33975,0.163738,0.119869],[72,3,-0.406378,0.163697,0.117906],[199,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]},\"2\":{\"result\":\"success\",\"steps\":54,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[52,65,1,30,29,1],[54,66,-1,30,59,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,0.0,0.163738,0.119869],[53,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]}}}}\nThe first differing command on layout 2 was at step 37.\nOn layout 2, V=0 succeeded after 57 actions.\nOn layout 2, V=2 missed after 200 actions.\nThe first differing command on layout 3 was at step 38.\nV=0 completed 1 of the six layouts.\nV=2 completed 1 of the six layouts.\nLayout 2, V=0, step 0 shows a gripper opening of 80 mm.\nLayout 2, V=0, step 0 has tool coordinates (6, -17, 187) mm.\nLayout 2, V=0, step 7 shows a gripper opening of 80 mm.\nEnd entry.\n{\"id\":\"kits-prefix-05\",\"on\":1,\"off\":0,\"witness\":2,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMSMMM\",\"0\":\"MMMMMM\"},\"first_difference\":[0,0,0,null,0,1],\"claims\":{\"variants\":\"V=0 centroid grasp, seat z = target z + 0.002; V=1 bbox-center grasp, seat z = target z + 0.002; V=2 centroid grasp, seat z = target z + 0.017.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z).\"},\"samples\":{\"2\":{\"1\":{\"result\":\"success\",\"steps\":62,\"hand\":[[0,6,-17,187,80,1],[7,-26,-162,34,79,-1],[62,69,-131,30,19,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.23802,0.0951468,0.129889],[50,3,0.0459054,0.095258,0.12957],[55,4,0.0,0.0,5.0],[56,5,0.00218115,-0.00736398,-0.0947514],[61,5,-0.0027713,0.000782044,-0.00758069]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-29,-155,34,80,-1],[98,69,-136,30,13,1],[200,74,-136,220,80,null]],\"readings\":[[0,4,-0.0064,0.0,5.0],[43,3,0.229716,0.0923804,0.129893],[50,3,0.0395136,0.0925128,0.129582],[56,5,0.00271451,-0.00491385,-0.0946845],[97,5,-0.00428722,-0.000378655,-0.00771485],[199,4,-0.0064,0.0,5.0]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-5,-15,30,78,-1],[101,70,-129,30,35,1],[200,75,-130,220,80,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.287661,0.132578,0.129894],[52,3,0.0415601,0.132779,0.129485],[59,5,0.00357088,0.00875979,-0.09597],[100,5,-0.00523618,-0.00059817,-0.00815979],[199,4,0.0,0.0,5.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-7,-18,30,77,-1],[100,73,-131,30,47,1],[200,78,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[43,3,0.267492,0.134829,0.129893],[51,3,0.0480147,0.135073,0.129524],[58,5,0.00370422,0.00859268,-0.0958684],[99,5,-0.00513842,-0.000210861,-0.00827921],[199,4,-0.0016,-0.0032,5.0]]}}}}\nThe first differing command on layout 2 was at step 0.\nOn layout 2, V=1 succeeded after 62 actions.\nOn layout 2, V=0 missed after 200 actions.\nV=1 completed 1 of the six layouts.\nV=0 completed 0 of the six layouts.\nLayout 2, V=1, step 0 shows a gripper opening of 80 mm.\nLayout 2, V=1, step 0 has tool coordinates (6, -17, 187) mm.\nLayout 2, V=1, step 7 has tool coordinates (-26, -162, 34) mm.\nEnd entry.\n{\"id\":\"kits-local-10\",\"on\":1,\"off\":0,\"witness\":3,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMMSMM\",\"0\":\"MMMMMM\"},\"first_difference\":[3,4,4,4,4,5],\"claims\":{\"variants\":\"V=0 close at piece z+0.012 with verification and one retry 8 mm lower; V=1 close at piece z+0.004 (deeper); V=2 close at piece z+0.020 (top surface) with no verification.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z); tag 6 = (post_release_dist_xy, post_release_dist_z, gap); tag 7 = (gap_at_close, tool_z_at_close).\"},\"samples\":{\"3\":{\"1\":{\"result\":\"success\",\"steps\":98,\"hand\":[[0,-6,-1,171,80,1],[9,86,164,34,79,-1],[96,66,1,30,27,1],[98,66,0,30,59,null]],\"readings\":[[0,4,0.0,0.0,4.0],[9,7,0.0788143,0.0341134],[28,7,0.0258849,0.0350169],[53,3,-1.30713,0.16665,0.129878],[82,3,-0.510965,0.166595,0.128214],[91,5,-0.000384842,0.0106424,-0.0968489],[95,5,0.00151905,-0.00151527,-0.00504606],[97,4,0.0,0.0,4.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[11,87,164,43,80,-1],[98,67,-2,30,26,1],[200,71,-1,220,80,null]],\"readings\":[[0,4,0.0,0.0,4.0],[11,7,0.08,0.0426452],[30,7,0.0258071,0.0439168],[55,3,-1.26041,0.163772,0.129876],[84,3,-0.464527,0.163759,0.128151],[93,5,-0.000355338,0.0106931,-0.0968608],[97,5,0.00137629,-0.000812663,-0.00573229],[107,4,0.0,0.0,4.0],[108,6,0.00275967,0.00973292,0.0796323],[199,6,0.00635134,0.200004,0.0799996]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-12,-20,32,79,-1],[72,70,-131,30,45,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[7,7,0.0790875,0.0317168],[26,7,0.0414025,0.0327393],[51,3,0.295086,0.131664,0.129887],[60,3,0.048155,0.131958,0.129439],[67,5,0.00373306,0.00868415,-0.0938406],[71,5,0.000531246,-0.000420492,-0.00565309],[81,4,-0.0016,-0.0032,5.0],[82,6,0.00543407,0.0101153,0.0797564],[199,6,0.00966012,0.200006,0.0799999]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[6,-14,-19,37,80,-1],[70,71,-132,31,41,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[6,7,0.0799994,0.0373509],[25,7,0.0406249,0.0373091],[50,3,0.269326,0.133794,0.129894],[58,3,0.0498266,0.134053,0.12952],[65,5,0.00376167,0.00861621,-0.0938271],[69,5,0.000658635,-0.000190615,-0.00550777],[79,4,-0.0016,-0.0032,5.0],[80,6,0.00579341,0.0104214,0.0797503],[199,6,0.00997911,0.200006,0.0799999]]}}}}\nThe first differing command on layout 3 was at step 4.\nOn layout 3, V=1 succeeded after 98 actions.\nV=1 completed 1 of the six layouts.\nV=0 completed 0 of the six layouts.\nLayout 3, V=1, step 0 shows a gripper opening of 80 mm.\nLayout 3, V=1, step 0 has tool coordinates (-6, -1, 171) mm.\nLayout 3, V=1, step 9 has tool coordinates (86, 164, 34) mm.\nLayout 3, V=1, step 96 has tool coordinates (66, 1, 30) mm.\nEnd entry.\n",
+          "lesson": "{\"id\":\"kits-prefix-03\",\"on\":0,\"off\":2,\"witness\":2,\"limit\":3,\"limit_kind\":\"reversal\",\"outcomes\":{\"0\":\"MMSMMM\",\"2\":\"MMMSMM\"},\"first_difference\":[36,37,37,38,37,38],\"claims\":{\"variants\":\"V=0 nominal; V=1 release 0.02 m above seat; V=2 skip yaw alignment.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z).\"},\"samples\":{\"2\":{\"0\":{\"result\":\"success\",\"steps\":57,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[55,66,-130,30,17,1],[57,66,-130,30,57,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.238507,0.0973869,0.119888],[44,3,0.0465127,0.0975483,0.119565],[56,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]},\"2\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[48,66,-130,31,27,1],[200,70,-130,220,80,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.0,0.0973869,0.119888],[199,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]}},\"3\":{\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[86,66,1,31,26,1],[200,71,1,220,80,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,-1.33975,0.163738,0.119869],[72,3,-0.406378,0.163697,0.117906],[199,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]},\"2\":{\"result\":\"success\",\"steps\":54,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[52,65,1,30,29,1],[54,66,-1,30,59,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,0.0,0.163738,0.119869],[53,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]}}}}\nWhen: A lifted piece has a fitted target pose with known yaw symmetry period and the tool hovers above the recess before lowering.\nChange: Rotate the held piece to the target-equivalent yaw nearest the current tool yaw instead of skipping yaw alignment.\nExpect: Release yaw error is smaller and native seating succeeds more often than when yaw alignment is skipped.\nDoubt: At the limit start the skipped-alignment variant alone succeeded, so yaw alignment may be unnecessary or confounded by grasp quality, landmark bias, and the 200-action horizon.\nTest: On a fresh layout, hold grasp and release height fixed, toggle only yaw alignment, and compare release yaw error and seating rate.\nEnd entry.\n{\"id\":\"kits-prefix-05\",\"on\":1,\"off\":0,\"witness\":2,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMSMMM\",\"0\":\"MMMMMM\"},\"first_difference\":[0,0,0,null,0,1],\"claims\":{\"variants\":\"V=0 centroid grasp, seat z = target z + 0.002; V=1 bbox-center grasp, seat z = target z + 0.002; V=2 centroid grasp, seat z = target z + 0.017.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z).\"},\"samples\":{\"2\":{\"1\":{\"result\":\"success\",\"steps\":62,\"hand\":[[0,6,-17,187,80,1],[7,-26,-162,34,79,-1],[62,69,-131,30,19,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.23802,0.0951468,0.129889],[50,3,0.0459054,0.095258,0.12957],[55,4,0.0,0.0,5.0],[56,5,0.00218115,-0.00736398,-0.0947514],[61,5,-0.0027713,0.000782044,-0.00758069]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-29,-155,34,80,-1],[98,69,-136,30,13,1],[200,74,-136,220,80,null]],\"readings\":[[0,4,-0.0064,0.0,5.0],[43,3,0.229716,0.0923804,0.129893],[50,3,0.0395136,0.0925128,0.129582],[56,5,0.00271451,-0.00491385,-0.0946845],[97,5,-0.00428722,-0.000378655,-0.00771485],[199,4,-0.0064,0.0,5.0]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-5,-15,30,78,-1],[101,70,-129,30,35,1],[200,75,-130,220,80,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.287661,0.132578,0.129894],[52,3,0.0415601,0.132779,0.129485],[59,5,0.00357088,0.00875979,-0.09597],[100,5,-0.00523618,-0.00059817,-0.00815979],[199,4,0.0,0.0,5.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-7,-18,30,77,-1],[100,73,-131,30,47,1],[200,78,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[43,3,0.267492,0.134829,0.129893],[51,3,0.0480147,0.135073,0.129524],[58,5,0.00370422,0.00859268,-0.0958684],[99,5,-0.00513842,-0.000210861,-0.00827921],[199,4,-0.0016,-0.0032,5.0]]}}}}\nWhen: A loose piece has an irregular occupancy grid whose bounding-box center differs from the occupied-cell centroid and the tool approaches to grasp it.\nChange: Grasp at the occupied-grid centroid rather than the fitted bounding-box center while keeping seat height and release fixed.\nExpect: Grasp offset magnitude is smaller and native seating succeeds more often than with bounding-box-center grasping.\nDoubt: At the limit start both variants missed, and the comparison also varies closing-axis alignment and grasp height, so the centroid effect is confounded.\nTest: On a fresh layout, fix closing axis and grasp height, toggle only centroid versus bounding-box-center grasp, and compare grasp offset and seating rate.\nEnd entry.\n{\"id\":\"kits-local-10\",\"on\":1,\"off\":0,\"witness\":3,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMMSMM\",\"0\":\"MMMMMM\"},\"first_difference\":[3,4,4,4,4,5],\"claims\":{\"variants\":\"V=0 close at piece z+0.012 with verification and one retry 8 mm lower; V=1 close at piece z+0.004 (deeper); V=2 close at piece z+0.020 (top surface) with no verification.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z); tag 6 = (post_release_dist_xy, post_release_dist_z, gap); tag 7 = (gap_at_close, tool_z_at_close).\"},\"samples\":{\"3\":{\"1\":{\"result\":\"success\",\"steps\":98,\"hand\":[[0,-6,-1,171,80,1],[9,86,164,34,79,-1],[96,66,1,30,27,1],[98,66,0,30,59,null]],\"readings\":[[0,4,0.0,0.0,4.0],[9,7,0.0788143,0.0341134],[28,7,0.0258849,0.0350169],[53,3,-1.30713,0.16665,0.129878],[82,3,-0.510965,0.166595,0.128214],[91,5,-0.000384842,0.0106424,-0.0968489],[95,5,0.00151905,-0.00151527,-0.00504606],[97,4,0.0,0.0,4.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[11,87,164,43,80,-1],[98,67,-2,30,26,1],[200,71,-1,220,80,null]],\"readings\":[[0,4,0.0,0.0,4.0],[11,7,0.08,0.0426452],[30,7,0.0258071,0.0439168],[55,3,-1.26041,0.163772,0.129876],[84,3,-0.464527,0.163759,0.128151],[93,5,-0.000355338,0.0106931,-0.0968608],[97,5,0.00137629,-0.000812663,-0.00573229],[107,4,0.0,0.0,4.0],[108,6,0.00275967,0.00973292,0.0796323],[199,6,0.00635134,0.200004,0.0799996]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-12,-20,32,79,-1],[72,70,-131,30,45,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[7,7,0.0790875,0.0317168],[26,7,0.0414025,0.0327393],[51,3,0.295086,0.131664,0.129887],[60,3,0.048155,0.131958,0.129439],[67,5,0.00373306,0.00868415,-0.0938406],[71,5,0.000531246,-0.000420492,-0.00565309],[81,4,-0.0016,-0.0032,5.0],[82,6,0.00543407,0.0101153,0.0797564],[199,6,0.00966012,0.200006,0.0799999]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[6,-14,-19,37,80,-1],[70,71,-132,31,41,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[6,7,0.0799994,0.0373509],[25,7,0.0406249,0.0373091],[50,3,0.269326,0.133794,0.129894],[58,3,0.0498266,0.134053,0.12952],[65,5,0.00376167,0.00861621,-0.0938271],[69,5,0.000658635,-0.000190615,-0.00550777],[79,4,-0.0016,-0.0032,5.0],[80,6,0.00579341,0.0104214,0.0797503],[199,6,0.00997911,0.200006,0.0799999]]}}}}\nWhen: The gripper closes on a piece whose top surface is near the tool height and the finger gap can be read after closing.\nChange: Close deeper at piece z plus 0.004 m instead of piece z plus 0.012 m with gap verification and one retry.\nExpect: Gap at close is below 60 mm more often and native seating succeeds more often than with the higher close and retry.\nDoubt: At the limit start both variants missed, and the comparison also changes closing-axis selection and retry logic, so the depth effect is confounded.\nTest: On a fresh layout, hold grasp point and closing axis fixed, toggle only close height, and compare gap at close and seating rate.\nEnd entry.\n"
+        },
+        "entries": [
+          {
+            "id": "kits-prefix-03",
+            "status": "included",
+            "tokens": 982,
+            "variable_tokens": 145
+          },
+          {
+            "id": "kits-prefix-05",
+            "status": "included",
+            "tokens": 1098,
+            "variable_tokens": 135
+          },
+          {
+            "id": "kits-local-10",
+            "status": "included",
+            "tokens": 1408,
+            "variable_tokens": 146
+          }
+        ],
+        "tokens": 3488
+      }
+    },
+    {
+      "extract": {
+        "lessons": [
+          {
+            "id": "kits-prefix-03",
+            "on": 0,
+            "off": 2,
+            "witness": 2,
+            "limit": 3,
+            "limit_kind": "reversal",
+            "when": "Before lifting a fitted piece, the estimated target yaw differs from the current tool yaw by more than the symmetry tolerance.",
+            "change": "Skip the lifted yaw-alignment phase and carry the piece to the recess at its current orientation.",
+            "expect": "Skipping alignment yields fewer native successes and more truncated attempts than aligning to the nearest symmetric target yaw.",
+            "doubt": "The limit layout shows the opposite outcome, and the comparison also changes early rotation and position commands, so alignment is confounded.",
+            "test": "On a task with a yaw-symmetric recess, run two policies differing only in lifted yaw alignment and compare native success rates."
+          },
+          {
+            "id": "kits-prefix-05",
+            "on": 1,
+            "off": 0,
+            "witness": 2,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The fitted piece grid is asymmetric, so the occupied-cell centroid and bounding-box center differ by more than a few millimeters.",
+            "change": "Grasp at the bbox center instead of the occupied-grid centroid while keeping the same seat height.",
+            "expect": "Bbox-center grasping gives fewer native successes and more truncated attempts than centroid grasping on asymmetric pieces.",
+            "doubt": "The limit layout misses under both variants, and the centroid and grasp-height edits differ together, so the grasp point alone is not isolated.",
+            "test": "Using a grid estimator, compare centroid versus bbox-center grasp points on asymmetric pieces while holding all other phases fixed."
+          },
+          {
+            "id": "kits-local-10",
+            "on": 1,
+            "off": 0,
+            "witness": 3,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The gripper closes near the piece top and the measured finger gap stays above the expected hold threshold.",
+            "change": "Close deeper at piece z plus 0.004 instead of z plus 0.012 with gap-based verification and retry.",
+            "expect": "Deeper closing produces more native successes and fewer truncated attempts than the shallower verified close.",
+            "doubt": "The limit layout misses under both variants, and the deeper close also removes the verification retry, so the depth effect is confounded.",
+            "test": "On a grasp task, compare close heights with and without gap verification while logging gap at close and post-release distance."
+          }
+        ],
+        "excluded": []
+      },
+      "review": {
+        "lessons": [
+          {
+            "id": "kits-prefix-03",
+            "on": 0,
+            "off": 2,
+            "witness": 2,
+            "limit": 3,
+            "limit_kind": "reversal",
+            "when": "Before lifting a fitted piece, the estimated target yaw differs from the current tool yaw by more than the symmetry tolerance.",
+            "change": "Skip the lifted yaw-alignment phase and carry the piece to the recess at its current orientation.",
+            "expect": "Skipping alignment yields fewer native successes and more truncated attempts than aligning to the nearest symmetric target yaw.",
+            "doubt": "The limit layout shows the opposite outcome, and the comparison also changes early rotation and position commands, so alignment is confounded.",
+            "test": "On a task with a yaw-symmetric recess, run two policies differing only in lifted yaw alignment and compare native success rates."
+          },
+          {
+            "id": "kits-prefix-05",
+            "on": 1,
+            "off": 0,
+            "witness": 2,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The fitted piece grid is asymmetric, so the occupied-cell centroid and bounding-box center differ by more than a few millimeters.",
+            "change": "Grasp at the bbox center instead of the occupied-grid centroid while keeping the same seat height.",
+            "expect": "Bbox-center grasping gives fewer native successes and more truncated attempts than centroid grasping on asymmetric pieces.",
+            "doubt": "The limit layout misses under both variants, and the centroid and grasp-height edits differ together, so the grasp point alone is not isolated.",
+            "test": "Using a grid estimator, compare centroid versus bbox-center grasp points on asymmetric pieces while holding all other phases fixed."
+          },
+          {
+            "id": "kits-local-10",
+            "on": 1,
+            "off": 0,
+            "witness": 3,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The gripper closes near the piece top and the measured finger gap stays above the expected hold threshold.",
+            "change": "Close deeper at piece z plus 0.004 instead of z plus 0.012 with gap-based verification and retry.",
+            "expect": "Deeper closing produces more native successes and fewer truncated attempts than the shallower verified close.",
+            "doubt": "The limit layout misses under both variants, and the deeper close also removes the verification retry, so the depth effect is confounded.",
+            "test": "On a grasp task, compare close heights with and without gap verification while logging gap at close and post-release distance."
+          }
+        ],
+        "excluded": []
+      },
+      "views": {
+        "text": {
+          "report": "{\"id\":\"kits-prefix-03\",\"on\":0,\"off\":2,\"witness\":2,\"limit\":3,\"limit_kind\":\"reversal\",\"outcomes\":{\"0\":\"MMSMMM\",\"2\":\"MMMSMM\"},\"first_difference\":[36,37,37,38,37,38],\"claims\":{\"variants\":\"V=0 nominal; V=1 release 0.02 m above seat; V=2 skip yaw alignment.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z).\"},\"samples\":{\"2\":{\"0\":{\"result\":\"success\",\"steps\":57,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[55,66,-130,30,17,1],[57,66,-130,30,57,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.238507,0.0973869,0.119888],[44,3,0.0465127,0.0975483,0.119565],[56,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]},\"2\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[48,66,-130,31,27,1],[200,70,-130,220,80,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.0,0.0973869,0.119888],[199,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]}},\"3\":{\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[86,66,1,31,26,1],[200,71,1,220,80,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,-1.33975,0.163738,0.119869],[72,3,-0.406378,0.163697,0.117906],[199,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]},\"2\":{\"result\":\"success\",\"steps\":54,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[52,65,1,30,29,1],[54,66,-1,30,59,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,0.0,0.163738,0.119869],[53,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]}}}}\nThe first differing command on layout 2 was at step 37.\nOn layout 2, V=0 succeeded after 57 actions.\nOn layout 2, V=2 missed after 200 actions.\nThe first differing command on layout 3 was at step 38.\nOn layout 3, V=0 missed after 200 actions.\nV=0 completed 1 of the six layouts.\nV=0 logged tag 2 at step 0 on layout 2 with values [-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02].\nEnd entry.\n{\"id\":\"kits-prefix-05\",\"on\":1,\"off\":0,\"witness\":2,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMSMMM\",\"0\":\"MMMMMM\"},\"first_difference\":[0,0,0,null,0,1],\"claims\":{\"variants\":\"V=0 centroid grasp, seat z = target z + 0.002; V=1 bbox-center grasp, seat z = target z + 0.002; V=2 centroid grasp, seat z = target z + 0.017.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z).\"},\"samples\":{\"2\":{\"1\":{\"result\":\"success\",\"steps\":62,\"hand\":[[0,6,-17,187,80,1],[7,-26,-162,34,79,-1],[62,69,-131,30,19,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.23802,0.0951468,0.129889],[50,3,0.0459054,0.095258,0.12957],[55,4,0.0,0.0,5.0],[56,5,0.00218115,-0.00736398,-0.0947514],[61,5,-0.0027713,0.000782044,-0.00758069]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-29,-155,34,80,-1],[98,69,-136,30,13,1],[200,74,-136,220,80,null]],\"readings\":[[0,4,-0.0064,0.0,5.0],[43,3,0.229716,0.0923804,0.129893],[50,3,0.0395136,0.0925128,0.129582],[56,5,0.00271451,-0.00491385,-0.0946845],[97,5,-0.00428722,-0.000378655,-0.00771485],[199,4,-0.0064,0.0,5.0]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-5,-15,30,78,-1],[101,70,-129,30,35,1],[200,75,-130,220,80,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.287661,0.132578,0.129894],[52,3,0.0415601,0.132779,0.129485],[59,5,0.00357088,0.00875979,-0.09597],[100,5,-0.00523618,-0.00059817,-0.00815979],[199,4,0.0,0.0,5.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-7,-18,30,77,-1],[100,73,-131,30,47,1],[200,78,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[43,3,0.267492,0.134829,0.129893],[51,3,0.0480147,0.135073,0.129524],[58,5,0.00370422,0.00859268,-0.0958684],[99,5,-0.00513842,-0.000210861,-0.00827921],[199,4,-0.0016,-0.0032,5.0]]}}}}\nThe first differing command on layout 2 was at step 0.\nOn layout 2, V=1 succeeded after 62 actions.\nOn layout 2, V=0 missed after 200 actions.\nThe first differing command on layout 0 was at step 0.\nV=1 completed 1 of the six layouts.\nV=0 completed 0 of the six layouts.\nLayout 2, V=1, step 0 shows a gripper opening of 80 mm.\nLayout 2, V=1, step 0 has tool coordinates (6, -17, 187) mm.\nEnd entry.\n{\"id\":\"kits-local-10\",\"on\":1,\"off\":0,\"witness\":3,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMMSMM\",\"0\":\"MMMMMM\"},\"first_difference\":[3,4,4,4,4,5],\"claims\":{\"variants\":\"V=0 close at piece z+0.012 with verification and one retry 8 mm lower; V=1 close at piece z+0.004 (deeper); V=2 close at piece z+0.020 (top surface) with no verification.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z); tag 6 = (post_release_dist_xy, post_release_dist_z, gap); tag 7 = (gap_at_close, tool_z_at_close).\"},\"samples\":{\"3\":{\"1\":{\"result\":\"success\",\"steps\":98,\"hand\":[[0,-6,-1,171,80,1],[9,86,164,34,79,-1],[96,66,1,30,27,1],[98,66,0,30,59,null]],\"readings\":[[0,4,0.0,0.0,4.0],[9,7,0.0788143,0.0341134],[28,7,0.0258849,0.0350169],[53,3,-1.30713,0.16665,0.129878],[82,3,-0.510965,0.166595,0.128214],[91,5,-0.000384842,0.0106424,-0.0968489],[95,5,0.00151905,-0.00151527,-0.00504606],[97,4,0.0,0.0,4.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[11,87,164,43,80,-1],[98,67,-2,30,26,1],[200,71,-1,220,80,null]],\"readings\":[[0,4,0.0,0.0,4.0],[11,7,0.08,0.0426452],[30,7,0.0258071,0.0439168],[55,3,-1.26041,0.163772,0.129876],[84,3,-0.464527,0.163759,0.128151],[93,5,-0.000355338,0.0106931,-0.0968608],[97,5,0.00137629,-0.000812663,-0.00573229],[107,4,0.0,0.0,4.0],[108,6,0.00275967,0.00973292,0.0796323],[199,6,0.00635134,0.200004,0.0799996]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-12,-20,32,79,-1],[72,70,-131,30,45,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[7,7,0.0790875,0.0317168],[26,7,0.0414025,0.0327393],[51,3,0.295086,0.131664,0.129887],[60,3,0.048155,0.131958,0.129439],[67,5,0.00373306,0.00868415,-0.0938406],[71,5,0.000531246,-0.000420492,-0.00565309],[81,4,-0.0016,-0.0032,5.0],[82,6,0.00543407,0.0101153,0.0797564],[199,6,0.00966012,0.200006,0.0799999]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[6,-14,-19,37,80,-1],[70,71,-132,31,41,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[6,7,0.0799994,0.0373509],[25,7,0.0406249,0.0373091],[50,3,0.269326,0.133794,0.129894],[58,3,0.0498266,0.134053,0.12952],[65,5,0.00376167,0.00861621,-0.0938271],[69,5,0.000658635,-0.000190615,-0.00550777],[79,4,-0.0016,-0.0032,5.0],[80,6,0.00579341,0.0104214,0.0797503],[199,6,0.00997911,0.200006,0.0799999]]}}}}\nThe first differing command on layout 3 was at step 4.\nOn layout 3, V=1 succeeded after 98 actions.\nV=1 completed 1 of the six layouts.\nV=0 completed 0 of the six layouts.\nLayout 3, V=1, step 0 has tool coordinates (-6, -1, 171) mm.\nLayout 3, V=1, step 9 has tool coordinates (86, 164, 34) mm.\nLayout 3, V=1, step 96 has tool coordinates (66, 1, 30) mm.\nEnd entry.\n",
+          "lesson": "{\"id\":\"kits-prefix-03\",\"on\":0,\"off\":2,\"witness\":2,\"limit\":3,\"limit_kind\":\"reversal\",\"outcomes\":{\"0\":\"MMSMMM\",\"2\":\"MMMSMM\"},\"first_difference\":[36,37,37,38,37,38],\"claims\":{\"variants\":\"V=0 nominal; V=1 release 0.02 m above seat; V=2 skip yaw alignment.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z).\"},\"samples\":{\"2\":{\"0\":{\"result\":\"success\",\"steps\":57,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[55,66,-130,30,17,1],[57,66,-130,30,57,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.238507,0.0973869,0.119888],[44,3,0.0465127,0.0975483,0.119565],[56,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]},\"2\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[48,66,-130,31,27,1],[200,70,-130,220,80,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.0,0.0973869,0.119888],[199,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]}},\"3\":{\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[86,66,1,31,26,1],[200,71,1,220,80,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,-1.33975,0.163738,0.119869],[72,3,-0.406378,0.163697,0.117906],[199,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]},\"2\":{\"result\":\"success\",\"steps\":54,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[52,65,1,30,29,1],[54,66,-1,30,59,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,0.0,0.163738,0.119869],[53,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]}}}}\nWhen: Before lifting a fitted piece, the estimated target yaw differs from the current tool yaw by more than the symmetry tolerance.\nChange: Skip the lifted yaw-alignment phase and carry the piece to the recess at its current orientation.\nExpect: Skipping alignment yields fewer native successes and more truncated attempts than aligning to the nearest symmetric target yaw.\nDoubt: The limit layout shows the opposite outcome, and the comparison also changes early rotation and position commands, so alignment is confounded.\nTest: On a task with a yaw-symmetric recess, run two policies differing only in lifted yaw alignment and compare native success rates.\nEnd entry.\n{\"id\":\"kits-prefix-05\",\"on\":1,\"off\":0,\"witness\":2,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMSMMM\",\"0\":\"MMMMMM\"},\"first_difference\":[0,0,0,null,0,1],\"claims\":{\"variants\":\"V=0 centroid grasp, seat z = target z + 0.002; V=1 bbox-center grasp, seat z = target z + 0.002; V=2 centroid grasp, seat z = target z + 0.017.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z).\"},\"samples\":{\"2\":{\"1\":{\"result\":\"success\",\"steps\":62,\"hand\":[[0,6,-17,187,80,1],[7,-26,-162,34,79,-1],[62,69,-131,30,19,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.23802,0.0951468,0.129889],[50,3,0.0459054,0.095258,0.12957],[55,4,0.0,0.0,5.0],[56,5,0.00218115,-0.00736398,-0.0947514],[61,5,-0.0027713,0.000782044,-0.00758069]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-29,-155,34,80,-1],[98,69,-136,30,13,1],[200,74,-136,220,80,null]],\"readings\":[[0,4,-0.0064,0.0,5.0],[43,3,0.229716,0.0923804,0.129893],[50,3,0.0395136,0.0925128,0.129582],[56,5,0.00271451,-0.00491385,-0.0946845],[97,5,-0.00428722,-0.000378655,-0.00771485],[199,4,-0.0064,0.0,5.0]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-5,-15,30,78,-1],[101,70,-129,30,35,1],[200,75,-130,220,80,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.287661,0.132578,0.129894],[52,3,0.0415601,0.132779,0.129485],[59,5,0.00357088,0.00875979,-0.09597],[100,5,-0.00523618,-0.00059817,-0.00815979],[199,4,0.0,0.0,5.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-7,-18,30,77,-1],[100,73,-131,30,47,1],[200,78,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[43,3,0.267492,0.134829,0.129893],[51,3,0.0480147,0.135073,0.129524],[58,5,0.00370422,0.00859268,-0.0958684],[99,5,-0.00513842,-0.000210861,-0.00827921],[199,4,-0.0016,-0.0032,5.0]]}}}}\nWhen: The fitted piece grid is asymmetric, so the occupied-cell centroid and bounding-box center differ by more than a few millimeters.\nChange: Grasp at the bbox center instead of the occupied-grid centroid while keeping the same seat height.\nExpect: Bbox-center grasping gives fewer native successes and more truncated attempts than centroid grasping on asymmetric pieces.\nDoubt: The limit layout misses under both variants, and the centroid and grasp-height edits differ together, so the grasp point alone is not isolated.\nTest: Using a grid estimator, compare centroid versus bbox-center grasp points on asymmetric pieces while holding all other phases fixed.\nEnd entry.\n{\"id\":\"kits-local-10\",\"on\":1,\"off\":0,\"witness\":3,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMMSMM\",\"0\":\"MMMMMM\"},\"first_difference\":[3,4,4,4,4,5],\"claims\":{\"variants\":\"V=0 close at piece z+0.012 with verification and one retry 8 mm lower; V=1 close at piece z+0.004 (deeper); V=2 close at piece z+0.020 (top surface) with no verification.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z); tag 6 = (post_release_dist_xy, post_release_dist_z, gap); tag 7 = (gap_at_close, tool_z_at_close).\"},\"samples\":{\"3\":{\"1\":{\"result\":\"success\",\"steps\":98,\"hand\":[[0,-6,-1,171,80,1],[9,86,164,34,79,-1],[96,66,1,30,27,1],[98,66,0,30,59,null]],\"readings\":[[0,4,0.0,0.0,4.0],[9,7,0.0788143,0.0341134],[28,7,0.0258849,0.0350169],[53,3,-1.30713,0.16665,0.129878],[82,3,-0.510965,0.166595,0.128214],[91,5,-0.000384842,0.0106424,-0.0968489],[95,5,0.00151905,-0.00151527,-0.00504606],[97,4,0.0,0.0,4.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[11,87,164,43,80,-1],[98,67,-2,30,26,1],[200,71,-1,220,80,null]],\"readings\":[[0,4,0.0,0.0,4.0],[11,7,0.08,0.0426452],[30,7,0.0258071,0.0439168],[55,3,-1.26041,0.163772,0.129876],[84,3,-0.464527,0.163759,0.128151],[93,5,-0.000355338,0.0106931,-0.0968608],[97,5,0.00137629,-0.000812663,-0.00573229],[107,4,0.0,0.0,4.0],[108,6,0.00275967,0.00973292,0.0796323],[199,6,0.00635134,0.200004,0.0799996]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-12,-20,32,79,-1],[72,70,-131,30,45,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[7,7,0.0790875,0.0317168],[26,7,0.0414025,0.0327393],[51,3,0.295086,0.131664,0.129887],[60,3,0.048155,0.131958,0.129439],[67,5,0.00373306,0.00868415,-0.0938406],[71,5,0.000531246,-0.000420492,-0.00565309],[81,4,-0.0016,-0.0032,5.0],[82,6,0.00543407,0.0101153,0.0797564],[199,6,0.00966012,0.200006,0.0799999]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[6,-14,-19,37,80,-1],[70,71,-132,31,41,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[6,7,0.0799994,0.0373509],[25,7,0.0406249,0.0373091],[50,3,0.269326,0.133794,0.129894],[58,3,0.0498266,0.134053,0.12952],[65,5,0.00376167,0.00861621,-0.0938271],[69,5,0.000658635,-0.000190615,-0.00550777],[79,4,-0.0016,-0.0032,5.0],[80,6,0.00579341,0.0104214,0.0797503],[199,6,0.00997911,0.200006,0.0799999]]}}}}\nWhen: The gripper closes near the piece top and the measured finger gap stays above the expected hold threshold.\nChange: Close deeper at piece z plus 0.004 instead of z plus 0.012 with gap-based verification and retry.\nExpect: Deeper closing produces more native successes and fewer truncated attempts than the shallower verified close.\nDoubt: The limit layout misses under both variants, and the deeper close also removes the verification retry, so the depth effect is confounded.\nTest: On a grasp task, compare close heights with and without gap verification while logging gap at close and post-release distance.\nEnd entry.\n"
+        },
+        "entries": [
+          {
+            "id": "kits-prefix-03",
+            "status": "included",
+            "tokens": 966,
+            "variable_tokens": 129
+          },
+          {
+            "id": "kits-prefix-05",
+            "status": "included",
+            "tokens": 1087,
+            "variable_tokens": 124
+          },
+          {
+            "id": "kits-local-10",
+            "status": "included",
+            "tokens": 1387,
+            "variable_tokens": 125
+          }
+        ],
+        "tokens": 3440
+      }
+    },
+    {
+      "extract": {
+        "lessons": [
+          {
+            "id": "kits-prefix-03",
+            "on": 0,
+            "off": 2,
+            "witness": 2,
+            "limit": 3,
+            "limit_kind": "reversal",
+            "when": "The loose piece is lifted and its fitted yaw error relative to the nearest symmetry-equivalent recess orientation exceeds about 0.05 radians.",
+            "change": "Aligning the held piece yaw to the nearest symmetry-equivalent recess orientation before lowering, rather than carrying it at its initial yaw.",
+            "expect": "With yaw alignment, seating succeeds on more layouts than without it; the witness layout seats at 57 steps with alignment versus truncation at 200 steps without.",
+            "doubt": "On the limit layout the unaligned variant alone succeeded while the aligned variant truncated, so alignment may add rotation time or interact with grasp and release height.",
+            "test": "On a task with a symmetric socket, compare yaw-aligned versus yaw-fixed placement while logging final yaw error and native seating on each layout."
+          },
+          {
+            "id": "kits-prefix-05",
+            "on": 1,
+            "off": 0,
+            "witness": 2,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "A fitted occupancy grid shows the piece body offset from its bounding-box center by more than one cell before grasping.",
+            "change": "Grasping at the occupied-grid centroid rather than the bounding-box center, while keeping the same seat height and release sequence.",
+            "expect": "Centroid grasping yields more native successes than bounding-box-center grasping; the witness layout succeeds with the centroid variant and truncates with the box-center variant.",
+            "doubt": "Both variants missed the limit layout, and the centroid offset is small relative to finger clearance, so the gain may come from grasp yaw or close height instead.",
+            "test": "On a task with an asymmetric object, compare centroid versus bounding-box grasp points while logging grasp offset and native success across layouts."
+          },
+          {
+            "id": "kits-local-10",
+            "on": 1,
+            "off": 0,
+            "witness": 3,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The gripper closes near the piece and the measured finger gap after closing stays near the full open aperture rather than narrowing.",
+            "change": "Closing at piece z plus 0.004 meters instead of z plus 0.012 meters, with grasp verification and one lower retry.",
+            "expect": "The deeper close produces more native successes than the higher close with retry; the witness layout succeeds at 98 steps with the deeper close and truncates with the higher close.",
+            "doubt": "Both variants failed the limit layout, and the deeper close also changes grasp yaw and retry behavior, so the depth effect alone is unproven.",
+            "test": "On a task with a low-profile object, compare close heights above the piece while logging gap at close and native success on each layout."
+          }
+        ],
+        "excluded": []
+      },
+      "review": {
+        "lessons": [
+          {
+            "id": "kits-prefix-03",
+            "on": 0,
+            "off": 2,
+            "witness": 2,
+            "limit": 3,
+            "limit_kind": "reversal",
+            "when": "The loose piece is lifted and its fitted yaw error relative to the nearest symmetry-equivalent recess orientation exceeds about 0.05 radians.",
+            "change": "Aligning the held piece yaw to the nearest symmetry-equivalent recess orientation before lowering, rather than carrying it at its initial yaw.",
+            "expect": "With yaw alignment, seating succeeds on more layouts than without it; the witness layout seats at 57 steps with alignment versus truncation at 200 steps without.",
+            "doubt": "On the limit layout the unaligned variant alone succeeded while the aligned variant truncated, so alignment may add rotation time or interact with grasp and release height.",
+            "test": "On a task with a symmetric socket, compare yaw-aligned versus yaw-fixed placement while logging final yaw error and native seating on each layout."
+          },
+          {
+            "id": "kits-prefix-05",
+            "on": 1,
+            "off": 0,
+            "witness": 2,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "A fitted occupancy grid shows the piece body offset from its bounding-box center by more than one cell before grasping.",
+            "change": "Grasping at the occupied-grid centroid rather than the bounding-box center, while keeping the same seat height and release sequence.",
+            "expect": "Centroid grasping yields more native successes than bounding-box-center grasping; the witness layout succeeds with the centroid variant and truncates with the box-center variant.",
+            "doubt": "Both variants missed the limit layout, and the centroid offset is small relative to finger clearance, so the gain may come from grasp yaw or close height instead.",
+            "test": "On a task with an asymmetric object, compare centroid versus bounding-box grasp points while logging grasp offset and native success across layouts."
+          },
+          {
+            "id": "kits-local-10",
+            "on": 1,
+            "off": 0,
+            "witness": 3,
+            "limit": 0,
+            "limit_kind": "both_missed",
+            "when": "The gripper closes near the piece and the measured finger gap after closing stays near the full open aperture rather than narrowing.",
+            "change": "Closing at piece z plus 0.004 meters instead of z plus 0.012 meters, with grasp verification and one lower retry.",
+            "expect": "The deeper close produces more native successes than the higher close with retry; the witness layout succeeds at 98 steps with the deeper close and truncates with the higher close.",
+            "doubt": "Both variants failed the limit layout, and the deeper close also changes grasp yaw and retry behavior, so the depth effect alone is unproven.",
+            "test": "On a task with a low-profile object, compare close heights above the piece while logging gap at close and native success on each layout."
+          }
+        ],
+        "excluded": []
+      },
+      "views": {
+        "text": {
+          "report": "{\"id\":\"kits-prefix-03\",\"on\":0,\"off\":2,\"witness\":2,\"limit\":3,\"limit_kind\":\"reversal\",\"outcomes\":{\"0\":\"MMSMMM\",\"2\":\"MMMSMM\"},\"first_difference\":[36,37,37,38,37,38],\"claims\":{\"variants\":\"V=0 nominal; V=1 release 0.02 m above seat; V=2 skip yaw alignment.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z).\"},\"samples\":{\"2\":{\"0\":{\"result\":\"success\",\"steps\":57,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[55,66,-130,30,17,1],[57,66,-130,30,57,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.238507,0.0973869,0.119888],[44,3,0.0465127,0.0975483,0.119565],[56,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]},\"2\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[48,66,-130,31,27,1],[200,70,-130,220,80,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.0,0.0973869,0.119888],[199,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]}},\"3\":{\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[86,66,1,31,26,1],[200,71,1,220,80,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,-1.33975,0.163738,0.119869],[72,3,-0.406378,0.163697,0.117906],[199,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]},\"2\":{\"result\":\"success\",\"steps\":54,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[52,65,1,30,29,1],[54,66,-1,30,59,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,0.0,0.163738,0.119869],[53,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]}}}}\nThe first differing command on layout 2 was at step 37.\nOn layout 2, V=0 succeeded after 57 actions.\nOn layout 2, V=2 missed after 200 actions.\nThe first differing command on layout 3 was at step 38.\nOn layout 3, V=0 missed after 200 actions.\nV=0 completed 1 of the six layouts.\nV=2 completed 1 of the six layouts.\nLayout 2, V=0, step 0 shows a gripper opening of 80 mm.\nLayout 2, V=0, step 0 has tool coordinates (6, -17, 187) mm.\nLayout 2, V=0, step 7 has tool coordinates (-31, -164, 33) mm.\nEnd entry.\n{\"id\":\"kits-prefix-05\",\"on\":1,\"off\":0,\"witness\":2,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMSMMM\",\"0\":\"MMMMMM\"},\"first_difference\":[0,0,0,null,0,1],\"claims\":{\"variants\":\"V=0 centroid grasp, seat z = target z + 0.002; V=1 bbox-center grasp, seat z = target z + 0.002; V=2 centroid grasp, seat z = target z + 0.017.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z).\"},\"samples\":{\"2\":{\"1\":{\"result\":\"success\",\"steps\":62,\"hand\":[[0,6,-17,187,80,1],[7,-26,-162,34,79,-1],[62,69,-131,30,19,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.23802,0.0951468,0.129889],[50,3,0.0459054,0.095258,0.12957],[55,4,0.0,0.0,5.0],[56,5,0.00218115,-0.00736398,-0.0947514],[61,5,-0.0027713,0.000782044,-0.00758069]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-29,-155,34,80,-1],[98,69,-136,30,13,1],[200,74,-136,220,80,null]],\"readings\":[[0,4,-0.0064,0.0,5.0],[43,3,0.229716,0.0923804,0.129893],[50,3,0.0395136,0.0925128,0.129582],[56,5,0.00271451,-0.00491385,-0.0946845],[97,5,-0.00428722,-0.000378655,-0.00771485],[199,4,-0.0064,0.0,5.0]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-5,-15,30,78,-1],[101,70,-129,30,35,1],[200,75,-130,220,80,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.287661,0.132578,0.129894],[52,3,0.0415601,0.132779,0.129485],[59,5,0.00357088,0.00875979,-0.09597],[100,5,-0.00523618,-0.00059817,-0.00815979],[199,4,0.0,0.0,5.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-7,-18,30,77,-1],[100,73,-131,30,47,1],[200,78,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[43,3,0.267492,0.134829,0.129893],[51,3,0.0480147,0.135073,0.129524],[58,5,0.00370422,0.00859268,-0.0958684],[99,5,-0.00513842,-0.000210861,-0.00827921],[199,4,-0.0016,-0.0032,5.0]]}}}}\nThe first differing command on layout 2 was at step 0.\nOn layout 2, V=1 succeeded after 62 actions.\nOn layout 2, V=0 missed after 200 actions.\nThe first differing command on layout 0 was at step 0.\nOn layout 0, V=1 missed after 200 actions.\nV=1 completed 1 of the six layouts.\nLayout 2, V=1, step 0 shows a gripper opening of 80 mm.\nLayout 2, V=1, step 7 shows a gripper opening of 79 mm.\nLayout 2, V=1, step 62 shows a gripper opening of 19 mm.\nEnd entry.\n{\"id\":\"kits-local-10\",\"on\":1,\"off\":0,\"witness\":3,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMMSMM\",\"0\":\"MMMMMM\"},\"first_difference\":[3,4,4,4,4,5],\"claims\":{\"variants\":\"V=0 close at piece z+0.012 with verification and one retry 8 mm lower; V=1 close at piece z+0.004 (deeper); V=2 close at piece z+0.020 (top surface) with no verification.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z); tag 6 = (post_release_dist_xy, post_release_dist_z, gap); tag 7 = (gap_at_close, tool_z_at_close).\"},\"samples\":{\"3\":{\"1\":{\"result\":\"success\",\"steps\":98,\"hand\":[[0,-6,-1,171,80,1],[9,86,164,34,79,-1],[96,66,1,30,27,1],[98,66,0,30,59,null]],\"readings\":[[0,4,0.0,0.0,4.0],[9,7,0.0788143,0.0341134],[28,7,0.0258849,0.0350169],[53,3,-1.30713,0.16665,0.129878],[82,3,-0.510965,0.166595,0.128214],[91,5,-0.000384842,0.0106424,-0.0968489],[95,5,0.00151905,-0.00151527,-0.00504606],[97,4,0.0,0.0,4.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[11,87,164,43,80,-1],[98,67,-2,30,26,1],[200,71,-1,220,80,null]],\"readings\":[[0,4,0.0,0.0,4.0],[11,7,0.08,0.0426452],[30,7,0.0258071,0.0439168],[55,3,-1.26041,0.163772,0.129876],[84,3,-0.464527,0.163759,0.128151],[93,5,-0.000355338,0.0106931,-0.0968608],[97,5,0.00137629,-0.000812663,-0.00573229],[107,4,0.0,0.0,4.0],[108,6,0.00275967,0.00973292,0.0796323],[199,6,0.00635134,0.200004,0.0799996]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-12,-20,32,79,-1],[72,70,-131,30,45,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[7,7,0.0790875,0.0317168],[26,7,0.0414025,0.0327393],[51,3,0.295086,0.131664,0.129887],[60,3,0.048155,0.131958,0.129439],[67,5,0.00373306,0.00868415,-0.0938406],[71,5,0.000531246,-0.000420492,-0.00565309],[81,4,-0.0016,-0.0032,5.0],[82,6,0.00543407,0.0101153,0.0797564],[199,6,0.00966012,0.200006,0.0799999]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[6,-14,-19,37,80,-1],[70,71,-132,31,41,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[6,7,0.0799994,0.0373509],[25,7,0.0406249,0.0373091],[50,3,0.269326,0.133794,0.129894],[58,3,0.0498266,0.134053,0.12952],[65,5,0.00376167,0.00861621,-0.0938271],[69,5,0.000658635,-0.000190615,-0.00550777],[79,4,-0.0016,-0.0032,5.0],[80,6,0.00579341,0.0104214,0.0797503],[199,6,0.00997911,0.200006,0.0799999]]}}}}\nThe first differing command on layout 3 was at step 4.\nV=1 completed 1 of the six layouts.\nV=0 completed 0 of the six layouts.\nLayout 3, V=1, step 0 shows a gripper opening of 80 mm.\nLayout 3, V=1, step 0 has tool coordinates (-6, -1, 171) mm.\nLayout 3, V=1, step 9 has tool coordinates (86, 164, 34) mm.\nLayout 3, V=1, step 96 has tool coordinates (66, 1, 30) mm.\nLayout 3, V=1, step 98 has tool coordinates (66, 0, 30) mm.\nEnd entry.\n",
+          "lesson": "{\"id\":\"kits-prefix-03\",\"on\":0,\"off\":2,\"witness\":2,\"limit\":3,\"limit_kind\":\"reversal\",\"outcomes\":{\"0\":\"MMSMMM\",\"2\":\"MMMSMM\"},\"first_difference\":[36,37,37,38,37,38],\"claims\":{\"variants\":\"V=0 nominal; V=1 release 0.02 m above seat; V=2 skip yaw alignment.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z).\"},\"samples\":{\"2\":{\"0\":{\"result\":\"success\",\"steps\":57,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[55,66,-130,30,17,1],[57,66,-130,30,57,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.238507,0.0973869,0.119888],[44,3,0.0465127,0.0975483,0.119565],[56,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]},\"2\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-31,-164,33,80,-1],[48,66,-130,31,27,1],[200,70,-130,220,80,null]],\"readings\":[[0,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02],[37,3,0.0,0.0973869,0.119888],[199,2,-0.0274158,-0.160265,0.03,0.0650409,-0.129925,0.02]]}},\"3\":{\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[86,66,1,31,26,1],[200,71,1,220,80,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,-1.33975,0.163738,0.119869],[72,3,-0.406378,0.163697,0.117906],[199,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]},\"2\":{\"result\":\"success\",\"steps\":54,\"hand\":[[0,-6,-1,171,80,1],[8,85,165,33,79,-1],[52,65,1,30,29,1],[54,66,-1,30,59,null]],\"readings\":[[0,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02],[38,3,0.0,0.163738,0.119869],[53,2,0.0869442,0.162274,0.03,0.064938,1.21577e-05,0.02]]}}}}\nWhen: The loose piece is lifted and its fitted yaw error relative to the nearest symmetry-equivalent recess orientation exceeds about 0.05 radians.\nChange: Aligning the held piece yaw to the nearest symmetry-equivalent recess orientation before lowering, rather than carrying it at its initial yaw.\nExpect: With yaw alignment, seating succeeds on more layouts than without it; the witness layout seats at 57 steps with alignment versus truncation at 200 steps without.\nDoubt: On the limit layout the unaligned variant alone succeeded while the aligned variant truncated, so alignment may add rotation time or interact with grasp and release height.\nTest: On a task with a symmetric socket, compare yaw-aligned versus yaw-fixed placement while logging final yaw error and native seating on each layout.\nEnd entry.\n{\"id\":\"kits-prefix-05\",\"on\":1,\"off\":0,\"witness\":2,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMSMMM\",\"0\":\"MMMMMM\"},\"first_difference\":[0,0,0,null,0,1],\"claims\":{\"variants\":\"V=0 centroid grasp, seat z = target z + 0.002; V=1 bbox-center grasp, seat z = target z + 0.002; V=2 centroid grasp, seat z = target z + 0.017.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z).\"},\"samples\":{\"2\":{\"1\":{\"result\":\"success\",\"steps\":62,\"hand\":[[0,6,-17,187,80,1],[7,-26,-162,34,79,-1],[62,69,-131,30,19,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.23802,0.0951468,0.129889],[50,3,0.0459054,0.095258,0.12957],[55,4,0.0,0.0,5.0],[56,5,0.00218115,-0.00736398,-0.0947514],[61,5,-0.0027713,0.000782044,-0.00758069]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,6,-17,187,80,1],[7,-29,-155,34,80,-1],[98,69,-136,30,13,1],[200,74,-136,220,80,null]],\"readings\":[[0,4,-0.0064,0.0,5.0],[43,3,0.229716,0.0923804,0.129893],[50,3,0.0395136,0.0925128,0.129582],[56,5,0.00271451,-0.00491385,-0.0946845],[97,5,-0.00428722,-0.000378655,-0.00771485],[199,4,-0.0064,0.0,5.0]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-5,-15,30,78,-1],[101,70,-129,30,35,1],[200,75,-130,220,80,null]],\"readings\":[[0,4,0.0,0.0,5.0],[43,3,0.287661,0.132578,0.129894],[52,3,0.0415601,0.132779,0.129485],[59,5,0.00357088,0.00875979,-0.09597],[100,5,-0.00523618,-0.00059817,-0.00815979],[199,4,0.0,0.0,5.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-7,-18,30,77,-1],[100,73,-131,30,47,1],[200,78,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[43,3,0.267492,0.134829,0.129893],[51,3,0.0480147,0.135073,0.129524],[58,5,0.00370422,0.00859268,-0.0958684],[99,5,-0.00513842,-0.000210861,-0.00827921],[199,4,-0.0016,-0.0032,5.0]]}}}}\nWhen: A fitted occupancy grid shows the piece body offset from its bounding-box center by more than one cell before grasping.\nChange: Grasping at the occupied-grid centroid rather than the bounding-box center, while keeping the same seat height and release sequence.\nExpect: Centroid grasping yields more native successes than bounding-box-center grasping; the witness layout succeeds with the centroid variant and truncates with the box-center variant.\nDoubt: Both variants missed the limit layout, and the centroid offset is small relative to finger clearance, so the gain may come from grasp yaw or close height instead.\nTest: On a task with an asymmetric object, compare centroid versus bounding-box grasp points while logging grasp offset and native success across layouts.\nEnd entry.\n{\"id\":\"kits-local-10\",\"on\":1,\"off\":0,\"witness\":3,\"limit\":0,\"limit_kind\":\"both_missed\",\"outcomes\":{\"1\":\"MMMSMM\",\"0\":\"MMMMMM\"},\"first_difference\":[3,4,4,4,4,5],\"claims\":{\"variants\":\"V=0 close at piece z+0.012 with verification and one retry 8 mm lower; V=1 close at piece z+0.004 (deeper); V=2 close at piece z+0.020 (top surface) with no verification.\",\"signals\":\"tag 1 = (phase, tool_x, tool_y, tool_z); tag 2 = (piece_x, piece_y, piece_z, target_x, target_y, target_z); tag 3 = (yaw_err, dist_xy, dist_z); tag 4 = (grasp_dx, grasp_dy, occupied_cells); tag 5 = (seat_err_x, seat_err_y, seat_err_z); tag 6 = (post_release_dist_xy, post_release_dist_z, gap); tag 7 = (gap_at_close, tool_z_at_close).\"},\"samples\":{\"3\":{\"1\":{\"result\":\"success\",\"steps\":98,\"hand\":[[0,-6,-1,171,80,1],[9,86,164,34,79,-1],[96,66,1,30,27,1],[98,66,0,30,59,null]],\"readings\":[[0,4,0.0,0.0,4.0],[9,7,0.0788143,0.0341134],[28,7,0.0258849,0.0350169],[53,3,-1.30713,0.16665,0.129878],[82,3,-0.510965,0.166595,0.128214],[91,5,-0.000384842,0.0106424,-0.0968489],[95,5,0.00151905,-0.00151527,-0.00504606],[97,4,0.0,0.0,4.0]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-6,-1,171,80,1],[11,87,164,43,80,-1],[98,67,-2,30,26,1],[200,71,-1,220,80,null]],\"readings\":[[0,4,0.0,0.0,4.0],[11,7,0.08,0.0426452],[30,7,0.0258071,0.0439168],[55,3,-1.26041,0.163772,0.129876],[84,3,-0.464527,0.163759,0.128151],[93,5,-0.000355338,0.0106931,-0.0968608],[97,5,0.00137629,-0.000812663,-0.00573229],[107,4,0.0,0.0,4.0],[108,6,0.00275967,0.00973292,0.0796323],[199,6,0.00635134,0.200004,0.0799996]]}},\"0\":{\"1\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[7,-12,-20,32,79,-1],[72,70,-131,30,45,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[7,7,0.0790875,0.0317168],[26,7,0.0414025,0.0327393],[51,3,0.295086,0.131664,0.129887],[60,3,0.048155,0.131958,0.129439],[67,5,0.00373306,0.00868415,-0.0938406],[71,5,0.000531246,-0.000420492,-0.00565309],[81,4,-0.0016,-0.0032,5.0],[82,6,0.00543407,0.0101153,0.0797564],[199,6,0.00966012,0.200006,0.0799999]]},\"0\":{\"result\":\"truncated\",\"steps\":200,\"hand\":[[0,-14,-47,146,80,1],[6,-14,-19,37,80,-1],[70,71,-132,31,41,1],[200,75,-132,220,80,null]],\"readings\":[[0,4,-0.0016,-0.0032,5.0],[6,7,0.0799994,0.0373509],[25,7,0.0406249,0.0373091],[50,3,0.269326,0.133794,0.129894],[58,3,0.0498266,0.134053,0.12952],[65,5,0.00376167,0.00861621,-0.0938271],[69,5,0.000658635,-0.000190615,-0.00550777],[79,4,-0.0016,-0.0032,5.0],[80,6,0.00579341,0.0104214,0.0797503],[199,6,0.00997911,0.200006,0.0799999]]}}}}\nWhen: The gripper closes near the piece and the measured finger gap after closing stays near the full open aperture rather than narrowing.\nChange: Closing at piece z plus 0.004 meters instead of z plus 0.012 meters, with grasp verification and one lower retry.\nExpect: The deeper close produces more native successes than the higher close with retry; the witness layout succeeds at 98 steps with the deeper close and truncates with the higher close.\nDoubt: Both variants failed the limit layout, and the deeper close also changes grasp yaw and retry behavior, so the depth effect alone is unproven.\nTest: On a task with a low-profile object, compare close heights above the piece while logging gap at close and native success on each layout.\nEnd entry.\n"
+        },
+        "entries": [
+          {
+            "id": "kits-prefix-03",
+            "status": "included",
+            "tokens": 1000,
+            "variable_tokens": 163
+          },
+          {
+            "id": "kits-prefix-05",
+            "status": "included",
+            "tokens": 1107,
+            "variable_tokens": 144
+          },
+          {
+            "id": "kits-local-10",
+            "status": "included",
+            "tokens": 1419,
+            "variable_tokens": 157
+          }
+        ],
+        "tokens": 3526
+      }
+    }
+  ],
+  "checksum": "7414aae72051654f71f11dd4ac1a2442eb0a9e950ca2c919a3a320983138ed19"
+}
