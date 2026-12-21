@@ -1,0 +1,150 @@
+{
+  "test": "661c41cecd96dbf29ace42d50296b7a2f4b0479d36b4e4fdcc855e03904e6b00",
+  "reference": "43d7f472ee4f58250a5e96eebf19f604aed985015003c3ad344f9beccc631066",
+  "evaluator": "c28ce7579e5fae567e2f55aa50e7b7cd86895b9fa61af973d6256d5a038ff376",
+  "verification_code": "eae017454fcb8565f22fb54205002f809c05ed760935ed339311a23cbc3be433",
+  "groups": {
+    "prefix/peg": {
+      "records": 72,
+      "actions": 7200,
+      "states": 7272,
+      "success": 0,
+      "fault_prefixes": 0,
+      "jobs": "42c49192e411d3cc4e73d54192f48452146f71d6c728aabf94fe91168ca6b3be"
+    },
+    "prefix/kits": {
+      "records": 90,
+      "actions": 15969,
+      "states": 16059,
+      "success": 3,
+      "fault_prefixes": 21,
+      "jobs": "a0cf1ec4261d2fe09ba3303d0794bc4758256bdfbd8098858418e3b702332aaa"
+    },
+    "prefix/assembly": {
+      "records": 18,
+      "actions": 18000,
+      "states": 18018,
+      "success": 0,
+      "fault_prefixes": 0,
+      "jobs": "d1105888cbefd8801524a25ccbdba95623dad5f1903fb06b703b347ac5978c31"
+    },
+    "prefix/hang": {
+      "records": 54,
+      "actions": 36630,
+      "states": 36684,
+      "success": 0,
+      "fault_prefixes": 36,
+      "jobs": "3810bc571c538aadf0451dcc263eab31a4107168b971787c6eccfa410f59aebe"
+    },
+    "fork/peg": {
+      "records": 126,
+      "actions": 12600,
+      "states": 12726,
+      "success": 0,
+      "fault_prefixes": 0,
+      "jobs": "4fc97d8e2f62b4d0f9739a262aa99d0351c66fe280a043c7398bdd28fe962456"
+    },
+    "fork/kits": {
+      "records": 180,
+      "actions": 35898,
+      "states": 36078,
+      "success": 1,
+      "fault_prefixes": 0,
+      "jobs": "4b50df510a6bd3d0ddd7cbf474852dd9571babc8bb4dcbc0f800aa0014572470"
+    },
+    "fork/assembly": {
+      "records": 180,
+      "actions": 179718,
+      "states": 179898,
+      "success": 2,
+      "fault_prefixes": 0,
+      "jobs": "0a078481267b483ae950b4a94f73d817229f05477e3387ea9362bcfc6ec2edb9"
+    },
+    "fork/hang": {
+      "records": 144,
+      "actions": 84152,
+      "states": 84296,
+      "success": 0,
+      "fault_prefixes": 114,
+      "jobs": "ca33bfdc705bbb0f446043b81e67c7ab9a51d2b726b9178ca6c354b0fd4aef10"
+    },
+    "validation/peg": {
+      "records": 528,
+      "actions": 52800,
+      "states": 53328,
+      "success": 0,
+      "fault_prefixes": 0,
+      "jobs": "9c5d6dcc88819fa38d8659d5a7999094877b1808de078f0277f403dd6b0d2477"
+    },
+    "validation/kits": {
+      "records": 720,
+      "actions": 139044,
+      "states": 139764,
+      "success": 10,
+      "fault_prefixes": 50,
+      "jobs": "050797e2e0ca4b7ccb3572261bb0368f9123f3f6bbe49830e68979cf985bbcba"
+    },
+    "validation/assembly": {
+      "records": 528,
+      "actions": 525817,
+      "states": 526345,
+      "success": 11,
+      "fault_prefixes": 0,
+      "jobs": "992c6aaf3634be74c7b170663b878a57391769af3642f6b1195551cdf39b25d5"
+    },
+    "validation/hang": {
+      "records": 528,
+      "actions": 320213,
+      "states": 320741,
+      "success": 0,
+      "fault_prefixes": 399,
+      "jobs": "3ded60f5abd80964f643840d115402b78ca2afe4cc44e8fef7bb06a903b397b4"
+    },
+    "test/peg": {
+      "records": 512,
+      "actions": 51200,
+      "states": 51712,
+      "success": 0,
+      "fault_prefixes": 0,
+      "jobs": "194f19f8c872fed717585753540076145656fd15584b46f3a42218a14ac90ab8"
+    },
+    "test/kits": {
+      "records": 512,
+      "actions": 101085,
+      "states": 101597,
+      "success": 9,
+      "fault_prefixes": 11,
+      "jobs": "9be9ec3260c9342dfbc12ab6c804ccbfab59386148b74a890a4bfac449de4ddf"
+    },
+    "test/assembly": {
+      "records": 640,
+      "actions": 635769,
+      "states": 636409,
+      "success": 26,
+      "fault_prefixes": 0,
+      "jobs": "9185bba6934e185f4592c240c896012e719108394f7ffc586cbfcba0ba0fc4c1"
+    },
+    "test/hang": {
+      "records": 512,
+      "actions": 375997,
+      "states": 376509,
+      "success": 0,
+      "fault_prefixes": 255,
+      "jobs": "460b81884953050a8441bccf9e82acb88a891a6b43650be29673f4be1b0530c0"
+    },
+    "reference/peg": {
+      "records": 128,
+      "actions": 12065,
+      "states": 12193,
+      "success": 124,
+      "fault_prefixes": 0,
+      "jobs": "fb9a9ee3eb87b2a25e327825b2955443ce5909c65b52e224bb3234aee60c15e1"
+    }
+  },
+  "timing": {
+    "active_s": 16510.18827662908,
+    "running": false,
+    "partial": false
+  },
+  "checksum": "19c3e8f87603fb0af05f3de392660f2e576b9d8b6964424cbbb4256bb440261e"
+}

@@ -175,6 +175,13 @@
     if(key==="assembly")stability();
     chart();
   }
+  function showMissing(i){
+    const switched=key!=="kits";
+    key="kits";panel="remeasure";scene=i;arm="transfer";
+    if(switched)results();
+    showMovies();showFrame(i===117?delayedWin.first_target||1:1,true);
+    go(delayedWin.version,"replay");
+  }
   function geometry(){
     const [main,partner,goal]={
       peg:["Штифт",null,"Отверстие"],kits:["Фигура",null,"Выемка"],
@@ -200,11 +207,7 @@
     $("missingClips").replaceChildren();
     if(key==="kits"){
       for(const [i,title] of [[117,"Выемка найдена позже"],[96,"Две остановки"]]){
-        $("missingClips").append(button(title+" →",()=>{
-          panel="remeasure";scene=i;arm="transfer";
-          showMovies();showFrame(i===117?delayedWin.first_target||1:1,true);
-          go(delayedWin.version,"replay");
-        }));
+        $("missingClips").append(button(title+" →",()=>showMissing(i)));
       }
     }
   }
@@ -284,8 +287,42 @@
       selection.addRange(range);
     };
   }
+  function replayReport(){
+    const {recorded, programs, wins, primary, changes, tasks:coverage}=data.replay_checks;
+    const count=x=>Number(x).toLocaleString("ru-RU");
+    const fraction=(p,n)=>count(p)+" / "+count(n);
+    $("stateChecks").textContent=`Симулятор повторил ${count(recorded.actions)} команд в ${count(recorded.records)} эпизодах. Совпали все ${count(recorded.states)} состояний, включая начальные.`;
+    $("controllerChecks").textContent=`Повторили ${count(primary.records)} испытания двух основных веток и все успехи пилота. Из ${count(programs.records)} разных эпизодов полностью совпали ${count(programs.matched)}. Итог совпал в ${count(programs.same_success)} из ${count(programs.records)} случаев.`;
+    const headings=Array.from($("verification").tHead.rows[0].cells,cell=>cell.textContent);
+    for(const k of Object.keys(tasks)){
+      const {recorded:a,standalone:b}=coverage[k],tr=item("tr");
+      const task=item("th",tasks[k][0]);
+      task.scope="row";tr.append(task);
+      for(const v of [count(a.records),count(a.states),fraction(b.matched,b.records),fraction(b.same_success,b.records)]){
+        const cell=item("td",v);
+        cell.dataset.label=headings[tr.cells.length];
+        tr.append(cell);
+      }
+      $("replication").append(tr);
+    }
+    $("winChecks").textContent=`Для ${count(wins.records)} успешных эпизодов заново сверили ${count(wins.commands)} команд. Полностью совпали ${count(wins.matched)} из ${count(wins.records)} эпизодов.`;
+    const notes=$("changeChecks");
+    if(changes.length)notes.append(item("h3","Где запись отличается"));
+    for(const r of changes){
+      const text=item("p"), step=Math.min(+r.steps,+r.repeat_steps);
+      const shorter=r.first_action_difference!=="" && +r.first_action_difference===step && +r.first_state_difference===step+1;
+      text.append(item("code",r.version),` · ${tasks[r.task][0]}, сцена ${+r.index+1}. Команд в пилоте — ${r.steps}, при повторе — ${r.repeat_steps}. `);
+      if(shorter)text.append("Вся общая часть движения совпала. ");
+      if(r.outcome==="policy_error" && r.repeat_outcome==="policy_error")text.append("Оба запуска завершились ошибкой программы.");
+      notes.append(text);
+    }
+    if(changes.some(r=>r.task==="kits" && +r.index===96)){
+      notes.append(button("Посмотреть исходные записи этой сцены →",()=>showMissing(96)));
+    }
+  }
   function overall(){
     const rows=Object.values(data.rows);
+    replayReport();
     plan();
     const audit=data.signal_stats;
     const sent=data.delivery_stats, wins=data.winning_stats;

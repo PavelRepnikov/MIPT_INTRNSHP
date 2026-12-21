@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import lzma
+import math
 import shutil
 import statistics
 import tempfile
@@ -144,6 +145,60 @@ def followups(receipt):
     }
 
 
+def replay_totals(receipt, fields):
+    physical, report, rows = check.check_replays()
+    d.check(physical["test"] == report["test"] == receipt, "post-test verification")
+    coverage = check.by_task(physical, rows)
+
+    def minutes(data):
+        timing = data["timing"]
+        d.check(not timing["running"] and timing["active_s"] > 0, "completed audit")
+        if timing["partial"]:
+            return r"$\geq$" + f"{math.floor(timing['active_s'] / 6) / 10:.1f}"
+        return f"{timing['active_s'] / 60:.1f}"
+
+    table_rows = []
+    for (key, title), count in zip(KEYS.items(), fields, strict=True):
+        saved = coverage[key]["recorded"]
+        repeated = coverage[key]["standalone"]
+        table_rows.append(
+            (
+                title,
+                count,
+                f"{saved['records']:,}",
+                f"{saved['states']:,}",
+                f"{repeated['matched']}/{repeated['records']}",
+                f"{repeated['same_success']}/{repeated['records']}",
+            )
+        )
+    a = report["all"]
+    wins = report["wins"]
+    d.check(wins["matched"] == wins["records"], "reproduction of successful programs")
+    exits = [r for r in rows if r["task"] == "kits" and r["primary"] and int(r["index"]) == 96]
+    d.check(
+        len(exits) == 2
+        and all(
+            r["repeat_outcome"] == r["outcome"] == "policy_error"
+            and int(r["first_action_difference"]) == int(r["repeat_steps"]) < int(r["steps"])
+            and int(r["first_state_difference"]) == int(r["repeat_steps"]) + 1
+            for r in exits
+        ),
+        "kit exit prefixes",
+    )
+    return {
+        "CheckRows": table(table_rows),
+        "PhysicsActions": f"{sum(r['actions'] for r in physical['groups'].values()):,}",
+        "PhysicsMinutes": minutes(physical),
+        "ProgramMinutes": minutes(report),
+        "RepeatedPrimary": f"{report['primary']['records']:,}",
+        "RepeatedSuccess": wins["records"],
+        "RepeatedCount": f"{a['records']:,}",
+        "RepeatedActions": f"{a['repeat_commands']:,}",
+        "RepeatedExact": f"{a['matched']:,}",
+        "RepeatedFlag": f"{a['same_success']:,}",
+    }
+
+
 def inputs():
     check.verify()
     journal = logs.read(results.DATA / "journal.json")
@@ -229,12 +284,14 @@ def inputs():
         runtime.verify(schedule, run["cases"], sample=path == runtime.SAMPLES)
         clocks.extend(run["cases"])
 
+    more = followups(journal["receipt"])
     return {
         **data,
         "trials": trials,
         "camera": [r for group in camera["cases"].values() for r in group],
         "audit": measurement_audit(camera),
-        "additional": followups(journal["receipt"]),
+        "additional": more,
+        "replay_totals": replay_totals(journal["receipt"], more["CompleteFields"]),
         "reference": reference,
         "stability": free["summary"],
         "clips": clips(movies.OUT),
@@ -398,7 +455,8 @@ def numbers(data):
 
     return {
         **comparisons(data["scores"], data["effects"]),
-        **data["additional"],
+        **{k: v for k, v in data["additional"].items() if k != "CompleteFields"},
+        **data["replay_totals"],
         **billing(data["cost"], programs),
         "MainEffect": f"{primary['difference_pp']:+.3f}",
         "MainCI": interval(primary),

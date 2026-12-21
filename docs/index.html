@@ -747,6 +747,7 @@ python3 -I -S joint/check.py --route --aperture --pace --grip
 <ul>
 <li><strong>Done.</strong> Register the design, run 60 calls across four tasks and seal the choices before testing. With the peer archive the selections achieved 20/512 against 4/512 locally. We found no direct evidence of peer adoption. <a href="discovery/discovery.pdf">Read the paper</a>, <a href="discovery/index.html">open the experiment</a> or <a href="#discovery/REPRODUCTION.md">verify the journal</a>.</li>
 <li><strong>Done.</strong> Check actual command differences, camera calls, overwritten readings, post-contact assembly stability and the CPU usage of selected ToolHang programs. These diagnostics did not enter the pilot prompts. Preserve the strong peg reference as a separate benchmark.</li>
+<li><strong>Reproduction complete.</strong> Replayed every stored trajectory including the reference. All 2,609,629 state digests matched. Separately <a href="#discovery/REPRODUCTION.md#repeat-the-decisions-from-model-source">reran the original programs</a> on both primary test panels and all pilot successes. Outcomes repeated in 1,062 of 1,062 runs and full trajectories in 1,060. Two workers exited earlier on one failed kit layout.</li>
 <li><strong>Ready for a new allocation.</strong> Compare two branches with the same peer archive. The lab can use the current run's shared beginning or the <a href="#discovery/LAB_RU.md#%D0%BA%D0%B0%D0%BA-%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C-%D1%81-%D1%83%D0%B4%D0%B0%D1%87%D0%BD%D1%8B%D1%85-%D0%BE%D0%BF%D1%8B%D1%82%D0%BE%D0%B2-%D0%B4%D1%80%D1%83%D0%B3%D0%B8%D1%85-%D0%B7%D0%B0%D0%B4%D0%B0%D1%87">pilot's training winners</a> from other tasks. Allow free reuse in one. In the other ask the model to name an idea and test it against its own local alternative or explicitly decline. Check attribution against the offered sources, compare executed actions and score fresh layouts. <a href="discovery/index.html#plan">Preview this design</a> and <a href="#discovery/LAB_RU.md">repeat both searches</a> at a fixed overall budget.</li>
 <li><strong>New transfer test.</strong> A <a href="#discovery/TRANSFER_CHECK.md">comparison of all 40 replies after the split</a> found continuity within each branch and no qualifying new peer matches. To observe reuse more directly, offer <a href="#discovery/LIBRARY.md">optional function inclusion</a> in one branch. Keep the same full peer example and paired-test instructions in both. Distinguish functions requested, calls verified, commands changed and successes. Count prompt tokens and report every search. This experiment has not consumed a model request.</li>
 <li><strong>Separate diagnostic question.</strong> Do <a href="#discovery/EXECUTION_RU.md">additional execution records</a> help the model distinguish stale readings from failed motion? Keep peer access fixed, branch only on feedback and repeat with independent generations before claiming a general effect.</li>
@@ -1837,6 +1838,16 @@ uv run --locked ruff format --check .
 <td>On <strong>521/576</strong> paired training starts, commands or duration changed. Restricting final choice to version zero lowered test wins from 20 to 16 with the archive and 4 to 1 locally.</td>
 </tr>
 <tr>
+<td>Did the simulator reproduce the logged actions?</td>
+<td><a href="#discovery/REPRODUCTION.md#repeat-every-recorded-trajectory">Audit</a> · <a href="discovery/physics.json">Coverage by stage</a></td>
+<td>All 2,609,629 state digests matched across 5,344 pilot episodes and 128 reference episodes. For 886 worker exits this covers the valid command prefix.</td>
+</tr>
+<tr>
+<td>Did the programs do the same thing on a fresh execution?</td>
+<td><a href="#discovery/REPRODUCTION.md#repeat-the-decisions-from-model-source">Original Python replay</a> · <a href="discovery/results/closed_loop.csv">Every repeat</a></td>
+<td>All 1,062 outcomes agreed, 1,060 runs matched fully and all 62 pilot successes repeated exactly. On one kit layout both programs exited with the same error at earlier steps.</td>
+</tr>
+<tr>
 <td>Does choosing a pickup by peg size and reach help?</td>
 <td><a href="#joint/grip/README.md">New test</a> · <a href="joint/grip/index.html?mode=double&amp;layout=163&amp;movie=2&amp;step=31#movies">Watch the decision</a></td>
 <td><strong>1,982/2,048</strong> against 1,951 for the timing controller and 1,639 for the earlier controller. The pickup change gained 40 and lost nine, +1.51 percentage points with a 95% interval of +0.88 to +2.20.</td>
@@ -2235,7 +2246,7 @@ PY
 </template>
 <template data-page="START_HERE.md" data-title="" data-section="Project guide">
 <h1 id="как-посмотреть-чему-научилась-deepseek">Как посмотреть, чему научилась DeepSeek</h1>
-<p><strong>Откройте <a href="discovery/index.html">discovery/index.html</a> в браузере.</strong> Если получили ZIP, сначала распакуйте его целиком. Для просмотра ни ключ, ни симулятор не нужны. В <a href="#discovery/START_RU.md">кратком руководстве</a> есть объяснение на русском, в <a href="discovery/discovery.pdf">статье</a> описаны метод и результаты.</p>
+<p><strong>Откройте <a href="discovery/index.html">discovery/index.html</a> в браузере.</strong> Если получили ZIP, сначала распакуйте его целиком. Для просмотра ни ключ, ни симулятор не нужны. Здесь же можно прочитать <a href="test_task_evolve%20%283%29.pdf">исходное задание</a>. В <a href="#discovery/START_RU.md">кратком руководстве</a> есть объяснение на русском, в <a href="discovery/discovery.pdf">статье</a> описаны метод и результаты.</p>
 <h3 id="три-примера-из-60-запросов">Три примера из 60 запросов</h3>
 <ol>
 <li><strong>Повторное измерение.</strong> В <a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=117&amp;frame=3#replay">задаче с фигурой</a> вернитесь к первому кадру и проследите за строками 77 и 104 справа. Программа два раза увидела фигуру без выемки. На третьем измерении нашла цель, начала сближение и затем завершила задачу.</li>
@@ -2247,9 +2258,9 @@ PY
 <p>На штифте обе ветки получили 0 из 128. Результат <strong>96,8%</strong> относится к <a href="joint/grip/index.html">более раннему инженерному решению</a> на отдельной серии из 2 048 сцен. Оно оставалось вне поиска DeepSeek.</p>
 <h3 id="как-сверить-данные">Как сверить данные</h3>
 <p>В распакованном архиве из каталога с файлом <code>SHA256SUMS</code> запустите <code>sha256sum --check --quiet SHA256SUMS</code>. Для пересчёта результатов из корневого каталога проекта или архива достаточно стандартной библиотеки Python.</p>
-<pre><code class="language-sh">python3 -I -S discovery/check.py
+<pre><code class="language-sh">python3 -I -S discovery/check.py --replays
 </code></pre>
-<p>Счётчик читает код модели как текст. Правила отбора зафиксированы в <a href="#discovery/PROTOCOL.md">протоколе</a>. Для запуска настоящей симуляции или собственной серии нужен полный репозиторий. См. <a href="#discovery/REPRODUCTION.md">воспроизведение</a> и <a href="discovery/index.html#plan">планы новых экспериментов</a>. Все 60 запросов пилота уже использованы.</p>
+<p>Счётчик читает код модели как текст. Он проверяет состав выборок и подсчёт результатов двух <a href="discovery/index.html#files">повторных проверок</a> по опубликованным записям. Правила отбора зафиксированы в <a href="#discovery/PROTOCOL.md">протоколе</a>. Для запуска настоящей симуляции или собственной серии нужен полный репозиторий. См. <a href="#discovery/REPRODUCTION.md">воспроизведение</a> и <a href="discovery/index.html#plan">планы новых экспериментов</a>. Все 60 запросов пилота уже использованы.</p>
 </template>
 <template data-page="search/README.md" data-title="" data-section="Program search">
 <h1 id="evolving-robot-programs-with-deepseek">Evolving robot programs with DeepSeek</h1>
@@ -20928,7 +20939,31 @@ uv run --locked --offline python -m joint.grip.movies \
 <p>We used exactly <strong>60 requests</strong> to <code>deepseek-flash</code>. Seven replies contained disallowed imports and five repeated earlier syntax. All 48 admitted programs used the variant index. Training used 864 evaluations and validation 2,304. Six selection rules per task defined 3,072 test assignments. Two empty pools contributed 256 zeros. Of 2,816 assignments with programs, 640 reused an identical selection on the same start. The 2,176 distinct test episodes bring the <a href="discovery/results/cost.csv">pilot total</a> to <strong>5,344</strong>.</p>
 <p>Restricting final choice to the model's first variant lowered test scores from 4 to 1 locally and from 20 to 16 with archive access. All variants still contributed to training feedback. Separately, selecting a variant within each family on training alone produced ten switches and zero additional validation wins. See <a href="discovery/results/scores.csv">all pools</a>, <a href="discovery/results/variants.csv">variant choices</a> and <a href="discovery/results/trials.csv">individual episodes</a>.</p>
 <p>The unchanged engineering reference solved <strong>124/128</strong> on the new peg test after the pilot closed. Its original 1,982/2,048 and this check use separate layouts. The comparison with the local branch is the budget-matched control for peer access.</p>
-<p>Run <code>python3 -I -S discovery/check.py</code> from the repository root to recount all selections and test scores. It needs no packages, GPU or model key. The <a href="#discovery/REPRODUCTION.md">reproduction guide</a> covers the archives and action-by-action replay. See the <a href="#discovery/OBSERVATIONS.md">camera audit</a>, <a href="#discovery/BLIND_SPOTS.md">lift comparison</a> and <a href="#discovery/TRACE_CHECK.md">later measurement audit</a> for what was specified when.</p>
+<h3 id="can-the-results-be-reproduced">Can the results be reproduced?</h3>
+<p>Two follow-up checks ran in the same pinned environment. Neither added new scores or contacted the model.</p>
+<table>
+<thead>
+<tr>
+<th>What controlled the robot?</th>
+<th>Cases</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="discovery/physics.json">Saved actions</a></td>
+<td>5,344 pilot episodes and 128 engineering-reference episodes</td>
+<td>All 2,609,629 state digests matched, including resets. For the 886 worker exits the check ends after the last recorded command.</td>
+</tr>
+<tr>
+<td><a href="discovery/results/closed_loop.csv">Original programs</a></td>
+<td>Both primary choices on 512 starts and all 62 pilot successes, with 24 overlaps</td>
+<td>All 1,062 outcomes repeated and 1,060 runs matched fully. All 62 successes reproduced their 34,666 actions exactly.</td>
+</tr>
+</tbody>
+</table>
+<p>On <a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=96&amp;frame=1#replay">kit scene 97</a> both programs again stopped with worker errors. Each matched its saved commands up to the earlier stop. The <a href="#discovery/REPRODUCTION.md#repeat-the-decisions-from-model-source">comparison</a> retains the discrepancies and reports two host interruptions during this additional check. Even a perfect rerun of an existing program would leave the reproducibility of a new search open.</p>
+<p>Run <code>python3 -I -S discovery/check.py --replays</code> from the repository root to recount all selections, test scores and both audit panels. It needs no packages, GPU or model key. The <a href="#discovery/REPRODUCTION.md">reproduction guide</a> covers the archives and action-by-action replay. See the <a href="#discovery/OBSERVATIONS.md">camera audit</a>, <a href="#discovery/BLIND_SPOTS.md">lift comparison</a> and <a href="#discovery/TRACE_CHECK.md">later measurement audit</a> for what was specified when.</p>
 <h2 id="next-experiment">Next experiment</h2>
 <p>Keep both branches' access to other tasks fixed. In one branch the model may reuse ideas freely. In the other, ask it to name a relevant peer experiment and implement two versions of its own program, with and without that idea. Allow it to decline. Verify that the source was actually offered, the commands changed, and the difference survived fresh layouts. The <a href="#discovery/LAB_RU.md">lab</a> supports this comparison and a separate experiment on feedback quality. Both require a new allocation for any live search. The pilot is closed.</p>
 <p>A <a href="#discovery/LAB_RU.md#%D0%BA%D0%B0%D0%BA-%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C-%D1%81-%D1%83%D0%B4%D0%B0%D1%87%D0%BD%D1%8B%D1%85-%D0%BE%D0%BF%D1%8B%D1%82%D0%BE%D0%B2-%D0%B4%D1%80%D1%83%D0%B3%D0%B8%D1%85-%D0%B7%D0%B0%D0%B4%D0%B0%D1%87">second archive option</a>, <code>--archive pilot-wins</code>, gives both branches the same successful training examples from this pilot. It selects a family for kits and one for assembly from the sealed training decisions, excludes the current task and keeps every prior program out of selection. The assembly program itself had peer access. Account for the 60 earlier calls and possible indirect exposure when reporting this design. The default <code>--archive prefix</code> only uses the new run's shared beginning.</p>
@@ -21541,17 +21576,17 @@ uv run --locked --offline python -m evaluator run --tasks PegInsertionSide-v1 \
 <p>Run the commands below from the repository root. <strong>Recounting, replaying and using a saved controller cost zero DeepSeek calls.</strong> No API key is needed. The files under <code>discovery/</code> are canonical. <code>docs/discovery/</code> mirrors the published documents, movies and linked data. The raw archives have one copy under <code>discovery/evidence/</code>.</p>
 <h2 id="quick-check-without-packages-or-a-gpu">Quick check without packages or a GPU</h2>
 <pre><code class="language-sh">python3 -I -S discovery/check.py
+python3 -I -S discovery/check.py --replays
 </code></pre>
-<p>This independent counter uses the Python standard library. It follows the registration and four receipts, checks the prompts of the independent draws, reconstructs the exact controller bytes from the model replies, repeats training and validation selection, and counts all test assignments. It reads generated code as text. It does not check the physics. A file digest detects inconsistencies within the release. Git history supplies the order of the recorded decisions.</p>
+<p>This independent counter uses the Python standard library. It follows the registration and four receipts, checks the prompts of the independent draws, reconstructs the exact controller bytes from the model replies, repeats training and validation selection, and counts all test assignments. It reads generated code as text. With <code>--replays</code> it also recounts both follow-up panels from the episode identities and result tables. It does not rerun physics. A file digest detects inconsistencies within the release. Git history supplies the order of the recorded decisions.</p>
 <h2 id="review-on-another-machine">Review on another machine</h2>
 <p>The <a href="discovery/index.html">offline reader</a> works directly from the checkout. To take it to another computer, build a ZIP in a clean checkout after installing the locked Python environment.</p>
 <pre><code class="language-sh">review=$(mktemp -d)
 .venv/bin/python -m discovery.release --out &quot;$review/pilot.zip&quot;
 .venv/bin/python -m discovery.release --raw --out &quot;$review/pilot-evidence.zip&quot;
 </code></pre>
-<p>Unpack one archive and open <a href="#START_HERE.md"><code>START_HERE.md</code></a> for a guided tour, or open <code>discovery/index.html</code> in a browser. The ZIP contains the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run <code>sha256sum --check --quiet SHA256SUMS</code> and the independent counter above. For full reconstruction and links from Markdown guides into the source code, use the repository. The archive is a portable review copy.</p>
+<p>Unpack one archive and open <a href="#START_HERE.md"><code>START_HERE.md</code></a> for a guided tour, or open <code>discovery/index.html</code> in a browser. The ZIP contains the original assignment, the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run <code>sha256sum --check --quiet SHA256SUMS</code> and the independent counter above. For full reconstruction and links from the technical guides into installation instructions or source code, use the repository. The archive is a portable review copy.</p>
 <h2 id="full-audit-of-the-saved-data">Full audit of the saved data</h2>
-<p>The two long simulation checks are in progress. The physics and closed-loop receipts and the large review ZIP will be available after they finish.</p>
 <p>Use Python 3.12 and the locked dependencies from the <a href="#PROJECT.md#install">setup guide</a>. Use a checkout with the full Git history for the order checks. After <code>uv sync --locked --python 3.12</code>, use the installed interpreter directly. The commands in this section do not start a simulator.</p>
 <pre><code class="language-sh">export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 work=$(mktemp -d)
@@ -21576,6 +21611,8 @@ py=.venv/bin/python
 &quot;$py&quot; -m discovery.movies --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.movies --revisions --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.movies --retries --root &quot;$work/pilot&quot; --verify
+&quot;$py&quot; -m discovery.physics --verify
+&quot;$py&quot; -m discovery.closed_loop --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.estimates --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.remeasure --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.visibility --root &quot;$work/pilot&quot; --verify
@@ -21587,14 +21624,47 @@ py=.venv/bin/python
 <p>This is a <strong>separate simulator audit</strong>, with zero new scores. It needs the restored directory from the previous section, the graphics drivers and the recorded simulator versions. The checker rebuilds the journal, checks the original policy and episode identifiers and runs each distinct action sequence once. It never evaluates model source.</p>
 <pre><code class="language-sh">&quot;$py&quot; -m discovery.physics --root &quot;$work/pilot&quot; --work &quot;$work/checkpoints&quot; --workers 4
 </code></pre>
-<p>There are 5,344 pilot episodes and 128 additional reference episodes. This job may take hours. The checker compares the initial layout, matched reset frame, every state digest, milestones and native termination. For the 886 worker exits there is no recorded action for the failed call. It verifies all preceding commands, then checks that the episode did not finish normally. This cannot reproduce the original process exit or certify the controller on a different computer.</p>
+<p>We replayed all 5,344 pilot episodes and 128 additional reference episodes. The <a href="discovery/physics.json">coverage receipt</a> records 2,604,157 commands and 2,609,629 matching state digests, including resets, in 275.2 active minutes with four workers. The checker compares the initial layout, matched reset frame, every state digest, milestones and native termination. For the 886 worker exits there is no recorded action for the failed call. It verifies all preceding commands, then checks that the episode did not finish normally. This cannot reproduce the original process exit or certify the controller on a different computer.</p>
 <p>To pause, create <code>PAUSE</code> in the checkpoint directory. Let the active episodes finish. Move the file aside and rerun the same command with the same checkpoint directory to resume. Checkpoints bind to the evidence and verifier. A new run can use a fresh path. <code>--verify</code> only checks the published receipt and expected coverage offline.</p>
 <h2 id="repeat-the-decisions-from-model-source">Repeat the decisions from model source</h2>
 <p>The separate <a href="#discovery/CLOSED_LOOP.md">closed-loop check</a> <strong>runs the original Python programs</strong>. Use the same isolated evaluator as the main study. A fresh worker receives the exact source, a paired public reset and observations from its own simulated motion. Each command comes from the program. No later frames or actions from the old episode are used to drive the robot.</p>
 <pre><code class="language-sh">&quot;$py&quot; -m discovery.closed_loop --root &quot;$work/pilot&quot; --work &quot;$work/closed&quot; --workers 1
 </code></pre>
 <p>This check covers every primary local and archive test case and every pilot success. Of 1,024 primary assignments and 62 successes across all stages, 24 overlap. The 1,062 cases include original execution faults. Allow several hours. Pause and resume as above. If you see a difference, inspect the corresponding <code>.json</code> checkpoint. A repeat is a measurement of reproducibility. It never replaces the earlier score.</p>
-<p>The comparison table will list every selected record once. The action and state difference indices start at zero. State zero is the reset. A blank difference index means the sequences match. <code>match</code> also requires matching event times, completion flags, the outcome and diagnostics. <code>same_success</code> checks only the binary task result. The compressed <code>evidence/closed_loop.json.xz</code> keeps a digest, timing and capture record for each repeat. A matching episode can be reconstructed from its original and those fields. A discrepancy stores the new result in full. The <code>--verify</code> option rebuilds the results, checks the digests and repeats the comparisons offline.</p>
+<p><strong>Observed agreement.</strong> All 1,062 cases ended with the same outcome, including the original errors. Of those, 1,060 also met the full match criterion. Each of the 62 successes reproduced every command and state (34,666 actions). The primary panel matched fully in 1,022 of 1,024 cases. There were no rounded reset channels in this replay. The full panel had 605,777 original commands and 605,743 on repetition.</p>
+<table>
+<thead>
+<tr>
+<th>Test task and layout</th>
+<th>Program</th>
+<th align="right">Commands in pilot</th>
+<th align="right">Commands on repetition</th>
+<th align="right">First differing action index</th>
+<th align="right">First differing state index</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kits index 96</td>
+<td><code>kits-local-10.1</code></td>
+<td align="right">155</td>
+<td align="right">139</td>
+<td align="right">139</td>
+<td align="right">140</td>
+</tr>
+<tr>
+<td>Kits index 96</td>
+<td><code>kits-prefix-04.0</code></td>
+<td align="right">156</td>
+<td align="right">138</td>
+<td align="right">138</td>
+<td align="right">139</td>
+</tr>
+</tbody>
+</table>
+<p><a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=96&amp;frame=1#replay">See the original motions</a>. The first difference in each pair is a missing suffix. All actions and states up to that point match. All four executions reported <code>CandidateExited</code>. These records do not establish why the workers stopped at different steps.</p>
+<p><strong>Timing.</strong> The host job resumed after two interruptions with 82 and 548 completed checkpoints respectively. Both sessions exited with status 143. The reason is unknown. We reused every completed record. The <code>partial</code> clock in the <a href="discovery/closed_loop.json">run report</a> accumulated 17,279.28 seconds. Treat it as a lower bound for this check alone. The pilot and the saved-command audit retain separate complete clocks. The two audit jobs overlapped.</p>
+<p>The published <a href="discovery/results/closed_loop.csv">comparison table</a> lists every selected record once. The action and state difference indices start at zero. State zero is the reset. A blank difference index means the sequences match. <code>match</code> also requires matching event times, completion flags, the outcome and diagnostics. <code>same_success</code> checks only the binary task result. The compressed <code>evidence/closed_loop.json.xz</code> keeps a digest, timing and capture record for each repeat. A matching episode can be reconstructed from its original and those fields. A discrepancy stores the new result in full. The <code>--verify</code> option rebuilds the results, checks the digests and repeats the comparisons offline.</p>
 <h2 id="what-did-a-second-look-reveal">What did a second look reveal?</h2>
 <p>The <a href="#discovery/SENSOR_CHECK.md">reset check</a> examined all 600 public reset observations. The first object in <a href="discovery/results/estimates.csv">the table</a> is the peg, loose piece, insert or frame. The second object is the cap or wrench where present. We require both assembly poses and accept the opening from either measurement. For ToolHang we require both poses and the frame socket. The wrench has no target estimate by design. A returned field can be wrong.</p>
 <p>The offline <code>estimates --verify</code> command recomputes all 600 measurements. It checks lengths, counts and reset values of the two stored streams on kit layout 96. Use <code>--repeat</code> to remeasure every frame of the two original trajectories. The <a href="#discovery/REMEASURE.md">separate follow-up</a> includes all 38 primary assignments with no target at reset. Its offline verifier binds each recorded call and return line to its original trial, rebuilds the summary and checks the four films. Repeat the instrumented replays into a new directory with the second command below.</p>
@@ -21844,6 +21914,11 @@ python3 scripts/sync_docs.py --check
 <h2 id="где-заканчивается-работа-модели">Где заканчивается работа модели</h2>
 <p>Мы предоставили симулятор, калибровку, функции измерения геометрии по RGB-D, кинематику, изоляцию и правила опыта. Мы не задавали очередность фаз, не исправляли захват и не подбирали численные настройки руками. DeepSeek может создать или заменить любую часть своей программы. Её веса за время поиска остаются прежними. Опыт хранится в программах и протоколах испытаний.</p>
 <p>Из 60 ответов семь содержали запрещённый импорт, пять повторяли прежний код. Система сохранила их вместе с остальными и не тратила запросы на замену. В 48 принятых программах модель предложила по три варианта. Всего проведено 5 344 разных эпизода пилота. В конце выбора учитывали полный успех и ошибки исполнения. За частичный результат вроде удачного подъёма дополнительных баллов не было.</p>
+<h2 id="что-получилось-повторить">Что получилось повторить</h2>
+<p>Мы отдельно <a href="discovery/index.html#files">проверили записи</a> двумя способами. Сначала подали симулятору сохранённые команды. На 5 344 эпизодах пилота и 128 эпизодах инженерного решения совпали все 2 609 629 состояний, включая начальные. Если программа завершилась с ошибкой, эту проверку можно провести только до последней записанной команды.</p>
+<p>Во второй проверке мы заново запустили программы DeepSeek с исходными настройками. Они получали новые кадры и сами выбирали действия. <strong>Все 62 успешных эпизода</strong> на разных этапах пилота повторились полностью, вплоть до каждой из 34 666 команд. Из этих успехов 24 принадлежат основному тестовому сравнению. Остальные относятся к обучению, отбору и дополнительным проверкам на тестовых сценах.</p>
+<p>Всего <a href="discovery/results/closed_loop.csv">повторили 1 062 эпизода</a>. В 1 060 случаях совпало и движение, и результат. В оставшихся двух программа завершилась с ошибкой, как и в пилоте. На <a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=96&amp;frame=1#replay">одной и той же сцене с фигурой</a> два разных алгоритма успели выдать 139 и 138 команд вместо 155 и 156. До остановки все команды каждой программы совпали с её записью. Причина разницы в длине движения неизвестна.</p>
+<p>Это проверка конкретных программ на прежних сценах. Чтобы узнать, как часто DeepSeek сможет заново найти такую программу, нужно повторять сам поиск.</p>
 <h2 id="что-проверять-дальше">Что проверять дальше</h2>
 <p>Для следующего опыта подготовлен режим <code>compare-reuse</code>. Обе ветки увидят те же материалы других задач. В одной DeepSeek сама решает, как ими воспользоваться. В другой она может назвать конкретный источник, сделать вариант с идеей оттуда и контрольный вариант без неё или объяснить, почему подходящего опыта нет. Так можно проверить, меняются ли команды и помогает ли идея на новых сценах.</p>
 <p>Опция <a href="#discovery/LAB_RU.md#%D0%BA%D0%B0%D0%BA-%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C-%D1%81-%D1%83%D0%B4%D0%B0%D1%87%D0%BD%D1%8B%D1%85-%D0%BE%D0%BF%D1%8B%D1%82%D0%BE%D0%B2-%D0%B4%D1%80%D1%83%D0%B3%D0%B8%D1%85-%D0%B7%D0%B0%D0%B4%D0%B0%D1%87"><code>--archive pilot-wins</code></a> даёт доступ к коду, который уже добился учебного успеха на другой задаче. Например, при работе со штифтом модель может изучить решения для фигур и сборки. Старые программы участвуют только как примеры. Новую версию DeepSeek пишет сама.</p>

@@ -22,6 +22,7 @@ def members(*, raw=False):
     """Include static links and only videos identified by published viewer manifests."""
     files = {
         Path("START_HERE.md"),
+        Path("test_task_evolve (3).pdf"),
         Path("discovery/README.md"),
         Path("discovery/check.py"),
         Path("discovery/discovery.tex"),

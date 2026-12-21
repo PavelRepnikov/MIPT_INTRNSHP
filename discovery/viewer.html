@@ -174,7 +174,29 @@
 </section>
 <section id="files">
 <div class="over">07 · Воспроизводимость</div>
-<h2>Материалы для проверки</h2>
+<h2>Повторились ли движения</h2>
+<div class="columns">
+<div class="card">
+<h3>Сохранённые команды</h3>
+<p id="stateChecks"></p>
+<p class="fine">Включены 128 эпизодов инженерного ориентира на штифте. При остановке программы проверены все выданные команды до ошибки.</p>
+</div>
+<div class="card">
+<h3>Новый запуск программы</h3>
+<p id="controllerChecks"></p>
+<p class="fine">Программа получала наблюдения из симулятора и сама выбирала действия. Сравнивали движения, состояния, события и итог. Время работы могло отличаться.</p>
+</div>
+</div>
+<div class="scroll">
+<table id="verification" aria-label="Две проверки воспроизводимости">
+<thead><tr><th>Задача</th><th>Сохранено эпизодов</th><th>Сверено состояний</th><th>Код повторил эпизод</th><th>Совпал итог</th></tr></thead>
+<tbody id="replication"></tbody>
+</table>
+</div>
+<p id="winChecks"></p>
+<div id="changeChecks"></div>
+<p class="fine">Проверки повторяют те же начальные сцены. Они не добавляют новых оценок и не показывают, как часто новый поиск DeepSeek придёт к тем же решениям.</p>
+<h3>Материалы для проверки</h3>
 <div class="links">
 <a href="results/signals.csv">Метки измерений</a>
 <a href="transfer_check.json">Совпадения кода по трём правилам</a>
@@ -186,6 +208,9 @@
 <a href="REMEASURE.md">Как проверяли повторное измерение</a>
 <a href="movies/remeasure/cases.csv">Все сцены без начальной оценки выемки</a>
 <a href="movies/remeasure/kits.json">Вызовы камеры и переходы по коду</a>
+<a href="physics.json">Сверка состояний симулятора</a>
+<a href="closed_loop.json">Совпадения программ по задачам</a>
+<a href="results/closed_loop.csv">Повторный запуск каждой программы</a>
 <a href="CLOSED_LOOP.md">Как проверяли код заново</a>
 <a href="TRACE_CHECK.md">План проверки измерений</a>
 <a href="visibility.json">Восстановленные показания</a>

@@ -247,9 +247,48 @@ def test_paper_keeps_exploratory_camera_and_structural_controls_explicit(publish
     assert a["FirstTargetRange"] == "2--7"
 
 
+def test_replay_panels_separate_physics_from_original_program_execution(published):
+    physical, report, rows = check.check_replays()
+    counts = check.by_task(physical, rows)
+    public = view.replay_checks(physical["test"])
+    assert public["tasks"] == counts
+    assert public["recorded"] == {
+        "records": 5472,
+        "actions": 2604157,
+        "states": 2609629,
+        "fault_prefixes": 886,
+    }
+    assert report["wins"]["commands"] == 34666
+    assert report["wins"]["matched"] == 62
+    assert report["primary"]["records"] == 1024
+    assert report["all"]["records"] == len(rows) == 1062
+    assert sum(c["standalone"]["records"] for c in counts.values()) == len(rows)
+    assert sum(c["recorded"]["success"] for c in counts.values()) == 62 + 124
+    assert all(
+        c["recorded"]["states"] == c["recorded"]["records"] + c["recorded"]["actions"]
+        for c in counts.values()
+    )
+    assert report["all"]["commands"] == 605777
+    assert published["replay_totals"]["RepeatedExact"] == f"{report['all']['matched']:,}"
+    assert published["replay_totals"]["RepeatedFlag"] == f"{report['all']['same_success']:,}"
+    assert public["changes"] == [r for r in rows if r["match"] == "False"]
+    exits = [r for r in public["changes"] if r["task"] == "kits" and r["index"] == "96"]
+    assert {r["primary"]: (int(r["steps"]), int(r["repeat_steps"])) for r in exits} == {
+        "local": (155, 139),
+        "transfer": (156, 138),
+    }
+    for r in exits:
+        assert r["outcome"] == r["repeat_outcome"] == "policy_error"
+        for states, field in ((False, "first_action_difference"), (True, "first_state_difference")):
+            assert int(r[field]) == int(r["repeat_steps"]) + int(states)
+            for bad in ("", "-1", str(int(r[field]) + 1)):
+                with pytest.raises(ValueError):
+                    check.check_difference({**r, field: bad}, states=states)
+
+
 def test_portable_package_excludes_secrets_and_includes_every_clip(published):
     review = set(release.members())
-    assert Path("START_HERE.md") in review
+    assert {Path("START_HERE.md"), Path("test_task_evolve (3).pdf")} <= review
     assert {
         Path("discovery") / n
         for n in (
@@ -268,6 +307,9 @@ def test_portable_package_excludes_secrets_and_includes_every_clip(published):
             "LIBRARY.md",
             "transfer_check.json",
             "results/structure.csv",
+            "physics.json",
+            "closed_loop.json",
+            "results/closed_loop.csv",
         )
     } <= review
     assert all(not any(c in {".env", "runs", "evidence", ".git"} for c in p.parts) for p in review)

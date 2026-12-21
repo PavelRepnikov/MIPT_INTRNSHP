@@ -392,20 +392,35 @@ We dropped blank and comment-only lines and stripped whitespace. We required at 
 \begin{figure}[h!]
 \centering
 \includegraphics[width=\linewidth]{measurements.pdf}
-\caption{From a measurement in model code to a number in the next request. We re-executed the fifth peg program ($V=0$) on the first training layout. Numbers on the left are tags chosen by the model. Orange entries were overwritten during the action. Green entries survived, and the ten dots mark those sampled in both sixth requests. On actions 77 and 97 the observer recorded only the first three and final writes. The counts cover captured entries. The model never saw the peg position under tag 1.}
+\caption{Peg program five ($V=0$), first training layout. Numbers on the left are model-defined tags. Orange entries were overwritten. Green entries survived. Dots mark values sent in both sixth requests. On actions 77 and 97 the observer kept the first three and last writes. Counts cover captured entries. The prompt lost the entire tag 1 stream.}
 \label{fig:measure}
 \end{figure}
 
 \paragraph{One lost signal.}
-Line 65 wrote the same cached position 100 times. None survived. The next line wrote the position of the opening. Of 49 surviving readings, the first and last entered the prompt. After the lift the model's wrist estimator ran on six steps and returned no pose. Recovering a lost value and obtaining a fresh measurement are separate problems. The outcome matrix, hand samples and public readings in each actual request can be inspected with the offline reader.
+Line 65 wrote the same cached position 100 times. None survived. The next line wrote the position of the opening. Of 49 surviving readings, the first and last entered the prompt. After the lift the model's wrist estimator ran on six steps and returned no pose.
 
 \paragraph{Code continuity.}
-After the pilot we compared each of the \StructReplies{} replies from the two continuations with all three possible peer programs. No new fragment matched in \StructPairs{} pairs per rule. Beyond the literal test, we compared helper bodies and windows of four statements after renaming identifiers, then also ignoring numeric magnitudes. We retained the line and character minima. All replies shared literal code with their own earlier leader (median longest match \LeaderLines{} lines). This sensitivity check kept existing code. A rewritten idea could escape all three tests.
+We compared \StructReplies{} replies with all three peers after the pilot. No new fragment matched in \StructPairs{} pairs per rule. Beyond the literal test, we normalized names in helper bodies and four-statement windows, then also masked numbers. Size minima stayed fixed. All replies shared code with their own leader (median longest literal span \LeaderLines{} lines). Rewritten ideas can escape these tests.
 
 \paragraph{When a target appears.}
-We ran the public estimator on \ResetFrames{} reset frames and revisited the \MissingSlots{} kit test layouts missing a slot estimate (\Rechecked{} trials, \RecheckedSteps{} commands, \AdditionalClips{} clips). Observers reproduced both programs on \VerifiedPairs{} layouts. On \FoundPairs{} both found the target on actions \FirstTargetRange{} and immediately approached. One succeeded. That program, written before the split, found the target on its third look. These observations cannot isolate the benefit of looking again.
+Of \ResetFrames{} reset frames, \MissingSlots{} kit test frames lacked a slot estimate. We replayed both programs (\Rechecked{} trials, \RecheckedSteps{} actions, \AdditionalClips{} clips). On \FoundPairs{} of \VerifiedPairs{} verified pairs both found the target on actions \FirstTargetRange{} and approached. One succeeded after finding it on the third look. This does not isolate the effect of remeasurement.
+
+\paragraph{Two checks on identical starts.}
+All state digests matched under \PhysicsActions{} saved actions including 128 reference trials (\PhysicsMinutes{} active minutes). We separately reran policies on the \RepeatedPrimary{} main test trials and all \RepeatedSuccess{} successes. Of \RepeatedCount{} distinct runs, \RepeatedExact{} matched fully, including every success. All \RepeatedFlag{} retained the same success or failure (\RepeatedActions{} new actions, \ProgramMinutes{} active minutes with an interrupted timer). On the 97th kit test layout each worker repeated its original commands exactly until an earlier exit.
+
+\smallskip
+{\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Task & Fields/128 & Saved trials & State digests & Exact runs & Same success flag \\
+\midrule
+\CheckRows
+\bottomrule
+\end{tabular}\par}
+\smallskip
+\noindent The first column of counts gives test resets with object poses and a target estimate, regardless of accuracy. The middle two give recorded-action coverage. The last two give matching policy runs and matching outcomes.
 
 \paragraph{Reproduction.}
-Layout generation uses seed 2026122091 and paired resampling uses 2026122092. We exclude legacy splits and early development seeds. Kit boards are also disjoint. The archive stores the inputs, replies, starts, actions and decisions. From the repository root, \texttt{python3 -I -S discovery/check.py} independently recounts selected policies without importing model code. See \texttt{discovery/REPRODUCTION.md} for full archive checks, export and replay.
+We used seed 2026122091 for layouts and 2026122092 for paired resampling. We excluded earlier splits and development seeds and kept kit boards disjoint. Run \texttt{python3 -I -S discovery/check.py --replays} to recount the results. Follow \texttt{discovery/REPRODUCTION.md} for simulator checks.
 
 \end{document}

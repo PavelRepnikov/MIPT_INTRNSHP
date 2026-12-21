@@ -171,6 +171,24 @@ def previews():
     return options
 
 
+def replay_checks(receipt):
+    """Keep the saved-action and fresh sensor-to-action panels distinct."""
+    physical, report, rows = check.check_replays()
+    d.check(physical["test"] == report["test"] == receipt, "replay evidence")
+    recorded = physical["groups"].values()
+    return {
+        "tasks": check.by_task(physical, rows),
+        "recorded": {
+            k: sum(r[k] for r in recorded)
+            for k in ("records", "actions", "states", "fault_prefixes")
+        },
+        "programs": report["all"],
+        "wins": report["wins"],
+        "primary": report["primary"],
+        "changes": [r for r in rows if r["match"] == "False"],
+    }
+
+
 def collect():
     check.verify()
     record = logs.read(results.DATA / "journal.json")
@@ -242,6 +260,7 @@ def collect():
         physics = {"summary": free["summary"], "trials": list(csv.DictReader(file))}
     return {
         "posthoc": posthoc,
+        "replay_checks": replay_checks(record["receipt"]),
         "plans": previews(),
         "signal_stats": measured["summary"],
         "destinations": destinations,

@@ -8,9 +8,10 @@ Run the commands below from the repository root. **Recounting, replaying and usi
 
 ```sh
 python3 -I -S discovery/check.py
+python3 -I -S discovery/check.py --replays
 ```
 
-This independent counter uses the Python standard library. It follows the registration and four receipts, checks the prompts of the independent draws, reconstructs the exact controller bytes from the model replies, repeats training and validation selection, and counts all test assignments. It reads generated code as text. It does not check the physics. A file digest detects inconsistencies within the release. Git history supplies the order of the recorded decisions.
+This independent counter uses the Python standard library. It follows the registration and four receipts, checks the prompts of the independent draws, reconstructs the exact controller bytes from the model replies, repeats training and validation selection, and counts all test assignments. It reads generated code as text. With `--replays` it also recounts both follow-up panels from the episode identities and result tables. It does not rerun physics. A file digest detects inconsistencies within the release. Git history supplies the order of the recorded decisions.
 
 ## Review on another machine
 
@@ -22,11 +23,9 @@ review=$(mktemp -d)
 .venv/bin/python -m discovery.release --raw --out "$review/pilot-evidence.zip"
 ```
 
-Unpack one archive and open [`START_HERE.md`](../START_HERE.md) for a guided tour, or open `discovery/index.html` in a browser. The ZIP contains the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run `sha256sum --check --quiet SHA256SUMS` and the independent counter above. For full reconstruction and links from Markdown guides into the source code, use the repository. The archive is a portable review copy.
+Unpack one archive and open [`START_HERE.md`](../START_HERE.md) for a guided tour, or open `discovery/index.html` in a browser. The ZIP contains the original assignment, the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run `sha256sum --check --quiet SHA256SUMS` and the independent counter above. For full reconstruction and links from the technical guides into installation instructions or source code, use the repository. The archive is a portable review copy.
 
 ## Full audit of the saved data
-
-The two long simulation checks are in progress. The physics and closed-loop receipts and the large review ZIP will be available after they finish.
 
 Use Python 3.12 and the locked dependencies from the [setup guide](../README.md#install). Use a checkout with the full Git history for the order checks. After `uv sync --locked --python 3.12`, use the installed interpreter directly. The commands in this section do not start a simulator.
 
@@ -54,6 +53,8 @@ py=.venv/bin/python
 "$py" -m discovery.movies --root "$work/pilot" --verify
 "$py" -m discovery.movies --revisions --root "$work/pilot" --verify
 "$py" -m discovery.movies --retries --root "$work/pilot" --verify
+"$py" -m discovery.physics --verify
+"$py" -m discovery.closed_loop --root "$work/pilot" --verify
 "$py" -m discovery.estimates --root "$work/pilot" --verify
 "$py" -m discovery.remeasure --root "$work/pilot" --verify
 "$py" -m discovery.visibility --root "$work/pilot" --verify
@@ -72,7 +73,7 @@ This is a **separate simulator audit**, with zero new scores. It needs the resto
 "$py" -m discovery.physics --root "$work/pilot" --work "$work/checkpoints" --workers 4
 ```
 
-There are 5,344 pilot episodes and 128 additional reference episodes. This job may take hours. The checker compares the initial layout, matched reset frame, every state digest, milestones and native termination. For the 886 worker exits there is no recorded action for the failed call. It verifies all preceding commands, then checks that the episode did not finish normally. This cannot reproduce the original process exit or certify the controller on a different computer.
+We replayed all 5,344 pilot episodes and 128 additional reference episodes. The [coverage receipt](physics.json) records 2,604,157 commands and 2,609,629 matching state digests, including resets, in 275.2 active minutes with four workers. The checker compares the initial layout, matched reset frame, every state digest, milestones and native termination. For the 886 worker exits there is no recorded action for the failed call. It verifies all preceding commands, then checks that the episode did not finish normally. This cannot reproduce the original process exit or certify the controller on a different computer.
 
 To pause, create `PAUSE` in the checkpoint directory. Let the active episodes finish. Move the file aside and rerun the same command with the same checkpoint directory to resume. Checkpoints bind to the evidence and verifier. A new run can use a fresh path. `--verify` only checks the published receipt and expected coverage offline.
 
@@ -86,7 +87,18 @@ The separate [closed-loop check](CLOSED_LOOP.md) **runs the original Python prog
 
 This check covers every primary local and archive test case and every pilot success. Of 1,024 primary assignments and 62 successes across all stages, 24 overlap. The 1,062 cases include original execution faults. Allow several hours. Pause and resume as above. If you see a difference, inspect the corresponding `.json` checkpoint. A repeat is a measurement of reproducibility. It never replaces the earlier score.
 
-The comparison table will list every selected record once. The action and state difference indices start at zero. State zero is the reset. A blank difference index means the sequences match. `match` also requires matching event times, completion flags, the outcome and diagnostics. `same_success` checks only the binary task result. The compressed `evidence/closed_loop.json.xz` keeps a digest, timing and capture record for each repeat. A matching episode can be reconstructed from its original and those fields. A discrepancy stores the new result in full. The `--verify` option rebuilds the results, checks the digests and repeats the comparisons offline.
+**Observed agreement.** All 1,062 cases ended with the same outcome, including the original errors. Of those, 1,060 also met the full match criterion. Each of the 62 successes reproduced every command and state (34,666 actions). The primary panel matched fully in 1,022 of 1,024 cases. There were no rounded reset channels in this replay. The full panel had 605,777 original commands and 605,743 on repetition.
+
+| Test task and layout | Program | Commands in pilot | Commands on repetition | First differing action index | First differing state index |
+|---|---|---:|---:|---:|---:|
+| Kits index 96 | `kits-local-10.1` | 155 | 139 | 139 | 140 |
+| Kits index 96 | `kits-prefix-04.0` | 156 | 138 | 138 | 139 |
+
+[See the original motions](index.html?task=kits&arm=transfer&turn=4&v=0&panel=remeasure&scene=96&frame=1#replay). The first difference in each pair is a missing suffix. All actions and states up to that point match. All four executions reported `CandidateExited`. These records do not establish why the workers stopped at different steps.
+
+**Timing.** The host job resumed after two interruptions with 82 and 548 completed checkpoints respectively. Both sessions exited with status 143. The reason is unknown. We reused every completed record. The `partial` clock in the [run report](closed_loop.json) accumulated 17,279.28 seconds. Treat it as a lower bound for this check alone. The pilot and the saved-command audit retain separate complete clocks. The two audit jobs overlapped.
+
+The published [comparison table](results/closed_loop.csv) lists every selected record once. The action and state difference indices start at zero. State zero is the reset. A blank difference index means the sequences match. `match` also requires matching event times, completion flags, the outcome and diagnostics. `same_success` checks only the binary task result. The compressed `evidence/closed_loop.json.xz` keeps a digest, timing and capture record for each repeat. A matching episode can be reconstructed from its original and those fields. A discrepancy stores the new result in full. The `--verify` option rebuilds the results, checks the digests and repeats the comparisons offline.
 
 ## What did a second look reveal?
 

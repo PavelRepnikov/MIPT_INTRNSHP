@@ -83,7 +83,18 @@ Restricting final choice to the model's first variant lowered test scores from 4
 
 The unchanged engineering reference solved **124/128** on the new peg test after the pilot closed. Its original 1,982/2,048 and this check use separate layouts. The comparison with the local branch is the budget-matched control for peer access.
 
-Run `python3 -I -S discovery/check.py` from the repository root to recount all selections and test scores. It needs no packages, GPU or model key. The [reproduction guide](REPRODUCTION.md) covers the archives and action-by-action replay. See the [camera audit](OBSERVATIONS.md), [lift comparison](BLIND_SPOTS.md) and [later measurement audit](TRACE_CHECK.md) for what was specified when.
+### Can the results be reproduced?
+
+Two follow-up checks ran in the same pinned environment. Neither added new scores or contacted the model.
+
+| What controlled the robot? | Cases | Result |
+|---|---|---|
+| [Saved actions](physics.json) | 5,344 pilot episodes and 128 engineering-reference episodes | All 2,609,629 state digests matched, including resets. For the 886 worker exits the check ends after the last recorded command. |
+| [Original programs](results/closed_loop.csv) | Both primary choices on 512 starts and all 62 pilot successes, with 24 overlaps | All 1,062 outcomes repeated and 1,060 runs matched fully. All 62 successes reproduced their 34,666 actions exactly. |
+
+On [kit scene 97](index.html?task=kits&arm=transfer&turn=4&v=0&panel=remeasure&scene=96&frame=1#replay) both programs again stopped with worker errors. Each matched its saved commands up to the earlier stop. The [comparison](REPRODUCTION.md#repeat-the-decisions-from-model-source) retains the discrepancies and reports two host interruptions during this additional check. Even a perfect rerun of an existing program would leave the reproducibility of a new search open.
+
+Run `python3 -I -S discovery/check.py --replays` from the repository root to recount all selections, test scores and both audit panels. It needs no packages, GPU or model key. The [reproduction guide](REPRODUCTION.md) covers the archives and action-by-action replay. See the [camera audit](OBSERVATIONS.md), [lift comparison](BLIND_SPOTS.md) and [later measurement audit](TRACE_CHECK.md) for what was specified when.
 
 ## Next experiment
 
