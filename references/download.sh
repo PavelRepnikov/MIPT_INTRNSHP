@@ -15,6 +15,22 @@ fetch() {
         return 1
     fi
 }
+if [[ ${1-} == --discovery || ${1-} == --check-discovery ]]; then
+    command -v sha256sum >/dev/null
+    count=0
+    while read -r hash file version; do
+        [[ $hash =~ ^[0-9a-f]{64}$ && $file =~ ^[0-9a-z-]+\.pdf$ ]]
+        [[ $version =~ ^[0-9]{4}\.[0-9]{5}v[1-9][0-9]*$ ]]
+        if [[ $1 == --discovery && ! -e $file ]]; then
+            fetch "$file" "https://arxiv.org/pdf/$version"
+        fi
+        printf '%s  %s\n' "$hash" "$file" | sha256sum -c -
+        pdfinfo "$file" >/dev/null
+        count=$((count + 1))
+    done < discovery-pdfs.txt
+    [[ $count == 9 ]]
+    exit 0
+fi
 pids=()
 while read -r file url; do
     fetch "$file" "$url" &

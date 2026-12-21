@@ -22111,7 +22111,66 @@ uv run --locked --offline python -m pytest -q -o addopts= tests/test_cross_motio
 <p>The two additional web resources in the brief are the <a href="https://maniskill.readthedocs.io/">ManiSkill documentation</a> and <a href="https://www.overleaf.com/latex/templates/icml2025-template/dhxrkcgkvnkt">ICML 2025 Overleaf template</a>.</p>
 <h2 id="additional-benchmark-sources">Additional benchmark sources</h2>
 <p>For <a href="#benchmarks/ASSEMBLY.md">Three Piece Assembly D2</a>, see Mandlekar et al., <a href="https://proceedings.mlr.press/v229/mandlekar23a/mandlekar23a.pdf#page=26">MimicGen, Table I.1</a>. The <a href="https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/three_piece_assembly.py">pinned code</a> specifies the D2 placement ranges and completion predicates. The additional paper is saved locally as <code>benchmark-mimicgen.pdf</code>.</p>
-<p>For <a href="#PLAN.md#why-toolhang">ToolHang</a>, see Mandlekar et al., <a href="https://arxiv.org/pdf/2108.03298">What Matters in Learning from Offline Human Demonstrations for Robot Manipulation</a>, §3.1 and Appendix E. The <a href="https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py">robosuite 1.5.2 implementation</a> defines the randomization and completion checks used in the plan. This paper is separate from the eleven assignment references.</p>
+<p>For <a href="#PLAN.md#why-toolhang">ToolHang</a>, see Mandlekar et al., <a href="https://arxiv.org/pdf/2108.03298">What Matters in Learning from Offline Human Demonstrations for Robot Manipulation</a>, `3.1 and Appendix E. The <a href="https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py">robosuite 1.5.2 implementation</a> defines the randomization and completion checks used in the plan. This paper is separate from the eleven assignment references.</p>
+<h2 id="papers-used-to-design-the-matched-memory-experiment">Papers used to design the matched memory experiment</h2>
+<p><a href="#lessons/README.md">Experiment guide</a> · <a href="#references/DISCOVERY_RU.md">Research notes in Russian</a> · <a href="references/discovery-pdfs.txt">Pinned versions and SHA-256 digests</a></p>
+<p>Run <code>bash references/download.sh --discovery</code> to fetch the eight additional papers and verify these nine PDFs with <code>sha256sum</code> and <code>pdfinfo</code>. ASPIRE is also in the original list. Existing files are checked in place. To verify the local copies without a network request use <code>bash references/download.sh --check-discovery</code>. Run <code>python3 scripts/sync_docs.py</code> to copy downloaded papers into <code>docs/references/</code>. PDFs remain local to the checkout.</p>
+<table>
+<thead>
+<tr>
+<th>Paper</th>
+<th>Focus</th>
+<th>Local copy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/abs/2612.27860v1">Lessons, Not Gradients</a></td>
+<td>Conditional strategies and counterexamples</td>
+<td><code>discovery-lessons.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2612.17072v2">From My Robot to Yours</a></td>
+<td>Transferring experience between robots</td>
+<td><code>discovery-opensauce.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2612.02290v2">GigaEvo-Robotics</a></td>
+<td>Paired evaluations and skill reuse</td>
+<td><code>discovery-gigaevo-robotics.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2612.23648v1">SCALPEL</a></td>
+<td>Repairing individual actions</td>
+<td><code>discovery-scalpel.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2611.10510v2">ReSkill</a></td>
+<td>Selective improvement</td>
+<td><code>discovery-reskill.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2611.39595v2">Grounded Recursive Self-Improvement of Robot Agents</a></td>
+<td>Testing the improvement procedure</td>
+<td><code>discovery-grounded.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2612.06775v1">Recursive Self-Improvement in Embodied Agents</a></td>
+<td>Evidence for improvement across experiments</td>
+<td><code>discovery-self-improvement.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2609.31760v1">What Stops Recursive Self-Improvement in Robotics?</a></td>
+<td>Failure patterns over 123 rounds</td>
+<td><code>discovery-skill-rounds.pdf</code></td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2607.00272v2">ASPIRE</a></td>
+<td>Extracting skills from investigations</td>
+<td><code>06-aspire.pdf</code></td>
+</tr>
+</tbody>
+</table>
 </template>
 <template data-page="references/DISCOVERY_RU.md" data-title="" data-section="Literature">
 <h1 id="как-передать-другой-задаче-опыт-который-можно-проверить">Как передать другой задаче опыт, который можно проверить</h1>

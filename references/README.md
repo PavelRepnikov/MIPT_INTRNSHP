@@ -26,4 +26,22 @@ The two additional web resources in the brief are the [ManiSkill documentation](
 
 For [Three Piece Assembly D2](../benchmarks/ASSEMBLY.md), see Mandlekar et al., [MimicGen, Table I.1](https://proceedings.mlr.press/v229/mandlekar23a/mandlekar23a.pdf#page=26). The [pinned code](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/three_piece_assembly.py) specifies the D2 placement ranges and completion predicates. The additional paper is saved locally as `benchmark-mimicgen.pdf`.
 
-For [ToolHang](../PLAN.md#why-toolhang), see Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations for Robot Manipulation](https://arxiv.org/pdf/2108.03298), §3.1 and Appendix E. The [robosuite 1.5.2 implementation](https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py) defines the randomization and completion checks used in the plan. This paper is separate from the eleven assignment references.
+For [ToolHang](../PLAN.md#why-toolhang), see Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations for Robot Manipulation](https://arxiv.org/pdf/2108.03298), `3.1 and Appendix E. The [robosuite 1.5.2 implementation](https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py) defines the randomization and completion checks used in the plan. This paper is separate from the eleven assignment references.
+
+## Papers used to design the matched memory experiment
+
+[Experiment guide](../lessons/README.md) · [Research notes in Russian](DISCOVERY_RU.md) · [Pinned versions and SHA-256 digests](discovery-pdfs.txt)
+
+Run `bash references/download.sh --discovery` to fetch the eight additional papers and verify these nine PDFs with `sha256sum` and `pdfinfo`. ASPIRE is also in the original list. Existing files are checked in place. To verify the local copies without a network request use `bash references/download.sh --check-discovery`. Run `python3 scripts/sync_docs.py` to copy downloaded papers into `docs/references/`. PDFs remain local to the checkout.
+
+| Paper | Focus | Local copy |
+|---|---|---|
+| [Lessons, Not Gradients](https://arxiv.org/abs/2612.27860v1) | Conditional strategies and counterexamples | `discovery-lessons.pdf` |
+| [From My Robot to Yours](https://arxiv.org/abs/2612.17072v2) | Transferring experience between robots | `discovery-opensauce.pdf` |
+| [GigaEvo-Robotics](https://arxiv.org/abs/2612.02290v2) | Paired evaluations and skill reuse | `discovery-gigaevo-robotics.pdf` |
+| [SCALPEL](https://arxiv.org/abs/2612.23648v1) | Repairing individual actions | `discovery-scalpel.pdf` |
+| [ReSkill](https://arxiv.org/abs/2611.10510v2) | Selective improvement | `discovery-reskill.pdf` |
+| [Grounded Recursive Self-Improvement of Robot Agents](https://arxiv.org/abs/2611.39595v2) | Testing the improvement procedure | `discovery-grounded.pdf` |
+| [Recursive Self-Improvement in Embodied Agents](https://arxiv.org/abs/2612.06775v1) | Evidence for improvement across experiments | `discovery-self-improvement.pdf` |
+| [What Stops Recursive Self-Improvement in Robotics?](https://arxiv.org/abs/2609.31760v1) | Failure patterns over 123 rounds | `discovery-skill-rounds.pdf` |
+| [ASPIRE](https://arxiv.org/abs/2607.00272v2) | Extracting skills from investigations | `06-aspire.pdf` |
