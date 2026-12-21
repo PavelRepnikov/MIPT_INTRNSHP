@@ -28,7 +28,7 @@ def offers(slot, rows):
     return [card["source_experiment"] for card in cards.get("reports", {}).values()]
 
 
-def request(slot, rows):
+def request(slot, rows, *, helper_note="", include=""):
     """Use only the current peer menu and the same branch's earlier training comparisons."""
     menu = offers(slot, rows) if slot.test_reuse else []
     suffix = "\n\n" + donors.EXPLANATION if slot.past and slot.peers() else ""
@@ -46,7 +46,12 @@ def request(slot, rows):
             req = execution.request(slot, rows, compact_only=small)
         else:
             req = prompts.request(slot, rows, minimal=small)
-        req["body"]["messages"][-1]["content"] += suffix
+        message = req["body"]["messages"][-1]
+        message["content"] += suffix
+        if helper_note and menu:
+            message["content"] += "\n" + helper_note
+        if include and not req["abridged"]:
+            message["content"] += "\n" + include
         if prompts.bytes_used(req["body"]) <= d.MAX_BYTES:
             return req
     raise ValueError("Transfer test exceeds prompt limit")

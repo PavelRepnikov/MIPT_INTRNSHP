@@ -17,6 +17,7 @@ from experiments import records
 from search import engine, logs
 
 from . import (
+    activation,
     collect,
     contrast,
     donors,
@@ -24,6 +25,7 @@ from . import (
     execution,
     export,
     fields,
+    library,
     prompts,
     registry,
     repeats,
@@ -40,7 +42,8 @@ FEEDBACK_PAIRS = {
     "compare-fields": ("signals", "fields"),
 }
 FEEDBACK_TYPES = (*FEEDBACK_ARMS, "signals", "fields")
-CONTEXTS = ("local", *contrast.ARMS)
+CONTEXTS = ("local", *contrast.ARMS, "library")
+MODES = (*CONTEXTS, "paired", "compare-reuse", "compare-library")
 
 
 @dataclass(frozen=True)
@@ -62,6 +65,8 @@ class Experiment:
             return FEEDBACK_PAIRS[self.feedback]
         if self.mode == "compare-reuse":
             return contrast.ARMS
+        if self.mode == "compare-library":
+            return library.ARMS
         return d.ARMS if self.mode == "paired" else (self.mode,)
 
     @property
@@ -79,11 +84,11 @@ class Experiment:
             and set(self.tasks) <= d.TASKS.keys(),
             "task list",
         )
-        check(self.mode in (*CONTEXTS, "paired", "compare-reuse"), "study type")
+        check(self.mode in MODES, "study type")
         check(self.feedback in (*FEEDBACK_TYPES, *FEEDBACK_PAIRS), "feedback mode")
         check(
             self.feedback not in FEEDBACK_PAIRS or self.mode in CONTEXTS,
-            "compare feedback at fixed context using --mode local, transfer or contrast",
+            "compare feedback at fixed context using --mode local, transfer, contrast or library",
         )
         check(self.archive in ("prefix", donors.LABEL), "archive type")
         if self.archive == donors.LABEL:
@@ -126,7 +131,11 @@ class Trial(d.Slot):
 
     @property
     def test_reuse(self):
-        return self.context == "contrast"
+        return self.context in library.ARMS
+
+    @property
+    def library_study(self):
+        return self.arm != "prefix" and self.experiment.mode in library.MODES
 
     @property
     def show_diagnostics(self):
@@ -163,7 +172,7 @@ class Trial(d.Slot):
         ]
 
     def peers(self):
-        if self.context not in contrast.ARMS:
+        if self.context not in CONTEXTS[1:]:
             return {}
         if self.experiment.archive == donors.LABEL:
             available = {task: [name] for task, name in self.past if task != self.key}
@@ -256,12 +265,18 @@ def describe(config):
         )
     if config.measure_fields:
         sources.append("fields.py")
+    if config.mode in library.MODES:
+        sources.extend(
+            ("_library.py", "library.py", "LIBRARY.md", "activation.py", "movies.py", "readings.py")
+        )
     return {
         "spec": {**asdict(config), "tasks": list(config.tasks)},
         "slots": slots,
         "request_cap": len(slots),
         **({"archive": donors.describe(bank)} if bank else {}),
-        "max_diagnostic_replays": sum(s.measure_diagnostics for _, s in order) * d.VARIANTS,
+        "max_diagnostic_replays": sum(s.measure_diagnostics + s.library_study for _, s in order)
+        * d.VARIANTS,
+        **({"helper_observers_per_replay": 1} if config.mode in library.MODES else {}),
         **({"diagnostic_observers_per_replay": 2} if config.measure_fields else {}),
         "panels": panels(config),
         "max_rollouts": {
@@ -271,16 +286,22 @@ def describe(config):
         },
         "api_settings": {"max_tokens": d.MAX_TOKENS, "max_body_bytes": d.MAX_BYTES},
         "evaluator": logs.code_hash(),
-        "inputs": {p: records.file_hash(d.HERE / p) for p in sources},
+        "inputs": {p: records.file_hash(d.HERE / p) for p in dict.fromkeys(sources)},
     }
 
 
 def proposal(slot, rows, book, manifest, live):
     study_reuse = slot.experiment.mode in ("contrast", "compare-reuse") and slot.arm != "prefix"
-    if slot.experiment.archive == donors.LABEL and slot.context in contrast.ARMS:
+    if (
+        slot.library_study
+        or slot.experiment.archive == donors.LABEL
+        and slot.context in CONTEXTS[1:]
+    ):
         study_reuse = True
     visible = fields.context(slot, rows) if slot.show_fields else rows
-    if study_reuse:
+    if slot.library_study:
+        req = library.request(slot, visible)
+    elif study_reuse:
         req = contrast.request(slot, visible)
     else:
         req = (
@@ -310,7 +331,10 @@ def proposal(slot, rows, book, manifest, live):
     answer = logs.read(path / "response.json")
     check(answer["request"] == logs.digest(req), "development reply")
     gen = answer["generation"]
-    row = evolution.family(slot, gen, [rows[n] for n in slot.history()])
+    if slot.context == "library":
+        row = library.family(slot, gen, rows, req)
+    else:
+        row = evolution.family(slot, gen, [rows[n] for n in slot.history()])
     row.update(shown=req["shown"], leader=req["leader"], response=logs.digest(answer))
     row["usage"] = {k: v for k, v in gen.items() if k != "source"} if gen else None
     programs = evolution.materialize({slot.name: row})
@@ -328,6 +352,8 @@ def proposal(slot, rows, book, manifest, live):
         execution.attach(book, row, live, signals=True)
     elif slot.measure_diagnostics:
         execution.attach(book, row, live)
+    if slot.library_study:
+        activation.attach(slot, rows, book, row, live)
     if live:
         book.timer.checkpoint()
         print(slot.name, prompts.outcomes(row) or row["problem"], flush=True)
@@ -410,7 +436,7 @@ def conduct(root, spec, manifest, workers, *, through="test"):
                             # The archive is a read-only source of other tasks' public
                             # examples. It never joins this run's selection pools.
                             context = rows
-                            if bank and slot.context in contrast.ARMS:
+                            if bank and slot.context in CONTEXTS[1:]:
                                 offered = {
                                     n: bank[n] for names in slot.peers().values() for n in names
                                 }
@@ -449,7 +475,9 @@ def conduct(root, spec, manifest, workers, *, through="test"):
         if stage == through and through != "test":
             return previous
     measured = [r for row in rows.values() for r in row.get("diagnostics", {}).values()]
-    check(len(measured) <= manifest["max_diagnostic_replays"], "diagnostic budget")
+    helpers = [r for row in rows.values() for r in row.get("helper_diagnostics", {}).values()]
+    all_replays = measured + helpers
+    check(len(all_replays) <= manifest["max_diagnostic_replays"], "diagnostic budget")
     return {
         "manifest": logs.digest(manifest),
         "final": previous,
@@ -458,20 +486,31 @@ def conduct(root, spec, manifest, workers, *, through="test"):
         "paired": comparisons,
         **({"reuse": reuse} if reuse else {}),
         "usage": {
-            arm: usage([r for r in rows.values() if r["arm"] == arm])
+            arm: usage(
+                [r for r in rows.values() if r["arm"] == arm],
+                library_study=spec.mode in library.MODES,
+            )
             for arm in ("prefix", *spec.arms)
         },
         "requests": spec.calls,
         **({"archive": manifest["archive"]} if bank else {}),
         "diagnostics": {
-            "replays": len(measured),
-            "matched": sum(r["matched"] for r in measured),
+            "replays": len(all_replays),
+            "matched": sum(r["matched"] for r in all_replays),
+            **(
+                {
+                    "helper_replays": len(helpers),
+                    "helper_matched": sum(r["matched"] for r in helpers),
+                }
+                if spec.mode in library.MODES
+                else {}
+            ),
             **(
                 {"fields_matched": sum(r["fields_status"] == "matched" for r in measured)}
                 if spec.measure_fields
                 else {}
             ),
-            "worker_seconds": sum(r["seconds"] for r in measured),
+            "worker_seconds": sum(r["seconds"] for r in all_replays),
         },
     }
 
@@ -496,15 +535,30 @@ def paired(outcomes, control, intervention):
     }
 
 
-def usage(rows):
+def usage(rows, *, library_study=False):
     received = [r["usage"] for r in rows if r["usage"]]
+    helpers = [r["reuse"]["helpers"] for r in rows if "helpers" in r.get("reuse", {})]
     return {
         "reserved": len(rows),
         "replies": len(received),
         "input_tokens": sum(u["input_tokens"] for u in received),
         "output_tokens": sum(u["output_tokens"] for u in received),
         "training_assignments": sum(len(v["train"]) for _, v in evolution.variants(rows)),
-        "diagnostic_replays": sum(len(r.get("diagnostics", {})) for r in rows),
+        "diagnostic_replays": sum(
+            len(r.get("diagnostics", {})) + len(r.get("helper_diagnostics", {})) for r in rows
+        ),
+        **(
+            {
+                "linked": sum(bool(r.get("link") and r["versions"]) for r in rows),
+                "shared": sum(bool(h["shared"]) for h in helpers),
+                "families_with_entry": sum(
+                    any(v and v["steps"] for v in h["versions"].values()) for h in helpers
+                ),
+                "strict_links": sum(h["strict"] for h in helpers),
+            }
+            if library_study
+            else {}
+        ),
         "verified_landmark_logs": sum(len(r.get("fields", {})) for r in rows),
     }
 
@@ -578,9 +632,9 @@ def main():
         )
         cmd.add_argument(
             "--mode",
-            choices=(*CONTEXTS, "paired", "compare-reuse"),
+            choices=MODES,
             default="paired",
-            help="Use compare-reuse to compare optional transfer with a model-designed paired test.",
+            help="Use compare-reuse for a model-designed paired test, or compare-library for optional inclusion of visible peer functions.",
         )
         cmd.add_argument(
             "--feedback",
