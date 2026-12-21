@@ -196,10 +196,26 @@ def bindings(seal, starts, index, policies):
     )
 
 
+def apart_from_source(req, block):
+    """Keep the text on each side so moving the source block cannot pass unnoticed."""
+    messages = req["body"]["messages"]
+    require([m["role"] for m in messages] == ["system", "user"], "two messages")
+    text = messages[-1]["content"]
+    require(bool(block) and text.count(block) == 1, "one copy of the assigned evidence")
+    return {
+        "body": {
+            **req["body"],
+            "messages": [messages[0], {**messages[-1], "content": text.split(block)}],
+        },
+        "tokens": req["input_estimate"],
+    }
+
+
 def calls(design, files, programs):
     memory = files["memory.json"]
     editors = iter(memory["calls"])
     ledger = design["ledger"]
+    first = {}
     require(len(ledger) == len(set(ledger)) == design["request_cap"] == 60, "reservations")
     require(
         {p.removesuffix("/request.json") for p in files if p.endswith("/request.json")}
@@ -219,6 +235,14 @@ def calls(design, files, programs):
         req, reply = (files[f"{path}/{label}.json"] for label in ("request", "response"))
         require(req["slot"] == slot and digest(req) == reply["request"], "request binding")
         require(0 < req["input_estimate"] <= 24000, "input budget")
+        body = req["body"]
+        require(
+            body["model"] == design["model"]
+            and body["temperature"] == 0.6
+            and body["thinking"] == {"type": "disabled"}
+            and body["max_tokens"] == (3072 if role == "memory" else 6144),
+            "fixed provider settings",
+        )
         gen = reply["generation"]
         if gen:
             totals["replies"] += 1
@@ -247,9 +271,18 @@ def calls(design, files, programs):
             views = memory["repeats"][i - 1]["views"]
             block = views["text"][row["arm"]]
             require(
-                req["memory"] == {"digest": digest(block), "tokens": views["tokens"]}
-                and block in req["body"]["messages"][-1]["content"],
+                req["memory"] == {"digest": digest(block), "tokens": views["tokens"]},
                 "assigned source view",
+            )
+            masked = apart_from_source(req, block)
+            if row["turn"] == 4:
+                first[i, row["task"], row["arm"]] = masked
+    require(len(first) == 12, "first requests in both arms")
+    for i in REPEATS:
+        for task in TASKS:
+            require(
+                first[i, task, "lesson"] == first[i, task, "report"],
+                "identical first continuation outside the evidence block",
             )
     require(not programs and next(editors, None) is None, "complete transcript")
     return totals

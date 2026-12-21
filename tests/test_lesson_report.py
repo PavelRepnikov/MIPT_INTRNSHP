@@ -164,3 +164,26 @@ def test_independent_selection_and_mean_of_paired_searches():
     counts = check.statistics([1.0, 0.0, -1.0])
     assert counts["mean_pp"] == 0 and counts["sd_pp"] == 1
     assert counts["positive"] == counts["tied"] == counts["negative"] == 1
+
+
+def test_first_continuations_allow_only_source_substitution():
+    def masked(text, block, tokens=50):
+        req = {
+            "body": {
+                "messages": [
+                    {"role": "system", "content": "test"},
+                    {"role": "user", "content": text},
+                ]
+            },
+            "input_estimate": tokens,
+        }
+        return check.apart_from_source(req, block)
+
+    baseline = masked("left DATA right", "DATA")
+    assert baseline == masked("left IDEA right", "IDEA")
+    assert baseline != masked("left rightIDEA", "IDEA")
+    assert baseline != masked("left IDEA right", "IDEA", 52)
+    with pytest.raises(ValueError):
+        masked("left IDEA IDEA right", "IDEA")
+    with pytest.raises(ValueError):
+        masked("left right", "IDEA")
