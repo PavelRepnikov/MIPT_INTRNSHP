@@ -254,6 +254,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Can the saved controllers produce the same motions again?](discovery/CLOSED_LOOP.md) · `discovery/CLOSED_LOOP.md`
 - [Какая строка программы управляла рукой](discovery/EXECUTION_RU.md) · `discovery/EXECUTION_RU.md`
 - [Как запустить самостоятельный поиск](discovery/LAB_RU.md) · `discovery/LAB_RU.md`
+- [Can a controller use code from a different task?](discovery/LIBRARY.md) · `discovery/LIBRARY.md`
 - [Checks on what the agent discovered](discovery/OBSERVATIONS.md) · `discovery/OBSERVATIONS.md`
 - [Protocol for the first autonomous controller pilot](discovery/PROTOCOL.md) · `discovery/PROTOCOL.md`
 - [Does the program obtain a target after the first image?](discovery/REMEASURE.md) · `discovery/REMEASURE.md`
@@ -261,6 +262,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Which public estimates are available at reset?](discovery/SENSOR_CHECK.md) · `discovery/SENSOR_CHECK.md`
 - [Как DeepSeek искала программу управления роботом](discovery/START_RU.md) · `discovery/START_RU.md`
 - [Which readings did the model lose?](discovery/TRACE_CHECK.md) · `discovery/TRACE_CHECK.md`
+- [Could the literal comparison miss an adaptation?](discovery/TRANSFER_CHECK.md) · `discovery/TRANSFER_CHECK.md`
 - [Does Seeing Other Tasks Help a Robot Coding Agent?](discovery/discovery.pdf) · `discovery/discovery.pdf`
 - [Paper source](discovery/discovery.tex) · `discovery/discovery.tex`
 - [Как DeepSeek ищет программу для робота](discovery/index.html) · `discovery/index.html`

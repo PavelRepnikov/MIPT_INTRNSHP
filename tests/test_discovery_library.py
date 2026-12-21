@@ -24,6 +24,66 @@ from tests.test_discovery_program import Sensors
 
 
 @pytest.mark.sim
+def test_entry_observer_on_unchanged_pilot_programs(tmp_path, monkeypatch):
+    """All six training wins and a recorded non-winning example from each remaining task."""
+    from discovery import collect, design, evidence, examples, results
+    from evaluator import sandbox, simulator
+
+    root = tmp_path / "restored"
+    evidence.restore(root, through="fork")
+    journal = logs.read(results.DATA / "journal.json")
+    trials = {
+        (r["version"], int(r["index"])): r
+        for r in examples.load()
+        if r["stage"] in ("prefix", "fork")
+    }
+    # Original command count and steps with at least one entry into an eligible definition.
+    cases = {
+        ("kits-prefix-03.0", 2): (57, 57),
+        ("kits-prefix-03.2", 3): (54, 54),
+        ("kits-prefix-05.1", 2): (62, 62),
+        ("kits-local-10.1", 3): (98, 98),
+        ("assembly-transfer-09.0", 3): (791, 727),
+        ("assembly-transfer-09.1", 3): (927, 852),
+        ("peg-prefix-02.0", 0): (100, 100),
+        ("hang-prefix-03.1", 0): (1000, 1000),
+    }
+    assert {k for k, r in trials.items() if r["outcome"] == "success"} == {
+        k for k in cases if trials[k]["task"] in ("kits", "assembly")
+    }
+    for task in design.TASKS:
+        rows = results.all_rows(journal, task)
+        env = simulator.make_env(design.TASKS[task], False)
+        try:
+            monkeypatch.setattr(collect, "_env", env)
+            for case, (n, entered) in cases.items():
+                r = trials[case]
+                if r["task"] != task:
+                    continue
+                path = collect.path_for(root / r["stage"] / task, r["policy"], int(r["seed"]))
+                packet = logs.read(path)
+                assert logs.digest(packet) == r["record"] and int(r["steps"]) == n
+                family, v = r["version"].rsplit(".", 1)
+                text = rows[family]["text"]
+                assert (
+                    sandbox.identifier(program.bind(text, int(v)))
+                    == r["policy"]
+                    == packet["result"]["policy"]
+                )
+                names = sorted(library.definitions(text))
+                item = activation.measure(
+                    root / "frames" / task, task, packet["result"], text, int(v), names
+                )
+                assert item["status"] == "matched"
+                measured = activation.decode(item["events"], n, names)
+                assert measured["steps"] == entered
+                if task == "hang":
+                    assert measured["entries"]["_hook"] == {"first": None, "last": None, "steps": 0}
+        finally:
+            env.close()
+
+
+@pytest.mark.sim
 def test_two_task_library_fork_real_rollout_mocked_provider_and_offline_audit(
     tmp_path, monkeypatch
 ):

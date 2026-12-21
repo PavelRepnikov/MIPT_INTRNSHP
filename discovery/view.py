@@ -133,6 +133,17 @@ def previews():
             validation=16,
             test=96,
         ),
+        "library": lab.Experiment(
+            ("peg", "hang"),
+            seed=855,
+            mode="compare-library",
+            archive="pilot-wins",
+            common=2,
+            rounds=5,
+            train=6,
+            validation=16,
+            test=96,
+        ),
     }
     options = {}
     for label, study in examples.items():
