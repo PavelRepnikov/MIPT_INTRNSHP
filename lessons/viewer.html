@@ -54,6 +54,7 @@
 <div class="controls"><label class="fill">Сравнение<select id="clipPicker"></select></label></div>
 <p class="hint" id="clipIntro"></p>
 <div id="filmPair" class="two"></div>
+<div id="commandMark" class="between"></div>
 <div class="player">
 <button id="play" class="primary" type="button">Пуск</button>
 <button id="prev" title="На один кадр назад" aria-label="На один кадр назад">−1</button>
@@ -62,6 +63,11 @@
 <label>Скорость<select id="speed"><option value=".5">½×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
 </div>
 <p id="playerNote" role="status" class="hint"></p>
+<details><summary>Как читать команды под кадрами</summary>
+<p>Кадр с номером <i>i</i> показывает руку перед командой <i>i</i>. Нумерация с нуля. Нажмите «+1», чтобы увидеть состояние после этой команды. У последнего кадра следующей команды нет.</p>
+<p>В каждой строке показаны сигналы управления от −1 до +1. Три первых управляют перемещением, следующие три поворотом. Последний управляет пальцами. Отрицательный сигнал подаёт команду на закрытие. Фактический зазор виден в миллиметрах выше. Нулевые сигналы руке не гарантируют неподвижности.</p>
+<p>Для двух программ с общим стартом выделены каналы с различием больше 0,00001. Сравнение использует исходные числа до округления для вывода. Доступны <a href="movies/index.json">все значения без округления</a>. После первого отличия каждая версия видит собственные кадры.</p>
+</details>
 <details><summary>Как выбраны записи</summary>
 <p>Показываем первую учебную победу и первый промах той же версии, если он есть. Среди пар с формальной ссылкой на опыт берём первую пару с изменившейся командой и первую с одинаковыми командами. Для теста берём первый пример каждого направления выигрыша. При полном совпадении исходов показываем первый общий успех или промах, если он есть. Порядок задан номером запроса на обучении и номером повтора и сцены на тесте. Для видео берём эпизоды без ошибок исполнения.</p>
 <p>Слева внутри каждого видео обзорная камера оценщика. Два меньших кадра справа доступны роботу. Кадр 0 снят до первого действия. Кадр 1 показывает результат первой команды. Координаты руки и зазор между пальцами даны в миллиметрах. Маркеры подъёма и сборки поставил оценщик после запуска. Каждая запись воспроизведена в симуляторе со сверкой состояний.</p>
@@ -118,7 +124,7 @@
 <div id="account"></div>
 <p>В корне репозитория запустите <code>python3 -I -S lessons/check.py</code>. Нужен только Python. Скрипт проверит привязку программ к ответам, выбор родителей и финальных версий, хеши записей и результат всех шести сравнений. Он читает код DeepSeek как текст.</p>
 <div class="files">
-<div><h3>Материалы</h3><a href="README.md">Руководство</a><a href="lessons.pdf">Отчёт на английском</a><a href="PROTOCOL.md">Протокол до запуска</a><a href="TIES_RU.md">План проверки ничьих</a><a href="REPLAY_RU.md">План воспроизведения</a><a href="../references/DISCOVERY_RU.md">Чем вдохновились</a><a href="../discovery/index.html">Первый пилот</a></div>
+<div><h3>Материалы</h3><a href="README.md">Руководство</a><a href="OBSERVATIONS_RU.md">Разбор попыток</a><a href="lessons.pdf">Отчёт на английском</a><a href="PROTOCOL.md">Протокол до запуска</a><a href="TIES_RU.md">План проверки ничьих</a><a href="REPLAY_RU.md">План воспроизведения</a><a href="../references/DISCOVERY_RU.md">Чем вдохновились</a><a href="../discovery/index.html">Первый пилот</a></div>
 <div><h3>Журнал</h3><a href="results/journal.json">Запросы, ответы и решения</a><a href="receipts/choices.json">12 выборов до теста</a><a href="results/summary.json">Итог в JSON</a><a href="results/calls.csv">Запросы и расходы</a><a href="results/programs.csv">Программы</a><a href="results/learning.csv">Кривые поиска</a><a href="results/trials.csv">Эпизоды</a></div>
 <div><h3>Наблюдения</h3><a href="results/pairs.csv">Шесть пар поисков</a><a href="results/milestones.csv">События симулятора</a><a href="results/transfer.csv">Проверки переноса</a><a href="probe.json">Чтение V</a><a href="diagnostics.json">Ошибки и команда закрытия</a><a href="receipts/alternatives.json">Альтернативы</a><a href="alternatives.json">Сравнение альтернатив</a><a href="movies/index.json">Журнал видеозаписей</a></div>
 </div>

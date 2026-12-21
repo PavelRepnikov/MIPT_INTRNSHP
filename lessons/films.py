@@ -179,6 +179,11 @@ def record(root, case):
 def view(result, case):
     ep = result["episode"]
     check(len(result["hand"]) == case["steps"] + 1, "synchronized public telemetry")
+    check(
+        len(ep["actions"]) == case["steps"]
+        and all(len(a) == 7 and all(-1 <= v <= 1 for v in a) for a in ep["actions"]),
+        "one bounded action per frame except the last",
+    )
     events = ep["milestones"]
     tick = min(case["steps"], max(events.values(), default=case["steps"] // 2))
     if result["success"]:
@@ -191,6 +196,7 @@ def view(result, case):
         "still": tick,
         "milestones": events,
         "hand": result["hand"],
+        "actions": ep["actions"],
     }
 
 

@@ -177,7 +177,39 @@
   const groupName={training:"Первая победа на обучении",switch_same:"Ссылка на Kits без изменения команд",
     switch_changed:"Ссылка на Kits с изменением команд",report_win:"Только сводка выигрывает",
     lesson_win:"Только гипотеза выигрывает",neither:"Обе программы не справляются",both:"Общий успех"};
-  let playing=false, animation=null, feed=[], end=0, clock=null, generation=0;
+  let playing=false, animation=null, feed=[], end=0, clock=null, generation=0, sameStart=false;
+  const actionKeys=["X","Y","Z","Rx","Ry","Rz","Хват"];
+  const differs=(x,y)=>Math.abs(x-y)>1e-5;
+  function signalText(x){
+    if(x===undefined)return "—";
+    if(x && Math.abs(x)<.0005)return x.toExponential(0);
+    return String(+x.toFixed(3)).replace("-","−").replace(".",",");
+  }
+  function inspection(){
+    const box=$("commandMark");
+    box.replaceChildren();
+    const jump=(label,i,id)=> {
+      const b=button(label+" · "+i,()=>{pause();frame(i)},"compact");
+      b.id=id;
+      box.append(b);
+    };
+    const close=feed.map(f=>f.m.actions.findIndex(a=>a[6]<0));
+    if(sameStart){
+      const [a,b]=feed.map(f=>f.m.actions);
+      const first=a.findIndex((x,i)=>i<b.length && x.some((v,j)=>differs(v,b[i][j])));
+      if(first>=0)jump("Первое отличие команд",first,"firstDifference");
+      else box.append(small(a.length===b.length?
+        "Команды совпали на всех шагах с точностью 0,00001.":
+        "Команды совпадали до конца более короткой записи с точностью 0,00001."));
+    }
+    if(close.length===2 && close[0]===close[1] && close[0]>=0){
+      jump("Первое закрытие в обеих версиях",close[0],"firstClose");
+    }else{
+      close.forEach((i,j)=>{
+        if(i>=0)jump("Первое закрытие · "+feed[j].what,i,"firstClose"+j);
+      });
+    }
+  }
   function pause(){
     playing=false;
     cancelAnimationFrame(animation);
@@ -188,11 +220,18 @@
     const tick=clamp(t,end);
     $("seek").value=String(tick);
     $("current").textContent=`${tick} / ${end}`;
-    for(const f of feed){
+    for(const [j,f] of feed.entries()){
       const i=Math.min(tick,f.m.steps);
       if(change && f.video.readyState>=1)f.video.currentTime=(i+.05)/f.m.hz;
       const [x,y,z,g]=f.m.hand[i];
       f.readout.textContent=`${i} · Рука (${x}, ${y}, ${z}) · Зазор ${g} мм${tick>i?" · конец":""}`;
+      const act=f.m.actions[tick], other=sameStart?feed[1-j].m.actions[tick]:null;
+      f.caption.textContent=act?"Команда "+tick+" · сдвиг, поворот, пальцы":"Конец записи";
+      f.values.forEach((v,k)=>{
+        v.textContent=signalText(act?.[k]);
+        v.title=act?String(act[k]):"";
+        v.classList.toggle("diff",Boolean(act && other && differs(act[k],other[k])));
+      });
       for(const b of f.events.children)b.classList.toggle("past",i>=+b.value);
     }
     $("play").textContent=playing?"Пауза":tick===end?"Сначала":"Пуск";
@@ -251,8 +290,11 @@
       div("between",codeLink(c.repeat,c.version,c.arm),
         span("","",aTag("MP4",base+".mp4")," · ",aTag("Кадр",base+".png"))),
       small(`${stages[c.stage]} · Повтор ${c.repeat} · seed ${c.seed} · ${c.steps} действий`),events);
-    const node=div("film",heading(label),video,readout,meta);
-    return {node,video,readout,events,m};
+    const caption=span("");
+    const values=actionKeys.map(()=>el("b",""));
+    const numbers=div("values",...actionKeys.map((name,i)=>div("signal",name,values[i])));
+    const node=div("film",heading(label),video,readout,div("cmd",caption,numbers),meta);
+    return {node,video,readout,caption,values,events,m,what};
   }
   function showMovie(at=0){
     pause();generation++;
@@ -269,6 +311,8 @@
         `Общий тестовый старт № ${a.index}. Показаны две программы, выбранные до теста.`;
     $("clipIntro").textContent=msg;
     feed=group.clips.map(c=>film(c,group));
+    sameStart=feed.length===2&&group.clips[0].seed===group.clips[1].seed;
+    inspection();
     $("filmPair").replaceChildren(...feed.map(f=>f.node));
     clock=feed.reduce((a,b)=>a.m.steps>=b.m.steps?a:b);
     end=clock.m.steps;

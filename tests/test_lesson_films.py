@@ -1,5 +1,7 @@
 """Verify example sampling separately from the simulator and clocks."""
 
+import pytest
+
 from lessons import films
 
 
@@ -56,3 +58,23 @@ def test_identical_test_selection_only_needs_one_recording():
     groups = films.choose(cases, [], [])
     assert groups[0]["kind"] == "neither"
     assert len(films.clips(groups)) == 1
+
+
+def test_film_action_indices_are_before_the_state_transition():
+    case = row(1, "peg-report-04", steps=2)
+    result = {
+        "episode": {
+            "milestones": {"lifted": 2},
+            "actions": [[0] * 6 + [1], [0.2] + [0] * 5 + [-1]],
+        },
+        "hand": [[20, 12, 4, 80], [25, 12, 4, 80], [32, 12, 5, 65]],
+        "success": False,
+        "simulator": {"control_hz": 20},
+    }
+    film = films.view(result, case)
+    assert len(film["actions"]) + 1 == len(film["hand"])
+    assert film["hand"][1][-1] == 80 and film["actions"][1][-1] == -1
+    assert film["still"] == 2 and film["hand"][2][-1] == 65
+    result["episode"]["actions"].append([0] * 7)
+    with pytest.raises(ValueError, match="one bounded action"):
+        films.view(result, case)
