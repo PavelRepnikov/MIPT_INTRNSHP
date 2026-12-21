@@ -1,5 +1,7 @@
 # Assignment bibliography
 
+For the autonomous DeepSeek pilot, see the [review of recent work and proposed experiment on cross-task learning (in Russian)](DISCOVERY_RU.md).
+
 See the [literature review](REVIEW.md) for a comparison of the 11 papers, related studies and the resulting [research hypothesis](../PLAN.md).
 
 Run `bash references/download.sh` from the project root with network access, curl and Poppler's pdfinfo. The script skips readable PDFs and reports failed downloads. Numbering follows page 2. PDFs are ignored by Git.

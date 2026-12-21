@@ -41,6 +41,7 @@
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
 <p><strong><a href="discovery/index.html">Open the new discovery pilot</a></strong> · <a href="#START_HERE.md">Три примера</a> · <a href="#discovery/START_RU.md">Объяснение на русском</a> · <a href="discovery/discovery.pdf">Research paper</a> · <a href="#discovery/REPRODUCTION.md">Verify the pilot</a></p>
+<p><a href="#references/DISCOVERY_RU.md">Что взять из новых статей и как проверить перенос опыта между задачами</a></p>
 <p>DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved <strong>20 of 512 new starts</strong>. With only local experience they solved <strong>4</strong>. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.</p>
 <p>Follow the <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=0&amp;i=3&amp;panel=train&amp;scene=3&amp;frame=791#replay">first assembly</a>, inspect <a href="discovery/index.html?task=kits&amp;arm=local&amp;turn=10&amp;v=1&amp;panel=retry&amp;scene=53&amp;frame=30#replay">a recovery attempt</a> or trace the <a href="#CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm">full loop in code</a>. For a short example from the original warm-ups, <a href="stackcube.html">step through two StackCube attempts</a>.</p>
 <p>The <a href="#joint/grip/README.md">engineering reference for peg insertion</a> completed <strong>1,982 of 2,048</strong> fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. <a href="#CODE_TOUR.md#8-choose-where-to-grip">Walk through a gain</a>, <a href="joint/grip/index.html?mode=double&amp;layout=188#caseDetail">inspect a loss</a>, <a href="joint/grip/index.html#fields">check the four pickup settings</a> or <a href="#joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts">run the selected controller</a>.</p>
@@ -434,6 +435,7 @@ python3 scripts/sync_docs.py --check
 <h2 id="literature">Literature</h2>
 <ul>
 <li><a href="#references/README.md">Assignment bibliography</a> · <code>references/README.md</code></li>
+<li><a href="#references/DISCOVERY_RU.md">Как передать другой задаче опыт, который можно проверить</a> · <code>references/DISCOVERY_RU.md</code></li>
 <li><a href="#references/REVIEW.md">Which part of a robot program should evolution repair?</a> · <code>references/REVIEW.md</code></li>
 </ul>
 </template>
@@ -22031,6 +22033,7 @@ uv run --locked --offline python -m pytest -q -o addopts= tests/test_cross_motio
 </template>
 <template data-page="references/README.md" data-title="" data-section="Literature">
 <h1 id="assignment-bibliography">Assignment bibliography</h1>
+<p>For the autonomous DeepSeek pilot, see the <a href="#references/DISCOVERY_RU.md">review of recent work and proposed experiment on cross-task learning (in Russian)</a>.</p>
 <p>See the <a href="#references/REVIEW.md">literature review</a> for a comparison of the 11 papers, related studies and the resulting <a href="#PLAN.md">research hypothesis</a>.</p>
 <p>Run <code>bash references/download.sh</code> from the project root with network access, curl and Poppler's pdfinfo. The script skips readable PDFs and reports failed downloads. Numbering follows page 2. PDFs are ignored by Git.</p>
 <table>
@@ -22103,6 +22106,188 @@ uv run --locked --offline python -m pytest -q -o addopts= tests/test_cross_motio
 <h2 id="additional-benchmark-sources">Additional benchmark sources</h2>
 <p>For <a href="#benchmarks/ASSEMBLY.md">Three Piece Assembly D2</a>, see Mandlekar et al., <a href="https://proceedings.mlr.press/v229/mandlekar23a/mandlekar23a.pdf#page=26">MimicGen, Table I.1</a>. The <a href="https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/three_piece_assembly.py">pinned code</a> specifies the D2 placement ranges and completion predicates. The additional paper is saved locally as <code>benchmark-mimicgen.pdf</code>.</p>
 <p>For <a href="#PLAN.md#why-toolhang">ToolHang</a>, see Mandlekar et al., <a href="https://arxiv.org/pdf/2108.03298">What Matters in Learning from Offline Human Demonstrations for Robot Manipulation</a>, §3.1 and Appendix E. The <a href="https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py">robosuite 1.5.2 implementation</a> defines the randomization and completion checks used in the plan. This paper is separate from the eleven assignment references.</p>
+</template>
+<template data-page="references/DISCOVERY_RU.md" data-title="" data-section="Literature">
+<h1 id="как-передать-другой-задаче-опыт-который-можно-проверить">Как передать другой задаче опыт, который можно проверить</h1>
+<p>21 декабря 2026 года · Предложение для следующего опыта · <a href="#discovery/START_RU.md">Результаты пилота</a> · <a href="#discovery/LAB_RU.md">Что уже умеет лаборатория</a></p>
+<p><strong>Мой первый выбор — передавать DeepSeek описание эксперимента вместе с примером, который ставит вывод под сомнение.</strong> Модель сама решает, применима ли идея на другой задаче, как её реализовать и каким наблюдением проверить. Симулятор сравнивает два варианта с одинакового старта. Цель остаётся прежней — больше полностью решённых задач на новых сценах при одинаковых затратах.</p>
+<p>Это исследовательское предложение. Пилот завершён, его <a href="#discovery/PROTOCOL.md">протокол</a> и оценки зафиксированы. <a href="#joint/grip/README.md">Инженерный ориентир 96,8%</a> относится к другой серии на штифте. Программы, траектории и подсказки из неё остаются за пределами поиска.</p>
+<h2 id="что-видно-в-наших-данных">Что видно в наших данных</h2>
+<p><strong>Варианты могут выигрывать на разных сценах.</strong> В <a href="discovery/index.html?task=kits&amp;turn=3&amp;v=0&amp;i=2#source">третьей программе для Kits</a> DeepSeek предсказала, что без выравнивания по углу деталь не сядет в выемку. В <a href="discovery/results/trials.csv">учебных испытаниях</a> получилась следующая картина. Нумерация сцен в таблице начинается с нуля, как в CSV.</p>
+<table>
+<thead>
+<tr>
+<th>Вариант <code>kits-prefix-03</code></th>
+<th>Сцена 2</th>
+<th>Сцена 3</th>
+<th>Остальные четыре</th>
+<th>Всего</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="discovery/index.html?task=kits&amp;turn=3&amp;v=0&amp;i=2#loop">V=0, с выравниванием</a></td>
+<td>Успех</td>
+<td>Неудача</td>
+<td>Все неудачны</td>
+<td>1/6</td>
+</tr>
+<tr>
+<td><a href="discovery/index.html?task=kits&amp;turn=3&amp;v=2&amp;i=3#loop">V=2, без выравнивания</a></td>
+<td>Неудача</td>
+<td>Успех</td>
+<td>Все неудачны</td>
+<td>1/6</td>
+</tr>
+</tbody>
+</table>
+<p>Этот контрпример опровергает прогноз о неизбежной неудаче V=2. Двух случаев мало для выбора правила поворота. Код меняет и команды, и момент перехода к следующему движению. Полезный следующий опыт мог бы разделить эти объяснения. Такую проверку должна придумать модель. Таблица иллюстрирует принцип и не входит в будущий запрос.</p>
+<p><strong>При нулевом счёте часто побеждала более свежая программа.</strong> Для каждого из 40 запросов после разделения веток можно восстановить доступные на тот момент варианты. При равном числе побед и ошибок <a href="../discovery/evolution.py">отбор</a> предпочитает более позднюю программу, затем меньший номер варианта.</p>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th align="right">Запросы</th>
+<th align="right">Лидер с 0/6 без ошибок исполнения</th>
+<th align="right">Из них есть более ранняя программа с тем же счётом и другими командами</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PegInsertionSide</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>Procedural Kits</td>
+<td align="right">10</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Three Piece Assembly D2</td>
+<td align="right">10</td>
+<td align="right">9</td>
+<td align="right">7</td>
+</tr>
+<tr>
+<td>ToolHang</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td><strong>Всего</strong></td>
+<td align="right"><strong>40</strong></td>
+<td align="right"><strong>29</strong></td>
+<td align="right"><strong>27</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Например, перед десятым локальным запросом на штифте <code>peg-local-09.0</code> стала лидером. На шести учебных сценах она ни разу не подняла штифт. Предыдущий лидер <code>peg-local-07.0</code> поднял его пять раз. Обе программы получили ноль за вставку. Событие подъёма взято из <a href="discovery/results/progress.csv">закрытой диагностики оценщика</a>. Модель его не получала.</p>
+<p>Это дополнительный разбор после пилота. Один лидер может встречаться несколько раз. Различие записанных команд любой величины хотя бы на одном старте считается различием. Частота ничьих показывает, как часто правило выбора могло иметь значение. Влияние нового правила на полные успехи предстоит измерить.</p>
+<p><strong>Доступ к чужому опыту ещё не доказывает перенос.</strong> На тесте ветка с архивом решила <a href="discovery/results/effects.csv">20 из 512 сцен против 4 из 512</a>. Шесть побед в Kits дала программа из общей истории до разделения. Остальные 14 получены на сборке. На задачу приходилась одна пара веток. Ветка с архивом суммарно получила на 88 804 входных токена больше. Среди подробных записей, которые переходили между задачами, был <a href="#discovery/README.md">один успешный учебный эпизод</a>, показанный шесть раз. <a href="#discovery/TRANSFER_CHECK.md">Сравнение кода</a> допускает перенос идеи с переписанной реализацией.</p>
+<h2 id="какие-механизмы-взять-из-статей">Какие механизмы взять из статей</h2>
+<p>Это разные системы и условия. Их проценты нельзя напрямую переносить на наши четыре задачи.</p>
+<table>
+<thead>
+<tr>
+<th>Работа</th>
+<th>Что сделали авторы</th>
+<th>Что стоит проверить у нас</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://arxiv.org/html/2612.27860v1">Lessons, Not Gradients, 17 декабря, §§3.2–3.3, 5</a></td>
+<td>После попыток формулируют правила с условиями применимости. Контрпример позволяет сузить правило. Опыт накапливался за несколько проходов по тем же задачам.</td>
+<td>Пусть DeepSeek сохраняет прогноз, основание, контрпример при наличии и способ проверки. Задачи для накопления и проверки опыта разделить заранее.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2612.23648v1">SCALPEL, 15 декабря, §3</a> и <a href="https://arxiv.org/html/2611.10510v2">ReSkill, §§2.2–2.4</a></td>
+<td>Выявляют первую нарушенную предпосылку, проверяют, может ли продолжать следующее действие, и возвращаются к ранее успешным случаям. ReSkill отдельно учитывает отсутствие наблюдения.</td>
+<td>Дать модели описать, что она ожидает до и после своего действия. Различать «подтверждено», «опровергнуто» и «не удалось измерить». Повторять полные эпизоды, включая ранее успешные.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2612.17072v2">OpenSauce, §§3.2–3.4, 4.2</a> и <a href="https://arxiv.org/html/2607.00272v2">ASPIRE, §2</a></td>
+<td>OpenSauce отделяет знание о задаче от интерфейса робота. В основном изучается смена платформы. ASPIRE извлекает рекомендации из проверенных исправлений и журналов исполнения.</td>
+<td>Хранить переносимую идею отдельно от конкретных чисел, осей робота и кода. Проверить перенос между разными целями манипуляции.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2612.02290v2">GigaEvo-Robotics, §§3.4–3.6 и рис. 7</a></td>
+<td>Поддерживают два архива, сравнивают выигрыши и потери на одинаковых сценах, извлекают навыки из частичных успехов. Использование кода само по себе не устанавливает вклад в итог.</td>
+<td>Хранить сильнейший результат и несколько физически разных альтернатив. В отдельном опыте проверить, как это меняет выбор родителя при ничьей.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Почему оставить модели свободу переписывать алгоритм.</strong> В <a href="https://arxiv.org/html/2612.23648v1">таблице 3 SCALPEL</a> на десяти задачах RoboDojo ограничение правки одним действием при прежней полной проверке снизило результат с 45,7% до 33,7%. Весь метод с локальными проверками дал 47,9%. В нашем <a href="#guard/README.md">раннем опыте на штифте</a> ограничение места правки устранило 701 ошибку исполнения и сохранило 843 вставки. Ни одна из этих ошибок не превратилась в успешную вставку. Модель должна иметь возможность как исправить отдельное действие, так и пересмотреть предыдущее решение.</p>
+<p><strong>Почему проверять физический эффект.</strong> В <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=0&amp;i=3&amp;panel=train&amp;scene=3&amp;frame=89#replay">успешной учебной сборке</a> программа семь раз запросила новое положение детали. Все семь вызовов вернули <code>None</code>. Записать «повторное измерение помогло сборке» по факту успеха было бы ошибкой. В <a href="https://arxiv.org/abs/2609.31760">исследовании 123 раундов улучшения</a> полезные локальные исправления тоже не обеспечили решения целевой задачи.</p>
+<p>Возможный научный вклад — проверить, помогает ли <strong>перенос проверяемого прогноза о физическом действии</strong> больше, чем доступ к записям того же опыта. Библиотека навыков, парные запуски и локальная правка уже описаны в литературе. Новизну их конкретной комбинации ещё предстоит обосновать.</p>
+<h2 id="как-это-могло-бы-работать">Как это могло бы работать</h2>
+<ol>
+<li><strong>На исходной задаче</strong> DeepSeek получает пары собственных программ и учебные наблюдения. Она указывает, что изменилось, в каких условиях ожидает эффект, что его опровергнет и какие исходные попытки это обосновывают. Если изменений несколько, фиксируется неопределённость. От гипотезы можно отказаться.</li>
+<li><strong>Независимая проверка записи</strong> сверяет ссылки на попытки, исходы и доступные измерения. Модель может предложить объяснение. Система хранит его отдельно от наблюдений. Нельзя превратить предположение в установленную причину простым повторением.</li>
+<li><strong>На целевой задаче</strong> DeepSeek определяет применимость идеи и выбирает действие, этап, параметр или измерение для проверки. При согласии предлагает общий код с двумя вариантами. V=0 выполняет собственное решение, V=1 включает одну предложенную правку. V=2 оставляет место для альтернативы самой модели. Если несколько изменений неразделимы, вывод относится ко всему набору.</li>
+<li><strong>Симулятор</strong> запускает версии с одного начального состояния в отдельных эпизодах. После первого различия в командах каждая программа получает собственные новые кадры. Проверяем, выполнялся ли изменённый участок, изменилась ли команда, совпал ли прогноз с наблюдениями и какие сцены удалось решить или потерять.</li>
+<li><strong>Следующая итерация</strong> получает и удачные, и неудачные проверки. Она может сузить условие, отказаться от идеи, придумать новый способ измерения или переписать алгоритм. Полный успех всегда определяет среда.</li>
+</ol>
+<p>Уже есть <a href="#discovery/LAB_RU.md">парные варианты и режим <code>compare-reuse</code></a>, <a href="#discovery/EXECUTION_RU.md">проверка исполнения</a> и <a href="#discovery/LIBRARY.md">подключение функций</a>. Для предложенного сравнения нужно добавить создание и проверку записей из пар попыток, контроль источников, равные лимиты контекста и проверку фактической разницы вариантов. Заявления модели о единственной правке недостаточно.</p>
+<h2 id="один-проверяемый-опыт">Один проверяемый опыт</h2>
+<p><strong>Вопрос.</strong> При том же бюджете поможет ли проверяемая формулировка чужого опыта решить больше новых сцен, чем обычная сводка тех же попыток?</p>
+<ul>
+<li><strong>Источник</strong> — только учебные попытки общей и локальной веток Kits из закрытого пилота. Эти программы создавались без доступа к другим задачам. Исключить все сведения отбора и теста, результаты инженерной серии и разборы людей. Перед началом зафиксировать разрешённые записи и процедуру их выбора. Пара из примера выше не получает приоритета.</li>
+<li><strong>Цели</strong> — PegInsertionSide и Three Piece Assembly D2. В пилоте на первой задаче полных побед не было, на второй они встречались. Это проверка двух направлений переноса из одного источника. Названия задач уже известны исследователю. Сцены следующего опыта должны быть новыми.</li>
+<li><strong>Ветка A</strong> видит сводку отобранных попыток Kits с исходами и измерениями. <strong>Ветка B</strong> видит сводку тех же попыток с условием, прогнозом, контрпримером при наличии и предложением проверки. У обеих одинаковая возможность ставить парные опыты. Сопоставить длину блока источника, зафиксировать общий лимит токенов, запросов, версий, эпизодов и действий. Публиковать фактические расходы.</li>
+<li><strong>Оставить одинаковыми</strong> версию DeepSeek, общую историю внутри пары, отбор родителей, доступные датчики, формат собственной диагностики, режим изоляции и правила остановки. Перемешивать порядок вызовов веток. После разделения каждая видит только своё продолжение.</li>
+<li><strong>Основная метрика</strong> — разница долей полных успехов на общих новых тестовых сценах после независимого отбора на валидации. Сначала считать разницу внутри пары, затем усреднить по повторам и задачам с одинаковым весом. Отдельно показать все поиски, включая неудачные, стоимость и кривые лучшего результата по числу запросов и шагов симуляции. Тест открывать один раз после фиксации решений.</li>
+<li><strong>Проверка механизма</strong> — отдельно посчитать, сколько раз запись была показана, выбрана, привела к отличию команд и дала выигрыш или потерю в паре. V=0 тоже написан после чтения записи. Парное сравнение вариантов измеряет эффект конкретного переключателя внутри программы. Влияние формата памяти оценивает разница веток. Для эффекта самого доступа к чужому опыту понадобится дополнительная ветка только с собственной историей.</li>
+</ul>
+<p><strong>Пример бюджета следующего пилота</strong> при новом лимите в 60 запросов. Три независимых повтора, в каждом два запроса на извлечение и разбор опыта из фиксированных данных Kits. На каждую из двух целей три общие генерации и по три генерации в каждой ветке. Итого <code>3 × (2 + 2 × (3 + 3 + 3)) = 60</code>. Ошибочные ответы тоже расходуют лимит. При отсутствии подходящей гипотезы фиксируется отказ. Это оценка затрат, запуск не проводился. Первый пилот уже израсходовал свои 60 запросов.</p>
+<p><strong>Как трактовать результат.</strong> Если гипотезы меняют действия, но итоговый успех остаётся прежним, подтверждён только факт изменения поведения. Если преимущество появляется в одной задаче, область вывода ограничить этой задачей. Если модель ни разу не воспользовалась записью, проверить понятность и уместность записи до масштабирования опыта.</p>
+<p>Три повтора позволят оценить работоспособность механизма. Точность оценки на сотнях сцен одного контроллера не заменяет независимых повторов самого поиска. Подход к проверке унаследованной процедуры обсуждают <a href="https://arxiv.org/html/2611.39595v2">Yang и Xu</a> и <a href="https://arxiv.org/html/2612.06775">обзор по самоулучшению роботов, §VII</a>.</p>
+<h2 id="следующее-отдельное-сравнение">Следующее отдельное сравнение</h2>
+<p>Если при нуле успехов решения продолжают вытеснять друг друга, сравнить текущий выбор родителя по давности с выбором из небольшого архива разных действий при одинаковом объёме подсказок. Группировать по измеряемому поведению руки, раскрытию пальцев и доступным оценкам относительного движения объекта по RGB-D. Отсутствие оценки отмечать отдельно. Разные траектории сами по себе не получают баллов за успех.</p>
+<p>DeepSeek определяет алгоритм захвата, этапы, условия повторного измерения, восстановление и оптимизируемые параметры. Инфраструктура отвечает за измерения, бюджеты и проверки. Закрытые события подъёма, реальные позы в симуляторе и содержимое теста остаются у оценщика.</p>
+<h2 id="как-воспроизвести-подсчёт-ничьих">Как воспроизвести подсчёт ничьих</h2>
+<p>В корне репозитория в установленном окружении проекта выполните код ниже. Он использует только <a href="discovery/results/journal.json">журнал</a> и <a href="discovery/results/trials.csv">подписи последовательностей команд</a> для учебных сцен. Вывод содержит название задачи и два последних столбца таблицы. Проверка сверяет выбранных лидеров с журналом. Симулятор и ключ модели не нужны.</p>
+<pre><code class="language-python">from collections import Counter
+import csv
+import json
+from pathlib import Path
+from discovery import design, evolution
+
+base = Path(&quot;discovery/results&quot;)
+data = json.loads((base / &quot;journal.json&quot;).read_text())[&quot;decisions&quot;]
+motion = {}
+with (base / &quot;trials.csv&quot;).open() as stream:
+    for t in csv.DictReader(stream):
+        if t[&quot;stage&quot;] in (&quot;prefix&quot;, &quot;fork&quot;):
+            motion[t[&quot;version&quot;], int(t[&quot;index&quot;])] = t[&quot;motion_sha256&quot;]
+
+def sequence(v):
+    return tuple(motion[v[&quot;name&quot;], i] for i in range(6))
+
+counts = Counter()
+for slot in design.schedule():
+    if slot.arm == &quot;prefix&quot;:
+        continue
+    k = slot.key
+    records = {**data[&quot;prefix&quot;][k][&quot;rows&quot;], **data[&quot;fork&quot;][k][&quot;rows&quot;]}
+    history = [records[key] for key in slot.history()]
+    parent, best = evolution.leader(history)
+    assert best[&quot;name&quot;] == records[slot.name][&quot;leader&quot;]
+    if evolution.rank(parent, best)[:2] != (0, 0):
+        continue
+    counts[k, &quot;zero&quot;] += 1
+    if any(row[&quot;turn&quot;] &lt; parent[&quot;turn&quot;]
+           and evolution.rank(row, v)[:2] == (0, 0)
+           and sequence(v) != sequence(best)
+           for row, v in evolution.variants(history)):
+        counts[k, &quot;tie&quot;] += 1
+for k in design.TASKS:
+    print(k, counts[k, &quot;zero&quot;], counts[k, &quot;tie&quot;])
+</code></pre>
 </template>
 <template data-page="references/REVIEW.md" data-title="" data-section="Literature">
 <h1 id="which-part-of-a-robot-program-should-evolution-repair">Which part of a robot program should evolution repair?</h1>

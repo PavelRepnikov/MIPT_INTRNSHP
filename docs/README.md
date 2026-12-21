@@ -4,6 +4,8 @@
 
 **[Open the new discovery pilot](discovery/index.html)** · [Три примера](START_HERE.md) · [Объяснение на русском](discovery/START_RU.md) · [Research paper](discovery/discovery.pdf) · [Verify the pilot](discovery/REPRODUCTION.md)
 
+[Что взять из новых статей и как проверить перенос опыта между задачами](references/DISCOVERY_RU.md)
+
 DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved **20 of 512 new starts**. With only local experience they solved **4**. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.
 
 Follow the [first assembly](discovery/index.html?task=assembly&arm=transfer&turn=9&v=0&i=3&panel=train&scene=3&frame=791#replay), inspect [a recovery attempt](discovery/index.html?task=kits&arm=local&turn=10&v=1&panel=retry&scene=53&frame=30#replay) or trace the [full loop in code](CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm). For a short example from the original warm-ups, [step through two StackCube attempts](stackcube.html).

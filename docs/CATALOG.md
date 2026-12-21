@@ -275,4 +275,5 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 ## Literature
 
 - [Assignment bibliography](references/README.md) · `references/README.md`
+- [Как передать другой задаче опыт, который можно проверить](references/DISCOVERY_RU.md) · `references/DISCOVERY_RU.md`
 - [Which part of a robot program should evolution repair?](references/REVIEW.md) · `references/REVIEW.md`
