@@ -1,0 +1,61 @@
+task,arm,turn,id,leader,versions,issue,syntax,uses_probe,donor_ids_in_claim,training,wins,faults,best,gains,losses,retained,alternative_pairs,different_commands_or_length,abridged,input_tokens,output_tokens,model_seconds
+peg,prefix,1,peg-prefix-01,,0,line 8: use only functions or named assignments at module level,rejected,False,,,0,0,0,0,0,0,0,0,False,1350,3294,8.70799
+peg,prefix,2,peg-prefix-02,,3,,founder,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,5,False,1350,2436,14.461553
+peg,prefix,3,peg-prefix-03,peg-prefix-02.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,5912,2183,5.687154
+peg,prefix,4,peg-prefix-04,peg-prefix-03.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,6742,2158,4.731342
+peg,prefix,5,peg-prefix-05,peg-prefix-04.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,6899,2462,6.089928
+kits,prefix,1,kits-prefix-01,,3,,founder,True,,MMMMME MMMMME MMMMME,0,3,0,0,0,0,12,11,False,1348,2262,6.410505
+kits,prefix,2,kits-prefix-02,,3,,founder,True,,EEEEEE EEEEEE EEEEEE,0,18,0,0,0,0,12,12,False,1348,2241,6.345927
+kits,prefix,3,kits-prefix-03,kits-prefix-01.0,3,,other syntax,True,,MMSMMM MMMMMM MMMSMM,2,0,1,2,0,0,12,12,False,8388,2025,5.78877
+kits,prefix,4,kits-prefix-04,kits-prefix-03.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,11,False,6274,2664,15.592295
+kits,prefix,5,kits-prefix-05,kits-prefix-03.0,3,,other syntax,True,,MMMMMM MMSMMM MMMMMM,1,0,1,0,2,1,12,11,False,10499,2892,16.947494
+assembly,prefix,1,assembly-prefix-01,,0,line 8: use only functions or named assignments at module level,rejected,False,,,0,0,0,0,0,0,0,0,False,1396,3681,9.559443
+assembly,prefix,2,assembly-prefix-02,,0,line 8: use only functions or named assignments at module level,rejected,False,,,0,0,0,0,0,0,0,0,False,1396,3231,8.476352
+assembly,prefix,3,assembly-prefix-03,,0,line 8: use only functions or named assignments at module level,rejected,False,,,0,0,0,0,0,0,0,0,False,5440,2982,6.645402
+assembly,prefix,4,assembly-prefix-04,,0,line 8: use only functions or named assignments at module level,rejected,False,,,0,0,0,0,0,0,0,0,False,5316,3333,14.675482
+assembly,prefix,5,assembly-prefix-05,,3,,no valid predecessor,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,9,False,5852,3305,14.330266
+hang,prefix,1,hang-prefix-01,,0,line 8: use only functions or named assignments at module level,rejected,False,,,0,0,0,0,0,0,0,0,False,1348,3094,7.898236
+hang,prefix,2,hang-prefix-02,,0,line 8: use only functions or named assignments at module level,rejected,False,,,0,0,0,0,0,0,0,0,False,1348,3673,9.31052
+hang,prefix,3,hang-prefix-03,,3,,no valid predecessor,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,5800,3394,7.565523
+hang,prefix,4,hang-prefix-04,hang-prefix-03.1,3,,other syntax,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,6438,3746,8.381256
+hang,prefix,5,hang-prefix-05,hang-prefix-04.1,3,,other syntax,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,6982,3623,18.13442
+peg,local,6,peg-local-06,peg-prefix-05.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,7436,2397,5.715411
+peg,transfer,6,peg-transfer-06,peg-prefix-05.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,12416,2438,14.562768
+peg,transfer,7,peg-transfer-07,peg-transfer-06.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,12857,2399,5.906896
+peg,local,7,peg-local-07,peg-local-06.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,7570,2347,7.893864
+peg,local,8,peg-local-08,peg-local-07.0,0,Equivalent Python syntax to peg-local-07,rejected,True,,,0,0,0,0,0,0,0,0,False,7723,2347,10.086522
+peg,transfer,8,peg-transfer-08,peg-transfer-07.0,0,Equivalent Python syntax to peg-transfer-07,rejected,True,,,0,0,0,0,0,0,0,0,False,13238,2399,5.268948
+peg,transfer,9,peg-transfer-09,peg-transfer-07.0,0,Equivalent Python syntax to peg-transfer-07,rejected,True,,,0,0,0,0,0,0,0,0,False,14404,2400,11.775577
+peg,local,9,peg-local-09,peg-local-07.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,9319,2406,5.927494
+peg,local,10,peg-local-10,peg-local-09.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,8127,2515,5.849341
+peg,transfer,10,peg-transfer-10,peg-transfer-07.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,10,False,14896,2573,6.613289
+kits,transfer,6,kits-transfer-06,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,6,False,12239,3095,7.035372
+kits,local,6,kits-local-06,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,12,False,7667,3039,16.457667
+kits,local,7,kits-local-07,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,8,False,13147,2976,17.04059
+kits,transfer,7,kits-transfer-07,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,12,False,17601,3113,7.684009
+kits,transfer,8,kits-transfer-08,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,12,False,18405,3134,14.286929
+kits,local,8,kits-local-08,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,12,False,13381,3396,17.525949
+kits,local,9,kits-local-09,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,8,False,13019,2945,17.093106
+kits,transfer,9,kits-transfer-09,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,8,False,17658,3224,7.865553
+kits,transfer,10,kits-transfer-10,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,8,False,19520,3192,7.514162
+kits,local,10,kits-local-10,kits-prefix-05.1,3,,other syntax,True,,MMMMMM MMMSMM MMMMMM,1,0,1,1,3,0,12,12,False,13750,3085,7.006856
+assembly,local,6,assembly-local-06,assembly-prefix-05.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,7070,3486,18.450826
+assembly,transfer,6,assembly-transfer-06,assembly-prefix-05.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,11642,3515,7.683603
+assembly,transfer,7,assembly-transfer-07,assembly-transfer-06.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,13801,3332,7.466094
+assembly,local,7,assembly-local-07,assembly-local-06.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,8758,3619,8.36499
+assembly,local,8,assembly-local-08,assembly-local-07.0,3,,numeric,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,9013,3590,15.551418
+assembly,transfer,8,assembly-transfer-08,assembly-transfer-07.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,14250,3502,8.204281
+assembly,transfer,9,assembly-transfer-09,assembly-transfer-08.0,3,,other syntax,True,,MMMSMM MMMSMM MMMMMM,2,0,1,2,0,0,12,12,False,13732,3788,18.081303
+assembly,local,9,assembly-local-09,assembly-local-08.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,9173,3639,7.72187
+assembly,local,10,assembly-local-10,assembly-local-09.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,0,0,12,12,False,9421,3812,8.373255
+assembly,transfer,10,assembly-transfer-10,assembly-transfer-09.0,3,,other syntax,True,,MMMMMM MMMMMM MMMMMM,0,0,0,0,3,0,12,12,False,14541,3693,8.409836
+hang,transfer,6,hang-transfer-06,hang-prefix-05.1,3,,other syntax,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,11718,3697,8.047397
+hang,local,6,hang-local-06,hang-prefix-05.1,0,Equivalent Python syntax to hang-prefix-05,rejected,True,,,0,0,0,0,0,0,0,0,False,7019,3593,7.44828
+hang,local,7,hang-local-07,hang-prefix-05.1,3,,other syntax,True,,EEEEEE EEEEEE EEEEEE,0,18,0,0,0,0,12,12,False,10737,3920,8.302379
+hang,transfer,7,hang-transfer-07,hang-transfer-06.1,3,,other syntax,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,12390,3893,9.797652
+hang,transfer,8,hang-transfer-08,hang-transfer-07.1,3,,other syntax,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,13261,4443,21.845049
+hang,local,8,hang-local-08,hang-prefix-05.1,0,Equivalent Python syntax to hang-local-07,rejected,True,,,0,0,0,0,0,0,0,0,False,11899,3937,18.906784
+hang,local,9,hang-local-09,hang-prefix-05.1,3,,other syntax,True,,EEEEEE EEEEEE EEEEEE,0,18,0,0,0,0,12,12,False,11418,3994,8.808059
+hang,transfer,9,hang-transfer-09,hang-transfer-08.1,3,,other syntax,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,13948,4570,9.920989
+hang,transfer,10,hang-transfer-10,hang-transfer-09.1,3,,other syntax,True,,EEEEEE MMMMMM EEEEEE,0,12,0,0,0,0,12,12,False,14196,4613,9.80679
+hang,local,10,hang-local-10,hang-prefix-05.1,3,,other syntax,True,,EEEEEE EEEEEE EEEEEE,0,18,0,0,0,0,12,12,False,12262,3960,17.652006

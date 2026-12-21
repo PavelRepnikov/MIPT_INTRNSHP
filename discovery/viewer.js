@@ -103,8 +103,10 @@
         if(a.startsWith("transfer"))arm="transfer";
         go(s.selected,"source");
       }
-      const node=rate(labels[a],`${s.success} / ${s.n}`,s.pct,colors[a]||"#829197",s.selected?choose:null);
-      node.title=`${s.pct.toFixed(1)}% · интервал 95% от ${s.low.toFixed(1)} до ${s.high.toFixed(1)}%`;
+      const count = s.selected ? `${s.success} / ${s.n}` : "Нет программы";
+      const node=rate(labels[a],count,s.pct,colors[a]||"#829197",s.selected?choose:null);
+      node.title=s.selected?`${s.pct.toFixed(1)}% · интервал 95% от ${s.low.toFixed(1)} до ${s.high.toFixed(1)}%`:
+        "В этом наборе не было допущенных программ. Все 128 позиций засчитаны как неудачи.";
     }
     $("ref").textContent="";
     if(key==="peg"){

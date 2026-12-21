@@ -79,6 +79,15 @@ def test_paired_statistics_preserve_gains_and_losses(monkeypatch):
     assert results.wilson(128, 128)[1] == 100
     with pytest.raises(ValueError):
         results.wilson(0, 0)
+    tests["hang"]["selected"]["initial"] = None
+    with pytest.raises(ValueError, match="empty-pool"):
+        results.summarize(tests)
+    tests["hang"]["outcomes"]["initial"] = [{"result": "interrupted"} for _ in range(128)]
+    updated, effects = results.summarize(tests)
+    missing = [r for r in updated if r["unavailable"]]
+    assert len(missing) == 1 and missing[0]["unavailable"] == 128
+    assert missing[0]["low"] is None and missing[0]["high"] is None
+    assert effects[4] == main
 
 
 def test_raw_table_safety_and_private_events():

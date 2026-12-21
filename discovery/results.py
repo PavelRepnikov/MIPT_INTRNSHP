@@ -95,12 +95,20 @@ def summarize(test):
             ensure(counts["n"] == n, "complete held-out panel")
             wins[arm] = np.array([r["result"] == "success" for r in records], dtype=np.int16)
             x = counts["success"]
-            lo, hi = wilson(x, n)
+            # A missing pool gives deterministic zeros in contrasts but supplies no
+            # observations of a controller from which to estimate its success rate.
+            absent = data["selected"][arm] is None
+            if absent:
+                ensure(
+                    all(r["result"] == "interrupted" for r in records), "empty-pool placeholders"
+                )
+            lo, hi = (None, None) if absent else wilson(x, n)
             scores.append(
                 {
                     "task": key,
                     "arm": arm,
                     "selected": data["selected"][arm],
+                    "unavailable": n if absent else 0,
                     **counts,
                     "pct": num(100 * x / n),
                     "low": lo,
@@ -305,6 +313,7 @@ def traces(root, record, plan):
                             "task": key,
                             "assignment": label,
                             "version": name,
+                            "unavailable": name is None,
                             "index": index,
                             "seed": seed,
                             "outcome": t["result"],
@@ -366,6 +375,11 @@ def cost(receipts):
         {
             "stage": s,
             "task": key,
+            "unavailable": (
+                sum(v is None for v in meta["selected"].values()) * d.SIZES["test"]
+                if s == "test"
+                else 0
+            ),
             **{f: meta.get(f, 0) for f in fields},
             "active_seconds": num(meta["timing"]["active_s"]),
             "partial": meta["timing"]["partial"],
