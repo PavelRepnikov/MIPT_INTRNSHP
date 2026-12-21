@@ -20,7 +20,7 @@ OUT = d.HERE / "movies"
 APIS = ("landmarks", "track_peg", "track_piece", "hook", "point_cloud", "box_pose")
 # The measured source runs only in the second sandbox. Each helper's presence
 # (+1 return, -1 absent) is read on accepted steps. No control values are set.
-OBSERVE = b"""
+CAMERA = b"""
 _saved_robot = robot
 _signal_names = ("landmarks","track_peg","track_piece","hook","point_cloud","box_pose")
 _signal_counts = [0]*6
@@ -35,7 +35,10 @@ class _Facade:
             return value
         return read
 robot=_Facade()
-_measured_act=act
+"""
+OBSERVE = (
+    CAMERA
+    + b"""_measured_act=act
 def act(obs):
     _signal_counts[:]=[0]*6
     value=_measured_act(obs)
@@ -45,6 +48,7 @@ def act(obs):
         trace()
     return value
 """
+)
 
 
 class Instrumented(MatchedStarts):

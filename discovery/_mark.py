@@ -25,9 +25,19 @@ class Locations(ast.NodeTransformer):
         return node
 
 
-def mark(text):
+def mark(text, *, signals=False):
     tree = ast.parse(text, "<policy>")
     (act,) = [f for f in tree.body if isinstance(f, ast.FunctionDef) and f.name == "act"]
+    if signals:
+        # A trace through an alias still works, but has no reliable call site.
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "trace"
+            ):
+                node.func.id = "__capture"
+                node.args.insert(0, ast.Constant(value=node.lineno))
     marks = Locations()
     marks.generic_visit(act)
     return {"lines": sorted(marks.lines), "text": ast.unparse(tree) + "\n"}
@@ -54,5 +64,10 @@ if __name__ == "__main__":
     data = sys.stdin.buffer.read(24577)
     if len(data) > 24576:
         raise SystemExit(1)
-    fn = sites if sys.argv[1:] == ["--sites"] else mark
-    print(json.dumps(fn(data.decode("utf-8")), ensure_ascii=True))
+    text = data.decode("utf-8")
+    result = (
+        sites(text)
+        if sys.argv[1:] == ["--sites"]
+        else mark(text, signals=sys.argv[1:] == ["--signals"])
+    )
+    print(json.dumps(result, ensure_ascii=True))

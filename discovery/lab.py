@@ -22,6 +22,8 @@ from .design import check
 
 LAB = d.PROJECT / "runs" / "discovery-lab"
 FEEDBACK_ARMS = ("standard", "execution")
+FEEDBACK_PAIRS = {"compare": FEEDBACK_ARMS, "compare-signals": ("execution", "signals")}
+FEEDBACK_TYPES = (*FEEDBACK_ARMS, "signals")
 CONTEXTS = ("local", *contrast.ARMS)
 
 
@@ -39,8 +41,8 @@ class Experiment:
 
     @property
     def arms(self):
-        if self.feedback == "compare":
-            return FEEDBACK_ARMS
+        if self.feedback in FEEDBACK_PAIRS:
+            return FEEDBACK_PAIRS[self.feedback]
         if self.mode == "compare-reuse":
             return contrast.ARMS
         return d.ARMS if self.mode == "paired" else (self.mode,)
@@ -57,9 +59,9 @@ class Experiment:
             "task list",
         )
         check(self.mode in (*CONTEXTS, "paired", "compare-reuse"), "study type")
-        check(self.feedback in (*FEEDBACK_ARMS, "compare"), "feedback mode")
+        check(self.feedback in (*FEEDBACK_TYPES, *FEEDBACK_PAIRS), "feedback mode")
         check(
-            self.feedback != "compare" or self.mode in CONTEXTS,
+            self.feedback not in FEEDBACK_PAIRS or self.mode in CONTEXTS,
             "compare feedback at fixed context using --mode local, transfer or contrast",
         )
         check(self.mode == "local" or len(self.tasks) > 1, "multiple tasks for transfer")
@@ -94,7 +96,7 @@ class Trial(d.Slot):
 
     @property
     def context(self):
-        return self.experiment.mode if self.arm in FEEDBACK_ARMS else self.arm
+        return self.experiment.mode if self.arm in FEEDBACK_TYPES else self.arm
 
     @property
     def test_reuse(self):
@@ -102,7 +104,14 @@ class Trial(d.Slot):
 
     @property
     def show_diagnostics(self):
-        return self.experiment.feedback == "execution" or self.arm == "execution"
+        return (
+            self.experiment.feedback in ("execution", "signals", "compare-signals")
+            or self.arm == "execution"
+        )
+
+    @property
+    def show_signals(self):
+        return self.experiment.feedback == "signals" or self.arm == "signals"
 
     @property
     def measure_diagnostics(self):
@@ -188,7 +197,16 @@ def describe(config):
     check(len(set(slots)) == len(slots) == config.calls, "planned calls")
     sources = [*registry.SOURCES, "lab.py", "export.py", "contrast.py"]
     if config.feedback != "standard":
-        sources.extend(("_mark.py", "execution.py", "movies.py", "readings.py", "telemetry.py"))
+        sources.extend(
+            (
+                "_mark.py",
+                "execution.py",
+                "instruments.py",
+                "movies.py",
+                "readings.py",
+                "telemetry.py",
+            )
+        )
     return {
         "spec": {**asdict(config), "tasks": list(config.tasks)},
         "slots": slots,
@@ -247,7 +265,11 @@ def proposal(slot, rows, book, manifest, live):
         v["train"] = observed[v["name"]]
     if study_reuse:
         row["reuse"] = contrast.inspect(slot, rows, row)
-    if slot.measure_diagnostics:
+    if slot.experiment.feedback in ("signals", "compare-signals"):
+        # Run the same instrument in both arms. Only visibility of its extra
+        # fields changes after the shared beginning.
+        execution.attach(book, row, live, signals=True)
+    elif slot.measure_diagnostics:
         execution.attach(book, row, live)
     if live:
         book.timer.checkpoint()
@@ -463,9 +485,9 @@ def main():
         )
         cmd.add_argument(
             "--feedback",
-            choices=(*FEEDBACK_ARMS, "compare"),
+            choices=(*FEEDBACK_TYPES, *FEEDBACK_PAIRS),
             default="standard",
-            help="Use compare with fixed --mode local, transfer or contrast to branch on feedback only.",
+            help="Use compare (standard vs execution) or compare-signals (execution vs signals) with a fixed context.",
         )
         for field in ("rounds", "common", "train", "validation", "test"):
             cmd.add_argument("--" + field, type=int, default=getattr(Experiment, field))
@@ -484,7 +506,7 @@ def main():
     deploy = cli.add_parser("export")
     deploy.add_argument("name")
     deploy.add_argument("task", choices=d.TASKS)
-    deploy.add_argument("arm", choices=(*CONTEXTS, *FEEDBACK_ARMS))
+    deploy.add_argument("arm", choices=(*CONTEXTS, *FEEDBACK_TYPES))
     deploy.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.action in ("audit", "export"):

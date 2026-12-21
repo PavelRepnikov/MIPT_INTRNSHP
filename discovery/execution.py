@@ -13,7 +13,7 @@ from evaluator import protocol, recording, sandbox
 from evaluator.rollout import Episode
 from search import logs
 
-from . import _mark, collect, movies, probes, program, prompts, readings, telemetry
+from . import _mark, collect, instruments, movies, probes, program, prompts, readings, telemetry
 from . import design as d
 from .design import check
 
@@ -43,13 +43,13 @@ Only the last trace on each step survives. Check what each tag records. Repeated
 numbers can be cached. Distinguish your diagnosis from measured facts."""
 
 
-def instrument(text, v):
+def instrument(text, v, *, signals=False):
     """Call a bounded syntax-only parser. Generated Python stays outside the host interpreter."""
     original = program.bind(text, v)
     raw = original[len(program.HEADER.format(v=v).encode()) :]
     try:
         job = subprocess.run(
-            [sys.executable, "-IBS", _mark.__file__],
+            [sys.executable, "-IBS", _mark.__file__, *(["--signals"] if signals else [])],
             input=raw,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -62,7 +62,12 @@ def instrument(text, v):
     if job.returncode:
         return None
     result = json.loads(job.stdout)
-    source = program.HEADER.format(v=v).encode() + result["text"].encode() + REPORT
+    header = program.HEADER.format(v=v).encode()
+    if signals:
+        header += instruments.CAPTURE
+    source = header + result["text"].encode() + REPORT
+    if signals:
+        source += movies.CAMERA + instruments.OUTPUT
     if len(source) + len(probes.SUFFIX) > protocol.MAX_SOURCE:
         return None
     return source, result["lines"]
@@ -147,17 +152,25 @@ def public(result, valid, lines):
     }
 
 
-def reading(root, path, source, version, binding, frames, task):
+def reading(root, path, source, version, binding, frames, task, signals=False):
     start = time.monotonic()
     packet = logs.read(path)
     check(logs.digest(packet) == binding["trial"], "unchanged diagnostic input")
     result = packet["result"]
-    lines = measure(frames, task, result, source, version["v"])
-    value = {**binding, "lines": lines, "seconds": time.monotonic() - start}
+    if signals:
+        program_copy = instrument(source, version["v"], signals=True)
+        observation = (
+            instruments.measure(frames, task, result, *program_copy, source)
+            if program_copy
+            else {"status": "unavailable", "stream": []}
+        )
+    else:
+        observation = {"lines": measure(frames, task, result, source, version["v"])}
+    value = {**binding, **observation, "seconds": time.monotonic() - start}
     logs.write(root / (version["name"] + ".json"), value)
 
 
-def attach(book, row, live):
+def attach(book, row, live, *, signals=False):
     """Use one matched layout per family. Reusing an output never reopens a score."""
     if not row["versions"]:
         match = re.match(r"line (\d+):", row["problem"])
@@ -192,10 +205,11 @@ def attach(book, row, live):
             if (book.root / "PAUSE").exists():
                 raise collect.Paused("Paused before return-line replay")
             future = book.pool.submit(
-                reading, folder, path, row["text"], version, binding, book.frames, book.key
+                reading, folder, path, row["text"], version, binding, book.frames, book.key, signals
             )
         jobs.append((version, binding, dest, result, future))
     reports = {}
+    observations = {}
     audit = {}
     snippets = {}
     code = row["text"].splitlines()
@@ -205,10 +219,15 @@ def attach(book, row, live):
         item = logs.read(dest)
         check(all(item[k] == v for k, v in binding.items()), "return-line replay binding")
         check(math.isfinite(item["seconds"]) and item["seconds"] >= 0, "return-line replay clock")
-        lines = item["lines"]
+        lines = None if signals else item["lines"]
         valid = []
+        if lines is not None or signals:
+            marked = instrument(row["text"], version["v"], signals=signals)
+        if signals:
+            lines = instruments.verify(item, result, marked, row["text"])
+            if lines is not None:
+                observations[str(version["v"])] = instruments.public(item["stream"])
         if lines is not None:
-            marked = instrument(row["text"], version["v"])
             check(marked is not None, "instrumented source")
             valid = marked[1]
         view = public(result, valid, lines)
@@ -222,6 +241,8 @@ def attach(book, row, live):
             "matched": lines is not None,
         }
     row["execution"] = {"layout": index, "versions": reports, "return_lines": snippets}
+    if observations:
+        row["signals"] = observations
     if row["code"].get("probe"):
         row["execution"]["trace_sites"] = telemetry.snippets(row["text"])
     row["diagnostics"] = audit
@@ -238,6 +259,10 @@ def request(slot, rows, *, compact_only=False):
             return data
         original = data["body"]["messages"][-1]
         original["content"] += "\n" + LEGEND + "\n" + prompts.compact(details)
+        if slot.show_signals:
+            streams = {n: rows[n]["signals"] for n in details if rows[n].get("signals")}
+            if streams:
+                original["content"] += "\n" + instruments.LEGEND + "\n" + prompts.compact(streams)
         if prompts.bytes_used(data["body"]) <= d.MAX_BYTES:
             return data
     raise ValueError("Execution report exceeds prompt limit")
