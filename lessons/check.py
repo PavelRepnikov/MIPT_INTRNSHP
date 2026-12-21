@@ -1,5 +1,6 @@
 """Independent recount with the standard library. Run with python3 -I -S lessons/check.py."""
 
+import argparse
 import csv
 import hashlib
 import json
@@ -434,5 +435,148 @@ def verify(home=HERE):
     return {"usage": usage, "arms": arms, "paired": primary}
 
 
+def replay_sets(trials, cited, mode):
+    """Derive coverage from assignment rows, including shared and absent records."""
+    require(mode in ("policy", "physics"), "replay mode")
+    jobs = {}
+    absent = 0
+    for t in trials:
+        test = t["stage"] == "test"
+        family, _, v = t["version"].partition(".")
+        pair = not test and (int(t["repeat"]), family) in cited and v in {"0", "1"}
+        if mode == "policy" and not (test or pair or t["outcome"] == "success"):
+            continue
+        if t["outcome"] == "interrupted":
+            absent += 1
+            continue
+        job = {k: t[k] for k in ("stage", "task", "policy", "record", "outcome")}
+        job.update({k: int(t[k]) for k in ("repeat", "index", "seed", "steps")})
+        row = jobs.setdefault(
+            t["record"], {**job, "version": t["version"], "primary": "", "paired": False}
+        )
+        require(all(row[k] == value for k, value in job.items()), "same repeated record")
+        row["paired"] |= pair
+        if test:
+            require(t["arm"] not in row["primary"].split(), "one assignment per arm")
+            row["primary"] = (row["primary"] + " " + t["arm"]).strip()
+    return list(jobs.values()), absent
+
+
+def coverage(jobs):
+    index = {}
+    for stage in STAGES:
+        for task in TASKS:
+            subset = [x for x in jobs if x["stage"] == stage and x["task"] == task]
+            n = len(subset)
+            steps = sum(x["steps"] for x in subset)
+            index[stage + "/" + task] = {
+                "records": n,
+                "commands": steps,
+                "states": steps + n,
+                "success": sum(x["outcome"] == "success" for x in subset),
+                "test_assignments": sum(len(x["primary"].split()) for x in subset),
+                "paired": sum(x["paired"] for x in subset),
+                "jobs": digest(subset),
+            }
+    return index
+
+
+def program_replays(jobs, rows):
+    groups = {name: Counter() for name in ("all", "primary", "paired", "wins")}
+    for job, row in zip(jobs, rows, strict=True):
+        require(all(row[k] == str(value) for k, value in job.items()), "original replay job")
+        measured = row["repeat_outcome"]
+        require(measured in ALLOWED, "repeat termination")
+        same = (measured == "success") == (job["outcome"] == "success")
+        exact = not row["differences"]
+        steps = int(row["repeat_steps"])
+        rounded = int(row["rounded_channels"])
+        require(
+            str(same) == row["same_success"]
+            and str(exact) == row["match"]
+            and steps >= 0
+            and 0 <= rounded <= 8,
+            "reported agreement",
+        )
+        if exact:
+            require(
+                measured == job["outcome"]
+                and steps == job["steps"]
+                and not row["first_action_difference"]
+                and not row["first_state_difference"],
+                "exact rerun",
+            )
+        for name, accept in (
+            ("all", True),
+            ("primary", job["primary"]),
+            ("paired", job["paired"]),
+            ("wins", job["outcome"] == "success"),
+        ):
+            if accept:
+                groups[name].update(
+                    records=1,
+                    matched=int(exact),
+                    same_success=int(same),
+                    same_outcome=int(measured == job["outcome"]),
+                    commands=job["steps"],
+                    repeat_commands=steps,
+                    rounded_resets=int(rounded > 0),
+                )
+    return groups
+
+
+def replays(home=HERE):
+    """Check both schedules and recount program reruns without executing any controller."""
+    results = home / "results"
+    base = home / "replay"
+    test = digest(read(home / "receipts/test.json"))
+    files = read(results / "journal.json")["files"]
+    require(read(home / "receipts/result.json") == files["result.json"], "published result")
+    cited = {
+        (i, name)
+        for i in REPEATS
+        for task in TASKS
+        for name, item in files[f"search/repeat-{i:02d}/fork/{task}/seal.json"]["data"][
+            "rows"
+        ].items()
+        if item["reuse"]["status"] == "paired"
+    }
+    source = results / "trials.csv"
+    trials = table(source)
+    checked = {}
+    for mode in ("physics", "policy"):
+        report = read(base / (mode + ".json"))
+        jobs, absent = replay_sets(trials, cited, mode)
+        require(
+            report["mode"] == mode
+            and report["test"] == test
+            and report["trials"] == hashlib.sha256(source.read_bytes()).hexdigest()
+            and report["plan"] == hashlib.sha256((home / "REPLAY_RU.md").read_bytes()).hexdigest()
+            and report["missing_assignments"] == absent
+            and report["groups"] == coverage(jobs),
+            "complete " + mode + " schedule",
+        )
+        if mode == "physics":
+            checked[mode] = {
+                "records": len(jobs),
+                "states": sum(x["steps"] + 1 for x in jobs),
+            }
+        else:
+            path = base / "policy.csv"
+            require(
+                hashlib.sha256(path.read_bytes()).hexdigest() == report["table_sha256"], "reruns"
+            )
+            observed = program_replays(jobs, table(path))
+            for name, counts in observed.items():
+                require(counts == Counter(report[name]), "program replays " + name)
+            checked[mode] = observed
+    return checked
+
+
 if __name__ == "__main__":
-    print(json.dumps(verify(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--replays", action="store_true", help="Also recount the replay tables")
+    result = verify()
+    if parser.parse_args().replays:
+        result["replays"] = replays()
+    print(json.dumps(result, indent=2))

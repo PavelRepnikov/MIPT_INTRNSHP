@@ -12,7 +12,7 @@ from scripts.sync_docs import Viewer
 from search import logs
 
 from . import check as independent
-from . import evidence, films, journal, plan, replay, view
+from . import evidence, films, plan, replay, view
 
 
 def reviewed_parts(stage):
@@ -93,12 +93,7 @@ def main():
     if args.out.exists() or args.out.is_symlink() or args.out.suffix != ".zip":
         parser.error("Choose a new .zip file")
     independent.verify()
-    for name in replay.MODES:
-        check(
-            logs.read(replay.OUT / f"{name}.json")["test"]
-            == logs.digest(logs.read(journal.RECEIPTS / "test.json")),
-            "verification scope",
-        )
+    independent.replays()
     if args.root:
         check(view.render(view.collect(args.root)) == view.OUTPUT.read_bytes(), "review contents")
     paths = members(raw=args.raw)

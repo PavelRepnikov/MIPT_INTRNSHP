@@ -4,7 +4,7 @@ import lzma
 
 import pytest
 
-from lessons import replay
+from lessons import check, replay
 
 
 def example(i, stage, v=0, **updates):
@@ -43,12 +43,55 @@ def test_replay_sets_are_fixed_without_counting_shared_test_twice():
     assert [int(j["record"], 16) for j in controller] == [0, 1, 2, 4, 5]
     assert controller[0]["primary"] == "report lesson" and missing == 1
     assert sum(j["paired"] for j in controller) == 3
+    written = [{k: str(v) for k, v in job.items()} for job in rows]
+    assert check.replay_sets(written, cited, "physics") == (physical, 1)
+    assert check.replay_sets(written, cited, "policy") == (controller, 1)
+    panels = check.coverage(controller)
+    assert panels["test/peg"]["test_assignments"] == 2
+    assert panels["test/peg"]["records"] == 1
+    assert panels["validation/peg"]["states"] == 22
     with pytest.raises(ValueError):
         replay.schedule(rows + [example(0, "test", steps=9)], cited, "physics")
     with pytest.raises(ValueError):
         replay.schedule(rows + [example(0, "test")], cited, "policy")
     with pytest.raises(ValueError):
         replay.schedule([example(7, "test", record="../../pretend")], cited, "policy")
+
+
+def test_offline_counter_tracks_success_and_exact_repeat_separately():
+    first = example(1, "test", outcome="success")
+    miss = example(2, "fork")
+    jobs, _ = replay.schedule([first, miss], {(1, "peg-report-05")}, "policy")
+    rows = [
+        {
+            **{k: str(v) for k, v in job.items()},
+            "match": "True",
+            "differences": "",
+            "repeat_steps": "10",
+            "repeat_outcome": job["outcome"],
+            "same_success": "True",
+            "rounded_channels": "0",
+            "first_action_difference": "",
+            "first_state_difference": "",
+        }
+        for job in jobs
+    ]
+    rows[1].update(
+        match="False", differences="actions", first_action_difference="6", rounded_channels="1"
+    )
+    report = check.program_replays(jobs, rows)
+    assert report["all"]["matched"] == 1 and report["all"]["same_success"] == 2
+    assert report["primary"]["records"] == report["wins"]["records"] == 1
+    assert report["paired"]["rounded_resets"] == 1
+    assert report["paired"]["matched"] == 0
+    with pytest.raises(ValueError, match="original replay job"):
+        check.program_replays(jobs, rows[::-1])
+    rows[0]["repeat_outcome"] = "policy_error"
+    with pytest.raises(ValueError, match="reported agreement"):
+        check.program_replays(jobs, rows)
+    rows[0]["same_success"] = "False"
+    with pytest.raises(ValueError, match="exact rerun"):
+        check.program_replays(jobs, rows)
 
 
 def test_closed_loop_blob_is_bounded_and_round_trips():
