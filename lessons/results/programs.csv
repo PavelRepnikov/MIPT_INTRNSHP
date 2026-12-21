@@ -1,0 +1,55 @@
+repeat,id,task,arm,turn,leader,outcome,versions,distinct_motions,training,wins,faults,steps,instrumented
+1,peg-prefix-01,peg,prefix,1,,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+1,peg-prefix-02,peg,prefix,2,,admitted,3,1,EEEEEE EEEEEE EEEEEE,0,18,0,True
+1,peg-prefix-03,peg,prefix,3,peg-prefix-01.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+1,peg-lesson-04,peg,lesson,4,peg-prefix-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+1,peg-report-04,peg,report,4,peg-prefix-03.0,duplicate,0,0,,0,0,0,True
+1,peg-report-05,peg,report,5,peg-prefix-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+1,peg-lesson-05,peg,lesson,5,peg-lesson-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+1,peg-report-06,peg,report,6,peg-report-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+1,peg-lesson-06,peg,lesson,6,peg-lesson-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+1,assembly-prefix-01,assembly,prefix,1,,admitted,3,1,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+1,assembly-prefix-02,assembly,prefix,2,,invalid,0,0,,0,0,0,False
+1,assembly-prefix-03,assembly,prefix,3,assembly-prefix-01.0,admitted,3,1,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+1,assembly-report-04,assembly,report,4,assembly-prefix-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+1,assembly-lesson-04,assembly,lesson,4,assembly-prefix-03.0,admitted,3,1,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+1,assembly-report-05,assembly,report,5,assembly-report-04.0,admitted,3,3,MMMMMM SMMMMM MMMMMM,1,0,17337,True
+1,assembly-lesson-05,assembly,lesson,5,assembly-lesson-04.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+1,assembly-lesson-06,assembly,lesson,6,assembly-lesson-05.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+1,assembly-report-06,assembly,report,6,assembly-report-05.1,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+2,peg-prefix-01,peg,prefix,1,,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+2,peg-prefix-02,peg,prefix,2,,admitted,3,3,MMMEMM MMMEMM MMMEMM,0,3,1754,True
+2,peg-prefix-03,peg,prefix,3,peg-prefix-01.0,admitted,3,3,MMMEMM MMMEMM MMMEMM,0,3,1626,True
+2,peg-lesson-04,peg,lesson,4,peg-prefix-01.0,admitted,3,3,MMMEMM MMMEMM MMMEMM,0,3,1626,True
+2,peg-report-04,peg,report,4,peg-prefix-01.0,admitted,3,3,MMMEMM MMMEMM MMMEMM,0,3,1615,True
+2,peg-report-05,peg,report,5,peg-prefix-01.0,admitted,3,3,MMMEMM MMMMMM MMMEMM,0,2,1684,True
+2,peg-lesson-05,peg,lesson,5,peg-prefix-01.0,admitted,3,3,MMMEMM MMMEMM MMMEMM,0,3,1612,True
+2,peg-report-06,peg,report,6,peg-report-05.1,admitted,3,3,MMMEMM MMMEMM MMMEMM,0,3,1615,True
+2,peg-lesson-06,peg,lesson,6,peg-prefix-01.0,admitted,3,3,MMMEMM MMMEMM MMMEMM,0,3,1612,True
+2,assembly-prefix-01,assembly,prefix,1,,admitted,3,1,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+2,assembly-prefix-02,assembly,prefix,2,,invalid,0,0,,0,0,0,False
+2,assembly-prefix-03,assembly,prefix,3,assembly-prefix-01.0,invalid,0,0,,0,0,0,False
+2,assembly-report-04,assembly,report,4,assembly-prefix-01.0,invalid,0,0,,0,0,0,False
+2,assembly-lesson-04,assembly,lesson,4,assembly-prefix-01.0,invalid,0,0,,0,0,0,False
+2,assembly-lesson-05,assembly,lesson,5,assembly-prefix-01.0,invalid,0,0,,0,0,0,False
+2,assembly-report-05,assembly,report,5,assembly-prefix-01.0,invalid,0,0,,0,0,0,False
+2,assembly-report-06,assembly,report,6,assembly-prefix-01.0,invalid,0,0,,0,0,0,False
+2,assembly-lesson-06,assembly,lesson,6,assembly-prefix-01.0,invalid,0,0,,0,0,0,False
+3,peg-prefix-01,peg,prefix,1,,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,peg-prefix-02,peg,prefix,2,,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,peg-prefix-03,peg,prefix,3,peg-prefix-02.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,peg-lesson-04,peg,lesson,4,peg-prefix-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,peg-report-04,peg,report,4,peg-prefix-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,peg-lesson-05,peg,lesson,5,peg-lesson-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,peg-report-05,peg,report,5,peg-report-04.0,admitted,3,2,EEEMEE EEEMEE EEEMEE,0,15,872,True
+3,peg-report-06,peg,report,6,peg-report-04.0,admitted,3,1,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,peg-lesson-06,peg,lesson,6,peg-lesson-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True
+3,assembly-prefix-01,assembly,prefix,1,,invalid,0,0,,0,0,0,False
+3,assembly-prefix-02,assembly,prefix,2,,invalid,0,0,,0,0,0,False
+3,assembly-prefix-03,assembly,prefix,3,,admitted,3,3,EEEEEE EEEEEE EEEEEE,0,18,9678,True
+3,assembly-lesson-04,assembly,lesson,4,assembly-prefix-03.0,admitted,3,3,EEEEEE EEEEEE EEEEEE,0,18,13951,True
+3,assembly-report-04,assembly,report,4,assembly-prefix-03.0,admitted,3,3,EEEEEE EEEEEE EEEEEE,0,18,11756,True
+3,assembly-lesson-05,assembly,lesson,5,assembly-lesson-04.0,admitted,3,3,EEEEEE EEEEEE MEEEEE,0,17,13604,True
+3,assembly-report-05,assembly,report,5,assembly-report-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True
+3,assembly-lesson-06,assembly,lesson,6,assembly-lesson-05.2,admitted,3,3,EEEEEE EEEEEE EMEEEE,0,17,13725,True
+3,assembly-report-06,assembly,report,6,assembly-report-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True
