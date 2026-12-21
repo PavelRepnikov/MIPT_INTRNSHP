@@ -5,6 +5,11 @@ import pytest
 from discovery import examples, movies
 
 
+def test_second_close_requires_opening_or_a_neutral_action():
+    assert movies.closures([]) == []
+    assert movies.closures([[g] for g in [-1, -1, 1, 1, -1, 0, -1]]) == [0, 4, 6]
+
+
 def comparison(key="kits"):
     earlier = f"{key}-prefix-02.0"
     later = f"{key}-prefix-03"

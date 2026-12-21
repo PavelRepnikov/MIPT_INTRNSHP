@@ -113,14 +113,55 @@ def spec(key, rows, choices, revisions):
                 )
 
 
-def scheduled(root, key, revisions=False):
+def closures(actions):
+    """Zero-based first close commands after a non-closing command or reset."""
+    return [i for i, a in enumerate(actions) if a[-1] < 0 and (not i or actions[i - 1][-1] >= 0)]
+
+
+def retry_cases(root, choices):
+    """Exploratory examples. Include both tested siblings whenever either closed twice."""
+    roles = ("local_v0", "local")
+    selected = choices["selected"]
+    check([selected[k] for k in roles] == ["kits-local-10.0", "kits-local-10.1"], "kit siblings")
+    seen = {}
+    examples_to_show = set()
+    for r in examples.load():
+        if r["stage"] != "test" or r["task"] != "kits" or r["assignment"] not in roles:
+            continue
+        role, index = r["assignment"], int(r["index"])
+        check((role, index) not in seen and r["version"] == selected[role], "one kit trial")
+        path = collect.path_for(root / "test" / "kits", r["policy"], int(r["seed"]))
+        item = logs.read(path)
+        check(logs.digest(item) == r["record"], "original kit record")
+        if len(closures(item["result"]["episode"]["actions"])) > 1:
+            examples_to_show.add(index)
+        seen[role, index] = r["record"]
+    check(
+        set(seen) == {(role, i) for role in roles for i in range(d.SIZES["test"])}, "all kit starts"
+    )
+    for i in sorted(examples_to_show):
+        for role in roles:
+            yield (
+                role,
+                i,
+                "retry",
+                "test",
+                selected[role],
+                choices["outcomes"][role][i]["result"],
+                seen[role, i],
+            )
+
+
+def scheduled(root, key, revisions=False, retries=False):
     plan, _, prior = registry.context("test")
     prior["test"] = logs.read(d.RECEIPTS["test"])
     choices = registry.load(root, "test", key, prior)
     rows = registry.history_for(root, "test", key, prior)
     sources = evolution.materialize(rows)
     cases = []
-    for arm, index, kind, stage, name, outcome, expected in spec(key, rows, choices, revisions):
+    check(not retries or (key == "kits" and not revisions), "kit retry panel")
+    selected = retry_cases(root, choices) if retries else spec(key, rows, choices, revisions)
+    for arm, index, kind, stage, name, outcome, expected in selected:
         check(stage in (("prefix", "fork") if revisions else ("test",)), "movie stage")
         seed = plan["layouts"][key]["train" if revisions else "test"][index]
         source = sources[name]
@@ -129,7 +170,7 @@ def scheduled(root, key, revisions=False):
         item = logs.read(path)
         check(item["binding"]["previous"] == prior[stage]["previous"], "sealed episode")
         if expected is not None:
-            check(expected == logs.digest(item), "training example")
+            check(expected == logs.digest(item), "recorded example")
         if item["result"] is None:
             continue
         ep = item["result"]["episode"]
@@ -148,6 +189,7 @@ def scheduled(root, key, revisions=False):
                     "policy": pid,
                     "record": logs.digest(item),
                     "commands": len(ep["actions"]),
+                    **({"close_at": closures(ep["actions"])} if retries else {}),
                     "outcome": ep["outcome"],
                     "milestones": ep["milestones"],
                     "hand": item["result"]["hand"],
@@ -183,7 +225,9 @@ def return_sites(case, source):
 def film(root, key, env, case, source, result, path):
     from . import execution
 
-    sites = return_sites(case, source) if case["stage"] != "test" else None
+    sites = (
+        return_sites(case, source) if case["stage"] != "test" or case["case"] == "retry" else None
+    )
     with ExitStack() as stack:
         observer = stack.enter_context(probes.worker(d.TASKS[key], source + OBSERVE))
         extra = [stack.enter_context(probes.worker(d.TASKS[key], sites[0]))] if sites else []
@@ -205,8 +249,8 @@ def film(root, key, env, case, source, result, path):
     }
 
 
-def build(root, key, folder, *, revisions=False):
-    paths = scheduled(root, key, revisions)
+def build(root, key, folder, *, revisions=False, retries=False):
+    paths = scheduled(root, key, revisions, retries)
     folder.mkdir(exist_ok=True, parents=True)
     receipt = folder / (key + ".json")
     check(not receipt.exists(), "fresh movie set")
@@ -231,10 +275,10 @@ def build(root, key, folder, *, revisions=False):
     logs.write(receipt, {"clips": records})
 
 
-def verify(root, key, folder, *, revisions=False):
+def verify(root, key, folder, *, revisions=False, retries=False):
     import imageio_ffmpeg
 
-    planned = scheduled(root, key, revisions)
+    planned = scheduled(root, key, revisions, retries)
     records = logs.read(folder / (key + ".json"))["clips"]
     seen = {}
     for (case, source, _), row in zip(planned, records, strict=True):
@@ -247,7 +291,10 @@ def verify(root, key, folder, *, revisions=False):
         check(n == row["commands"] + 1, "frame count")
         check(len(row["hand"]) == n, "state per frame")
         if row["return_lines"] is not None:
-            check(revisions and len(row["return_lines"]) == row["commands"], "return coverage")
+            check(
+                (revisions or retries) and len(row["return_lines"]) == row["commands"],
+                "return coverage",
+            )
             _, allowed = return_sites(case, source)
             check(all(type(t) is int and t in allowed for t in row["return_lines"]), "return site")
         check(row["camera"]["status"] in {"matched", "unavailable", "diverged"}, "camera status")
@@ -263,20 +310,27 @@ def main():
     parser.add_argument("--root", type=Path, default=d.ROOT)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--task", choices=d.TASKS)
-    parser.add_argument(
+    panel = parser.add_mutually_exclusive_group()
+    panel.add_argument(
         "--revisions", action="store_true", help="Illustrative before/after training examples"
+    )
+    panel.add_argument(
+        "--retries", action="store_true", help="Repeated closing attempts by the two kit siblings"
     )
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
-    folder = args.out / "revisions" if args.revisions else args.out
+    if args.retries:
+        if args.task not in ("kits", None):
+            parser.error("Retries concern only kits")
+        args.task = "kits"
+    folder = args.out / ("revisions" if args.revisions else "retries" if args.retries else "")
+    options = {"revisions": args.revisions, "retries": args.retries}
     if not args.verify:
         if not args.task:
             parser.error("Use a separate process per task when filming")
-        build(args.root, args.task, folder, revisions=args.revisions)
+        build(args.root, args.task, folder, **options)
     for k in (args.task,) if args.task else d.TASKS:
-        print(
-            k, len(verify(args.root, k, folder, revisions=args.revisions)), "assignments verified"
-        )
+        print(k, len(verify(args.root, k, folder, **options)), "assignments verified")
 
 
 if __name__ == "__main__":
