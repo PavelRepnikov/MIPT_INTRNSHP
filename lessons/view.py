@@ -8,8 +8,20 @@ from pathlib import Path
 from discovery.design import check
 from search import logs
 
+from . import (
+    cache_case,
+    diagnostics,
+    films,
+    journal,
+    plan,
+    probe,
+    publish,
+    replay,
+    runtime,
+    source,
+    ties,
+)
 from . import check as independent
-from . import diagnostics, films, journal, plan, probe, publish, replay, source, ties
 
 HERE = plan.HERE
 OUTPUT = HERE / "index.html"
@@ -129,6 +141,12 @@ def collect(root):
     check(len(data["programs"]) == 54 and len(data["pairs"]) == 6, "viewer coverage")
     data["audit"] = logs.read(diagnostics.OUT)
     check(data["audit"] == diagnostics.readout(root), "same code and first close")
+    clock = None
+    if runtime.OUT.exists():
+        clock = logs.read(runtime.OUT)
+        check(clock["test"] == data["summary"]["test"], "same study for worker clocks")
+        data["runtime"] = clock["summary"]
+    data["cache_case"] = list(cache_case.rows(raw["files"], films.rows(), clock))
     data["checks"] = {}
     for mode in replay.MODES:
         path = replay.OUT / (mode + ".json")
