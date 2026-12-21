@@ -4,7 +4,7 @@ import re
 from collections import Counter
 
 from . import design as d
-from . import execution, prompts, sensors
+from . import donors, execution, prompts, sensors
 
 ARMS = ("transfer", "contrast")
 TEST = """Run a controlled test of transfer, if a report from another task is relevant.
@@ -31,14 +31,14 @@ def offers(slot, rows):
 def request(slot, rows):
     """Use only the current peer menu and the same branch's earlier training comparisons."""
     menu = offers(slot, rows) if slot.test_reuse else []
-    suffix = ""
+    suffix = "\n\n" + donors.EXPLANATION if slot.past and slot.peers() else ""
     if menu:
         history = []
         for name in slot.history():
             row = rows[name].get("reuse")
             if row and row.get("training"):
                 history.append({"id": name, "source": row["source"], **row["training"]})
-        suffix = "\n\n" + TEST + "\nOffered IDs: " + ", ".join(menu)
+        suffix += "\n\n" + TEST + "\nOffered IDs: " + ", ".join(menu)
         if history:
             suffix += "\nRecent paired tests\n" + prompts.compact(history[-3:])
     for small in (False, True):
@@ -84,7 +84,7 @@ def compare(reference, adapted, diff=None):
     return {"n": len(reference), **{field: counts[field] for field in fields}}
 
 
-def inspect(slot, rows, row):
+def inspect(slot, rows, row, *, abridged=False):
     """A peer citation and an effect on behavior are separate observations."""
     menu = offers(slot, rows)
     claim = row["claims"].get("transfer", "")
@@ -92,6 +92,9 @@ def inspect(slot, rows, row):
     header, _, reason = claim.partition("|")
     source = header.strip()
     result = {"offered": menu, "peer_ids_in_claim": cited, "asked": slot.test_reuse and bool(menu)}
+    result["full_example"] = (
+        prompts.donor_cards(slot, rows)["one_source"]["id"] if menu and not abridged else None
+    )
     if not menu:
         status = "no_donor"
     elif not slot.test_reuse:

@@ -16,7 +16,7 @@ from evaluator import simulator as sim
 from experiments import records
 from search import engine, logs
 
-from . import collect, contrast, evolution, execution, export, prompts, registry, run
+from . import collect, contrast, donors, evolution, execution, export, prompts, registry, run
 from . import design as d
 from .design import check
 
@@ -38,6 +38,7 @@ class Experiment:
     validation: int = 8
     test: int = 16
     feedback: str = "standard"
+    archive: str = "prefix"
 
     @property
     def arms(self):
@@ -64,7 +65,11 @@ class Experiment:
             self.feedback not in FEEDBACK_PAIRS or self.mode in CONTEXTS,
             "compare feedback at fixed context using --mode local, transfer or contrast",
         )
-        check(self.mode == "local" or len(self.tasks) > 1, "multiple tasks for transfer")
+        check(self.archive in ("prefix", donors.LABEL), "archive type")
+        if self.archive == donors.LABEL:
+            check(self.mode != "local", "an archive requires a branch with peer access")
+        else:
+            check(self.mode == "local" or len(self.tasks) > 1, "multiple tasks for transfer")
         check(
             all(
                 type(n) is int
@@ -93,6 +98,7 @@ class Experiment:
 @dataclass(frozen=True)
 class Trial(d.Slot):
     experiment: Experiment
+    past: tuple[tuple[str, str], ...] = ()
 
     @property
     def context(self):
@@ -130,6 +136,10 @@ class Trial(d.Slot):
     def peers(self):
         if self.context not in contrast.ARMS:
             return {}
+        if self.experiment.archive == donors.LABEL:
+            available = {task: [name] for task, name in self.past if task != self.key}
+            check(bool(available), "at least one winning peer from another task")
+            return available
         return {
             key: [d.Slot(key, "prefix", r).name for r in range(1, self.experiment.common + 1)]
             for key in self.experiment.tasks
@@ -137,7 +147,10 @@ class Trial(d.Slot):
         }
 
 
-def schedule(config):
+def schedule(config, bank=None):
+    if bank is None:
+        bank = donors.load() if config.archive == donors.LABEL else {}
+    past = tuple((row["task"], name) for name, row in bank.items())
     for stage in ("prefix", "fork"):
         turns = (
             range(1, config.common + 1)
@@ -148,7 +161,7 @@ def schedule(config):
             for r in turns:
                 arms = config.arms if (r + i) % 2 == 0 else config.arms[::-1]
                 for arm in ("prefix",) if stage == "prefix" else arms:
-                    yield stage, Trial(k, arm, r, config)
+                    yield stage, Trial(k, arm, r, config, past)
 
 
 def panels(spec):
@@ -193,9 +206,14 @@ def panels(spec):
 
 
 def describe(config):
-    slots = [s.name for _, s in schedule(config)]
+    bank = donors.load() if config.archive == donors.LABEL else {}
+    order = list(schedule(config, bank))
+    slots = [s.name for _, s in order]
     check(len(set(slots)) == len(slots) == config.calls, "planned calls")
-    sources = [*registry.SOURCES, "lab.py", "export.py", "contrast.py"]
+    sources = [*registry.SOURCES, "lab.py", "export.py", "contrast.py", "donors.py"]
+    if config.archive == donors.LABEL:
+        for _, slot in order:
+            slot.peers()
     if config.feedback != "standard":
         sources.extend(
             (
@@ -211,8 +229,8 @@ def describe(config):
         "spec": {**asdict(config), "tasks": list(config.tasks)},
         "slots": slots,
         "request_cap": len(slots),
-        "max_diagnostic_replays": sum(s.measure_diagnostics for _, s in schedule(config))
-        * d.VARIANTS,
+        **({"archive": donors.describe(bank)} if bank else {}),
+        "max_diagnostic_replays": sum(s.measure_diagnostics for _, s in order) * d.VARIANTS,
         "panels": panels(config),
         "max_rollouts": {
             "training": config.calls * d.VARIANTS * config.train,
@@ -227,6 +245,8 @@ def describe(config):
 
 def proposal(slot, rows, book, manifest, live):
     study_reuse = slot.experiment.mode in ("contrast", "compare-reuse") and slot.arm != "prefix"
+    if slot.experiment.archive == donors.LABEL and slot.context in contrast.ARMS:
+        study_reuse = True
     if study_reuse:
         req = contrast.request(slot, rows)
     else:
@@ -264,7 +284,7 @@ def proposal(slot, rows, book, manifest, live):
     for v in row["versions"]:
         v["train"] = observed[v["name"]]
     if study_reuse:
-        row["reuse"] = contrast.inspect(slot, rows, row)
+        row["reuse"] = contrast.inspect(slot, rows, row, abridged=req["abridged"])
     if slot.experiment.feedback in ("signals", "compare-signals"):
         # Run the same instrument in both arms. Only visibility of its extra
         # fields changes after the shared beginning.
@@ -314,6 +334,10 @@ def stage_book(root, stage, key, starts, previous, exclude, workers):
 def conduct(root, spec, manifest, workers):
     """Reconstruct every prompt and decision before spending another request."""
     rows = {}
+    bank = donors.load() if spec.archive == donors.LABEL else {}
+    if bank:
+        check(donors.describe(bank) == manifest["archive"], "same training examples")
+    order = list(schedule(spec, bank))
     selections = {}
     excluded = {k: set() for k in spec.tasks}
     previous = logs.digest(manifest)
@@ -337,9 +361,17 @@ def conduct(root, spec, manifest, workers):
             ) as book:
                 if phase == "train":
                     fresh = {}
-                    for part, slot in schedule(spec):
+                    for part, slot in order:
                         if part == stage and slot.key == key:
-                            row = proposal(slot, rows, book, manifest, bool(active))
+                            # The archive is a read-only source of other tasks' public
+                            # examples. It never joins this run's selection pools.
+                            context = rows
+                            if bank and slot.context in contrast.ARMS:
+                                offered = {
+                                    n: bank[n] for names in slot.peers().values() for n in names
+                                }
+                                context = {**rows, **offered}
+                            row = proposal(slot, context, book, manifest, bool(active))
                             fresh[slot.name] = rows[slot.name] = row
                     data = {"rows": fresh}
                 else:
@@ -384,6 +416,7 @@ def conduct(root, spec, manifest, workers):
             for arm in ("prefix", *spec.arms)
         },
         "requests": spec.calls,
+        **({"archive": manifest["archive"]} if bank else {}),
         "diagnostics": {
             "replays": len(measured),
             "matched": sum(r["matched"] for r in measured),
@@ -478,6 +511,12 @@ def main():
         cmd.add_argument("--tasks", choices=d.TASKS, nargs="+", required=True)
         cmd.add_argument("--seed", type=int, required=True)
         cmd.add_argument(
+            "--archive",
+            choices=("prefix", donors.LABEL),
+            default="prefix",
+            help="Use this run's shared beginning or successful training programs from the pilot.",
+        )
+        cmd.add_argument(
             "--mode",
             choices=(*CONTEXTS, "paired", "compare-reuse"),
             default="paired",
@@ -537,6 +576,7 @@ def main():
             args.validation,
             args.test,
             args.feedback,
+            args.archive,
         )
         if args.action == "plan":
             result = describe(spec)
