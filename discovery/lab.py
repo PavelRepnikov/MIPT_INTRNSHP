@@ -23,6 +23,7 @@ from . import (
     evolution,
     execution,
     export,
+    fields,
     prompts,
     registry,
     repeats,
@@ -33,8 +34,12 @@ from .design import check
 
 LAB = d.PROJECT / "runs" / "discovery-lab"
 FEEDBACK_ARMS = ("standard", "execution")
-FEEDBACK_PAIRS = {"compare": FEEDBACK_ARMS, "compare-signals": ("execution", "signals")}
-FEEDBACK_TYPES = (*FEEDBACK_ARMS, "signals")
+FEEDBACK_PAIRS = {
+    "compare": FEEDBACK_ARMS,
+    "compare-signals": ("execution", "signals"),
+    "compare-fields": ("signals", "fields"),
+}
+FEEDBACK_TYPES = (*FEEDBACK_ARMS, "signals", "fields")
 CONTEXTS = ("local", *contrast.ARMS)
 
 
@@ -62,6 +67,10 @@ class Experiment:
     @property
     def calls(self):
         return len(self.tasks) * (self.common + len(self.arms) * (self.rounds - self.common))
+
+    @property
+    def measure_fields(self):
+        return self.feedback in ("fields", "compare-fields")
 
     def __post_init__(self):
         check(
@@ -123,12 +132,21 @@ class Trial(d.Slot):
     def show_diagnostics(self):
         return (
             self.experiment.feedback in ("execution", "signals", "compare-signals")
+            or self.experiment.measure_fields
             or self.arm == "execution"
         )
 
     @property
     def show_signals(self):
-        return self.experiment.feedback == "signals" or self.arm == "signals"
+        return (
+            self.experiment.feedback == "signals"
+            or self.experiment.measure_fields
+            or self.arm == "signals"
+        )
+
+    @property
+    def show_fields(self):
+        return self.experiment.feedback == "fields" or self.arm == "fields"
 
     @property
     def measure_diagnostics(self):
@@ -236,12 +254,15 @@ def describe(config):
                 "telemetry.py",
             )
         )
+    if config.measure_fields:
+        sources.append("fields.py")
     return {
         "spec": {**asdict(config), "tasks": list(config.tasks)},
         "slots": slots,
         "request_cap": len(slots),
         **({"archive": donors.describe(bank)} if bank else {}),
         "max_diagnostic_replays": sum(s.measure_diagnostics for _, s in order) * d.VARIANTS,
+        **({"diagnostic_observers_per_replay": 2} if config.measure_fields else {}),
         "panels": panels(config),
         "max_rollouts": {
             "training": config.calls * d.VARIANTS * config.train,
@@ -258,11 +279,14 @@ def proposal(slot, rows, book, manifest, live):
     study_reuse = slot.experiment.mode in ("contrast", "compare-reuse") and slot.arm != "prefix"
     if slot.experiment.archive == donors.LABEL and slot.context in contrast.ARMS:
         study_reuse = True
+    visible = fields.context(slot, rows) if slot.show_fields else rows
     if study_reuse:
-        req = contrast.request(slot, rows)
+        req = contrast.request(slot, visible)
     else:
         req = (
-            execution.request(slot, rows) if slot.show_diagnostics else prompts.request(slot, rows)
+            execution.request(slot, visible)
+            if slot.show_diagnostics
+            else prompts.request(slot, visible)
         )
     path = book.root / "requests" / slot.name
     if live:
@@ -296,7 +320,9 @@ def proposal(slot, rows, book, manifest, live):
         v["train"] = observed[v["name"]]
     if study_reuse:
         row["reuse"] = contrast.inspect(slot, rows, row, abridged=req["abridged"])
-    if slot.experiment.feedback in ("signals", "compare-signals"):
+    if slot.experiment.measure_fields:
+        fields.attach(book, row, live)
+    elif slot.experiment.feedback in ("signals", "compare-signals"):
         # Run the same instrument in both arms. Only visibility of its extra
         # fields changes after the shared beginning.
         execution.attach(book, row, live, signals=True)
@@ -440,6 +466,11 @@ def conduct(root, spec, manifest, workers, *, through="test"):
         "diagnostics": {
             "replays": len(measured),
             "matched": sum(r["matched"] for r in measured),
+            **(
+                {"fields_matched": sum(r["fields_status"] == "matched" for r in measured)}
+                if spec.measure_fields
+                else {}
+            ),
             "worker_seconds": sum(r["seconds"] for r in measured),
         },
     }
@@ -474,6 +505,7 @@ def usage(rows):
         "output_tokens": sum(u["output_tokens"] for u in received),
         "training_assignments": sum(len(v["train"]) for _, v in evolution.variants(rows)),
         "diagnostic_replays": sum(len(r.get("diagnostics", {})) for r in rows),
+        "verified_landmark_logs": sum(len(r.get("fields", {})) for r in rows),
     }
 
 
@@ -554,7 +586,7 @@ def main():
             "--feedback",
             choices=(*FEEDBACK_TYPES, *FEEDBACK_PAIRS),
             default="standard",
-            help="Use compare (standard vs execution) or compare-signals (execution vs signals) with a fixed context.",
+            help="At fixed context compare standard vs execution, compare-signals for execution vs signals, or compare-fields for signals vs per-object pose and target counts.",
         )
         for field in ("rounds", "common", "train", "validation", "test"):
             cmd.add_argument("--" + field, type=int, default=getattr(Experiment, field))

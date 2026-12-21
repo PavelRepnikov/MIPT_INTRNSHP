@@ -82,7 +82,7 @@ def test_safe_recreation_preserves_worker_bytes_and_never_overwrites(tmp_path):
 def test_offline_planner_uses_real_free_cli_and_combined_cap(monkeypatch, capsys):
     monkeypatch.setattr(deepseek, "token", lambda: pytest.fail("plan looked for a provider key"))
     options = view.previews()
-    assert set(options) == {"reuse", "peers", "signals"}
+    assert set(options) == {"reuse", "peers", "signals", "fields"}
     for mode, cases in options.items():
         assert len(cases) == 3
         for n, plan in enumerate(cases, 1):
@@ -105,8 +105,11 @@ def test_offline_planner_uses_real_free_cli_and_combined_cap(monkeypatch, capsys
             assert (
                 plan["replays"]
                 == details["max_diagnostic_replays"]
-                == (48 * n if mode == "signals" else 0)
+                == (48 * n if mode in ("signals", "fields") else 0)
             )
             for key, limit in details["max_rollouts"].items():
                 assert plan[key] == limit
-            assert ("archive" in details) == (mode != "signals")
+            assert ("archive" in details) == (mode in ("reuse", "peers"))
+            if mode == "fields":
+                assert details["diagnostic_observers_per_replay"] == 2
+                assert details["spec"]["feedback"] == "compare-fields"

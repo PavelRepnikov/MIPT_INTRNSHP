@@ -122,6 +122,17 @@ def previews():
             validation=16,
             test=96,
         ),
+        "fields": lab.Experiment(
+            ("peg", "kits"),
+            seed=844,
+            mode="transfer",
+            feedback="compare-fields",
+            common=2,
+            rounds=5,
+            train=6,
+            validation=16,
+            test=96,
+        ),
     }
     options = {}
     for label, study in examples.items():
