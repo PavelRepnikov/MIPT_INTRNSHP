@@ -9,7 +9,7 @@ from discovery.design import check
 from search import logs
 
 from . import check as independent
-from . import films, journal, plan, probe, publish, replay, source, ties
+from . import diagnostics, films, journal, plan, probe, publish, replay, source, ties
 
 HERE = plan.HERE
 OUTPUT = HERE / "index.html"
@@ -127,6 +127,8 @@ def collect(root):
     check(ties.observe(root, logs.read(ties.FROZEN)) == logs.read(ties.OBSERVED), "same diagnostic")
     data = details(raw, films.verify(root, films.OUT, films.schedule()))
     check(len(data["programs"]) == 54 and len(data["pairs"]) == 6, "viewer coverage")
+    data["audit"] = logs.read(diagnostics.OUT)
+    check(data["audit"] == diagnostics.readout(root), "same code and first close")
     data["checks"] = {}
     for mode in replay.MODES:
         path = replay.OUT / (mode + ".json")
