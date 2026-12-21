@@ -10,6 +10,7 @@ from search import logs
 
 from . import (
     cache_case,
+    closing,
     diagnostics,
     feedback,
     films,
@@ -145,6 +146,9 @@ def collect(root):
     check(len(data["programs"]) == 54 and len(data["pairs"]) == 6, "viewer coverage")
     data["audit"] = logs.read(diagnostics.OUT)
     check(data["audit"] == diagnostics.readout(root), "same code and first close")
+    for row in closing.verify(root):
+        name = f"{row['repeat']}/{row['name']}"
+        data["programs"][name].setdefault("closing", []).append(row)
     audit = logs.read(feedback.OUT)
     check(audit == feedback.collect(root), "action-only messages for an offline comparison")
     for row in audit["programs"]:
