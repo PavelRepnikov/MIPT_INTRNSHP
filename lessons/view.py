@@ -19,6 +19,7 @@ from . import (
     publish,
     replay,
     runtime,
+    settling,
     source,
     ties,
 )
@@ -29,7 +30,9 @@ OUTPUT = HERE / "index.html"
 
 
 def series(rows):
-    return [[item["outcome"], item["steps"], item["milestones"]] for item in rows]
+    return [
+        [item["outcome"], item["steps"], item["milestones"], item["worker_error"]] for item in rows
+    ]
 
 
 def programs(repeat, decisions, requests, validation, probes):
@@ -153,6 +156,15 @@ def collect(root):
         data["runtime"] = clock["summary"]
     data["cache_case"] = list(cache_case.rows(raw["files"], films.rows(), clock))
     data["checks"] = {}
+    if (replay.OUT / "settling.json").exists():
+        stable = logs.read(replay.OUT / "settling.json")
+        observed, raw = settling.derive(settling.cases(films.rows()), stable["episodes"])
+        check(
+            observed == {k: v for k, v in stable.items() if k != "elapsed_s"}
+            and raw == (replay.OUT / "settling.csv").read_bytes(),
+            "same D2 completions",
+        )
+        data["stability"] = independent.table(replay.OUT / "settling.csv")
     for mode in replay.MODES:
         path = replay.OUT / (mode + ".json")
         if path.exists():

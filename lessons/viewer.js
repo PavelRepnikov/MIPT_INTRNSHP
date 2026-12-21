@@ -11,9 +11,9 @@
   const tasks = Object.keys(taskNames), arms = ["report","lesson"];
   const fault = outcome => ["interrupted","policy_timeout","policy_error","invalid_action"].includes(outcome);
   const marks = {
-    near:"Рядом",grasped:"Захват",lifted:"Подъём",entered:"Вход в отверстие",
+    near:"Рядом",grasped:"Захват",lifted:"Подъём",entered:"Конец штифта у входа",
     piece_1_near:"Рядом с деталью 1",piece_1_grasped:"Захват 1",piece_1_lifted:"Подъём 1",
-    first_piece_assembled:"Первая деталь на месте",lost_insert:"Смещение первой детали",
+    first_piece_assembled:"Первая деталь на месте",lost_insert:"Условие установки перестало выполняться",
     piece_2_near:"Рядом с деталью 2",piece_2_grasped:"Захват 2",piece_2_lifted:"Подъём 2"
   };
   const names = {both:"Обе ветки",lesson:"Только гипотеза",report:"Только сводка",neither:"Обе не справились"};
@@ -104,12 +104,18 @@
       div("scores",...[h,r].map((x,i)=>div("",span("",i?"Сводка фактов":"Гипотеза"),
         el("b","",x.wins),el("small",""," / "+x.n),span("",pct(x.wins,x.n))))),
       small("2 задачи · 3 повтора · 256 разных сцен"));
-    $("key").replaceChildren(...["lesson","report","both","neither"].map(k=>span("",el("i",k),names[k])));
+    $("key").replaceChildren(...["lesson","report","both","neither"].map(k=>span("",el("i",k),names[k])),
+      span("",el("i","fault"),"Нет успеха, есть ошибка"));
     $("spread").textContent=`Средние разницы в повторах — ${avg.difference_pp.map(signed).join(" / ")} п. п. Выборочное стандартное отклонение трёх средних — ${format(avg.sd_pp)} п. п.`;
     const differences=tasks.map(t=>title(t)+" "+signed(S.primary[t].mean_pp)+" п. п.");
     const note=h.wins+r.wins===0?"На тесте ни один из двух способов представления опыта не привёл к полному решению.":avg.mean_pp===0?
       "По среднему результату ветки сравнялись.":"На этих сценах больше побед у ветки "+(avg.mean_pp>0?"с гипотезами.":"со сводками.");
-    $("conclusion").replaceChildren(p(strong(note)," ",differences.join(" · ")," Различия относятся к формату записи. И сводка, и гипотеза содержали опыт Kits."));
+    const successful=new Set();
+    for(const pair of D.pairs)for(const a of arms){
+      if(pair.tests[a].some(t=>win(t[0])))successful.add(pair.repeat+"/"+pair.choices[a]);
+    }
+    const limit=successful.size===1?" Все тестовые успехи дала одна программа в одном повторе. Для вывода о преимуществе формата этого мало.":"";
+    $("conclusion").replaceChildren(p(strong(note)," ",differences.join(" · "),". Обе ветки видели опыт Kits.",limit));
     for (const t of tasks){
       const block=div("group",heading(t==="assembly"?"Сборка из трёх деталей D2":"Боковая вставка штифта"));
       block.append(div("pair labels",span("","Повтор"),span("report","Сводка"),span("lesson","Гипотеза"),span("","Δ, п. п.")));
@@ -126,8 +132,18 @@
       $("pairs").append(block);
     }
   }
+  function progressRows(pair){
+    const keys=pair.task==="peg"?
+      ["near","grasped","lifted","entered"]:
+      ["piece_1_near","piece_1_grasped","piece_1_lifted","first_piece_assembled","lost_insert","piece_2_near","piece_2_grasped","piece_2_lifted"];
+    const count=f=>arms.map(a=>pair.tests[a].filter(f).length);
+    const rows=keys.map(k=>[marks[k],...count(x=>x[2].split(" ").some(t=>t.startsWith(k+"=")))]);
+    rows.push(["Ошибки исполнения",...count(x=>fault(x[0]))],["Полный успех",...count(x=>win(x[0]))]);
+    $("progressRows").replaceChildren(table(["Событие","Сводка","Гипотеза"],rows,[1,2]));
+  }
   function selectPair(index,show){
     const pair=D.pairs[index], c=pair.counts;
+    progressRows(pair);
     document.querySelectorAll("button.pair").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.pair===index)));
     $("sceneTitle").textContent=`${title(pair.task)} · Повтор ${pair.repeat}`;
     $("pairInfo").textContent=`Только гипотеза ${c.gains} · Только сводка ${c.losses} · Обе ${c.both} · Ни одна ${c.neither}`;
@@ -135,11 +151,13 @@
       const l=pair.tests.lesson[i][0];
       return win(r)&&win(l)?"both":win(r)?"report":win(l)?"lesson":"neither";
     });
-    const first=kinds.findIndex(k=>["report","lesson"].includes(k));
-    let choice=show==null?(first>=0?first:Math.max(0,kinds.indexOf("both"))):clamp(show,c.n-1);
+    const broken=i=>arms.some(a=>fault(pair.tests[a][i][0]));
+    const first=[kinds.findIndex(k=>["report","lesson"].includes(k)),kinds.indexOf("both"),kinds.findIndex((k,i)=>broken(i)),0].find(i=>i>=0);
+    let choice=show==null?first:clamp(show,c.n-1);
     const cells = kinds.map((k,i)=>{
-      const text=`Сцена ${i}. ${names[k]}`;
-      const b=button(k==="neither"?"":k==="lesson"?"◆":k==="report"?"●":"✓",()=>set(i),"cell "+k);
+      const error=k==="neither"&&broken(i);
+      const text=`Сцена ${i}. ${names[k]}`+(error?". Ошибка исполнения":"");
+      const b=button(error?"!":k==="neither"?"":k==="lesson"?"◆":k==="report"?"●":"✓",()=>set(i),"cell "+(error?"fault":k));
       b.title=text; b.setAttribute("aria-label",text);
       b.onkeydown=e=>{
         const vertical=getComputedStyle($("layout")).gridTemplateColumns.split(" ").length;
@@ -154,9 +172,10 @@
       cells.forEach((b,j)=>{b.setAttribute("aria-pressed",String(i===j));b.tabIndex=i===j?0:-1});
       const seed=D.panels[pair.task].test[i];
       const results=arms.map(a=>{
-        const [result,length,flags]=pair.tests[a][i], version=pair.choices[a];
+        const [result,length,flags,error]=pair.tests[a][i], version=pair.choices[a];
         const meta=D.choices.find(x=>x.repeat===pair.repeat && x.task===pair.task && x.arm===a);
         const box=div("",el("b",a,arm(a)+" · "+acts[result]),span("muted"," · "+format(length)+" действий"));
+        if(error)box.append(small(error==="CandidateExited"?"Потеря связи с процессом контроллера.":error));
         const list=flags.split(" ").filter(Boolean).map(tag=>{
           const [k,n]=tag.split("=");return [marks[k]||k,n].join(" · ");
         });
@@ -166,12 +185,27 @@
         return box;
       });
       $("testDetails").replaceChildren(strong("Сцена "+i),span("muted"," · seed "+seed),div("two",...results));
+      const group=D.groups.findIndex(g=>g.clips.some(x=>x.stage==="test"&&x.task===pair.task&&x.repeat===pair.repeat&&x.index===i));
+      if(group>=0)$("testDetails").append(button("Смотреть обе записи",()=>{
+        $("clipPicker").value=String(group);showMovie();toSection("watch");
+      },"compact"));
       if(pair.choices.report===pair.choices.lesson&&pair.choices.report)
         $("testDetails").append(small("Обе ветки выбрали одну общую программу. Одна запись обслуживает два назначения."));
     }
     $("layout").replaceChildren(...cells);
     options("testIndex",kinds.map((_,i)=>[i,"№ "+i]),choice,()=>set(+$("testIndex").value));
     set(choice);
+  }
+  function afterRelease(){
+    if(!D.stability?.length)return;
+    $("afterRelease").hidden=false;
+    const ok=D.stability.filter(r=>r.every_sample==="True");
+    const times=D.stability.map(r=>[
+      stages[r.stage],r.index,r.commands,r.first_loss_ms||"—",
+      format(r.cap_error_mm_start,3),format(r.cap_error_mm_end,3),r.after_1s==="True"?"Да":"Нет"
+    ]);
+    $("afterTable").append(p(`Условие сохранилось на всех 20 измерениях в ${ok.length} из ${D.stability.length} успешных попыток. Для высоты крышки допуск строго меньше 20 мм по модулю.`),
+      table(["Этап","Сцена","Шагов","Первый сбой, мс","Ошибка высоты, мм","Через 1 с, мм","Сборка через 1 с"],times,[1,2,3,4,5]));
   }
 
   const groupName={training:"Первая победа на обучении",switch_same:"Ссылка на Kits без изменения команд",
@@ -672,6 +706,7 @@
   const repeat=Math.max(1,clamp(query.get("repeat"),3));
   selectPair(D.pairs.findIndex(p=>p.task===task&&p.repeat===repeat),query.get("scene"));
   initPlayer();
+  afterRelease();
   options("sourceRepeat",repeatOptions,repeat,sourceView);
   options("sourceItem",sourceNames.map((x,i)=>[i,x]),clamp(query.get("donor"),2),sourceView);
   sourceView();
