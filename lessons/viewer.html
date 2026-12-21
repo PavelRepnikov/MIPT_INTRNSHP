@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light">
+<title>Чужие гипотезы · Как DeepSeek учится управлять роботом</title>
+<style>__CSS__</style>
+</head>
+<body>
+<a class="skip" href="#results">Перейти к результатам</a>
+<header id="top">
+<div class="wide meta">
+<span><b>РОБОТОТЕХНИКА</b> <span class="sep">/</span> Поиск программ</span>
+<span>Пилот 02 <span class="sep">/</span> Декабрь 2026</span>
+</div>
+<div class="wide hero">
+<div>
+<div class="kicker">Между задачами · DeepSeek Flash</div>
+<h1>Помогают ли роботу чужие гипотезы?</h1>
+<p class="intro">DeepSeek писала программы управления роботом с нуля. Мы дали ей одни и те же опыты из другой задачи. К ним приложили либо пересказ фактов, либо гипотезу с прогнозом и способом проверки.</p>
+<div class="actions"><a class="action" href="#watch">Смотреть попытки ↓</a><a href="lessons.pdf">Научный отчёт ↗</a></div>
+</div>
+<div class="resultbox" id="resultbox" aria-label="Итог на тесте"></div>
+</div>
+</header>
+<nav aria-label="Разделы"><div class="wide">
+<a href="#results">Итог</a><a href="#watch">Записи</a><a href="#source">Опыт Kits</a><a href="#evidence">Перенос</a><a href="#search">Поиск</a><a href="#program">Код</a><a href="#ties">Ничьи</a><a href="#files">Данные</a>
+</div></nav>
+<noscript><p class="wide">Для интерактивного просмотра нужен JavaScript. Можно открыть <a href="lessons.pdf">отчёт в PDF</a>, <a href="results/pairs.csv">все шесть сравнений</a> и <a href="#files">отдельные видеозаписи</a>.</p></noscript>
+<main class="wide">
+<section id="results">
+<div class="kicker">01 &nbsp; / &nbsp; Закрытый тест</div>
+<h2>Кто справился с одной и той же сценой</h2>
+<p>Трижды запустили поиск с новой историей. Для каждого повтора на каждой задаче отобрали по одной программе из каждой ветки. Затем дали им одни и те же 128 новых стартов. Засчитывали только полное решение. Выберите строку в таблице, затем сцену на карте.</p>
+<div class="board" id="pairs"></div>
+<div class="key" id="key"></div>
+<div class="viewer">
+<div class="between"><div><h3 id="sceneTitle">Все 128 стартов</h3><span id="pairInfo"></span></div><div class="controls"><label>Сцена<select id="testIndex"></select></label></div></div>
+<div class="grid128" id="layout" aria-label="Карта исходов"></div>
+<div id="testDetails"></div>
+</div>
+<aside id="conclusion"></aside>
+<details><summary>Как посчитана разница</summary>
+<p>Для каждой строки из числа побед только с гипотезой вычитаем число побед только со сводкой. Делим на 128 и умножаем на 100. Это разница в процентных пунктах. У двух задач и трёх повторов равный вес.</p>
+<p id="spread"></p>
+<p>Панели сцен одинаковы во всех трёх повторах. В каждой ветке 768 назначений на 256 разных сценах. Повторные прогоны на одном старте взаимосвязаны. Результат описывает эту серию и не доказывает преимущество метода на других задачах.</p>
+</details>
+</section>
+<section id="watch">
+<div class="kicker">02 &nbsp; / &nbsp; Воспроизведение</div>
+<h2>Что сделал робот</h2>
+<div class="controls"><label class="fill">Сравнение<select id="clipPicker"></select></label></div>
+<p class="hint" id="clipIntro"></p>
+<div id="filmPair" class="two"></div>
+<div class="player">
+<button id="play" class="primary" type="button">Пуск</button>
+<button id="prev" title="На один кадр назад" aria-label="На один кадр назад">−1</button>
+<button id="next" title="На один кадр вперёд" aria-label="На один кадр вперёд">+1</button>
+<label class="fill">Кадр <output id="current" for="seek"></output><input id="seek" type="range" min="0" max="1" value="0"></label>
+<label>Скорость<select id="speed"><option value=".5">½×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+</div>
+<p id="playerNote" role="status" class="hint"></p>
+<details><summary>Как выбраны записи</summary>
+<p>Показываем первую учебную победу и первый промах той же версии, если он есть. В проверках переноса берём первую пару с изменившейся командой и первую с одинаковыми командами. Для теста берём первый пример каждого направления выигрыша. При полном совпадении исходов показываем первый общий успех или промах, если он есть. Порядок задан номером запроса на обучении и номером повтора и сцены на тесте. Для видео берём эпизоды без ошибок исполнения.</p>
+<p>Слева внутри каждого видео обзорная камера оценщика. Два меньших кадра справа доступны роботу. Кадр 0 снят до первого действия. Кадр 1 показывает результат первой команды. Координаты руки и зазор между пальцами даны в миллиметрах. Маркеры подъёма и сборки поставил оценщик после запуска. Каждая запись воспроизведена в симуляторе со сверкой состояний.</p>
+</details>
+</section>
+<section id="source">
+<div class="kicker">03 &nbsp; / &nbsp; Память модели</div>
+<h2>Что передали из задачи Kits</h2>
+<p>В исходной задаче нужно уложить деталь в подходящую выемку. Из десяти учебных программ под условия сравнения подошли три. В каждой нашли сцену с победой одной из версий и вторую, на которой эта версия не справилась.</p>
+<div class="controls">
+<label>Обработка источника<select id="sourceRepeat"></select></label>
+<label>Эксперимент<select id="sourceItem"></select></label>
+</div>
+<div id="donor"></div>
+</section>
+<section id="evidence">
+<div class="kicker">04 &nbsp; / &nbsp; Проверка механизма</div>
+<h2>Из слов в действия</h2>
+<p>После разделения у каждой ветки было 18 возможностей проверить идею. Модель могла отказаться. При согласии она писала два варианта в одной программе. V=0 — собственное решение без выбранной идеи, V=1 — её проверка. V=2 оставался свободным вариантом.</p>
+<div id="funnel"></div>
+<div class="controls"><label>Задача<select id="effectTask"></select></label><label>Ответы<select id="effectFilter"><option value="paired">С парной проверкой</option><option value="all">Все 36 запросов</option><option value="declined">Отказ от переноса</option><option value="other">Остальные</option></select></label></div>
+<div id="effects"></div>
+<p class="hint">Обе версии написаны уже после чтения записи. Различие команд показывает влияние реализованных изменений в программе. Причину этих изменений и влияние формата памяти устанавливают разными проверками.</p>
+</section>
+<section id="search">
+<div class="kicker">05 &nbsp; / &nbsp; Ход поиска</div>
+<h2>Сколько попыток понадобилось</h2>
+<p>На каждом графике первые три программы общие для двух веток. После разделения каждая ветка видит свои предыдущие попытки. Вверх по кривой ведут только полные успехи. Отклонённый ответ расходует запрос.</p>
+<div class="controls"><label>Задача<select id="plotTask"></select></label><label>Горизонтальная ось<select id="xAxis"><option value="call">Запросы на программу</option><option value="training_steps">Команды в симуляторе</option></select></label><label>Проверка<select id="yAxis"><option value="best_training">Учебные старты</option><option value="best_validation_posthoc">Отбор после поиска</option></select></label></div>
+<div class="key"><b class="report">● Сводка</b><b class="lesson">◆ Гипотеза</b><span>Чёрная линия — общая история</span></div>
+<div id="charts"></div>
+<p class="hint" id="curveNote"></p>
+</section>
+<section id="program">
+<div class="kicker">06 &nbsp; / &nbsp; Все 54 ответа о движении</div>
+<h2>От запроса до исполняемого кода</h2>
+<div class="controls"><label>Задача<select id="codeTask"></select></label><label>Повтор<select id="codeRepeat"></select></label><label>Ветка<select id="codeArm"></select></label></div>
+<div id="turns" class="turns"></div>
+<div id="reply"></div>
+</section>
+<section id="ties">
+<div class="kicker">07 &nbsp; / &nbsp; Дополнительный разбор</div>
+<h2>Когда у всех по нулю</h2>
+<p>Если лидер не справился ни разу и не совершил ошибок исполнения, среди более ранних программ с тем же результатом можно поискать ту, которая двигается иначе. Мы выбрали такую альтернативу по движениям руки до отбора. Она не влияла на ответы модели.</p>
+<div id="tiesInfo"></div>
+<details><summary>Как сравнивались движения</summary>
+<p>На каждом из шести стартов взяли 21 равномерно распределённый замер координат руки и раскрытия пальцев. Расстояние — корень из среднего квадрата расстояний по четырём координатам. Для каждого набора сравнили лидера с наиболее далёким вариантом. Равномерный выбор оцениваем по среднему всех вариантов того же набора. Один и тот же набор внутри повтора учитывается один раз.</p>
+<p>Проверка показывает доступные варианты на 16 отборочных сценах. Чтобы узнать, что придумала бы модель с другим родителем, нужен отдельный поиск. Подъём означает, что оценщик зафиксировал захват и подъём штифта или первой детали более чем на 3 см.</p></details>
+</section>
+<section id="files">
+<div class="kicker">08 &nbsp; / &nbsp; Данные и проверка</div>
+<h2>Как повторить подсчёт</h2>
+<div id="account"></div>
+<p>В корне репозитория запустите <code>python3 -I -S lessons/check.py</code>. Нужен только Python. Скрипт проверит привязку программ к ответам, выбор родителей и финальных версий, хеши записей и результат всех шести сравнений. Он читает код DeepSeek как текст.</p>
+<div class="files">
+<div><h3>Материалы</h3><a href="README.md">Руководство</a><a href="lessons.pdf">Отчёт на английском</a><a href="PROTOCOL.md">Протокол до запуска</a><a href="TIES_RU.md">План проверки ничьих</a><a href="REPLAY_RU.md">План воспроизведения</a><a href="../references/DISCOVERY_RU.md">Чем вдохновились</a><a href="../discovery/index.html">Первый пилот</a></div>
+<div><h3>Журнал</h3><a href="results/journal.json">Запросы, ответы и решения</a><a href="receipts/choices.json">12 выборов до теста</a><a href="results/summary.json">Итог в JSON</a><a href="results/calls.csv">Запросы и расходы</a><a href="results/programs.csv">Программы</a><a href="results/learning.csv">Кривые поиска</a><a href="results/trials.csv">Эпизоды</a></div>
+<div><h3>Наблюдения</h3><a href="results/pairs.csv">Шесть пар поисков</a><a href="results/milestones.csv">События симулятора</a><a href="results/transfer.csv">Проверки переноса</a><a href="probe.json">Чтение V</a><a href="receipts/alternatives.json">Альтернативы</a><a href="alternatives.json">Сравнение альтернатив</a><a href="movies/index.json">Журнал видеозаписей</a></div>
+</div>
+<details><summary>Видео и статичные кадры</summary><ul class="filelist">__ASSETS__</ul></details>
+</section>
+</main>
+<footer><div class="wide between"><span>MIPT · Поиск программ для роботов · 2026</span><a href="#top">Наверх ↑</a></div></footer>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>__JS__</script>
+</body></html>
