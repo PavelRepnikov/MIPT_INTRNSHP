@@ -219,3 +219,19 @@ python3 -I -S joint/check.py --route --aperture --pace --grip
 ```
 
 The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. All four checks work without repeating the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
+
+
+### How can we tell whether another task contributed?
+
+Follow [one successful kit trial](discovery/index.html?task=kits&turn=5&v=1&i=2#feedback) to the six later requests that received it. The [prompt audit](../discovery/feedback.py) reconstructs which results arrived. The [structural comparison](../discovery/structure.py) checks for matching code in the response. A piece of code already present in the recipient's history cannot count as new borrowing.
+
+The pilot never offered an import mechanism. For a new [library experiment](discovery/LIBRARY.md), follow the data through four files.
+
+| Step | Where to inspect it |
+|---|---|
+| Choose the source | [`library.request`](../discovery/library.py) offers eligible functions from the complete peer program in this request only. DeepSeek may choose names in a `USE` comment or decline. |
+| Build the candidate | [`_library.functions`](../discovery/_library.py) inspects definitions and dependencies in a bounded subprocess. `library.family` appends named definitions and reruns the usual admission checks. The reply remains unchanged in the request journal. |
+| Verify actual calls | [`activation.attach`](../discovery/activation.py) detects shared definitions even in the control arm. A sandboxed copy reports entry into each definition on each step. The simulator follows the recorded commands and the observer must reproduce every one. |
+| Compare the alternatives | [`contrast.evaluate`](../discovery/contrast.py) adds validation evidence after the last proposal. [`lab.choose`](../discovery/lab.py) uses the same ranking in both arms. A link or call confers no selection advantage. |
+
+The [tests](../tests/test_discovery_library.py) include a two-task simulation with synthetic replies and a separate check on eight real pilot recordings. The synthetic reply controls the test fixture only. No human-authored controller is supplied to DeepSeek.

@@ -15,6 +15,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Project overview, setup and evaluator](PROJECT.md) · `PROJECT.md`
 - [Study protocol for geometry-guided repair](PROTOCOL.md) · `PROTOCOL.md`
 - [Project results](RESULTS.md) · `RESULTS.md`
+- [Как посмотреть, чему научилась DeepSeek](START_HERE.md) · `START_HERE.md`
 - [StackCube · Two programs on layout 3](stackcube.html) · `stackcube.html`
 - [MIPT assignment](test_task_evolve%20%283%29.pdf) · `test_task_evolve (3).pdf`
 

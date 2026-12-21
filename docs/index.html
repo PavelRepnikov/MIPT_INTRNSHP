@@ -40,7 +40,7 @@
   <template data-page="README.md" data-title="Documentation home" data-section="Project guide">
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
-<p><strong><a href="discovery/index.html">Open the new discovery pilot</a></strong> · <a href="#discovery/START_RU.md">Объяснение на русском</a> · <a href="discovery/discovery.pdf">Research paper</a> · <a href="#discovery/REPRODUCTION.md">Verify the pilot</a></p>
+<p><strong><a href="discovery/index.html">Open the new discovery pilot</a></strong> · <a href="#START_HERE.md">Три примера</a> · <a href="#discovery/START_RU.md">Объяснение на русском</a> · <a href="discovery/discovery.pdf">Research paper</a> · <a href="#discovery/REPRODUCTION.md">Verify the pilot</a></p>
 <p>DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved <strong>20 of 512 new starts</strong>. With only local experience they solved <strong>4</strong>. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.</p>
 <p>Follow the <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=0&amp;i=3&amp;panel=train&amp;scene=3&amp;frame=791#replay">first assembly</a>, inspect <a href="discovery/index.html?task=kits&amp;arm=local&amp;turn=10&amp;v=1&amp;panel=retry&amp;scene=53&amp;frame=30#replay">a recovery attempt</a> or trace the <a href="#CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm">full loop in code</a>. For a short example from the original warm-ups, <a href="stackcube.html">step through two StackCube attempts</a>.</p>
 <p>The <a href="#joint/grip/README.md">engineering reference for peg insertion</a> completed <strong>1,982 of 2,048</strong> fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. <a href="#CODE_TOUR.md#8-choose-where-to-grip">Walk through a gain</a>, <a href="joint/grip/index.html?mode=double&amp;layout=188#caseDetail">inspect a loss</a>, <a href="joint/grip/index.html#fields">check the four pickup settings</a> or <a href="#joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts">run the selected controller</a>.</p>
@@ -174,6 +174,7 @@ python3 scripts/sync_docs.py --check
 <li><a href="#PROJECT.md">Project overview, setup and evaluator</a> · <code>PROJECT.md</code></li>
 <li><a href="#PROTOCOL.md">Study protocol for geometry-guided repair</a> · <code>PROTOCOL.md</code></li>
 <li><a href="#RESULTS.md">Project results</a> · <code>RESULTS.md</code></li>
+<li><a href="#START_HERE.md">Как посмотреть, чему научилась DeepSeek</a> · <code>START_HERE.md</code></li>
 <li><a href="stackcube.html">StackCube · Two programs on layout 3</a> · <code>stackcube.html</code></li>
 <li><a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> · <code>test_task_evolve (3).pdf</code></li>
 </ul>
@@ -708,6 +709,36 @@ python3 -I -S rewind/check.py --tables --supplements
 python3 -I -S joint/check.py --route --aperture --pace --grip
 </code></pre>
 <p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. All four checks work without repeating the physics. The local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
+<h3 id="how-can-we-tell-whether-another-task-contributed">How can we tell whether another task contributed?</h3>
+<p>Follow <a href="discovery/index.html?task=kits&amp;turn=5&amp;v=1&amp;i=2#feedback">one successful kit trial</a> to the six later requests that received it. The <a href="../discovery/feedback.py">prompt audit</a> reconstructs which results arrived. The <a href="../discovery/structure.py">structural comparison</a> checks for matching code in the response. A piece of code already present in the recipient's history cannot count as new borrowing.</p>
+<p>The pilot never offered an import mechanism. For a new <a href="#discovery/LIBRARY.md">library experiment</a>, follow the data through four files.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Where to inspect it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Choose the source</td>
+<td><a href="../discovery/library.py"><code>library.request</code></a> offers eligible functions from the complete peer program in this request only. DeepSeek may choose names in a <code>USE</code> comment or decline.</td>
+</tr>
+<tr>
+<td>Build the candidate</td>
+<td><a href="../discovery/_library.py"><code>_library.functions</code></a> inspects definitions and dependencies in a bounded subprocess. <code>library.family</code> appends named definitions and reruns the usual admission checks. The reply remains unchanged in the request journal.</td>
+</tr>
+<tr>
+<td>Verify actual calls</td>
+<td><a href="../discovery/activation.py"><code>activation.attach</code></a> detects shared definitions even in the control arm. A sandboxed copy reports entry into each definition on each step. The simulator follows the recorded commands and the observer must reproduce every one.</td>
+</tr>
+<tr>
+<td>Compare the alternatives</td>
+<td><a href="../discovery/contrast.py"><code>contrast.evaluate</code></a> adds validation evidence after the last proposal. <a href="../discovery/lab.py"><code>lab.choose</code></a> uses the same ranking in both arms. A link or call confers no selection advantage.</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../tests/test_discovery_library.py">tests</a> include a two-task simulation with synthetic replies and a separate check on eight real pilot recordings. The synthetic reply controls the test fixture only. No human-authored controller is supplied to DeepSeek.</p>
 </template>
 <template data-page="PLAN.md" data-title="Assignment plan and progress" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
@@ -717,6 +748,7 @@ python3 -I -S joint/check.py --route --aperture --pace --grip
 <li><strong>Done.</strong> Register the design, run 60 calls across four tasks and seal the choices before testing. With the peer archive the selections achieved 20/512 against 4/512 locally. We found no direct evidence of peer adoption. <a href="discovery/discovery.pdf">Read the paper</a>, <a href="discovery/index.html">open the experiment</a> or <a href="#discovery/REPRODUCTION.md">verify the journal</a>.</li>
 <li><strong>Done.</strong> Check actual command differences, camera calls, overwritten readings, post-contact assembly stability and the CPU usage of selected ToolHang programs. These diagnostics did not enter the pilot prompts. Preserve the strong peg reference as a separate benchmark.</li>
 <li><strong>Ready for a new allocation.</strong> Compare two branches with the same peer archive. The lab can use the current run's shared beginning or the <a href="#discovery/LAB_RU.md#%D0%BA%D0%B0%D0%BA-%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C-%D1%81-%D1%83%D0%B4%D0%B0%D1%87%D0%BD%D1%8B%D1%85-%D0%BE%D0%BF%D1%8B%D1%82%D0%BE%D0%B2-%D0%B4%D1%80%D1%83%D0%B3%D0%B8%D1%85-%D0%B7%D0%B0%D0%B4%D0%B0%D1%87">pilot's training winners</a> from other tasks. Allow free reuse in one. In the other ask the model to name an idea and test it against its own local alternative or explicitly decline. Check attribution against the offered sources, compare executed actions and score fresh layouts. <a href="discovery/index.html#plan">Preview this design</a> and <a href="#discovery/LAB_RU.md">repeat both searches</a> at a fixed overall budget.</li>
+<li><strong>New transfer test.</strong> A <a href="#discovery/TRANSFER_CHECK.md">comparison of all 40 replies after the split</a> found continuity within each branch and no qualifying new peer matches. To observe reuse more directly, offer <a href="#discovery/LIBRARY.md">optional function inclusion</a> in one branch. Keep the same full peer example and paired-test instructions in both. Distinguish functions requested, calls verified, commands changed and successes. Count prompt tokens and report every search. This experiment has not consumed a model request.</li>
 <li><strong>Separate diagnostic question.</strong> Do <a href="#discovery/EXECUTION_RU.md">additional execution records</a> help the model distinguish stale readings from failed motion? Keep peer access fixed, branch only on feedback and repeat with independent generations before claiming a general effect.</li>
 </ul>
 <p>The <a href="#joint/grip/README.md">1,982 successes on 2,048 peg layouts</a> remain an <strong>engineering reference</strong>. Keep the controller, its parameter choices and the <a href="#cross/PILOT.md">later engineering pilots</a> out of the model's context. The original study below keeps its own protocol and results.</p>
@@ -1027,7 +1059,7 @@ python3 -I -S joint/check.py --route --aperture --pace --grip
 <template data-page="PROJECT.md" data-title="Project overview, setup and evaluator" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
 <p><strong><a href="#README.md">All documentation</a></strong> · <a href="index.html">Search and read offline</a> · <a href="stackcube.html">Compare two StackCube programs</a></p>
-<p><strong><a href="discovery/index.html">See the autonomous search</a></strong> · <a href="#discovery/START_RU.md">По-русски</a> · <a href="discovery/discovery.pdf">Discovery paper</a> · <a href="#discovery/REPRODUCTION.md">Reproduce the pilot</a> · <a href="#PROJECT.md#install">Installation</a></p>
+<p><strong><a href="discovery/index.html">See the autonomous search</a></strong> · <a href="#START_HERE.md">Три примера</a> · <a href="#discovery/START_RU.md">По-русски</a> · <a href="discovery/discovery.pdf">Discovery paper</a> · <a href="#discovery/REPRODUCTION.md">Reproduce the pilot</a> · <a href="#PROJECT.md#install">Installation</a></p>
 <p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.</p>
 <p><strong>Current research · <a href="#discovery/README.md">Can DeepSeek discover the controller itself?</a></strong></p>
 <p>In 60 requests DeepSeek wrote 48 accepted programs and designed 144 variants on four tasks. The model chose the phases, grasps, alternative parameters and measurements. We provided the calibrated vision tools, action interface, <a href="#PROJECT.md#worker-boundary">worker isolation</a>, selection rule and evaluation.</p>
@@ -1790,6 +1822,16 @@ uv run --locked ruff format --check .
 <td>No response named an offered peer experiment. The observed +3.125 points describe one fork per task. The higher-scoring kit program came from the common history.</td>
 </tr>
 <tr>
+<td>Did a new code fragment come from the peer?</td>
+<td><a href="#discovery/TRANSFER_CHECK.md">Matching rules</a> · <a href="discovery/results/structure.csv">Comparisons</a></td>
+<td>No qualifying new matches in 120 comparisons per rule, including after normalizing names and numbers. All 40 replies shared literal code with their own training leader. An idea could have been rewritten.</td>
+</tr>
+<tr>
+<td>Did the model ever measure its target again?</td>
+<td><a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=117&amp;frame=3#replay">Kit example</a> · <a href="discovery/movies/remeasure/cases.csv">All 38 trials</a></td>
+<td>Both selected programs found a previously missing target on 13 of 18 verified pairs. One attempt succeeded. The two programs on one other layout could not be verified.</td>
+</tr>
+<tr>
 <td>Did it test its own alternatives?</td>
 <td><a href="discovery/results/variants.csv">Compare versions</a> · <a href="discovery/index.html?task=kits&amp;arm=local&amp;turn=10&amp;v=1&amp;panel=retry&amp;scene=53&amp;frame=30#replay">Check actions</a></td>
 <td>On <strong>521/576</strong> paired training starts, commands or duration changed. Restricting final choice to version zero lowered test wins from 20 to 16 with the archive and 4 to 1 locally.</td>
@@ -2190,6 +2232,24 @@ print(len(pairs), &quot;executions,&quot;, len(set(pairs)), &quot;pairs,&quot;, 
 PY
 </code></pre>
 <p>For the full GPU checks, follow the <a href="#PROJECT.md#reproduce-the-hard-task-pilot">hard-task pilot</a>, <a href="#search/README.md#reproduce-without-a-key">Step 5 searches</a>, <a href="#search/REPAIR.md#reproduce-the-checks">calibration and controls</a> and <a href="#search/REPAIR.md#replay-all-three-conditions-without-a-key">Step 6 searches</a> in sequence. Use fresh output paths. The repository includes transcripts and summary records. Local per-episode logs under <code>runs/</code> are regenerated by those commands.</p>
+</template>
+<template data-page="START_HERE.md" data-title="" data-section="Project guide">
+<h1 id="как-посмотреть-чему-научилась-deepseek">Как посмотреть, чему научилась DeepSeek</h1>
+<p><strong>Откройте <a href="discovery/index.html">discovery/index.html</a> в браузере.</strong> Если получили ZIP, сначала распакуйте его целиком. Для просмотра ни ключ, ни симулятор не нужны. В <a href="#discovery/START_RU.md">кратком руководстве</a> есть объяснение на русском, в <a href="discovery/discovery.pdf">статье</a> описаны метод и результаты.</p>
+<h3 id="три-примера-из-60-запросов">Три примера из 60 запросов</h3>
+<ol>
+<li><strong>Повторное измерение.</strong> В <a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=117&amp;frame=3#replay">задаче с фигурой</a> вернитесь к первому кадру и проследите за строками 77 и 104 справа. Программа два раза увидела фигуру без выемки. На третьем измерении нашла цель, начала сближение и затем завершила задачу.</li>
+<li><strong>Попытка восстановления.</strong> В <a href="discovery/index.html?task=kits&amp;arm=local&amp;turn=10&amp;v=1&amp;panel=retry&amp;scene=53&amp;frame=30#replay">этом эпизоде</a> справа откройте строку 147. Захват оказался слишком широким, программа раскрыла пальцы и повторила попытку ниже. Фигуру удалось поднять, уложить её не удалось.</li>
+<li><strong>Смена способа захвата.</strong> На <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=1&amp;i=3#loop">четвёртой учебной сцене сборки</a> сравните V=0 и V=1. Модель предложила захваты на разной высоте и изменила высоту опускания. Оба варианта прошли проверку среды. В разделе <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=1&amp;i=3#feedback">передачи опыта</a> можно открыть запрос со сведениями об этом успехе и ответ модели.</li>
+</ol>
+<h3 id="что-можно-заключить">Что можно заключить</h3>
+<p>На 512 одинаковых тестовых сценах программы ветки с примерами других задач справились 20 раз. Программы ветки с собственной историей справились 4 раза. Поиск разветвлялся один раз на задачу. Ветка с примерами получила больше входных токенов. <a href="#discovery/TRANSFER_CHECK.md">Проверка кода</a> не установила, что конкретная идея перешла между задачами.</p>
+<p>На штифте обе ветки получили 0 из 128. Результат <strong>96,8%</strong> относится к <a href="joint/grip/index.html">более раннему инженерному решению</a> на отдельной серии из 2 048 сцен. Оно оставалось вне поиска DeepSeek.</p>
+<h3 id="как-сверить-данные">Как сверить данные</h3>
+<p>В распакованном архиве из каталога с файлом <code>SHA256SUMS</code> запустите <code>sha256sum --check --quiet SHA256SUMS</code>. Для пересчёта результатов из корневого каталога проекта или архива достаточно стандартной библиотеки Python.</p>
+<pre><code class="language-sh">python3 -I -S discovery/check.py
+</code></pre>
+<p>Счётчик читает код модели как текст. Правила отбора зафиксированы в <a href="#discovery/PROTOCOL.md">протоколе</a>. Для запуска настоящей симуляции или собственной серии нужен полный репозиторий. См. <a href="#discovery/REPRODUCTION.md">воспроизведение</a> и <a href="discovery/index.html#plan">планы новых экспериментов</a>. Все 60 запросов пилота уже использованы.</p>
 </template>
 <template data-page="search/README.md" data-title="" data-section="Program search">
 <h1 id="evolving-robot-programs-with-deepseek">Evolving robot programs with DeepSeek</h1>
@@ -21489,7 +21549,7 @@ uv run --locked --offline python -m evaluator run --tasks PegInsertionSide-v1 \
 .venv/bin/python -m discovery.release --out &quot;$review/pilot.zip&quot;
 .venv/bin/python -m discovery.release --raw --out &quot;$review/pilot-evidence.zip&quot;
 </code></pre>
-<p>Unpack one archive and open <code>discovery/index.html</code>. The ZIP contains the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run <code>sha256sum --check --quiet SHA256SUMS</code> and the independent counter above. For full reconstruction and links from Markdown guides into the source code, use the repository. The archive is a portable review copy.</p>
+<p>Unpack one archive and open <a href="#START_HERE.md"><code>START_HERE.md</code></a> for a guided tour, or open <code>discovery/index.html</code> in a browser. The ZIP contains the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run <code>sha256sum --check --quiet SHA256SUMS</code> and the independent counter above. For full reconstruction and links from Markdown guides into the source code, use the repository. The archive is a portable review copy.</p>
 <h2 id="full-audit-of-the-saved-data">Full audit of the saved data</h2>
 <p>The two long simulation checks are in progress. The physics and closed-loop receipts and the large review ZIP will be available after they finish.</p>
 <p>Use Python 3.12 and the locked dependencies from the <a href="#PROJECT.md#install">setup guide</a>. Use a checkout with the full Git history for the order checks. After <code>uv sync --locked --python 3.12</code>, use the installed interpreter directly. The commands in this section do not start a simulator.</p>
@@ -21507,6 +21567,7 @@ py=.venv/bin/python
 &quot;$py&quot; -m discovery.lineage --verify
 &quot;$py&quot; -m discovery.feedback --verify
 &quot;$py&quot; -m discovery.progress --verify
+&quot;$py&quot; -m discovery.structure --verify
 &quot;$py&quot; -m discovery.reference --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.readings --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.settling --root &quot;$work/pilot&quot; --verify

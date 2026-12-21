@@ -238,12 +238,23 @@ def test_missing_targets_then_approach_is_distinct_from_placement(published):
         assert counts["then_lifted"] == lifts and counts["then_succeeded"] == wins
 
 
+def test_paper_keeps_exploratory_camera_and_structural_controls_explicit(published):
+    a = published["additional"]
+    assert (a["StructPairs"], a["StructReplies"], a["LeaderLines"]) == (120, 40, "48")
+    assert a["ResetFrames"] == 600 and a["CompleteFields"] == [113, 109, 127, 127]
+    assert (a["MissingSlots"], a["VerifiedPairs"], a["FoundPairs"]) == (19, 18, 13)
+    assert (a["Rechecked"], a["RecheckedSteps"], a["AdditionalClips"]) == (38, "7,439", 4)
+    assert a["FirstTargetRange"] == "2--7"
+
+
 def test_portable_package_excludes_secrets_and_includes_every_clip(published):
     review = set(release.members())
+    assert Path("START_HERE.md") in review
     assert {
         Path("discovery") / n
         for n in (
             "index.html",
+            "README.md",
             "check.py",
             "discovery.pdf",
             "results/journal.json",
@@ -253,6 +264,10 @@ def test_portable_package_excludes_secrets_and_includes_every_clip(published):
             "results/estimates.csv",
             "movies/remeasure/cases.csv",
             "movies/remeasure/kits.json",
+            "TRANSFER_CHECK.md",
+            "LIBRARY.md",
+            "transfer_check.json",
+            "results/structure.csv",
         )
     } <= review
     assert all(not any(c in {".env", "runs", "evidence", ".git"} for c in p.parts) for p in review)

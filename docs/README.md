@@ -2,7 +2,7 @@
 
 **[Search offline](index.html)** · [Full catalog](CATALOG.md) · [Project overview](PROJECT.md) · [Assignment PDF](test_task_evolve%20%283%29.pdf) · [Plan](PLAN.md)
 
-**[Open the new discovery pilot](discovery/index.html)** · [Объяснение на русском](discovery/START_RU.md) · [Research paper](discovery/discovery.pdf) · [Verify the pilot](discovery/REPRODUCTION.md)
+**[Open the new discovery pilot](discovery/index.html)** · [Три примера](START_HERE.md) · [Объяснение на русском](discovery/START_RU.md) · [Research paper](discovery/discovery.pdf) · [Verify the pilot](discovery/REPRODUCTION.md)
 
 DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved **20 of 512 new starts**. With only local experience they solved **4**. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.
 

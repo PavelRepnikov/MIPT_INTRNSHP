@@ -20,7 +20,12 @@ def tracked():
 
 def members(*, raw=False):
     """Include static links and only videos identified by published viewer manifests."""
-    files = {Path("discovery/check.py"), Path("discovery/discovery.tex")}
+    files = {
+        Path("START_HERE.md"),
+        Path("discovery/README.md"),
+        Path("discovery/check.py"),
+        Path("discovery/discovery.tex"),
+    }
     for label in ("events", "curves", "pipeline", "training", "lift", "assembly", "measurements"):
         files.add(Path("discovery/plots") / f"{label}.png")
     for folder in (Path("discovery"), Path("joint/grip"), Path("joint")):

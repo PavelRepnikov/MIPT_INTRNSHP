@@ -5,6 +5,7 @@ import csv
 import json
 import lzma
 import shutil
+import statistics
 import tempfile
 from pathlib import Path
 
@@ -15,14 +16,17 @@ from search import logs
 
 from . import (
     check,
+    estimates,
     feedback,
     figures,
     lineage,
     movies,
     progress,
+    remeasure,
     results,
     runtime,
     settling,
+    structure,
     telemetry,
     visibility,
 )
@@ -72,6 +76,71 @@ def measurement_audit(camera):
         "superseded": sum(max(0, n - 1) for n in counts),
         "complete": len(full),
         "complete_lost": sum(bool(r["missing"]) for r in full),
+    }
+
+
+def followups(receipt):
+    """Keep the later code and camera checks separate from the primary experiment."""
+
+    def verified(report_path, csv_path):
+        record = logs.read(report_path)
+        d.check(
+            record["test"] == receipt and record["table"] == records.file_hash(csv_path),
+            "supplemental records",
+        )
+        return record, check.read_table(csv_path)
+
+    _, comparisons = verified(structure.OUT, structure.TABLE)
+    peers = [r for r in comparisons if r["comparison"] != "leader"]
+    sizes = {
+        rule: sum(r["rule"] == rule for r in peers) for rule in ("literal", "renamed", "numeric")
+    }
+    leaders = [r for r in comparisons if r["comparison"] == "leader" and r["rule"] == "literal"]
+    d.check(
+        len(set(sizes.values())) == 1
+        and sum(sizes.values()) == len(peers)
+        and all(r["assessed"] == "True" and r["match"] == "False" for r in peers)
+        and all(r["match"] == "True" for r in leaders),
+        "syntax controls",
+    )
+    frames, layouts = verified(estimates.OUT, estimates.TABLE)
+    again, trials = verified(remeasure.OUT / "kits.json", remeasure.OUT / "cases.csv")
+    d.check(again["estimates"] == records.file_hash(estimates.OUT), "same initial image audit")
+    missing = {
+        int(r["index"])
+        for r in layouts
+        if r["task"] == "kits" and r["phase"] == "test" and r["target"] == "False"
+    }
+    confirmed = []
+    for i in sorted(missing):
+        pair = [r for r in trials if int(r["index"]) == i]
+        d.check(
+            {r["arm"] for r in pair} == set(d.ARMS) and len(pair) == 2, "both selected kit programs"
+        )
+        if all(r["status"] == "matched" for r in pair):
+            confirmed.append(pair)
+    moved = [pair for pair in confirmed if all(r["transition"] == "True" for r in pair)]
+    times = [int(r["first_target"]) for pair in moved for r in pair]
+    wins = [r for pair in moved for r in pair if r["outcome"] == "success"]
+    d.check(
+        len(wins) == 1
+        and wins[0]["version"] == "kits-prefix-04.0"
+        and wins[0]["first_target"] == "3",
+        "observed kit recovery",
+    )
+    return {
+        "StructPairs": sizes["literal"],
+        "StructReplies": len(leaders),
+        "LeaderLines": f"{statistics.median(int(r['lines']) for r in leaders):g}",
+        "ResetFrames": len(layouts),
+        "CompleteFields": [frames["groups"][f"{key}/test"]["complete"] for key in KEYS],
+        "MissingSlots": len(missing),
+        "Rechecked": len(trials),
+        "RecheckedSteps": f"{sum(int(r['commands']) for r in trials):,}",
+        "VerifiedPairs": len(confirmed),
+        "FoundPairs": len(moved),
+        "FirstTargetRange": f"{min(times)}--{max(times)}",
+        "AdditionalClips": len(again["clips"]),
     }
 
 
@@ -165,6 +234,7 @@ def inputs():
         "trials": trials,
         "camera": [r for group in camera["cases"].values() for r in group],
         "audit": measurement_audit(camera),
+        "additional": followups(journal["receipt"]),
         "reference": reference,
         "stability": free["summary"],
         "clips": clips(movies.OUT),
@@ -328,6 +398,7 @@ def numbers(data):
 
     return {
         **comparisons(data["scores"], data["effects"]),
+        **data["additional"],
         **billing(data["cost"], programs),
         "MainEffect": f"{primary['difference_pp']:+.3f}",
         "MainCI": interval(primary),

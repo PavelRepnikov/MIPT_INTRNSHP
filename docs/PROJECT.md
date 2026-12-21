@@ -2,7 +2,7 @@
 
 **[All documentation](README.md)** · [Search and read offline](index.html) · [Compare two StackCube programs](stackcube.html)
 
-**[See the autonomous search](discovery/index.html)** · [По-русски](discovery/START_RU.md) · [Discovery paper](discovery/discovery.pdf) · [Reproduce the pilot](discovery/REPRODUCTION.md) · [Installation](#install)
+**[See the autonomous search](discovery/index.html)** · [Три примера](START_HERE.md) · [По-русски](discovery/START_RU.md) · [Discovery paper](discovery/discovery.pdf) · [Reproduce the pilot](discovery/REPRODUCTION.md) · [Installation](#install)
 
 The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.
 

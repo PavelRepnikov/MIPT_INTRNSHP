@@ -22,7 +22,7 @@ review=$(mktemp -d)
 .venv/bin/python -m discovery.release --raw --out "$review/pilot-evidence.zip"
 ```
 
-Unpack one archive and open `discovery/index.html`. The ZIP contains the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run `sha256sum --check --quiet SHA256SUMS` and the independent counter above. For full reconstruction and links from Markdown guides into the source code, use the repository. The archive is a portable review copy.
+Unpack one archive and open [`START_HERE.md`](../START_HERE.md) for a guided tour, or open `discovery/index.html` in a browser. The ZIP contains the discovery reader, its videos, the paper, the tables, the standalone counter and the linked engineering viewers. The larger variant also contains the compressed discovery journals, signal streams, closed-loop repeat records and reference episodes. From the extracted root run `sha256sum --check --quiet SHA256SUMS` and the independent counter above. For full reconstruction and links from Markdown guides into the source code, use the repository. The archive is a portable review copy.
 
 ## Full audit of the saved data
 
@@ -45,6 +45,7 @@ py=.venv/bin/python
 "$py" -m discovery.lineage --verify
 "$py" -m discovery.feedback --verify
 "$py" -m discovery.progress --verify
+"$py" -m discovery.structure --verify
 "$py" -m discovery.reference --root "$work/pilot" --verify
 "$py" -m discovery.readings --root "$work/pilot" --verify
 "$py" -m discovery.settling --root "$work/pilot" --verify
