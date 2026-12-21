@@ -1,0 +1,5872 @@
+{
+  "fork": "0912218701c667943292555448e2b22b4121f5f31db15a356a476b63034b0904",
+  "rejections": [
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-report-04",
+      "problem": "Equivalent Python syntax to peg-prefix-03",
+      "already_shown": false,
+      "bindings": []
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-prefix-02",
+      "problem": "mem is provided by the worker and cannot be rebound",
+      "already_shown": false,
+      "bindings": [
+        {
+          "symbol": "mem",
+          "kind": "parameter",
+          "line": 69,
+          "column": 17,
+          "message": "Line 69 (UTF-8 byte 17): parameter mem hides the supplied mem. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        },
+        {
+          "symbol": "mem",
+          "kind": "parameter",
+          "line": 83,
+          "column": 22,
+          "message": "Line 83 (UTF-8 byte 22): parameter mem hides the supplied mem. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-prefix-02",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": false,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 146,
+          "column": 84,
+          "message": "Line 146 (UTF-8 byte 84): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-prefix-03",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": true,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 129,
+          "column": 57,
+          "message": "Line 129 (UTF-8 byte 57): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-report-04",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": true,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 121,
+          "column": 57,
+          "message": "Line 121 (UTF-8 byte 57): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-lesson-04",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": true,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 127,
+          "column": 57,
+          "message": "Line 127 (UTF-8 byte 57): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-lesson-05",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": true,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 127,
+          "column": 57,
+          "message": "Line 127 (UTF-8 byte 57): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-report-05",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": true,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 161,
+          "column": 57,
+          "message": "Line 161 (UTF-8 byte 57): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-report-06",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": true,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 150,
+          "column": 45,
+          "message": "Line 150 (UTF-8 byte 45): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-lesson-06",
+      "problem": "V is provided by the worker and cannot be rebound",
+      "already_shown": true,
+      "bindings": [
+        {
+          "symbol": "V",
+          "kind": "parameter",
+          "line": 127,
+          "column": 57,
+          "message": "Line 127 (UTF-8 byte 57): parameter V hides the supplied V. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-prefix-01",
+      "problem": "line 8: use only functions or named assignments at module level",
+      "already_shown": false,
+      "bindings": []
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-prefix-02",
+      "problem": "mem is provided by the worker and cannot be rebound",
+      "already_shown": false,
+      "bindings": [
+        {
+          "symbol": "mem",
+          "kind": "parameter",
+          "line": 33,
+          "column": 12,
+          "message": "Line 33 (UTF-8 byte 12): parameter mem hides the supplied mem. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        },
+        {
+          "symbol": "mem",
+          "kind": "parameter",
+          "line": 36,
+          "column": 16,
+          "message": "Line 36 (UTF-8 byte 16): parameter mem hides the supplied mem. This name is reserved in every function signature. Use a distinct local name or read the supplied name directly."
+        }
+      ]
+    }
+  ],
+  "paired": [
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-lesson-04",
+      "source": "kits-prefix-03",
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "3a9b528d696e920968c7895a14c3aa69b7157cc9f9fc0930632343b859e28c6a",
+            "d4b73cfc1a2880f6c04440df94e792b268647e4cf0a9a8f0a64139719466156b"
+          ],
+          "closes": [
+            {
+              "step": 192,
+              "hand_mm": [
+                -96,
+                8,
+                212,
+                80
+              ]
+            },
+            {
+              "step": 192,
+              "hand_mm": [
+                -96,
+                8,
+                212,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "075e30fe3d7b7f19a2a9c1aa9bc2e03173f6a25a48f23c4f8dce50a9bb13d257",
+            "e558c8439e65f647ecd887e6338b5c1087c3f8d43f30d54c70ea4dc3fcc22cf3"
+          ],
+          "closes": [
+            {
+              "step": 192,
+              "hand_mm": [
+                -96,
+                -10,
+                218,
+                80
+              ]
+            },
+            {
+              "step": 192,
+              "hand_mm": [
+                -96,
+                -10,
+                218,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "166c4c32eb18f34c1350d6ee59792a3cbd4de08f96a4f11f9357262f4e79b6cf",
+            "0426edf26852e8165c8c84cb858b6de922635084625db03b250990e6764e0669"
+          ],
+          "closes": [
+            {
+              "step": 192,
+              "hand_mm": [
+                -108,
+                -22,
+                214,
+                80
+              ]
+            },
+            {
+              "step": 192,
+              "hand_mm": [
+                -108,
+                -22,
+                214,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "a7f37a4e1f63f5b2e633e783d86d153635e60abffccf0ce3723f24ceb617342b",
+            "a69b3d0c6293bb6fef11e849f7722b9467d889b7067bf6db805531daa9c107da"
+          ],
+          "closes": [
+            {
+              "step": 192,
+              "hand_mm": [
+                -118,
+                -3,
+                191,
+                80
+              ]
+            },
+            {
+              "step": 192,
+              "hand_mm": [
+                -118,
+                -3,
+                191,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "3e18c7a14fa75160b8909ed1857830bc970e7d8c62df5d726cf88a837042fc9d",
+            "e6821fbcb0cb8a7d9387b5b9e2ec939e600615ad46dfa8273d7bf3a32ac4ad8a"
+          ],
+          "closes": [
+            {
+              "step": 192,
+              "hand_mm": [
+                -96,
+                -14,
+                220,
+                80
+              ]
+            },
+            {
+              "step": 192,
+              "hand_mm": [
+                -96,
+                -14,
+                220,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "ad5198e4ac166b2e5e445e854e0076a52194f9eee0385659d248d0db0937250c",
+            "62887a9adbea12c8f5997696022e5ffa65a0560eebdb33d6dd62d14ef4ffe672"
+          ],
+          "closes": [
+            {
+              "step": 192,
+              "hand_mm": [
+                -91,
+                9,
+                228,
+                80
+              ]
+            },
+            {
+              "step": 192,
+              "hand_mm": [
+                -91,
+                9,
+                228,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-lesson-04",
+      "source": "kits-local-10",
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "e2887dfcf6e5619e64e7101fb575073910a1b6d5240e69f9cd9e4a258a289a72",
+            "5236f03d0d085fcfb16a8460941080060f526093a64238214820a3022c81f518"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 26,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "721128c0de8eddeb05ab38993502b4631a75bd966d830dd9856af153b4df9681",
+            "b8e3bd40d74402c3f685f87c43ca471a0055cbb49b7592e9e4462c659a3fa795"
+          ],
+          "closes": [
+            {
+              "step": 24,
+              "hand_mm": [
+                8,
+                -66,
+                35,
+                74
+              ]
+            },
+            {
+              "step": 24,
+              "hand_mm": [
+                8,
+                -66,
+                35,
+                74
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 40,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "6b3f97a9e2be327724c7736bfc51643ca2030ee72131a8106c0f6b2703d46d59",
+            "9f1bc62633632ca2116e7cfbf0eda8569b024c47118fc77b8511cc79c3f5a1e7"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                33,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                33,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 24,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "2389e48e531ec2215a6d70d6cf7584f56db1ae68f26a9606b189145cbe3e8173",
+            "1a8eda38dd04ef4d91139a048d21524f721806c7df010fabd70304a94955953b"
+          ],
+          "closes": [
+            {
+              "step": 27,
+              "hand_mm": [
+                9,
+                -98,
+                39,
+                80
+              ]
+            },
+            {
+              "step": 27,
+              "hand_mm": [
+                9,
+                -98,
+                39,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "78d93a913f3f02d9c18486b0265912fae60a098bb651096ea879739953081736",
+            "cd7c29fc2916b696d88c463e0e4605a08286d735486c8a431f4c7cf6683c0f8c"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 25,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "c00dbc7c7aac8e906e553c4b01bb40506e0a6975e864aeaf32777e252124f07b",
+            "4ab2ab2b00747fc2d2f9a0b31c678d08d645ebe5b52f87917deb3df6104e3fc5"
+          ],
+          "closes": [
+            {
+              "step": 54,
+              "hand_mm": [
+                87,
+                -159,
+                38,
+                79
+              ]
+            },
+            {
+              "step": 54,
+              "hand_mm": [
+                87,
+                -159,
+                38,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 70,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-report-05",
+      "source": "kits-local-10",
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "b011fbf9ed00e223207b5ce9706267a6abb166f15f64ef5d17a988d89a252fd7",
+            "04fc07762497bdd255e844c152dc7eb3247fa3639a5ef0e98c97f8554185188e"
+          ],
+          "closes": [
+            {
+              "step": 29,
+              "hand_mm": [
+                -162,
+                135,
+                80,
+                79
+              ]
+            },
+            {
+              "step": 30,
+              "hand_mm": [
+                -162,
+                134,
+                71,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 3,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "7944bf855b41ad83f91b8acbab836918b9a8108f2c4acf52ea982a971a592f03",
+            "35265c74789578facbd0ea2ceebe72aa48bdcd83c79077e372b31211ef174dc9"
+          ],
+          "closes": [
+            {
+              "step": 37,
+              "hand_mm": [
+                -143,
+                -211,
+                79,
+                79
+              ]
+            },
+            {
+              "step": 38,
+              "hand_mm": [
+                -147,
+                -216,
+                71,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 3,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "e698997c11637540d161c5b8e12a30034a1b55232683a49a963089b41eac9317",
+            "a5c33d430500f0d3509406bb36888bf1d1c6cdd3ef2dbff5dc2a3689ac09a410"
+          ],
+          "closes": [
+            {
+              "step": 34,
+              "hand_mm": [
+                87,
+                23,
+                80,
+                79
+              ]
+            },
+            {
+              "step": 35,
+              "hand_mm": [
+                87,
+                23,
+                73,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 3,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "e3d110ada07e48ee6d8a9e48f7cce3f7de902d944ad05337adab0697f3b6ee29",
+            "b3e5a5b7d39c7d3afed1e0f215650c676b25ab65e342e5c32c3a617c2038214e"
+          ],
+          "closes": [
+            {
+              "step": 17,
+              "hand_mm": [
+                -83,
+                38,
+                81,
+                78
+              ]
+            },
+            {
+              "step": 18,
+              "hand_mm": [
+                -76,
+                44,
+                71,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 3,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "fc7e1df9298b671ca8aca81801ec976b6d8c08c2301122f1524a006b73a00015",
+            "83354b12b464c1bdc35dde45a6871928f6a457ca77a89eda9a3bf5f362be6641"
+          ],
+          "closes": [
+            {
+              "step": 32,
+              "hand_mm": [
+                -75,
+                159,
+                78,
+                79
+              ]
+            },
+            {
+              "step": 32,
+              "hand_mm": [
+                -69,
+                156,
+                72,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 3,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "a539b8015b80ba7b35984c3ad6677bfab4a7443be285949f4b562e3c4ef842f5",
+            "4707c188641afcc7d1ff25e1e87f5945919bef59c18d0927eac95bcc723d4370"
+          ],
+          "closes": [
+            {
+              "step": 23,
+              "hand_mm": [
+                -192,
+                16,
+                78,
+                79
+              ]
+            },
+            {
+              "step": 23,
+              "hand_mm": [
+                -188,
+                18,
+                72,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 3,
+          "different_command": true
+        }
+      ]
+    }
+  ],
+  "declined": [
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-lesson-04",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "ae49947ef1fc4489698e33d49d922045451da96cf35a54e0a77850043c2c141e",
+            "ace16055fa84e4ed31d32823a08f9c65b6e06032d8025bc91d7682fd145d7ba2"
+          ],
+          "closes": [
+            {
+              "step": 13,
+              "hand_mm": [
+                48,
+                -81,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 13,
+              "hand_mm": [
+                48,
+                -81,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 26,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "8c52bec8e38cf7b7100d061ace38b7269b83095692b87486a5515be0e9a92eb7",
+            "17de44d89cd6ae7b06808e68b91122a802cb1833d2b9279241e544d6004d6250"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                0,
+                -66,
+                22,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                0,
+                -66,
+                22,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 24,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "a1b56aef9c0fe6ec00a10764da417c4982e5a41fdd2bdf5615cce9a5bf5eb8e2",
+            "bf83da5a813cf47e73c044c85676d6d2a82b48ad9e361baf43eaee4140fcfd7d"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                14,
+                -9,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                14,
+                -9,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 23,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "67436839adb483bbd3ffb8c2083684ab3912ccf6cc1925e7d7703e60c1bf445c",
+            "6ee96f82806cd298eaebf04a53a710684566b3ec9d2939f7566c7adf35560244"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -2,
+                -94,
+                19,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -2,
+                -94,
+                19,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "11f7fd757dd910567ee2d7b9b342cae47ecaad342de17e2aca0d35672ed1fe38",
+            "87445397d489189b7a9f4165a4b14fd3438374ee2cb8c7bb1b9a65b582351b26"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -85,
+                -80,
+                22,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -85,
+                -80,
+                22,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 25,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "2f19a06c8a9e68618bd7fb127555682843411488050f7220c48f7011926d93d0",
+            "c6860e7bac0d81a56513520339d1d91cfb6a2bf4e9b8b0edd75e1042ee1bc7b0"
+          ],
+          "closes": [
+            {
+              "step": 15,
+              "hand_mm": [
+                80,
+                -156,
+                25,
+                80
+              ]
+            },
+            {
+              "step": 15,
+              "hand_mm": [
+                80,
+                -156,
+                25,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-report-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "88e63fd42072969142789db6a62f08dac28e460a5bbe05caabb85c314f93eceb",
+            "9198957f8840accc9801db4a9b65b5dd5cbf17ab1d5e2a207a346d99da59f3f2"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                48,
+                -80,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                48,
+                -80,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 23,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "7af692746589b0174f5f08041c135cd0a5db104ecbd3e8338c7cb33d0cd65154",
+            "9197b1692f31b1a88192304c9f52df2006d58a77f51e36f6994842db18a436c4"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                1,
+                -66,
+                24,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                1,
+                -66,
+                24,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 22,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "d16fa8941493912d1a8458eb3f3646ac1675631bd4f5c2b1fcf6bd28cfacc40c",
+            "042b0ae945821ac7917e42f61e172e8ee1a979fd59792d7f2274657b881d659c"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                15,
+                -9,
+                25,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                15,
+                -9,
+                25,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 21,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "5ce6edde062d8cb2e67820be7aa98791e797fa4ee48d183516977d6bcdb8fe33",
+            "24928e295d7f13c36aedf56e6e58124416cc762c9fd528fd0eed103d45437353"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -1,
+                -94,
+                21,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -1,
+                -94,
+                21,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "b1d11cb739103062015dbff1308a8c0244c5db8d895a95d8f85e96b8538a43bb",
+            "c354595809b3d00725013abc2a3c5124e23c371e4404a67919c4892e82f7293e"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -84,
+                -81,
+                24,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -84,
+                -81,
+                24,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 23,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "21cc7712087f07fc4078547aaae3fd02cc08d90e081f7396418a2b53cfcb29d6",
+            "3ea3853b845a2a3ed66ebc7b25d3d0535597cb4233187bc446e49774bedbdc55"
+          ],
+          "closes": [
+            {
+              "step": 14,
+              "hand_mm": [
+                79,
+                -155,
+                24,
+                80
+              ]
+            },
+            {
+              "step": 14,
+              "hand_mm": [
+                79,
+                -155,
+                24,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 25,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-lesson-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "19b44fd3f97e45db73cd3b6e349c7af9c339cf940d381760199e2067d8682640",
+            "f2645a5c14d5f2ccd3ec31e7e2432c6a3287b92ad732415e67a9e1a15f86d858"
+          ],
+          "closes": [
+            {
+              "step": 13,
+              "hand_mm": [
+                48,
+                -81,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 13,
+              "hand_mm": [
+                48,
+                -81,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 26,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "0a2a51c8594f66d8977ae968d2445e69e2fc331ca0184938a742749c4edd0892",
+            "8cc38e704c802f926b838c58cd6fe0d9ee342ac28190bf18a6636b8c46e640e2"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                0,
+                -66,
+                22,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                0,
+                -66,
+                22,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 24,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "82492c30ce76abdece442056eaf8baac1d2d2b91466d91ad4b0b03fb4a672879",
+            "51ef27bb7b409f995035ca30ecc11f4a3785dfe63556877f088b92a8da0a6912"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                14,
+                -9,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                14,
+                -9,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 23,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "b0c16504b2602a4aea5b6f437e456aa2cdcb2e18f8cea71c6b7196884ebfadcf",
+            "6b09cd3b845c217c250cb95ca2cfb0c775bbf3b4130e9694a3f133d05169ee6f"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -2,
+                -94,
+                19,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -2,
+                -94,
+                19,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "31fae2a4946e7b010afc0ad7b30f313aa18637d348766251038e323c3a04f374",
+            "0607f5f674f4ad7c41774147acd89768e43ae4b6d4a5226f261dd3de14208f76"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -85,
+                -80,
+                22,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -85,
+                -80,
+                22,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 25,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "b745b67be6b0cc6bd6c5063b2c4979ebd857c065492646e320ea64ae7427efff",
+            "582321e76755fe49bb33d6d82fc1c48807715180d2050209ee0ce5dccaacb7e4"
+          ],
+          "closes": [
+            {
+              "step": 15,
+              "hand_mm": [
+                80,
+                -156,
+                25,
+                80
+              ]
+            },
+            {
+              "step": 15,
+              "hand_mm": [
+                80,
+                -156,
+                25,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-report-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "2d49aa03654096662d14befd74f0779e11f963b308abc8bef5c62afc9d939cbe",
+            "c2f9962deabd858ff86c7ccd5c51027ef0b55cb03058cb058a15ac807c6ada11"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                48,
+                -80,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                48,
+                -80,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 23,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "57248123ae4a3139126325a933643874ac8a978031820c2fe27a387128c9cad2",
+            "f8da861b81be7a216c2e5d3ab53feaa127f2ab24e226ed843785e55b5c9f7a26"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                1,
+                -66,
+                24,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                1,
+                -66,
+                24,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 22,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "367c6f6a2bfa6b34e64dc84bff3f5d06125a8abad7191c627b4b9683ebcf4c09",
+            "bb3b0225afd7bcdbe4bdd5d041da6874f799e74aa2266e56923795c3bfc2275c"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                15,
+                -9,
+                25,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                15,
+                -9,
+                25,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 21,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "963df8a7b222ea432753bbdf1cdb58381fc29d4193a0b33280c08da1689a3c1c",
+            "fd135786c371533b6a6154c68634434054b277b12999860439ad7061b6328086"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -1,
+                -94,
+                21,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -1,
+                -94,
+                21,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "68130c31392a2b47040130791fb562c1226860f993383c899b152c7febdc01da",
+            "2beeba2971a74d8a1f97143b7e436f0fcfa581a469dbbb7c9171117be6c2537f"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -84,
+                -81,
+                24,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -84,
+                -81,
+                24,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 23,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "6e42e46266ad271c55aba7cd38dd2f3e8cba9ce8fc54fbf6b4e31f3bc8ae8187",
+            "55a7e30023e81a468ccf0141eab0648bbd2e16054626eaf3921dd55962e9d32d"
+          ],
+          "closes": [
+            {
+              "step": 14,
+              "hand_mm": [
+                79,
+                -155,
+                24,
+                80
+              ]
+            },
+            {
+              "step": 14,
+              "hand_mm": [
+                79,
+                -155,
+                24,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 25,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-lesson-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "b179ed5b5dba6f64e90b628a3b54204e16c0ea18f1f729af864390dbe9bfbb06",
+            "275ede3147ef165774796c2c35388a8b58ba71fc48a98956b6b0c66512c80a6c"
+          ],
+          "closes": [
+            {
+              "step": 13,
+              "hand_mm": [
+                48,
+                -81,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 13,
+              "hand_mm": [
+                48,
+                -81,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 26,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "fdd0ff5e96110c9b70e35ae2ea9f75b27965883744713f02480a144f9019b560",
+            "6b7114ce656f469384b33b770e9b2ee736ff1e93a35b520dbbf11b1ab3b5dd95"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                0,
+                -66,
+                22,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                0,
+                -66,
+                22,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 24,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "bfb930bfe0f3ce1f8299486bdadf6936adc57d2ded3627794810161139881ae7",
+            "679d42d4312f37936c0621ef13930ae9e8bc6d4f27674f8528db01ed647a31bb"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                14,
+                -9,
+                23,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                14,
+                -9,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 23,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "00ec365822f532cbfc84460123e5fb9394938ef77b3959e09685dc925517785a",
+            "92f43a06003ead1e7ba76a5951130521366ec0a3b6e1e0668620d79f5b1a08e2"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -2,
+                -94,
+                19,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -2,
+                -94,
+                19,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "d31bbdbb146d7ab34c95cac1ea65c2b63201b7f756a737f3f8a7a36fdb9f3e9f",
+            "b9d98e4d8a43ca4ae4548732620c2d62b1bfb11cc43705a4a05da91ed2e2ca4e"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -85,
+                -80,
+                22,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -85,
+                -80,
+                22,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 25,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "3b779db2c4ee403088f4669d25192cc7916fe76bfbde57c28b9ba788a977d07a",
+            "23844ae919ef08ced82ab4356a6bf97f59de642a644bf12ca69b7c10abf31d2c"
+          ],
+          "closes": [
+            {
+              "step": 15,
+              "hand_mm": [
+                80,
+                -156,
+                25,
+                80
+              ]
+            },
+            {
+              "step": 15,
+              "hand_mm": [
+                80,
+                -156,
+                25,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-report-04",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "6a5e90b31844b375bbe805e10191027505c784d585c05d2d551a8fc3115a4319",
+            "82500b90d7b113de88007c4a9dc314e9085a61a557f4362b57f2e2c64db75367"
+          ],
+          "closes": [
+            {
+              "step": 49,
+              "hand_mm": [
+                -157,
+                126,
+                89,
+                80
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                -142,
+                152,
+                235,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "770b114f0e9038bca96065b786de847b290852ff7e1b523da9307aabc2a8ac66",
+            "9cf00ac26923be027c0ae56281bd7a24c67f1f2ac056e952ec2a0d76187e0a4c"
+          ],
+          "closes": [
+            {
+              "step": 47,
+              "hand_mm": [
+                -151,
+                -215,
+                88,
+                80
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                -16,
+                -250,
+                268,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "838c151c02f4675346651159e6a6ceaf6db1f481bfb24cb0009520e9d10789f4",
+            "f84d5152637e82e58b386720d4e5ec30ad8537472fa9e1e2224dcb1102071af0"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                104,
+                22,
+                102,
+                79
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                189,
+                -31,
+                293,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "a6661568f244cd61e53252bab8ab2f29b8aa9c1dfb107ee36acaa9fbbb74f280",
+            "46e374a0e61626f4e18b1f7e2c4af4ea112e628d152058068b6c1dd2827086f7"
+          ],
+          "closes": [
+            {
+              "step": 55,
+              "hand_mm": [
+                -84,
+                41,
+                91,
+                80
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                21,
+                18,
+                271,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "8cd27251ff88dff0942eb5864657ec3dddd0ed1e63bed9737e2e7626b9e8cd7a",
+            "bc537f193b0abe5b112fc5a2f53f8e0b2aa67f9c32ad510e541104d6d86d90b0"
+          ],
+          "closes": [
+            {
+              "step": 194,
+              "hand_mm": [
+                -56,
+                147,
+                81,
+                80
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                -71,
+                153,
+                244,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "245db4206556868828932469cb6e36e0ef02e6210258e08ef3f7671549fdc081",
+            "332fe5af8bab81e50a0c8c450d923719ed3189a115e280476474b7b461995eda"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                -161,
+                19,
+                104,
+                73
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                -178,
+                27,
+                261,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-report-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "911c1bb7ff34c5e5d70b3abb373e77e8c23eb566a7416262d9015fef0531160e",
+            "c2a67e13327dff8214937e4285fd3f14b3cd92b03a21f015f67bc5a5346d953f"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                174,
+                -523,
+                174,
+                79
+              ]
+            },
+            {
+              "step": 32,
+              "hand_mm": [
+                -160,
+                132,
+                85,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "46e96271e047378ac4f5e7fa16dbe7f8ce9b28b06e7aa920d8adabad95a64bca",
+            "a74cbf77660dac001eb411eee79f7729caa7a47883eb921c0ff88142ae17d210"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                -1002,
+                804,
+                243,
+                79
+              ]
+            },
+            {
+              "step": 35,
+              "hand_mm": [
+                -145,
+                -215,
+                86,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "97cc7893fa205f1f86459c229f33b3a6568270e97aa656fa072eb76a14ea5f92",
+            "a58c18c1eccd04c6538fd3655fbe6b0f9663de216873cb6d7d1dfa6102750749"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                178,
+                -422,
+                41,
+                79
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                105,
+                22,
+                104,
+                77
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "f7cef4120fc9c99cceb9f1b61ad52b33950a6aee639c5097be55a4251ceacf5d",
+            "c37d184c3bb0278ba9a17b76f549845aa2019b3ef78e6bb3a311834893e49620"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                -1324,
+                -317,
+                3,
+                79
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                -62,
+                49,
+                101,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "3103f7c86d3afa722ca272e8859760f1e35c78736d256438d75174aef7fdc3b3",
+            "f4f685b49c7d0f1f4237f47fe753bea005eeff18964cbcc9bc56a80846256db2"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                -549,
+                -873,
+                94,
+                80
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                -49,
+                154,
+                101,
+                81
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "9962c3d47eb51c865bf71d70c7f4e40e0bf339e9e3cf13c020f8d9de3ed507be",
+            "2b7d441e4f7ee1cfc9c99a8317e187903dcd892b8d997bf9ce1d556b73a2d1a3"
+          ],
+          "closes": [
+            {
+              "step": 301,
+              "hand_mm": [
+                -1320,
+                -366,
+                28,
+                79
+              ]
+            },
+            {
+              "step": 301,
+              "hand_mm": [
+                -161,
+                22,
+                92,
+                81
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-lesson-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "9002dc62284bacb5fa6a31a69473eb548acd416ff616343b019806ebdba44aa4",
+            "21a1a3af4d67064495eaaeb536d525ab3011e9bfc45a324a91094683d74c5b8f"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                8,
+                212,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                8,
+                212,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "5fad47e0c86675c07f9d72ece777ed615039f49af4d55682d9bd26186f88b391",
+            "812bd03e3ed4df2e4608f01b908e2d95ad9d6d47a5fa0d263202ba69fc0bf772"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -10,
+                218,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -10,
+                218,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "4659a494b28d65d06d19ac6c8e8eb4bf9d99483c23fb5cc1841c86fcd60358ae",
+            "1217419f428bcb60cd238fd0e4b6d399c8c8bdcc7d17416ca338a598b56b467f"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -108,
+                -22,
+                214,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -108,
+                -22,
+                214,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "627dc49dd2b2f613556fbdc6226fb1f21840b6cb85a11f185eb0b496bdab1a59",
+            "5a1ce1f21e4624154d489a4092a63ac3282eaec5507698f71a971167a9c150a6"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -118,
+                -3,
+                191,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -118,
+                -3,
+                191,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "861a50878cf4d78475ed94579da9962d9329278b4836526e3aeceb67d1cf2a2b",
+            "4714eaefb7e05554fb563b7091a4f195819be212f9719ae723e0fbab26c8e147"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -14,
+                220,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -14,
+                220,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "77492759b31ee90a4068e2d877e007663cc5ca44c9301f438ee9f34d1ca60677",
+            "7e711918161ed59fb656a5c8cfa89f67b8be2b2b258b3b10c2a658adff7593db"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -91,
+                9,
+                228,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -91,
+                9,
+                228,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-lesson-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "211043b421f0934513661d0ce6802877241935c4cf83df91899df8523259b20b",
+            "da8dcb45534ae986e4f1e17248f78c2cfb3617fc72a09161ccfca169d5e2762f"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                8,
+                212,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                8,
+                212,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "db429f2d5c2c674a9224228d8c312ac192eabfc3e5bda296c19084de5e0f11bc",
+            "a4aec1f9fbb0019c0f00a13700fd3167a9706f824fd7404878d99b4bc078d864"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -10,
+                218,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -10,
+                218,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "f234ae701940b192ef915cfd90323394a09c3615c1eba5efc1fe467659f88ed8",
+            "018807a9bf0a0f9c29b2dde8ce3b12a01e11ff07c63d697ef358e0711d268e92"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -108,
+                -22,
+                214,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -108,
+                -22,
+                214,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "1c47d722a33caec9e728b07891eebb11c98d8b35dd7ad8f71b01b9876bfad2c1",
+            "3049aa4d7cd891f687f1df05bb9a67c8cd02882b8587b4d140265cbabde14add"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -118,
+                -3,
+                191,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -118,
+                -3,
+                191,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "0882ac6028797c53ccfcdb254e99f89b46164c80c367ae3fd35bec908a2b4fbb",
+            "3371e2fc0b843985f5cd65a7c0276180866c7af0780e469fac15ff76c570dcda"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -14,
+                220,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -96,
+                -14,
+                220,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "70225352b8932e9860ba992a57ffa915bedff469a668c2c927d1ee43ecea7a74",
+            "2692caf1d099fd4733b511859519e8b3656964061026519b1ec94a1b92c9d4bd"
+          ],
+          "closes": [
+            {
+              "step": 162,
+              "hand_mm": [
+                -91,
+                9,
+                228,
+                80
+              ]
+            },
+            {
+              "step": 162,
+              "hand_mm": [
+                -91,
+                9,
+                228,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-report-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "0407b46994fe95775a90b1f2fc0f266c8d9272f4868379eb6c5b20a2231745ae",
+            "bc0bdfc80991b603dd13435ec9e9e369f0a0f09724df220ecb41f8497ee693d9"
+          ],
+          "closes": [
+            {
+              "step": 283,
+              "hand_mm": [
+                -112,
+                -613,
+                11,
+                80
+              ]
+            },
+            {
+              "step": 283,
+              "hand_mm": [
+                -110,
+                -235,
+                174,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "0758d30b2a5176cf29b7f9609134ac04412f92edff5bbf7548a5ab5a41bc2a7c",
+            "f173cfa2576ad78099da1d5d9e6ba7ccbe3c0542694a6f92f06554c06594a0ab"
+          ],
+          "closes": [
+            {
+              "step": 283,
+              "hand_mm": [
+                -471,
+                -130,
+                394,
+                80
+              ]
+            },
+            {
+              "step": 283,
+              "hand_mm": [
+                -295,
+                -118,
+                277,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "60aec2c287e422c2bf760e6a453822de6557dec8d818b564068efe58daee5226",
+            "9e77b0e479a49d148ed1522c420377913b93aff1670995ed67558b724b665cf9"
+          ],
+          "closes": [
+            {
+              "step": 283,
+              "hand_mm": [
+                -481,
+                407,
+                486,
+                80
+              ]
+            },
+            {
+              "step": 283,
+              "hand_mm": [
+                -208,
+                174,
+                317,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "84f6191b99a9163012bbef043c8d07f7838716aae348c3529136135fee551714",
+            "aeeb7bd7d9127e10d696e8dba33005e68004f7331b326f29a4e7e6ee1e1c231f"
+          ],
+          "closes": [
+            {
+              "step": 283,
+              "hand_mm": [
+                -70,
+                60,
+                58,
+                80
+              ]
+            },
+            {
+              "step": 283,
+              "hand_mm": [
+                -155,
+                76,
+                116,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "16bcc15eb3dbea6de2c530a7fe77d9371a4c2b37446ce590e0ef5ffb67bc9747",
+            "89a4c02acfe07629951d21fdac10a97cf84793d92c70c38b28918a09098afedf"
+          ],
+          "closes": [
+            {
+              "step": 283,
+              "hand_mm": [
+                127,
+                -498,
+                38,
+                80
+              ]
+            },
+            {
+              "step": 283,
+              "hand_mm": [
+                72,
+                -162,
+                190,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "5cd7a67af1d52e7ab3b3b4477a392b57a9df244cdd74250d484bed78e1057f76",
+            "617f2f0697707469e164f6e645b55f3565810557bb57240d0cbf62996c8a87f3"
+          ],
+          "closes": [
+            {
+              "step": 283,
+              "hand_mm": [
+                303,
+                -53,
+                73,
+                80
+              ]
+            },
+            {
+              "step": 283,
+              "hand_mm": [
+                68,
+                -147,
+                241,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-report-04",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "e494229fc8397ad6f09836b5be8492ecdb96dd3ba324d237d138f388723a13ef",
+            "8602f7bf8d69d8420ff8713066450eb9ff089be226b76380c22d3b79e71074b9"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                49,
+                -80,
+                56,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "2a4b68d22fe7f937afac0c3ddc6b07138097f19004125fe79c6edd4daaf11d94",
+            "4789eea3f54d78b100da81dccc34dfa40ae1617c9cbee3601de31b01877e65a7"
+          ],
+          "closes": [
+            {
+              "step": 24,
+              "hand_mm": [
+                8,
+                -66,
+                35,
+                74
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                1,
+                -66,
+                53,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "5d04989df790be368bf25beaf590a0ffe7c6fa6ff9df9ca904aebe6f4a7abe3b",
+            "5b405d7e6b20030a41727f70fc8c16663e9ea71127b4e44bf5f871b927f6ea77"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                33,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                54,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "3a43e1b272a9a1f0c412b114c37efef6c2163f6f09ccba728a13f2e07192a80c",
+            "4f22b70a39dbb08f3c86bb8a0de1701d136c08307232f4d05c6abf5cc0c0c6a8"
+          ],
+          "closes": [
+            {
+              "step": 27,
+              "hand_mm": [
+                9,
+                -98,
+                39,
+                80
+              ]
+            },
+            {
+              "step": 16,
+              "hand_mm": [
+                -1,
+                -97,
+                54,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 7,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "5300b5f0841a275d05c8bcd42874ac3f277bb82c7a183c9970e130274f47ee0a",
+            "ef6f5260a7f9475aa178ff08c17ad33f74e88ef6011cee946e2e0b2890fbed71"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -84,
+                -79,
+                54,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "10e6d25baa826d42f74ba3242d61ecb16e2dcf2cb3903e012169cbfbd2c0ae05",
+            "4eed1f5bc6699ba3d6e3be9de08651047fd976c8fa53c5318889d9c5f009e2f4"
+          ],
+          "closes": [
+            {
+              "step": 54,
+              "hand_mm": [
+                87,
+                -159,
+                38,
+                79
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                80,
+                -158,
+                57,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-report-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "94c0f5fd521aac7660d78192e2f8a832a2630a079f002357b6996e7821f2d894",
+            "0c0c85c833b7416e8b29b43300363651a125b79f1a33272e9b1d8a99b76560de"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                24,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "dd1abace98b56970762f50d62e8279363a44aa992580de70fd2f1f98eb9315a8",
+            "382ed4e8c5ea7d2841b5aa8f1e5e2bf289f3158ab284f6875bd3ae1ed68afa92"
+          ],
+          "closes": [
+            {
+              "step": 24,
+              "hand_mm": [
+                8,
+                -66,
+                35,
+                74
+              ]
+            },
+            {
+              "step": 30,
+              "hand_mm": [
+                10,
+                -64,
+                29,
+                40
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 2,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "66aec94a1456ae7c08f018623fe95440d79191cffeb8beb00e83c17526c7b322",
+            "df48552f8ffa4bfa843adaa9ead7b1bbe2d587ca25f9e943540c09d1ab4124ae"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                33,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                14,
+                -11,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "7807655295b96b1908161b50e804e459ab77877eea24102ef87d9357910a1cc4",
+            "233cf2242e8e3aab2fb51e842d3b51a7223cb3ad1b5dec506e73e004a1756af2"
+          ],
+          "closes": [
+            {
+              "step": 27,
+              "hand_mm": [
+                9,
+                -98,
+                39,
+                80
+              ]
+            },
+            null
+          ],
+          "same_commands_through_close": null,
+          "first_difference": 7,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "a9bd5d7c0604f8eede9a14a25f7442046795dd91f34813972fa06a7cda01a334",
+            "17cc0d7ed662848034da4682c5c3c75c820241261f5ebd4dabb215b8ad3985b8"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                25,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 2,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "dcf5b21138ea2b3230d609e9c53f52cc1c852edf6fdc5201950fae72c4de043e",
+            "7737dea25a51aaabc40ba4e519376921ef5fd7ac1ec974d264593074268ce32a"
+          ],
+          "closes": [
+            {
+              "step": 54,
+              "hand_mm": [
+                87,
+                -159,
+                38,
+                79
+              ]
+            },
+            {
+              "step": 37,
+              "hand_mm": [
+                86,
+                -162,
+                28,
+                66
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-lesson-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "6190dacb1df44e925cb8bb5236e06c982706dfc7e933efc933f5b402558b75fb",
+            "97afcc197e861a9cec4cc740e8a30d89fd02008f2a3fa3bc2d0d69cb6cadb6c1"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                36,
+                -38,
+                34,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "e9c45cf814e89ac30393c8e07218e246b2ceed3a330ccc5c36dcc7d45656cc9d",
+            "a1727ae46d7414bf5dca1669618fbad061b779ae8f55bb137e94467c1ecac3fb"
+          ],
+          "closes": [
+            {
+              "step": 27,
+              "hand_mm": [
+                -27,
+                -27,
+                39,
+                80
+              ]
+            },
+            {
+              "step": 24,
+              "hand_mm": [
+                8,
+                -66,
+                35,
+                74
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "bb6b1211a46a11b5874656942f5d8f00133cb1ecb9863e88eb518a6c9ffd4bd9",
+            "aef49660d9949bcfaf5b7f234a5616f4e0f50c2b2c1aca5fa9e49662f793e963"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                3,
+                34,
+                33,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                33,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "1380c158472d15ea9cd1b0a060cf0ddee09bfeb0733364c548743d4d8b117852",
+            "6ca98297611c141e776b019c0f03b56052625dabe32d5aaba2fa312d93b7e14f"
+          ],
+          "closes": [
+            {
+              "step": 20,
+              "hand_mm": [
+                46,
+                -52,
+                40,
+                80
+              ]
+            },
+            {
+              "step": 27,
+              "hand_mm": [
+                9,
+                -98,
+                39,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 7,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "affde23188d912364e3a94416b40fececb111528591a267612df9e6064e361eb",
+            "91653a77d560df053bb78079b25cb10217d77fb21bb4e5b72d7886a3790be4f4"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -109,
+                -38,
+                36,
+                79
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "e6bd9b5117a33d8cb1e6cce2a3ead94075390734c41a8154c988196ada949405",
+            "1f97558411a592930e3173c98101e5451da67df445dddd9c3cff7860ca18f701"
+          ],
+          "closes": [
+            null,
+            {
+              "step": 54,
+              "hand_mm": [
+                87,
+                -159,
+                38,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": null,
+          "first_difference": 2,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-report-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "85472b0ebd70d3bbf72adbe7e6e6891a6688acd27ad890b5d02750e6f3072267",
+            "07e7105f227e7819bf5449dda53db8ca310f0fc63a33298682952890333d841e"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                49,
+                -80,
+                56,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "0daeb90f2314fbe8109561dea79007c7172a26acc9e884e5f4ac044271d7690c",
+            "459963a1ad4d99f91b4881ae4bce4910631f55843801315434ab5dbff99691bf"
+          ],
+          "closes": [
+            {
+              "step": 24,
+              "hand_mm": [
+                8,
+                -66,
+                35,
+                74
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                1,
+                -66,
+                53,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "c8568e7e21945401e70a7a05d0d114a6696ac9ef2b372a5b285ee24319e94d74",
+            "f5c5fced45d001433d79f674a05996b4bd46fea9bb5c5c936c8ffe2ff310ff21"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                33,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                54,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "57de9cb6414fda1547608d51d98e9c98bd8a3f0ddca6c9503b02ac1a5a6b6ad0",
+            "da5c6711236f20c7a8153362ac5cbb321fc3b8b60beb0f7f07efa1b0df22c7b6"
+          ],
+          "closes": [
+            {
+              "step": 27,
+              "hand_mm": [
+                9,
+                -98,
+                39,
+                80
+              ]
+            },
+            {
+              "step": 16,
+              "hand_mm": [
+                -1,
+                -97,
+                54,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 7,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "1ee068cfffde50236dfd26f108989694a5a56a888c693bb575affa0b63876091",
+            "0a549ca0258e88e9c5c6b96ac079bedfe47419391af72d51464da17aa1a87b80"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -84,
+                -79,
+                54,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "7def60a68d9f791c51d8ec14324cbd67e0ba7f5d84c9808e96e5b34cdac4d71b",
+            "ca8b8affb7003f9ba98ff7a852afd7b55f4c5cd0532d5faa18e96219d50666a2"
+          ],
+          "closes": [
+            {
+              "step": 54,
+              "hand_mm": [
+                87,
+                -159,
+                38,
+                79
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                80,
+                -158,
+                57,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-lesson-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "bb9ded2a17a89909a9630747ed06a28946f043d949726ad262b61f392da42a83",
+            "7a8076ba0320504795d271c48fef975cfefa180556403a2138864ced879324f9"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                36,
+                -38,
+                34,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                48,
+                -80,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "7637bafcffbc97880f6fadb5ffa853a212a2b68a57d5bccebc40523920291c6b",
+            "d83bbcf60ed217a7e0e6555932eeff27aa67a46f572eeeb8028efad7a7936191"
+          ],
+          "closes": [
+            {
+              "step": 27,
+              "hand_mm": [
+                -27,
+                -27,
+                39,
+                80
+              ]
+            },
+            {
+              "step": 24,
+              "hand_mm": [
+                8,
+                -66,
+                35,
+                74
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "3d5032fa1e010a7fc94e874b52dfcd0a6c9159142161bbde8432e58c6d4b7817",
+            "d0f128ecdb99fa5c7afa96659b4b374a6bea55bcde12d7dc30a5f25a41fb6829"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                3,
+                34,
+                33,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                15,
+                -11,
+                33,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "1aa319daa16a718394fc4d0e08a1fe9521607afc071b7e93584eeef8089a5006",
+            "1dceb3a248bc6c38f1d5b1dbad3993a8e24992fa8cc11e07c791a8d4f54a2c46"
+          ],
+          "closes": [
+            {
+              "step": 20,
+              "hand_mm": [
+                46,
+                -52,
+                40,
+                80
+              ]
+            },
+            {
+              "step": 27,
+              "hand_mm": [
+                9,
+                -98,
+                39,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 7,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "c632350b32c938a88951c34e7530e2be6d72b5f9ad1cf4915316ec5230534779",
+            "cb6addf21a46b75ae1a990886a176ea40a7a858e2b44e234c2f188b3e04030ca"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -109,
+                -38,
+                36,
+                79
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -83,
+                -80,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 1,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "c2b0b2da818c5f5a6bbb0cec47e672d5b14c02e74312d78afd66b4f02279a2c7",
+            "d86839a805f2fbd4f28b2f17d6856f6020a46c3c69f3e99a4398b4d100aef4dd"
+          ],
+          "closes": [
+            null,
+            {
+              "step": 54,
+              "hand_mm": [
+                87,
+                -159,
+                38,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": null,
+          "first_difference": 2,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-lesson-04",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "43b6fd5efd84a337b1c315b2c66ed65cc960bc1d47b6025d30d6ed92272d7d3c",
+            "c519f11b21b30a432f39fb0971792df41ce1138ff4ecd5d3505d0da3f11c3898"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                14,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                14,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "3c56accdaa950e91858bd2403e51d148ce5483c08f2bb3e7f10eb1bbc8ae5662",
+            "31021e04f4be9691a3e1275abdda3f6c863e67f01e430a9a2425bc9f4d4708e0"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                15,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                15,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 27,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "5f95b1e3f893fdc761b382ce2219d2450d4b285368b9c4ccf6df8e6e1e8ba813",
+            "f8c93307b3874f743783acd7c0c230711d17ffc2161ebdaa54e176ffb8e8bfe2"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                12,
+                -9,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                12,
+                -9,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 27,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "9a11c9676c3315ac16ac935b5024b1574c5498cc1261004813f4db8574a9fbf1",
+            "ed91f6ff16582d5e40db8a8e572d013b772635944777f5b3cf45ca6a3899bd06"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                -4,
+                -93,
+                13,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                -4,
+                -93,
+                13,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "b4e5694fbfb7ba014d03397b8ae0d504bba881be1c3b8c4976aa504dfd495545",
+            "36bae44d9f266186cf32d616736a6027c3c969a9e540095f812db342c16b5281"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "abeec00f880b6ada7c0e6058ac86c3040a5645af34a4a63ddbb6eeb0e4f9f5b0",
+            "659b0d6ceb4bbbc68f3796996b572717435b0aa73283dabd85d83aaee6071155"
+          ],
+          "closes": [
+            {
+              "step": 13,
+              "hand_mm": [
+                77,
+                -154,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 13,
+              "hand_mm": [
+                77,
+                -154,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 31,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-report-04",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "a71ee6763024ee3f51e316930df87f287ab15b81533b721f9e94210133f7c50d",
+            "667fb99032e1e9c491c8fdc662888420f493fa1a55c3f3a82f39166298f62ea3"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                34,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                22,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "f2161c4ec87f7d07436a74dfda4b73576913e8265ec47667aece19a7075b251f",
+            "65b3079604251e885cf0a8deb087ce277156d3e17c6e73a3b24a408d613a2239"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "afcf4572fe22b14ce34a59044171f08e41ba5b265fbf64b00ff26aa7c2d70d0c",
+            "8a6f012acbcffa8c7cd87bd7587349cf2ee3129528bc720e55d3d616f307f199"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                12,
+                -9,
+                38,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                12,
+                -9,
+                25,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "33be60a7408a19b5f03723684393c62d257d04227f7890678f8a88c5c17975b4",
+            "61b76d90c1e3ce3c24c4ec477b134da2471db2d22f17264b73f295aaa7e34c6e"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -4,
+                -94,
+                29,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -4,
+                -94,
+                17,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "119226549ebb9a9504fe293bfd34d1f3936cef6fff7ed13317c42835d71580b4",
+            "d006814200a40779087256f339e1cf58366d74059fff3765e98f993b08656050"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                23,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "406a9bc4f6c1a818b296e326dcbc895d4348683b6f4d0b8c6c0dcf5b7f140b65",
+            "3a68593fe45e0f3682d2ce99ce66b35f1560f5f75beef8c669dfb4c4f94de3a6"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                77,
+                -155,
+                38,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                77,
+                -155,
+                26,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 0,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-lesson-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "5f71490866ed381d35ebcaa5b05f8353dc86a01737eaf5a0fa39d58961115cd3",
+            "cdef2a27a01a6b65de7e322ed5fa02c34b9d14bb87c4a24f41b4436b32feffeb"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                14,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                14,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "8d4e76a42433fe424dbad6b4637bd686e745431a3d3407cf331cfee3e626e6af",
+            "6f86082b6114a0ea0e1519150d5b08f1af70f6a59fca8645051de2c0c4b62ab8"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                15,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                15,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 27,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "a8e26b14d7b961239d80fe2570e5f2b027d6a4df898e9616e4612618d4bd9dff",
+            "9b92c837eaac1c73fb6c9920911f0d9754da6f4c08106b98df2a85ba5dc0a555"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                12,
+                -9,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                12,
+                -9,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 27,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "bb236272e270118ca4a856e226cad9e954942980b111f5e7b10e24350db6077b",
+            "d532e6e06bc416f214d227840acc9970ad654e4970b1f853456a33598fc67918"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                -4,
+                -93,
+                13,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                -4,
+                -93,
+                13,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "14049a71408e7a297cff2d44e6f34682b6cea855c9c341dffba2c03c10ccba04",
+            "af45b12a10b7cd57ee3bdaf234beb8e14d2f4bd4f339711490fae7ab8e57bc63"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "918e0934d27ff16cbac47d3dc1078870fff72c5893ae2a006f3c8945fe9e4cd9",
+            "dc7321eb95f6603051a071fa696b419ff56243319e80f212a3728792335eefc1"
+          ],
+          "closes": [
+            {
+              "step": 13,
+              "hand_mm": [
+                77,
+                -154,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 13,
+              "hand_mm": [
+                77,
+                -154,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 31,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-report-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "abd16e3ff3e22ec5d7d356dfac62aa48cf53763d47bb4ce799f78d3f5cedcd28",
+            "68b6d603880566c75384c8d7a00945c04107ce7f79b0ce72e26ddd1375e8ad72"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                34,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                34,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "7bf7d94a4a8bbc2e126aa4b67c7663497a1fe87aa2304b20d9abd374bd6ec875",
+            "a30a62efd58e14d276e812d0bbfe819fa050f07af3291a8eec855c40d769ab55"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "38d38370f8a1103cf3be7a8d6813d57bccd926278142da3087336fb95803e794",
+            "d95eaaefe5316cc7ca108d3536126ee788bc30db2a8105a24edb9a74a9639998"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                12,
+                -9,
+                38,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                12,
+                -9,
+                38,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "b5e026b35968e93079a7e36b9318300ab5db49822b39871d498d213ae0fbacd6",
+            "cecbe99ce7de8f1c4d1de0830ab4b0c90f050381ecf7002d0e6a54a3f7f677b2"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -4,
+                -94,
+                29,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -4,
+                -94,
+                29,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "6cd188792797b6e83b1645b6abeded3174c5c7f61af005e942cf42e8f2b3a0c8",
+            "3d942510ec0b4d24ffa32674a018537bde168a523abd492557ed72b173757c9a"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "94e2241d04ef6fd92e8bf1a917bffccef013e9f26cce7656f2c774e2f8854fdf",
+            "d91ca9c2efa4e04f181b6309265e55220c0262fe000e8e1103f1f444d8c7e125"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                77,
+                -155,
+                38,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                77,
+                -155,
+                38,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-report-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "8ee3abcdc3188a52f3acf360491e1a424e5c8be67f40e12f1d824c767c08b0df",
+            "388046c3da6eb50efee074895a0ecbc0f97268275428120c841c6dda69e640ab"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                34,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                34,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "bc60d106072468f89a976c678f3e5e961d686aa5181ac45e29c1cb83f569614c",
+            "07e992260ffbaf33e3dee468131e47e65c83e755b9d7b0f91bf2a59af0327ebc"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "a03aebdb555b9f89e3ddcbc913d81887071d46b3e4380e87b4504f48ce5fb5a7",
+            "65e958a06317122a67624c2022520648851694da564ffb713160c7dde2b651ae"
+          ],
+          "closes": [
+            {
+              "step": 8,
+              "hand_mm": [
+                12,
+                -9,
+                38,
+                80
+              ]
+            },
+            {
+              "step": 8,
+              "hand_mm": [
+                12,
+                -9,
+                38,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "b5754acc1272eddb1631dd6cb6944a8ea7bab75af43be41d8d4b8491772eb242",
+            "0c8bf020716b85104eed05937fed88b0415ec1fb9e98f4cee697cd330c0d0eec"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -4,
+                -94,
+                29,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -4,
+                -94,
+                29,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "847287c53bb106867b89ed29cd4c88e1fc28f7cd0a2a5f3deee383ba34d8c992",
+            "72ab73fccc8f6fe9f8d22c6caa3b13bbba4cadf440bedc845b3fa8483ff7deeb"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                35,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                35,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "3286706daa56d6507b51418040b1ddfe942f4c35b510f26e741d1966c149a974",
+            "bf5beec7d896801e595ea65e25d6dfbdbdb002f9cd72d7646eea71c46dc8f095"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                77,
+                -155,
+                38,
+                80
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                77,
+                -155,
+                38,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-lesson-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "1553deeed615b516b0efc0e7342e4588ad6f028f1336ac9a217efab26d80d0ec",
+            "d08a3100b3046f95ea2b0616d5cc0056329ae614d70d2eb0ea7506b50724e32b"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                14,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                45,
+                -79,
+                14,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "0f73738ab13983759134e203122115649d9d5779fb3e54a575beac9a9a449fa3",
+            "9b4052b38ab8fea91d8107278ffb13a5195e39aa74b919d30aa50c0a4469750a"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                15,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                -2,
+                -65,
+                15,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 27,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "2965ef6e64ee9922383d4f0b09ec7c3a06f4fa15edf05e0f200fc4e74f45e19d",
+            "e664dfeb087bf0632f02268e30918ceacd2853bf2b36d4c13846ca12f78aa454"
+          ],
+          "closes": [
+            {
+              "step": 9,
+              "hand_mm": [
+                12,
+                -9,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 9,
+              "hand_mm": [
+                12,
+                -9,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 27,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "a13883f85f59e580668fcd75f14beaca7e02d0ff837d0e5dec11a838f54ba975",
+            "b6a3f1bea57fa4f9232293c75d3d0fe64720815204aa6285bac972f7fa91fadc"
+          ],
+          "closes": [
+            {
+              "step": 11,
+              "hand_mm": [
+                -4,
+                -93,
+                13,
+                80
+              ]
+            },
+            {
+              "step": 11,
+              "hand_mm": [
+                -4,
+                -93,
+                13,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": null,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "1dc683a64fc3e83c4d38fb69718ada77b8cd5ed0c414ba18952459af5f8ec48e",
+            "c54e7b577b8666e54da448626a6b98b41b1452c5f8672ebc603d61de8c6f4045"
+          ],
+          "closes": [
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 10,
+              "hand_mm": [
+                -87,
+                -79,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 28,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "1e50e6df6f9275db8e92c28343b1e03b9161cf95737c0f89526176eefd12d33b",
+            "ab9bb932fb93f3544e287a8cbb954983761c2f33e0b29e573957e70183f2d50b"
+          ],
+          "closes": [
+            {
+              "step": 13,
+              "hand_mm": [
+                77,
+                -154,
+                16,
+                80
+              ]
+            },
+            {
+              "step": 13,
+              "hand_mm": [
+                77,
+                -154,
+                16,
+                80
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 31,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-lesson-04",
+      "mentions": [
+        "kits-local-10"
+      ],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "d7849439e3c54ee7cb8fe40c9e19da48fc7b77fa4b842b2ff6d03556d8f0b828",
+            "708b9b0d5af4c1e8b6b8c931aedb3ead317c4630fc47ab5ffb0a30e466d999b9"
+          ],
+          "closes": [
+            {
+              "step": 27,
+              "hand_mm": [
+                -160,
+                136,
+                110,
+                79
+              ]
+            },
+            {
+              "step": 27,
+              "hand_mm": [
+                -160,
+                136,
+                110,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 850,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "85273aab86c39a1d1b9c6b401bc5c69480386cbd9d88dde98a64380f10128c51",
+            "b0330913b3610032f760d21e71807332e8807f5c976b579fabb11d999a6f803b"
+          ],
+          "closes": [
+            {
+              "step": 34,
+              "hand_mm": [
+                -144,
+                -216,
+                110,
+                79
+              ]
+            },
+            {
+              "step": 34,
+              "hand_mm": [
+                -144,
+                -216,
+                110,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 830,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "d9d0d8f6beb8251c19f7a9a5e260809e8a477fc14d21f9d6bacdd7516d6f4d11",
+            "4806b05fc8c17d9dfd24b07eb2bb48a777bd88dac06f78ff9236d696815f0f9f"
+          ],
+          "closes": [
+            {
+              "step": 32,
+              "hand_mm": [
+                94,
+                25,
+                110,
+                79
+              ]
+            },
+            {
+              "step": 32,
+              "hand_mm": [
+                94,
+                25,
+                110,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 564,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "4ecf13d6ddde352a200e5a0280291088cf06c734c4417bbf69988d58e56316f3",
+            "9734d583f93391fba6332bd342e3ceb9130d5b5dd5605daaf8b778aeee27dbe8"
+          ],
+          "closes": [
+            {
+              "step": 15,
+              "hand_mm": [
+                -79,
+                40,
+                111,
+                78
+              ]
+            },
+            {
+              "step": 15,
+              "hand_mm": [
+                -79,
+                40,
+                111,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 622,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "392673eb161b612df5a99847f1bfac38e6183559a47685c90ca8b96ec08b6843",
+            "6d5011dc3ce426c11ca095fb78ef4114528f151fde71b0016f23238958acc637"
+          ],
+          "closes": [
+            {
+              "step": 30,
+              "hand_mm": [
+                -73,
+                159,
+                109,
+                79
+              ]
+            },
+            {
+              "step": 30,
+              "hand_mm": [
+                -73,
+                159,
+                109,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 897,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "32e34b678ceaa09c6fbb8f7137ee23597044afb7572eb0bbfefc938568332373",
+            "0cff6e26574b9deaff81200e477dac87dd0502a531965c224d232cca52a42d34"
+          ],
+          "closes": [
+            {
+              "step": 20,
+              "hand_mm": [
+                -191,
+                16,
+                109,
+                78
+              ]
+            },
+            {
+              "step": 20,
+              "hand_mm": [
+                -191,
+                16,
+                109,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 638,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-report-04",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "3c72994ad071b195832371bf0182a803b44c96ee74d8e361a63bf9b4f4790fad",
+            "431f2139491968c13ce6e949182ce1dbfbf8e51a88506ba1d033a86c4296de27"
+          ],
+          "closes": [
+            {
+              "step": 29,
+              "hand_mm": [
+                -162,
+                134,
+                80,
+                79
+              ]
+            },
+            {
+              "step": 30,
+              "hand_mm": [
+                -162,
+                133,
+                71,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 25,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "e84aa3414c47f0920d83b520110c66851566baa321d0fb6bb7a1c5617c074cf7",
+            "89a22a38e0a3896bd319b0e5bf6432630d41f3e487bb8448eb3ed96383108aa4"
+          ],
+          "closes": [
+            {
+              "step": 37,
+              "hand_mm": [
+                -143,
+                -211,
+                79,
+                79
+              ]
+            },
+            {
+              "step": 38,
+              "hand_mm": [
+                -144,
+                -210,
+                70,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 32,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "33802e8e2f7053cc69cf95b4a9e744af1d8f47b9ef400eb6a17c7c3993136bee",
+            "faa0aa6c68fb92fab5e3afced865ba6dad90bd4693be6d6fa0497d52f7936551"
+          ],
+          "closes": [
+            {
+              "step": 34,
+              "hand_mm": [
+                95,
+                26,
+                80,
+                79
+              ]
+            },
+            {
+              "step": 35,
+              "hand_mm": [
+                95,
+                26,
+                72,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 30,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "243373379546af017375644bbd135cebdb40522fd9e063782e30857729d29659",
+            "47462b6f21fe5ee7b41d83810092f5815a1cf592dde82e760f44edd0dd6bedd1"
+          ],
+          "closes": [
+            {
+              "step": 18,
+              "hand_mm": [
+                -80,
+                41,
+                80,
+                78
+              ]
+            },
+            {
+              "step": 19,
+              "hand_mm": [
+                -80,
+                42,
+                72,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 13,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "a2a5779ecb72e60d899ea54aa875dfb012b48eaa309a1a3f27f28a7dead11f0a",
+            "2c91f7bdbe82b5716d99b788ef01d9bae841f4a37b3c8403ce69daf0771e8f07"
+          ],
+          "closes": [
+            {
+              "step": 32,
+              "hand_mm": [
+                -69,
+                156,
+                81,
+                79
+              ]
+            },
+            {
+              "step": 33,
+              "hand_mm": [
+                -69,
+                156,
+                72,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 28,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "637ad4b2d651b05333a87def7d02f92e95a94004f36c32f5a4feac428dadad83",
+            "6257461601bfdb4d2cec563e6598a24d7e0c9ba58c17297ba8c59ccba28cb733"
+          ],
+          "closes": [
+            {
+              "step": 23,
+              "hand_mm": [
+                -189,
+                18,
+                78,
+                79
+              ]
+            },
+            {
+              "step": 23,
+              "hand_mm": [
+                -188,
+                18,
+                72,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": false,
+          "first_difference": 18,
+          "different_command": true
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-lesson-05",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "9c0ef7b9cec699519caf5f3b6c96cde9fd343c05da91dda0f7392625f97d31ba",
+            "080aef65022c4c95b73f60dde3a2b8f12337996e852bd8e4446ac940820af839"
+          ],
+          "closes": [
+            {
+              "step": 25,
+              "hand_mm": [
+                -161,
+                136,
+                113,
+                79
+              ]
+            },
+            {
+              "step": 25,
+              "hand_mm": [
+                -161,
+                136,
+                113,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 626,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "6244f9caf505202a2b704fdd3695f12d79ab7614064408c50331bed5a341d202",
+            "f9338bb1a3c3d67beff22019ba585c04d08cbc0a31aee60eafae65b7541ac5f8"
+          ],
+          "closes": [
+            {
+              "step": 33,
+              "hand_mm": [
+                -143,
+                -217,
+                113,
+                79
+              ]
+            },
+            {
+              "step": 33,
+              "hand_mm": [
+                -143,
+                -217,
+                113,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 840,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "94ae03f962e8c54a37f9c1203d5808d8cbc1f1784cef5bcd50c6b257fe6078fc",
+            "727fac9c331f917f1be81ed4a885977c434376e636267186f233ab42022fa658"
+          ],
+          "closes": [
+            {
+              "step": 30,
+              "hand_mm": [
+                94,
+                24,
+                112,
+                79
+              ]
+            },
+            {
+              "step": 30,
+              "hand_mm": [
+                94,
+                24,
+                112,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 624,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "b0580345066f8f31532419d6281c13959f7545e874d4ee5d68a3f5746159196d",
+            "20f79a8fc4e83c482fd329fadbafc22733fe03731ed6969f1ed88e055b34371f"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -82,
+                42,
+                113,
+                78
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -82,
+                42,
+                113,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 677,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "9782c30e39a8892458444fa35bb245dc334d273c12e12b929a17946cef05a0c4",
+            "3c140664f9c6b5a04190c4532455fd05a0d7c7b1e61d1b859cf400a53c45022c"
+          ],
+          "closes": [
+            {
+              "step": 28,
+              "hand_mm": [
+                -73,
+                160,
+                111,
+                79
+              ]
+            },
+            {
+              "step": 28,
+              "hand_mm": [
+                -73,
+                160,
+                111,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 787,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "96d66d2d23c36673293b850a4c89ca7a1a707a787744d99e62347da619d4d220",
+            "0bf3600e5a976dbf602adca5a8a24f52dacf0a0b19ec954882b7985d66edba46"
+          ],
+          "closes": [
+            {
+              "step": 18,
+              "hand_mm": [
+                -189,
+                15,
+                112,
+                78
+              ]
+            },
+            {
+              "step": 18,
+              "hand_mm": [
+                -189,
+                15,
+                112,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 549,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-lesson-06",
+      "mentions": [],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "1ff2e58070411a09530c9f494624be50e4b69b87ab49dd16f993cb732bf3d08d",
+            "98d5e36fc39d8c11dbaf3054773a6409812a679774a887f8d2209486eb07a667"
+          ],
+          "closes": [
+            {
+              "step": 25,
+              "hand_mm": [
+                -161,
+                136,
+                113,
+                79
+              ]
+            },
+            {
+              "step": 25,
+              "hand_mm": [
+                -161,
+                136,
+                113,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 615,
+          "different_command": false
+        },
+        {
+          "index": 1,
+          "records": [
+            "d23a70450dfabddec739ee59b259db0d016eb2145dbd415abb98fae2febc1517",
+            "951fbe246a4e03984945741cf188e0fa6e3e69085061a68cc006054583cb2e54"
+          ],
+          "closes": [
+            {
+              "step": 33,
+              "hand_mm": [
+                -143,
+                -217,
+                113,
+                79
+              ]
+            },
+            {
+              "step": 33,
+              "hand_mm": [
+                -143,
+                -217,
+                113,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 805,
+          "different_command": false
+        },
+        {
+          "index": 2,
+          "records": [
+            "e375f8d1130b38a17e21307fb30901242b967ff39b087234f9451869aead7101",
+            "b7be4ff6573c474130391757bd9795ade7e1e35cc65ac583dcc8e3c548dfc997"
+          ],
+          "closes": [
+            {
+              "step": 29,
+              "hand_mm": [
+                93,
+                24,
+                115,
+                79
+              ]
+            },
+            {
+              "step": 29,
+              "hand_mm": [
+                93,
+                24,
+                115,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 636,
+          "different_command": false
+        },
+        {
+          "index": 3,
+          "records": [
+            "ef69b3e37a08ddfe6751bc61e53d61d91016d73feb9a805a92a5dc27e4096e54",
+            "cef2576dfb5958d06d6cb92fbe0909cf7d0f8ab81334029e648250de7ee38d99"
+          ],
+          "closes": [
+            {
+              "step": 12,
+              "hand_mm": [
+                -82,
+                42,
+                113,
+                78
+              ]
+            },
+            {
+              "step": 12,
+              "hand_mm": [
+                -82,
+                42,
+                113,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 673,
+          "different_command": false
+        },
+        {
+          "index": 4,
+          "records": [
+            "fddebead9d80b77ecaaba0d181a0dfc525b5f22dc2b1eeb6d265f52d97048399",
+            "dfca5876f405e215c2de20adcd812e7bce32e4c14ac9b4b85e806b316c09ab5a"
+          ],
+          "closes": [
+            {
+              "step": 28,
+              "hand_mm": [
+                -73,
+                160,
+                111,
+                79
+              ]
+            },
+            {
+              "step": 28,
+              "hand_mm": [
+                -73,
+                160,
+                111,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 737,
+          "different_command": false
+        },
+        {
+          "index": 5,
+          "records": [
+            "a0f25d14b046be946649b5ca1bfe0739c21fa45761cd35bfc63e4b09080f8d68",
+            "f51e9891cb3ed20af95e127145aa0044b9c753bb807ace6e122277a0846554be"
+          ],
+          "closes": [
+            {
+              "step": 18,
+              "hand_mm": [
+                -189,
+                15,
+                112,
+                78
+              ]
+            },
+            {
+              "step": 18,
+              "hand_mm": [
+                -189,
+                15,
+                112,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 736,
+          "different_command": false
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-report-06",
+      "mentions": [
+        "kits-local-10"
+      ],
+      "pairs": [
+        {
+          "index": 0,
+          "records": [
+            "acd3284fb468454ce93868bedf50e48c21f720ede324b48d552dc666328d748b",
+            "362e6a1fb16e9aaa7fe02573926f8f561bf9d4b69c35ee746f0e9627cd0225d9"
+          ],
+          "closes": [
+            {
+              "step": 29,
+              "hand_mm": [
+                -162,
+                135,
+                78,
+                79
+              ]
+            },
+            {
+              "step": 29,
+              "hand_mm": [
+                -162,
+                135,
+                78,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 121,
+          "different_command": true
+        },
+        {
+          "index": 1,
+          "records": [
+            "8a2e623e25c35abd66c92504cffc18ab427ddc6cdf800be9a750c7f55c5a415e",
+            "6663873706bdc61c515362952a6c7d3eb24e0fb012230df8316c230ed0adbe59"
+          ],
+          "closes": [
+            {
+              "step": 37,
+              "hand_mm": [
+                -147,
+                -215,
+                77,
+                79
+              ]
+            },
+            {
+              "step": 37,
+              "hand_mm": [
+                -147,
+                -215,
+                77,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 138,
+          "different_command": true
+        },
+        {
+          "index": 2,
+          "records": [
+            "460947f3d60eea8d5e957b27b81da8a64b275aad852c8eefa803d8b311d36104",
+            "f3b21b006a8a60d419cfecc823b1448befc5dc91dbe198af0565f533441ba4da"
+          ],
+          "closes": [
+            {
+              "step": 34,
+              "hand_mm": [
+                87,
+                23,
+                77,
+                79
+              ]
+            },
+            {
+              "step": 34,
+              "hand_mm": [
+                87,
+                23,
+                77,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 115,
+          "different_command": true
+        },
+        {
+          "index": 3,
+          "records": [
+            "8726a3b973a8e890b6e3c6f62ad10d624a90d761cef60c365a439116bb27d391",
+            "e643870d6b93c85713a6403053c3bbd0a843a2c61bf19fe61bc11163faa79a91"
+          ],
+          "closes": [
+            {
+              "step": 17,
+              "hand_mm": [
+                -76,
+                43,
+                78,
+                78
+              ]
+            },
+            {
+              "step": 17,
+              "hand_mm": [
+                -76,
+                43,
+                78,
+                78
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 100,
+          "different_command": true
+        },
+        {
+          "index": 4,
+          "records": [
+            "29447cff41e0a11bbb014daf04607a5b59c19d021359a3ca9a8dc5b29af52d58",
+            "e18805ab81d1e1c77868a25e17116de14f9294b142f5f54d17ef17d29f38545b"
+          ],
+          "closes": [
+            {
+              "step": 32,
+              "hand_mm": [
+                -74,
+                159,
+                76,
+                79
+              ]
+            },
+            {
+              "step": 32,
+              "hand_mm": [
+                -74,
+                159,
+                76,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 197,
+          "different_command": true
+        },
+        {
+          "index": 5,
+          "records": [
+            "e0e901595a85493271d77f7bff132c08d13f9dc40c5c86cdef92a01a6cd4f0d7",
+            "448b09ff5dcb0237d82a15d2569b338545cbc29ecdcfd4368242a25aa390ff18"
+          ],
+          "closes": [
+            {
+              "step": 23,
+              "hand_mm": [
+                -189,
+                18,
+                76,
+                79
+              ]
+            },
+            {
+              "step": 23,
+              "hand_mm": [
+                -189,
+                18,
+                76,
+                79
+              ]
+            }
+          ],
+          "same_commands_through_close": true,
+          "first_difference": 140,
+          "different_command": true
+        }
+      ]
+    }
+  ],
+  "unread_helpers": [
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-prefix-01",
+      "symbol": "_rot_x",
+      "line": 8
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-prefix-01",
+      "symbol": "_rot_y",
+      "line": 12
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-prefix-01",
+      "symbol": "_rot_z",
+      "line": 16
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-prefix-01",
+      "symbol": "_make_pose",
+      "line": 41
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "name": "peg-prefix-01",
+      "symbol": "_safe_norm",
+      "line": 47
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-prefix-01",
+      "symbol": "_clamp",
+      "line": 18
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-report-05",
+      "symbol": "_rotz",
+      "line": 8
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "name": "assembly-lesson-05",
+      "symbol": "_wrap",
+      "line": 30
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-prefix-01",
+      "symbol": "_rotz",
+      "line": 11
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-prefix-01",
+      "symbol": "_hold",
+      "line": 88
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-prefix-02",
+      "symbol": "_rot_from_xz",
+      "line": 8
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-prefix-02",
+      "symbol": "_pose_z",
+      "line": 32
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-prefix-03",
+      "symbol": "_rot_from_xz",
+      "line": 8
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-lesson-04",
+      "symbol": "_rot_from_axes",
+      "line": 15
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-report-04",
+      "symbol": "_rot_from_xz",
+      "line": 14
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-report-05",
+      "symbol": "_rot_from_xz",
+      "line": 14
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-lesson-05",
+      "symbol": "_rot_from_axes",
+      "line": 17
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "name": "peg-lesson-06",
+      "symbol": "_rot_from_axes",
+      "line": 17
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-prefix-01",
+      "symbol": "_goto",
+      "line": 20
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-prefix-01",
+      "symbol": "_phase",
+      "line": 39
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-prefix-01",
+      "symbol": "_set_phase",
+      "line": 42
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "name": "assembly-prefix-01",
+      "symbol": "_open_close",
+      "line": 45
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-prefix-02",
+      "symbol": "_rot_z",
+      "line": 8
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-prefix-02",
+      "symbol": "_rot_x",
+      "line": 12
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-prefix-02",
+      "symbol": "_rot_y",
+      "line": 16
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-prefix-02",
+      "symbol": "_pose_from",
+      "line": 20
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-prefix-03",
+      "symbol": "_rot_z",
+      "line": 8
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-prefix-03",
+      "symbol": "_pose_from",
+      "line": 12
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-report-04",
+      "symbol": "_rot_z",
+      "line": 8
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "name": "peg-report-05",
+      "symbol": "_rot_z",
+      "line": 8
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-prefix-03",
+      "symbol": "_gap",
+      "line": 36
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-lesson-04",
+      "symbol": "_grasp_close_off",
+      "line": 57
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-lesson-05",
+      "symbol": "_close_off",
+      "line": 55
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "name": "assembly-lesson-06",
+      "symbol": "_close_off",
+      "line": 55
+    }
+  ],
+  "checksum": "27805962f597b010484457077b10bb447c16f229cdffb99cc939cec4639d5a73"
+}
