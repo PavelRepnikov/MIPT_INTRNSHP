@@ -1,0 +1,115 @@
+{
+  "test": "661c41cecd96dbf29ace42d50296b7a2f4b0479d36b4e4fdcc855e03904e6b00",
+  "plan": "1adbe5a69a24d2649c091100210e7ad17e6e01f2953ea25d55d94c68d8ee16a6",
+  "check": "a966d936384a2b9256b9f69233894cca69090e9830d12e1a732589c5ed983b09",
+  "export": "c61afe03ad47bb9f5c7adfd814ea905769f9ab1ce202a42e2b98f8da5964400b",
+  "jobs": "13c8756b718082e3754009a38136d9107270333bd2ac5786417657b46dc73129",
+  "timing": {
+    "active_s": 17279.28107461508,
+    "running": false,
+    "partial": true
+  },
+  "all": {
+    "records": 1062,
+    "matched": 1060,
+    "same_success": 1062,
+    "same_outcome": 1062,
+    "commands": 605777,
+    "repeat_commands": 605743,
+    "rounded_resets": 0
+  },
+  "wins": {
+    "records": 62,
+    "matched": 62,
+    "same_success": 62,
+    "same_outcome": 62,
+    "commands": 34666,
+    "repeat_commands": 34666,
+    "rounded_resets": 0
+  },
+  "primary": {
+    "records": 1024,
+    "matched": 1022,
+    "same_success": 1024,
+    "same_outcome": 1024,
+    "commands": 585655,
+    "repeat_commands": 585621,
+    "rounded_resets": 0
+  },
+  "by_arm": {
+    "peg/local": {
+      "records": 128,
+      "matched": 128,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 12800,
+      "repeat_commands": 12800,
+      "rounded_resets": 0
+    },
+    "peg/transfer": {
+      "records": 128,
+      "matched": 128,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 12800,
+      "repeat_commands": 12800,
+      "rounded_resets": 0
+    },
+    "kits/local": {
+      "records": 128,
+      "matched": 127,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 25352,
+      "repeat_commands": 25336,
+      "rounded_resets": 0
+    },
+    "kits/transfer": {
+      "records": 128,
+      "matched": 127,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 25088,
+      "repeat_commands": 25070,
+      "rounded_resets": 0
+    },
+    "assembly/local": {
+      "records": 128,
+      "matched": 128,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 127041,
+      "repeat_commands": 127041,
+      "rounded_resets": 0
+    },
+    "assembly/transfer": {
+      "records": 128,
+      "matched": 128,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 126574,
+      "repeat_commands": 126574,
+      "rounded_resets": 0
+    },
+    "hang/local": {
+      "records": 128,
+      "matched": 128,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 128000,
+      "repeat_commands": 128000,
+      "rounded_resets": 0
+    },
+    "hang/transfer": {
+      "records": 128,
+      "matched": 128,
+      "same_success": 128,
+      "same_outcome": 128,
+      "commands": 128000,
+      "repeat_commands": 128000,
+      "rounded_resets": 0
+    }
+  },
+  "sha256": "1a3d3c19ecc927b0fcce6723ad4355fad0b01092d768bda909c0c65c49634237",
+  "checksum": "55556aa5cca0e3cc30dd003aaabdbca7071883717cbfd4e1367b6b24eefeced0"
+}

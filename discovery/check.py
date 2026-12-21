@@ -303,6 +303,25 @@ def summarize_repeats(rows):
     }
 
 
+def check_difference(row, *, states=False):
+    """Include the reset in state indices. A missing suffix differs at the first missing item."""
+    field, index = (
+        ("state_hashes", "first_state_difference")
+        if states
+        else ("actions", "first_action_difference")
+    )
+    a, b = int(row["steps"]), int(row["repeat_steps"])
+    require(min(a, b) >= 0, "valid command counts")
+    i = row[index]
+    changed = field in row["differences"].split()
+    require(bool(i) == changed, "first difference agrees with the changed fields")
+    if not changed:
+        require(a == b, "identical sequences have the same length")
+        return
+    common = min(a, b) + int(states)
+    require(0 <= int(i) < common or (a != b and int(i) == common), "first difference index")
+
+
 def check_replays(home=HERE):
     """Check coverage and agreement from the review package, without re-running physics."""
     panel, repeats = replay_jobs(home)
@@ -316,6 +335,8 @@ def check_replays(home=HERE):
     for r in rows:
         job = repeats.pop(r["record"], None)
         require(job and all(str(v) == r[k] for k, v in job.items()), "controller identity")
+        check_difference(r)
+        check_difference(r, states=True)
         require(
             r["same_success"]
             == str((r["outcome"] == "success") == (r["repeat_outcome"] == "success"))
@@ -354,6 +375,22 @@ def check_replays(home=HERE):
     return physical, report, rows
 
 
+def by_task(physical, rows):
+    """Aggregate the two audits separately, keeping all reference starts in the first."""
+    groups = physical["groups"]
+    result = {}
+    for task in TASKS:
+        recorded = [v for k, v in groups.items() if k.endswith("/" + task)]
+        result[task] = {
+            "recorded": {
+                k: sum(v[k] for v in recorded)
+                for k in ("records", "actions", "states", "success", "fault_prefixes")
+            },
+            "standalone": summarize_repeats([r for r in rows if r["task"] == task]),
+        }
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, default=HERE)
@@ -374,6 +411,13 @@ def main():
         print(
             f"Repeated source {s['matched']}/{s['records']} exact, {s['same_success']} same success flag."
         )
+        for task, counts in by_task(physical, rows).items():
+            saved, live = counts["recorded"], counts["standalone"]
+            print(
+                task,
+                f"{saved['states']:,} states after resets and commands,",
+                f"{live['matched']}/{live['records']} controller runs matched.",
+            )
         for r in rows:
             if r["match"] != "True":
                 print(
