@@ -27,6 +27,21 @@ def locate(text):
     return sorted(found, key=lambda r: (r["line"], r["column"]))[:60]
 
 
+def unread(text):
+    """Names of top-level helpers with no load in the syntax tree, even in dead code."""
+    tree = ast.parse(text)
+    loaded = {
+        node.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+    }
+    return [
+        {"symbol": node.name, "line": node.lineno}
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name != "act" and node.name not in loaded
+    ]
+
+
 if __name__ == "__main__":
     resource.setrlimit(resource.RLIMIT_AS, (160 << 20, 160 << 20))
     resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
@@ -34,4 +49,5 @@ if __name__ == "__main__":
     data = sys.stdin.buffer.read(24577)
     if len(data) > 24576:
         raise SystemExit(1)
-    print(json.dumps(locate(data.decode("utf8"))))
+    inspect = unread if sys.argv[1:] == ["--helpers"] else locate
+    print(json.dumps(inspect(data.decode("utf8"))))

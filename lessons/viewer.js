@@ -469,7 +469,9 @@
     const box=div("panel",div("between",heading(mono(family)),span("muted","Повтор "+i)));
     if(r.usage)box.append(small(`Вход ${format(r.usage.input_tokens)} · Выход ${format(r.usage.output_tokens)} токенов · ${format(r.usage.seconds)} с`));
     const rejection=D.audit?.rejections.find(x=>x.repeat===i&&x.name===family);
-    const audit=D.audit?.paired.find(x=>x.repeat===i&&x.name===family);
+    const match=x=>x.repeat===i&&x.name===family;
+    const audit=D.audit?.paired.find(match)||D.audit?.declined?.find(match);
+    const helpers=D.audit?.unread_helpers?.filter(match)||[];
     const prior=r.leader?p("Лидер при запросе ",codeLink(i,r.leader,a)):small("Запрос без выбранного лидера.");
     box.append(prior);
     if(r.problem)box.append(el("aside","warn",strong("Программа не участвовала в отборе. "),r.problem));
@@ -492,19 +494,27 @@
           box.append(p(`Прогноз ${pred.metric} ${pred.direction==="up"?"↑":"↓"} · ${pred.paired}/6 доступных пар · среднее изменение ${pred.mean_change==null?"—":format(pred.mean_change,6)}. Направление — ${words[pred.verdict]}.`));
         }else box.append(small("Прогноз в заданном формате PREDICT отсутствует."));
         if(r.switch)box.append(switchNote(r));
-        if(audit){
-          const rows=audit.pairs.map(row=>[row.index,...row.closes.map(c=>c?c.step+" / "+c.hand_mm[2]:"—"),row.same_commands_through_close==null?"—":row.same_commands_through_close?"Да":"Нет",row.first_difference??"—"]);
-          if(i===2&&family==="peg-lesson-04")box.append(el("aside","warn",strong("Код расходится с описанием. "),
-            "Модель заявила более глубокий захват. Все команды вплоть до первого закрытия пальцев одинаковы на всех шести стартах. Проверки V на строках 194, 218 и 233 меняют ориентацию при совмещении и повторное измерение цели."));
-          box.append(details("Первое закрытие пальцев",small("До первого отрицательного сигнала захвата, включая саму команду, сравниваются все семь координат действий без допуска. В двух средних колонках указаны номер команды с нуля и высота руки до неё в миллиметрах. Последняя колонка использует порог 0,00001."),
-            table(["Сцена","V=0, шаг / мм","V=1, шаг / мм","Команды совпадают","Первое отличие"],rows,[0,1,2,4])));
-        }
         box.append(p(button("К исходной записи "+r.reuse.source,()=>{
           $("sourceItem").value=String(D.source.findIndex(s=>s.id===r.reuse.source));
           $("sourceRepeat").value=String(i);
           sourceView();toSection("source");
         },"compact")));
       }
+    }
+    if(audit?.mentions?.length){
+      box.append(el("aside","warn",strong("Есть ссылка при отказе. "),
+        "В пояснении к skip упомянута запись "+audit.mentions.join(", ")+". По протоколу это отказ. Само упоминание не доказывает перенос."));
+    }
+    for(const helper of helpers){
+      box.append(div("note",p("Строка "+helper.line+". Имя функции ",mono(helper.symbol)," нигде не читается в тексте программы."),
+        small("После поиска проверены обращения к имени в синтаксическом дереве. Объявление, комментарий и строка текста не считаются обращениями.")));
+    }
+    if(audit){
+      const rows=audit.pairs.map(row=>[row.index,...row.closes.map(c=>c?c.step+" / "+c.hand_mm[2]:"—"),row.same_commands_through_close==null?"—":row.same_commands_through_close?"Да":"Нет",row.first_difference??"—"]);
+      if(i===2&&family==="peg-lesson-04")box.append(el("aside","warn",strong("Код расходится с описанием. "),
+        "Модель заявила более глубокий захват. Все команды вплоть до первого закрытия пальцев одинаковы на всех шести стартах. Проверки V на строках 194, 218 и 233 меняют ориентацию при совмещении и повторное измерение цели."));
+      box.append(details("Первое закрытие пальцев",small("До первого отрицательного сигнала захвата, включая саму команду, сравниваются все семь координат действий без допуска. В двух средних колонках указаны номер команды с нуля и высота руки до неё в миллиметрах. Последняя колонка использует порог 0,00001."),
+        table(["Сцена","V=0, шаг / мм","V=1, шаг / мм","Команды совпадают","Первое отличие"],rows,[0,1,2,4])));
     }
     if(r.versions.length){
       const rows=r.versions.map((v,j)=>{

@@ -13,6 +13,18 @@ def test_localize_parameter_even_without_assignment_to_reserved_variable():
     assert diagnostics.explain(code, "syntax on line 1") == []
 
 
+def test_lexical_check_counts_references_not_mentions_or_execution():
+    code = (
+        "def lower(): return 0.003\n"
+        "def stop(): return 0.04\n"
+        "def act(obs):\n"
+        "    if False: return stop()\n"
+        "    return 'lower()' # lower()\n"
+    )
+    assert diagnostics.locations(code, helpers=True) == [{"symbol": "lower", "line": 1}]
+    assert diagnostics.locations(code + "read = lower\n", helpers=True) == []
+
+
 def test_same_first_close_is_not_same_motion_or_proof_of_transfer():
     def case(grip, last):
         return {

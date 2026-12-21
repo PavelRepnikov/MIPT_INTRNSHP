@@ -15,11 +15,11 @@ from . import _bindings, journal, plan
 OUT = plan.HERE / "diagnostics.json"
 
 
-def locations(text):
+def locations(text, *, helpers=False):
     """The host sees a bounded list of positions, and never executes model source."""
     try:
         job = subprocess.run(
-            [sys.executable, "-IBS", _bindings.__file__],
+            [sys.executable, "-IBS", _bindings.__file__, *(["--helpers"] if helpers else [])],
             env={},
             input=text.encode(),
             stdout=subprocess.PIPE,
@@ -28,8 +28,11 @@ def locations(text):
             check=False,
         )
     except subprocess.TimeoutExpired:
+        if helpers:
+            raise
         return []
     if job.returncode:
+        check(not helpers, "could not inspect an admitted module")
         return []
     return json.loads(job.stdout)
 
@@ -81,7 +84,7 @@ def matched(pair):
 
 def readout(root):
     receipt = journal.receipt(root, "fork")
-    invalid, paired = [], []
+    invalid, paired, declined, helpers = [], [], [], []
     for i in journal.REPEATS:
         base = journal.folder(root, i)
         starts = logs.read(base / "manifest.json")["panels"]
@@ -99,7 +102,11 @@ def readout(root):
                             "bindings": explain(row["text"], row["problem"]),
                         }
                     )
-                if row.get("reuse", {}).get("status") != "paired":
+                if row["versions"]:
+                    for site in locations(row["text"], helpers=True):
+                        helpers.append({**key, **site})
+                reuse = row.get("reuse", {})
+                if reuse.get("status") not in {"paired", "declined"} or len(row["versions"]) < 2:
                     continue
                 observations = []
                 for idx, seed in enumerate(starts[task]["train"]):
@@ -115,8 +122,19 @@ def readout(root):
                     observations.append(
                         {"index": idx, "records": [logs.digest(r) for r in trials], **observation}
                     )
-                paired.append({**key, "source": row["reuse"]["source"], "pairs": observations})
-    return {"fork": receipt, "rejections": invalid, "paired": paired}
+                if reuse["status"] == "paired":
+                    paired.append({**key, "source": reuse["source"], "pairs": observations})
+                else:
+                    declined.append(
+                        {**key, "mentions": reuse["peer_ids_in_claim"], "pairs": observations}
+                    )
+    return {
+        "fork": receipt,
+        "rejections": invalid,
+        "paired": paired,
+        "declined": declined,
+        "unread_helpers": helpers,
+    }
 
 
 def main():
