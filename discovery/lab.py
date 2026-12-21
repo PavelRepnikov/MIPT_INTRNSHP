@@ -16,7 +16,18 @@ from evaluator import simulator as sim
 from experiments import records
 from search import engine, logs
 
-from . import collect, contrast, donors, evolution, execution, export, prompts, registry, run
+from . import (
+    collect,
+    contrast,
+    donors,
+    evolution,
+    execution,
+    export,
+    prompts,
+    registry,
+    repeats,
+    run,
+)
 from . import design as d
 from .design import check
 
@@ -255,7 +266,7 @@ def proposal(slot, rows, book, manifest, live):
         )
     path = book.root / "requests" / slot.name
     if live:
-        if (book.root / "PAUSE").exists():
+        if paused(book.root, manifest):
             raise collect.Paused("Paused between programs")
         paid = {p.parent.name for p in path.parent.glob("*/request.json")}
         check(
@@ -331,8 +342,13 @@ def stage_book(root, stage, key, starts, previous, exclude, workers):
         yield collect.Book(root, stage, key, starts, previous, exclude, pool, timer)
 
 
-def conduct(root, spec, manifest, workers):
+def paused(root, manifest):
+    return (root / "PAUSE").exists() or ("repeat" in manifest and (root.parent / "PAUSE").exists())
+
+
+def conduct(root, spec, manifest, workers, *, through="test"):
     """Reconstruct every prompt and decision before spending another request."""
+    check(through in ("fork", "validation", "test"), "known endpoint")
     rows = {}
     bank = donors.load() if spec.archive == donors.LABEL else {}
     if bank:
@@ -348,6 +364,8 @@ def conduct(root, spec, manifest, workers):
         for key in spec.tasks:
             stamp = root / stage / key / "seal.json"
             active = workers if not stamp.exists() else 0
+            if active and paused(root, manifest):
+                raise collect.Paused("Paused between task stages")
             phase = "train" if stage in ("prefix", "fork") else stage
             starts = manifest["panels"][key][phase]
             with stage_book(
@@ -402,6 +420,8 @@ def conduct(root, spec, manifest, workers):
                 logs.write(stamp, seal)
             check(logs.read(stamp) == seal, "development stage order and recorded decisions")
             previous = logs.digest(seal)
+        if stage == through and through != "test":
+            return previous
     measured = [r for row in rows.values() for r in row.get("diagnostics", {}).values()]
     check(len(measured) <= manifest["max_diagnostic_replays"], "diagnostic budget")
     return {
@@ -477,7 +497,8 @@ def directory(name):
     return path
 
 
-def execute(root, spec, *, workers=0, limit=None):
+def execute(root, spec, *, workers=0, limit=None, count=1):
+    metadata = repeats.plan(describe(spec), count)
     if workers:
         check(
             root.parent == LAB
@@ -485,15 +506,16 @@ def execute(root, spec, *, workers=0, limit=None):
             and 1 <= workers <= collect.MAX_WORKERS,
             "separate live directory and worker count",
         )
-        check(limit == spec.calls, "explicit exact request allocation")
+        check(limit == metadata["request_cap"], "explicit exact request allocation")
         root.mkdir(exist_ok=True, parents=True)
     path = root / "manifest.json"
     with logs.locked(root) if workers else nullcontext():
-        metadata = describe(spec)
         if workers and not path.exists():
             check({p.name for p in root.iterdir()} == {".lock"}, "unused development directory")
             logs.write(path, metadata)
         check(logs.read(path) == metadata, "same invocation and implementation on resume")
+        if count > 1:
+            return repeats.execute(root, spec, metadata, workers, conduct)
         result = conduct(root, spec, metadata, workers)
         if workers:
             check(result == conduct(root, spec, metadata, 0), "offline replay")
@@ -510,6 +532,12 @@ def main():
         cmd = cli.add_parser(name)
         cmd.add_argument("--tasks", choices=d.TASKS, nargs="+", required=True)
         cmd.add_argument("--seed", type=int, required=True)
+        cmd.add_argument(
+            "--repeats",
+            type=int,
+            default=1,
+            help="Start each search from scratch on the same panels. The total cap covers all repeats.",
+        )
         cmd.add_argument(
             "--archive",
             choices=("prefix", donors.LABEL),
@@ -546,13 +574,25 @@ def main():
     deploy.add_argument("name")
     deploy.add_argument("task", choices=d.TASKS)
     deploy.add_argument("arm", choices=(*CONTEXTS, *FEEDBACK_TYPES))
+    deploy.add_argument("--repeat", type=int, help="One-based search number in a repeated study")
     deploy.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     if args.action in ("audit", "export"):
         root = directory(args.name)
-        fields = logs.read(root / "manifest.json")["spec"]
-        result = execute(root, Experiment(**{**fields, "tasks": tuple(fields["tasks"])}))
+        meta = logs.read(root / "manifest.json")
+        fields = meta["spec"]
+        count = meta.get("repeats", 1)
+        result = execute(
+            root, Experiment(**{**fields, "tasks": tuple(fields["tasks"])}), count=count
+        )
         if args.action == "export":
+            if count > 1:
+                if args.repeat is None or not 1 <= args.repeat <= count:
+                    parser.error(f"Choose --repeat between 1 and {count}")
+                root = root / repeats.label(args.repeat)
+                result = logs.read(root / "summary.json")
+            elif args.repeat not in (1, None):
+                parser.error("This series contains only one search")
             task = args.task
             if args.arm not in result["selected"].get(task, {}):
                 parser.error("Choose a task and arm present in this series")
@@ -579,12 +619,16 @@ def main():
             args.archive,
         )
         if args.action == "plan":
-            result = describe(spec)
+            result = repeats.plan(describe(spec), args.repeats)
             result.pop("inputs")
             result.pop("panels")
         else:
             result = execute(
-                directory(args.name), spec, workers=args.workers, limit=args.live_deepseek
+                directory(args.name),
+                spec,
+                workers=args.workers,
+                limit=args.live_deepseek,
+                count=args.repeats,
             )
     print(json.dumps(result, indent=2))
 

@@ -7,7 +7,7 @@ from pathlib import Path
 from search import logs
 
 from . import design as d
-from . import lab
+from . import lab, repeats
 
 
 def budget(folder, schedule):
@@ -47,6 +47,33 @@ def budget(folder, schedule):
     return totals
 
 
+def repeated(root, manifest, config):
+    """Total reservations across independent histories, including partial ones."""
+    d.check(repeats.plan(lab.describe(config), manifest["repeats"]) == manifest, "study allocation")
+    costs = budget(root / "requests", [])
+    stages = []
+    paused = (root / "PAUSE").exists()
+    for i in range(1, manifest["repeats"] + 1):
+        prefix = repeats.label(i)
+        path = root / prefix
+        spec = repeats.part(manifest, i)
+        if (path / "manifest.json").is_file():
+            d.check(logs.read(path / "manifest.json") == spec, "repeat identity")
+        else:
+            d.check(not (path / "requests").exists(), "no unregistered calls")
+        report = single(path, config.tasks, spec["slots"], True)
+        paused |= report["pause_requested"]
+        row = report["budget"]
+        for field in costs:
+            if field != "latest":
+                costs[field] += row[field]
+        if row["latest"]:
+            costs["latest"] = prefix + "/" + row["latest"]
+        stages.extend({**r, "task": prefix + "/" + r["task"]} for r in report["stages"])
+    d.check(costs["limit"] == manifest["request_cap"], "total repeat budget")
+    return {"budget": costs, "pause_requested": paused, "stages": stages}
+
+
 def inspect(root):
     d.check(root.is_dir(), "existing journal")
     lab_run = (root / "manifest.json").exists()
@@ -54,6 +81,8 @@ def inspect(root):
         manifest = logs.read(root / "manifest.json")
         fields = manifest["spec"]
         config = lab.Experiment(**{**fields, "tasks": tuple(fields["tasks"])})
+        if "repeats" in manifest:
+            return repeated(root, manifest, config)
         tasks = config.tasks
         slots = [slot.name for _, slot in lab.schedule(config)]
         d.check(
@@ -62,6 +91,10 @@ def inspect(root):
     else:
         tasks = tuple(d.TASKS)
         slots = [slot.name for slot in d.schedule()]
+    return single(root, tasks, slots, lab_run)
+
+
+def single(root, tasks, slots, lab_run):
     costs = budget(root / "requests", slots)
     stages = []
     for stage in d.STAGES:
