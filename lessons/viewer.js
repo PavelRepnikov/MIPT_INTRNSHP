@@ -509,6 +509,18 @@
       box.append(div("note",p("Строка "+helper.line+". Имя функции ",mono(helper.symbol)," нигде не читается в тексте программы."),
         small("После поиска проверены обращения к имени в синтаксическом дереве. Объявление, комментарий и строка текста не считаются обращениями.")));
     }
+    if(r.audit?.commands){
+      const xs=r.audit.commands;
+      const n=sum(xs,"nonempty"), idle=sum(xs,"zero_arm");
+      if(idle>0)box.append(el("aside","warn",strong("Только управление пальцами. "),
+        "В "+idle+" из "+n+" запусков с командами первые шесть координат каждого действия равны нулю."));
+      if(i===1&&family==="assembly-lesson-04")box.append(p(
+        "В строке 10 матрица имеет определитель −1. Функция robot.move требует поворот с определителем +1. Код на строках 33–35 перехватывает ошибку и подаёт только сигнал пальцам. На контрольном старте условие V == 1 выполнялось на всех 1 000 шагах. Переключатель сработал, рука не получила ни одной ненулевой команды движения."));
+      box.append(details("Действия по всем учебным запускам",
+        table(["Версия","Нет команд","Только пальцы","Шагов с движением руки","С поворотом","Всего шагов"],
+          xs.map(x=>["V="+x.v,x.empty,x.zero_arm,format(x.arm_steps),format(x.rotation_steps),format(x.steps)]),[1,2,3,4,5]),
+        small("Движение и поворот означают ненулевую команду. Физический ответ руки здесь не измеряется. Отсутствие команды отличается от нулевых значений в полученной команде.")));
+    }
     if(audit){
       const rows=audit.pairs.map(row=>[row.index,...row.closes.map(c=>c?c.step+" / "+c.hand_mm[2]:"—"),row.same_commands_through_close==null?"—":row.same_commands_through_close?"Да":"Нет",row.first_difference??"—"]);
       if(i===2&&family==="peg-lesson-04")box.append(el("aside","warn",strong("Код расходится с описанием. "),
@@ -530,6 +542,9 @@
     box.append(details("Что предполагала DeepSeek",programClaims(r)),
       details("Код программы",el("pre","",r.text||"Ответ не сохранён.")),
       details("Задание модели",el("pre","wrap",r.prompt)));
+    if(r.audit)box.append(details("Обратная связь для будущего опыта",
+      small("Собрано после поиска. Этого сообщения не было в показанном выше задании. Здесь только данные команд, синтаксиса и проверки кода."),
+      el("pre","wrap",JSON.stringify(r.audit,null,2))));
     if(r.versions.length)box.append(details("Наблюдения на обучении",el("pre","wrap",JSON.stringify({
       first_move_diff:r.first_move_diff, observations:r.versions.map(v=>v.train), execution:r.execution, signals:r.signals, fields:r.fields},null,2))));
     $("reply").replaceChildren(box);

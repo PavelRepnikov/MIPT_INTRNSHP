@@ -11,6 +11,7 @@ from search import logs
 from . import (
     cache_case,
     diagnostics,
+    feedback,
     films,
     journal,
     plan,
@@ -141,6 +142,10 @@ def collect(root):
     check(len(data["programs"]) == 54 and len(data["pairs"]) == 6, "viewer coverage")
     data["audit"] = logs.read(diagnostics.OUT)
     check(data["audit"] == diagnostics.readout(root), "same code and first close")
+    audit = logs.read(feedback.OUT)
+    check(audit == feedback.collect(root), "action-only messages for an offline comparison")
+    for row in audit["programs"]:
+        data["programs"][f"{row['repeat']}/{row['id']}"]["audit"] = row["packet"]
     clock = None
     if runtime.OUT.exists():
         clock = logs.read(runtime.OUT)
