@@ -10,6 +10,7 @@ from search import logs
 
 from . import (
     check,
+    estimates,
     feedback,
     lab,
     lineage,
@@ -17,6 +18,7 @@ from . import (
     program,
     progress,
     prompts,
+    remeasure,
     repeats,
     results,
     runtime,
@@ -211,6 +213,9 @@ def collect():
     d.check(free["test"] == record["receipt"], "post-test D2 data")
     clock = logs.read(runtime.SAMPLES)
     d.check(clock["test"] == record["receipt"], "post-test ToolHang data")
+    resets = logs.read(estimates.OUT)
+    repeat = logs.read(remeasure.OUT / "kits.json")
+    d.check(resets["test"] == repeat["test"] == record["receipt"], "public estimates")
     with settling.CSV.open(newline="", encoding="utf-8") as file:
         physics = {"summary": free["summary"], "trials": list(csv.DictReader(file))}
     return {
@@ -221,6 +226,9 @@ def collect():
         "delivery_stats": feedback.summary(sent),
         "winning_stats": feedback.summary([r for r in sent if r["outcome"] == "success"]),
         "settling": physics,
+        "estimates": resets["groups"],
+        "remeasure": repeat["summary"],
+        "delayed": clips(remeasure.OUT, ("kits",)),
         "cpu": [
             {
                 "version": row["id"],

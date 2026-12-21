@@ -256,7 +256,9 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Как запустить самостоятельный поиск](discovery/LAB_RU.md) · `discovery/LAB_RU.md`
 - [Checks on what the agent discovered](discovery/OBSERVATIONS.md) · `discovery/OBSERVATIONS.md`
 - [Protocol for the first autonomous controller pilot](discovery/PROTOCOL.md) · `discovery/PROTOCOL.md`
+- [Does the program obtain a target after the first image?](discovery/REMEASURE.md) · `discovery/REMEASURE.md`
 - [Reproduce the autonomous discovery pilot](discovery/REPRODUCTION.md) · `discovery/REPRODUCTION.md`
+- [Which public estimates are available at reset?](discovery/SENSOR_CHECK.md) · `discovery/SENSOR_CHECK.md`
 - [Как DeepSeek искала программу управления роботом](discovery/START_RU.md) · `discovery/START_RU.md`
 - [Which readings did the model lose?](discovery/TRACE_CHECK.md) · `discovery/TRACE_CHECK.md`
 - [Does Seeing Other Tasks Help a Robot Coding Agent?](discovery/discovery.pdf) · `discovery/discovery.pdf`

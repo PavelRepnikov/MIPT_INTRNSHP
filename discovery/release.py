@@ -41,8 +41,9 @@ def members(*, raw=False):
         Path("discovery/movies"),
         Path("discovery/movies/revisions"),
         Path("discovery/movies/retries"),
+        Path("discovery/movies/remeasure"),
     ):
-        for key in ("kits",) if folder.name == "retries" else d.TASKS:
+        for key in ("kits",) if folder.name in ("retries", "remeasure") else d.TASKS:
             path = folder / f"{key}.json"
             d.check(path in files, "linked film record")
             for clip in logs.read(d.PROJECT / path)["clips"]:

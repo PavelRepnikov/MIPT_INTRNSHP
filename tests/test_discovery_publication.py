@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from discovery import check, paper, reference, release, telemetry, view
+from discovery import check, estimates, paper, reference, release, remeasure, telemetry, view
 from discovery import design as d
 from evaluator import sandbox
 from search import logs
@@ -188,6 +188,56 @@ def test_report_distinguishes_crossing_the_time_limit_from_kinematic_failure(pub
             assert 2 <= row["steps"] - row["matched"] <= 21
 
 
+def test_missing_targets_then_approach_is_distinct_from_placement(published):
+    observed = logs.read(estimates.OUT)
+    starts = check.read_table(estimates.TABLE)
+    assert len(starts) == 600 == len({r["physical"] for r in starts})
+    for task, expected in zip(d.TASKS, (113, 109, 127, 127), strict=True):
+        test = [r for r in starts if r["task"] == task and r["phase"] == "test"]
+        counts = observed["groups"][task + "/test"]
+        assert counts["complete"] == sum(r["complete"] == "True" for r in test) == expected
+        assert counts["incomplete"]["n"] == 128 - expected
+    missing = {
+        r["seed"]
+        for r in starts
+        if (r["task"], r["phase"], r["target"]) == ("kits", "test", "False")
+    }
+    assert len(missing) == 19
+    chosen = {
+        r["record"]
+        for r in published["trials"]
+        if r["task"] == "kits"
+        and r["seed"] in missing
+        and r["stage"] == "test"
+        and r["assignment"] in d.ARMS
+    }
+    repeat = logs.read(remeasure.OUT / "kits.json")
+    assert len(chosen) == 38 and set(repeat["signals"]) == chosen
+    rows = check.read_table(remeasure.OUT / "cases.csv")
+    assert sum(int(r["commands"]) for r in rows) == 7439
+    for a, b in zip(rows[::2], rows[1::2], strict=True):
+        assert (a["arm"], b["arm"]) == d.ARMS
+        for field in ("seed", "status", "first_target", "transition"):
+            assert a[field] == b[field]
+        if a["index"] == "96":
+            assert a["status"] == "unavailable"
+        elif not a["first_target"]:
+            for record, line in ((a, 89), (b, 77)):
+                assert repeat["signals"][record["record"]]["lines"] == [line] * 200
+        else:
+            assert 2 <= int(a["first_target"]) <= 7 and a["transition"] == "True"
+    (success,) = [c for c in repeat["clips"] if c["outcome"] == "success"]
+    assert success["index"] == 117 and success["commands"] == 128
+    assert success["estimates"][:3] == [[0, True, False], [1, True, False], [2, True, True]]
+    assert success["return_lines"][:3] == [77, 77, 104]
+    assert success["milestones"]["lifted"] == 24
+    for arm, lifts, wins in [("local", 11, 0), ("transfer", 13, 1)]:
+        counts = repeat["summary"][arm]
+        assert counts["verified"] == counts["initial_missing"] == 18
+        assert counts["new_target"] == counts["approach"] == 13
+        assert counts["then_lifted"] == lifts and counts["then_succeeded"] == wins
+
+
 def test_portable_package_excludes_secrets_and_includes_every_clip(published):
     review = set(release.members())
     assert {
@@ -199,9 +249,15 @@ def test_portable_package_excludes_secrets_and_includes_every_clip(published):
             "results/journal.json",
             "visibility.json",
             "worker_time.json",
+            "estimates.json",
+            "results/estimates.csv",
+            "movies/remeasure/cases.csv",
+            "movies/remeasure/kits.json",
         )
     } <= review
     assert all(not any(c in {".env", "runs", "evidence", ".git"} for c in p.parts) for p in review)
+    for c in logs.read(remeasure.OUT / "kits.json")["clips"]:
+        assert remeasure.OUT.relative_to(d.PROJECT) / c["file"] in review
     for folder, samples in [
         ("movies", "clips"),
         ("movies/revisions", "revisions"),

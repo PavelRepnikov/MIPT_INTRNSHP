@@ -53,6 +53,8 @@ py=.venv/bin/python
 "$py" -m discovery.movies --root "$work/pilot" --verify
 "$py" -m discovery.movies --revisions --root "$work/pilot" --verify
 "$py" -m discovery.movies --retries --root "$work/pilot" --verify
+"$py" -m discovery.estimates --root "$work/pilot" --verify
+"$py" -m discovery.remeasure --root "$work/pilot" --verify
 "$py" -m discovery.visibility --root "$work/pilot" --verify
 "$py" -m discovery.view --verify
 ```
@@ -84,6 +86,19 @@ The separate [closed-loop check](CLOSED_LOOP.md) **runs the original Python prog
 This check covers every primary local and archive test case and every pilot success. Of 1,024 primary assignments and 62 successes across all stages, 24 overlap. The 1,062 cases include original execution faults. Allow several hours. Pause and resume as above. If you see a difference, inspect the corresponding `.json` checkpoint. A repeat is a measurement of reproducibility. It never replaces the earlier score.
 
 The comparison table will list every selected record once. The action and state difference indices start at zero. State zero is the reset. A blank difference index means the sequences match. `match` also requires matching event times, completion flags, the outcome and diagnostics. `same_success` checks only the binary task result. The compressed `evidence/closed_loop.json.xz` keeps a digest, timing and capture record for each repeat. A matching episode can be reconstructed from its original and those fields. A discrepancy stores the new result in full. The `--verify` option rebuilds the results, checks the digests and repeats the comparisons offline.
+
+## What did a second look reveal?
+
+The [reset check](SENSOR_CHECK.md) examined all 600 public reset observations. The first object in [the table](results/estimates.csv) is the peg, loose piece, insert or frame. The second object is the cap or wrench where present. We require both assembly poses and accept the opening from either measurement. For ToolHang we require both poses and the frame socket. The wrench has no target estimate by design. A returned field can be wrong.
+
+The offline `estimates --verify` command recomputes all 600 measurements. It checks lengths, counts and reset values of the two stored streams on kit layout 96. Use `--repeat` to remeasure every frame of the two original trajectories. The [separate follow-up](REMEASURE.md) includes all 38 primary assignments with no target at reset. Its offline verifier binds each recorded call and return line to its original trial, rebuilds the summary and checks the four films. Repeat the instrumented replays into a new directory with the second command below.
+
+```sh
+"$py" -m discovery.estimates --root "$work/pilot" --repeat
+"$py" -m discovery.remeasure --root "$work/pilot" --out "$work/new-kit-measurements"
+```
+
+In [the comparison table](movies/remeasure/cases.csv) `first_target` counts commands from one. Inside [the clip records](movies/remeasure/kits.json) a call is `[zero-based action, piece pose available, target available]`. Blank entries in the comparison indicate an unverified stream or a missing measurement. Layout 117 shows a successful transition after two estimates lacking a target. Both programs received a target on action 3. Layout 96 shows two original worker exits. The 155 common actions matched between policies. No corresponding line or call traces were accepted for those two trials.
 
 ## Look inside one experiment
 

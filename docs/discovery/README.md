@@ -30,6 +30,7 @@ Open the reader from a local checkout. It embeds all original prompts, source te
 
 | Question | What the evidence shows |
 |---|---|
+| [Did another look precede a success?](index.html?task=kits&arm=transfer&turn=4&v=0&panel=remeasure&scene=117&frame=3#replay) | Both kit programs saw a piece but no matching recess twice. On action 3 both got a target and approached the piece. Only the pre-fork program completed placement, on action 128. |
 | [Did it invent a new phase?](index.html?task=assembly&arm=transfer&turn=9&v=0&i=3&panel=train&scene=3&frame=89#replay) | Both winning training versions remeasured the insert seven times after lifting it. None of these calls returned an estimate. |
 | [Did it change the grasp?](index.html?task=assembly&arm=transfer&turn=9&v=1&i=3#loop) | DeepSeek compared gripping the fin with gripping the foot. The two versions also differed in lowering height. They scored 10 and 14 on the same 128 test starts. |
 | [Did it recover from a miss?](index.html?task=kits&arm=local&turn=10&v=1&panel=retry&scene=53&frame=30#replay) | Kits source line 147 reopened the fingers. Both observed retries of the selected version led to a lift. Neither completed placement. |
@@ -44,6 +45,12 @@ This was the first training win on assembly. The next comparison uses an untouch
 In [115 of 116 verified training replays](EXECUTION_RU.md#как-часто-пропадали-данные), the original last-write rule hid every value of at least one tag. We excluded 28 unverified replays. The example below follows the ten entries that reached both subsequent requests. A complete log could still contain a stale estimate.
 
 ![Fifth peg program. The peg estimates in the first row were always overwritten, and only two hole estimates appeared in the following requests.](plots/measurements.png)
+
+### Why distinguish the piece from its target?
+
+On [19 of 128 kit test starts](index.html?task=kits#estimates), the public estimator returned a piece pose without a matching recess. It returned a nonempty dictionary. Counting that alone would miss the problem. In a [post-test check](REMEASURE.md) we followed both programs on all 19 starts. Independent observers verified every command and camera field for 18 pairs. On 13 of these starts both programs acquired a target on actions 2 to 7, and immediately left the waiting branch. The local selection lifted 11 pieces and the archive selection lifted 13. Only one placement succeeded. The five other verified pairs waited for 200 actions.
+
+On [the remaining start](index.html?task=kits&turn=4&panel=remeasure&scene=96&frame=1#replay) the camera observers could not verify the programs. Evaluating the existing sensor function separately on all 156 and 157 frames recovered a pose every time and no target. Both programs returned identical commands for their first 155 actions. Neither observation establishes the reason for worker termination. See [the full 38-trial comparison](movies/remeasure/cases.csv) and [the 600 reset estimates](results/estimates.csv). Presence alone says nothing about accuracy.
 
 ## Division of work
 

@@ -1,0 +1,232 @@
+{
+  "plan": "09cb2d3c9f170f99c2b4032af07ac91ac242385f17a6b9e481880eb944e6868f",
+  "code": "63f1343cef58f4703ab5b56d6aa6f541a6577efb8a20ee69970751b70a4e7508",
+  "evaluator": "c28ce7579e5fae567e2f55aa50e7b7cd86895b9fa61af973d6256d5a038ff376",
+  "test": "661c41cecd96dbf29ace42d50296b7a2f4b0479d36b4e4fdcc855e03904e6b00",
+  "table": "1581b0f1daf720bcc49ea0cbc3b45fd3ce3bdfa6e0c65c00deaf044490f24383",
+  "subjects": {
+    "peg": [
+      "peg"
+    ],
+    "kits": [
+      "piece"
+    ],
+    "assembly": [
+      "insert",
+      "cap"
+    ],
+    "hang": [
+      "frame",
+      "wrench"
+    ]
+  },
+  "groups": {
+    "peg/train": {
+      "n": 6,
+      "pose": 6,
+      "target": 5,
+      "complete": 5
+    },
+    "peg/validation": {
+      "n": 16,
+      "pose": 16,
+      "target": 12,
+      "complete": 12
+    },
+    "peg/test": {
+      "n": 128,
+      "pose": 128,
+      "target": 113,
+      "complete": 113,
+      "present": {
+        "n": 113,
+        "local": {
+          "wins": 0,
+          "faults": 0
+        },
+        "transfer": {
+          "wins": 0,
+          "faults": 0
+        }
+      },
+      "incomplete": {
+        "n": 15,
+        "local": {
+          "wins": 0,
+          "faults": 0
+        },
+        "transfer": {
+          "wins": 0,
+          "faults": 0
+        }
+      }
+    },
+    "kits/train": {
+      "n": 6,
+      "pose": 6,
+      "target": 5,
+      "complete": 5
+    },
+    "kits/validation": {
+      "n": 16,
+      "pose": 16,
+      "target": 15,
+      "complete": 15
+    },
+    "kits/test": {
+      "n": 128,
+      "pose": 128,
+      "target": 109,
+      "complete": 109,
+      "present": {
+        "n": 109,
+        "local": {
+          "wins": 2,
+          "faults": 0
+        },
+        "transfer": {
+          "wins": 5,
+          "faults": 0
+        }
+      },
+      "incomplete": {
+        "n": 19,
+        "local": {
+          "wins": 0,
+          "faults": 1
+        },
+        "transfer": {
+          "wins": 1,
+          "faults": 1
+        }
+      }
+    },
+    "assembly/train": {
+      "n": 6,
+      "pose": 6,
+      "target": 6,
+      "pose_2": 6,
+      "target_2": 6,
+      "complete": 6
+    },
+    "assembly/validation": {
+      "n": 16,
+      "pose": 16,
+      "target": 16,
+      "pose_2": 16,
+      "target_2": 16,
+      "complete": 16
+    },
+    "assembly/test": {
+      "n": 128,
+      "pose": 127,
+      "target": 127,
+      "pose_2": 128,
+      "target_2": 127,
+      "complete": 127,
+      "present": {
+        "n": 127,
+        "local": {
+          "wins": 2,
+          "faults": 0
+        },
+        "transfer": {
+          "wins": 14,
+          "faults": 0
+        }
+      },
+      "incomplete": {
+        "n": 1,
+        "local": {
+          "wins": 0,
+          "faults": 0
+        },
+        "transfer": {
+          "wins": 0,
+          "faults": 0
+        }
+      }
+    },
+    "hang/train": {
+      "n": 6,
+      "pose": 6,
+      "target": 6,
+      "pose_2": 6,
+      "target_2": 0,
+      "complete": 6
+    },
+    "hang/validation": {
+      "n": 16,
+      "pose": 16,
+      "target": 16,
+      "pose_2": 16,
+      "target_2": 0,
+      "complete": 16
+    },
+    "hang/test": {
+      "n": 128,
+      "pose": 128,
+      "target": 128,
+      "pose_2": 127,
+      "target_2": 0,
+      "complete": 127,
+      "present": {
+        "n": 127,
+        "local": {
+          "wins": 0,
+          "faults": 0
+        },
+        "transfer": {
+          "wins": 0,
+          "faults": 0
+        }
+      },
+      "incomplete": {
+        "n": 1,
+        "local": {
+          "wins": 0,
+          "faults": 0
+        },
+        "transfer": {
+          "wins": 0,
+          "faults": 0
+        }
+      }
+    }
+  },
+  "scene": {
+    "index": 96,
+    "seed": 474889433,
+    "common_action_prefix": 155,
+    "overlap": 155,
+    "programs": {
+      "local": {
+        "version": "kits-local-10.1",
+        "record": "b656e55601d0620850f582a2fac4c8cd195c104235242c10bba0fedd95d75a95",
+        "actions": 155,
+        "frames": 156,
+        "pose": 156,
+        "target": 0
+      },
+      "transfer": {
+        "version": "kits-prefix-04.0",
+        "record": "95e3daa3aa5b8eceb3cd94388e86b9b5716dc39e8c5d66394c0b8d9d1d7b3dbf",
+        "actions": 156,
+        "frames": 157,
+        "pose": 157,
+        "target": 0
+      }
+    },
+    "streams": {
+      "local": {
+        "pose": "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "target": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "transfer": {
+        "pose": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "target": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  },
+  "checksum": "6a6f0ffeb1145a124ce5dee8d4ad976a953c8ace785658e93cc443c702eaf018"
+}

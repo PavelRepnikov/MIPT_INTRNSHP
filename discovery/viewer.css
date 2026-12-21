@@ -84,7 +84,9 @@ dd{color:var(--muted);margin:0}
 #raw pre,.plain{padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);max-height:460px;margin-bottom:0}
 #samples,#signals,#feedback{margin-top:12px}
 #samples td button,#signals td button{margin:2px;min-height:34px;padding:3px 9px}
-#signals,#feedback,#request{scroll-margin-top:116px}
+#signals,#feedback,#request,#estimates{scroll-margin-top:116px}
+#geometryBody tr:last-child{background:#ebf6f0;color:#22473d}
+#geometryBody tr:last-child>*{font-weight:700}
 #feedback select{font:inherit;color:var(--ink);max-width:100%;width:100%;min-height:44px;background:white;padding:7px;border:1px solid var(--border);border-radius:8px}
 #delivered mark{font-weight:750;background:#ffe19a;color:#371f05;border-radius:4px;padding:1px}
 #delivered pre{max-height:210px}
@@ -123,6 +125,7 @@ video{display:block;width:100%;aspect-ratio:3/2;background:#112e34;border-radius
 #frame{min-width:9ch;font-variant-numeric:tabular-nums}
 footer{padding:28px 0;margin-top:44px;font-size:.92rem}
 @media(max-width:820px){
+ #estimates th,#estimates td{padding:9px 5px;font-size:.88rem}
  .columns{grid-template-columns:1fr}
  #tasks{grid-template-columns:repeat(2,1fr);padding-block:7px;gap:5px}
  #tasks button{padding:5px 3px;min-height:37px;font-size:.9rem}

@@ -415,7 +415,9 @@ python3 scripts/sync_docs.py --check
 <li><a href="#discovery/LAB_RU.md">Как запустить самостоятельный поиск</a> · <code>discovery/LAB_RU.md</code></li>
 <li><a href="#discovery/OBSERVATIONS.md">Checks on what the agent discovered</a> · <code>discovery/OBSERVATIONS.md</code></li>
 <li><a href="#discovery/PROTOCOL.md">Protocol for the first autonomous controller pilot</a> · <code>discovery/PROTOCOL.md</code></li>
+<li><a href="#discovery/REMEASURE.md">Does the program obtain a target after the first image?</a> · <code>discovery/REMEASURE.md</code></li>
 <li><a href="#discovery/REPRODUCTION.md">Reproduce the autonomous discovery pilot</a> · <code>discovery/REPRODUCTION.md</code></li>
+<li><a href="#discovery/SENSOR_CHECK.md">Which public estimates are available at reset?</a> · <code>discovery/SENSOR_CHECK.md</code></li>
 <li><a href="#discovery/START_RU.md">Как DeepSeek искала программу управления роботом</a> · <code>discovery/START_RU.md</code></li>
 <li><a href="#discovery/TRACE_CHECK.md">Which readings did the model lose?</a> · <code>discovery/TRACE_CHECK.md</code></li>
 <li><a href="discovery/discovery.pdf">Does Seeing Other Tasks Help a Robot Coding Agent?</a> · <code>discovery/discovery.pdf</code></li>
@@ -20779,6 +20781,10 @@ uv run --locked --offline python -m joint.grip.movies \
 </thead>
 <tbody>
 <tr>
+<td><a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=117&amp;frame=3#replay">Did another look precede a success?</a></td>
+<td>Both kit programs saw a piece but no matching recess twice. On action 3 both got a target and approached the piece. Only the pre-fork program completed placement, on action 128.</td>
+</tr>
+<tr>
 <td><a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=0&amp;i=3&amp;panel=train&amp;scene=3&amp;frame=89#replay">Did it invent a new phase?</a></td>
 <td>Both winning training versions remeasured the insert seven times after lifting it. None of these calls returned an estimate.</td>
 </tr>
@@ -20808,6 +20814,9 @@ uv run --locked --offline python -m joint.grip.movies \
 <p>This was the first training win on assembly. The next comparison uses an untouched <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=1&amp;panel=test&amp;scene=26&amp;frame=941#replay">test gain</a> and <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=1&amp;panel=test&amp;scene=13&amp;frame=472#replay">test loss</a>. The benchmark's native success is a geometric test. All 14 test wins of the archive selection survived an extra second with robot contact disabled. Cap height was close to the tolerance limit. The <a href="#discovery/ASSEMBLY_CHECK.md">stability check</a> cannot establish mechanical engagement.</p>
 <p>In <a href="#discovery/EXECUTION_RU.md#%D0%BA%D0%B0%D0%BA-%D1%87%D0%B0%D1%81%D1%82%D0%BE-%D0%BF%D1%80%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BB%D0%B8-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5">115 of 116 verified training replays</a>, the original last-write rule hid every value of at least one tag. We excluded 28 unverified replays. The example below follows the ten entries that reached both subsequent requests. A complete log could still contain a stale estimate.</p>
 <p><img src="discovery/plots/measurements.png" alt="Fifth peg program. The peg estimates in the first row were always overwritten, and only two hole estimates appeared in the following requests." /></p>
+<h3 id="why-distinguish-the-piece-from-its-target">Why distinguish the piece from its target?</h3>
+<p>On <a href="discovery/index.html?task=kits#estimates">19 of 128 kit test starts</a>, the public estimator returned a piece pose without a matching recess. It returned a nonempty dictionary. Counting that alone would miss the problem. In a <a href="#discovery/REMEASURE.md">post-test check</a> we followed both programs on all 19 starts. Independent observers verified every command and camera field for 18 pairs. On 13 of these starts both programs acquired a target on actions 2 to 7, and immediately left the waiting branch. The local selection lifted 11 pieces and the archive selection lifted 13. Only one placement succeeded. The five other verified pairs waited for 200 actions.</p>
+<p>On <a href="discovery/index.html?task=kits&amp;turn=4&amp;panel=remeasure&amp;scene=96&amp;frame=1#replay">the remaining start</a> the camera observers could not verify the programs. Evaluating the existing sensor function separately on all 156 and 157 frames recovered a pose every time and no target. Both programs returned identical commands for their first 155 actions. Neither observation establishes the reason for worker termination. See <a href="discovery/movies/remeasure/cases.csv">the full 38-trial comparison</a> and <a href="discovery/results/estimates.csv">the 600 reset estimates</a>. Presence alone says nothing about accuracy.</p>
 <h2 id="division-of-work">Division of work</h2>
 <table>
 <thead>
@@ -21350,6 +21359,21 @@ uv run --locked --offline python -m evaluator run --tasks PegInsertionSide-v1 \
 <p>Pause safely between jobs if a hardware or service issue arises. Unanswered reservations and interrupted trials count against the budget. A restart can reuse completed evidence. Never buy a replacement call or quietly resample an unfavorable layout. An implementation defect that changes the design requires a recorded deviation. No decision to extend the study depends on an interim success.</p>
 <p>Earlier engineering runs and the instrumentation rehearsal are excluded. The latter used 24 eight-action checks on development seeds 0 and 17 with fixed test inputs and no DeepSeek calls. The requested scope is the first pilot. A larger study will require a new allocation and independent model repetitions.</p>
 </template>
+<template data-page="discovery/REMEASURE.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="does-the-program-obtain-a-target-after-the-first-image">Does the program obtain a target after the first image?</h1>
+<p>We wrote this follow-up after the pilot, the <a href="#discovery/SENSOR_CHECK.md">reset audit</a> and inspection of both selected kit programs. We already know that 19 of the 128 kit test starts lacked a matching recess estimate at reset. One succeeded under the archive selection on index 117. Both workers stopped on index 96, where an independent observer found no target in either recorded trajectory. We also know about the two discrepancies in stopping time in the separate <a href="#discovery/CLOSED_LOOP.md">controller check</a>. The following measurement is exploratory. The original task scores and model history stay sealed.</p>
+<h2 id="evidence">Evidence</h2>
+<p>Include both primary programs on <strong>all 19</strong> such starts, one observation per saved trajectory. Replay recorded commands and check the exact states and outcomes. In a separate isolated worker, add two measurements to an otherwise unchanged copy of each selected program.</p>
+<ol>
+<li>Mark the source line returning every action from <code>act</code>.</li>
+<li>Record calls to <code>robot.landmarks(obs, 'piece')</code>, distinguishing a piece pose from an estimate of the matching recess. Count a pose or target only when the corresponding field has a value.</li>
+</ol>
+<p>Compare each observed camera call with an independent evaluation on the same public input. Keep telemetry only for complete command matches, including every saved command before a worker exit. A missing or divergent reply, invalid packet, unexpected call pattern or disagreement with the independent measurement leaves the corresponding telemetry unverified. Report the exclusions. None of the observers can command the robot. They see only the ordinary robot observations.</p>
+<h2 id="interpretation">Interpretation</h2>
+<p>Count the first action with an estimated target after an initial call without one. Check whether each preceding action came from the open-hand waiting return and whether the action on that first new estimate came from the initial approach return. Those lines are 89 and 129 for <code>kits-local-10.1</code>, 77 and 104 for <code>kits-prefix-04.0</code>. Compare the two programs on each layout. Report later lifts and native completion separately. Do not equate an available estimate with correct geometry.</p>
+<p>Illustrate <strong>both</strong> selected programs on indices 117 and 96. Include both films even when the observer cannot reproduce every action. Use one-based numbering for the return that issued a command. Its input is the previous video frame and its effect is visible on the numbered frame.</p>
+<p>The source guards determine when these particular programs can leave their waiting branch. This check can show a renewed measurement and a transition preceding a success. It cannot isolate the benefit of remeasurement over another algorithm, show that raising the hand caused the estimate, establish peer transfer or identify why a worker stopped.</p>
+</template>
 <template data-page="discovery/REPRODUCTION.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="reproduce-the-autonomous-discovery-pilot">Reproduce the autonomous discovery pilot</h1>
 <p><a href="#discovery/START_RU.md">По-русски</a> · <a href="#discovery/PROTOCOL.md">Study design</a> · <a href="#discovery/OBSERVATIONS.md">Additional diagnostics</a> · <a href="#discovery/LAB_RU.md">New experiments</a> · <a href="#PROJECT.md#install">Installation</a></p>
@@ -21390,6 +21414,8 @@ py=.venv/bin/python
 &quot;$py&quot; -m discovery.movies --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.movies --revisions --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.movies --retries --root &quot;$work/pilot&quot; --verify
+&quot;$py&quot; -m discovery.estimates --root &quot;$work/pilot&quot; --verify
+&quot;$py&quot; -m discovery.remeasure --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.visibility --root &quot;$work/pilot&quot; --verify
 &quot;$py&quot; -m discovery.view --verify
 </code></pre>
@@ -21407,6 +21433,13 @@ py=.venv/bin/python
 </code></pre>
 <p>This check covers every primary local and archive test case and every pilot success. Of 1,024 primary assignments and 62 successes across all stages, 24 overlap. The 1,062 cases include original execution faults. Allow several hours. Pause and resume as above. If you see a difference, inspect the corresponding <code>.json</code> checkpoint. A repeat is a measurement of reproducibility. It never replaces the earlier score.</p>
 <p>The comparison table will list every selected record once. The action and state difference indices start at zero. State zero is the reset. A blank difference index means the sequences match. <code>match</code> also requires matching event times, completion flags, the outcome and diagnostics. <code>same_success</code> checks only the binary task result. The compressed <code>evidence/closed_loop.json.xz</code> keeps a digest, timing and capture record for each repeat. A matching episode can be reconstructed from its original and those fields. A discrepancy stores the new result in full. The <code>--verify</code> option rebuilds the results, checks the digests and repeats the comparisons offline.</p>
+<h2 id="what-did-a-second-look-reveal">What did a second look reveal?</h2>
+<p>The <a href="#discovery/SENSOR_CHECK.md">reset check</a> examined all 600 public reset observations. The first object in <a href="discovery/results/estimates.csv">the table</a> is the peg, loose piece, insert or frame. The second object is the cap or wrench where present. We require both assembly poses and accept the opening from either measurement. For ToolHang we require both poses and the frame socket. The wrench has no target estimate by design. A returned field can be wrong.</p>
+<p>The offline <code>estimates --verify</code> command recomputes all 600 measurements. It checks lengths, counts and reset values of the two stored streams on kit layout 96. Use <code>--repeat</code> to remeasure every frame of the two original trajectories. The <a href="#discovery/REMEASURE.md">separate follow-up</a> includes all 38 primary assignments with no target at reset. Its offline verifier binds each recorded call and return line to its original trial, rebuilds the summary and checks the four films. Repeat the instrumented replays into a new directory with the second command below.</p>
+<pre><code class="language-sh">&quot;$py&quot; -m discovery.estimates --root &quot;$work/pilot&quot; --repeat
+&quot;$py&quot; -m discovery.remeasure --root &quot;$work/pilot&quot; --out &quot;$work/new-kit-measurements&quot;
+</code></pre>
+<p>In <a href="discovery/movies/remeasure/cases.csv">the comparison table</a> <code>first_target</code> counts commands from one. Inside <a href="discovery/movies/remeasure/kits.json">the clip records</a> a call is <code>[zero-based action, piece pose available, target available]</code>. Blank entries in the comparison indicate an unverified stream or a missing measurement. Layout 117 shows a successful transition after two estimates lacking a target. Both programs received a target on action 3. Layout 96 shows two original worker exits. The 155 common actions matched between policies. No corresponding line or call traces were accepted for those two trials.</p>
 <h2 id="look-inside-one-experiment">Look inside one experiment</h2>
 <p>Experiment names combine task, branch and turn. For example, <code>peg-prefix-02.0</code> is version zero of the second independent peg proposal. A family can have versions <code>.0</code>, <code>.1</code> and <code>.2</code>. A rejected family has none. Test labels are the selection pools <code>initial</code>, <code>prefix</code>, <code>local</code>, <code>transfer</code>, <code>local_v0</code> and <code>transfer_v0</code>. Layout indices start at zero and follow the order in <code>registration.json</code>. A layout index applies within one task and panel. The two training stages share the same six starts.</p>
 <pre><code class="language-sh">&quot;$py&quot; -m discovery.replay peg peg-prefix-02.0 --stage prefix --index 0 \
@@ -21542,6 +21575,21 @@ python3 scripts/sync_docs.py --check
 </code></pre>
 <p>An independent generation run requires a new allocation and its own experiment name. See <a href="#discovery/LAB_RU.md">the lab guide</a> for a free preview and the explicit paid-run option. A repeat with the same model name may produce different source. Record the generated programs and compare separate searches at fixed budgets.</p>
 </template>
+<template data-page="discovery/SENSOR_CHECK.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="which-public-estimates-are-available-at-reset">Which public estimates are available at reset?</h1>
+<p>We added this diagnostic after assessing the pilot and observing a repeat stop early on the local kit selection. Both primary policies exited on the same board in the original test. We know their outcomes. This plan precedes the following pass over the stored reset frames and the observation-only examination of this particular failure. It is exploratory.</p>
+<h2 id="reset-frames">Reset frames</h2>
+<p>Use all 600 distinct public starting frames from the registered splits. Each task contributes six training, sixteen validation and 128 test frames. Check the original physical reset and sensor digests before decoding each archived frame. Apply the existing public <code>robot.landmarks</code> interface out of band. Do not execute generated code or supply any result to a search.</p>
+<ul>
+<li>For the peg, request its pose and the estimated opening.</li>
+<li>For kits, request the loose piece and its matching recess.</li>
+<li>For assembly, request the insert and cap and look for the base opening in either result.</li>
+<li>For ToolHang, request frame and wrench poses and the stand socket in the frame result. The wrench helper has no target field with a meaningful position by design.</li>
+</ul>
+<p>Report nonempty pose and target counts for each object and whole-frame coverage. A complete frame has every listed pose and the corresponding target. This checks only whether <strong>some estimate</strong> exists. It says nothing about accuracy, object identity, axis visibility, grasp feasibility or whether a particular policy used an estimate. A program can choose different measurements. For the primary test arms also count successes and execution faults on complete and incomplete starts. Do not use any of these categories to change a score.</p>
+<h2 id="one-discrepant-stop">One discrepant stop</h2>
+<p>On zero-based kit test layout 96, seed 474889433, both primary programs exited during the original evaluation. Their source contains a branch that moves the open hand toward a fixed height while an estimate is missing. Compare their original actions. On each saved trajectory, replay the <strong>original commands</strong> and call the public piece estimator on every observed frame, including the final one that preceded the lost reply. Verify exact state hashes and milestones. Count steps with and without a piece pose and target. This separate sensor check cannot change the <a href="#discovery/CLOSED_LOOP.md">closed-loop comparison</a>. It cannot prove which branch executed, why the process stopped or whether an alternative motion would help.</p>
+</template>
 <template data-page="discovery/START_RU.md" data-title="" data-section="Autonomous controller discovery">
 <h1 id="как-deepseek-искала-программу-управления-роботом">Как DeepSeek искала программу управления роботом</h1>
 <p><strong><a href="discovery/index.html">Открыть журнал и видео</a></strong> · <a href="discovery/discovery.pdf">Статья с графиками</a> · <a href="#discovery/REPRODUCTION.md">Как проверить результаты</a> · <a href="discovery/index.html#plan">Планы опытов</a> · <a href="#discovery/LAB_RU.md">Запуск своей серии</a> · <a href="test_task_evolve%20%283%29.pdf">Исходное задание</a></p>
@@ -21600,6 +21648,15 @@ python3 scripts/sync_docs.py --check
 <p><img src="discovery/plots/assembly.png" alt="Кадры с камеры робота. Вверху старый лидер, внизу новая программа на той же сцене." /></p>
 <p>Кадры сопоставлены по событиям. Слева направо видны подъём вставки, первая установка, подъём крышки и финал. Такой же разбор на новых сценах показывает <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=1&amp;panel=test&amp;scene=26&amp;frame=941#replay">победу ветки с архивом</a> и <a href="discovery/index.html?task=assembly&amp;arm=local&amp;turn=6&amp;v=2&amp;panel=test&amp;scene=13&amp;frame=472#replay">победу локальной ветки</a>.</p>
 <p>Успех определяется правилами среды. Мы дополнительно убрали физический контакт руки с деталями и ещё секунду наблюдали за каждой успешной сборкой. Все 14 тестовых побед ветки с архивом сохранились. Крышка при этом оставалась на 18,9–19,8 мм выше цели при допуске 20 мм. <a href="#discovery/ASSEMBLY_CHECK.md">Эта проверка</a> показывает устойчивость по критерию среды. Она не гарантирует, что ребро полностью вошло в паз.</p>
+<h2 id="как-повторное-измерение-привело-к-захвату">Как повторное измерение привело к захвату</h2>
+<p>Откройте <a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=117&amp;frame=3#replay">сцену 118 с фигурами</a>. Нажмите «−1» и «+1». Смотрите на строку кода под записью «С архивом».</p>
+<ol>
+<li>Два первых измерения дали положение фигуры. Где находится нужная выемка, определить не удалось. На строке 77 программа держала пальцы раскрытыми и переводила руку на высоту 20 см.</li>
+<li>Перед третьей командой зрение вернуло и положение выемки. Программа перешла на строку 104 и начала подводить руку к фигуре.</li>
+<li>На шаге 24 робот поднял деталь. На шаге 128 симулятор засчитал <a href="discovery/index.html?task=kits&amp;arm=transfer&amp;turn=4&amp;v=0&amp;panel=remeasure&amp;scene=117&amp;frame=128#replay">успешную укладку</a>. Программа из ветки «Своя история» тоже нашла выемку с третьего раза, но не подняла деталь.</li>
+</ol>
+<p>Обе программы написала DeepSeek. Успешная появилась ещё до разделения поиска на ветки. Этот случай показывает, как сработал повторный запрос к зрению. По нему нельзя установить, помогло ли именно движение руки или заимствование чужого опыта.</p>
+<p>Мы <a href="discovery/movies/remeasure/cases.csv">проверили все 19 тестовых сцен</a>, где датчик сначала не дал положения выемки. На 18 сценах удалось сверить каждую команду обеих программ и результат каждого вызова зрения. На 13 из них обе программы получили оценку со второй по седьмую попытку и перешли к захвату. На пяти ждали все 200 шагов. В <a href="discovery/index.html?task=kits&amp;turn=4&amp;panel=remeasure&amp;scene=96&amp;frame=1#replay">одной оставшейся сцене</a> оба процесса остановились. Мы отдельно проверили каждый кадр обеих записей. Деталь определялась всегда, выемка ни разу. Строки программы в этом случае подтвердить не удалось.</p>
 <h2 id="какие-ещё-решения-модель-принимала-сама">Какие ещё решения модель принимала сама</h2>
 <ul>
 <li><strong>Повторный захват.</strong> В <a href="discovery/index.html?task=kits&amp;arm=local&amp;turn=10&amp;v=1&amp;panel=retry&amp;scene=53&amp;frame=30#replay">сцене 54 с фигурами</a> нажмите под записью <code>V=1</code> кнопку со строкой 147. Пальцы остались раскрыты на 70 мм, модель командует открыть их и пробует взять деталь на 8 мм ниже. В двух таких сценах робот затем поднял деталь. Обе укладки сорвались.</li>

@@ -23,6 +23,7 @@
     events[object+"_lifted"]=title+" · подъём";
   }
   const outcome = {S:["✓","yes","Успех"],M:["−","miss","Задача не завершена"],E:["×","bad","Ошибка"],I:["?","bad","Прервано"]};
+  const delayedWin=data.delayed.kits.find(c=>c.index===117&&c.arm==="transfer");
   // Sample, scene and the query string use zero-based indices. The reader counts from 1.
   const examples = {
     peg:[
@@ -31,7 +32,8 @@
     ],
     kits:[
       ["Первый успех","kits-prefix-03.0",2,"train",2,57],
-      ["Повторный захват","kits-local-10.1",0,"retry",53,30]
+      ["Повторный захват","kits-local-10.1",0,"retry",53,30],
+      ["Повторный поиск выемки",delayedWin.version,0,"remeasure",117,delayedWin.first_target||1]
     ],
     assembly:[
       ["Повторное измерение","assembly-transfer-09.0",3,"train",3,89],
@@ -58,7 +60,7 @@
   let variant = from("v",query.has("turn")?0:first[1],0,2);
   let sample = from("i",query.has("turn")?0:first[2],0,5);
   let scene = from("scene",-1,0,127);
-  let panel = ["train","retry"].includes(query.get("panel"))?query.get("panel"):"test";
+  let panel = ["train","retry","remeasure"].includes(query.get("panel"))?query.get("panel"):"test";
   let videos=[], running=false, raf=0;
   function item(tag,text,cls) {
     const el = document.createElement(tag);
@@ -169,8 +171,42 @@
     }
     $("free").hidden=key!=="assembly";
     $("limits").hidden=key!=="hang";
+    geometry();
     if(key==="assembly")stability();
     chart();
+  }
+  function geometry(){
+    const [main,partner,goal]={
+      peg:["Штифт",null,"Отверстие"],kits:["Фигура",null,"Выемка"],
+      assembly:["Вставка","Крышка","Основание"],hang:["Стойка","Ключ","Гнездо"]
+    }[key];
+    $("geometry").textContent="Считаем сцены, где удалось оценить положение каждого предмета и цели."+
+      (key==="assembly"?" Для основания принимаем оценку из любого из двух измерений.":"");
+    const head=item("tr");
+    for(const text of ["Данные","Поиск","Отбор","Тест"])head.append(item("th",text));
+    $("geometryHead").replaceChildren(head);
+    $("geometryBody").replaceChildren();
+    for(const [field,name] of [["n","Всего сцен"],["pose",main],["pose_2",partner],["target",goal],["complete","Всё сразу"]]){
+      if(!name)continue;
+      const tr=item("tr");
+      tr.append(item("th",name));
+      for(const phase of ["train","validation","test"])tr.append(item("td",data.estimates[key+"/"+phase][field]));
+      $("geometryBody").append(tr);
+    }
+    const {present:full,incomplete:part}=data.estimates[key+"/test"];
+    $("geometryResults").textContent=
+      `На ${full.n} стартах со всеми оценками число успехов составило ${full.local.wins} со своей историей и ${full.transfer.wins} с архивом. `+
+      `На стартах с пропусками (${part.n}) — ${part.local.wins} и ${part.transfer.wins} соответственно.`;
+    $("missingClips").replaceChildren();
+    if(key==="kits"){
+      for(const [i,title] of [[117,"Выемка найдена позже"],[96,"Две остановки"]]){
+        $("missingClips").append(button(title+" →",()=>{
+          panel="remeasure";scene=i;arm="transfer";
+          showMovies();showFrame(i===117?delayedWin.first_target||1:1,true);
+          go(delayedWin.version,"replay");
+        }));
+      }
+    }
   }
   function stability(){
     const {summary:s,trials}=data.settling;
@@ -575,24 +611,30 @@
   function showMovies(){
     stop();videos=[];
     const panels=[["test","Итоговый тест"],["train","До и после правки"]];
-    if(key==="kits")panels.push(["retry","Повторный захват"]);
-    else if(panel==="retry")panel="test";
+    if(key==="kits")panels.push(["retry","Повторный захват"],["remeasure","Поиск выемки"]);
+    else if(panel==="retry"||panel==="remeasure")panel="test";
     $("panels").replaceChildren(...panels.map(([value,label])=>
       button(label,()=>{panel=value;scene=-1;showMovies();updateUrl();},panel===value)));
-    const training=panel==="train", retry=panel==="retry";
-    const clips=training?data.revisions[key]:retry?data.retries[key]:data.clips[key];
+    const training=panel==="train", retry=panel==="retry", delayed=panel==="remeasure";
+    const clips=training?data.revisions[key]:retry?data.retries[key]:delayed?data.delayed[key]:data.clips[key];
     const tags={gain:"Успех только с архивом",loss:"Успех только со своей историей",both:"Общий успех",neither:"Обе ветки не справились",
       retry:"Второе смыкание пальцев",counter:"Ограничение времени подъёма",win:"Новый успех",lift:"Новый подъём",runs:"Выполнение без ошибки",motion:"Разные движения"};
-    $("methodClip").textContent=retry?
+    const stats=data.remeasure;
+    $("methodClip").textContent=delayed?
+      `Выемка не определялась в первом кадре на ${stats.local.n} из 128 тестовых сцен. Мы сверили вызовы зрения и строки программы с оригинальными командами. `+
+      `Подтверждённых записей — ${stats.local.verified} со своей историей и ${stats.transfer.verified} с архивом. `+
+      `После повторного измерения к захвату перешли соответственно ${stats.local.approach} и ${stats.transfer.approach} раз. `+
+      `Затем подняли фигуру ${stats.local.then_lifted} и ${stats.transfer.then_lifted} раз. Успешных укладок — ${stats.local.then_succeeded} и ${stats.transfer.then_succeeded}. `+
+      "Эти сцены выбраны после получения результатов. Влияние движения руки на видимость цели отдельно не проверяли.":retry?
       "DeepSeek сама добавила повторный захват на 8 мм ниже при раскрытии пальцев от 60 мм. Из 128 тестовых сцен выбраны все, где хотя бы одна из двух версий закрыла пальцы дважды. Обе версии могут повторить попытку. Сравнение не измеряет отдельный эффект повтора.":training?
       "Учебный пример. Сравниваем с лидером на момент запроса. Пример подобран для разбора поведения и не оценивает частоту успеха.":
       "Здесь две ветки проверены на новой сцене. Если они выбрали одну и ту же программу, показана одна запись.";
     const ids=[...new Set(clips.map(c=>c.index))];
-    if(!ids.includes(scene))scene=clips.find(c=>c.case==="gain")?.index??ids[0]??-1;
+    if(!ids.includes(scene))scene=delayed?delayedWin.index:clips.find(c=>c.case==="gain")?.index??ids[0]??-1;
     $("movies").replaceChildren();
     $("transport").hidden=!ids.length;
     $("examples").replaceChildren(...ids.map(i=>button(
-      `Сцена ${i+1} · ${tags[clips.find(c=>c.index===i).case]}`,()=>{
+      `Сцена ${i+1} · ${delayed?(i===117?"Выемка найдена позже":"Две остановки"):tags[clips.find(c=>c.index===i).case]}`,()=>{
         scene=i;showMovies();updateUrl();
       },i===scene)));
     if(!ids.length){
@@ -600,7 +642,9 @@
       return;
     }
     const selected=clips.filter(c=>c.index===scene);
-    $("sceneNote").textContent=retry?
+    $("sceneNote").textContent=delayed?(scene===117?
+      "Первые два измерения не дали положения выемки. На третьем обе программы перешли к захвату. В записи «С архивом» строка 77 сменилась строкой 104. Эта программа появилась до знакомства с чужими задачами и завершила укладку на шаге 128.":
+      "При независимой проверке положение фигуры определялось на каждом кадре. Выемку найти не удалось. Первые 155 команд совпали у обеих программ. Рабочие процессы остановились на разных шагах. Их вызовы камеры и строки кода подтвердить не удалось."):retry?
       "Программа V=1 проверяет, удержала ли деталь. Нажмите «открыть для повтора», а затем кнопку кода под записью. Строка 147 открывает пальцы. Позже робот поднимает деталь, но промахивается при укладке.":training?{
         peg:"У лидера цель подъёма всё время уходит вверх вместе с рукой. В новой версии на действии 43 срабатывает переход к измерению с запястья. Пять вызовов не дали оценки. Обе попытки завершились без вставки.",
         kits:"Раньше робот поднимал деталь и оставался вдали от выемки. Новая версия дошла до выемки, выровняла фигуру и на действии 57 завершила задачу.",
@@ -616,7 +660,7 @@
       const el=item("video");
       el.muted=true;el.playsInline=true;el.controls=true;el.preload="metadata";
       el.setAttribute("aria-label",title+" · "+c.version);
-      el.src=(training?"movies/revisions/":retry?"movies/retries/":"movies/")+c.file;
+      el.src=(training?"movies/revisions/":retry?"movies/retries/":delayed?"movies/remeasure/":"movies/")+c.file;
       const state=item("p",undefined,"fine");
       const direct=item("a","Открыть MP4");
       direct.href=el.src;
@@ -631,6 +675,14 @@
       });
       buttons.append(sourceBtn,direct);
       const marks=item("div",undefined,"chips marks");
+      if(delayed && c.initial_missing){
+        marks.append(button("1 · выемка не найдена",()=>manual(1)));
+        if(c.first_target){
+          if(c.first_target>2)marks.append(button((c.first_target-1)+" · перед оценкой",()=>manual(c.first_target-1)));
+          marks.append(button(c.first_target+" · выемка найдена",()=>manual(c.first_target)));
+        }
+        if(c.outcome==="success")marks.append(button(c.commands+" · успех",()=>manual(c.commands)));
+      }
       if(retry){
         const release=c.return_lines?.indexOf(147)??-1;
         if(release>=0)marks.append(button((release+1)+" · открыть для повтора",()=>manual(release+1)));
@@ -660,7 +712,9 @@
   function describeFrame({detail,state,hand,sourceBtn},number){
     const f=Math.max(0,Math.min(number,detail.commands));
     const latest=detail.camera.calls.findLast(c=>c[0]<f);
-    const note=latest?`Последний вызов зрения на действии ${latest[0]+1} · ${latest[1]}${latest[2]?"":" без оценки"}`:
+    const reading=detail.estimates?.findLast(c=>c[0]<f);
+    const note=reading?`Последняя проверка на действии ${reading[0]+1} · ${reading[1]?"фигура найдена":"фигура не найдена"} · ${reading[2]?"выемка найдена":"выемка не найдена"}`:
+      latest?`Последний вызов зрения на действии ${latest[0]+1} · ${latest[1]}${latest[2]?"":" без оценки"}`:
       detail.camera.status==="matched"?"Вызовов функций зрения пока не видно.":"Измерения не подтверждены.";
     const [x,y,z,gap]=detail.hand[f];
     hand.textContent=`Высота ${z} мм · захват ${gap} мм · X ${x} · Y ${y}`;
@@ -710,6 +764,7 @@
   $("download").onclick=download;
   for(const id of ["newText","oldText","peerText"])$(id).onclick=()=>showSource(id);
   overall();results();showMovies();experiment();
+  if(location.hash==="#estimates")$("estimates").open=true;
   if(query.has("frame")&&videos.length)manual(from("frame",0,0,Number($("step").max)));
   for(const id of ["signals","feedback","samples","request"]){
     if(location.hash==="#"+id&&(current().versions.length||id==="request"))$(id).open=true;
