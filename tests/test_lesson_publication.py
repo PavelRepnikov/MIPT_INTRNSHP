@@ -126,3 +126,54 @@ def test_one_second_after_each_native_completion(released):
     assert len(lost) == 1 and lost[0]["stage"] == "validation"
     assert lost[0]["checks"] == "S" * 19 + "M"
     assert round(float(lost[0]["cap_error_mm_end"]), 3) == 20.043
+
+
+def test_first_closing_measurements_across_all_cited_versions(released):
+    _, trials = released
+    source = {r["record"]: r for r in trials}
+    rows = check.table(plan.HERE / "closing.csv")
+    assert len(rows) == 3 * 2 * (6 + 16)
+    assert len({(r["record_0"], r["v"]) for r in rows}) == len(rows)
+    for r in rows:
+        a, b = [source[r[k]] for k in ("record_0", "record_v")]
+        assert a["version"] == r["name"] + ".0" and b["version"] == r["name"] + "." + r["v"]
+        for k in ("stage", "seed", "repeat", "index"):
+            assert r[k] == str(a[k]) == str(b[k])
+        if r["v"] == "1":
+            assert b["v1_difference"] == r["difference"]
+            assert b["v1_step"] == r["first_changed_action"]
+        if r["step_0"] and r["step_v"]:
+            assert int(r["delta_z_mm"]) == int(r["z_v_mm"]) - int(r["z_0_mm"])
+            if r["same_through_close"] == "True":
+                assert r["step_0"] == r["step_v"]
+                assert not r["first_changed_action"] or int(r["step_0"]) < int(
+                    r["first_changed_action"]
+                )
+        else:
+            assert not r["same_through_close"] and not r["delta_z_mm"]
+    for v in ("1", "2"):
+        peg = [r for r in rows if r["name"] == "peg-lesson-04" and r["v"] == v]
+        both = [r for r in peg if r["same_through_close"] == "True"]
+        assert len(both) == 18 and all(r["delta_z_mm"] == "0" for r in both)
+        missing = [r for r in peg if not r["step_0"] and not r["step_v"]]
+        assert [int(r["index"]) for r in missing] == [0, 5, 6, 13]
+        assert all(r["stage"] == "validation" for r in missing)
+    assembly = [
+        int(r["delta_z_mm"]) for r in rows if r["name"] == "assembly-report-05" and r["v"] == "1"
+    ]
+    assert len(assembly) == 22 and (min(assembly), median(assembly), max(assembly)) == (-10, -8, -6)
+
+
+def test_hypothesis_claims_and_legacy_settings_are_preserved_verbatim():
+    files = logs.read(plan.HERE / "results/journal.json")["files"]
+    peg = files["search/repeat-02/fork/peg/seal.json"]["data"]["rows"]["peg-lesson-04"]
+    code = peg["text"].splitlines()
+    assert "V=2 closes 8 mm deeper" in code[2] and "V=1 closes 8 mm deeper" in code[5]
+    assert all("V" not in line for line in code[137:158])
+    assert "V == 2" in code[166]
+    assembly = files["search/repeat-03/fork/assembly/seal.json"]["data"]["rows"]
+    prev = assembly["assembly-report-04"]["text"].splitlines()
+    cur = assembly["assembly-report-05"]["text"].splitlines()
+    assert "changes only the landmark refresh period" in cur[5]
+    assert prev[74].strip() == cur[88].strip() == "gz = 0.075 if V != 1 else 0.067"
+    assert prev[145].strip() == cur[161].strip() == "gz = 0.105 if V != 1 else 0.098"
