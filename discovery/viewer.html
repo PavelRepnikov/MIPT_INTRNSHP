@@ -12,9 +12,10 @@
 <div class="wrap">
 <div class="brand"><b>РОБОТОТЕХНИКА</b><span>Пилот 01</span><a href="#files">Данные ↓</a></div>
 <h1>Как DeepSeek ищет программу для робота</h1>
-<p class="intro">Модель пишет код, предлагает варианты и проверяет свои идеи на движущемся роботе в симуляторе. Здесь можно прочитать каждый запрос и увидеть, как пройденные испытания повлияли на следующий.</p>
+<p class="intro">DeepSeek сама писала программы управления роботом. Ветка с доступом к опытам других задач решила <strong id="globalPeer"></strong> новых сцен, ветка только со своей историей — <strong id="globalLocal"></strong>.</p>
+<p class="caveat">Большую часть разницы дала сборка. По этому запуску нельзя установить, использовала ли модель чужую стратегию.</p>
 <div id="totals"></div>
-<nav><a href="#result">Результаты</a><a href="#loop">Ход поиска</a><a href="#source">Код</a><a href="#replay">Записи</a><a href="#method">Методика</a></nav>
+<nav><a href="#result">Результаты</a><a href="#loop">Ход поиска</a><a href="#source">Код</a><a href="#replay">Записи</a><a href="#method">Методика</a><a href="#plan">Следующий опыт</a></nav>
 </div>
 </header>
 <noscript>Для просмотра экспериментов включите JavaScript. Страница работает локально.</noscript>
@@ -24,10 +25,14 @@
 <div class="over">01 · Проверка на новых сценах</div>
 <h2 id="taskTitle"></h2>
 <p id="goal"></p>
+<div class="finding">
+<p id="finding"></p>
+<div class="chips" id="walk" role="group" aria-label="Примеры на записи"></div>
+</div>
 <div class="columns">
 <div class="card">
-<h3>Сколько задач завершено</h3>
-<p>128 одинаковых стартов для каждой программы. Нажмите на результат, чтобы открыть соответствующий код.</p>
+<h3>Сколько сцен завершено</h3>
+<p>Все выбранные программы проверены на одних и тех же 128 сценах. Нажмите на результат, чтобы открыть соответствующий код.</p>
 <div id="rates"></div><p id="ref" class="fine"></p>
 </div>
 <div class="card">
@@ -39,7 +44,7 @@
 </div>
 <details class="card"><summary>Каких промежуточных результатов достиг робот</summary>
 <p>Для выбранной задачи здесь указано число сцен из 128, в которых симулятор хотя бы раз отметил событие. Робот мог потерять предмет позже. Эти сведения остались у проверяющего.</p>
-<div class="scroll"><table><thead><tr><th>Событие</th><th>Своя история</th><th>С переносом</th></tr></thead><tbody id="events"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Событие</th><th>После пяти запросов</th><th>Своя история</th><th>С архивом</th></tr></thead><tbody id="events"></tbody></table></div>
 </details>
 <details class="card" id="free" hidden><summary>Остались ли детали на месте без помощи руки?</summary>
 <p>После каждого успешного эпизода мы повторили действия робота, выключили его контакты с предметами и дали деталям двигаться ещё секунду под действием силы тяжести. Симулятор проверял условие сборки каждые 50 мс.</p>
@@ -47,8 +52,13 @@
 <div class="scroll"><table><thead><tr><th>Этап и сцена</th><th>Программа</th><th>Первый сбой</th><th>Через 1 с</th><th>Угол между осями</th></tr></thead><tbody id="freeRows"></tbody></table></div>
 <p class="fine">Угол между нормалями ребра и прорези указан в момент успеха и через секунду. Его нет в критерии успеха. Это дополнительный опыт с исчезнувшей рукой. Отбор и оценки на тесте остались прежними.</p>
 </details>
+<details class="card" id="limits" hidden><summary>Почему программа останавливалась раньше времени?</summary>
+<p>DeepSeek подозревала ошибку в расчёте поворота. После теста мы повторили третью и четвёртую программы на первой учебной сцене и замерили процессорное время изолированного Python. У каждого запуска лимит 10 секунд.</p>
+<div class="scroll"><table><thead><tr><th>Программа</th><th>Команд в поиске</th><th>Совпало при повторе</th><th>Время CPU</th><th>Повтор</th></tr></thead><tbody id="cpuRows"></tbody></table></div>
+<p class="fine">Приведён последний замер до выхода. Четыре обрыва произошли возле лимита. Это вероятное объяснение. В ходе самого поиска мы измеряли только время ожидания и не знаем точную причину остановки.</p>
+</details>
 <details class="card"><summary>Все четыре задачи и неопределённость</summary>
-<div class="scroll"><table><thead><tr><th>Задача</th><th>Своя история</th><th>С переносом</th><th>Разность, п.п.</th><th>Интервал 95%</th></tr></thead><tbody id="all"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Задача</th><th>Своя история</th><th>С архивом</th><th>Разность, п.п.</th><th>Интервал 95%</th></tr></thead><tbody id="all"></tbody></table></div>
 <p>В каждой задаче только одно разветвление поиска. Интервал учитывает замену тестовых сцен у уже выбранных программ. Он не показывает, насколько повторяем поиск. Прочерк означает, что исходы обоих вариантов совпали на всех проверенных стартах. Даже в этом случае разница на других сценах возможна.</p>
 </details>
 </section>
@@ -78,6 +88,8 @@
 <div id="camera" class="notice"></div>
 <details><summary>Что заметил только проверяющий</summary><div id="private"></div></details>
 <details id="samples"><summary>Показания датчиков в этой попытке</summary><div id="raw"></div></details>
+<details id="feedback"><summary>В какие запросы попал этот опыт?</summary><div id="delivered"></div></details>
+<details id="signals"><summary>Какие измерения терялись при записи?</summary><div id="audit"></div></details>
 </div>
 </div>
 </div>
@@ -91,16 +103,14 @@
 <div class="chips"><button id="newText">Этот ответ</button><button id="oldText">Предыдущий лидер</button><button id="peerText">Пример другой задачи</button><button id="download" class="primary">Сохранить .py.txt</button></div>
 <div class="codebox"><p id="origin"></p><pre id="code" tabindex="0"></pre></div>
 <p class="fine">Скачиваемый вариант включает индекс V, пустую память и функцию записи. Код модели не проверен для запуска на обычном компьютере. Выполняйте только через изолированный оценщик. Инструкции есть в <a href="REPRODUCTION.md">руководстве</a>.</p>
-<details class="card"><summary>Полный запрос, который получила DeepSeek</summary><pre class="plain" id="prompt"></pre></details>
+<details class="card" id="request"><summary>Полный запрос, который получила DeepSeek</summary><pre class="plain" id="prompt"></pre></details>
 </section>
 <section id="replay">
 <div class="over">04 · Проверка в симуляторе</div>
 <h2>Две программы на одной сцене</h2>
 <div id="panels" class="chips" role="group" aria-label="Набор записей"></div>
-<p id="methodClip"></p>
-<p class="fine">В учебных записях нажмите на кнопку с номером строки. Если копия программы точно повторила команды робота, откроется тот <code>return</code>, который выдал команду для текущего кадра. На кадре 0 команд ещё нет.</p>
-<div id="examples" class="chips" role="group" aria-label="Тестовая сцена"></div>
-<div id="movies" class="columns"></div>
+<p id="sceneNote" class="notice"></p>
+<div id="examples" class="chips" role="group" aria-label="Сцена"></div>
 <div id="transport" class="chips">
 <button id="play" class="primary">Вместе ▶</button>
 <button id="back" aria-label="Предыдущий кадр">−1</button>
@@ -108,6 +118,9 @@
 <button id="forward" aria-label="Следующий кадр">+1</button>
 <output id="frame" for="step"></output>
 </div>
+<div id="movies" class="columns"></div>
+<p id="methodClip"></p>
+<p class="fine">В записях правок и повторных захватов нажмите на кнопку с номером строки. Если копия программы точно повторила команды робота, откроется тот <code>return</code>, который выдал команду для текущего кадра. На кадре 0 команд ещё нет.</p>
 <p class="fine">Один кадр равен 50 мс. Справа расположены камеры робота. Большой обзор и отметки событий симулятора доступны только наблюдателю. Отдельная копия программы отмечает обращения к функциям зрения, если все выданные ею команды совпали с оригиналом. Кнопки событий перемещают обе записи к выбранному действию.</p>
 </section>
 <section id="method">
@@ -117,15 +130,50 @@
 <div><h3>Что делала DeepSeek</h3><p>Модель получала условие, характеристики робота и описание функций измерения. Она сама писала <code>act(obs)</code>, придумывала этапы, условия переходов и варианты проверки. Опыт хранился в программах и протоколах. Веса модели не обновлялись.</p></div>
 <div><h3>Что задали люди</h3><p>Мы предоставили симулятор, обработку RGB-D, кинематику, изоляцию и правила отбора. Все версии проверялись на 16 отдельных сценах. Победители определялись до открытия тестов. Результат 96,8% в задаче со штифтом получен ранее с заранее заданной людьми структурой управления.</p></div>
 </div>
-<p class="fine">Ветка с переносом получает дополнительные тексты. Равный лимит запросов на целевую задачу не уравнивает число входных токенов. Совпадение строк кода и ссылка на другую задачу сами по себе не доказывают, что перенос улучшил результат.</p>
+<p class="fine">Ветка с архивом получила 20 примеров кода из других задач. Модель не сослалась ни на один из показанных чужих экспериментов в поле TRANSFER. Она могла адаптировать идею без ссылки. При одинаковом числе запросов в этой ветке было на 88 804 входных токена больше. Для проверки переноса нужны повторные запуски.</p>
+<h3>Что попало в следующие запросы</h3>
+<p id="deliveryStats"></p>
+<button id="sharedWin">Посмотреть, какой успех видели другие задачи →</button>
+<h3>Как опыт мог потеряться</h3>
+<p id="signalStats"></p>
+<p>Для будущих запусков появился режим <code>signals</code>. Он показывает модели, откуда взялись записанные числа и сколько обращений к камере вернуло оценку. Улучшит ли это конечный результат, ещё предстоит проверить.</p>
+<button id="showAudit">Разобрать потерю данных о штифте →</button>
+</section>
+<section id="plan">
+<div class="over">06 · Планирование</div>
+<h2>Как проверить следующую гипотезу</h2>
+<p>Бюджет пилота из 60 запросов исчерпан. Здесь можно бесплатно рассчитать отдельный опыт. Страница ничего не запускает.</p>
+<div class="columns">
+<div class="card">
+<h3>Что сравнить</h3>
+<div id="questions" role="group" aria-label="Вопрос исследования" class="chips"></div>
+<p id="design"></p>
+<p id="planTasks" class="fine"></p>
+<h4>Сколько раз начать поиск с нуля</h4>
+<div id="repeatCount" role="group" aria-label="Число повторов" class="chips"></div>
+<p class="fine">В каждом повторе обе ветки получают одни и те же первые две программы, затем по три новых запроса на задачу. Повторы используют одинаковые сцены. Тест открывается после отбора во всех повторах.</p>
+</div>
+<div class="card">
+<h3>Предельный расход</h3>
+<div id="maxCosts" aria-live="polite"></div>
+<p>Эта команда только показывает план. Её можно выполнить из корня проекта без ключа DeepSeek.</p>
+<pre id="previewCommand" class="plain" tabindex="0"></pre>
+<div class="chips"><button id="selectPreview">Выделить команду</button><a href="LAB_RU.md">Руководство по запуску</a></div>
+</div>
+</div>
 </section>
 <section id="files">
-<div class="over">06 · Воспроизводимость</div>
+<div class="over">07 · Воспроизводимость</div>
 <h2>Материалы для проверки</h2>
 <div class="links">
 <a href="results/signals.csv">Метки измерений</a>
+<a href="results/feedback.csv">Какие попытки попали в запросы</a>
+<a href="CLOSED_LOOP.md">Как проверяли код заново</a>
+<a href="TRACE_CHECK.md">План проверки измерений</a>
+<a href="visibility.json">Восстановленные показания</a>
 <a href="ASSEMBLY_CHECK.md">План проверки сборки</a><a href="results/settling.csv">Сборка через секунду</a><a href="settling.json">Все измерения сборки</a>
-<a href="runtime.json">Время процессора при повторе ToolHang</a>
+<a href="worker_time.json">Время процесса с кодом ToolHang</a><a href="runtime.json">Первый замер времени запуска</a>
+<a href="movies/retries/kits.json">Повторные захваты</a>
 <a href="EXECUTION_RU.md">От команды к строке Python</a>
 <a href="LAB_RU.md">Запустить свою серию</a><a href="BLIND_SPOTS.md">Как сравнить неудачи</a><a href="results/progress.csv">Прогресс при неудачах</a>
 <a href="START_RU.md">Введение</a><a href="discovery.pdf">Статья PDF</a><a href="PROTOCOL.md">Протокол</a><a href="OBSERVATIONS.md">План диагностики</a><a href="REPRODUCTION.md">Повторить анализ</a><a href="../joint/grip/index.html">Инженерный ориентир</a>

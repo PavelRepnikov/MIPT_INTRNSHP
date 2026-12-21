@@ -8,7 +8,7 @@
     assembly: ["Сборка","Собрать три деревянные детали","Сначала нужно посадить вставку в рамку, затем надеть на неё крышку с пазом. Положения и углы трёх деталей меняются. Всего доступно 1 000 действий."],
     hang: ["Инструмент","Установить крюк и повесить ключ","Сначала робот вставляет стойку с крюком в основание, затем должен зацепить ключ большим кольцом и отпустить его. Обе части должны одновременно остаться на месте. Лимит составляет 1 000 действий."]
   };
-  const labels = {initial:"Две независимые попытки",prefix:"Первые пять запросов",local:"Своя история",transfer:"С переносом",local_v0:"Своя история · только V=0",transfer_v0:"С переносом · только V=0"};
+  const labels = {initial:"Две независимые попытки",prefix:"Первые пять запросов",local:"Своя история",transfer:"С архивом",local_v0:"Своя история · только V=0",transfer_v0:"С архивом · только V=0"};
   const colors = {local:"#36449e",transfer:"#006451"};
   const events = {
     near:"Рука приблизилась к предмету",grasped:"Захват",lifted:"Подъём",
@@ -23,18 +23,42 @@
     events[object+"_lifted"]=title+" · подъём";
   }
   const outcome = {S:["✓","yes","Успех"],M:["−","miss","Задача не завершена"],E:["×","bad","Ошибка"],I:["?","bad","Прервано"]};
+  // Sample, scene and the query string use zero-based indices. The reader counts from 1.
+  const examples = {
+    peg:[
+      ["Ограничение подъёма","peg-prefix-03.0",0,"train",0,43],
+      ["Сравнить финалы","peg-prefix-03.0",0,"train",0,100]
+    ],
+    kits:[
+      ["Первый успех","kits-prefix-03.0",2,"train",2,57],
+      ["Повторный захват","kits-local-10.1",0,"retry",53,30]
+    ],
+    assembly:[
+      ["Повторное измерение","assembly-transfer-09.0",3,"train",3,89],
+      ["Первая сборка","assembly-transfer-09.0",3,"train",3,791],
+      ["Новая сцена","assembly-transfer-09.1",3,"test",26,941]
+    ],
+    hang:[
+      ["Обрыв программы","hang-prefix-04.0",0,"train",0,518],
+      ["Новая сцена","hang-transfer-10.1",0,"test",0,1000]
+    ]
+  };
+  const opening = {
+    peg:[3,0,0],kits:[3,0,2],assembly:[9,1,3],hang:[4,0,0]
+  };
   const query = new URLSearchParams(location.search);
   const from = (k,f,lo,hi) => {
     const n = parseInt(query.get(k),10);
     return Number.isInteger(n) && lo<=n && n<=hi?n:f;
   };
-  let key = Object.hasOwn(tasks,query.get("task")) ? query.get("task") : "peg";
+  let key = Object.hasOwn(tasks,query.get("task")) ? query.get("task") : "assembly";
   let arm = query.get("arm")==="local"?"local":"transfer";
-  let turn = from("turn",1,1,10);
-  let variant = from("v",0,0,2);
-  let sample = from("i",0,0,5);
+  const first=key==="assembly"&&arm==="local"?[6,2,0]:opening[key];
+  let turn = from("turn",first[0],1,10);
+  let variant = from("v",query.has("turn")?0:first[1],0,2);
+  let sample = from("i",query.has("turn")?0:first[2],0,5);
   let scene = from("scene",-1,0,127);
-  let panel = query.get("panel")==="train"?"train":"test";
+  let panel = ["train","retry"].includes(query.get("panel"))?query.get("panel"):"test";
   let videos=[], running=false, raf=0;
   function item(tag,text,cls) {
     const el = document.createElement(tag);
@@ -56,7 +80,7 @@
   const current = (t=turn)=> data.rows[`${key}-${t<=5?"prefix":arm}-${pad(t)}`];
   function updateUrl(target) {
     const url=new URL(location.href);
-    url.search=new URLSearchParams({task:key,arm,turn,v:variant,i:sample,scene,panel}).toString();
+    url.search=new URLSearchParams({task:key,arm,turn,v:variant,i:sample,scene,panel,frame:$("step").value}).toString();
     if(target)url.hash=target;
     try{history.replaceState(null,"",url);}catch{/* Some file viewers block URL replacement. */}
     if(target)$(target).scrollIntoView();
@@ -86,15 +110,32 @@
     $("rates").append(row);
     return row;
   }
+  function showAudit(){
+    $("signals").open=true;
+    go("peg-prefix-05.0","signals",0);
+  }
   function results() {
     $("tasks").replaceChildren(...Object.entries(tasks).map(([id,t])=>{
       return button(t[0],()=>{
-        key=id;turn=1;variant=sample=0;scene=-1;
+        key=id;[turn,variant,sample]=opening[id];arm="transfer";scene=-1;panel="test";
         results();experiment();showMovies();updateUrl("result");
       },id===key);
     }));
     $("taskTitle").textContent=tasks[key][1];
     $("goal").textContent=tasks[key][2];
+    const observed=data.posthoc.events[key];
+    $("finding").textContent={
+      peg:"После первых пяти запросов робот поднимал штифт в 113 сценах и подводил его к отверстию в 59. После ещё пяти запросов ни одна из выбранных программ не достигла отверстия.",
+      kits:"Ветка с архивом вернулась к четвёртой программе общего этапа. Все шесть её успехов дала программа, написанная до знакомства с чужими задачами.",
+      assembly:"Модель сама сравнила захваты за ребро и за основание вставки. Вариант V=1 девятой программы в ветке с архивом собрал детали в 14 новых сценах.",
+      hang:"Обе программы дошли до конца без ошибок исполнения. Ни одна не захватила стойку. У основных версий V=0 в этих ветках выполнение оборвалось в 255 из 256 эпизодов."
+    }[key];
+    $("walk").replaceChildren(...examples[key].map(([label,id,i,p,s,f])=>button(label+" →",()=>{
+      panel=p;scene=s;
+      showMovies();showFrame(f,true);
+      go(id,"replay",i);
+    })));
+    if(key==="peg")$("walk").append(button("Куда пропало измерение? →",showAudit));
     $("rates").replaceChildren();
     for(const a of Object.keys(labels)){
       const s=score(a);
@@ -117,22 +158,24 @@
     const e=effect(key);
     $("effect").replaceChildren(
       item("strong",signed(e.difference_pp)+" п.п."),
-      item("p",`Только с переносом удалось завершить ${e.gains} из 128 сцен. Только со своей историей — ${e.losses}.`),
+      item("p",`Только ветка с архивом справилась в ${e.gains} сценах из 128, только со своей историей — в ${e.losses}.`),
       item("p",e.gains+e.losses?`Парный интервал 95% от ${signed(e.low)} до ${signed(e.high)} п.п.`:"На этих сценах исходы совпали. Один поиск не позволяет установить равенство методов.","fine")
     );
     $("events").replaceChildren();
-    for(const [name,counts] of Object.entries(data.posthoc.events[key])){
+    for(const [name,counts] of Object.entries(observed)){
       const tr=item("tr");
-      for(const field of [events[name]||name,counts.local,counts.transfer])tr.append(item("td",field));
+      for(const field of [events[name]||name,counts.prefix,counts.local,counts.transfer])tr.append(item("td",field));
       $("events").append(tr);
     }
     $("free").hidden=key!=="assembly";
+    $("limits").hidden=key!=="hang";
     if(key==="assembly")stability();
     chart();
   }
   function stability(){
     const {summary:s,trials}=data.settling;
     $("freeSummary").textContent=`Уникальных успешных эпизодов на всех этапах — ${s.replays}. Через секунду условие выполнялось в ${s.after_1s}, при каждой из 20 проверок — в ${s.every_sample}.`;
+    $("freeSummary").textContent+=" Сохранились все 14 тестовых побед ветки с архивом. Погрешность высоты крышки была близка к предельным 20 мм. Даже устойчивая сборка по правилам симулятора не гарантирует, что ребро вошло в паз.";
     const phase={prefix:"Общий этап",fork:"Продолжение",validation:"Отбор",test:"Тест"};
     const angle=x=>Number(x).toLocaleString("ru-RU",{maximumFractionDigits:1})+"°";
     $("freeRows").replaceChildren(...trials.map(r=>{
@@ -175,8 +218,59 @@
       svg("text",{x:left+32,y:196},graph,labels[a]);
     }
   }
+  function plan(choice="reuse",repeat=1){
+    const text={
+      reuse:["Парный опыт","Обе ветки видят программы DeepSeek с учебными успехами на других задачах пилота. Только во второй ветке модель получает просьбу назвать заимствованную идею и сравнить свою программу с этой идеей и без неё. Она может отказаться."],
+      peers:["Доступ к архиву","Первая ветка получает только собственные результаты. Вторая видит также программы для сборки и фигур, которые DeepSeek создала в пилоте. Проверяем, поможет ли это на двух задачах, которые ей пока не удались."],
+      signals:["Потерянные данные","Обе ветки видят опыт других задач текущего поиска и номера строк, выдававших команды. Вторая дополнительно получает затёртые показания и сводку результатов обращений к камере."]
+    };
+    const version=data.plans[choice][repeat-1];
+    $("questions").replaceChildren(...Object.keys(text).map(k=>
+      button(text[k][0],()=>plan(k,Math.min(repeat,data.plans[k].length)),k===choice)));
+    $("design").textContent=text[choice][1];
+    $("planTasks").textContent="Задачи — "+version.tasks.map(k=>tasks[k][0].toLowerCase()).join(", ")+". По 96 тестовых сцен в каждой.";
+    $("repeatCount").replaceChildren(...data.plans[choice].map((p,i)=>
+      button(String(i+1),()=>plan(choice,i+1),repeat===i+1)));
+    const costs=item("table");
+    for(const [key,label] of [["requests","Новых запросов DeepSeek"],["training","Учебных попыток"],["validation","Попыток для отбора"],["test","Итоговых проверок"],["replays","Повторов для диагностики"]]){
+      const tr=item("tr");
+      tr.append(item("td",label),item("td",Number(version[key]).toLocaleString("ru-RU")));
+      costs.append(tr);
+    }
+    $("maxCosts").replaceChildren(costs);
+    $("previewCommand").textContent=version.command;
+    $("selectPreview").onclick=()=>{
+      const range=document.createRange(),selection=window.getSelection();
+      range.selectNodeContents($("previewCommand"));
+      selection.removeAllRanges();
+      selection.addRange(range);
+    };
+  }
   function overall(){
     const rows=Object.values(data.rows);
+    plan();
+    const audit=data.signal_stats;
+    const sent=data.delivery_stats, wins=data.winning_stats;
+    $("deliveryStats").textContent=`Мы сверили ${sent.trials} учебные попытки с текстами запросов. В следующих запросах были исходы ${sent.outcome} попыток, для ${sent.details} из них передали и подробности. Для последних ${sent.trials-sent.outcome} продолжения уже не было. В запросах других задач встретились подробные записи ${sent.peer_details} разных попыток. Среди них одна успешная. Её показали ${wins.peer_details_appearances} раз.`;
+    $("sharedWin").onclick=()=>{
+      $("feedback").open=true;
+      go("kits-prefix-05.1","feedback",2);
+    };
+    $("signalStats").textContent=`Если за один шаг программа записывала несколько показаний, журнал сохранял последнее. После поиска мы повторили ${audit.sample} выбранных попыток. Для ${audit.usable} удалось сопоставить команды и журнал. В ${audit.lost_tag} из них хотя бы одна метка исчезла целиком за всю попытку. Модель не видела эту проверку.`;
+    $("showAudit").onclick=showAudit;
+    for(const r of data.cpu){
+      const tr=item("tr"), name=item("td");
+      name.append(button(r.version,()=>go(r.version,"source")));
+      tr.append(name,item("td",r.original),item("td",r.matched),
+        item("td",r.cpu.toFixed(2).replace(".",",")+" с"),
+        item("td",r.status==="exit"?"Обрыв":"Все команды"));
+      $("cpuRows").append(tr);
+    }
+    for(const [name,id] of [["local","globalLocal"],["transfer","globalPeer"]]){
+      const entries=data.scores.filter(r=>r.arm===name);
+      const sum=field=>entries.reduce((n,r)=>n+r[field],0);
+      $(id).textContent=`${sum("success")} из ${sum("n")}`;
+    }
     for(const [qty,text] of [[rows.length,"запросов"],[rows.filter(r=>r.versions.length).length,"программ допущено"],[rows.reduce((n,r)=>n+r.versions.length,0),"вариантов"],[4,"задачи"]]){
       const cell=item("div");cell.append(item("strong",qty),text);$("totals").append(cell);
     }
@@ -207,7 +301,7 @@
     $("family").textContent=turn<=2?"Независимая программа":turn<=5?"Общая история":labels[arm];
     $("notes").replaceChildren();
     for(const [field,title] of Object.entries({hypothesis:"Гипотеза",expect:"Предсказание",variants:"Варианты",signals:"Измерения",learned:"Что выяснилось",transfer:"Откуда взята идея"})){
-      if(row.claims[field])$("notes").append(item("dt",title),item("dd",row.claims[field]));
+      if(row.comments[field])$("notes").append(item("dt",title),item("dd",row.comments[field]));
     }
     if(!$("notes").children.length)$("notes").append(item("p","В ответе нет разметки гипотезы."));
     $("reject").textContent=row.problem?`Испытаний не было. ${row.problem}`:"";
@@ -303,8 +397,10 @@
     const measured=version.camera;
     if(measured){
       const seen=measured.calls;
-      const note=measured.status!=="matched"?"Копия не подтвердила последовательность команд.":!seen.length?"Обращений к шести отслеживаемым функциям зрения не обнаружено.":seen.slice(0,7).map(([time,api,ok])=>`${time+1} · ${api}${ok?"":" (нет оценки)"}`).join(", ")+(seen.length>7?` и ещё ${seen.length-7}`:"");
-      camera.append(item("strong",`Проверка зрения на учебной сцене ${measured.index+1}`),item("p",note),item("div","Указаны номера действий. Этот список не учитывает прямое чтение пикселей.","fine"));
+      const note=measured.status!=="matched"?"Копия не подтвердила последовательность команд.":!seen.length?"Обращений к шести отслеживаемым функциям зрения не обнаружено.":seen.slice(0,8).map(([time,api,ok])=>`${time+1} · ${api}${ok?"":" (нет оценки)"}`).join(", ")+(seen.length>8?` и ещё ${seen.length-8}`:"");
+      camera.append(item("strong",`Проверка зрения на учебной сцене ${measured.index+1}`));
+      if(sample!==measured.index)camera.append(item("p","Для этой программы мы проверили зрение на другой сцене. Ниже её результаты.","fine"));
+      camera.append(item("p",note),item("div","Указаны номера действий. Этот список не учитывает прямое чтение пикселей.","fine"));
     }
     const raw=$("raw");raw.replaceChildren();
     raw.append(item("p","Рука. Номер шага с нуля, координаты XYZ и ширина захвата в мм, знак следующей команды пальцев. Последний null отмечает конец попытки.","fine"));
@@ -313,7 +409,99 @@
     const readings=Array.isArray(v.readings)?v.readings.map(h=>JSON.stringify(h)).join("\n"):"";
     raw.append(item("pre",readings||"Нет подтверждённых измерений."));
     signalTable(raw,r,data.posthoc.tags?.[version.name]?.[sample]);
+    feedbackTable(r,version,v);
+    auditTable(version);
     $("download").textContent=`Сохранить V=${variant} · .py.txt`;
+  }
+  function feedbackTable(row,version,trial){
+    const box=$("delivered"), targets=data.destinations[version.name][sample];
+    const names=Object.keys(targets);
+    const detail=names.filter(name=>targets[name]).length;
+    box.replaceChildren();
+    box.append(item("p",`${row.name} · V=${variant} · сцена ${sample+1}`,"fine"));
+    if(!names.length){
+      box.append(item("p","Это последняя программа ветки. Результат остался в журнале, следующих запросов по её истории не было."));
+      return;
+    }
+    box.append(item("p",`Число запросов с исходом этой попытки — ${names.length}. Из них с подробной записью — ${detail}. Одну попытку могли показать несколько раз.`));
+    const select=item("select"), info=item("div");
+    select.setAttribute("aria-label","Какой запрос посмотреть");
+    for(const extended of [true,false]){
+      const group=item("optgroup");
+      group.label=extended?"Исход и подробная запись":"Исход без подробной записи";
+      for(const name of names.filter(n=>targets[n]===extended)){
+        const opt=item("option",name+(data.rows[name].task===row.task?" · своя задача":" · другая задача"));
+        opt.value=name;group.append(opt);
+      }
+      if(group.children.length)select.append(group);
+    }
+    function show(){
+      const dest=select.value, rich=targets[dest];
+      const seq=row.status[variant], outcomeRow=item("p","Исходы этой версии в запросе — ");
+      const code=item("code");
+      code.append(seq.slice(0,sample),item("mark",seq[sample]),seq.slice(sample+1));
+      outcomeRow.append(code);
+      info.replaceChildren(outcomeRow);
+      info.append(item("p","Буква соответствует сцене. S означает успех, M — незавершённую задачу, E — ошибку исполнения.","fine"));
+      if(rich){
+        info.append(item("p","В запрос попала и эта запись. Нумерация шагов в ней начинается с нуля."));
+        info.append(item("pre",JSON.stringify(trial),"plain"));
+      }else{
+        info.append(item("p","Подробности этой сцены в сообщение не вошли. Модель могла видеть код и измерения других попыток."));
+      }
+      const links=item("div",undefined,"chips");
+      links.append(button("Весь запрос",()=>{
+        $("request").open=true;
+        go(dest,"request");
+        $("prompt").scrollTop=0;
+      }),button("Ответ DeepSeek →",()=>go(dest)));
+      info.append(links);
+    }
+    select.onchange=show;
+    box.append(select,info);show();
+  }
+  function auditTable(version){
+    const box=$("audit"), record=version.audit;
+    box.replaceChildren();
+    box.append(item("p",`Повтор после поиска на учебной сцене ${record.index+1}. Данные ниже не попадали к модели в пилоте.`,"fine"));
+    if(sample!==record.index)box.append(button("Выбрать сцену "+(record.index+1),()=>{
+      sample=record.index;measurements();updateUrl("signals");
+    }));
+    if(!record.usable){
+      box.append(item("p",record.steps?"Надёжно сопоставить обе записи не удалось. Показания исключены.":"Программа не успела выдать команду."));
+      return;
+    }
+    const {counts,report}=record;
+    if(!counts.written){
+      box.append(item("p","В проверенной попытке не зарегистрировано вызовов trace."));
+      return;
+    }
+    box.append(item("p",`Записей при повторе — ${counts.written}. На том же шаге перезаписано — ${counts.replaced}.`));
+    if(counts.missing.length)box.append(item("p","Метки, от которых за всю попытку не осталось ни одной записи в исходном журнале, выделены цветом. Это "+counts.missing.join(", ")+"."));
+    if(version.name==="peg-prefix-05.0"){
+      box.append(item("p","Строка 65 записывала положение штифта из памяти, а строка 66 сразу заменяла его координатами отверстия. Шесть обращений к камере на запястье не дали новой оценки штифта. Робот всё же поднял штифт на действии 47.","notice"));
+    }
+    box.append(item("p","Номер строки открывает код модели. «Осталось» показывает, сколько записей пережило перезапись. Затем для запроса выбирали короткую выборку.","fine"));
+    const scroll=item("div",undefined,"scroll"), table=item("table"), head=item("tr");
+    for(const text of ["Строка","Метка","Вызовы","Осталось","Действия"])head.append(item("th",text));
+    table.append(head);
+    const values=item("details");
+    values.append(item("summary","Первые и последние значения"));
+    for(const [line,tag,total,kept,first,last,a,b] of report.writes){
+      const tr=item("tr"), place=item("td");
+      if(counts.missing.includes(tag))tr.className="cleared";
+      if(line)place.append(button(String(line),()=>{
+        showSource("newText");updateUrl("source");highlight(line,"вызов trace в строке");
+      }));
+      else place.textContent="—";
+      tr.append(place,item("td",tag),item("td",total),item("td",kept),item("td",first===last?String(first+1):`${first+1}–${last+1}`));
+      table.append(tr);
+      values.append(item("p",`Метка ${tag} · строка ${line||"—"}`),item("code",JSON.stringify(a)+(total>1?" → "+JSON.stringify(b):"")));
+    }
+    scroll.append(table);
+    box.append(scroll,values,item("p","Диапазон показывает первое и последнее действие, на которых писали эту метку в данной строке. Нули в конце списка чисел опущены. Равные края не гарантируют постоянство между ними.","fine"));
+    if(report.clipped_steps)box.append(item("p",`Когда записей больше четырёх, берём первые три и последнюю. Шагов с таким ограничением — ${report.clipped_steps}. Число перезаписей может быть больше.`,"fine"));
+    if(report.omitted_groups)box.append(item("p","Групп за пределами таблицы — "+report.omitted_groups+".","fine"));
   }
   function signalTable(raw,row,counts){
     if(!row.tag_sites?.length)return;
@@ -386,17 +574,21 @@
   }
   function showMovies(){
     stop();videos=[];
-    $("panels").replaceChildren(...[["test","Итоговый тест"],["train","До и после правки"]].map(([value,label])=>
+    const panels=[["test","Итоговый тест"],["train","До и после правки"]];
+    if(key==="kits")panels.push(["retry","Повторный захват"]);
+    else if(panel==="retry")panel="test";
+    $("panels").replaceChildren(...panels.map(([value,label])=>
       button(label,()=>{panel=value;scene=-1;showMovies();updateUrl();},panel===value)));
-    const training=panel==="train";
-    const clips=training?data.revisions[key]:data.clips[key];
-    const tags={gain:"Выигрыш с переносом",loss:"Потеря с переносом",both:"Общий успех",neither:"Обе ветки не справились",
-      counter:"Ограничение времени подъёма",win:"Новый успех",lift:"Новый подъём",runs:"Выполнение без ошибки",motion:"Разные движения"};
-    $("methodClip").textContent=training?
+    const training=panel==="train", retry=panel==="retry";
+    const clips=training?data.revisions[key]:retry?data.retries[key]:data.clips[key];
+    const tags={gain:"Успех только с архивом",loss:"Успех только со своей историей",both:"Общий успех",neither:"Обе ветки не справились",
+      retry:"Второе смыкание пальцев",counter:"Ограничение времени подъёма",win:"Новый успех",lift:"Новый подъём",runs:"Выполнение без ошибки",motion:"Разные движения"};
+    $("methodClip").textContent=retry?
+      "DeepSeek сама добавила повторный захват на 8 мм ниже при раскрытии пальцев от 60 мм. Из 128 тестовых сцен выбраны все, где хотя бы одна из двух версий закрыла пальцы дважды. Обе версии могут повторить попытку. Сравнение не измеряет отдельный эффект повтора.":training?
       "Учебный пример. Сравниваем с лидером на момент запроса. Пример подобран для разбора поведения и не оценивает частоту успеха.":
       "Здесь две ветки проверены на новой сцене. Если они выбрали одну и ту же программу, показана одна запись.";
     const ids=[...new Set(clips.map(c=>c.index))];
-    if(!ids.includes(scene))scene=ids[0]??-1;
+    if(!ids.includes(scene))scene=clips.find(c=>c.case==="gain")?.index??ids[0]??-1;
     $("movies").replaceChildren();
     $("transport").hidden=!ids.length;
     $("examples").replaceChildren(...ids.map(i=>button(
@@ -408,16 +600,23 @@
       return;
     }
     const selected=clips.filter(c=>c.index===scene);
+    $("sceneNote").textContent=retry?
+      "Программа V=1 проверяет, удержала ли деталь. Нажмите «открыть для повтора», а затем кнопку кода под записью. Строка 147 открывает пальцы. Позже робот поднимает деталь, но промахивается при укладке.":training?{
+        peg:"У лидера цель подъёма всё время уходит вверх вместе с рукой. В новой версии на действии 43 срабатывает переход к измерению с запястья. Пять вызовов не дали оценки. Обе попытки завершились без вставки.",
+        kits:"Раньше робот поднимал деталь и оставался вдали от выемки. Новая версия дошла до выемки, выровняла фигуру и на действии 57 завершила задачу.",
+        assembly:"Модель считала, что прежняя программа не взяла вставку. По записи она подняла вставку на действии 215. Новая версия на действиях 83–89 запрашивает повторные измерения. Все они без оценки. На действии 791 симулятор засчитал сборку.",
+        hang:"Новая программа перестала отвечать после 518 команд. В отдельной проверке та же программа исчерпала почти 10 секунд процессорного времени. Лидер выдал все команды, но робот не захватил стойку."
+      }[key]:"";
     for(const c of selected){
       if(videos.some(v=>v.file===c.file))continue;
       const column=item("article",undefined,"card");
-      const title=training?(c.arm==="leader"?"Предыдущий лидер":"Новая версия"):
+      const title=retry?(c.arm==="local_v0"?"V=0 · исходная высота":"V=1 · старт на 8 мм ниже"):training?(c.arm==="leader"?"Предыдущий лидер":"Новая версия"):
         selected.filter(m=>m.file===c.file).length===2?"Обе ветки выбрали одну программу":labels[c.arm];
       column.append(item("h3",title));
       const el=item("video");
       el.muted=true;el.playsInline=true;el.controls=true;el.preload="metadata";
       el.setAttribute("aria-label",title+" · "+c.version);
-      el.src=(training?"movies/revisions/":"movies/")+c.file;
+      el.src=(training?"movies/revisions/":retry?"movies/retries/":"movies/")+c.file;
       const state=item("p",undefined,"fine");
       const direct=item("a","Открыть MP4");
       direct.href=el.src;
@@ -425,13 +624,18 @@
       const sourceBtn=button("Код "+c.version,()=>{
         const n=c.return_lines?.[Number(sourceBtn.dataset.frame)-1];
         stop();
-        if(!training)arm=c.arm;
+        if(!training)arm=retry?"local":c.arm;
         else if(selected[1])arm=data.rows[selected[1].version.split(".")[0]].arm==="local"?"local":"transfer";
         go(c.version,"source",training?c.index:0);
         highlight(n,"команда из строки");
       });
       buttons.append(sourceBtn,direct);
       const marks=item("div",undefined,"chips marks");
+      if(retry){
+        const release=c.return_lines?.indexOf(147)??-1;
+        if(release>=0)marks.append(button((release+1)+" · открыть для повтора",()=>manual(release+1)));
+        for(const [i,t] of c.close_at.entries())marks.append(button((t+1)+" · смыкание №"+(i+1),()=>manual(t+1)));
+      }
       for(const [id,n] of Object.entries(c.milestones).sort((a,b)=>a[1]-b[1])){
         marks.append(button(n+" · "+(events[id]||id),()=>manual(n)));
       }
@@ -496,7 +700,7 @@
     }
     tick();
   }
-  function manual(number){stop();showFrame(number,true);}
+  function manual(number){stop();showFrame(number,true);updateUrl();}
   $("step").addEventListener("input",e=>manual(Number(e.target.value)));
   $("back").onclick=()=>manual(Number($("step").value)-1);
   $("forward").onclick=()=>manual(Number($("step").value)+1);
@@ -506,4 +710,8 @@
   $("download").onclick=download;
   for(const id of ["newText","oldText","peerText"])$(id).onclick=()=>showSource(id);
   overall();results();showMovies();experiment();
+  if(query.has("frame")&&videos.length)manual(from("frame",0,0,Number($("step").max)));
+  for(const id of ["signals","feedback","samples","request"]){
+    if(location.hash==="#"+id&&(current().versions.length||id==="request"))$(id).open=true;
+  }
 })();

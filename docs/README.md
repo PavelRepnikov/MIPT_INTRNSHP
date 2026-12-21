@@ -2,9 +2,11 @@
 
 **[Search offline](index.html)** · [Full catalog](CATALOG.md) · [Project overview](PROJECT.md) · [Assignment PDF](test_task_evolve%20%283%29.pdf) · [Plan](PLAN.md)
 
-DeepSeek proposes a program or its settings. The simulator tests the compiled program and the search chooses what to try next. To see the loop in action, [step through two StackCube attempts](stackcube.html). At command 44, the edited program opens its fingers. The parent is still positioning the cube.
+**[Open the new discovery pilot](discovery/index.html)** · [Объяснение на русском](discovery/START_RU.md) · [Research paper](discovery/discovery.pdf) · [Verify the pilot](discovery/REPRODUCTION.md)
 
-**[Current research · Autonomous discovery](discovery/README.md).** DeepSeek writes its own controller, invents experiments and decides what to change after seeing the results. The [Russian guide](discovery/START_RU.md) explains what comes from the model and what we supply.
+DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved **20 of 512 new starts**. With only local experience they solved **4**. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.
+
+Follow the [first assembly](discovery/index.html?task=assembly&arm=transfer&turn=9&v=0&i=3&panel=train&scene=3&frame=791#replay), inspect [a recovery attempt](discovery/index.html?task=kits&arm=local&turn=10&v=1&panel=retry&scene=53&frame=30#replay) or trace the [full loop in code](CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm). For a short example from the original warm-ups, [step through two StackCube attempts](stackcube.html).
 
 The [engineering reference for peg insertion](joint/grip/README.md) completed **1,982 of 2,048** fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. [Walk through a gain](CODE_TOUR.md#8-choose-where-to-grip), [inspect a loss](joint/grip/index.html?mode=double&layout=188#caseDetail), [check the four pickup settings](joint/grip/index.html#fields) or [run the selected controller](joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts).
 
@@ -24,6 +26,7 @@ In the [preceding experiment](rewind/README.md), numerical search found one move
 
 | Study | Findings | Interactive replay or analysis | Paper | Verification |
 |---|---|---|---|---|
+| Autonomous discovery | [Four tasks, 60 requests](discovery/README.md) | [Read the code and watch matched attempts](discovery/index.html) | [PDF](discovery/discovery.pdf) | [Steps](discovery/REPRODUCTION.md) |
 | Pickup selection | [The 2,048-layout test](joint/grip/README.md) | [Explore grips and matched replays](joint/grip/index.html) | [PDF](joint/grip/grip.pdf) | [Steps](joint/grip/REPRODUCTION.md) |
 | Grip, alignment and timing | [Earlier studies](joint/README.md) | [Follow a search and watch the push](joint/index.html) | [PDF](joint/joint.pdf) | [Steps](joint/REPRODUCTION.md) |
 | Recovery during insertion | [Which stalls were recoverable](rewind/README.md) | [Compare 32 movements on 40 stalls](rewind/index.html#branches) | [PDF](rewind/rewind.pdf) | [Steps](rewind/REPRODUCTION.md) |
@@ -39,7 +42,8 @@ The [full catalog](CATALOG.md) also lists the individual diagnostics, study plan
 ## Run or review the project
 
 - **Get started** with [installation](PROJECT.md#install), the [local evaluator check](PROJECT.md#local-evaluator-check) and [tests](PROJECT.md#tests).
-- **Run a search** using the [experiment manager](experiments/README.md). Read about [parallel scene collection](collection/README.md) and [the registered study runner](study/README.md).
+- **Plan another search** in the [offline planner](discovery/index.html#plan) and [compare repetitions](discovery/LAB_RU.md) with one overall request limit.
+- **Run a structured search** using the [experiment manager](experiments/README.md). Read about [parallel scene collection](collection/README.md) and [the registered study runner](study/README.md).
 - **Check the design** against the [protocol](PROTOCOL.md), [power analysis](study/POWER.md), [preflight review](PREFLIGHT.md) and [deviations](study/DEVIATIONS.md).
 - **Read the background** in the [literature review](references/REVIEW.md), [bibliography](references/README.md), [hard-task pilot](benchmarks/PILOT.md) and [assembly benchmark](benchmarks/ASSEMBLY.md).
 

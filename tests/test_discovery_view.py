@@ -1,12 +1,15 @@
 """No analysis tool should execute response text."""
 
 import json
+import shlex
+import sys
 from html.parser import HTMLParser
 
 import pytest
 
+from benchmarks import deepseek
 from discovery import design as d
-from discovery import export, program, view
+from discovery import export, lab, program, view
 from evaluator import sandbox
 from tests.test_discovery_loop import fixture
 
@@ -74,3 +77,36 @@ def test_safe_recreation_preserves_worker_bytes_and_never_overwrites(tmp_path):
     row["text"] += "# added text"
     with pytest.raises(ValueError):
         export.rebuild(obj, "peg", "local")
+
+
+def test_offline_planner_uses_real_free_cli_and_combined_cap(monkeypatch, capsys):
+    monkeypatch.setattr(deepseek, "token", lambda: pytest.fail("plan looked for a provider key"))
+    options = view.previews()
+    assert set(options) == {"reuse", "peers", "signals"}
+    for mode, cases in options.items():
+        assert len(cases) == 3
+        for n, plan in enumerate(cases, 1):
+            words = shlex.split(plan["command"])
+            assert words[:8] == [
+                "uv",
+                "run",
+                "--locked",
+                "--offline",
+                "python",
+                "-m",
+                "discovery.lab",
+                "plan",
+            ]
+            assert "--live-deepseek" not in words
+            monkeypatch.setattr(sys, "argv", words[6:])
+            lab.main()
+            details = json.loads(capsys.readouterr().out)
+            assert plan["requests"] == details["request_cap"] == 16 * n
+            assert (
+                plan["replays"]
+                == details["max_diagnostic_replays"]
+                == (48 * n if mode == "signals" else 0)
+            )
+            for key, limit in details["max_rollouts"].items():
+                assert plan[key] == limit
+            assert ("archive" in details) == (mode != "signals")

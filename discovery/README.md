@@ -1,12 +1,51 @@
 # Can DeepSeek discover a robot controller from scratch?
 
-[Коротко по-русски](START_RU.md) · [Запустить свою серию](LAB_RU.md) · [Pilot protocol](PROTOCOL.md) · [Diagnostic plan](OBSERVATIONS.md) · [Assignment](../test_task_evolve%20%283%29.pdf) · [Engineering reference](../joint/grip/README.md)
+**[Open the experiment](index.html)** · [По-русски](START_RU.md) · [Research paper](discovery.pdf) · [Reproduce the results](REPRODUCTION.md) · [New experiments](LAB_RU.md) · [Pilot protocol](PROTOCOL.md) · [Assignment](../test_task_evolve%20%283%29.pdf)
 
-**Research question.** When DeepSeek writes an entire robot program, does seeing other tasks' experiments help it solve more new layouts than learning from its own task alone?
+DeepSeek wrote **48 admitted programs with 144 variants** in 60 calls. It started with task descriptions, calibrated RGB-D helpers and an empty history. It chose the algorithms, wrote all control code, proposed measurements and revised its programs after simulation. None of the earlier controllers, numerical recommendations or trajectories entered the search.
 
-The previous **96.8%** result came from 1,982 insertions on 2,048 new peg layouts. People chose the motion family, perception tools and places to intervene. Search found effective settings. That program stays available for engineering comparisons. Neither its code nor its settings seed this experiment. We also stopped the hand-designed [multi-task controller project](../cross/PILOT.md) before registration.
+The model discovered working programs for Three Piece Assembly D2 and Procedural Kits. Neither branch found a complete peg insertion or ToolHang solution. The [96.8% peg result](../joint/grip/README.md) remains an engineering reference. That search had a human-designed controller family and a much larger optimization budget. We stopped the [multi-task engineering pilot](../cross/PILOT.md) before registering this study.
 
-## What changes
+## Did other tasks help?
+
+The two branches share five initial calls per task. Each gets five more. The local branch sees only its own task. The other can also see reports and example code from the first five calls on the other three tasks. We select each program on 16 separate validation layouts and compare both choices on the same 128 untouched starts per task.
+
+| Task | Local only | With archive | Only with archive | Only local |
+|---|---:|---:|---:|---:|
+| Peg insertion | 0/128 | 0/128 | 0 | 0 |
+| Procedural Kits | 2/128 | 6/128 | 6 | 2 |
+| Three Piece Assembly D2 | 2/128 | 14/128 | 14 | 2 |
+| ToolHang | 0/128 | 0/128 | 0 | 0 |
+| **Total** | **4/512** | **20/512** | **20** | **4** |
+
+The average difference was **+3.125 percentage points**. The [paired bootstrap interval](results/effects.csv) of +1.37 to +5.08 points describes new layouts for the selected programs. There was one search fork per task. Model sampling and a difference of 88,804 input tokens remain possible explanations.
+
+**We found no direct evidence of strategy transfer.** All 20 responses with peer access credited earlier experiments on their own task. No [qualifying new literal code block](results/reuse.csv) matched the rotating example. Rewriting an idea can escape both checks. In Kits the archive branch selected a shared program written before either continuation. In assembly the winning proposal saw a peg program but credited the preceding assembly program. The successful cases in the two branches were disjoint.
+
+The [prompt audit](results/feedback.csv) traces each training trial to later calls. Of 864 training trials, 144 took place on the final turn of their branches. Later requests included outcomes for all 720 earlier trials and detailed public records for 474. Across tasks, the 20 transfer calls carried outcomes for 72 trials and details for 12. Only one of these was a success, [a single kit placement shown six times](index.html?task=kits&turn=5&v=1&i=2#feedback).
+
+## Inspect one discovery
+
+Open the reader from a local checkout. It embeds all original prompts, source text and measurements. It runs with no model key or server. The videos sit next to it in `movies/`. Frame zero shows the reset.
+
+| Question | What the evidence shows |
+|---|---|
+| [Did it invent a new phase?](index.html?task=assembly&arm=transfer&turn=9&v=0&i=3&panel=train&scene=3&frame=89#replay) | Both winning training versions remeasured the insert seven times after lifting it. None of these calls returned an estimate. |
+| [Did it change the grasp?](index.html?task=assembly&arm=transfer&turn=9&v=1&i=3#loop) | DeepSeek compared gripping the fin with gripping the foot. The two versions also differed in lowering height. They scored 10 and 14 on the same 128 test starts. |
+| [Did it recover from a miss?](index.html?task=kits&arm=local&turn=10&v=1&panel=retry&scene=53&frame=30#replay) | Kits source line 147 reopened the fingers. Both observed retries of the selected version led to a lift. Neither completed placement. |
+| [What did a rewrite fix?](index.html?task=peg&turn=3&panel=train&scene=0&frame=43#replay) | A bound on the lift phase let a previously unreachable wrist update execute. Insertion still failed. |
+| [Why might diagnosis be wrong?](index.html?task=peg&turn=5&v=0&i=0#signals) | One write replaced another. A pose copied from memory could stay constant even while the object moved. |
+| [Did the controller run to completion?](index.html?task=hang&turn=4&v=0&i=0&panel=train&scene=0&frame=518#replay) | Several ToolHang variants lost their worker near the CPU ceiling in a later timing check. The original termination cause is uncertain. |
+
+![Assembly training comparison. T08 and T09 both lifted both objects. Only T09 completed this layout.](plots/assembly.png)
+
+This was the first training win on assembly. The next comparison uses an untouched [test gain](index.html?task=assembly&arm=transfer&turn=9&v=1&panel=test&scene=26&frame=941#replay) and [test loss](index.html?task=assembly&arm=transfer&turn=9&v=1&panel=test&scene=13&frame=472#replay). The benchmark's native success is a geometric test. All 14 test wins of the archive selection survived an extra second with robot contact disabled. Cap height was close to the tolerance limit. The [stability check](ASSEMBLY_CHECK.md) cannot establish mechanical engagement.
+
+In [115 of 116 verified training replays](EXECUTION_RU.md#как-часто-пропадали-данные), the original last-write rule hid every value of at least one tag. We excluded 28 unverified replays. The example below follows the ten entries that reached both subsequent requests. A complete log could still contain a stale estimate.
+
+![Fifth peg program. The peg estimates in the first row were always overwritten, and only two hole estimates appeared in the following requests.](plots/measurements.png)
+
+## Division of work
 
 | Decision | Who makes it |
 |---|---|
@@ -27,8 +66,20 @@ The robot receives the usual low-level primitives, RGB-D estimates and joint mea
 4. DeepSeek receives selected source code, observations, outcomes and matched comparisons. It can replace any part of the controller. Every returned program and rejected attempt goes into the journal.
 5. The process repeats within a fixed budget. Evaluation and selection use separate layouts. Model weights stay fixed.
 
-## Pilot scope
+## Budget and checks
 
-The pilot covers peg insertion, procedural kits, Three Piece Assembly D2 and ToolHang. Each task gets five initial requests. Two branches then receive five more requests each. One can draw on the other tasks' initial experiments. The other sees its own history only. This consumes at most **60 live requests**. One fork per task can establish feasibility and expose failures. Replication across independent model searches will be needed to estimate the general effect of transfer.
+We used exactly **60 requests** to `deepseek-flash`. Seven replies contained disallowed imports and five repeated earlier syntax. All 48 admitted programs used the variant index. Training used 864 evaluations and validation 2,304. Six selection rules per task defined 3,072 test assignments. Two empty pools contributed 256 zeros. Of 2,816 assignments with programs, 640 reused an identical selection on the same start. The 2,176 distinct test episodes bring the [pilot total](results/cost.csv) to **5,344**.
 
-We judge success by the original simulator checks. A plausible explanation, a different program, a successful intermediate motion and an entire completed task are distinct observations. We'll report them separately.
+Restricting final choice to the model's first variant lowered test scores from 4 to 1 locally and from 20 to 16 with archive access. All variants still contributed to training feedback. Separately, selecting a variant within each family on training alone produced ten switches and zero additional validation wins. See [all pools](results/scores.csv), [variant choices](results/variants.csv) and [individual episodes](results/trials.csv).
+
+The unchanged engineering reference solved **124/128** on the new peg test after the pilot closed. Its original 1,982/2,048 and this check use separate layouts. The comparison with the local branch is the budget-matched control for peer access.
+
+Run `python3 -I -S discovery/check.py` from the repository root to recount all selections and test scores. It needs no packages, GPU or model key. The [reproduction guide](REPRODUCTION.md) covers the archives and action-by-action replay. See the [camera audit](OBSERVATIONS.md), [lift comparison](BLIND_SPOTS.md) and [later measurement audit](TRACE_CHECK.md) for what was specified when.
+
+## Next experiment
+
+Keep both branches' access to other tasks fixed. In one branch the model may reuse ideas freely. In the other, ask it to name a relevant peer experiment and implement two versions of its own program, with and without that idea. Allow it to decline. Verify that the source was actually offered, the commands changed, and the difference survived fresh layouts. The [lab](LAB_RU.md) supports this comparison and a separate experiment on feedback quality. Both require a new allocation for any live search. The pilot is closed.
+
+A [second archive option](LAB_RU.md#как-начать-с-удачных-опытов-других-задач), `--archive pilot-wins`, gives both branches the same successful training examples from this pilot. It selects a family for kits and one for assembly from the sealed training decisions, excludes the current task and keeps every prior program out of selection. The assembly program itself had peer access. Account for the 60 earlier calls and possible indirect exposure when reporting this design. The default `--archive prefix` only uses the new run's shared beginning.
+
+[Repeated searches](LAB_RU.md#как-отличить-удачный-поиск-от-повторяемого-эффекта) share all layout panels and start each model history independently. An overall cap covers the whole group. Selection finishes across all repetitions before any held-out assessment. The report retains individual comparisons and estimates variability at fixed layouts. The current pilot has only one fork per task.

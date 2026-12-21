@@ -93,11 +93,20 @@ def test_diagnostics_are_kept_separate_from_prompt_rows(monkeypatch):
     samples.append(
         {"task": "hang", "stage": "test", "assignment": "transfer", "milestones": "frame_near=12"}
     )
+    samples.append(
+        {
+            "task": "hang",
+            "stage": "test",
+            "assignment": "prefix",
+            "milestones": "frame_near=8 frame_grasped=18",
+        }
+    )
     values = view.diagnostics({}, samples)
     assert values["runtime"] == {
         p["leader"]: {"3": {"seconds": 10.038952, "worker": "CandidateExited"}}
     }
-    assert values["events"]["hang"]["frame_near"] == {"local": 0, "transfer": 1}
+    assert values["events"]["hang"]["frame_near"] == {"prefix": 1, "local": 0, "transfer": 1}
+    assert values["events"]["hang"]["frame_grasped"] == {"prefix": 1, "local": 0, "transfer": 0}
     assert values["tied"]["hang-local-07.2"]["train_lifted_gains"] == 2
     flags = values["steps"]["hang-local-07.0"]["0"]
     assert list(flags.items()) == [("frame_grasped", 4), ("tool_lifted", 6), ("frame_lifted", 21)]

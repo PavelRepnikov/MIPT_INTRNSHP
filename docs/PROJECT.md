@@ -2,19 +2,23 @@
 
 **[All documentation](README.md)** · [Search and read offline](index.html) · [Compare two StackCube programs](stackcube.html)
 
-**[Start with the code tour](CODE_TOUR.md)** · [Results by study](RESULTS.md) · [Main paper](report/final.pdf) · [Study explorer](report/results/index.html) · [Installation](#install) · [Reproduce the main study](report/REPRODUCTION.md)
+**[See the autonomous search](discovery/index.html)** · [По-русски](discovery/START_RU.md) · [Discovery paper](discovery/discovery.pdf) · [Reproduce the pilot](discovery/REPRODUCTION.md) · [Installation](#install)
 
-The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. Between attempts DeepSeek writes Python or proposes settings that a compiler turns into Python. During each attempt, the [isolated program](#worker-boundary) controls a Panda arm from color, depth and joint measurements. The [search loop](search/README.md) ranks the programs and chooses which ones to revise.
+The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.
 
-The [code tour](CODE_TOUR.md) follows one edit from a failed stack to a successful release, then shows when a perception repair or a different peg movement takes over. It also shows how the robot [decides when to push](CODE_TOUR.md#7-follow-a-correction-before-the-push). You can inspect the examples without a GPU or API key. The [original study](#what-transferred-to-unseen-layouts) tested whether a [clearance check](search/REPAIR.md) could help the agent decide when a placement failure calls for a different grasp.
+**Current research · [Can DeepSeek discover the controller itself?](discovery/README.md)**
 
-> **Current research · [Can DeepSeek discover a controller from scratch?](discovery/README.md)**
->
-> DeepSeek writes the entire control program. It can change the algorithm, define what to measure and propose experiments. We compare learning from its own trials with learning from additional tasks. The engineering controllers below stay out of the model's context.
+In 60 requests DeepSeek wrote 48 accepted programs and designed 144 variants on four tasks. The model chose the phases, grasps, alternative parameters and measurements. We provided the calibrated vision tools, action interface, [worker isolation](#worker-boundary), selection rule and evaluation.
+
+On the same 512 new starts, the branch with other tasks' examples solved **20** and the branch with its own history solved **4**. Three Piece Assembly D2 accounted for 14 versus 2, Procedural Kits for 6 versus 2. Both missed every peg insertion and ToolHang start. There was one fork per task and the archive provided more input tokens. We have no direct evidence that a specific strategy crossed tasks.
+
+[Watch the first assembly](discovery/index.html?task=assembly&arm=transfer&turn=9&v=0&i=3&panel=train&scene=3&frame=791#replay) · [See the retry at line 147](discovery/index.html?task=kits&arm=local&turn=10&v=1&panel=retry&scene=53&frame=30#replay) · [Trace a missing measurement](discovery/index.html?task=peg&turn=5&v=0&i=0#signals) · [Compare proposed experiments](discovery/index.html#plan) · [Run the lab](discovery/LAB_RU.md)
+
+To recount the pilot locally, run `python3 -I -S discovery/check.py`. It uses no model key, GPU or installed packages. To inspect the previous studies, follow the [code tour](CODE_TOUR.md), [results index](RESULTS.md), [original paper](report/final.pdf), [study explorer](report/results/index.html) and [original reproduction guide](report/REPRODUCTION.md). The [original study](#what-transferred-to-unseen-layouts) tested a [clearance check](search/REPAIR.md) for placement failures.
 
 > **Engineering reference · [When should the robot change its pickup?](joint/grip/README.md)**
 >
-> The selected program completed **1,982 of 2,048 insertions (96.8%)** in ManiSkill 3. The previous timing winner completed **1,951 (95.3%)** on the same starts. The pickup rule recovered 40 misses and lost nine successes. The paired improvement was **1.51 percentage points** with a 95% interval of +0.88 to +2.20.
+> People chose the motion structure for this earlier experiment. Its code and parameters stayed outside the new discovery prompts. The selected program completed **1,982 of 2,048 insertions (96.8%)** in ManiSkill 3. The previous timing winner completed **1,951 (95.3%)** on the same starts. The pickup rule recovered 40 misses and lost nine successes. The paired improvement was **1.51 percentage points** with a 95% interval of +0.88 to +2.20.
 >
 > The search learned to grip 13 mm closer to the center on large pegs or long reaches. It kept the original pickup on the other 1,689 layouts. The [four setting comparisons](joint/grip/index.html#fields) point to the grip position as the main contributor. This stage used numerical search with no new model requests.
 >

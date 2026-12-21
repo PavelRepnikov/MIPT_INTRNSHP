@@ -4,6 +4,8 @@
 
 **The Python program drives the arm during an attempt.** Between attempts DeepSeek can write Python or suggest settings for a compiler. The search evolves the program. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
 
+For the current autonomous loop, [jump to the full-program example](#9-let-the-model-choose-the-whole-algorithm). The first sections explain the older structured search.
+
 Start with two short clips of the same StackCube layout. Watch the fingers at the end of [the parent program](benchmarks/search/stack-4-scene-3.mp4) and [its edited child](benchmarks/search/stack-5-scene-3.mp4). Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.
 
 ## 1. Follow one command
@@ -188,6 +190,18 @@ Here is the decision in the [exported program](joint/grip/results/preferred.py.t
 Now inspect [layout 493](joint/grip/index.html?mode=double&layout=493#caseDetail). Its reach of 791 mm just passes the threshold. Both programs grasped the peg and reached the opening, but only the original finished. The rule changed a pickup that already worked.
 
 The [calibration table](joint/grip/index.html?calibration=19#calibration) explains why the search kept both pickups. Using slot 19 everywhere lost 12 insertions on balance. Switching on the two camera measurements gained 14. These numbers come from the layouts used to learn the thresholds. The [fresh test](joint/grip/README.md#what-did-we-compare) measures whether that choice generalized.
+
+## 9. Let the model choose the whole algorithm
+
+The latest [discovery experiment](discovery/README.md) removes the fixed phase driver. There is no required grasp, transport or release function. The model even chooses what to measure. To follow one complete update, open the [ninth assembly request](discovery/index.html?task=assembly&arm=transfer&turn=9&v=1&i=3#loop). Expand the prompt in the code section to see exactly what DeepSeek received.
+
+1. **Start from evidence.** The [prompt builder](../discovery/prompts.py) includes the task contract, local record, latest program and current training leader. In this example the leader was `assembly-transfer-08.0`. With access to other tasks DeepSeek also received a peg example. Its `TRANSFER` comment credits the local assembly program.
+2. **Inspect the generated algorithm.** In [the source panel](discovery/index.html?task=assembly&arm=transfer&turn=9&v=0&i=3#source), switch between the new text, previous leader and peer example. The model proposed gripping the fin or the foot. The [binding code](../discovery/program.py) sets `V`, gives each episode an empty `mem` dictionary and attaches a recorder. It leaves motion decisions inside the generated functions.
+3. **Observe an action.** Jump to [frame 89](discovery/index.html?task=assembly&arm=transfer&turn=9&v=0&i=3&panel=train&scene=3&frame=89#replay) and click the code button under the revision. The camera check ran seven times. An instrumented copy reproduced the actions and identified the corresponding `return`. The previous program had already lifted the part, contrary to the model's diagnosis.
+4. **Identify the feedback boundary.** [The simulator wrapper](../discovery/sensors.py) keeps a short sample of the hand pose, finger opening, measured values and errors. It excludes the true object states and progress flags. The [second worker](../discovery/probes.py) must reproduce all executed commands to supply the model's measurements. See [a reading that was overwritten](discovery/index.html?task=peg&turn=5&v=0&i=0#signals). [Additional measurement reports](discovery/EXECUTION_RU.md) are an option for future searches.
+5. **See how selection differs from revision.** The [ranking functions](../discovery/evolution.py) choose the next training leader from the six shared starts. Only after generation do 16 fresh layouts select a winner for each pool. Version 1 won this choice. The [new test scene](discovery/index.html?task=assembly&arm=transfer&turn=9&v=1&panel=test&scene=26&frame=941#replay) was unavailable at both decisions.
+
+The [lab runner](../discovery/lab.py) connects generation, simulation, feedback, selection and testing for independent experiments. A [plan](discovery/LAB_RU.md) costs no calls. Check the completed pilot with `python3 -I -S discovery/check.py` from the repository root.
 
 ## Where to go next
 

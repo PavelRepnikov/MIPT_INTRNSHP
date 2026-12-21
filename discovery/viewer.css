@@ -11,6 +11,11 @@ header{padding:27px 0 34px;border-top:6px solid #6be4ad}
 h1,h2,h3,h4{margin:0;line-height:1.17;letter-spacing:-.03em;text-wrap:balance}
 h1{font-size:clamp(2rem,4.7vw,4.4rem);max-width:23ch;margin:35px 0 17px}
 .intro{max-width:69ch;font-size:clamp(1rem,1.8vw,1.22rem);color:#e1eeec}
+.intro strong{color:#97f4c9;white-space:nowrap}
+.caveat{max-width:74ch;color:#c7e2db}
+.finding{background:#e8f4ef;border-left:4px solid var(--green);padding:14px 18px;border-radius:0 10px 10px 0}
+.finding p{margin:0;max-width:95ch}
+.finding .chips{margin-bottom:0}
 h2{font-size:clamp(1.7rem,3.8vw,2.7rem);margin:8px 0 20px}
 h3{font-size:clamp(1.16rem,2.5vw,1.52rem);margin-top:5px}
 h4{font-size:1.1rem;margin:14px 0 8px}
@@ -50,7 +55,7 @@ svg{display:block;width:100%;height:auto}
 svg text{font:14px system-ui;fill:var(--muted)}
 .scroll,pre{overflow:auto}
 #free .scroll{max-height:430px}
-#free button{font:13px ui-monospace,monospace;min-height:36px;padding:5px 7px}
+#free button,#limits button{font:13px ui-monospace,monospace;min-height:36px;padding:5px 7px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
 td,th{text-align:right;font-weight:500;white-space:nowrap;padding:.7rem;border-bottom:1px solid var(--border)}
 td:first-child,th:first-child{text-align:left}
@@ -77,8 +82,23 @@ dd{color:var(--muted);margin:0}
 #matrix button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink);border-color:white}
 #matrix span{font-size:.86rem}
 #raw pre,.plain{padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);max-height:460px;margin-bottom:0}
-#samples{margin-top:12px}
-#samples td button{margin:2px;min-height:34px;padding:3px 9px}
+#samples,#signals,#feedback{margin-top:12px}
+#samples td button,#signals td button{margin:2px;min-height:34px;padding:3px 9px}
+#signals,#feedback,#request{scroll-margin-top:116px}
+#feedback select{font:inherit;color:var(--ink);max-width:100%;width:100%;min-height:44px;background:white;padding:7px;border:1px solid var(--border);border-radius:8px}
+#delivered mark{font-weight:750;background:#ffe19a;color:#371f05;border-radius:4px;padding:1px}
+#delivered pre{max-height:210px}
+#method button+h3{margin-top:24px}
+#maxCosts table{margin-top:16px;width:100%}
+#maxCosts td{white-space:normal}
+#maxCosts td:last-child{font-weight:700;white-space:nowrap;text-align:right}
+#maxCosts tr:first-child{color:var(--green);font-weight:650}
+#previewCommand{font-size:.84rem}
+#repeatCount button{min-width:52px}
+#signals table{font-size:.875rem}
+#signals td,#signals th{padding:7px}
+#signals code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+#signals tr.cleared{background:#ffefd6;color:#702c10}
 #samples td:last-child{white-space:normal}
 code,pre{font:14px/1.55 ui-monospace,"DejaVu Sans Mono",monospace}
 .plain{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -91,6 +111,7 @@ code,pre{font:14px/1.55 ui-monospace,"DejaVu Sans Mono",monospace}
 #code span.issuing{background:#ffe5a7;color:#251703;font-weight:650}
 #code span.issuing::before{color:#513b11}
 #movies{gap:14px}
+#sceneNote{max-width:none}
 #movies:has(>:only-child){grid-template-columns:minmax(0,850px);justify-content:center}
 #movies .card{padding:14px}
 #movies .pose{font-weight:650;font-variant-numeric:tabular-nums;margin:10px 0}

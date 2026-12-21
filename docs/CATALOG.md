@@ -251,12 +251,17 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Can DeepSeek discover a robot controller from scratch?](discovery/README.md) · `discovery/README.md`
 - [Does the assembly stay together?](discovery/ASSEMBLY_CHECK.md) · `discovery/ASSEMBLY_CHECK.md`
 - [Can repeated misses hide physical progress?](discovery/BLIND_SPOTS.md) · `discovery/BLIND_SPOTS.md`
+- [Can the saved controllers produce the same motions again?](discovery/CLOSED_LOOP.md) · `discovery/CLOSED_LOOP.md`
 - [Какая строка программы управляла рукой](discovery/EXECUTION_RU.md) · `discovery/EXECUTION_RU.md`
 - [Как запустить самостоятельный поиск](discovery/LAB_RU.md) · `discovery/LAB_RU.md`
 - [Checks on what the agent discovered](discovery/OBSERVATIONS.md) · `discovery/OBSERVATIONS.md`
 - [Protocol for the first autonomous controller pilot](discovery/PROTOCOL.md) · `discovery/PROTOCOL.md`
-- [Как DeepSeek учится управлять роботом](discovery/START_RU.md) · `discovery/START_RU.md`
+- [Reproduce the autonomous discovery pilot](discovery/REPRODUCTION.md) · `discovery/REPRODUCTION.md`
+- [Как DeepSeek искала программу управления роботом](discovery/START_RU.md) · `discovery/START_RU.md`
 - [Which readings did the model lose?](discovery/TRACE_CHECK.md) · `discovery/TRACE_CHECK.md`
+- [Does Seeing Other Tasks Help a Robot Coding Agent?](discovery/discovery.pdf) · `discovery/discovery.pdf`
+- [Paper source](discovery/discovery.tex) · `discovery/discovery.tex`
+- [Как DeepSeek ищет программу для робота](discovery/index.html) · `discovery/index.html`
 
 ## Engineering pilots
 

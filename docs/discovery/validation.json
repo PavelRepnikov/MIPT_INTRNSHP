@@ -1,0 +1,360 @@
+{
+  "id": "deepseek-discovery-01",
+  "stage": "validation",
+  "previous": "18e5191c671a8c04bb6e468cec2719197b7c22fca4c2177d44a3a3f583418f80",
+  "tasks": {
+    "peg": {
+      "assigned": 528,
+      "distinct": 528,
+      "commands": 52800,
+      "faults": 0,
+      "interrupted": 0,
+      "rounded": 0,
+      "probes": 0,
+      "lost_probes": 0,
+      "episodes_digest": "112c5262de9301caaf4a9aea8ca9dba76e745028c79adc1b517bc00f77a58e46",
+      "episode_seconds": 1387.798355,
+      "probe_seconds": 0.0,
+      "simulator": {
+        "settings": {
+          "num_envs": 1,
+          "robot_uids": "panda_wristcam",
+          "control_mode": "pd_ee_delta_pose",
+          "sim_backend": "physx_cpu",
+          "sim_config": {
+            "sim_freq": 100,
+            "control_freq": 20
+          },
+          "render_backend": "gpu",
+          "obs_mode": "rgb+depth",
+          "reward_mode": "sparse",
+          "reconfiguration_freq": 1,
+          "enhanced_determinism": true,
+          "sensor_configs": {
+            "width": 256,
+            "height": 256,
+            "shader_pack": "minimal",
+            "base_camera": {
+              "pose": [
+                0.0,
+                -0.6700000166893005,
+                0.33000001311302185,
+                0.6904548406600952,
+                -0.1525520235300064,
+                0.1525520235300064,
+                0.6904548406600952
+              ],
+              "fov": 0.82
+            }
+          },
+          "human_render_camera_configs": {
+            "width": 512,
+            "height": 512,
+            "shader_pack": "minimal"
+          }
+        },
+        "robot_asset": "panda_v3.urdf",
+        "robot_sha256": "d040277352476639950e2ddce1dff8a1c0e95df470e5e9ed186cd01c468fa412",
+        "control_hz": 20,
+        "sim_hz": 100,
+        "versions": {
+          "mani-skill": "3.0.1",
+          "sapien": "3.0.3",
+          "torch": "2.13.0",
+          "numpy": "1.26.4",
+          "gymnasium": "1.1.1"
+        }
+      },
+      "layouts": {
+        "608317320": "2231d09a40e4ef4f8690262830ca2a9bd86f34805c7c1efb075981305cffe49b",
+        "117448184": "bd106faccf71d6277ab5bce094d743a75237e5acf7cb495667126e33112cab6c",
+        "1214223564": "32990fbc025be575463583c3fca49d6c443acc5efc4149baff3ed0d6b1b29bd8",
+        "1070301307": "46c3fdc51c3f1c430542bbf86429a80bad94075e06cc281a2186c99f98d5698a",
+        "333636166": "60b3ae057b0e6a9fd98eb4ed398c77d9c9f74bd2d820e505b6beb7d5994bc695",
+        "1703166123": "b74090e279f7d0d6b59a68774afe03f234589178500b37cb14b33d9f4300c6d8",
+        "697201503": "09571327ea17ca514760b110e0c269981d87fed03d26f7ef3cea9c01a2c43e71",
+        "1905692066": "cc21f50c852c2bc4997f1f51bcf6bfb942e49296fb88e3f5acb4df69b5d7a68b",
+        "1351512662": "7bef181408763e10ea16c7d2b97c6825c181ca71f2093e04b7ce8c2bbb786e82",
+        "378212925": "0ba55190742979e2ba896b1ec8af3e807c871213157601109015d3e8d1cb9fa7",
+        "1968395283": "2743d27b406ed6637b2f4cef12591213de96c23acc3d76d3850484f1d96b40a7",
+        "1680026047": "7d9c5c13f5ff37e63d6d631fa724dbb1d4b0722aa7849a3663ad1e3ca8df62e5",
+        "683157449": "6a07a935526fd25aefc1ce2e618f1dd95fb86e0f0507711882b777d2ca102343",
+        "627505840": "d940f31be53a668544b0d5d4d81f3d790d1b2e8b54949a0d2a5ac6d355211196",
+        "557038639": "1e3bc3074aa0d90ec82a349496dec9a6bca0b2f76c578b97e20011a352953433",
+        "69672017": "3c4a80b58d0eb194e327e7924892f7a5cb0dff24a5f58ffc0d9f95d79e21552c"
+      },
+      "selected": {
+        "initial": "peg-prefix-02.0",
+        "prefix": "peg-prefix-05.0",
+        "local": "peg-local-10.0",
+        "transfer": "peg-transfer-10.0",
+        "local_v0": "peg-local-10.0",
+        "transfer_v0": "peg-transfer-10.0"
+      },
+      "decision_digest": "b54b94704b41b59eed1019d0ed2f51055b6c220ea37621681adbaf5251d14c03",
+      "timing": {
+        "active_s": 404.2392807690194,
+        "running": false,
+        "partial": false
+      }
+    },
+    "kits": {
+      "assigned": 720,
+      "distinct": 720,
+      "commands": 139044,
+      "faults": 50,
+      "interrupted": 0,
+      "rounded": 0,
+      "probes": 0,
+      "lost_probes": 0,
+      "episodes_digest": "dead749606df6555c21f0998ddc2768214f5d3e025a284d3ed2cb516e0ae7d7d",
+      "episode_seconds": 3589.135016,
+      "probe_seconds": 0.0,
+      "simulator": {
+        "settings": {
+          "num_envs": 1,
+          "robot_uids": "panda_wristcam",
+          "control_mode": "pd_ee_delta_pose",
+          "sim_backend": "physx_cpu",
+          "sim_config": {
+            "sim_freq": 100,
+            "control_freq": 20
+          },
+          "render_backend": "gpu",
+          "obs_mode": "rgb+depth",
+          "reward_mode": "sparse",
+          "reconfiguration_freq": 1,
+          "enhanced_determinism": true,
+          "sensor_configs": {
+            "width": 256,
+            "height": 256,
+            "shader_pack": "minimal"
+          },
+          "human_render_camera_configs": {
+            "width": 512,
+            "height": 512,
+            "shader_pack": "minimal"
+          }
+        },
+        "robot_asset": "panda_v3.urdf",
+        "robot_sha256": "d040277352476639950e2ddce1dff8a1c0e95df470e5e9ed186cd01c468fa412",
+        "control_hz": 20,
+        "sim_hz": 100,
+        "versions": {
+          "mani-skill": "3.0.1",
+          "sapien": "3.0.3",
+          "torch": "2.13.0",
+          "numpy": "1.26.4",
+          "gymnasium": "1.1.1"
+        },
+        "kit_generator_sha256": "b138dacbed944651c3f0e05e6d2ba1263faa5eefbee418206a19d2dda23ef42a"
+      },
+      "layouts": {
+        "1747223068": "51f01b7843b738bcf33f06eeeb65effb7bc48d7a9330ca255a495d439290d156",
+        "642917378": "461045615bef5a580c1a5cb86c5fb050adc0cdfa47db3f356db163befa74dda8",
+        "1693656397": "2af48d2e124d61c28a3ca45cac8580f54c410b0651fd39c22e4f5ea70703d464",
+        "424583411": "3f5e5742fbdef13d70e78ab49492b0a7efe3db5373d9add242f8260357526919",
+        "1870072208": "2f75041a7a6aac22d5300dec4ef81139e2c11f676a0940266ec073687f76ca12",
+        "1759459509": "fe05715e32048799b2eb221cf094bad20554487ae882c76921349d0c687b8c46",
+        "283425092": "75d9e3f887d7a8fb5c1ca15e97557b9b02fc1295b593e1ca63760b83de3fa382",
+        "129909138": "713e5fe0b947e3daa481b2c13a8b1d4ce7659292a915c0598ae1a2c494d3a035",
+        "742955613": "fe61c6fee8f1f5030cf1bdc588642f2a293f1502fd49209bc61928da90b5f316",
+        "571103567": "569d644aed4fafcd3bbc31f5000c9a6e7dfd89b33bf353f3f4c936cc530b852b",
+        "2110756428": "4c2e7c8e1d552ff9e0437e5015d12d858856b26f3f898c145a66ba240f1bd0ed",
+        "1670923472": "7f4af52ee89146ee1d2d011c158906aad4e0b3603b19686f83bc3e41a1d303e5",
+        "2066794857": "5ef24ddeded490e754299e621c06af99163a4cb31e8fe5f4d7a92c83a6ca5895",
+        "229609241": "14b5fd5025393c66672e9a6ca950928f09b0ef6454b90857cceb7497e16daafd",
+        "1395480775": "511b350215a9229c9cee1bb2ce28addc8194cf8fa4e68b474221bc7ca7de4133",
+        "339475455": "13fec209b57601ec6f8413c3da4bb2f9f2cdb0c8d2e04501bd12acd3db426b48"
+      },
+      "selected": {
+        "initial": "kits-prefix-01.0",
+        "prefix": "kits-prefix-04.0",
+        "local": "kits-local-10.1",
+        "transfer": "kits-prefix-04.0",
+        "local_v0": "kits-local-10.0",
+        "transfer_v0": "kits-prefix-04.0"
+      },
+      "decision_digest": "ec4c6da948422f3c070d671e7b9e396bd5e829e19a32261bcc761a26c12b0c65",
+      "timing": {
+        "active_s": 941.8882863479666,
+        "running": false,
+        "partial": false
+      }
+    },
+    "assembly": {
+      "assigned": 528,
+      "distinct": 528,
+      "commands": 525817,
+      "faults": 0,
+      "interrupted": 0,
+      "rounded": 0,
+      "probes": 0,
+      "lost_probes": 0,
+      "episodes_digest": "c6ac67f6530f1194812e1985548642e432e5971cddb25823868f273f3db7622f",
+      "episode_seconds": 16422.72028,
+      "probe_seconds": 0.0,
+      "simulator": {
+        "settings": {
+          "robots": "Panda",
+          "control_freq": 20,
+          "horizon": 1000,
+          "has_renderer": false,
+          "has_offscreen_renderer": true,
+          "hard_reset": false,
+          "use_object_obs": false,
+          "use_camera_obs": true,
+          "camera_names": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_heights": 256,
+          "camera_widths": 256,
+          "camera_depths": true,
+          "camera_segmentations": null,
+          "initialization_noise": "default",
+          "lite_physics": false,
+          "render_backend": "egl",
+          "offsamples": 0,
+          "image_convention": "opencv",
+          "control_mode": "OSC_POSE"
+        },
+        "asset_sha256": {
+          "models/assets/robots/panda/robot.xml": "67f62e98681d2ae0d5c50352105492b0041bcc9b9502e83fed02823195338c90",
+          "models/assets/grippers/panda_gripper.xml": "066fd7ae45afb11e1844869360e587646e9768210ba5389aa3cd35292cde29c1",
+          "controllers/config/robots/default_panda.json": "796e66a9318b199676fd1602c5ecfa4372c296c5898776cabf3f9f50c53d48d8",
+          "models/assets/arenas/table_arena.xml": "855c2fbc0758c6b7cf3ff8b55a12032a9075ed0807e13ef463ccfbf1fb9d327e",
+          "models/assets/textures/red-wood.png": "d42411e594d6be26c4876ada623b163af6621402462b244d86eaf6e72aca6494",
+          "utils/placement_samplers.py": "78ec03ae439bb6a8c67a370a0608e0909289fa899d62293e2a05f35f4f0b4bbe",
+          "models/objects/generated_objects.py": "07e1fd5d1e8ac5132a110738b07f191694c2021ef2519f884e2c367504779042",
+          "mimicgen/d2.py": "203e8a622dd18f53977015323f19115d616bf0647c22ec1172b6eb66e3548595"
+        },
+        "control_hz": 20,
+        "sim_hz": 500,
+        "versions": {
+          "robosuite": "1.5.2",
+          "mujoco": "3.3.7",
+          "numpy": "1.26.4",
+          "numba": "0.68.1"
+        },
+        "mimicgen_revision": "c0fbff22ba40060f05a917a80817f3f5c20731e7"
+      },
+      "layouts": {
+        "68858759": "e61df3242f5f0b6348f4dc801dda5717075a5122d597e4f64ef1882d4a9ac32a",
+        "934263834": "c73d145375aa2e9227a69ccfcc60bd2d40dd87045cdbe8401b6003153ba3131f",
+        "1438233194": "7efea14c23d5c187e70773a833cc8687132268b51c53944437a9efaa3cb82e54",
+        "609191297": "c225fb6ad90b30ee26abed28564df1bb16ce676a0a626aad8a16cb0e251a2483",
+        "2118606739": "0f47b8e4260477fcfdb09688eb221d779750909f3826f68ee3bd0025f70467f0",
+        "278142894": "82e1243f335275fde7a624eedf0b339468bd31ddaeea9f097e4536e47ecfd888",
+        "2124981789": "aa3c698d4bc31b0bacc8e86a9c98a0ebce6741acf4ce027c115374c6eb6c59f3",
+        "1066429400": "9b21a15d78e17758fb1adfa4b84790dbd4ba728805b6d92957d1ce5090de58d0",
+        "1778639614": "a35f224ce089f353d5e6f4af63c9868604f7b58f9ddd1004ae5b98266c8340e3",
+        "322885064": "43d6ff5ec383b5bd20420061e35c95b793daee7adc9016cd4d5b71da2d01b743",
+        "1563424484": "b8ba36a3f215ec6194d2e31143d081d3bbe5fa7dc91e9489a14c189fc2556d61",
+        "2067739302": "c5907dabadbd28e9143bace9b2ee18bd1f54f8c77c75998d6827271993adcc0a",
+        "338679968": "b43aa5a2ad7277d8a01eb2c0087a2686040d8805891a0ca69ce8ff7bf5f2bc5b",
+        "1642194274": "bc242e698e74c71475a4ec49fed377c69709b037b4914e4e6450f33a0d723e65",
+        "22843079": "ad5c5b0a0079d4b370e916b7a315d175c59f34bd1be75ecf4c696d8faf710593",
+        "1382404363": "d59159a886bcecfc5df2ec145c2199fa125119c49730881bddfdb26a975bbc16"
+      },
+      "selected": {
+        "initial": null,
+        "prefix": "assembly-prefix-05.0",
+        "local": "assembly-local-06.2",
+        "transfer": "assembly-transfer-09.1",
+        "local_v0": "assembly-local-10.0",
+        "transfer_v0": "assembly-transfer-09.0"
+      },
+      "decision_digest": "303cd11be310ce9cd12b3dac90429188d7c28a4330ea62b2f64ed9f1228dc983",
+      "timing": {
+        "active_s": 4170.261190033983,
+        "running": false,
+        "partial": false
+      }
+    },
+    "hang": {
+      "assigned": 528,
+      "distinct": 528,
+      "commands": 320213,
+      "faults": 399,
+      "interrupted": 0,
+      "rounded": 0,
+      "probes": 0,
+      "lost_probes": 0,
+      "episodes_digest": "fe0df7866aaf5ab62598a6445233149e703d566e3b818aa2506049d701d99452",
+      "episode_seconds": 9984.093782,
+      "probe_seconds": 0.0,
+      "simulator": {
+        "settings": {
+          "robots": "Panda",
+          "control_freq": 20,
+          "horizon": 1000,
+          "has_renderer": false,
+          "has_offscreen_renderer": true,
+          "hard_reset": false,
+          "use_object_obs": false,
+          "use_camera_obs": true,
+          "camera_names": [
+            "agentview",
+            "robot0_eye_in_hand"
+          ],
+          "camera_heights": 256,
+          "camera_widths": 256,
+          "camera_depths": true,
+          "camera_segmentations": null,
+          "render_backend": "egl",
+          "offsamples": 0,
+          "image_convention": "opencv",
+          "control_mode": "OSC_POSE"
+        },
+        "asset_sha256": {
+          "models/assets/robots/panda/robot.xml": "67f62e98681d2ae0d5c50352105492b0041bcc9b9502e83fed02823195338c90",
+          "models/assets/grippers/panda_gripper.xml": "066fd7ae45afb11e1844869360e587646e9768210ba5389aa3cd35292cde29c1",
+          "controllers/config/robots/default_panda.json": "796e66a9318b199676fd1602c5ecfa4372c296c5898776cabf3f9f50c53d48d8",
+          "environments/manipulation/tool_hang.py": "df2f74499e2882fd10089ddb8ea4eddd6d52f66e5c91e643f7876cb90ca91365"
+        },
+        "control_hz": 20,
+        "sim_hz": 500,
+        "versions": {
+          "robosuite": "1.5.2",
+          "mujoco": "3.3.7",
+          "numpy": "1.26.4",
+          "numba": "0.68.1"
+        }
+      },
+      "layouts": {
+        "790641194": "ad73f6140743f73e12bf8646cf964af725a7a8722a2cccd903c2da433b810d82",
+        "423927630": "326b39503d33db8764d18adf28348001ea576ad87fed5f38b49fba3a328da4f3",
+        "1120795761": "1d79dd171a8f6bc75d148f0eb877222abec756ab921be92ea0c0b594b8d89509",
+        "750921954": "a944910e69b7d9a1301d9a9cf60498ed8bed4d6366545caafdadb78ad56647c0",
+        "1643407491": "f66d03dc02425d83e52ac8357820c7ac86cfd4afe8f4b978dfc9c65bfc7bf071",
+        "29541123": "fb97536a2f1c550882ae71d8079e5ce6d473af19ad5267126e16111b5eb5d8f8",
+        "395911111": "836b4438ab3f8d9905b7c6af4b77953bfb278d2e095cdfed455cd4a9993f313a",
+        "1565086094": "010dac2cea4462a7ddd69f66ffe8e12cbde7f1a6b55a1c671f0835741cbffaad",
+        "615791380": "f88dd6eaaaa5a1d90d35bf0bdedcedd5232d2077a63448bf35da724fa50e1312",
+        "46180066": "2fb766c76d528df762a2b3e7c84ace5593e9f4c7c18daa1a4b04959c99c6a536",
+        "293199266": "12aa652f532ab81eb70b0b2172de93e178473d02bce4db81fcc28f37c0b5b428",
+        "1769520064": "2a461a25543b2047db1d21d3d5a8db5927e7001292c1793a7b94b8b96008d799",
+        "2080094025": "5303af1be04dc20f7257e854c293225b8497babbce9109ecac70f16a4ff5e6c0",
+        "1915930726": "49c5d73812f623ce943eec9214d0dd22b7ddbbb25df01433cead68dc6adfd782",
+        "563834859": "e85725250a79e54f00b239b9cbb1cc1d23fd194ba88531e540721e5cafa53665",
+        "1607063580": "ef3b973e8a54a8eeaabc57433c2ad42f8b49d2e3cac78ab055338124a24f34d4"
+      },
+      "selected": {
+        "initial": null,
+        "prefix": "hang-prefix-05.1",
+        "local": "hang-prefix-05.1",
+        "transfer": "hang-transfer-10.1",
+        "local_v0": "hang-local-09.0",
+        "transfer_v0": "hang-transfer-10.0"
+      },
+      "decision_digest": "034c94eb20165afa1cf58c1bf051c724fcdd57dde15fa7f1eff79bfc060d9672",
+      "timing": {
+        "active_s": 2529.63921874098,
+        "running": false,
+        "partial": false
+      }
+    }
+  },
+  "checksum": "b09bfc242110e406fa718041dd5f8985d884b4fef720d74e00f5b1cf1469df58"
+}

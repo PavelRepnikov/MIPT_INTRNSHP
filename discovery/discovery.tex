@@ -1,0 +1,405 @@
+\documentclass{article}
+\usepackage{amsmath,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{006858}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Does Seeing Other Tasks Help a Robot Coding Agent?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Research report for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Does Seeing Other Tasks Help a Robot Coding Agent?}
+\newcommand{\src}[2]{\href{https://arxiv.org/abs/#1}{arXiv:#1, #2.}}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Does Seeing Other Tasks Help a Robot Coding Agent?}
+\begin{center}
+\small Autonomous program discovery \quad $\cdot$ \quad MIPT research pilot \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip .14in
+]
+\raggedbottom
+
+\begin{abstract}
+A coding agent must decide how to move a robot and how to diagnose failed attempts. We give DeepSeek control of both decisions. It writes Python policies, proposes alternatives and specifies what to measure on matched trajectories. On 512 new starts across four tasks the local selections solved \LocalHits{} and the selections with access to other tasks' experiments solved \TransferHits{}. The paired difference was $\MainEffect$ percentage points. Three-piece assembly accounted for 12 of the 16 additional completions. No reply explicitly credited a supplied peer experiment. One fork per task gives evidence about these programs, leaving open whether sharing experience improves search on average.
+\end{abstract}
+
+\section{Introduction}
+
+A robot reaches for a peg. The fingers close, the hand rises and the episode ends without insertion. What should the next program change? Both a missed grasp and a faulty transition after lift earn zero. A coding agent must choose which explanation to investigate before it edits its controller.
+
+We previously achieved 1,982 insertions in 2,048 unseen layouts (96.8\%) with a motion structure designed by people and refined by search. That experiment could establish which of our engineering choices worked. Here we ask whether the model itself can discover how to observe, move and respond to failures. We keep the robot and its perception tools. We withhold the earlier programs, settings, histories and advice.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.pdf}
+\caption{A. DeepSeek proposes an executable policy and an experiment. A second isolated worker records the requested quantities only when it reproduces the first worker's actions. B. Both continuations share five initial proposals. The transfer branch additionally receives archived experiments from other tasks. Only training data can return to the model.}
+\label{fig:loop}
+\end{figure*}
+
+Our hypothesis is that access to independent experiments from other tasks increases native completion on new layouts. A useful idea could be as simple as deciding when a measurement has gone stale. Transfer could also fail. An apparently reusable grasp can be wrong for another wrist mount, and a plausible explanation can be false even on the original task.
+
+\paragraph{Related work.}
+FunSearch, AlphaEvolve and open program evolution frameworks couple generated programs to executable evaluation \citep{funsearch,alpha,gigaevo,shinka}. Code as Policies expresses robot behavior in Python \citep{cap}. Voyager and ASPIRE study reusable skills \citep{voyager,aspire}. Eureka evolves reward code and RAPID uses demonstrations for robot programming \citep{eureka,rapid}. GigaEvo-Robotics and SCOPE already address failure feedback and program edits in embodied tasks \citep{giga,scope}. Our contribution is narrower. A proposal defines its own matched physical contrasts and instruments. We can check whether an alternative ever produced a different command, whether the proposed measurement ran and whether exposing this experience to another task changed final success.
+
+\section{Method}
+
+\paragraph{What the model controls.}
+A request specifies the objective, action conventions, calibrated geometry and available observations. It gives no phase list, waypoint sequence, mutation sites or parameter ranges. DeepSeek writes a complete Python module with an \texttt{act(obs)} function. The function can read RGB-D images, joint measurements, a persistent dictionary that starts empty and a fixed experiment index $V$. The model can write helper functions and use NumPy, forward kinematics, a pose servo and task-specific visual estimators. It emits seven bounded action values at 20\,Hz. The simulator never queries a language model during a rollout.
+
+\paragraph{Who chooses the alternative?}
+Each proposal can test its own hypothesis. If its syntax tree reads $V$, we instantiate $V=0,1,2$ and run all three versions on the same six starts. Otherwise we run just version zero. The program can vary numbers, control flow or whole strategies. It can also fail to reach the edited branch. We compare each alternative to version zero on every matched start. A different length or an action coordinate changing by more than $10^{-5}$ marks a behavioral difference.
+
+\paragraph{Measurements tied to actions.}
+The model can call \texttt{trace} with an integer tag and up to six numbers. Only the last call on a step is retained. A second sandbox receives the same public observations for each executed step. It emits its predicted action followed by a numeric packet. Neither output controls the robot. If a single action fails to match exactly, the entire sequence of readings is discarded. Matching actions validate correspondence. They cannot establish that the agent's numbers mean what it claims.
+
+\paragraph{Selection and feedback.}
+We keep all accepted programs. An initial pair of calls sees identical instructions and no history. Later requests see an outcome table, the latest program and the training leader. The model also sees hand positions, finger opening, sampled readings, execution errors and when alternative motions first differed. Sampling favors paired wins and losses. At most four starts accompany the latest program and two accompany a distinct leader. The leader maximizes native successes, then minimizes execution faults. Remaining ties favor a later turn and then smaller $V$. This allows revision to continue when no attempt has succeeded.
+
+\paragraph{Transfer intervention.}
+For each task we seal five requests, then fork the same history into two branches of five additional requests each. One receives its own history only. The other additionally receives one leading experiment report from each available peer task, with one full example rotating among peers. Only the common first five requests from each peer are eligible. Subsequent branches cannot communicate. We alternate which continuation is sampled first by task and turn. The question concerns access to the archive, including its extra context tokens, whether the model uses that access or ignores it.
+
+\section{Experiments}
+
+\paragraph{Four kinds of precision.}
+In ManiSkill 3 \citep{maniskill}, peg insertion allows 100 actions and only 3\,mm of side clearance. Procedural Kits requires choosing among three recesses, orienting one of 20 shapes and releasing it in 200 actions. It uses generated assets with the original placement and scoring logic. In robosuite \citep{robosuite}, our port of MimicGen's Three Piece Assembly D2 \citep{mimicgen} requires fitting a finned insert and a second part onto a movable base. ToolHang requires seating the frame and hanging a wrench while keeping that frame seated. Each allows 1,000 actions. These tasks share a Panda but differ in contact geometry, horizon and even the local finger closing axis.
+
+\paragraph{Allocation.}
+We fix 60 request slots across four tasks. The 20 initial requests are shared. Each continuation gets 20 further calls. The target budget per task and path is ten requests, at most 180 training assignments and 480 validation assignments. After generation we run all admitted versions on 16 fresh layouts per task. We choose by validation wins, then fewer validation faults, then training rank. We freeze the decisions before evaluating them on another 128 starts per task. Repeated selections of the same program share a test execution.
+
+\paragraph{Controls.}
+Our main contrast removes the peer archive. We also select from just the first two or the first five calls and, separately for both branches, restrict final choice to $V=0$. These latter controls retain feedback from all earlier versions. They measure the effect of selection access to the alternatives. We additionally ask whether a version chosen within each family on training data alone outperforms its primary version on validation data. No one edits the model's proposals.
+
+\paragraph{Uncertainty.}
+We pair on layout and use the mean completion difference across the four tasks. For each of 10,000 bootstrap draws, we resample complete pairs independently within task. We report the 2.5th and 97.5th percentiles. A zero-width interval when no pairs differ is uninformative about equivalence. Individual Wilson intervals appear in the appendix. These intervals describe new layouts for the chosen programs. One search fork per task cannot estimate variation across language model draws or new tasks.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{training.pdf}
+\caption{Every training attempt. Each block is one model reply. Rows correspond to versions in increasing order and columns to the same six starts for that task. A cross marks a slot that yielded no evaluated program. All admitted programs used the version index.}
+\label{fig:trials}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{curves.pdf}
+\caption{Best native training score to date. A request reserves at most 18 trials, even if a program is rejected. Before the first admitted program the running count is zero. Circles inside squares indicate equal scores. Each path includes the common five calls. Only the transfer path additionally sees experience collected elsewhere.}
+\label{fig:curves}
+\end{figure*}
+
+\section{Results}
+
+\paragraph{The path to a working program.}
+DeepSeek returned \Replies{} replies for \Requests{} reserved requests. We admitted \Accepted{} families with \Versions{} versions. Seven attempts contained forbidden imports. Five more duplicated an earlier syntax tree. On assembly, the model repeated the import four times before removing it on its own. Across \TrainingCount{} training assignments the programs reached native success \TrainingWins{} times (Figures~\ref{fig:trials} and~\ref{fig:curves}).
+
+\paragraph{Held-out transfer.}
+The predicted direction held in this run. The two sets of successes were disjoint. On \MainGains{} layouts only the transfer selection succeeded. On \MainLosses{} only the local selection succeeded. The 95\% interval of \MainCI{} percentage points in Table~\ref{tab:comparison} describes layout variation conditional on this search.
+
+The kit result illustrates why the distinction matters. The transfer branch selected the \emph{fourth common} proposal, written before any peer exposure. It missed all six training starts but solved one validation start. A later local program also solved one validation start and won the local tie by training rank. It solved only two test starts, against six for the earlier program. The four extra completions reflect retaining a shared solution.
+
+\begin{table}[ht]
+\caption{Completions with local evidence (L) and transfer (T). Each row uses 128 held-out starts. The last row sums the counts and averages the differences. Gains (G) and losses (B) are relative to local. Differences and bounds are in percentage points.}
+\label{tab:comparison}
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Task & L & T & G & B & T$-$L & 95\% interval \\
+\midrule
+\ResultRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Changing the algorithm.}
+We compare each admitted revision with its training leader when available. In \ChangedStructure{} families the two syntax trees still differed after masking numeric constants. In one family this masking removed the difference. Even a variable rename can count as a structural edit. Across the new versions on matched training layouts we observed \TrainingGains{} newly solved starts, \TrainingLosses{} lost successes and \TrainingRetained{} retained successes. This counts repeated comparisons with a shared leader.
+
+\paragraph{Changing the executed commands.}
+In \Alternatives{} families the model used the version index. On \Different{} of \Paired{} comparisons with version zero, the commands or duration changed. Early errors can shorten a trajectory. The within-family training choice switched away from version zero \Switched{} times. On 16 fresh validation starts per family those switches gained \SwitchGains{} completions and lost \SwitchLosses{}.
+
+Allowing alternatives at \emph{final selection} increased test wins from one to four locally and from 16 to 20 with peer access. On assembly alone the transfer arm then selected version one of the same proposal, gaining seven completions and losing three versus version zero. These comparisons retain the full training histories.
+
+\paragraph{Can we trace transfer?}
+We traced every training trial into the actual prompt texts. Later calls contained \SentOutcome{} distinct outcomes and \SentDetails{} detailed records, including \SentWins{} of \TrainingWins{} wins. The remaining win came on the last local kit turn. Cross-task reports covered \SentPeers{} trials. Only \SentPeerDetails{} passed detailed records between tasks. They included just one successful trial, a kit placement shown \SentPeerRepeats{} times.
+
+All \FullExample{} transfer requests included a full peer program. All transfer comments named earlier work on the same task. None credited a supplied peer. Neither arm shared a qualifying new literal block with the rotating example (Appendix~\ref{app:measurement}). The successful assembly proposal saw the fifth peg program but credited its own preceding assembly program. We cannot rule out indirect influence.
+
+\paragraph{Did the robot look again?}
+For a predeclared sample of \CameraCases{} training replays, \CameraValid{} produced at least one command and exact agreement with a separately instrumented copy. Of these, \CameraUse{} called at least one of the six tracked geometry functions and \CameraRepeat{} called them on multiple steps. In \CameraSuccess{} cases the functions returned a value on multiple steps. Values may be erroneous, ignored or derived from the same view. The sample favors cases with divergent outcomes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{events.pdf}
+\caption{What happened at least once on each of 128 test starts. The first three columns refer to the peg, loose piece, first insert or frame. The fourth event is named below each task. The peg check tests a neighborhood of the opening. The final column is the native success criterion. Events can occur in different orders and can be lost. They never enter search or selection.}
+\label{fig:events}
+\end{figure*}
+
+\section{What can the model infer from failure?}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{lift.pdf}
+\caption{How two failed programs differ. The first running peg policy kept reaching upwards. Its successor moved laterally after the lift. The two finger trajectories almost coincide. Circles show which hand positions entered the short summaries for this start. The lines show the complete measurements. We selected this training example after reading the early replies.}
+\label{fig:lift}
+\end{figure*}
+
+\paragraph{A wrong explanation and a useful edit.}
+On the second peg request, DeepSeek wrote a pickup, lift, wrist refit and insertion. Each version grasped and lifted the peg on five of the six training layouts. No insertion succeeded. In the first layout for version zero, finger opening fell from 80 to 38\,mm. The hand was at 29\,mm when commanded to close and 309\,mm at the end (Figure~\ref{fig:lift}). The evaluator registered grasp on action 17 and lift on action 28. The model saw sampled hand data and its own readings. The evaluator kept the event labels private.
+
+The code set its next lift height to $z_{\rm goal}=z+0.12$ metres on \emph{every} step, with $z$ the current hand height. It continued to lift while $z<z_{\rm goal}-0.015$. The condition reduces to $z<z+0.105$. Once entered, that branch could never advance to the wrist update.
+
+In the next proposal the model attributed the failure to the hand never closing. Yet its rewrite also capped the lift phase by a counter. On the illustrated layout it reached the wrist update five times. None of those calls returned a peg estimate. The primary version reached the evaluator's opening neighborhood on one of six starts and the alternative grip on two. Neither completed insertion.
+
+\paragraph{A measurement with the wrong interpretation.}
+On peg request five, line 65 logged the peg position under tag 1. Line 66 immediately replaced it with the position of the opening under tag 2. Across 18 training runs the logger retained \TagOne{} peg entries with tag 1 and \TagTwo{} opening entries with tag 2. All short summaries together contained \TagTwoSamples{} entries for tag 2. The prompt displayed only a subset of the summaries.
+
+Both sixth replies took the unchanged tag 2 coordinates as evidence that the peg had stayed still. The fifth program's primary version had lifted it on five of six starts. The model confused two variables in its own experiment. Changing the grip could not resolve the ambiguity in that measurement.
+
+We subsequently checked all direct calls to \texttt{trace} with a constant integer tag in families with at least one matched diagnostic stream. Of \LiteralTags{} distinct family and tag pairs, \UnusedTags{} had no retained reading. The program can skip a branch or overwrite an earlier observation. Several lines can use one tag. Counting retained readings cannot distinguish these causes.
+
+A second exploratory audit tracked simultaneous writes on the camera sample. We could verify \SignalUsable{} runs against the original logger. All \SignalDouble{} wrote more than once in at least one action. In \SignalLost{} runs at least one tag was written but never retained. We found \SignalMissing{} such losses among \SignalTags{} observed episode--tag pairs. Even among \SignalComplete{} runs with no omitted values, \SignalCompleteLoss{} lost a tag. These checks came after the pilot.
+
+\paragraph{A recovery that actually ran.}
+In its tenth local kit experiment the model wrote a second pickup 8\,mm lower if finger opening remained at least 60\,mm after closing. We inspected every held-out start where either tested version in this family issued two distinct sequences of closing commands. On two starts the selected version opened again at a measured gap of 70 or 61\,mm. An instrumented copy reproduced every command and traced the reopening to line 147. Both attempts then lifted the object. Neither completed placement. This demonstrates that recovery code ran. Both versions allowed a retry, so we cannot isolate its effect.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{assembly.pdf}
+\caption{First training success on assembly. Both programs saw the same fourth start. These are replay frames from the fixed RGB camera available to the controller. Each column aligns the first occurrence of an event or the endpoint. The revision was motivated by a mistaken belief that the leader had missed the insert. Both lifted the insert and the cap. The final frames show different cap placements.}
+\label{fig:assembly}
+\end{figure*}
+
+\paragraph{A software failure can resemble a motion failure.}
+For ToolHang, the model suspected an invalid rotation in proposal three and changed the orientation code in four. In both, versions zero and two lost their workers on all six training starts after \HangExitSpan{} seconds of elapsed call time. Version one used \HangRunSpan{} seconds and reached 1,000 actions on all starts.
+
+An exploratory replay of the first start found all four exits near the ten-second CPU ceiling. The last direct process readings were 9.95--10.00\,s, compared with 1.18 and 1.32\,s for the completed versions. Timing varies across executions. This supports a resource explanation. The original termination signals were unavailable.
+
+\paragraph{When the ranking is silent.}
+Of \HiddenPairs{} version comparisons with the current training leader, \TiedPairs{} have six misses without execution faults on both sides. The new proposal lifted the first object more often in \MoreLift{} pairs and less often in \LessLift{}. All ten changes repeated in the same direction on validation. They represent only four proposal families. The gains were confined to assembly and the losses to peg insertion. We specified this check after two initial replies and before physical trials.
+
+The peg controller selected after five calls lifted on 113 of 128 test starts and reached the opening neighborhood on 59. With five more calls, local and transfer selections lifted on zero and 78 starts respectively. Neither reached the opening. The ranking could discard reproducible progress while native scores remained tied.
+
+\begin{table}[ht]
+\caption{First-object lifts in comparisons with the training leader. Ties are six clean misses on both sides. More and fewer count changes among ties. Each next column counts those that repeated in the same direction on 16 fresh starts.}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Task & Pairs & Ties & More & Repeat & Fewer & Repeat \\
+\midrule
+\HiddenRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Can an assembly stay together?}
+DeepSeek's ninth proposal in the assembly transfer branch was the first to complete this task. Its stated diagnosis was that the preceding program never grasped the insert. In fact, all three versions of that program lifted the insert, reached the first placement criterion and lifted the cap on all six starts (Figure~\ref{fig:assembly}). Its tag 40 tracked the hand. It gave no direct evidence of insert motion.
+
+Two versions of the revision succeeded on the same fourth training start in 791 and 927 actions. Version zero aimed at the fin, version one at the foot of the insert. They also differed by 3\,mm in commanded lowering height. They solved two and three validation starts respectively. On the shared training win, both called the insert estimator seven times after lifting. It returned no estimate on any of those steps. The new phase ran, but those wins cannot be credited to a fresh pose estimate.
+
+On the 128 test layouts, the local and transfer selections placed the first insert at least once on 118 and 124 starts. They lifted the cap on 85 and 119 starts. The transfer choice also lost the first placement more often (35 versus 22). Native wins remained scarce even after both pieces had moved.
+
+The native goal requires releases, two horizontal distances below 20\,mm and a cap height within 20\,mm of its target. It leaves the orientation and insert height unconstrained. After seeing the two wins, before validation, we added an exploratory check. After test closure we replayed every distinct successful assembly from all stages. We then disabled robot contacts and let the parts move freely for one second. Of \AssemblyChecks{} successes, \AssemblyAfter{} still met the goal and \AssemblyContinuous{} passed all 20 checks spaced 50\,ms apart. All 14 test wins of the selected transfer program persisted. Their final fin-to-slot angles were below $3^\circ$, with cap heights 18.9--19.8\,mm above target. A cap resting on the 38\,mm rim would be 19\,mm high relative to this target. Even a persistent pass cannot establish a mechanically sound fit.
+
+\paragraph{A separate engineering reference.}
+After closing the test we ran the earlier 96.8\% peg program unchanged on the 128 new peg layouts. It solved \ReferenceWins{}. The reference benefited from human design and much more optimization. It measures the remaining performance gap on the same scenes. The local branch supplies the budget-matched baseline.
+
+\section{Discussion and limitations}
+
+Across the four tasks the native score often concealed the difference between a measurement that failed, a motion that failed and an execution that stopped early. On the kit test the transfer choice lifted the piece on 112 starts and approached its recess on 111. Only 27 ever met the alignment check, and only six ended successfully. Neither chosen ToolHang policy ever grasped the frame (Figure~\ref{fig:events}).
+
+We restrict the claim to controller discovery with engineering support. The vision functions use task-specific knowledge. The model was told the task geometry, hardware conventions and native goals. Some helper functions are useful hints about what can be measured. We did not test discovery from unstructured pixels, physical robots, novel task families or adaptation of the language model weights.
+
+A single shared set of six training layouts gives a noisy ranking. We screened many policies on 16 validation layouts. A validation winner can overfit that panel. The separate test measures the selected policies but cannot account for another random search. Peer prompts also contain more information and may cost more tokens. An independent replication should add a context-matched control and resample both model calls and layouts.
+
+\section{Conclusion}
+
+DeepSeek generated working assembly and kit programs, a new perception phase and an executed retry without a hand-written control family. It remained far from the peg reference. The branch with peer access solved more test starts, with no direct evidence of a borrowed strategy. A next experiment can keep access to the same archive fixed and ask the model to test one self-chosen peer idea against its own control. Both the attribution and the resulting actions should be audited.
+
+\begin{thebibliography}{14}
+\bibitem[Cherepanov et~al.(2026)]{giga}
+Cherepanov, E., Kachaev, N., Ermakov, A., et~al.
+GigaEvo-Robotics: From failed rollouts to reusable skills for long-horizon tasks in simulation and on real robots.
+\src{2612.02290}{2026}
+
+\bibitem[Khrulkov et~al.(2025)]{gigaevo}
+Khrulkov, V., et~al.
+GigaEvo: An open source optimization framework powered by LLMs and evolution algorithms.
+\src{2511.17592}{2025}
+
+\bibitem[Lange et~al.(2025)]{shinka}
+Lange, R.~T., Imajuku, Y., and Cetin, E.
+ShinkaEvolve: Towards open-ended and sample-efficient program evolution.
+\src{2509.19349}{2025}
+
+\bibitem[Liang et~al.(2023)]{cap}
+Liang, J., Huang, W., Xia, F., et~al.
+Code as policies: Language model programs for embodied control.
+In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
+
+\bibitem[Liu et~al.(2026)]{rapid}
+Liu, Y., Mao, J., Hsu, D., Kaelbling, L.~P., and Lozano-P\'erez, T.
+RAPID: Robot agentic programming from demonstrations.
+\src{2609.30249}{2026}
+
+\bibitem[Lu et~al.(2026)]{aspire}
+Lu, R., Wu, Y., Kou, E., et~al.
+ASPIRE: Agentic /Skills discovery for robotics.
+\src{2607.00272}{2026}
+
+\bibitem[Ma et~al.(2024)]{eureka}
+Ma, Y.~J., et~al.
+Eureka: Human-level reward design via coding large language models.
+In \emph{ICLR}, 2024. \href{https://arxiv.org/abs/2310.12931}{arXiv:2310.12931}.
+
+\bibitem[Mandlekar et~al.(2023)]{mimicgen}
+Mandlekar, A., Nasiriany, S., Wen, B., et~al.
+MimicGen: A data generation system for scalable robot learning using human demonstrations.
+\href{https://proceedings.mlr.press/v229/mandlekar23a.html}{\emph{CoRL}, 2023}.
+
+\bibitem[Novikov et~al.(2025)]{alpha}
+Novikov, A., et~al.
+AlphaEvolve: A coding agent for scientific and algorithmic discovery.
+\src{2506.13131}{2025}
+
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+Mathematical discoveries from program search with large language models.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{\emph{Nature}, 625, 468--475, 2024}.
+
+\bibitem[Shu et~al.(2026)]{scope}
+Shu, J., Wei, B., Li, J., He, Z., and Wang, Y.
+SCOPE: Selective certification of program edits for embodied heuristic learning.
+\src{2610.23128}{2026}
+
+\bibitem[Tao et~al.(2025)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+Demonstrating GPU parallelized robot simulation and rendering for generalizable embodied AI with ManiSkill3.
+In \href{https://www.roboticsproceedings.org/rss21/p021.html}{\emph{Robotics: Science and Systems}, 2025}.
+
+\bibitem[Wang et~al.(2023)]{voyager}
+Wang, G., et~al.
+Voyager: An open-ended embodied agent with large language models.
+\src{2305.16291}{2023}
+
+\bibitem[Zhu et~al.(2020)]{robosuite}
+Zhu, Y., Wong, J., Mandlekar, A., et~al.
+robosuite: A modular simulation framework and benchmark for robot learning.
+\src{2009.12293}{2020}
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\appendix
+\section{All selection pools and paired contrasts}
+
+\begin{table}[h!]
+\centering
+\caption{All 24 pools, each scored on 128 starts. Two and Five use two or five common calls. Primary restricts final choice to $V=0$. C, L and T denote common, local and transfer. The number before the dot is the turn, the next is the version. Identical IDs within a task share executions. An empty pool (dash) receives 128 failures without running a program. Only executed programs have a Wilson interval.}
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lllrrrr@{}}
+\toprule
+Task & Pool & ID & Wins & Faults & Success (\%) & 95\% interval \\
+\midrule
+\ProgramRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Secondary paired comparisons. Gains and losses compare the first named pool with the second over all 512 task layouts. The mean is equally weighted by task. These contrasts share trials and are descriptive. A change to the number of proposals also changes the search budget.}
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Contrast & Gains & Losses & Mean (pp) & 95\% interval (pp) \\
+\midrule
+\ContrastRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Paired estimator.}
+For each of four tasks $k$, let $Y_{kai}$ indicate success of the selected program in pool $a$ on test layout $i$. The reported change in percentage points is
+\[
+  \widehat \Delta(a,b) = \frac{100}{4}
+  \sum_{k=1}^{4} \frac{1}{128}\sum_{i=1}^{128} (Y_{kai}-Y_{kbi}).
+\]
+We reuse the same bootstrap index matrix for all contrasts on a task. Faults, interruptions and unavailable selections count as zero. Neither training nor validation scores enter this estimator.
+
+\clearpage
+\section{Compute, observations and reproduction}
+\label{app:measurement}
+
+\begin{table}[h!]
+\centering
+\caption{Model usage. A request yields zero, one or three versions. We count the shared beginning once.}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Stage & Requests & Admitted replies & Versions & Input tokens & Output tokens \\
+\midrule
+\TokenRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Assignments require an available program. A distinct trial is a program, stage, task and layout. Active time includes model latency and excludes pauses between collection sessions.}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Stage & Assignments & Distinct & Faults & Commands & Active minutes \\
+\midrule
+\BudgetRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Budget.}
+We received \Replies{} replies for \Requests{} calls (\Missing{} missing), with \InTokens{} input and \OutTokens{} output tokens. We used \texttt{deepseek-flash}, temperature 0.6, thinking disabled, at most 6,144 output tokens and no retries. We shortened \Shortened{} prompts. Of \AllMinutes{} active minutes, \ModelMinutes{} went to the model. \PartialTimers{} timers had gaps. The \AllAssignments{} assignments led to \AllRuns{} completed trials and \Interrupted{} interruptions. Parallel episodes totaled \WorkerMinutes{} minutes and \AllCommands{} actions. We used a Core i9-12900KF, GeForce RTX 3060 Ti, Python 3.12.13, ManiSkill 3.0.1, robosuite 1.5.2 and MuJoCo 3.3.7.
+
+\paragraph{Information boundary.}
+The isolated worker sees two calibrated $256\times256$ camera streams, joint positions and velocities. A fresh process receives each program without the host project, credentials or network. A syntax check in a resource-limited process precedes execution. Native object poses, rewards, event labels, random seeds and held-out traces stay outside model context. At reset we check the exact physics state. If up to eight RGB channels differ by one unit, we use the first recorded frame for every version. Depth, joints and calibration must match exactly. We observed \Rounded{} such rounded resets.
+
+\paragraph{Auditing the agent's measurements.}
+Of \Accepted{} accepted families, \WithProbes{} referenced the logger. The diagnostic workers spent \ProbeMinutes{} minutes inside observation callbacks over \ProbeRuns{} trials. For \LostProbes{} trials the requested trace could not be verified. For the six-function camera audit, we took each family's first training start on which success differed, then the first start with a fault-free version if outcomes never differed, and finally the first assigned start. We replayed every available version on that start, totaling \CameraActions{} commands.
+
+We repeated this sample to measure overwritten entries (\SignalMinutes{} aggregate worker minutes). Independent camera call records agreed on \SignalCamera{} overlapping replays. We excluded \SignalExcluded{} cases without verified final writes. We kept up to four entries per action, the first three and the last. Of \SignalWrites{} captured entries, \SignalReplaced{} were overwritten. The cap affected \SignalCapped{} runs. A separate counter never saturated and showed \SignalSuperseded{} overwrites among \SignalTotal{} calls.
+
+\paragraph{Additional computation.}
+The two empty pools contributed \Empty{} zero scores outside the assignment counts. The separate 128-start engineering comparison took \ReferenceMin{} active minutes. Movie selection took the first paired test gain and loss where available, or the first common success and miss if neither existed. The \FilmCases{} test films covered \FilmActions{} commands. We added \RevisionCases{} training clips (\RevisionActions{} commands) comparing revisions with their leaders and \RetryCases{} kit clips (\RetryActions{} commands) covering repeat closures. The passive assembly check took \AssemblyCommands{} replayed actions and \AssemblySteps{} additional physics steps.
+
+We also replayed six ToolHang runs twice (\ClockActions{} commands). A first clock measured only the launcher. In the second pass we read the worker's own Linux user and system ticks after each matching reply. All four exits had return code 137. The last matching actions were 2--21 steps earlier than the original stops. Simulator trajectories always followed the saved commands.
+
+\paragraph{Literal reuse.}
+We dropped blank and comment-only lines and stripped whitespace. We required at least four consecutive lines and 100 characters matching the peer example and absent from earlier programs of this branch. The local control used the other branch's example at that turn. Independent implementations can coincide. Adaptation can escape this test.
+
+\clearpage
+\section{Reproducing commands and measurements}
+\label{app:reproduce}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\linewidth]{measurements.pdf}
+\caption{From a measurement in model code to a number in the next request. We re-executed the fifth peg program ($V=0$) on the first training layout. Numbers on the left are tags chosen by the model. Orange entries were overwritten during the action. Green entries survived, and the ten dots mark those sampled in both sixth requests. On actions 77 and 97 the observer recorded only the first three and final writes. The counts cover captured entries. The model never saw the peg position under tag 1.}
+\label{fig:measure}
+\end{figure}
+
+\paragraph{One lost signal.}
+Line 65 wrote the same cached position 100 times. None survived. The next line wrote the position of the opening. Of 49 surviving readings, the first and last entered the prompt. After the lift the model's wrist estimator ran on six steps and returned no pose. Recovering a lost value and obtaining a fresh measurement are separate problems. The outcome matrix, hand samples and public readings in each actual request can be inspected with the offline reader.
+
+\paragraph{Reproduction.}
+Layout generation uses seed 2026122091 and paired resampling uses 2026122092. We exclude legacy splits and early development seeds. Kit boards are also disjoint. The archive stores the inputs, replies, starts, actions and decisions. From the repository root, \texttt{python3 -I -S discovery/check.py} independently recounts selected policies without importing model code. See \texttt{discovery/REPRODUCTION.md} for full archive checks, export and replay.
+
+\end{document}

@@ -4,12 +4,15 @@
 
 ## Which results answer my question?
 
-The original study compared **whole searches** across tasks. The later studies isolate specific decisions on peg insertion. Compare methods within a row. The studies use different programs, budgets and layouts.
+The original study compared **whole searches** across tasks. Several follow-ups isolated decisions on peg insertion. The latest pilot returns to discovery of complete programs on four tasks. Compare methods within a row. The studies use different programs, budgets and layouts.
 
 The [original protocol](PROTOCOL.md), [preflight review](PREFLIGHT.md) and [recommendations after Step 11](report/IMPROVEMENTS.md) describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.
 
 | Question | Experiment | What happened |
 |---|---|---|
+| Can DeepSeek discover a whole controller? | [60-call pilot](discovery/README.md) · [Journal](discovery/index.html) · [Paper](discovery/discovery.pdf) | **20/512** with access to peer examples and **4/512** with only local evidence. Assembly contributed 14 versus 2, kits 6 versus 2. Both missed every peg and ToolHang start. |
+| Did the model borrow an idea from another task? | [Sources offered and cited](discovery/results/reuse.csv) · [Matched effects](discovery/results/effects.csv) | No response named an offered peer experiment. The observed +3.125 points describe one fork per task. The higher-scoring kit program came from the common history. |
+| Did it test its own alternatives? | [Compare versions](discovery/results/variants.csv) · [Check actions](discovery/index.html?task=kits&arm=local&turn=10&v=1&panel=retry&scene=53&frame=30#replay) | On **521/576** paired training starts, commands or duration changed. Restricting final choice to version zero lowered test wins from 20 to 16 with the archive and 4 to 1 locally. |
 | Does choosing a pickup by peg size and reach help? | [New test](joint/grip/README.md) · [Watch the decision](joint/grip/index.html?mode=double&layout=163&movie=2&step=31#movies) | **1,982/2,048** against 1,951 for the timing controller and 1,639 for the earlier controller. The pickup change gained 40 and lost nine, +1.51 percentage points with a 95% interval of +0.88 to +2.20. |
 | Which part of the new pickup mattered? | [Matched restorations](joint/grip/index.html#fields) · [Underlying trials](joint/grip/results/ablation.csv) | Across 359 switches, restoring the old grip point cost 33 wins on balance. Restoring lift height cost two. Pinch height and lift duration already matched their original values. |
 | Did the earlier work on the grip and push help? | [Timing test](joint/pace/README.md) · [Watch a gain](joint/index.html?case=pace-deploy-gain#replays) | **958/1,024**, compared with **786** for the prior. It gained 179 and lost seven. The +16.8 point improvement includes extra search and perception work. |
