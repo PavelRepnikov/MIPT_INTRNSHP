@@ -256,6 +256,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Checks on what the agent discovered](discovery/OBSERVATIONS.md) · `discovery/OBSERVATIONS.md`
 - [Protocol for the first autonomous controller pilot](discovery/PROTOCOL.md) · `discovery/PROTOCOL.md`
 - [Как DeepSeek учится управлять роботом](discovery/START_RU.md) · `discovery/START_RU.md`
+- [Which readings did the model lose?](discovery/TRACE_CHECK.md) · `discovery/TRACE_CHECK.md`
 
 ## Engineering pilots
 

@@ -406,6 +406,7 @@ python3 scripts/sync_docs.py --check
 <li><a href="#discovery/OBSERVATIONS.md">Checks on what the agent discovered</a> · <code>discovery/OBSERVATIONS.md</code></li>
 <li><a href="#discovery/PROTOCOL.md">Protocol for the first autonomous controller pilot</a> · <code>discovery/PROTOCOL.md</code></li>
 <li><a href="#discovery/START_RU.md">Как DeepSeek учится управлять роботом</a> · <code>discovery/START_RU.md</code></li>
+<li><a href="#discovery/TRACE_CHECK.md">Which readings did the model lose?</a> · <code>discovery/TRACE_CHECK.md</code></li>
 </ul>
 <h2 id="engineering-pilots">Engineering pilots</h2>
 <ul>
@@ -21053,6 +21054,22 @@ uv run --locked --offline python -m evaluator run --tasks PegInsertionSide-v1 \
 <h2 id="как-проверяем-перенос-опыта">Как проверяем перенос опыта</h2>
 <p>Для четырёх сложных задач выделено по пять запросов на общее начало. Дальше у каждой задачи появляются две независимые ветки по пять запросов. Первая видит только свои эксперименты. Вторая дополнительно получает опыт начальных попыток на трёх остальных задачах. Общий предел составляет 60 запросов. Перенос проверяем сравнением завершённых задач на одинаковых новых сценах.</p>
 <p>Один такой запуск покажет, работает ли сам цикл. Чтобы судить об устойчивости эффекта, понадобятся независимые повторы поиска.</p>
+</template>
+<template data-page="discovery/TRACE_CHECK.md" data-title="" data-section="Autonomous controller discovery">
+<h1 id="which-readings-did-the-model-lose">Which readings did the model lose?</h1>
+<p><a href="#discovery/PROTOCOL.md">Original pilot</a> · <a href="#discovery/OBSERVATIONS.md">Earlier camera sample</a> · <a href="#discovery/LAB_RU.md">New experiments</a></p>
+<p>We designed this exploratory measurement <strong>after</strong> the pilot, after reading the model's mistaken diagnoses for peg and assembly, and before remeasuring simultaneous writes. It cannot change a score, supply data to a pilot prompt or justify a claim of improved search.</p>
+<p>The model can call <code>trace</code> repeatedly in one action. Its contract says that the last write wins. A tag missing from the journal could have been overwritten, skipped altogether or lost when the observer failed. In particular, <code>peg-prefix-05</code> writes the peg and the hole on successive lines. <code>assembly-transfer-08</code> requests three pose logs at initialization. The next proposal interprets a tool coordinate as evidence about the insert. We want to see what the logging rule hid.</p>
+<p>Use the same 144 training examples as the camera audit, one matched start per admitted family and every version. Do not select by the result of this new measurement. Follow the saved actions in a new simulation. An isolated copy of the generated program receives only the corresponding public observations. Mark the return line and the direct calls to <code>trace</code> in that copy. Record the six camera helper outcomes separately. On each step keep the first three writes and the final one when there are more than four. Cap the count at 127. Mark any omitted entries. A write through an alias has an unknown line. Zero-pad values to the six fields in the original protocol.</p>
+<p>Discard all measurements on any mismatch in the step count, actions or packet checks. Where the original diagnostic stream was verified, require every final write to reproduce it exactly. Compare camera call steps and non-null results to the independent camera audit where both records are usable. The replay cannot determine whether a number is a valid measurement or a claim based on stale data.</p>
+<p>Report the following over episodes with a verified original diagnostic stream, at least one executed action and a matching new replay.</p>
+<ul>
+<li>Episodes with more than one write at a step.</li>
+<li>Episodes with a tag that was written but <strong>never</strong> retained by the original last-write rule during that episode.</li>
+<li>Counts of captured writes, earlier writes replaced by another on the same step, and distinct pairs of episode and recovered tag.</li>
+<li>Separate counts of empty, unverified, clipped and usable examples by task.</li>
+</ul>
+<p>These frequencies are descriptive. The sample favors cases with divergent outcomes. A cap can make the loss counts lower bounds. No new DeepSeek requests are involved. A future paired comparison can ask whether showing this additional evidence changes the next programs and their success on new layouts.</p>
 </template>
 <template data-page="cross/PILOT.md" data-title="" data-section="Engineering pilots">
 <h1 id="can-one-controller-reach-all-three-tasks">Can one controller reach all three tasks?</h1>
