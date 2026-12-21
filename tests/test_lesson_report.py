@@ -1,10 +1,13 @@
 """The offline readout is allowed to see held-out data only once all choices are sealed."""
 
+import subprocess
+import sys
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
-from lessons import analysis, contrast, journal, probe, publish, selection, tables
+from lessons import analysis, check, contrast, journal, probe, publish, selection, tables
 from search import logs
 from tests import test_lesson_evidence
 
@@ -108,9 +111,15 @@ def test_rejections_do_not_disappear_from_the_export(empty, tmp_path):
     logs.write(journal.RECEIPTS / "choices.json", choices)
     readings = {**probe.context(empty), "results": []}
     document = publish.outputs(empty, readings)
-    dest = tmp_path / "out"
+    dest = tmp_path / "results"
     publish.write(document, dest)
     publish.verify(document, dest)
+    logs.write(tmp_path / "probe.json", readings)
+    counts = check.verify(tmp_path)
+    assert counts["arms"]["report"] == {"wins": 0, "faults": 768, "n": 768}
+    script = tmp_path / "check.py"
+    script.write_bytes(Path(check.__file__).read_bytes())
+    subprocess.run([sys.executable, "-I", "-S", str(script)], check=True)
     summary = logs.read(dest / "summary.json")
     assert summary["usage"]["reserved"] == 60 and not summary["usage"]["replies"]
     assert summary["accounting"]["test"]["assignments"] == 1536
@@ -122,3 +131,36 @@ def test_rejections_do_not_disappear_from_the_export(empty, tmp_path):
     (dest / "trials.csv").write_text("missing")
     with pytest.raises(ValueError):
         publish.verify(document, dest)
+
+
+def test_independent_selection_and_mean_of_paired_searches():
+    rows = {}
+    validation = {}
+    for arm in check.ARMS:
+        for i, name in enumerate(check.lineage("peg", arm), 1):
+            row = sample(name, name.split("-")[1], i, 1)
+            code = f"# model response {name}\n"
+            row["versions"][0]["policy"] = check.policy(code, 0)
+            row.update(
+                text=code,
+                problem="",
+                task="peg",
+                shown=[],
+                leader=None if i <= 2 else check.lineage("peg", arm)[i - 2] + ".0",
+            )
+            rows[name] = row
+            validation[name + ".0"] = outcomes(16, 1)
+    validation["peg-report-06.0"] = outcomes(16, 5)
+    validation["peg-lesson-06.0"] = outcomes(16, 1, 1)
+    _, choices = check.recount("peg", rows, validation)
+    assert choices == {"report": "peg-report-06.0", "lesson": "peg-lesson-05.0"}
+    rows["peg-lesson-06"]["shown"] = ["peg-report-05"]
+    with pytest.raises(ValueError):
+        check.recount("peg", rows, validation)
+    rows["peg-lesson-06"]["shown"] = []
+    rows["peg-lesson-05"]["text"] += "# a change"
+    with pytest.raises(ValueError):
+        check.recount("peg", rows, validation)
+    counts = check.statistics([1.0, 0.0, -1.0])
+    assert counts["mean_pp"] == 0 and counts["sd_pp"] == 1
+    assert counts["positive"] == counts["tied"] == counts["negative"] == 1
