@@ -1,0 +1,318 @@
+{
+  "validation": "1bbc5d86b12d44b72a385cde2d56043bf15caaf7dba82495dd8859b52c1ea532",
+  "choices": [
+    {
+      "repeat": 1,
+      "task": "peg",
+      "arm": "report",
+      "eligible": 15,
+      "remaining": {
+        "validation_wins": 15,
+        "validation_faults": 12,
+        "training_wins": 12,
+        "training_faults": 12,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-report-06.0",
+      "policy": "candidate:1b0afb87be5927a6e1a6c499c8cf49019585a449c968636b365f9df51ed07a54",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "arm": "lesson",
+      "eligible": 18,
+      "remaining": {
+        "validation_wins": 18,
+        "validation_faults": 15,
+        "training_wins": 15,
+        "training_faults": 15,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-lesson-06.0",
+      "policy": "candidate:89869aa995d856f8898b1882d9830b5c7d6229f51fd055ddd1ad597b79b7a559",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "arm": "report",
+      "eligible": 15,
+      "remaining": {
+        "validation_wins": 1,
+        "validation_faults": 1,
+        "training_wins": 1,
+        "training_faults": 1,
+        "turn": 1,
+        "v": 1
+      },
+      "version": "assembly-report-05.1",
+      "policy": "candidate:b4539e2385d0f3c57305a94862eed08d08581294b7476d01b49a2ceb38d93ca8",
+      "train": {
+        "success": 1,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 2,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "arm": "lesson",
+      "eligible": 15,
+      "remaining": {
+        "validation_wins": 15,
+        "validation_faults": 15,
+        "training_wins": 15,
+        "training_faults": 15,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-lesson-06.0",
+      "policy": "candidate:f9356a2819fab1fc483ecb3bd335b0b6cbd4e215812580a57982dc4ccde0a812",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "arm": "report",
+      "eligible": 18,
+      "remaining": {
+        "validation_wins": 18,
+        "validation_faults": 3,
+        "training_wins": 3,
+        "training_faults": 3,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-prefix-01.0",
+      "policy": "candidate:d1bb5c7b3b18066e79a528d097e8018e0af5055e2b908b3b277fa99cb071e8d5",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "arm": "lesson",
+      "eligible": 18,
+      "remaining": {
+        "validation_wins": 18,
+        "validation_faults": 3,
+        "training_wins": 3,
+        "training_faults": 3,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-prefix-01.0",
+      "policy": "candidate:d1bb5c7b3b18066e79a528d097e8018e0af5055e2b908b3b277fa99cb071e8d5",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "arm": "report",
+      "eligible": 3,
+      "remaining": {
+        "validation_wins": 3,
+        "validation_faults": 3,
+        "training_wins": 3,
+        "training_faults": 3,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-prefix-01.0",
+      "policy": "candidate:b26c45d34a0d392b0973b9771bd0e480c250cb738f9a7b1d18e53a97cdafc205",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "arm": "lesson",
+      "eligible": 3,
+      "remaining": {
+        "validation_wins": 3,
+        "validation_faults": 3,
+        "training_wins": 3,
+        "training_faults": 3,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-prefix-01.0",
+      "policy": "candidate:b26c45d34a0d392b0973b9771bd0e480c250cb738f9a7b1d18e53a97cdafc205",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "arm": "report",
+      "eligible": 18,
+      "remaining": {
+        "validation_wins": 18,
+        "validation_faults": 15,
+        "training_wins": 15,
+        "training_faults": 15,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-report-06.0",
+      "policy": "candidate:247c4377ce7e201fd0b73b09c0ca0b289a32ad79db6a5183ef23ab2d158e8fc8",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "arm": "lesson",
+      "eligible": 18,
+      "remaining": {
+        "validation_wins": 18,
+        "validation_faults": 18,
+        "training_wins": 18,
+        "training_faults": 18,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-lesson-06.0",
+      "policy": "candidate:d17e857d48d708a41d774077f11053dc8c97c1a9c822d91ce7b1cb775f083c12",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "arm": "report",
+      "eligible": 12,
+      "remaining": {
+        "validation_wins": 12,
+        "validation_faults": 6,
+        "training_wins": 6,
+        "training_faults": 6,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-report-06.0",
+      "policy": "candidate:1dc8dcf9b75c9bc48894edace5729979ca89d341751b3f9fb91ef79a8cc75ef1",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "arm": "lesson",
+      "eligible": 12,
+      "remaining": {
+        "validation_wins": 12,
+        "validation_faults": 1,
+        "training_wins": 1,
+        "training_faults": 1,
+        "turn": 1,
+        "v": 1
+      },
+      "version": "assembly-lesson-05.2",
+      "policy": "candidate:2ca3322b59fc201bbf8155808138cfe8cf1c6497f62ce6a6e40966ec05cb9fb0",
+      "train": {
+        "success": 0,
+        "fault": 5,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 6,
+        "n": 16
+      }
+    }
+  ],
+  "checksum": "15736da456d2e6f113b807faa205941333902b79c6fb78c8837c8186841eeb46"
+}
