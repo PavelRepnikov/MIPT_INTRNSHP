@@ -290,7 +290,7 @@ def describe(config):
     }
 
 
-def proposal(slot, rows, book, manifest, live):
+def proposal(slot, rows, book, manifest, live, *, request=None):
     study_reuse = slot.experiment.mode in ("contrast", "compare-reuse") and slot.arm != "prefix"
     if (
         slot.library_study
@@ -299,7 +299,9 @@ def proposal(slot, rows, book, manifest, live):
     ):
         study_reuse = True
     visible = fields.context(slot, rows) if slot.show_fields else rows
-    if slot.library_study:
+    if request is not None:
+        req = request(slot, visible)
+    elif slot.library_study:
         req = library.request(slot, visible)
     elif study_reuse:
         req = contrast.request(slot, visible)
@@ -398,14 +400,21 @@ def paused(root, manifest):
     return (root / "PAUSE").exists() or ("repeat" in manifest and (root.parent / "PAUSE").exists())
 
 
-def conduct(root, spec, manifest, workers, *, through="test"):
+def conduct(root, spec, manifest, workers, *, through="test", order=None, propose=proposal):
     """Reconstruct every prompt and decision before spending another request."""
     check(through in ("fork", "validation", "test"), "known endpoint")
     rows = {}
     bank = donors.load() if spec.archive == donors.LABEL else {}
     if bank:
         check(donors.describe(bank) == manifest["archive"], "same training examples")
-    order = list(schedule(spec, bank))
+    if order is None:
+        order = list(schedule(spec, bank))
+    else:
+        check(
+            sorted((part, slot.name) for part, slot in order)
+            == sorted((part, slot.name) for part, slot in schedule(spec, bank)),
+            "same development slots in the requested order",
+        )
     selections = {}
     excluded = {k: set() for k in spec.tasks}
     previous = logs.digest(manifest)
@@ -441,7 +450,7 @@ def conduct(root, spec, manifest, workers, *, through="test"):
                                     n: bank[n] for names in slot.peers().values() for n in names
                                 }
                                 context = {**rows, **offered}
-                            row = proposal(slot, context, book, manifest, bool(active))
+                            row = propose(slot, context, book, manifest, bool(active))
                             fresh[slot.name] = rows[slot.name] = row
                     data = {"rows": fresh}
                 else:

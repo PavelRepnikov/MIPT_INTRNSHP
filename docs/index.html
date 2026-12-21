@@ -41,7 +41,7 @@
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
 <p><strong><a href="discovery/index.html">Open the new discovery pilot</a></strong> · <a href="#START_HERE.md">Три примера</a> · <a href="#discovery/START_RU.md">Объяснение на русском</a> · <a href="discovery/discovery.pdf">Research paper</a> · <a href="#discovery/REPRODUCTION.md">Verify the pilot</a></p>
-<p><a href="#references/DISCOVERY_RU.md">Что взять из новых статей и как проверить перенос опыта между задачами</a></p>
+<p><a href="#lessons/README.md">Перенос гипотез между задачами</a> · <a href="#references/DISCOVERY_RU.md">Что взять из новых статей</a></p>
 <p>DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved <strong>20 of 512 new starts</strong>. With only local experience they solved <strong>4</strong>. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.</p>
 <p>Follow the <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=0&amp;i=3&amp;panel=train&amp;scene=3&amp;frame=791#replay">first assembly</a>, inspect <a href="discovery/index.html?task=kits&amp;arm=local&amp;turn=10&amp;v=1&amp;panel=retry&amp;scene=53&amp;frame=30#replay">a recovery attempt</a> or trace the <a href="#CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm">full loop in code</a>. For a short example from the original warm-ups, <a href="stackcube.html">step through two StackCube attempts</a>.</p>
 <p>The <a href="#joint/grip/README.md">engineering reference for peg insertion</a> completed <strong>1,982 of 2,048</strong> fresh layouts. The previous timing winner solved 1,951 on the same starts. The new rule changes pickup only for large pegs or long reaches. <a href="#CODE_TOUR.md#8-choose-where-to-grip">Walk through a gain</a>, <a href="joint/grip/index.html?mode=double&amp;layout=188#caseDetail">inspect a loss</a>, <a href="joint/grip/index.html#fields">check the four pickup settings</a> or <a href="#joint/grip/REPRODUCTION.md#run-the-validation-choice-on-example-layouts">run the selected controller</a>.</p>
@@ -165,7 +165,7 @@ python3 scripts/sync_docs.py --check
 <h1 id="documentation-catalog">Documentation catalog</h1>
 <p><a href="#README.md">Start here</a> · <a href="index.html">Search all guides offline</a></p>
 <p>The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the <a href="#references/README.md">bibliography</a>.</p>
-<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#autonomous-controller-discovery">Autonomous controller discovery</a> · <a href="#CATALOG.md#engineering-pilots">Engineering pilots</a> · <a href="#CATALOG.md#literature">Literature</a></p>
+<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#autonomous-controller-discovery">Autonomous controller discovery</a> · <a href="#CATALOG.md#engineering-pilots">Engineering pilots</a> · <a href="#CATALOG.md#literature">Literature</a> · <a href="#CATALOG.md#lessons">Lessons</a></p>
 <h2 id="project-guide">Project guide</h2>
 <ul>
 <li><a href="#README.md">Documentation home</a> · <code>README.md</code></li>
@@ -437,6 +437,11 @@ python3 scripts/sync_docs.py --check
 <li><a href="#references/README.md">Assignment bibliography</a> · <code>references/README.md</code></li>
 <li><a href="#references/DISCOVERY_RU.md">Как передать другой задаче опыт, который можно проверить</a> · <code>references/DISCOVERY_RU.md</code></li>
 <li><a href="#references/REVIEW.md">Which part of a robot program should evolution repair?</a> · <code>references/REVIEW.md</code></li>
+</ul>
+<h2 id="lessons">Lessons</h2>
+<ul>
+<li><a href="#lessons/README.md">Как проверить перенос опыта Kits на штифт и сборку</a> · <code>lessons/README.md</code></li>
+<li><a href="#lessons/PROTOCOL.md">Пилот по переносу проверяемых гипотез между задачами</a> · <code>lessons/PROTOCOL.md</code></li>
 </ul>
 </template>
 <template data-page="CODE_TOUR.md" data-title="" data-section="Project guide">
@@ -22451,6 +22456,134 @@ for k in design.TASKS:
 </tbody>
 </table>
 <p><strong>Decision before a full run.</strong> Measure how often a policy reaches stable transport, how often the check can distinguish grasps, and whether mistaken upstream edits lose solved scenes. If the check never changes an edit, the two restricted conditions are effectively identical. Revisit the benchmark or sensing design on development scenes before spending the main budget.</p>
+</template>
+<template data-page="lessons/README.md" data-title="" data-section="Lessons">
+<h1 id="как-проверить-перенос-опыта-kits-на-штифт-и-сборку">Как проверить перенос опыта Kits на штифт и сборку</h1>
+<p><a href="#lessons/PROTOCOL.md">Протокол до запуска</a> · <a href="#references/DISCOVERY_RU.md">Что предложили в статьях</a> · <a href="#discovery/START_RU.md">Первый пилот</a></p>
+<p>Мы сравниваем два способа описать одни и те же опыты. В <code>report</code> DeepSeek видит наблюдения и их сводку. В <code>lesson</code> она видит те же наблюдения и предложенную моделью гипотезу, прогноз, ограничение и способ проверки. Длины блоков уравнены по токенам. Сама модель пишет весь алгоритм, ставит парный опыт или отказывается от предложенной идеи. Инфраструктура измеряет, как изменились команды и полные исходы.</p>
+<h2 id="проверка-без-запросов-к-deepseek">Проверка без запросов к DeepSeek</h2>
+<p>Из корня репозитория после <a href="#PROJECT.md#install">установки проекта</a> можно напечатать план и проверить регистрацию. Эти команды не читают ключ модели.</p>
+<pre><code class="language-sh">.venv/bin/python -m lessons plan
+.venv/bin/python -m lessons verify
+</code></pre>
+<p>Для восстановления текстов запросов нужен локальный <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json">словарь модели</a>. Проверка перед использованием требует точного совпадения SHA-256. Зависимость <code>tokenizers</code> подключается отдельно, чтобы сохранить исходное окружение оценщика.</p>
+<pre><code class="language-sh">dir=runs/lessons-tools/DeepSeek-V4.1-Flash
+mkdir -p &quot;$dir&quot;
+curl --fail --location --output &quot;$dir/tokenizer.json&quot; \
+  https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json
+uv run --locked --with tokenizers==0.23.3 python -m pytest -q tests/test_lessons.py
+</code></pre>
+<p>Если на компьютере есть полный журнал в <code>runs/deepseek-lessons-01</code>, можно пересобрать решения из записанных ответов и эпизодов. Ключ, GPU и запуск программ модели для этого не требуются. Ключ <code>--through</code> ограничивает проверку одним из этапов <code>memory</code>, <code>fork</code>, <code>validation</code> или <code>test</code>. По умолчанию проверяется вся серия.</p>
+<pre><code class="language-sh">uv run --locked --offline --with tokenizers==0.23.3 python -m lessons audit
+</code></pre>
+<h2 id="где-что-находится">Где что находится</h2>
+<table>
+<thead>
+<tr>
+<th>Компонент</th>
+<th>Что проверяет</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../lessons/source.py">Источник</a></td>
+<td>Восстанавливает учебную историю Kits и пары вариантов.</td>
+</tr>
+<tr>
+<td><a href="../lessons/memory.py">Составление гипотез</a></td>
+<td>Проверяет ссылки двух составителей на факты, строит сводку из целых предложений такой же длины.</td>
+</tr>
+<tr>
+<td><a href="../lessons/generate.py">Запрос</a></td>
+<td>Открывает только собственную историю целевой задачи и один из двух вариантов описания источника.</td>
+</tr>
+<tr>
+<td><a href="../lessons/contrast.py">Измерение</a></td>
+<td>Проверяет направление прогноза по командам и измерениям из учебных эпизодов.</td>
+</tr>
+<tr>
+<td><a href="../lessons/plan.py">План</a> и <a href="../lessons/study.py">запуск</a></td>
+<td>Ограничивают общий расход, изолируют три повтора и сверяют порядок этапов.</td>
+</tr>
+</tbody>
+</table>
+<p>Единственный режим с оплатой — <code>python -m lessons run --live-deepseek 60</code> в подготовленном окружении. Для него нужны ключ из локального <code>.env</code>, исходная конфигурация симулятора и регистрация этой серии. При возобновлении в том же каталоге ранее зарезервированный запрос не повторяется. Наличие нового чистого каталога на другом компьютере не означает, что расходы уже учтены.</p>
+</template>
+<template data-page="lessons/PROTOCOL.md" data-title="" data-section="Lessons">
+<h1 id="пилот-по-переносу-проверяемых-гипотез-между-задачами">Пилот по переносу проверяемых гипотез между задачами</h1>
+<p><strong>План до первого нового запроса</strong> · <a href="#references/DISCOVERY_RU.md">Обоснование и статьи</a> · <a href="#discovery/PROTOCOL.md">Исходный пилот</a> · <a href="test_task_evolve%20%283%29.pdf">Задание</a></p>
+<h2 id="вопрос-и-граница-вывода">Вопрос и граница вывода</h2>
+<p>Поможет ли DeepSeek чаще решать другую задачу, если к одним и тем же записям прошлых экспериментов приложить проверяемое предположение вместо описательной сводки такой же длины? Ожидаем положительную среднюю разницу в процентных пунктах. Успех означает выполнение <strong>всей задачи</strong> по правилам среды.</p>
+<p>Обе ветки видят чужой опыт. Это сравнение двух форм его представления. Влияние самого доступа к чужой задаче потребовало бы дополнительного контроля только с собственной историей. Одна исходная задача и две целевые ограничивают область выводов. Три повтора помогут оценить работоспособность механизма и вариабельность. Задачи и данные первого пилота исследователю уже знакомы.</p>
+<h2 id="закрытый-источник">Закрытый источник</h2>
+<ol>
+<li>Взять только учебные программы Kits из пяти общих и пяти локальных ходов исследования <code>deepseek-discovery-01</code>. Восстановить их запросы по доступной тогда истории, сверить ответы и контрольные суммы двух этапов. Все десять программ писались без доступа к другим задачам. Исключить материалы отбора и теста, скрытые координаты, привилегированные события, разборы людей и инженерные контроллеры.</li>
+<li>Сравнить V=0 с каждым из V=1 и V=2. Нужен учебный старт, на котором одна версия решила задачу, а другая дошла до неудачного конца без ошибки. На этом старте команды должны различаться более чем на 0,00001 хотя бы по одной координате, пока обе версии действуют. Нужен и второй старт с таким изменением команд, где победившая версия потерпела неудачу без ошибки.</li>
+<li>Ориентировать пару по наибольшему числу односторонних побед среди таких корректных испытаний. Равенство решает меньший индекс версии. Если есть смена победителя, выбрать её как ограничение. Иначе взять общий промах. Внутри категории выбрать первый подходящий старт. Для каждой программы оставить одну пару, предпочитая смену победителя, затем больше несовпадающих исходов, затем больше стартов с разными командами без ошибок и, наконец, меньший индекс альтернативы.</li>
+<li>Получаются три пары. У <code>kits-prefix-03</code> вариант 0 побеждает 2 на сцене 2, а на сцене 3 проигрывает ему. У <code>kits-prefix-05</code> и <code>kits-local-10</code> вариант 1 побеждает 0 на сценах 2 и 3 соответственно. На сцене 0 обе версии каждой из этих пар терпят неудачу. Индексы с нуля. Общий промах показывает ограничение применимости. Он не означает, что правка навредила.</li>
+</ol>
+<h2 id="как-строится-запись">Как строится запись</h2>
+<p>До начала целевых поисков провести три независимые обработки одного источника. В каждом повторе первый запрос предлагает условные гипотезы, второй получает исходные данные и проверяемые предложения в новом контексте. Рецензент может исправить, отбросить или заново сформулировать мысль. Обе роли выполняет один и тот же тип модели. Задачи назначения не раскрываются. Другие повторы, результаты поиска на целевых задачах и будущие оценки недоступны.</p>
+<p>На вход идут описание Kits и сенсоров, три исходные программы, номера сравниваемых версий, исходы на шести стартах, первые различия команд, замеры руки и выборка сигналов для двух выделенных сцен. У каждого утверждения должны быть точные ссылки на программу, обе версии, подтверждающую сцену и вид ограничения с его сценой. Система проверяет ссылки и структуру ответа. Смысл написанного рецензентом остаётся гипотезой.</p>
+<ul>
+<li>Обе ветки получают одинаковые исходы, номера версий, описания вариантов и сигналов, разницу команд и те же образцы измерений. Полный код источника остаётся у двух составителей.</li>
+<li>В <code>report</code> система пересказывает измеренные факты полными предложениями. В <code>lesson</code> рецензент указывает условие применимости, возможное изменение, прогноз, сомнение и способ проверки.</li>
+<li>Подбирать число описательных предложений по точному числу токенов второй записи. Проверить длины каждой пары записей, всего блока и полного запроса при замене блока с неизменной локальной историей. Для счёта использовать <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json">токенизатор DeepSeek</a>. Оценка служебных токенов для двух сообщений равна пяти, по всем 60 предыдущим вызовам. Расходы считать по ответам API. При отказе, плохих ссылках или невозможности подобрать длину обе ветки получают только общие факты этой записи. Публиковать частоту таких случаев.</li>
+</ul>
+<h2 id="генерация-и-измерения">Генерация и измерения</h2>
+<p>В каждой задаче внутри повтора начать с пустой истории. Первые две программы независимы, третья видит собственные итоги. Дальше три хода в каждой из двух веток. После разделения каждая ветка видит общую часть, только свои продолжения и фиксированную на этот повтор запись Kits. Порядок вызовов в паре перемешан заранее по ключу 2026122120. Каждая ветка идёт первой в 9 из 18 пар. При переносе использовать один источник или явно отказаться. Отказ не исключает поиск из сравнения.</p>
+<p>Модель пишет весь Python-контроллер с функцией <code>act(obs)</code>, сама выбирает измерения, параметры и способы изменения программы. Доступны публичные RGB-D, калибровка, кинематика и общие для обеих веток оценки геометрии. Эти оценки содержат предметные знания разработчиков. Алгоритмы из инженерного ориентира 96,8% исключены. Исполнение проходит только в изоляции исходного оценщика. Тексты модели считаются недоверенными данными. Физические события и истинные положения объектов остаются у оценщика.</p>
+<p>Использовать правила исходного пилота и режим <a href="#discovery/EXECUTION_RU.md">диагностики отдельных оценок зрения</a> для всех программ. На одну принятую программу запускается одна версия, либо три, если программа читает V. Каждый вариант получает одинаковые шесть стартов. Одна общая сцена на программу дополнительно воспроизводится для диагностики каждой версии. Выбор сцены фиксирован правилом <code>discovery.readings.choose</code>. Отчёт о наблюдениях допускается только при совпадении записанных команд с диагностической копией. Сводка итогов всех стартов доступна независимо от этой проверки. При превышении объёма использовать сокращённую локальную историю, затем при необходимости убрать расширенный отчёт. Ни одно сокращение не меняет блок опыта Kits.</p>
+<h2 id="бюджет-и-отбор">Бюджет и отбор</h2>
+<table>
+<thead>
+<tr>
+<th>Расход</th>
+<th align="right">Максимум</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Запросы к <code>deepseek-flash</code></td>
+<td align="right">3 × (2 составителя + 2 задачи × (3 общих + 3 + 3)) = 60</td>
+</tr>
+<tr>
+<td>Вход на запрос</td>
+<td align="right">24 000 токенов по локальной оценке и 112 КиБ тела</td>
+</tr>
+<tr>
+<td>Выход на запрос</td>
+<td align="right">3 072 токена для составителя, 6 144 для программы</td>
+</tr>
+<tr>
+<td>Учебные испытания</td>
+<td align="right">54 × 3 × 6 = 972</td>
+</tr>
+<tr>
+<td>Дополнительные повторы учебных команд для измерений</td>
+<td align="right">162</td>
+</tr>
+<tr>
+<td>Отбор</td>
+<td align="right">54 × 3 × 16 = 2 592</td>
+</tr>
+<tr>
+<td>Тест</td>
+<td align="right">3 × 2 × 2 × 128 = 1 536</td>
+</tr>
+</tbody>
+</table>
+<p>Запрос резервируется на диске перед отправкой. Потеря ответа, ошибка синтаксиса, отказ и повтор старой программы расходуют слот. Повторно запросы не отправляются. Тексты и наблюдения изолированы по повторам, происхождение фиксируется. Температура 0,6, режим рассуждения выключен. На шаг симуляции нет запросов. Программные расходы и число токенов собственной истории могут различаться.</p>
+<p>Задачи — PegInsertionSide (100 действий) и Three Piece Assembly D2 (1 000). Панели по ключу 2026122119 одни и те же во всех трёх повторах. Исключить первые 128 начальных чисел, зафиксированные разделения исходной работы и панели первого пилота. Проверять физическое состояние и одинаковые публичные кадры на старте по правилам исходной лаборатории. Для побайтно одинаковой программы на одном старте в пределах этапа один эпизод может обслужить несколько назначений. Отдельно считать назначения и реально запущенные эпизоды.</p>
+<p>Сохранить прежнее правило обучения. При равном числе побед сначала предпочитать меньше ошибок, затем более свежую программу, затем меньший индекс варианта. Закончить все поиски до любого отбора. На 16 отдельных сценах оценить все допущенные варианты. Для каждой ветки выбрать среди общей части и собственных продолжений по числу успехов, затем меньшему числу ошибок на отборе, затем по учебному правилу. Общую программу можно выбрать в обеих ветках. При отсутствии программы засчитать все её тестовые назначения как неудачи. До открытия теста зафиксировать все 12 выборов. Оценочные сцены не возвращаются в поиск.</p>
+<h2 id="первичный-результат-и-диагностика">Первичный результат и диагностика</h2>
+<ul>
+<li>Для каждой задачи и повтора сравнить полные успехи на одних и тех же 128 новых стартах. Разница в процентных пунктах равна 100 × (победы только <code>lesson</code> − победы только <code>report</code>) / 128. Первичная оценка — среднее с одинаковым весом двух задач и трёх пар поисков. Показать сами пары, их средние по задачам внутри повтора и стандартное отклонение трёх средних. Не объединять повторные оценки на одних сценах в выборку независимых запусков. Выводы описательные. Не выбирать удачный повтор.</li>
+<li>Для каждой из 36 генераций после разделения учитывать получение записи, точную ссылку <code>TRANSFER</code>, отказ или некорректный ответ. Если есть ссылка и два варианта, сопоставить V=1 с V=0 на одних и тех же учебных и отборочных стартах. Выдать раздельно изменения команд с порогом 0,00001, разницу только в длине, приобретённые и потерянные победы. V=2 — свободный вариант модели. После получения записей модель пишет все варианты, включая V=0. Этот контраст относится к фактическому набору правок целевой программы.</li>
+<li>Прогноз <code>PREDICT</code> задаёт направление среднего парного изменения успеха, ошибки, числа шагов или первой величины после указанной моделью метки. Для метки сначала усреднить значения по шагам эпизода с этой меткой, учитывая последнее показание за шаг и только точно воспроизведённые измерения. Для числа шагов и меток исключить ошибки. Если одной стороны пары нет, считать наблюдение пропущенным. Нет пар — прогноз неизвестен. Модуль среднего изменения до 0,000001 включительно — без сдвига. Показывать долю пропусков. Совпадение с прогнозом по сигналу не приносит баллов.</li>
+<li>После фиксации поиска проверить, достигала ли V=1 явного условия <code>V == 1</code> в исполнившемся коде. Для каждой заявленной пары взять первый учебный старт с изменившейся командой, иначе первый с командами у обоих. Воспроизвести его в изолированной копии с регистрацией обращений к V. Считать наблюдение допустимым при совпадении всей записи команд. Для нераспознанного условия или потери воспроизводимости оставить вывод открытым. До 36 повторов без влияния на отбор и запросы. Количество точек чтения V описывает код и не доказывает единственность смыслового изменения.</li>
+<li>Показать лучший результат среди уже полученных программ по ходу поиска в зависимости от числа запросов и шагов. Валидационные кривые строятся только ретроспективно. Все дополнительные повторы для проверки и иллюстраций учитывать отдельно от поиска. При преимуществе на одной задаче ограничить вывод этой задачей. При нуле полных успехов на обеих говорить только о наблюдаемом поведении.</li>
+</ul>
 </template>
 </body>
 </html>

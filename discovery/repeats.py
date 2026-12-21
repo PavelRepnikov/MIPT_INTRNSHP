@@ -121,11 +121,12 @@ def record(path, value, live):
     d.check(logs.read(path) == value, "same repeated study record " + path.name)
 
 
-def execute(root, spec, manifest, workers, conduct):
+def execute(root, spec, manifest, workers, conduct, *, through="test"):
     """Require every generation history before validating and every choice before testing."""
     group = {}
     count = manifest["repeats"]
     phases = {"fork": ("prefix", "fork"), "validation": ("validation",), "test": ("test",)}
+    d.check(through in phases, "known repeat endpoint")
     for earlier, later in (("fork", "validation"), ("validation", "test")):
         if not (root / f"{earlier}.json").exists():
             d.check(
@@ -170,6 +171,8 @@ def execute(root, spec, manifest, workers, conduct):
         }
         record(path, receipt, active)
         previous = logs.digest(receipt)
+        if phase == through != "test":
+            return receipt
     report = {**combine(spec, manifest, results), "final": previous}
     record(root / "summary.json", report, workers)
     return report

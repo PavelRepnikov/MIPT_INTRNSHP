@@ -4,7 +4,7 @@
 
 **[Open the new discovery pilot](discovery/index.html)** · [Три примера](START_HERE.md) · [Объяснение на русском](discovery/START_RU.md) · [Research paper](discovery/discovery.pdf) · [Verify the pilot](discovery/REPRODUCTION.md)
 
-[Что взять из новых статей и как проверить перенос опыта между задачами](references/DISCOVERY_RU.md)
+[Перенос гипотез между задачами](lessons/README.md) · [Что взять из новых статей](references/DISCOVERY_RU.md)
 
 DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved **20 of 512 new starts**. With only local experience they solved **4**. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.
 
