@@ -14,7 +14,8 @@ def milestones():
         "fork": (
             (plan.HERE / "REPLAY_RU.md",),
             (plan.HERE / "TIES_RU.md",),
-            (journal.RECEIPTS / "fork.json", journal.RECEIPTS / "alternatives.json"),
+            (plan.HERE / "RUNTIME_RU.md",),
+            tuple(journal.RECEIPTS / f"{n}.json" for n in ("fork", "alternatives", "runtime")),
         ),
         "validation": (
             (journal.RECEIPTS / "validation.json", journal.RECEIPTS / "choices.json"),
