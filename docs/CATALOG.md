@@ -283,3 +283,4 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Как проверить перенос опыта Kits на штифт и сборку](lessons/README.md) · `lessons/README.md`
 - [Пилот по переносу проверяемых гипотез между задачами](lessons/PROTOCOL.md) · `lessons/PROTOCOL.md`
 - [Как проверяются повторы в симуляторе](lessons/REPLAY_RU.md) · `lessons/REPLAY_RU.md`
+- [Какая альтернатива остаётся при нулевом счёте](lessons/TIES_RU.md) · `lessons/TIES_RU.md`
