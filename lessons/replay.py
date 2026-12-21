@@ -250,7 +250,7 @@ def policy_report(root, jobs, identity, blob):
         **identity,
         "timing": raw["timing"],
         "all": closed_loop.summary(rows),
-        "test": closed_loop.summary([r for r in rows if r["primary"]]),
+        "primary": closed_loop.summary([r for r in rows if r["primary"]]),
         "wins": closed_loop.summary([r for r in rows if r["outcome"] == "success"]),
         "paired": closed_loop.summary([r for r in rows if r["paired"]]),
         "compressed_sha256": hashlib.sha256(blob).hexdigest(),

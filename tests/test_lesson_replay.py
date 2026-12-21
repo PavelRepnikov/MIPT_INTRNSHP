@@ -63,3 +63,11 @@ def test_closed_loop_blob_is_bounded_and_round_trips():
         replay.timer_ok({"running": True, "active_s": 1})
     with pytest.raises(ValueError):
         replay.compress({"path": "/home/secret"})
+
+
+def test_program_report_keeps_test_receipt_separate_from_test_counts(tmp_path):
+    digest = "f" * 64
+    raw = {"cases": {}, "timing": {"running": False, "active_s": 1.0}}
+    report, table = replay.policy_report(tmp_path, [], {"test": digest}, replay.compress(raw))
+    assert report["test"] == digest
+    assert report["primary"]["records"] == 0 and table == b""
