@@ -57,14 +57,16 @@
 <h2>Что сделал робот</h2>
 <div class="controls"><label class="fill">Сравнение<select id="clipPicker"></select></label></div>
 <p class="hint" id="clipIntro"></p>
-<div id="filmPair" class="two"></div>
 <div id="commandMark" class="between"></div>
+<div class="playStage">
+<div id="filmPair" class="two"></div>
 <div class="player">
 <button id="play" class="primary" type="button">Пуск</button>
 <button id="prev" title="На один кадр назад" aria-label="На один кадр назад">−1</button>
 <button id="next" title="На один кадр вперёд" aria-label="На один кадр вперёд">+1</button>
 <label class="fill">Кадр <output id="current" for="seek"></output><input id="seek" type="range" min="0" max="1" value="0"></label>
 <label>Скорость<select id="speed"><option value=".5">½×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+</div>
 </div>
 <p id="playerNote" role="status" class="hint"></p>
 <details><summary>Как читать команды под кадрами</summary>

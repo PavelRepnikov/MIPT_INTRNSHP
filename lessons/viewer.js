@@ -77,6 +77,7 @@
     if (!version) return span("muted","Выбор пуст");
     const [family] = version.split("."), [task,branch,turn] = family.split("-");
     return button(label||version,()=>{
+      if(playing)freeze();
       $("codeTask").value=task;
       $("codeRepeat").value=String(repeat);
       $("codeArm").value=branch==="prefix"?from:branch;
@@ -208,9 +209,9 @@
       table(["Этап","Сцена","Шагов","Первый сбой, мс","Ошибка высоты, мм","Через 1 с, мм","Сборка через 1 с"],times,[1,2,3,4,5]));
   }
 
-  const groupName={training:"Первая победа на обучении",switch_same:"Ссылка на Kits без изменения команд",
-    switch_changed:"Ссылка на Kits с изменением команд",report_win:"Только сводка выигрывает",
-    lesson_win:"Только гипотеза выигрывает",neither:"Обе программы не справляются",both:"Общий успех"};
+  const groupName={training:"Первая победа на обучении",switch_same:"Одинаковые команды",
+    switch_changed:"Разные команды",report_win:"Победа со сводкой",
+    lesson_win:"Победа с гипотезой",neither:"Два промаха",both:"Общий успех"};
   let playing=false, animation=null, feed=[], end=0, clock=null, generation=0, sameStart=false;
   const actionKeys=["X","Y","Z","Rx","Ry","Rz","Хват"];
   const differs=(x,y)=>Math.abs(x-y)>1e-5;
@@ -250,6 +251,11 @@
     for(const f of feed)f.video.pause();
     $("play").textContent=+$("seek").value===end?"Сначала":"Пуск";
   }
+  function freeze(){
+    const tick=+$("seek").value;
+    pause();
+    frame(tick);
+  }
   function frame(t,change=true){
     const tick=clamp(t,end);
     $("seek").value=String(tick);
@@ -275,7 +281,7 @@
     const t=clock.video.currentTime;
     const i=Math.min(end,Math.floor(t*clock.m.hz+1e-4));
     for (const f of feed){
-      if(f!==clock && i<f.m.steps && Math.abs(t-f.video.currentTime)>.12)f.video.currentTime=t;
+      if(f!==clock && i<f.m.steps && Math.abs(t-f.video.currentTime)>1/f.m.hz)f.video.currentTime=t;
     }
     frame(i,false);
     if(i===end||clock.video.ended){pause();frame(end);return}
@@ -283,7 +289,7 @@
   }
   const fallback="Если видео не открывается в браузере, скачайте MP4 или откройте отдельный кадр. Замеры руки доступны под записью.";
   async function toggle(){
-    if(playing){pause();return}
+    if(playing){freeze();return}
     if(!feed.length)return;
     if(+$("seek").value===end)frame(0);
     const stamp=generation;
@@ -361,7 +367,7 @@
     $("prev").onclick=()=>{pause();frame(+$("seek").value-1)};
     $("play").onclick=toggle;
     $("speed").onchange=()=>feed.forEach(f=>f.video.playbackRate=+$("speed").value);
-    document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)freeze()});
     showMovie(clamp(query.get("frame"),1000));
   }
   const sourceNames=["Поворот при укладке","Центр захвата","Глубина захвата"];
@@ -677,7 +683,7 @@
       el("aside","",strong("Что именно проверили. "),"В строке 6 пятой программы автор сослался на запись о глубине захвата и заявил, что меняет только период обработки кадров. В коде одновременно меняются высоты подхода на строках 89 и 162. Разделить вклад этих изменений по данному опыту нельзя."));
     if(D.runtime){
       const {lost,completed}=D.runtime;
-      box.append(small("Для проверки времени отобраны "+lost.n+" записей с потерей процесса и "+completed.n+" записей с обычным завершением. В "+lost.exits_near_limit+" повторах первой группы процесс снова остановился при последней отсечке в пределах 0,1 с от лимита 10 с CPU. Эти данные не устанавливают причину каждой исходной остановки."));
+      box.append(small(`В проверке времени взяли ${lost.n} учебных записей с потерей процесса. В ${lost.status.one_more_reply||0} случаях удалось повторить записанные команды и получить ещё один ответ. На этом проверка останавливалась. Из ${completed.n} обычных завершений ${completed.status.finished||0} повторились полностью. Время остановки может меняться от запуска к запуску.`));
     }
   }
   function accounting(){
@@ -692,7 +698,7 @@
       small(`Всего ${format(sum(values,"distinct"))} разных записей и ${format(sum(values,"commands"))} команд. Дополнительные повторы для измерений и проверки воспроизводимости учитываются отдельно.`));
     if(D.checks.physics&&D.checks.policy){
       const physics=Object.values(D.checks.physics.groups), programs=D.checks.policy.all;
-      area.append(el("aside","",p(`Повторили в симуляторе ${format(sum(physics,"records"))} сохранённых последовательностей действий. Исходный код запускали заново для ${format(programs.records)} эпизодов. Полное совпадение проверяемой записи наблюдалось в ${format(programs.matched)} случаях, исход совпал в ${format(programs.same_outcome)}.`)));
+      area.append(el("aside","",p(`Повторили в симуляторе ${format(sum(physics,"records"))} сохранённых последовательностей действий. Исходный код запускали заново для ${format(programs.records)} эпизодов. Полное совпадение проверяемой записи наблюдалось в ${format(programs.matched)} случаях, тип завершения совпал в ${format(programs.same_outcome)}. Число совпадений по полному успеху или неудаче — ${format(programs.same_success)}.`)));
     }
   }
   function markActive(){

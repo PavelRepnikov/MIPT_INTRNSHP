@@ -121,6 +121,11 @@ input[type=range]{display:block;margin:6px 0;width:100%;cursor:pointer}
 #commandMark:empty{display:none}
 #commandMark .hint{margin-top:0}
 .player{background:var(--wash);padding:14px;border-radius:12px;align-items:center}
+@media screen and (min-height:500px){
+ .player{position:sticky;bottom:max(7px,env(safe-area-inset-bottom));z-index:2;border:1px solid #becdc6;box-shadow:0 3px 12px #16302a17}
+ .playStage{padding-bottom:1px}
+ .playStage :focus-visible{scroll-margin-bottom:145px}
+}
 .player output{color:var(--ink)}
 #donor .two,#effects,.choice{margin-top:20px}
 .kituse{border-top:4px solid var(--a)}
@@ -218,7 +223,12 @@ footer a{color:white}
  .grid128{grid-template-columns:repeat(8,minmax(0,1fr))}
  .sep{margin:0}
  .meta{flex-direction:column;align-items:start}
- .player{padding:10px}
+ .player{padding:8px;gap:6px}
+ .player button,.player select{font-size:14px;padding:.54em .72em}
+ .player .fill{display:flex;flex-wrap:wrap;gap:4px;line-height:1.3}
+ .player .fill input{margin:0}
+ #commandMark{gap:7px}
+ #commandMark .compact{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{body{font-size:11pt}nav,.skip,.actions,.player,button#play{display:none}header,section,.resultbox,.panel{break-inside:avoid}*{print-color-adjust:exact}pre{white-space:pre-wrap;max-height:unset}.wide{width:100%}}
