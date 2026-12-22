@@ -761,13 +761,266 @@ def replays(home=HERE):
     return result
 
 
+def signal_panels(home):
+    """Match the diagnostic readings to the main table and the pre-validation record."""
+    saved = read(home / "receipts/signals.json")
+    out = home / "diagnostics"
+    summary = read(out / "summary.json")
+    path = home / "results/trials.csv"
+    require(
+        saved["fork"] == digest(read(home / "receipts/fork.json"))
+        and saved["plan"] == hashlib.sha256((home / "SIGNALS_RU.md").read_bytes()).hexdigest()
+        and saved["code"] == hashlib.sha256((home / "markers.py").read_bytes()).hexdigest()
+        and summary["decisions"] == digest(saved)
+        and summary["test"] == digest(read(home / "receipts/test.json"))
+        and summary["trials"] == hashlib.sha256(path.read_bytes()).hexdigest(),
+        "diagnostic inputs",
+    )
+    for name in ("accuracy.csv", "signals.csv", "effects.csv", "choices.csv"):
+        require(
+            summary["files"][name] == hashlib.sha256((out / name).read_bytes()).hexdigest(),
+            "signal table " + name,
+        )
+    notes = table(out / "signals.csv")
+    data = {x["record"]: x for x in notes}
+    trials = table(path)
+    require(
+        len(data) == len(notes) and set(data) == {x["record"] for x in trials if x["record"]},
+        "all distinct sensor traces",
+    )
+    groups = defaultdict(list)
+    for t in trials:
+        part = "train" if t["stage"] in TRAIN else t["stage"]
+        if not t["record"]:
+            require(t["outcome"] == "interrupted" and not t["version"], "absent assignment")
+            continue
+        r = data[t["record"]]
+        for k in ("repeat", "stage", "task", "seed", "index", "outcome", "steps"):
+            require(t[k] == r[k], "same sensor condition")
+        status = (
+            "missing" if r["outcome"] == "interrupted" else "seen" if int(r["steps"]) else "empty"
+        )
+        prefix = "piece_1_" if t["task"] == "assembly" else ""
+        flags = {s.split("=")[0] for s in t["milestones"].split()}
+        require(
+            r["panel"] == part
+            and r["status"] == status
+            and r["lifted"] == str(prefix + "lifted" in flags),
+            "correct targeted object",
+        )
+        close, rise, hold = (int(r[k]) if r[k] else None for k in ("close", "rise", "hold"))
+        require(
+            (close is None or 0 <= close < int(r["steps"]))
+            and (rise is None or close is not None and close + 3 <= rise <= int(r["steps"]))
+            and (hold is None or rise is not None and rise <= hold <= int(r["steps"]))
+            and (t["outcome"] in FAULTS or r["close"] == t["close_step"]),
+            "observable times",
+        )
+        if part == "train":
+            item = saved["readings"][t["repeat"] + "/" + t["task"]][t["version"]][int(t["index"])]
+            require(
+                item
+                == {
+                    "record": t["record"],
+                    "status": status,
+                    "close": close,
+                    "rise": rise,
+                    "hold": hold,
+                },
+                "frozen training measurement",
+            )
+        if part != "test":
+            key = int(t["repeat"]), t["task"], part, t["version"]
+            groups[key].append(
+                {
+                    "seed": t["seed"],
+                    "success": t["outcome"] == "success",
+                    "fault": t["outcome"] in FAULTS,
+                    "lifted": prefix + "lifted" in flags,
+                    "grasped": prefix + "grasped" in flags,
+                    "rise": rise is not None and t["outcome"] not in FAULTS,
+                    "hold": hold is not None and t["outcome"] not in FAULTS,
+                }
+            )
+    metrics = table(out / "accuracy.csv")
+    require(
+        len(metrics) == 18
+        and {(m["task"], m["panel"], m["marker"]) for m in metrics}
+        == {(k, p, s) for k in TASKS for p in SIZES for s in ("close", "rise", "hold")},
+        "all diagnostic panels",
+    )
+    for m in metrics:
+        sample = [r for r in notes if (r["panel"], r["task"]) == (m["panel"], m["task"])]
+        for label in ("seen", "missing", "empty"):
+            require(int(m[label]) == sum(r["status"] == label for r in sample), "sensor coverage")
+        counts = Counter(
+            ("t" if bool(r[m["marker"]]) == (r["lifted"] == "True") else "f")
+            + ("p" if r[m["marker"]] else "n")
+            for r in sample
+            if r["status"] == "seen"
+        )
+        for label in ("tp", "tn", "fp", "fn"):
+            require(int(m[label]) == counts[label], "diagnostic confusion counts")
+    return saved, summary, groups
+
+
+def events(a, b, row):
+    require([x["seed"] for x in a] == [x["seed"] for x in b], "paired progress seeds")
+    for event in ("success", "grasped", "lifted"):
+        delta = [int(y[event]) - int(x[event]) for x, y in zip(a, b, strict=True)]
+        require(
+            int(row[event + "_gains"]) == delta.count(1)
+            and int(row[event + "_losses"]) == delta.count(-1)
+            and int(row[event + "_delta"]) == sum(delta),
+            "physical changes after forecast or tie decision",
+        )
+    for group, k in ((a, "leader"), (b, "proposal")):
+        require(int(row[k + "_faults"]) == sum(x["fault"] for x in group), "progress errors")
+
+
+def signals(home=HERE):
+    saved, summary, groups = signal_panels(home)
+    out = home / "diagnostics"
+    choices = table(out / "choices.csv")
+    rules = ("native", "rise", "hold")
+    checks = {(int(r["repeat"]), r["task"], r["arm"], r["rule"]): r for r in choices}
+    require(len(checks) == len(choices) == 36, "diagnostic choices")
+    for case in saved["choices"]:
+        i, task, arm = (case[k] for k in ("repeat", "task", "arm"))
+        options = {}
+        for (j, key, stage, v), starts in groups.items():
+            name, num = v.split(".")
+            if (i, task, "train") != (j, key, stage) or name.split("-")[1] not in ("prefix", arm):
+                continue
+            require(len(starts) == 6, "training size")
+            options[v] = {
+                "version": v,
+                "v": int(num),
+                "turn": int(name.split("-")[-1]),
+                **{
+                    target: sum(t[flag] for t in starts)
+                    for target, flag in (
+                        ("wins", "success"),
+                        ("faults", "fault"),
+                        ("rise", "rise"),
+                        ("hold", "hold"),
+                    )
+                },
+            }
+        require(options == {x["version"]: x for x in case["options"]}, "training-only population")
+        for rule in rules:
+
+            def rank(v, rule=rule, options=options):
+                x = options[v]
+                return x["wins"], -x["faults"], x.get(rule, 0), x["turn"], -x["v"]
+
+            picked = max(options, key=rank, default=None)
+            standard = case["selected"]["native"]
+            r = checks.pop((i, task, arm, rule))
+            require(
+                picked == case["selected"][rule]
+                and (picked or "") == r["candidate"]
+                and (standard or "") == r["ordinary"]
+                and r["changed"] == str(picked != standard)
+                and r["n"] == "16",
+                "training-only ranking",
+            )
+            if picked is not None:
+                a, b = (groups[i, task, "validation", k] for k in (standard, picked))
+                events(a, b, r)
+                require(
+                    len(b) == 16
+                    and sum(x["success"] for x in b) == int(r["wins"])
+                    and sum(x["lifted"] for x in b) == int(r["lifts"]),
+                    "validation signal outcomes",
+                )
+            else:
+                require(
+                    r["proposal_faults"] == r["leader_faults"] == "16"
+                    and r["wins"] == r["lifts"] == "0",
+                    "empty population",
+                )
+    require(not checks, "all tie decisions")
+    field = summary["training_ties"]
+    for rule in rules:
+        records = [r for r in choices if r["rule"] == rule]
+        for key in (
+            "n",
+            "changed",
+            "wins",
+            "lifts",
+            "proposal_faults",
+            "lifted_gains",
+            "lifted_losses",
+            "success_gains",
+            "success_losses",
+        ):
+            require(
+                field[rule][key]
+                == sum(r[key] == "True" if key == "changed" else int(r[key]) for r in records),
+                "tied totals",
+            )
+
+    expected = {
+        (f["repeat"], f["id"], f["panel"]): f
+        for f in table(home / "results/forecasts.csv")
+        if f["n"]
+    }
+    effects = table(out / "effects.csv")
+    for r in effects:
+        f = expected[r["repeat"], r["id"], r["panel"]]
+        require(
+            all(f[k] == r[k] for k in ("task", "verdict", "eligible", "metric", "arm", "n"))
+            and expected[r["repeat"], r["id"], "train"]["verdict"] == r["training_verdict"],
+            "effect forecast",
+        )
+        a, b = (
+            groups[int(r["repeat"]), r["task"], r["panel"], r["id"] + "." + v] for v in ("0", "1")
+        )
+        require(len(a) == int(r["n"]), "forecast size")
+        events(a, b, r)
+    require(
+        len(expected) == len(effects) == len({(r["repeat"], r["id"], r["panel"]) for r in effects}),
+        "all forecast changes",
+    )
+    counts = defaultdict(Counter)
+    for r in effects:
+        m = r["metric"]
+        kind = (
+            "command"
+            if m in ("close_step", "arm_steps", "turn_steps", "close_runs")
+            else "hand"
+            if m
+            else ""
+        )
+        require(kind == r["kind"], "type of prediction")
+        for group in ("all", r["arm"], kind):
+            tally = counts[group, r["panel"]]
+            tally["paired"] += 1
+            if r["training_verdict"] == "met":
+                tally["met_on_training"] += 1
+                tally["also_met"] += int(r["verdict"] == "met")
+                for event in ("success", "grasped", "lifted"):
+                    tally[event] += int(int(r[event + "_delta"]) > 0)
+    for part in ("train", "validation"):
+        for subset in ("all", "command", "hand", "prefix", *ARMS):
+            require(
+                Counter(summary["forecast_progress"][subset][part]) == counts[subset, part],
+                "progress totals",
+            )
+    return {"paired_forecast_panels": len(effects), "training_ties": field}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replays", action="store_true")
+    parser.add_argument("--signals", action="store_true")
     args = parser.parse_args()
     result = verify()
     if args.replays:
         result["replays"] = replays()
+    if args.signals:
+        result["signals"] = signals()
     print(json.dumps(result, indent=2))
 
 

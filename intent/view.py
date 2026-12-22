@@ -11,7 +11,7 @@ from discovery.design import STAGES, check
 from search import logs
 
 from . import check as independent
-from . import evidence, films, messages, plan, publish, replay, study
+from . import evidence, films, messages, plan, progress, publish, replay, study
 
 HERE = plan.HERE
 OUTPUT = HERE / "index.html"
@@ -151,6 +151,15 @@ def content(out, index, changes=(), second=()):
     }
 
 
+def diagnostics(out):
+    return {
+        "summary": logs.read(out / "summary.json"),
+        "accuracy": independent.table(out / "accuracy.csv"),
+        "choices": independent.table(out / "choices.csv"),
+        "effects": independent.table(out / "effects.csv"),
+    }
+
+
 def collect(root):
     independent.verify()
     raw = logs.read(publish.OUT / "journal.json")
@@ -158,9 +167,11 @@ def collect(root):
     check(logs.read(plan.RECEIPTS / "choices.json") == study.choices(root), "chosen programs")
     groups = films.verify(root)
     results = independent.replays()
+    independent.signals()
     records = independent.table(replay.OUT / "policy.csv")
     reruns = independent.table(replay.OUT / "forecasts.csv")
     data = content(publish.OUT, groups, records, reruns)
+    data["diagnostics"] = diagnostics(progress.OUT)
     data.update(replays=results, settling=independent.table(replay.OUT / "settling.csv"))
     data["durations"] = {
         name: logs.read(replay.OUT / f"{name}.json")["timing"] for name in replay.MODES

@@ -123,11 +123,18 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
     with pytest.raises(ValueError, match="published markers"):
         progress.outputs(root, dest)
     logs.write(markers.saved(), training)
+    shutil.copyfile(markers.__file__, tmp_path / "markers.py")
+    shutil.copyfile(markers.SCOPE, tmp_path / "SIGNALS_RU.md")
     shutil.copyfile(check.__file__, tmp_path / "check.py")
     result = json.loads(
-        subprocess.check_output([sys.executable, "-I", "-S", tmp_path / "check.py"])
+        subprocess.check_output([sys.executable, "-I", "-S", tmp_path / "check.py", "--signals"])
     )
+    assert result["signals"]["paired_forecast_panels"] == 2
     assert result["arms"] == summary["arms"]
+    counts = folder / "accuracy.csv"
+    counts.write_bytes(counts.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="signal table accuracy"):
+        check.signals(tmp_path)
     assert result["forecasts"]["validation"]["met"] == 1
     data = (dest / "forecasts.csv").read_bytes()
     forged = data.replace(b",met,", b",short,", 1)

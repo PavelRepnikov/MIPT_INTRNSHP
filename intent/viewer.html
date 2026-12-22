@@ -26,7 +26,7 @@
 <nav aria-label="Разделы"><div class="wide">
  <a href="#forecast">Прогноз</a><a href="#program">Код и запросы</a><a href="#watch">Видео</a>
  <a href="#results">Новые сцены</a><a href="#search">Ход поиска</a>
- <a href="#repeat">Повтор</a><a href="#files">Материалы</a>
+ <a href="#signals">Подъём детали</a><a href="#repeat">Повтор</a><a href="#files">Материалы</a>
 </div></nav>
 <noscript><p class="wide">Включите JavaScript для покадрового просмотра. Итоги доступны в <a href="README.md">руководстве</a> и <a href="results/pairs.csv">таблице сравнений</a>.</p></noscript>
 <main class="wide">
@@ -114,15 +114,29 @@
     <p class="small">Каждая линия показывает лучший результат уже написанной версии. Оба пути включают общие первые две программы. Данные отбора посчитаны после поиска и не показывались модели.</p>
   </div>
 </section>
+<section id="signals">
+  <p class="eyebrow">06 &nbsp; / &nbsp; Дополнительная проверка</p>
+  <h2>Поднялась ли деталь вместе с рукой?</h2>
+  <p>Пока шёл поиск, мы зафиксировали отдельный план проверки. Здесь используем только записанные движения и оценки симулятора. Эта проверка не влияла на ответы модели или выбор к тесту.</p>
+  <div id="effectsBySignal" class="card"></div>
+  <div class="card">
+   <h3>Каким показаниям руки можно доверять?</h3>
+   <p class="small">Сначала смотрим, подала ли программа команду закрытия. Затем проверяем подъём руки более чем на 30 мм после этой команды. Самое строгое условие требует, чтобы при подъёме пальцы оставались на расстоянии от 5 до 75 мм друг от друга с разбросом до 2 мм.</p>
+   <div class="row"><label>Задача<select id="signalTask"><option value="peg">Штифт</option><option value="assembly">Сборка</option></select></label>
+   <label>Сцены<select id="signalPanel"><option value="validation">Отбор</option><option value="train">Обучение</option><option value="test">Тест</option></select></label></div>
+   <div id="signalAccuracy" aria-live="polite"></div>
+  </div>
+  <div id="auxChoices" class="card"></div>
+</section>
 <section id="repeat">
-  <p class="eyebrow">06 &nbsp; / &nbsp; Проверка</p>
+  <p class="eyebrow">07 &nbsp; / &nbsp; Проверка</p>
   <h2>Повторяются ли результаты?</h2>
   <div id="repeatStats"></div>
   <div class="card" id="budget"></div>
-  <p>Все ответы, программы и команды доступны в таблицах и архивах. Для быстрой сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays</code>.</p>
+  <p>Все ответы, программы и команды доступны в таблицах и архивах. Для быстрой сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays --signals</code>.</p>
 </section>
 <section id="files">
-  <p class="eyebrow">07 &nbsp; / &nbsp; Материалы</p>
+  <p class="eyebrow">08 &nbsp; / &nbsp; Материалы</p>
   <h2>Где посмотреть данные</h2>
   <div class="links">
     <div><h3>Исследование</h3>
@@ -143,6 +157,7 @@
       <a href="replay/physics.json">Повтор действий</a><a href="replay/policy.json">Повтор программ</a><a href="replay/policy.csv">Все расхождения и совпадения</a>
       <a href="replay/forecasts.csv">Повтор прогнозов</a><a href="replay/settling.json">Устойчивость после сборки</a><a href="replay/settling.csv">Измерения устойчивости</a></div>
   </div>
+  <details><summary>Проверка подъёма на прежних записях</summary><div class="links"><div><a href="SIGNALS_RU.md">План</a><a href="receipts/signals.json">Решения до отбора</a></div><div><a href="diagnostics/signals.csv">Измерения по записям</a><a href="diagnostics/accuracy.csv">Точность признаков</a></div><div><a href="diagnostics/choices.csv">Последствия выбора</a><a href="diagnostics/effects.csv">Прогнозы и события</a></div><div><a href="diagnostics/summary.json">Итоговые счётчики</a></div></div></details>
   <details><summary>Видео MP4 и стоп-кадры</summary><ul class="media">__MEDIA__</ul><a href="movies/index.json">Все команды и положения руки по кадрам</a></details>
 </section>
 </main>

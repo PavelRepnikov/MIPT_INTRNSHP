@@ -206,6 +206,14 @@
     const wins=versions.map((r,j)=>"V="+j+" · "+count(r[state.panel],t=>t.r==="success")+"/"+original.length);
     container.append(note("Полные успехи     "+wins.join("   /   ")));
     container.append(note("Время и номера шагов начинаются с нуля. Первое отличие учитывается при разнице команд больше 0,00001. Одна дополнительная команда в конце меняет только длину."));
+    const effect=D.diagnostics.effects.find(r=>Number(r.repeat)===state.repeat && r.id===prog.name && r.panel===state.panel);
+    if(effect){
+      const metric={grasped:"Захват",lifted:"Подъём",success:"Решение"};
+      const rows=Object.entries(metric).map(([key,label])=>[label,effect[key+"_gains"],effect[key+"_losses"],signed(effect[key+"_delta"])]);
+      container.append(disclosure("Как изменился результат с предметом",
+        table(["Событие","Только V=1","Только V=0","Разница"],rows),
+        note("Счёт по всем стартам. Оценщик проверяет захват и подъём "+(state.task==="peg"?"штифта":"первой вставки")+". Модель эти отметки не видит.")));
+    }
     if(prog.audit.commands?.length){
       const c=prog.audit.commands;
       const info=table(["Версия","Без команд руке","Было закрытие","Пусто","Пропуск","Команды руке","Всего команд"],
@@ -506,6 +514,52 @@
     }
   }
   by("metricPanel").onchange=curves;by("axis").onchange=curves;
+  function diagnostics() {
+    const d=D.diagnostics;
+    const label={native:"Свежее решение",close:"Команда закрытия",rise:"Подъём руки",hold:"Устойчивое раскрытие"};
+    const compare=d.summary.forecast_progress;
+    const outcomes=Object.entries({all:"Все",command:"Команды",hand:"Измерения руки"}).map(([k,desc])=>{
+      const a=compare[k].train,b=compare[k].validation;
+      return [desc,a.paired,a.met_on_training,b.also_met,b.grasped,b.lifted,b.success];
+    });
+    by("effectsBySignal").replaceChildren(txt("h3","Прогнозы, которые сбылись на обучении"),
+      table(["Величина","Есть пара версий","Достигли цели","Повторили","Больше захватов","Больше подъёмов","Больше побед"],outcomes),
+      note("Четыре последних столбца относятся только к программам с выполненным учебным прогнозом. На отборочных сценах отдельно проверяем прежний прогноз и сравниваем V=1 с V=0 по каждому событию. Нужен чистый выигрыш на всех 16 сценах в сумме. Программа без измеримой цели входит только в общий счётчик пар."),
+      note("Прогноз времени команды можно выполнить с помощью таймера. Измерение положения руки уже зависит от физики. Метрику выбирает сама модель."));
+    function accuracy() {
+      const t=by("signalTask").value,p=by("signalPanel").value;
+      const chosen=d.accuracy.filter(r=>r.task===t && r.panel===p);
+      const rate=(a,b)=>a+b?f(100*a/(a+b),1)+"%":"—";
+      const measured=chosen.map(row=>{
+        const [tp,fp,fn,tn]=["tp","fp","fn","tn"].map(k=>Number(row[k]));
+        return [label[row.marker],tp,fp,fn,tn,rate(tp,fp),rate(tp,fn)];
+      });
+      const first=chosen[0];
+      by("signalAccuracy").replaceChildren(
+        note("Симулятор подтвердил подъём "+(t==="peg"?"штифта":"первой вставки")+" в "+
+          f(Number(first.tp)+Number(first.fn))+" из "+f(first.seen)+" непустых записей. "+
+          "Пустых записей "+first.empty+", прерываний до записи "+first.missing+"."),
+        table(["Признак","Попадания","Ложная тревога","Пропуск","Верное отсутствие","Точность","Полнота"],measured),
+        note("Точность — доля настоящих подъёмов среди срабатываний. Полнота — доля обнаруженных подъёмов среди всех настоящих. Прочерк означает пустой знаменатель. Проверяем, были ли события хотя бы раз в эпизоде. Момент подъёма может различаться."));
+    }
+    by("signalTask").onchange=accuracy;by("signalPanel").onchange=accuracy;
+    accuracy();
+    const rows=Object.entries(d.summary.training_ties).map(([key,r])=>[
+      label[key],r.changed,r.lifts,r.lifted_gains,r.lifted_losses,r.wins,r.proposal_faults]);
+    const choices=d.choices.filter(r=>r.rule!=="native"&&yes(r.changed)).map(r=>{
+      const handle=n=>button(n,()=>openProgram(r.repeat+"/"+split(n),null,"code",r.arm));
+      return [taskName(r.task)+" · "+r.repeat,title(r.arm),label[r.rule],handle(r.ordinary),
+        handle(r.candidate),signed(r.lifted_delta),signed(r.success_delta)];
+    });
+    const holder=by("auxChoices");
+    holder.replaceChildren(txt("h3","Если учебные баллы равны"),
+      note("В конце поиска выбирали одну программу по числу успехов и минимуму ошибок на обучении. При ничьей обычное правило оставляло более свежий вариант. Для сравнения зафиксировали ещё два выбора с учётом показаний руки. Все три правила проверили на 16 отборочных стартах в каждом из 12 случаев."),
+      table(["Правило","Замен из 12","Подъёмы","+ Подъём","− Подъём","Победы","Ошибки"],rows),
+      note("Плюсы и минусы — приобретения и потери относительно обычного выбора на тех же стартах. Две ветки могут использовать одну версию. Здесь учитываются все 192 назначения. В основном опыте программы для теста выбирали после оценки на отборочных сценах."));
+    if(choices.length)holder.append(disclosure("Какие программы поменялись",
+        table(["Повтор","Ветка","Правило","Исходная","Альтернатива","Δ подъёмов","Δ побед"],choices)));
+  }
+
   function checks(){
     const {policy:p,physics:x,settling:s,forecasts:t}=D.replays;
     const same=t.train.same_verdict+t.validation.same_verdict;
@@ -538,7 +592,7 @@
   }
 
   const player=pairedPlayer(D,{by,box,txt,button,option,taskName,outcome,title,openProgram,url,param,f,events,forecastText});
-  renderAll(false);pairedResults();drawMap();cohort();curves();checks();
+  renderAll(false);pairedResults();drawMap();cohort();curves();diagnostics();checks();
   if(!player)document.querySelector("nav a[href='#watch']").hidden=true;
   const nav=[...document.querySelectorAll("nav a")].filter(a=>!a.hidden);
   let queued=false;
