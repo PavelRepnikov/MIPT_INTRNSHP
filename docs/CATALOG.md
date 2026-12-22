@@ -295,3 +295,4 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 
 - [Предварительный план третьего пилота](intent/PROTOCOL.md) · `intent/PROTOCOL.md`
 - [Как проверим движение и воспроизводимость](intent/REPLAY_RU.md) · `intent/REPLAY_RU.md`
+- [Можно ли узнать о подъёме предмета по движению руки?](intent/SIGNALS_RU.md) · `intent/SIGNALS_RU.md`
