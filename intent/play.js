@@ -6,6 +6,7 @@ function pairedPlayer(D, ui) {
     short: "Сдвиг меньше прогноза", met: "Прогноз выполнен", opposite: "Обратный эффект",
     flat: "Нет сдвига в среднем", unknown: "Измерения не хватило", training: "Победа и промах одной версии",
     counterexample: "Одна сцена и контрпример",
+    opening:"Совпали поперечные координаты",cap:"Подъём крышки после установки",
     founder:"Сохранить программу первого хода",lost_lift:"Потерянный подъём",
     seat:"Положение вставки сохранилось",displaced:"Вставка сместилась",
     motion: "Появилась команда руке", gain: "Только с проверкой", loss: "Только со сводкой", tie: "Равный исход"
@@ -49,6 +50,7 @@ function pairedPlayer(D, ui) {
       feed.hand.textContent=`X ${x}  Y ${y}  Z ${z} мм · Зазор ${opening} мм`;
       const action=m.actions[i];
       feed.grip.textContent=action ? (action[6]<0 ? "Закрытие" : action[6]>0 ? "Открытие" : "Сигнал 0") : "Финал";
+      feed.terms?.render(i);
       feed.tick.textContent=`Кадр ${i}`;
       feed.outputs.forEach(([span,b],k) => {
         const a=action?.[k];
@@ -97,6 +99,24 @@ function pairedPlayer(D, ui) {
     }
   }
 
+  function termPanel(entry,m) {
+    if(!m.margins)return null;
+    const peg=entry.task==="peg";
+    const names=peg?["depth","y","z"]:["insert_xy","cap_xy","cap_z","free_insert","free_cap"];
+    const cells=names.map(()=>txt("span",""));
+    const panel=box("terms",...cells);
+    const render=i=>{
+      const row=m.margins[i-1];
+      for(const [k,n] of names.entries()){
+        const val=row?.[k];
+        const ok=k>=3?val:peg?val<=0:val<0;
+        const text=!row?"· ":ok?"✓ ":"× ";
+        cells[k].className=!row?"":ok?"met":"missed";
+        cells[k].textContent=text+ui.termLabel[n]+(row&&!ok&&k<3?" +"+ui.mm(val*1000)+" мм":"");
+      }
+    };
+    return {panel,render};
+  }
   function build(entry,caption) {
     const m=D.videos[entry.record], stamp=generation;
     const video=document.createElement("video");
@@ -122,7 +142,9 @@ function pairedPlayer(D, ui) {
     });
     const panel=box("movie",head,video,box("tele",hand),box("channel",...outputs.map(x=>x[0])),
       box("row apart tele",grip,event));
-    return {entry,m,video,tick,grip,hand,event,outputs,panel};
+    const terms=termPanel(entry,m);
+    if(terms) panel.append(terms.panel);
+    return {entry,m,video,tick,grip,hand,event,outputs,panel,terms};
   }
   function load(index,n=0,save=true) {
     stop(false);
@@ -166,6 +188,11 @@ function pairedPlayer(D, ui) {
       const p=D.programs[group.clips[0].repeat+"/"+id];
       note+=ui.forecastText(p.forecast.train);
     }
+    if(isTest&&feeds[0].m.margins){
+      if(group.kind==="cap")note+="Справа вставка уже на месте, затем рука поднимает крышку. ";
+      if(group.kind==="opening")note+="Слева конец штифта подведён к отверстию. ";
+      note+="Под кадрами показаны проверки симулятора после каждого действия. Галочка означает, что условие выполнено. При промахе указано превышение допуска. Эти данные закрыты от программы.";
+    }
     by("movieNote").textContent=note;
     const jumps=[];
     const d=firstDifference();
@@ -177,6 +204,11 @@ function pairedPlayer(D, ui) {
     if(group.kind==="counterexample" && feeds[1].m.milestones.lifted!=null) {
       const t=feeds[1].m.milestones.lifted;
       jumps.push(button("Справа · подъём "+t,()=>jump(t)));
+    }
+    if (group.frame!=null)jumps.push(button((group.side?"Справа":"Слева")+" · "+(group.kind==="cap"?"подъём крышки ":"конец у отверстия ")+group.frame,()=>jump(group.frame)));
+    if (isTest && group.kind==="cap"){
+      const t=feeds[group.side].m.milestones.first_piece_assembled;
+      jumps.push(button("Справа · вставка на месте "+t,()=>jump(t)));
     }
     if (isSelection) {
       feeds.forEach((f,k)=>{

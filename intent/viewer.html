@@ -94,6 +94,15 @@
     <div id="sceneDetail"></div>
   </div>
   <div id="effects" class="note"></div>
+  <div class="card" id="conditions">
+    <h3>Какого условия не хватило?</h3>
+    <p class="small">Дополнительный разбор после закрытия теста. Проверяем, были ли шаги, на которых не выполнялось только одно условие успеха. Для каждого эпизода с таким шагом берём наименьшее отклонение от границы. Медиана этих значений приведена в миллиметрах.</p>
+    <div class="row">
+      <label>Задача<select id="nativeTask"><option value="assembly">Сборка</option><option value="peg">Штифт</option></select></label>
+      <label>Часть траектории<select id="nativeScope"><option value="after">После промежуточного события</option><option value="all">Вся запись</option></select></label>
+    </div>
+    <div id="nativeTerms"></div>
+  </div>
 </section>
 <section id="search">
   <p class="eyebrow">05 &nbsp; / &nbsp; Все попытки</p>
@@ -170,6 +179,7 @@
       <a href="replay/physics.json">Повтор действий</a><a href="replay/policy.json">Повтор программ</a><a href="replay/policy.csv">Все расхождения и совпадения</a>
       <a href="replay/forecasts.csv">Повтор прогнозов</a><a href="replay/settling.json">Устойчивость после сборки</a><a href="replay/settling.csv">Измерения устойчивости</a></div>
   </div>
+  <details><summary>Условия успеха на каждом шаге теста</summary><div class="links"><div><a href="CONDITIONS_RU.md">Определения и ограничения</a><a href="conditions/summary.json">Счётчики</a></div><div><a href="conditions/episodes.csv">По эпизодам</a><a href="conditions/margins.jsonl.xz">Все измерения · XZ</a></div></div></details>
   <details><summary>Проверка подъёма на прежних записях</summary><div class="links"><div><a href="SIGNALS_RU.md">План</a><a href="receipts/signals.json">Решения до отбора</a></div><div><a href="diagnostics/signals.csv">Измерения по записям</a><a href="diagnostics/accuracy.csv">Точность признаков</a></div><div><a href="diagnostics/choices.csv">Последствия выбора</a><a href="diagnostics/effects.csv">Прогнозы и события</a></div><div><a href="diagnostics/summary.json">Итоговые счётчики</a></div></div></details>
   <details><summary>Ретроспективная проверка на первых двух пилотах</summary><div class="links"><div><a href="ARCHIVES_RU.md">План</a><a href="archives/training.json">Учебные лидеры</a></div><div><a href="archives/results/accuracy.csv">Точность признаков</a><a href="archives/results/choices.csv">Сравнение решений</a></div><div><a href="archives/results/readings.csv">Измерения по записям</a><a href="archives/results/summary.json">Итоги</a></div></div></details>
   <details><summary>Почему прерывались некоторые программы</summary><div class="links"><div><a href="RUNTIME_RU.md">План диагностики</a><a href="receipts/runtime.json">Список учебных эпизодов</a><a href="runtime.json">Измерения времени CPU</a></div></div></details>

@@ -183,3 +183,28 @@ def test_look_past_a_lift_with_two_uses_of_one_record_and_out_of_order_events():
     choices[0]["lifts"] = 4
     with pytest.raises(ValueError, match="selected target lifts"):
         check.selection_events(trials, choices)
+
+
+def test_late_examples_skip_a_lost_insert_and_require_the_same_test_seed():
+    import pytest
+
+    trials = []
+    for scene, marks in enumerate(
+        (
+            "first_piece_assembled=3 lost_insert=7 piece_2_lifted=8",
+            "first_piece_assembled=3 piece_2_lifted=9",
+            "first_piece_assembled=7 piece_2_lifted=12",
+            "lifted=3 entered=6",
+        )
+    ):
+        task = "peg" if scene == 3 else "assembly"
+        for arm in ("audit", "record"):
+            entry = example(f"{task}-{arm}-06", scene, 0, task=task, stage="test")
+            entry["milestones"] = marks if arm == "audit" else ""
+            trials.append(entry)
+    seen = list(films.progress_examples(list(reversed(trials))))
+    assert [(g["kind"], g["side"], g["frame"]) for g in seen] == [("opening", 1, 6), ("cap", 1, 9)]
+    assert [g["clips"][0]["index"] for g in seen] == [3, 1]
+    trials[-1]["seed"] = 900
+    with pytest.raises(ValueError, match="different selected"):
+        list(films.progress_examples(trials))

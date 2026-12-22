@@ -3,6 +3,7 @@
 import argparse
 import html
 import json
+import lzma
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -12,6 +13,7 @@ from search import logs
 
 from . import (
     archive_review,
+    conditions,
     evidence,
     films,
     messages,
@@ -204,6 +206,45 @@ def archived():
     }
 
 
+def add_conditions(data, folder):
+    """Attach the summary for each assignment. Only movies need measurements on every step."""
+    summary = logs.read(folder / "summary.json")
+    data["conditions"] = {
+        "counts": independent.conditions(directory=folder),
+        "timing": summary["timing"],
+        "steps": summary["steps"],
+    }
+    cases = independent.table(folder / "episodes.csv")
+    wanted = {c["record"] for g in data["schedule"] for c in g["clips"] if c["stage"] == "test"}
+    with lzma.open(folder / "margins.jsonl.xz", "rb") as raw:
+        for t, line in zip(cases, raw, strict=True):
+            group = "/".join(t[k] for k in ("repeat", "task", "arm"))
+            item = data["test"][group][int(t["index"])]
+            check(
+                int(t["seed"]) == item["seed"] and t["outcome"] == item["r"], "native scene summary"
+            )
+            item["checkpoint"] = number(t["checkpoint"])
+            item["isolated"] = {
+                name: [
+                    int(t["all_only_" + name]),
+                    float(t["all_" + name + "_mm"]) if t.get("all_" + name + "_mm") else None,
+                ]
+                for name in independent.TERMS[t["task"]]
+                if t["all_only_" + name]
+            }
+            if t["record"] in wanted:
+                sample = json.loads(line)
+                movie = data["videos"][t["record"]]
+                check(
+                    sample["record"] == t["record"] and movie["steps"] == len(sample["values"]),
+                    "film and margin timeline",
+                )
+                # The sign of a very small margin determines the verdict. Preserve full precision.
+                movie["margins"] = sample["values"]
+                wanted.remove(t["record"])
+    check(not wanted, "all test movies have measurements")
+
+
 def collect(root):
     independent.verify()
     raw = logs.read(publish.OUT / "journal.json")
@@ -221,6 +262,7 @@ def collect(root):
     data["archives"] = archived()
     data["single_layout"] = observed["single_layout"]
     data["selection_events"] = observed["selection_events"]
+    add_conditions(data, conditions.OUT)
     data["cpu"] = cpu_details(logs.read(runtime.frozen()), logs.read(runtime.OUT))
     check(
         all(key(row["repeat"], row["version"]) in data["programs"] for row in data["cpu"]["rows"]),

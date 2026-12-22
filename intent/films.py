@@ -237,6 +237,44 @@ def validation_examples(trials, choices):
         }
 
 
+def progress_examples(trials):
+    """First complete pair reaching a late test event. Chosen after the test was closed."""
+    pairs = {}
+    for t in trials:
+        if t["stage"] == "test":
+            pairs.setdefault((t["repeat"], t["task"], t["index"]), {})[t["arm"]] = t
+    for target in plan.SPEC.tasks:
+        for (_, task, _), both in sorted(pairs.items()):
+            if target != task or set(both) != set(plan.SPEC.arms):
+                continue
+            clips = [both[arm] for arm in plan.SPEC.arms]
+            if any(not t["steps"] or t["outcome"] in sensors.FAULTS for t in clips):
+                continue
+            for side, t in enumerate(clips):
+                flags = {
+                    name: int(at) for name, at in (f.split("=") for f in t["milestones"].split())
+                }
+                start = independent.checkpoint(target, flags)
+                if start and (task == "assembly" or flags.get("entered", 0) > start):
+                    check(
+                        clips[0]["seed"] == clips[1]["seed"]
+                        and clips[0]["policy"] != clips[1]["policy"],
+                        "different selected policies on the same scene",
+                    )
+                    yield {
+                        "kind": "opening" if task == "peg" else "cap",
+                        "task": task,
+                        "same_layout": True,
+                        "side": side,
+                        "frame": flags["entered"] if task == "peg" else start,
+                        "clips": [camera.info(c) for c in clips],
+                    }
+                    break
+            else:
+                continue
+            break
+
+
 def schedule():
     independent.verify()
     sample = rows()
@@ -248,7 +286,12 @@ def schedule():
         ),
     )
     decisions = independent.read(plan.RECEIPTS / "signals.json")["choices"]
-    return [*primary, *counterexamples(sample), *validation_examples(sample, decisions)]
+    return [
+        *primary,
+        *counterexamples(sample),
+        *validation_examples(sample, decisions),
+        *progress_examples(sample),
+    ]
 
 
 def receipt(root):

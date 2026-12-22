@@ -385,6 +385,61 @@
         return [k==="mean"?"Поровну по задачам":taskName(k),...row.difference_pp.map(x=>signed(x,2)),signed(row.mean_pp,2),f(row.sd_pp,2)];
       })), note("Положительная разница означает больше побед у ветки с проверкой. Разброс посчитан между тремя повторами. Такого пилота мало для уверенного вывода о других задачах или новых запусках."));
   }
+  const termLabel={
+    depth:"Глубина",y:"Ось Y",z:"Ось Z",insert_xy:"Вставка у основания",free_insert:"Вставка отпущена",
+    cap_xy:"Крышка над вставкой",cap_z:"Высота крышки",free_cap:"Крышка отпущена"
+  };
+  const mm=value=>value==null?"—":value>0&&value<.01?"<0,01":f(value);
+  function goals() {
+    if (!D.conditions) {by("conditions").hidden=true;return;}
+    const task=by("nativeTask"),scope=by("nativeScope");
+    if (tasks.includes(args.get("condition"))) task.value=args.get("condition");
+    if (args.get("portion")==="all") scope.value="all";
+    function draw(save=true) {
+      const t=task.value,part=scope.value,assembly=t==="assembly";
+      const [a,b]=arms.map(k=>D.conditions.counts[[t,k,part].join("/")]);
+      const rows=Object.keys(a.only).map(k=>[termLabel[k],a.only[k],mm(a.median_mm[k]),b.only[k],mm(b.median_mm[k])]);
+      const noteText=part==="all"?"Проверяем все записанные шаги.":
+        assembly?"Проверяем шаги с первого подъёма крышки, если он произошёл после первой установки вставки и до первого нарушения этого условия. Дальнейшие смещения тоже попадают в разбор.":
+        "Проверяем шаги с первого подъёма штифта, включая момент подъёма.";
+      const names=assembly?{
+        insert:"Первая вставка у основания и отпущена",
+        insert_xy_cap:"Также совпали центры по горизонтали",
+        insert_z_cap:"Также подходит высота крышки",
+        insert_free_cap:"Также отпущена крышка",
+        insert_cap_position:"Также совпадают оба положения крышки",
+        insert_xy_free:"Также совпадают горизонталь и отпускание",
+        insert_z_free:"Также совпадают высота и отпускание",
+        success:"Все пять условий"
+      }:{lateral:"Обе поперечные координаты",deep:"Достаточная глубина",success:"Все три условия"};
+      const matrix=Object.entries(names).map(([k,name])=>[name,a[k],b[k]]);
+      const items=box("row");
+      D.schedule.forEach((g,i)=>{
+        if(g.task===t && ["opening","cap"].includes(g.kind)){
+          items.append(button("Посмотреть "+(assembly?"подъём крышки":"подход к отверстию")+" · кадр "+g.frame,()=>{
+            player.load(i,g.frame);url({},"watch");
+          }));
+        }
+      });
+      const n=k=>k.n+" эпизодов, с ошибкой "+k.faults;
+      by("nativeTerms").replaceChildren(
+        note(noteText+" Каждый эпизод заканчивается последним записанным действием."),
+        items,
+        note("Сводка — "+n(a)+". С проверкой — "+n(b)+"."),
+        table(["Не выполнено только","Сводка","Медиана, мм","С проверкой","Медиана, мм"],rows),
+        note("Разные шаги одного эпизода могут попасть в разные строки. Прочерк означает, что измерений нет или условие логическое. Даже один отсутствующий признак может означать большой промах."),
+        disclosure("Какие условия выполнялись одновременно",
+          note(assembly?"Во всех строках требуется, чтобы первая деталь находилась в пределах 20 мм от основания по горизонтали и была отпущена. Остальные условия должны выполняться на том же шаге.":"Две координаты могут совпадать, пока штифт ещё далеко от отверстия."),
+          table(["Условие","Сводка","С проверкой"],matrix),
+          note("В подгруппах после промежуточного события состав сцен и программ различается. Эти числа не меняют первоначальную оценку.")
+        )
+      );
+      if(save)url({condition:t,portion:part});
+    }
+    task.onchange=scope.onchange=()=>draw();
+    draw(false);
+  }
+
   function describeScene(r,arm,t) {
     const version=r[arm+"_version"],headline=txt("h3",title(arm));
     const details=box("",headline,box("row",shortResult(t),txt("span",f(t.steps)+" команд")));
@@ -393,6 +448,13 @@
     else details.append(note(outcome(t.r)+(t.close==null?" · Закрытие не зарегистрировано":" · Первое закрытие на шаге "+t.close)));
     const flags=t.events.split(" ").filter(Boolean).map(s=>s.split("=")).sort((a,b)=>a[1]-b[1]);
     details.append(note(flags.length?flags.map(([n,s])=>(events[n]||n)+" · "+s).join(" / "):"Нет промежуточных отметок."));
+    if(t.isolated){
+      const samples=Object.entries(t.isolated).map(([key,[at,v]])=>[termLabel[key],at,mm(v)]);
+      if(samples.length)details.append(disclosure("На шаге не хватало одного условия",
+        note("Для геометрических условий взят шаг с наименьшим отклонением, для отпускания — первый подходящий. Учитывается весь эпизод."),
+        table(["Условие","Шаг","Отклонение, мм"],samples)));
+      else details.append(note("Не было шага, на котором не выполнено только одно условие."));
+    }
     const x=t.changed;
     if(x) details.append(note("Повтор кода · "+outcome(x.repeat_outcome)+" · "+x.repeat_steps+" команд. "+
         (x.first_action_difference!==""?"Первое отличие команды на шаге "+x.first_action_difference+". ":"")+
@@ -722,11 +784,12 @@
       ["Время CPU",cpu.rows.length+" записей",count(cpu.rows,c=>c.status==="exit")+" выходов процесса при проверке",h(cpu.timing.active_s,cpu.timing.partial)],
       ["Видеозапись",f(Object.keys(D.videos).length)+" роликов",D.schedule.length+" пар",h(D.movies_elapsed)]
     ];
+    if(D.conditions)tests.splice(2,0,["Условия успеха","1 536 тестовых записей",f(D.conditions.steps)+" шагов",h(D.conditions.timing.active_s,D.conditions.timing.partial)]);
     by("repeatStats").replaceChildren(box("card",
       txt("h3","Что получилось при повторном исполнении программ"),
       note("Критерий успеха совпал в "+f(p.same_success)+" из "+f(p.records)+" записей. Полный тип исхода совпал в "+f(p.same_outcome)+". Вердикт по прогнозу совпал в "+same+" из 120 случаев, включая пропуски."),
       table(["Проверка","Объём","Результат","Длительность"],tests),
-      note("Мы повторяли каждую отличающуюся запись один раз. Время операций измерено по отдельности. Повтор кода стартовал с сохранённого первого наблюдения, затем программа видела новые кадры. Расхождения не меняют первоначальный результат."),
+      note("Мы повторяли каждую отличающуюся запись один раз. Время операций измерено по отдельности. Повтор команд и проверка условий частично шли одновременно. Повтор кода стартовал с сохранённого первого наблюдения, затем программа видела новые кадры. Расхождения не меняют первоначальный результат."),
       coverage(),
       cpuTable(),
       disclosure("Повтор измерений по панелям",table(["Панель","Строки","Тот же вердикт","То же число пар","То же среднее"],
@@ -745,8 +808,8 @@
         ". Общие программы входят в расчёт один раз. Отдельные диагностические запуски не входят в число записей и команд. Стоимость в токенах зависит от длины ответов и истории."));
   }
 
-  const player=pairedPlayer(D,{by,box,txt,button,option,taskName,outcome,title,openProgram,url,param,f,events,forecastText});
-  renderAll(false);pairedResults();drawMap();cohort();curves();diagnostics();historical();checks();
+  const player=pairedPlayer(D,{by,box,txt,button,option,taskName,outcome,title,openProgram,url,param,f,events,forecastText,termLabel,mm});
+  renderAll(false);pairedResults();drawMap();goals();cohort();curves();diagnostics();historical();checks();
   if(!player)document.querySelector("nav a[href='#watch']").hidden=true;
   const nav=[...document.querySelectorAll("nav a")].filter(a=>!a.hidden);
   let queued=false;
