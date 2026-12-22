@@ -1,0 +1,61 @@
+repeat,id,task,arm,turn,leader,outcome,versions,distinct_motions,training,wins,faults,steps,instrumented,reserved,unread_helpers,finger_only,issued_arm,command_empty,command_missing,command_nonempty,command_zero_arm,command_zero_rotation,command_arm_steps,command_steps
+1,peg-prefix-01,peg,prefix,1,,admitted,1,1,MMMMMM,0,0,600,True,,0,False,True,0,0,6,0,5,408,600
+1,peg-prefix-02,peg,prefix,2,,invalid,0,0,,0,0,0,False,,0,False,False,0,0,0,0,0,0,0
+1,peg-record-03,peg,record,3,peg-prefix-01.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,1,False,True,0,0,18,0,0,1648,1800
+1,peg-audit-03,peg,audit,3,peg-prefix-01.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1710,1800
+1,peg-audit-04,peg,audit,4,peg-audit-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1424,1800
+1,peg-record-04,peg,record,4,peg-record-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1627,1800
+1,peg-audit-05,peg,audit,5,peg-audit-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1416,1800
+1,peg-record-05,peg,record,5,peg-record-04.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1632,1800
+1,peg-record-06,peg,record,6,peg-record-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1403,1800
+1,peg-audit-06,peg,audit,6,peg-audit-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,1,False,True,0,0,18,0,0,1377,1800
+1,assembly-prefix-01,assembly,prefix,1,,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,18000,False,,0,False,True,0,0,18,0,0,17744,18000
+1,assembly-prefix-02,assembly,prefix,2,,invalid,0,0,,0,0,0,False,mem,0,False,False,0,0,0,0,0,0,0
+1,assembly-record-03,assembly,record,3,assembly-prefix-01.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,11198,18000
+1,assembly-audit-03,assembly,audit,3,assembly-prefix-01.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,10562,18000
+1,assembly-record-04,assembly,record,4,assembly-record-03.0,duplicate,0,0,,0,0,0,True,,0,False,False,0,0,0,0,0,0,0
+1,assembly-audit-04,assembly,audit,4,assembly-audit-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,1225,18000
+1,assembly-audit-05,assembly,audit,5,assembly-audit-04.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,1239,18000
+1,assembly-record-05,assembly,record,5,assembly-record-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,13478,18000
+1,assembly-audit-06,assembly,audit,6,assembly-audit-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,1225,18000
+1,assembly-record-06,assembly,record,6,assembly-record-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,15099,18000
+2,peg-prefix-01,peg,prefix,1,,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,1,False,True,0,0,18,0,0,997,1800
+2,peg-prefix-02,peg,prefix,2,,admitted,1,1,MMMMMM,0,0,600,True,,3,False,True,0,0,6,0,0,600,600
+2,peg-audit-03,peg,audit,3,peg-prefix-02.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,1,False,True,0,0,18,0,0,1800,1800
+2,peg-record-03,peg,record,3,peg-prefix-02.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,1,False,True,0,0,18,0,0,1800,1800
+2,peg-audit-04,peg,audit,4,peg-audit-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,18,1800,1800
+2,peg-record-04,peg,record,4,peg-record-03.0,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1800,1800
+2,peg-record-05,peg,record,5,peg-record-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1402,1800
+2,peg-audit-05,peg,audit,5,peg-audit-04.0,duplicate,0,0,,0,0,0,True,,0,False,False,0,0,0,0,0,0,0
+2,peg-record-06,peg,record,6,peg-record-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1731,1800
+2,peg-audit-06,peg,audit,6,peg-audit-04.0,duplicate,0,0,,0,0,0,True,,0,False,False,0,0,0,0,0,0,0
+2,assembly-prefix-01,assembly,prefix,1,,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,18000,18000
+2,assembly-prefix-02,assembly,prefix,2,,invalid,0,0,,0,0,0,False,mem,0,False,False,0,0,0,0,0,0,0
+2,assembly-audit-03,assembly,audit,3,assembly-prefix-01.0,admitted,3,3,EEMEEE MMMMMM MEMEEE,0,9,15873,True,,0,False,True,0,0,18,0,0,15687,15873
+2,assembly-record-03,assembly,record,3,assembly-prefix-01.0,invalid,0,0,,0,0,0,False,mem,0,False,False,0,0,0,0,0,0,0
+2,assembly-audit-04,assembly,audit,4,assembly-audit-03.1,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,17280,18000
+2,assembly-record-04,assembly,record,4,assembly-prefix-01.0,invalid,0,0,,0,0,0,False,mem,0,False,False,0,0,0,0,0,0,0
+2,assembly-record-05,assembly,record,5,assembly-prefix-01.0,invalid,0,0,,0,0,0,False,mem,0,False,False,0,0,0,0,0,0,0
+2,assembly-audit-05,assembly,audit,5,assembly-audit-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,17208,18000
+2,assembly-record-06,assembly,record,6,assembly-prefix-01.0,invalid,0,0,,0,0,0,False,mem,0,False,False,0,0,0,0,0,0,0
+2,assembly-audit-06,assembly,audit,6,assembly-audit-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,17182,18000
+3,peg-prefix-01,peg,prefix,1,,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1782,1800
+3,peg-prefix-02,peg,prefix,2,,admitted,3,2,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,1,False,True,0,0,18,0,0,1782,1800
+3,peg-audit-03,peg,audit,3,peg-prefix-02.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,985,1800
+3,peg-record-03,peg,record,3,peg-prefix-02.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1782,1800
+3,peg-record-04,peg,record,4,peg-record-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1782,1800
+3,peg-audit-04,peg,audit,4,peg-audit-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1164,1800
+3,peg-record-05,peg,record,5,peg-record-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1782,1800
+3,peg-audit-05,peg,audit,5,peg-audit-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1195,1800
+3,peg-audit-06,peg,audit,6,peg-audit-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1195,1800
+3,peg-record-06,peg,record,6,peg-record-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,1800,True,,0,False,True,0,0,18,0,0,1782,1800
+3,assembly-prefix-01,assembly,prefix,1,,invalid,0,0,,0,0,0,False,mem,0,False,False,0,0,0,0,0,0,0
+3,assembly-prefix-02,assembly,prefix,2,,admitted,3,3,EEEEEE EEEEEE EEEEEE,0,18,12915,True,,1,False,True,0,0,18,0,8,12839,12915
+3,assembly-audit-03,assembly,audit,3,assembly-prefix-02.0,admitted,3,3,EEEEEE EEEEEE EEEEEE,0,18,11265,True,,0,False,True,0,0,18,0,18,11265,11265
+3,assembly-record-03,assembly,record,3,assembly-prefix-02.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,5,17891,18000
+3,assembly-record-04,assembly,record,4,assembly-record-03.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,1,17809,18000
+3,assembly-audit-04,assembly,audit,4,assembly-audit-03.0,admitted,3,3,EEEMEE EEEMEE EEEMEE,0,15,14200,True,,0,False,True,0,0,18,0,0,3670,14200
+3,assembly-record-05,assembly,record,5,assembly-record-04.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,17717,18000
+3,assembly-audit-05,assembly,audit,5,assembly-audit-04.0,admitted,3,3,EEEMEE EEMEME EEEMEE,0,14,13879,True,,0,False,True,0,0,18,0,0,3605,13879
+3,assembly-audit-06,assembly,audit,6,assembly-audit-05.1,admitted,3,3,EEEMEE EEEMME EEEMEE,0,14,13484,True,,0,False,True,0,0,18,0,0,2854,13484
+3,assembly-record-06,assembly,record,6,assembly-record-05.0,admitted,3,3,MMMMMM MMMMMM MMMMMM,0,0,18000,True,,0,False,True,0,0,18,0,0,17600,18000
