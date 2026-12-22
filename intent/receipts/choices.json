@@ -1,0 +1,318 @@
+{
+  "validation": "76230808f86fcb427c14d4066c6a784dcd472071e9049722c49d7a3873a080ef",
+  "choices": [
+    {
+      "repeat": 1,
+      "task": "peg",
+      "arm": "record",
+      "eligible": 13,
+      "remaining": {
+        "validation_wins": 13,
+        "validation_faults": 13,
+        "training_wins": 13,
+        "training_faults": 13,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-record-06.0",
+      "policy": "candidate:fd507ae12d2751752d8f72a11444a8dc2468821140af3f1b0d80aff8eec1df10",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 1,
+      "task": "peg",
+      "arm": "audit",
+      "eligible": 13,
+      "remaining": {
+        "validation_wins": 13,
+        "validation_faults": 13,
+        "training_wins": 13,
+        "training_faults": 13,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-audit-06.0",
+      "policy": "candidate:61313d653d1100b4e7c8701c650970a58bd096b15d3865b98f8da295f70aaad6",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "arm": "record",
+      "eligible": 12,
+      "remaining": {
+        "validation_wins": 12,
+        "validation_faults": 12,
+        "training_wins": 12,
+        "training_faults": 12,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-record-06.0",
+      "policy": "candidate:52b8d71b6671ee06790aaa75d45658b6d3cbae8e73eaddfa28d4591fc90b6745",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 1,
+      "task": "assembly",
+      "arm": "audit",
+      "eligible": 15,
+      "remaining": {
+        "validation_wins": 15,
+        "validation_faults": 15,
+        "training_wins": 15,
+        "training_faults": 15,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-audit-06.0",
+      "policy": "candidate:86360f76f277645bcd2db0fcc82ee92db131dab8beba3aa2836e3911024f93e8",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "arm": "record",
+      "eligible": 16,
+      "remaining": {
+        "validation_wins": 16,
+        "validation_faults": 16,
+        "training_wins": 16,
+        "training_faults": 16,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-record-06.0",
+      "policy": "candidate:64c51228627edea18e0844615c664df5428caebd6a687be4a075178da857e0ee",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "peg",
+      "arm": "audit",
+      "eligible": 10,
+      "remaining": {
+        "validation_wins": 10,
+        "validation_faults": 10,
+        "training_wins": 10,
+        "training_faults": 10,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-audit-04.0",
+      "policy": "candidate:b5e72b7b9303928260f425302192bae17418f3363cc2c77e8c3e55b2f3b67950",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "arm": "record",
+      "eligible": 3,
+      "remaining": {
+        "validation_wins": 3,
+        "validation_faults": 3,
+        "training_wins": 3,
+        "training_faults": 3,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-prefix-01.0",
+      "policy": "candidate:a7b7be58f17e96bee4bfb152ca0ae9c5a222135c4e57aea4406d882e9be6b1bf",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 2,
+      "task": "assembly",
+      "arm": "audit",
+      "eligible": 15,
+      "remaining": {
+        "validation_wins": 15,
+        "validation_faults": 12,
+        "training_wins": 12,
+        "training_faults": 12,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-audit-06.0",
+      "policy": "candidate:5662e705f5f084f79bb83085a59f547d6422ae4348834695d2bed7da5aa4eb2a",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "arm": "record",
+      "eligible": 18,
+      "remaining": {
+        "validation_wins": 18,
+        "validation_faults": 18,
+        "training_wins": 18,
+        "training_faults": 18,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-record-06.0",
+      "policy": "candidate:a6800cc22f8ebb65877b2af68136319a20587dbe7b86af016bd4c47cbcdd1e26",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "peg",
+      "arm": "audit",
+      "eligible": 18,
+      "remaining": {
+        "validation_wins": 18,
+        "validation_faults": 18,
+        "training_wins": 18,
+        "training_faults": 18,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "peg-audit-06.0",
+      "policy": "candidate:c237104afa38ba7d7f765f1155c6af8c64261315fcc41583723a45dd00b9b668",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "arm": "record",
+      "eligible": 15,
+      "remaining": {
+        "validation_wins": 15,
+        "validation_faults": 12,
+        "training_wins": 12,
+        "training_faults": 12,
+        "turn": 3,
+        "v": 1
+      },
+      "version": "assembly-record-06.0",
+      "policy": "candidate:ff0c20094e120400042873d04bfa3f6574f7c444716c6bb6d1a21db32542a3e3",
+      "train": {
+        "success": 0,
+        "fault": 0,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 0,
+        "n": 16
+      }
+    },
+    {
+      "repeat": 3,
+      "task": "assembly",
+      "arm": "audit",
+      "eligible": 15,
+      "remaining": {
+        "validation_wins": 15,
+        "validation_faults": 1,
+        "training_wins": 1,
+        "training_faults": 1,
+        "turn": 1,
+        "v": 1
+      },
+      "version": "assembly-audit-05.2",
+      "policy": "candidate:29ffd0adaf30299c3cc869c3e5ce24b7aeb04873da1c837985f0ef6596e9fd0e",
+      "train": {
+        "success": 0,
+        "fault": 5,
+        "n": 6
+      },
+      "validation": {
+        "success": 0,
+        "fault": 7,
+        "n": 16
+      }
+    }
+  ],
+  "checksum": "34333d45a1c55b40a2a90af5f3b6c2f597ca37bc7f6bc2ef202afc667be3a0ef"
+}
