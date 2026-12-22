@@ -284,6 +284,7 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 ## Checking motion forecasts
 
 - [Перенос правила выбора на четыре задачи из двух архивов](intent/ARCHIVES_RU.md) · `intent/ARCHIVES_RU.md`
+- [Какие условия успеха оставались невыполненными?](intent/CONDITIONS_RU.md) · `intent/CONDITIONS_RU.md`
 - [Предварительный план третьего пилота](intent/PROTOCOL.md) · `intent/PROTOCOL.md`
 - [Как проверим движение и воспроизводимость](intent/REPLAY_RU.md) · `intent/REPLAY_RU.md`
 - [Проверка остановок изолированного процесса](intent/RUNTIME_RU.md) · `intent/RUNTIME_RU.md`
