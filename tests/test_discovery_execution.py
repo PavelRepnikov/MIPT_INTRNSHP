@@ -134,6 +134,7 @@ def test_select_diagnostic_layout_after_training_and_repeat_on_audit(tmp_path, m
         trials[slot.name + ".2"][1]["result"] = "success"
         return trials, []
 
+    monkeypatch.setattr(deepseek, "token", lambda: "unused")
     monkeypatch.setattr(model, "propose", lambda _: generated())
     monkeypatch.setattr(execution, "attach", observe)
     book = SimpleNamespace(
@@ -141,6 +142,7 @@ def test_select_diagnostic_layout_after_training_and_repeat_on_audit(tmp_path, m
     )
     manifest = lab.describe(spec)
     first = lab.proposal(slot, {}, book, manifest, True)
+    monkeypatch.setattr(deepseek, "token", lambda: pytest.fail("unwanted credential lookup"))
     monkeypatch.setattr(model, "propose", lambda _: pytest.fail("unwanted new request"))
     assert first == lab.proposal(slot, {}, book, manifest, False)
     assert selected == [(True, 1), (False, 1)]
