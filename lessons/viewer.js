@@ -20,7 +20,7 @@
   const claimNames = {paired:"Есть пара",declined:"Отказ от переноса",rejected:"Код отклонён",
     unformatted:"Нет разметки",invalid_source:"Ошибка ссылки",no_alternative:"Нет второй версии"};
   const acts = {success:"Успех",policy_error:"Ошибка программы",policy_timeout:"Превышено время",
-    interrupted:"Нет записи",invalid_action:"Некорректная команда",terminated:"Промах",truncated:"Исчерпаны действия",step_limit:"Исчерпаны действия"};
+    interrupted:"Нет записи",invalid_action:"Некорректная команда",terminated:"Промах",truncated:"Лимит шагов",step_limit:"Исчерпаны действия"};
   const format = (v,places=2) => Number(v).toLocaleString("ru-RU",{maximumFractionDigits:places});
   const signed = n => (n>0?"+":n<0?"−":"")+format(Math.abs(n));
   const pct = (n,d) => d ? format(100*n/d)+" %" : "—";
@@ -153,6 +153,15 @@
       return win(r)&&win(l)?"both":win(r)?"report":win(l)?"lesson":"neither";
     });
     const broken=i=>arms.some(a=>fault(pair.tests[a][i][0]));
+    const changed=D.changed_tests?.filter(x=>x.repeat===pair.repeat && x.task===pair.task)||[];
+    const different=[...new Set(changed.map(x=>x.index))].sort((a,b)=>a-b);
+    const links=$("rerunLinks");
+    links.hidden=!different.length;
+    links.replaceChildren();
+    if(different.length){
+      links.append(small("Сцен с отличиями при повторном исполнении кода — "+different.length+". На карте сохранён исходный результат."),
+        button("К следующему отличию",()=>set(different.find(x=>x>choice)??different[0]),"compact"));
+    }
     const first=[kinds.findIndex(k=>["report","lesson"].includes(k)),kinds.indexOf("both"),kinds.findIndex((k,i)=>broken(i)),0].find(i=>i>=0);
     let choice=show==null?first:clamp(show,c.n-1);
     const cells = kinds.map((k,i)=>{
@@ -175,13 +184,24 @@
       const results=arms.map(a=>{
         const [result,length,flags,error]=pair.tests[a][i], version=pair.choices[a];
         const meta=D.choices.find(x=>x.repeat===pair.repeat && x.task===pair.task && x.arm===a);
-        const box=div("",el("b",a,arm(a)+" · "+acts[result]),span("muted"," · "+format(length)+" действий"));
+        const status=error==="CandidateExited"?"Прервано":acts[result];
+        const box=div("",el("b",a,arm(a)+" · "+status),span("muted"," · "+format(length)+" действий"));
         if(error)box.append(small(error==="CandidateExited"?"Потеря связи с процессом контроллера.":error));
         const list=flags.split(" ").filter(Boolean).map(tag=>{
           const [k,n]=tag.split("=");return [marks[k]||k,n].join(" · ");
         });
         box.append(small(list.join("  /  ")||"Отметок оценщика нет."));
         if(meta.validation)box.append(small(`Отбор ${meta.validation.success}/16 · обучение ${meta.train.success}/6`));
+        if(D.changed_tests && version){
+          const change=changed.find(x=>x.index===i&&x.arms.includes(a));
+          if(!change)box.append(small("Повторное исполнение кода подтвердило запись."));
+          else{
+            const s=change.same_prefix?
+              `Совпадают все команды и состояния до конца более короткой попытки (${format(Math.min(change.steps,change.new_steps))} действий).`:
+              `Первая разница в командах — ${change.action??"нет"}, в состояниях — ${change.state??"нет"}.`;
+            box.append(el("aside","warn",strong("Повторное исполнение кода"),p(acts[change.new_outcome]+" · "+format(change.new_steps)+" действий"),small(s)));
+          }
+        }
         box.append(p(codeLink(pair.repeat,version,a)));
         return box;
       });
@@ -716,6 +736,19 @@
     if(D.checks.physics&&D.checks.policy){
       const physics=Object.values(D.checks.physics.groups), programs=D.checks.policy.all;
       area.append(el("aside","",p(`Повторили в симуляторе ${format(sum(physics,"records"))} сохранённых последовательностей действий. Исходный код запускали заново для ${format(programs.records)} эпизодов. Полное совпадение проверяемой записи наблюдалось в ${format(programs.matched)} случаях, тип завершения совпал в ${format(programs.same_outcome)}. Число совпадений по полному успеху или неудаче — ${format(programs.same_success)}.`)));
+    }
+    if(D.changed_tests?.length){
+      const list=div("controls");
+      D.pairs.forEach((pair,index)=>{
+        const group=D.changed_tests.filter(x=>x.repeat===pair.repeat&&x.task===pair.task);
+        if(!group.length)return;
+        const same=group.filter(x=>x.same_prefix).length;
+        list.append(button(`${title(pair.task)} · Повтор ${pair.repeat} · Отличий ${group.length}`,()=>{
+          selectPair(index,group[0].index); toSection("sceneTitle");
+        },"compact"),small("Совпадение команд и состояний до конца более короткой записи — "+same+" из "+group.length+"."));
+      });
+      area.append(heading("Где повтор теста дал другую запись"),list,
+        small("Время исполнения, служебные сведения о первом кадре и показания отдельного измерителя исключены из сравнения. Итоговые оценки взяты из первого запуска."));
     }
   }
   function markActive(){

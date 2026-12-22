@@ -114,3 +114,33 @@ def test_program_report_keeps_test_receipt_separate_from_test_counts(tmp_path):
     report, table = replay.policy_report(tmp_path, [], {"test": digest}, replay.compress(raw))
     assert report["test"] == digest
     assert report["primary"]["records"] == 0 and table == b""
+
+
+def test_first_change_can_be_a_missing_suffix_in_either_direction():
+    first = example(2, "test", steps=8, outcome="policy_error")
+    case = {
+        **{k: str(v) for k, v in first.items()},
+        "primary": "lesson",
+        "match": "False",
+        "first_action_difference": "8",
+        "first_state_difference": "9",
+        "repeat_steps": "10",
+        "repeat_outcome": "truncated",
+    }
+    rows = [
+        case,
+        {**case, "match": "True"},
+        {**case, "steps": "10", "repeat_steps": "8", "primary": "report lesson"},
+        {**case, "first_action_difference": "0"},
+        {**case, "first_state_difference": "6"},
+        {**case, "first_state_difference": "", "first_action_difference": "", "repeat_steps": "8"},
+    ]
+    changes = list(check.first_changes(rows))
+    assert [r["same_prefix"] for r in changes] == [True, True, False, False, False]
+    assert changes[1]["arms"] == ["report", "lesson"]
+    assert changes[2]["action"] == 0
+    assert changes[-1]["state"] is None
+    for field in ("first_action_difference", "first_state_difference"):
+        for bad in ("", "10", "-1"):
+            with pytest.raises(ValueError, match="first recorded difference"):
+                list(check.first_changes([{**case, field: bad}]))

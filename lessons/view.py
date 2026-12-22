@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from discovery.design import check
+from experiments import records
 from search import logs
 
 from . import (
@@ -175,6 +176,16 @@ def collect(root):
             receipt = logs.read(path)
             check(receipt["test"] == data["summary"]["test"], "verified same pilot")
             data["checks"][mode] = receipt
+    if "policy" in data["checks"]:
+        policy = data["checks"]["policy"]
+        path = replay.OUT / "policy.csv"
+        check(records.file_hash(path) == policy["table_sha256"], "same rerun table")
+        changes = [r for r in independent.first_changes(independent.table(path)) if r["arms"]]
+        check(
+            len(changes) == policy["primary"]["records"] - policy["primary"]["matched"],
+            "all changed test records",
+        )
+        data["changed_tests"] = changes
     return data
 
 

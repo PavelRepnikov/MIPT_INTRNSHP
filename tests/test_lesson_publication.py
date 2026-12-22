@@ -177,3 +177,31 @@ def test_hypothesis_claims_and_legacy_settings_are_preserved_verbatim():
     assert "changes only the landmark refresh period" in cur[5]
     assert prev[74].strip() == cur[88].strip() == "gz = 0.075 if V != 1 else 0.067"
     assert prev[145].strip() == cur[161].strip() == "gz = 0.105 if V != 1 else 0.098"
+
+
+def test_all_51_different_reruns_keep_their_full_prefix_and_finish_without_a_win(released):
+    _, trials = released
+    source = {r["record"]: r for r in trials}
+    base = plan.HERE / "replay"
+    data = check.table(base / "policy.csv")
+    report = logs.read(base / "policy.json")
+    assert len(data) == 1415 and sum(bool(x["primary"]) for x in data) == 1280
+    assert all(x["same_success"] == "True" for x in data)
+    assert report["wins"]["matched"] == 5 and report["paired"]["matched"] == 132
+    changes = list(check.first_changes(data))
+    assert len(changes) == len({row["index"] for row in changes}) == 51
+    assert all(
+        r["arms"] == ["lesson"]
+        and r["repeat"] == 3
+        and r["version"] == "assembly-lesson-05.2"
+        and r["outcome"] == "policy_error"
+        and r["new_outcome"] == "truncated"
+        and r["same_prefix"]
+        and r["new_steps"] == 1000
+        for r in changes
+    )
+    for row in data:
+        if row["match"] == "False":
+            assert source[row["record"]]["worker_error"] == "CandidateExited"
+    assert sum(x["new_steps"] - x["steps"] for x in changes) == 6120
+    assert report["timing"]["partial"] and not report["timing"]["running"]

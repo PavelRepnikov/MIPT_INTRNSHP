@@ -525,6 +525,38 @@ def program_replays(jobs, rows):
     return groups
 
 
+def first_changes(rows):
+    """Distinguish different commands from an extra suffix after a common prefix."""
+    for row in rows:
+        if row["match"] == "True":
+            continue
+        n, m = int(row["steps"]), int(row["repeat_steps"])
+        shorter = min(n, m)
+        a = row["first_action_difference"]
+        b = row["first_state_difference"]
+        action, state = int(a) if a else None, int(b) if b else None
+        for value, limit in ((action, shorter), (state, shorter + 1)):
+            require(
+                (value is None and n == m)
+                or (value is not None and 0 <= value < limit + int(n != m)),
+                "first recorded difference",
+            )
+        yield {
+            "task": row["task"],
+            "repeat": int(row["repeat"]),
+            "arms": row["primary"].split(),
+            "index": int(row["index"]),
+            "version": row["version"],
+            "steps": n,
+            "new_steps": m,
+            "outcome": row["outcome"],
+            "new_outcome": row["repeat_outcome"],
+            "action": action,
+            "state": state,
+            "same_prefix": n != m and action == shorter and state == shorter + 1,
+        }
+
+
 def replays(home=HERE):
     """Check both schedules and recount program reruns without executing any controller."""
     results = home / "results"
@@ -566,10 +598,17 @@ def replays(home=HERE):
             require(
                 hashlib.sha256(path.read_bytes()).hexdigest() == report["table_sha256"], "reruns"
             )
-            observed = program_replays(jobs, table(path))
+            rerun = table(path)
+            observed = program_replays(jobs, rerun)
             for name, counts in observed.items():
                 require(counts == Counter(report[name]), "program replays " + name)
             checked[mode] = observed
+            changes = list(first_changes(rerun))
+            checked["differences"] = {
+                "records": len(changes),
+                "same_prefix": sum(x["same_prefix"] for x in changes),
+                "transitions": Counter(x["outcome"] + " -> " + x["new_outcome"] for x in changes),
+            }
     return checked
 
 
