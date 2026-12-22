@@ -591,15 +591,35 @@
         table(["Повтор","Ветка","Правило","Исходная","Альтернатива","Δ подъёмов","Δ побед"],choices)));
   }
 
+  function cpuTable(){
+    const {attempts,lost,limit,rows}=D.cpu;
+    const names={finished:"Завершение",exit:"Выход",one_more_reply:"Ещё одна команда",
+      invalid:"Ошибка ответа",diverged:"Другое действие",timeout:"Превышено время",forced_stop:"Остановлен"};
+    const data=rows.map(c=>{
+      const key=c.repeat+"/"+split(c.version);
+      return [c.repeat,button(c.version,()=>openProgram(key)),c.index,c.group==="lost"?"Выход":"Завершение",
+        f(c.matched)+" / "+f(c.steps),names[c.status],f(c.cpu,3)];
+    });
+    const removed=rows.filter(c=>c.group==="lost");
+    const again=count(removed,c=>c.status==="exit"),extra=count(removed,c=>c.status==="one_more_reply");
+    return disclosure("Остановки программ сборки и время CPU",
+      note("В "+lost+" из "+attempts+" учебных запусков процесс контроллера неожиданно завершился. Для каждой версии до отбора взяли первый такой эпизод и первый эпизод без ошибки, если они были."),
+      note("Из "+removed.length+" выбранных остановок при повторе процесс снова вышел в "+again+" случаях, а в "+extra+" успел выдать ещё одну команду. Исходная оценка сохранена."),
+      table(["Повтор","Программа","Старт","Исходно","Совпало команд","При повторе","CPU, с"],data),
+      note("После каждой совпавшей команды до исходной остановки мы считывали счётчик CPU процесса. В таблице приведено последнее доступное измерение, в том числе после одной дополнительной команды. Близость к пределу в "+limit+" с сама по себе не доказывает причину выхода. Нажмите на имя программы, чтобы увидеть код."));
+  }
+
   function checks(){
     const {policy:p,physics:x,settling:s,forecasts:t}=D.replays;
     const same=t.train.same_verdict+t.validation.same_verdict;
-    const h=(n)=>f(n/3600,2)+" ч";
-    const timing=k=>(D.durations[k].partial?"не менее ":"")+h(D.durations[k].active_s);
+    const h=(n,lower=false)=>lower?"не менее "+f(Math.floor(n/36)/100,2)+" ч":f(n/3600,2)+" ч";
+    const timing=k=>h(D.durations[k].active_s,D.durations[k].partial);
+    const cpu=D.cpu;
     const tests=[
       ["Повтор команд",f(x.episodes)+" записей",f(x.states)+" состояний совпало",timing("physics")],
       ["Повтор программ",f(p.records)+" записей",f(p.matched)+" точных совпадений",timing("policy")],
       ["Устойчивость сборки",f(s.replays)+" побед",s.replays?f(s.every_sample)+" сохранились всю секунду":"Нет побед для проверки",h(D.settling_elapsed)],
+      ["Время CPU",cpu.rows.length+" записей",count(cpu.rows,c=>c.status==="exit")+" выходов процесса при проверке",h(cpu.timing.active_s,cpu.timing.partial)],
       ["Видеозапись",f(Object.keys(D.videos).length)+" роликов",D.schedule.length+" пар",h(D.movies_elapsed)]
     ];
     by("repeatStats").replaceChildren(box("card",
@@ -607,18 +627,20 @@
       note("Критерий успеха совпал в "+f(p.same_success)+" из "+f(p.records)+" записей. Полный тип исхода совпал в "+f(p.same_outcome)+". Вердикт по прогнозу совпал в "+same+" из 120 случаев, включая пропуски."),
       table(["Проверка","Объём","Результат","Длительность"],tests),
       note("Мы повторяли каждую отличающуюся запись один раз. Время операций измерено по отдельности. Повтор кода стартовал с сохранённого первого наблюдения, затем программа видела новые кадры. Расхождения не меняют первоначальный результат."),
+      cpuTable(),
       disclosure("Повтор измерений по панелям",table(["Панель","Строки","Тот же вердикт","То же число пар","То же среднее"],
         ["train","validation"].map(k=>[k==="train"?"Обучение":"Отбор",t[k].all,t[k].same_verdict,t[k].same_reading_count,t[k].same_mean])),
         note("Если оба средних отсутствуют, это тоже совпадение. Исходные и повторные значения приведены на странице прогноза."))));
     const u=S.usage,panels=Object.values(S.panels),stages={prefix:"Общий старт",fork:"Поиск по веткам",validation:"Отбор",test:"Закрытый тест"};
     const amounts=Object.entries(stages).map(([k,label])=>{
       const a=S.accounting[k],part=Object.keys(S.panels).filter(id=>id.endsWith("/"+k)).map(id=>S.panels[id]);
-      return [label,f(a.assignments),f(a.distinct),f(a.commands),f(sum(part,"probes")),h(sum(part,"active_seconds"))];
+      return [label,f(a.assignments),f(a.distinct),f(a.commands),f(sum(part,"probes")),h(sum(part,"active_seconds"),part.some(r=>r.partial))];
     });
     by("budget").replaceChildren(txt("h3","Сколько стоил поиск"),
       note("Зарезервировано "+u.reserved+" запросов, сохранено ответов "+u.replies+". По данным сервиса получено "+f(u.input_tokens)+" входных и "+f(u.output_tokens)+" выходных токенов. Суммарное время запросов с ответом "+f(u.model_seconds/60,1)+" мин."),
       table(["Этап","Назначения","Записи","Команды","Диагностики","Время"],amounts),
-      note((panels.some(r=>r.partial)?"Минимальное время":"Сумма длительностей")+" этапов "+h(sum(panels,"active_seconds"))+
+      note("Сумма длительностей этапов "+h(sum(panels,"active_seconds"),panels.some(r=>r.partial))+
+        (panels.some(r=>r.partial)?". Длительность известна не полностью из-за прерывания процесса сбора":"")+
         ". Общие программы входят в расчёт один раз. Отдельные диагностические запуски не входят в число записей и команд. Стоимость в токенах зависит от длины ответов и истории."));
   }
 

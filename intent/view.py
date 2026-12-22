@@ -11,7 +11,7 @@ from discovery.design import STAGES, check
 from search import logs
 
 from . import check as independent
-from . import evidence, films, messages, origin, plan, progress, publish, replay, study
+from . import evidence, films, messages, origin, plan, progress, publish, replay, runtime, study
 
 HERE = plan.HERE
 OUTPUT = HERE / "index.html"
@@ -162,6 +162,25 @@ def diagnostics(out):
     }
 
 
+def cpu_details(sample, verification):
+    return {
+        "attempts": sample["attempts"],
+        "lost": sample["lost"],
+        "limit": sample["cpu_limit"],
+        "timing": verification["timing"],
+        "rows": [
+            {
+                **{
+                    k: row[k]
+                    for k in ("repeat", "version", "index", "group", "steps", "matched", "status")
+                },
+                "cpu": row["ticks"][-1] / row["ticks_per_s"],
+            }
+            for row in verification["cases"]
+        ],
+    }
+
+
 def collect(root):
     independent.verify()
     raw = logs.read(publish.OUT / "journal.json")
@@ -170,11 +189,17 @@ def collect(root):
     groups = films.verify(root)
     results = independent.replays()
     independent.signals()
+    independent.timing()
     records = independent.table(replay.OUT / "policy.csv")
     reruns = independent.table(replay.OUT / "forecasts.csv")
     data = content(publish.OUT, groups, records, reruns)
     data["diagnostics"] = diagnostics(progress.OUT)
     data.update(replays=results, settling=independent.table(replay.OUT / "settling.csv"))
+    data["cpu"] = cpu_details(logs.read(runtime.frozen()), logs.read(runtime.OUT))
+    check(
+        all(key(row["repeat"], row["version"]) in data["programs"] for row in data["cpu"]["rows"]),
+        "every CPU observation links to its source",
+    )
     data["durations"] = {
         name: logs.read(replay.OUT / f"{name}.json")["timing"] for name in replay.MODES
     }
