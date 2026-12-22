@@ -889,10 +889,15 @@ def signal_panels(home):
                 }
             )
     metrics = table(out / "accuracy.csv")
+    confusion_counts(metrics, notes, TASKS, SIZES)
+    return saved, summary, groups
+
+
+def confusion_counts(metrics, notes, tasks, panels):
     require(
-        len(metrics) == 18
+        len(metrics) == len(tasks) * len(panels) * 3
         and {(m["task"], m["panel"], m["marker"]) for m in metrics}
-        == {(k, p, s) for k in TASKS for p in SIZES for s in ("close", "rise", "hold")},
+        == {(k, p, s) for k in tasks for p in panels for s in ("close", "rise", "hold")},
         "all diagnostic panels",
     )
     for m in metrics:
@@ -907,7 +912,6 @@ def signal_panels(home):
         )
         for label in ("tp", "tn", "fp", "fn"):
             require(int(m[label]) == counts[label], "diagnostic confusion counts")
-    return saved, summary, groups
 
 
 def events(a, b, row):
@@ -1032,15 +1036,17 @@ def one_layout(files, readings):
     return dict(total)
 
 
-def signals(home=HERE):
-    saved, summary, groups = signal_panels(home)
-    mentions(home, groups)
-    out = home / "diagnostics"
-    choices = table(out / "choices.csv")
+def compare_ties(groups, cases, choices, repeats, tasks, arms):
     rules = ("native", "rise", "hold")
     checks = {(int(r["repeat"]), r["task"], r["arm"], r["rule"]): r for r in choices}
-    require(len(checks) == len(choices) == 36, "diagnostic choices")
-    for case in saved["choices"]:
+    expected = {(i, k, a) for i in repeats for k in tasks for a in arms}
+    require(
+        {(c["repeat"], c["task"], c["arm"]) for c in cases} == expected
+        and len(cases) == len(expected)
+        and len(checks) == len(choices) == 3 * len(cases),
+        "diagnostic choices",
+    )
+    for case in cases:
         i, task, arm = (case[k] for k in ("repeat", "task", "arm"))
         options = {}
         for (j, key, stage, v), starts in groups.items():
@@ -1062,7 +1068,11 @@ def signals(home=HERE):
                     )
                 },
             }
-        require(options == {x["version"]: x for x in case["options"]}, "training-only population")
+        require(
+            len(options) == len(case["options"])
+            and options == {x["version"]: x for x in case["options"]},
+            "training-only population",
+        )
         for rule in rules:
 
             def rank(v, rule=rule, options=options):
@@ -1096,8 +1106,10 @@ def signals(home=HERE):
                     "empty population",
                 )
     require(not checks, "all tie decisions")
-    field = summary["training_ties"]
-    for rule in rules:
+
+
+def total_ties(choices, field):
+    for rule in ("native", "rise", "hold"):
         records = [r for r in choices if r["rule"] == rule]
         for key in (
             "n",
@@ -1115,6 +1127,16 @@ def signals(home=HERE):
                 == sum(r[key] == "True" if key == "changed" else int(r[key]) for r in records),
                 "tied totals",
             )
+
+
+def signals(home=HERE):
+    saved, summary, groups = signal_panels(home)
+    mentions(home, groups)
+    out = home / "diagnostics"
+    choices = table(out / "choices.csv")
+    compare_ties(groups, saved["choices"], choices, REPEATS, TASKS, ARMS)
+    field = summary["training_ties"]
+    total_ties(choices, field)
 
     expected = {
         (f["repeat"], f["id"], f["panel"]): f
@@ -1169,6 +1191,127 @@ def signals(home=HERE):
         "single_layout": one_layout(
             read(home / "results/journal.json")["files"], saved["readings"]
         ),
+    }
+
+
+def earlier(home=HERE):
+    """Verify all 20 older choices and all four targets directly from both pilots' CSVs."""
+    archive = home / "archives"
+    folder = archive / "results"
+    fixed = read(archive / "training.json")
+    stats = read(folder / "summary.json")
+    sources = {"discovery": "fork.json", "lessons": "receipts/fork.json"}
+    require(
+        fixed["previous"] == [digest(read(home.parent / s / p)) for s, p in sources.items()]
+        and stats["training"] == digest(fixed)
+        and all(
+            fixed[k] == hashlib.sha256((home / path).read_bytes()).hexdigest()
+            for k, path in (
+                ("rule", "markers.py"),
+                ("code", "archive_choices.py"),
+                ("scope", "ARCHIVES_RU.md"),
+            )
+        ),
+        "archived training identity",
+    )
+    for name in ("accuracy.csv", "readings.csv", "choices.csv"):
+        require(
+            stats["files"][name] == hashlib.sha256((folder / name).read_bytes()).hexdigest(),
+            "archived table " + name,
+        )
+    sensor_rows = table(folder / "readings.csv")
+    evidence = {r["record"]: r for r in sensor_rows}
+    require(len(evidence) == len(sensor_rows) == 5940, "earlier distinct traces")
+    labels = {"peg": "", "assembly": "piece_1_", "kits": "", "hang": "frame_"}
+    confusions = table(folder / "accuracy.csv")
+    choices = table(folder / "choices.csv")
+    caps = 0
+    used = set()
+    for study, tasks, repeats, arms in (
+        ("discovery", labels, (1,), ("local", "transfer")),
+        ("lessons", TASKS, REPEATS, ("report", "lesson")),
+    ):
+        source = home.parent / study / "results/trials.csv"
+        require(
+            hashlib.sha256(source.read_bytes()).hexdigest() == stats["sources"][study],
+            "same earlier scores",
+        )
+        notes = []
+        groups = defaultdict(list)
+        for t in table(source):
+            if t["stage"] == "test":
+                continue
+            part = "train" if t["stage"] in TRAIN else t["stage"]
+            task, v, index = t["task"], t["version"], int(t["index"])
+            repeat = int(t.get("repeat", "1"))
+            require(
+                task in tasks and repeat in repeats and part in ("train", "validation"),
+                "earlier scope",
+            )
+            m = evidence.pop(t["record"])
+            z = int(t["steps"])
+            status = "missing" if t["outcome"] == "interrupted" else "seen" if z else "empty"
+            c, up, hold = (int(m[k]) if m[k] else None for k in ("close", "rise", "hold"))
+            require(
+                m["status"] == status
+                and (c is None or 0 <= c < z)
+                and (up is None or c is not None and c + 3 <= up <= z)
+                and (hold is None or up is not None and up <= hold <= z),
+                "earlier hand readings",
+            )
+            if part == "train":
+                key = f"{study}/{repeat}/{v}"
+                used.add(key)
+                require(
+                    fixed["readings"][key][index] == {**m, "close": c, "rise": up, "hold": hold},
+                    "prior training record",
+                )
+            names = {event.split("=", 1)[0] for event in t["milestones"].split()}
+            target = labels[task] + "lifted" in names
+            notes.append({**m, "task": task, "panel": part, "lifted": str(target)})
+            if task == "assembly" and part == "validation" and hold is not None and not target:
+                caps += int("piece_2_lifted" in names)
+            group = groups[repeat, task, part, v]
+            require(len(group) == index, "earlier starts in order")
+            fault = t["outcome"] in FAULTS
+            group.append(
+                {
+                    "seed": t["seed"],
+                    "success": t["outcome"] == "success",
+                    "fault": fault,
+                    "grasped": labels[task] + "grasped" in names,
+                    "lifted": target,
+                    "rise": up is not None and not fault,
+                    "hold": hold is not None and not fault,
+                }
+            )
+        require(
+            all(len(group) == SIZES[key[2]] for key, group in groups.items()), "earlier panel sizes"
+        )
+        confusion_counts(
+            [r for r in confusions if r["study"] == study], notes, tasks, ("train", "validation")
+        )
+        compare_ties(
+            groups,
+            [c for c in fixed["choices"] if c["study"] == study],
+            [r for r in choices if r["study"] == study],
+            repeats,
+            tasks,
+            arms,
+        )
+    require(
+        not evidence
+        and set(fixed["readings"]) == used
+        and len(fixed["choices"]) == 20
+        and len(confusions) == 36
+        and len(choices) == 60,
+        "exhaustive earlier archive",
+    )
+    total_ties(choices, stats["choices"])
+    return {
+        "recordings": len(sensor_rows),
+        "selection_cap_lift_in_false_positives": caps,
+        "training_ties": stats["choices"],
     }
 
 
@@ -1282,6 +1425,7 @@ def main():
     parser.add_argument("--replays", action="store_true")
     parser.add_argument("--signals", action="store_true")
     parser.add_argument("--runtime", action="store_true")
+    parser.add_argument("--archives", action="store_true")
     args = parser.parse_args()
     result = verify()
     if args.replays:
@@ -1290,6 +1434,8 @@ def main():
         result["signals"] = signals()
     if args.runtime:
         result["runtime"] = timing()
+    if args.archives:
+        result["archives"] = earlier()
     print(json.dumps(result, indent=2))
 
 

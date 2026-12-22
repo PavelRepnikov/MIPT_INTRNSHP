@@ -96,3 +96,55 @@ def test_reject_incomplete_earlier_pool_and_out_of_sequence_measurement(observed
     forged = {row["record"]: {"close": 1, "hold": 3, "rise": 4, "status": "seen"}}
     with pytest.raises(ValueError, match="sensor timeline"):
         list(archive_review.observed("discovery", [row], evidence, forged))
+
+
+def test_offline_review_joins_the_two_earlier_studies(monkeypatch):
+    from intent import check
+
+    report = check.earlier()
+    assert report["recordings"] == 5940
+    assert report["selection_cap_lift_in_false_positives"] == 59
+    assert report["training_ties"]["hold"]["changed"] == 2
+
+    # A plausible-looking extra prediction cannot be hidden behind matching totals.
+    original = check.table
+
+    def misreport(path):
+        rows = original(path)
+        if path.name == "accuracy.csv":
+            first = rows[0]
+            first["fp"] = str(int(first["fp"]) + 1)
+            first["tn"] = str(int(first["tn"]) - 1)
+        return rows
+
+    monkeypatch.setattr(check, "table", misreport)
+    with pytest.raises(ValueError, match="confusion counts"):
+        check.earlier()
+
+
+def test_offline_review_rejects_relabelled_tie_and_fault(monkeypatch):
+    from intent import check
+
+    original = check.table
+
+    def change_choice(path):
+        rows = original(path)
+        if path.name == "choices.csv":
+            first = next(r for r in rows if r["changed"] == "True")
+            first["candidate"] = first["ordinary"]
+        return rows
+
+    monkeypatch.setattr(check, "table", change_choice)
+    with pytest.raises(ValueError, match="training-only ranking"):
+        check.earlier()
+
+    def change_fault(path):
+        rows = original(path)
+        if path.name == "trials.csv":
+            first = next(r for r in rows if r["stage"] == "prefix" and r["outcome"] == "truncated")
+            first["outcome"] = "policy_error"
+        return rows
+
+    monkeypatch.setattr(check, "table", change_fault)
+    with pytest.raises(ValueError, match="training-only population"):
+        check.earlier()
