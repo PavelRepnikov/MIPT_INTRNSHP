@@ -70,6 +70,20 @@ def test_forecast_does_not_require_a_held_out_success():
         analysis.forecast(row, values)
 
 
+def test_an_average_can_reach_its_threshold_on_one_of_six_starts():
+    values = [[None, None], [None, None], [10, 10], [8, 8], [33, None], [48, 27]]
+    assert check.judgment(values, "down", 5) == ("met", 3, -7)
+    assert check.support(values, "down", 5) == {
+        "assigned": 6,
+        "eligible": 3,
+        "reached": 1,
+        "complete": 0,
+        "every_start": 0,
+    }
+    assert check.support([[0, 1]] * 6, "up", 1)["every_start"] == 1
+    assert check.support([[0, 1]] * 6, "up", 1.001)["reached"] == 0
+
+
 def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monkeypatch):
     root = experiment(tmp_path, monkeypatch)
     dest = tmp_path / "results"
@@ -141,6 +155,7 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
     with pytest.raises(ValueError, match="signal table accuracy"):
         check.signals(tmp_path)
     assert result["forecasts"]["validation"]["met"] == 1
+    assert result["support_among_met"]["validation"]["assigned"] == 16
     data = (dest / "forecasts.csv").read_bytes()
     forged = data.replace(b",met,", b",short,", 1)
     assert data != forged

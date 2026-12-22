@@ -318,7 +318,23 @@ def judgment(values, direction, threshold):
     return outcome, len(changes), float(round(avg, 5))
 
 
+def support(pairs, sign, threshold):
+    """Describe coverage and concentration without changing the registered mean test."""
+    effects = [
+        (b - a) * (1 if sign == "up" else -1) for a, b in pairs if a is not None and b is not None
+    ]
+    count = sum(x >= Fraction(str(threshold)) for x in effects)
+    return {
+        "assigned": len(pairs),
+        "eligible": len(effects),
+        "reached": count,
+        "complete": int(len(effects) == len(pairs)),
+        "every_start": int(count == len(pairs)),
+    }
+
+
 def predictions(rows, forecasts, ledger):
+    passed = defaultdict(Counter)
     for name, row in rows.items():
         claim = claim_of(row["text"])
         for panel in ("train", "validation"):
@@ -364,6 +380,8 @@ def predictions(rows, forecasts, ledger):
                 == (label, n, avg),
                 "forecast from recorded measurements",
             )
+            if label == "met":
+                passed[panel].update(support(values, sign, floor))
             if panel == "train":
                 require(
                     value
@@ -378,6 +396,7 @@ def predictions(rows, forecasts, ledger):
                     },
                     "visible training audit",
                 )
+    return passed
 
 
 def paired(test):
@@ -508,6 +527,7 @@ def verify(home=HERE):
         forecast[int(t["repeat"]), t["task"]][t["id"], t["panel"]] = t
     arms = {arm: {"wins": 0, "faults": 0, "n": 0} for arm in ARMS}
     effects = {}
+    support_totals = {name: Counter() for name in ("train", "validation")}
     programs = {}
     pair_rows = table(out / "pairs.csv")
     require(len(pair_rows) == 6, "six paired reports")
@@ -542,7 +562,8 @@ def verify(home=HERE):
                 arms[arm]["n"] += 128
             layout = ledgers.pop((i, task))
             predicts = forecast.pop((i, task))
-            predictions(rows, predicts, layout)
+            for panel, counts in predictions(rows, predicts, layout).items():
+                support_totals[panel].update(counts)
             for s, seal in seals.items():
                 bindings(seal, panels["train" if s in TRAIN else s], policies, layout)
             require(not layout and not predicts, "all predictions and trials recounted")
@@ -569,6 +590,7 @@ def verify(home=HERE):
         "usage": usage,
         "arms": arms,
         "paired": net,
+        "support_among_met": support_totals,
         "forecasts": {
             p: dict(Counter(r["verdict"] for r in forecasts if r["panel"] == p))
             for p in ("train", "validation")

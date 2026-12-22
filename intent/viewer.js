@@ -160,7 +160,8 @@
         chart.append(box("barline",txt("span","№"+i),track,txt("strong",signed(x))));
       });
       by("distribution").append(chart,note("Коричневая отметка — цель. Отрицательные разницы слева от нуля. Штриховка — нет пары."));
-      blocks.push(note("Подходящих пар "+v.eligible+" из "+n+". Учитываем среднее по доступным парам без ошибок. Пустое измерение не равно нулю."));
+      const reached=count(data,x=>x!==null && (limit>0?x>=limit:x<=limit));
+      blocks.push(note("Доступно пар "+v.eligible+" из "+n+". Порог достигнут на "+reached+" из "+n+" стартов. Вердикт зависит от среднего по доступным парам без ошибок. Пустое измерение не равно нулю."));
     }
     if(!mode)blocks.push(note("Отбор состоялся после поиска. Эту оценку модель не видела."));
     by("prediction").replaceChildren(...blocks);
