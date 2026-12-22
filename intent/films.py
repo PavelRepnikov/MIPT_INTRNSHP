@@ -275,6 +275,39 @@ def progress_examples(trials):
             break
 
 
+def retry_examples(trials):
+    """Post hoc. Show every changed action stream for the two equal-height alternatives."""
+    scope = {
+        (t["stage"], t["index"], t["version"][-1]): t
+        for t in trials
+        if t["stage"] in ("fork", "validation")
+        and t["repeat"] == 2
+        and t["version"] in ("assembly-audit-06.1", "assembly-audit-06.2")
+    }
+    for stage, n in (("fork", plan.SPEC.train), ("validation", plan.SPEC.validation)):
+        for i in range(n):
+            ordinary, retry = (scope[stage, i, v] for v in ("2", "1"))
+            check(
+                ordinary["seed"] == retry["seed"]
+                and all(
+                    t["steps"] and t["outcome"] not in sensors.FAULTS for t in (ordinary, retry)
+                ),
+                "matched attempt with and without verification",
+            )
+            if ordinary["motion_sha256"] == retry["motion_sha256"]:
+                continue
+            check(
+                ordinary["close_runs"] == "2" and retry["close_runs"] == "3",
+                "one additional closing run",
+            )
+            yield {
+                "kind": "retry",
+                "task": "assembly",
+                "same_layout": True,
+                "clips": [camera.info(ordinary), camera.info(retry)],
+            }
+
+
 def schedule():
     independent.verify()
     sample = rows()
@@ -291,6 +324,7 @@ def schedule():
         *counterexamples(sample),
         *validation_examples(sample, decisions),
         *progress_examples(sample),
+        *retry_examples(sample),
     ]
 
 

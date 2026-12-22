@@ -693,7 +693,7 @@
       displaced:["Сборка · вставка сместилась",1,"lost_insert"]
     };
     D.schedule.forEach((g,i)=>{
-      if(g.clips[0].stage!=="validation")return;
+      if(g.clips[0].stage!=="validation"||!jumps[g.kind])return;
       const [text,side,target]=jumps[g.kind];
       const frame=D.videos[g.clips[side].record].milestones[target];
       clips.append(button(text,()=>{player.load(i,frame);url({},"watch");}));

@@ -6,7 +6,7 @@ function pairedPlayer(D, ui) {
     short: "Сдвиг меньше прогноза", met: "Прогноз выполнен", opposite: "Обратный эффект",
     flat: "Нет сдвига в среднем", unknown: "Измерения не хватило", training: "Победа и промах одной версии",
     counterexample: "Одна сцена и контрпример",
-    opening:"Совпали поперечные координаты",cap:"Подъём крышки после установки",
+    retry:"Сработал повторный захват",opening:"Совпали поперечные координаты",cap:"Подъём крышки после установки",
     founder:"Сохранить программу первого хода",lost_lift:"Потерянный подъём",
     seat:"Положение вставки сохранилось",displaced:"Вставка сместилась",
     motion: "Появилась команда руке", gain: "Только с проверкой", loss: "Только со сводкой", tie: "Равный исход"
@@ -156,8 +156,10 @@ function pairedPlayer(D, ui) {
     by("clip").value=String(index);
     const group=D.schedule[index];
     const isTest=group.clips[0].stage==="test";
-    const isSelection=group.clips[0].stage==="validation";
+    const isRetry=group.kind==="retry";
+    const isSelection=group.clips[0].stage==="validation"&&!isRetry;
     const caption=(entry,k)=>{
+      if (isRetry) return k?"V=1 · с повтором":"V=2 · без повтора";
       if (isSelection) return k?"Стабильный зазор":"Новее по времени";
       if (group.kind==="counterexample") return k?"Контрпример · старт "+entry.index:"Подробная запись · старт 0";
       if (group.kind==="training") return `Старт ${entry.index}`;
@@ -172,8 +174,11 @@ function pairedPlayer(D, ui) {
     by("players").replaceChildren(...feeds.map(f=>f.panel));
     by("playNote").textContent="";
     let note=equalStart(group) ? `Один старт № ${group.clips[0].index}. ` : "Одна программа на разных стартах. ";
-    note+=isSelection?"Отборочные сцены. Ветка «"+title(group.branch)+"». ":isTest?"Две версии, выбранные до теста. ":group.kind==="motion"?"Сравнение соседних программ. ":"Учебные сцены. ";
-    if (isSelection) {
+    note+=isRetry?(group.clips[0].stage==="validation"?"Отбор. ":"Обучение. "):isSelection?"Отборочные сцены. Ветка «"+title(group.branch)+"». ":isTest?"Две версии, выбранные до теста. ":group.kind==="motion"?"Сравнение соседних программ. ":"Учебные сцены. ";
+    if(isRetry){
+      const tape=feeds[1].m,close=tape.actions.flatMap((cmd,j)=>cmd[6]<0&&(!j||tape.actions[j-1][6]>=0)?[j]:[]);
+      note+="В обеих версиях задана одна высота первого захвата. Справа DeepSeek добавила повтор с целью на 8 мм ниже. Фактическая высота руки при начале закрытия "+tape.hand[close[0]][2]+" мм, при повторе "+tape.hand[close[1]][2]+" мм. Для разбора взяты обе сцены из 22, где команды различались.";
+    } else if (isSelection) {
       note+="При одинаковых учебных баллах слева оставили более новую программу, справа учли зазор пальцев при подъёме руки. Этот пример подобран после отбора. ";
       note+={
         founder:"Начальная программа поднимает штифт и подводит конец к отверстию. Событие близости допускает больший зазор по глубине, чем условие успеха.",
@@ -205,6 +210,11 @@ function pairedPlayer(D, ui) {
       const t=feeds[1].m.milestones.lifted;
       jumps.push(button("Справа · подъём "+t,()=>jump(t)));
     }
+    if(isRetry){
+      const c=feeds[1].m.actions;
+      const at=c.findIndex((a,k)=>a[6]<0&&k>frames(feeds[1].m)&&c[k-1][6]>=0);
+      if(at>=0)jumps.push(button("Повторное закрытие · "+at,()=>jump(at)));
+    }
     if (group.frame!=null)jumps.push(button((group.side?"Справа":"Слева")+" · "+(group.kind==="cap"?"подъём крышки ":"конец у отверстия ")+group.frame,()=>jump(group.frame)));
     if (isTest && group.kind==="cap"){
       const t=feeds[group.side].m.milestones.first_piece_assembled;
@@ -226,6 +236,7 @@ function pairedPlayer(D, ui) {
       const id=entry.version.split(".")[0];
       sources.push(button("Код "+id,()=>{stop();openProgram(entry.repeat+"/"+id,null,"code",group.branch);}));
     }
+    if(isRetry) sources.push(button("Запись поправки · строка 130",()=>{stop();openProgram("2/assembly-audit-06",130);}));
     if (group.kind==="counterexample") {
       const c=group.clips[0],key=c.repeat+"/peg-"+c.arm+"-04";
       sources.push(button("Что написала модель дальше",()=>{stop();openProgram(key,5);}));
@@ -235,7 +246,7 @@ function pairedPlayer(D, ui) {
     if (save) updateAddress();
   }
   by("clip").replaceChildren(...D.schedule.map((g,i)=>option(i,
-      `${i+1}. ${taskName(g.task)} · ${labels[g.kind]} · повтор ${g.clips[0].repeat}`)));
+      `${i+1}. ${taskName(g.task)} · ${labels[g.kind]}${g.kind==="retry"?(g.clips[0].stage==="fork"?" · обучение":" · отбор"):""} · повтор ${g.clips[0].repeat}`)));
   by("clip").onchange=e=>load(Number(e.target.value));
   slider.oninput=e=>jump(Number(e.target.value));
   playback.onclick=toggle;

@@ -208,3 +208,24 @@ def test_late_examples_skip_a_lost_insert_and_require_the_same_test_seed():
     trials[-1]["seed"] = 900
     with pytest.raises(ValueError, match="different selected"):
         list(films.progress_examples(trials))
+
+
+def test_all_22_real_equal_offset_comparisons_and_both_extra_closes():
+    import pytest
+
+    trials = films.rows()
+    cases = list(films.retry_examples(trials))
+    assert [(g["clips"][0]["stage"], g["clips"][1]["index"]) for g in cases] == [
+        ("fork", 2),
+        ("validation", 6),
+    ]
+    for g in cases:
+        before, after = g["clips"]
+        assert before["version"] == "assembly-audit-06.2"
+        assert after["version"] == "assembly-audit-06.1"
+        assert before["seed"] == after["seed"]
+    for row in trials:
+        if row["record"] == cases[-1]["clips"][1]["record"]:
+            row["close_runs"] = "2"
+    with pytest.raises(ValueError, match="additional closing"):
+        list(films.retry_examples(trials))
