@@ -1,0 +1,93 @@
+{
+  "mode": "physics",
+  "test": "06a566838a34f3b5331c5f3d3de3abf905def0ae0d39a80ed19165a139412968",
+  "trials": "bbb56ef999b629bca3b030cc40e627b6449e4899c4adea807f37156be2f29ed3",
+  "plan": "9bebe5344eee6258d078ba39a958b4b95d7cc58e8a21c945fb18abb49375cf04",
+  "evaluator": "c28ce7579e5fae567e2f55aa50e7b7cd86895b9fa61af973d6256d5a038ff376",
+  "verification": {
+    "replay.py": "fe463f0be6817cadc75637dd6d6c6c66fce0d0fce1de6c150143ebfe981c2061",
+    "closed_loop.py": "a966d936384a2b9256b9f69233894cca69090e9830d12e1a732589c5ed983b09",
+    "physics.py": "eae017454fcb8565f22fb54205002f809c05ed760935ed339311a23cbc3be433"
+  },
+  "missing_assignments": 0,
+  "groups": {
+    "prefix/peg": {
+      "records": 162,
+      "commands": 14180,
+      "states": 14342,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 0,
+      "jobs": "f2a02fe5f21d97c9e83502aef35ab0d0d57e6b07b438c22d3988f16092da52d1"
+    },
+    "prefix/assembly": {
+      "records": 72,
+      "commands": 63678,
+      "states": 63750,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 0,
+      "jobs": "2fe25e97741b48f574aee947a9b5bf3622148d154345b4e5391e1c477c12a847"
+    },
+    "fork/peg": {
+      "records": 306,
+      "commands": 28636,
+      "states": 28942,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 12,
+      "jobs": "dc93e14b36f6e5ef1598e9128c9728f63f9f9777857110224063b33327e1d31a"
+    },
+    "fork/assembly": {
+      "records": 216,
+      "commands": 196373,
+      "states": 196589,
+      "success": 1,
+      "test_assignments": 0,
+      "paired": 24,
+      "jobs": "ddcfade736ea4f5860631dd48089fc5388fd74115613da01446015fe235da4e9"
+    },
+    "validation/peg": {
+      "records": 1248,
+      "commands": 111430,
+      "states": 112678,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 32,
+      "jobs": "ec46a103a360746fd84ecf61b9610b1b7267dabe19e618ae89193ea5f29f1a37"
+    },
+    "validation/assembly": {
+      "records": 768,
+      "commands": 731892,
+      "states": 732660,
+      "success": 2,
+      "test_assignments": 0,
+      "paired": 64,
+      "jobs": "1bfc53331654c8460814a50fb66220e24a54ff09218cbf347f05ed5c660ed88b"
+    },
+    "test/peg": {
+      "records": 640,
+      "commands": 64000,
+      "states": 64640,
+      "success": 0,
+      "test_assignments": 768,
+      "paired": 0,
+      "jobs": "7fc3fbf1971a188a05d5439ce66fb561c8182f050979b9dcec657b4bc6ff9e4f"
+    },
+    "test/assembly": {
+      "records": 640,
+      "commands": 632585,
+      "states": 633225,
+      "success": 2,
+      "test_assignments": 768,
+      "paired": 0,
+      "jobs": "e6fd3762839cd5724e1aa89578224580b8de8424d1f86fdcc750b37f755fa8e9"
+    }
+  },
+  "timing": {
+    "active_s": 5065.2728628210025,
+    "running": false,
+    "partial": false
+  },
+  "checksum": "34b688a0659df22f8ce2b11672db660722ab6394ec5c766cfdb864c153209d61"
+}
