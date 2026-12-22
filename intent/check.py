@@ -576,10 +576,199 @@ def verify(home=HERE):
     }
 
 
+def replay_jobs(rows):
+    jobs = {}
+    absent = 0
+    compared = set()
+    for t in rows:
+        if t["outcome"] == "interrupted":
+            absent += 1
+            continue
+        key = t["record"]
+        item = {k: t[k] for k in ("stage", "task", "policy", "record", "outcome")}
+        item.update({k: int(t[k]) for k in ("repeat", "index", "seed", "steps")})
+        current = jobs.setdefault(
+            key, {**item, "version": t["version"], "primary": "", "paired": False}
+        )
+        require(all(current[k] == v for k, v in item.items()), "same motion")
+        family, _, v = t["version"].partition(".")
+        if t["stage"] == "test":
+            require(t["arm"] in ARMS and t["arm"] not in current["primary"].split(), "test use")
+            current["primary"] = (current["primary"] + " " + t["arm"]).strip()
+        elif v == "1":
+            compared.add((item["repeat"], family, item["stage"], item["seed"]))
+    for job in jobs.values():
+        family, _, v = job["version"].partition(".")
+        job["paired"] = (
+            v in ("0", "1") and (job["repeat"], family, job["stage"], job["seed"]) in compared
+        )
+    return list(jobs.values()), absent
+
+
+def coverage(jobs):
+    index = {}
+    for phase in STAGES:
+        for task in TASKS:
+            group = [j for j in jobs if j["stage"] == phase and j["task"] == task]
+            n = len(group)
+            steps = sum(j["steps"] for j in group)
+            index[phase + "/" + task] = {
+                "records": n,
+                "commands": steps,
+                "states": n + steps,
+                "test_assignments": sum(len(j["primary"].split()) for j in group),
+                "success": sum(j["outcome"] == "success" for j in group),
+                "paired": sum(j["paired"] for j in group),
+                "jobs": digest(group),
+            }
+    return index
+
+
+def recount_policy(jobs, rows):
+    groups = {k: Counter() for k in ("all", "primary", "wins", "paired")}
+    for job, row in zip(jobs, rows, strict=True):
+        require(all(row[k] == str(v) for k, v in job.items()), "ordered replays")
+        repeated = row["repeat_outcome"]
+        steps = int(row["repeat_steps"])
+        same = (repeated == "success") == (job["outcome"] == "success")
+        exact = not row["differences"]
+        require(
+            repeated in ALLOWED
+            and str(same) == row["same_success"]
+            and str(exact) == row["match"]
+            and steps >= 0,
+            "match flags",
+        )
+        if exact:
+            require(steps == job["steps"] and repeated == job["outcome"], "complete repeat")
+        for field, off in (("first_action_difference", 0), ("first_state_difference", 1)):
+            marker = row[field]
+            if marker:
+                require(
+                    not exact
+                    and 0
+                    <= int(marker)
+                    < min(job["steps"], steps) + off + int(steps != job["steps"]),
+                    "first difference",
+                )
+            else:
+                require(steps == job["steps"], "difference if length changed")
+        for name, keep in (
+            ("all", True),
+            ("primary", job["primary"]),
+            ("wins", job["outcome"] == "success"),
+            ("paired", job["paired"]),
+        ):
+            if keep:
+                groups[name].update(
+                    records=1,
+                    matched=int(exact),
+                    same_success=int(same),
+                    same_outcome=int(repeated == job["outcome"]),
+                    commands=job["steps"],
+                    repeat_commands=steps,
+                    rounded_resets=int(int(row["rounded_channels"]) > 0),
+                )
+    return groups
+
+
+def repeat_predictions(rows, original):
+    totals = {"train": Counter(), "validation": Counter()}
+    for ref, now in zip(original, rows, strict=True):
+        require(
+            all(ref[k] == now[k] for k in ("repeat", "task", "id", "panel")), "repeated forecast"
+        )
+        values = json.loads(now["values"])
+        if ref["verdict"] in ("missing_or_malformed", "no_comparison"):
+            verdict, n, delta = ref["verdict"], 0, None
+            require(not values, "no invented measurements")
+        else:
+            require(len(values) == SIZES[ref["panel"]], "complete repeat panel")
+            verdict, n, delta = judgment(values, ref["direction"], ref["minimum"])
+        require(
+            verdict == now["verdict"]
+            and str(n) == now["eligible"]
+            and now["delta"] == ("" if delta is None else str(delta)),
+            "rerun expectation",
+        )
+        totals[now["panel"]].update(
+            all=1,
+            same_verdict=int(ref["verdict"] == verdict),
+            same_reading_count=int(ref["eligible"] == str(n)),
+            same_mean=int(ref["delta"] == now["delta"]),
+        )
+    return totals
+
+
+def replays(home=HERE):
+    out = home / "replay"
+    original = home / "results" / "trials.csv"
+    jobs, missing = replay_jobs(table(original))
+    groups = coverage(jobs)
+    receipt = digest(read(home / "receipts/test.json"))
+    for mode in ("physics", "policy"):
+        report = read(out / (mode + ".json"))
+        require(
+            report["mode"] == mode
+            and report["groups"] == groups
+            and report["missing_assignments"] == missing
+            and report["test"] == receipt
+            and report["trials"] == hashlib.sha256(original.read_bytes()).hexdigest()
+            and report["plan"] == hashlib.sha256((home / "REPLAY_RU.md").read_bytes()).hexdigest(),
+            "all playback groups",
+        )
+    for name, k in (
+        ("policy.csv", "table_sha256"),
+        ("forecasts.csv", "forecasts_sha256"),
+        ("policy.json.xz", "compressed_sha256"),
+    ):
+        path = out / name
+        if name.endswith(".xz") and not path.exists():
+            continue
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == report[k], name)
+    totals = recount_policy(jobs, table(out / "policy.csv"))
+    require(all(report[k] == dict(data) for k, data in totals.items()), "policy totals")
+    observed = repeat_predictions(
+        table(out / "forecasts.csv"), table(home / "results/forecasts.csv")
+    )
+    require(observed == report["forecasts"], "forecast agreement")
+    result = {
+        "physics": {"episodes": len(jobs), "states": sum(j["steps"] + 1 for j in jobs)},
+        "policy": totals["all"],
+        "forecasts": observed,
+    }
+    if (out / "settling.json").exists():
+        stability = read(out / "settling.json")
+        expected = {
+            j["record"] for j in jobs if j["outcome"] == "success" and j["task"] == "assembly"
+        }
+        facts = table(out / "settling.csv")
+        require(
+            stability["test"] == receipt
+            and {x["record"] for x in facts} == expected
+            and len(expected) == len(facts) == len(stability["episodes"])
+            and all(re.fullmatch(r"[SM]{20}", r["checks"]) for r in facts),
+            "assembly coverage",
+        )
+        totals = stability["summary"]
+        require(
+            len(facts) == totals["replays"]
+            and sum("M" not in r["checks"] for r in facts) == totals["every_sample"]
+            and sum(r["checks"][-1] == "S" for r in facts) == totals["after_1s"],
+            "stability",
+        )
+        result["settling"] = totals
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
-    print(json.dumps(verify(), indent=2))
+    parser.add_argument("--replays", action="store_true")
+    args = parser.parse_args()
+    result = verify()
+    if args.replays:
+        result["replays"] = replays()
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
