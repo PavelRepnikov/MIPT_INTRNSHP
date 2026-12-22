@@ -1,0 +1,121 @@
+"""The fixed-program sensitivity check must not reassign the test panel."""
+
+from collections import Counter
+
+import pytest
+
+from intent import check, sensitivity
+
+
+def reported(path):
+    return check.table(check.HERE / path)
+
+
+@pytest.fixture(scope="module")
+def reruns():
+    return reported("replay/policy.csv")
+
+
+def test_only_the_assembly_endpoint_differs_and_all_common_actions_match(reruns):
+    assert check.replays()["policy"] == {
+        "records": 4682,
+        "matched": 4246,
+        "same_outcome": 4582,
+        "same_success": 4682,
+        "commands": 2381564,
+        "repeat_commands": 2374006,
+        "rounded_resets": 0,
+    }
+    assert sensitivity.matched_prefixes(reruns) == {
+        "common_actions": 2356937,
+        "earlier": 243,
+        "later": 193,
+        "changed_lengths": {"assembly": 436},
+        "changed_outcomes": 100,
+        "changed_milestones": 2,
+    }
+    differences = [r for r in reruns if r["match"] == "False"]
+    assert {r["stage"] for r in differences if "milestones" in r["differences"]} == {"validation"}
+    assert Counter((r["outcome"], r["repeat_outcome"]) for r in differences) == {
+        ("policy_error", "policy_error"): 336,
+        ("policy_error", "truncated"): 40,
+        ("truncated", "policy_error"): 60,
+    }
+    tests = [r for r in differences if r["stage"] == "test"]
+    assert len(tests) == 91
+    assert {(r["repeat"], r["version"]) for r in tests} == {("3", "assembly-audit-05.2")}
+    for field in ("first_action_difference", "first_state_difference"):
+        with pytest.raises(ValueError, match="shorter recording"):
+            sensitivity.matched_prefixes([{**differences[0], field: "1"}])
+
+
+def test_repeated_forecast_checks_include_gains_and_losses_of_measurements():
+    first = reported("results/forecasts.csv")
+    again = reported("replay/forecasts.csv")
+    assert len(first) == len(again) == 120
+    changed = []
+    for a, b in zip(first, again, strict=True):
+        if a["verdict"] != b["verdict"]:
+            assert a["task"] == "assembly" and a["repeat"] == "3"
+            changed.append((a["panel"], a["id"], a["verdict"], b["verdict"]))
+    assert set(changed) == {
+        ("train", "assembly-audit-05", "unknown", "flat"),
+        ("validation", "assembly-prefix-02", "short", "unknown"),
+        ("validation", "assembly-audit-04", "short", "unknown"),
+        ("validation", "assembly-audit-05", "flat", "unknown"),
+    }
+    confirmed = {
+        (a["repeat"], a["id"]) for a in first if a["panel"] == "train" and a["verdict"] == "met"
+    }
+    assert len(confirmed) == 6
+    for a, b in zip(first, again, strict=True):
+        if (a["repeat"], a["id"]) in confirmed:
+            assert a["verdict"] == b["verdict"] == "met" and a["delta"] == b["delta"]
+
+
+def test_only_one_choice_changes_when_outcomes_are_replaced_without_generating_code(reruns):
+    decisions = check.read(check.HERE / "receipts/choices.json")["choices"]
+    rows = list(sensitivity.choices(reruns, decisions))
+    dev = [r for r in reruns if r["stage"] != "test"]
+    assert list(sensitivity.choices(dev, decisions)) == rows
+    assert len(rows) == 12 and len(dev) == 858 + 2288
+    assert sum(map(len, sensitivity.ranks(dev, "outcome").values())) == 143
+    (switch,) = (r for r in rows if r["changed"])
+    assert (switch["task"], switch["arm"], switch["repeat"]) == ("assembly", "audit", 3)
+    assert switch["original"] == "assembly-audit-05.2"
+    assert switch["repeat_choice"] == "assembly-audit-06.1"
+    for version, before, after in (("chosen", 7, 11), ("alternative", 13, 10)):
+        assert switch[f"{version}_first_validation_faults"] == before
+        assert switch[f"{version}_again_validation_faults"] == after
+    with pytest.raises(ValueError, match="complete outcomes"):
+        list(sensitivity.choices(dev[1:], decisions))
+
+
+def test_cpu_comparisons_end_at_last_common_reply_ignoring_the_extra_one():
+    row = {
+        "repeat": 1,
+        "version": "assembly-prefix-01.0",
+        "index": 1,
+        "group": "lost",
+        "record": "original",
+        "steps": 3,
+        "matched": 3,
+        "status": "one_more_reply",
+        "ticks": [1, 200, 300, 400, 490],
+        "ticks_per_s": 100,
+    }
+    later = {**row, "ticks": [1, 20, 35, 44, 99], "ticks_per_s": 10}
+    earlier = {**row, "status": "exit", "matched": 2, "ticks": [1, 500, 999]}
+    rows = list(sensitivity.paired([row, row], [later, earlier], 1))
+    first, second = rows
+    assert first["full_prefix"] and not second["full_prefix"]
+    assert first["b_cpu_s"] == 4.4 and first["b_last_s"] == 9.9
+    assert second["common_actions"] == 2 and second["a_cpu_s"] == 3.0
+    stats = sensitivity.contrast(rows)
+    assert stats["statuses"] == {"one_more_reply / one_more_reply": 1, "one_more_reply / exit": 1}
+    assert stats["full"]["median_delta_s"] == 0.4
+    assert stats["partial"]["median_delta_s"] == 6.99
+    with pytest.raises(ValueError, match="identical CPU input"):
+        list(sensitivity.paired([row], [{**row, "record": "other"}], 1))
+    with pytest.raises(ValueError):
+        list(sensitivity.paired([row], [], 2))
