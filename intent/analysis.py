@@ -76,7 +76,9 @@ def annotate(t, base):
     actions, hand, outcome = measure.project(raw)
     check(outcome == t["outcome"], "same event")
     values = measure.sample(actions, hand, outcome) or {}
-    return {**t, **{m: values.get(m) for m in measure.METRICS}}
+    # The nine named measurements replace the prior optional trace-tag field.
+    other = {k: v for k, v in t.items() if k != "forecast_measure"}
+    return {**other, **{m: values.get(m) for m in measure.METRICS}}
 
 
 def trials(root):

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; base-uri 'none'; object-src 'none'">
+<meta name="color-scheme" content="light">
+<title>Прогноз и движение · DeepSeek в симуляторе</title>
+<style>__CSS__</style>
+</head>
+<body>
+<a class="skip" href="#forecast">Перейти к разбору</a>
+<header id="top">
+<div class="wide">
+  <div class="mast"><span class="brand"><i aria-hidden="true"></i>Робототехника</span><span>Пилот 03 <b>·</b> Декабрь 2026</span></div>
+  <div class="hero">
+    <div><p class="eyebrow">DeepSeek Flash &nbsp; / &nbsp; 60 запросов</p>
+      <h1>Сделал ли робот то, что обещала модель?</h1>
+      <p class="lead">DeepSeek сама писала программы управления. После двух общих попыток поиск разделился на две ветки. Одна ветка получала сводку результатов. Вторая дополнительно видела, как движение руки согласуется с прогнозом. Помогло ли это решить задачу целиком?</p>
+      <div class="row"><a class="action" href="#forecast">Разобрать прогноз ↓</a><a href="intent.pdf">Статья в PDF ↗</a></div>
+    </div>
+    <aside class="score" aria-label="Итог на закрытом тесте">__OVERVIEW__</aside>
+  </div>
+</div>
+</header>
+<nav aria-label="Разделы"><div class="wide">
+ <a href="#forecast">Прогноз</a><a href="#program">Код и запросы</a><a href="#watch">Видео</a>
+ <a href="#results">Новые сцены</a><a href="#search">Ход поиска</a>
+ <a href="#repeat">Повтор</a><a href="#files">Материалы</a>
+</div></nav>
+<noscript><p class="wide">Включите JavaScript для покадрового просмотра. Итоги доступны в <a href="README.md">руководстве</a> и <a href="results/pairs.csv">таблице сравнений</a>.</p></noscript>
+<main class="wide">
+<section id="forecast">
+  <p class="eyebrow">01 &nbsp; / &nbsp; Проверка идеи</p>
+  <h2>Одно изменение, два варианта</h2>
+  <p class="intro">Модель выбирает измерение и заранее указывает, на сколько оно изменится. Симулятор запускает V=0 и V=1 с одного старта. Цель V=1 — проверить идею. Третья версия V=2 оставляет модели свободу попробовать другое решение.</p>
+  <div class="filters">
+    <label>Задача<select id="task"><option value="peg">Штифт</option><option value="assembly">Сборка</option></select></label>
+    <label>Повтор поиска<select id="run"><option value="1">Первый</option><option value="2">Второй</option><option value="3">Третий</option></select></label>
+    <label>Ветка<select id="arm"><option value="audit">С проверкой</option><option value="record">Сводка</option></select></label>
+    <label>Сцены<select id="panel"><option value="train">Учебные</option><option value="validation">Отборочные</option></select></label>
+  </div>
+  <div id="turns" class="rail" role="group" aria-label="Ход поиска"></div>
+  <div class="row apart"><span id="badge" class="caption"></span><a id="openSource" href="#program">Открыть программу ↓</a></div>
+  <div class="compare">
+    <div id="idea" class="card"></div>
+    <div class="card"><div id="prediction" aria-live="polite"></div><div id="distribution"></div></div>
+  </div>
+  <div id="measurements" class="card"></div>
+  <div id="feedback" class="card"></div>
+</section>
+<section id="program">
+  <p class="eyebrow">02 &nbsp; / &nbsp; Журнал DeepSeek</p>
+  <h2>Что получила и написала модель</h2>
+  <div class="row"><label class="fill">Номер запроса и программа<select id="proposal"></select></label><button id="openForecast">К прогнозу ↑</button></div>
+  <div id="programInfo" class="caption"></div>
+  <div class="row apart">
+    <div role="group" aria-label="Текст" id="sourceMode" class="segment">
+      <button value="code">Python</button><button value="prompt">Запрос</button><button value="system">Инструкция</button>
+    </div>
+    <div class="row"><button id="lines">К строке прогноза</button><button id="copy">Копировать</button></div>
+  </div>
+  <p id="copyNote" role="status"></p>
+  <div class="code" id="code" tabindex="0" aria-label="Текст ответа"></div>
+  <p class="small">Текст приводится в исходной формулировке. Комментарии о причинах принадлежат модели. Код открывается как текст и не исполняется на странице.</p>
+  <div id="stepNav" class="row"></div>
+</section>
+<section id="watch">
+  <p class="eyebrow">03 &nbsp; / &nbsp; Повтор движений</p>
+  <h2>Две записи рядом</h2>
+  <p>Справа в каждом видео показаны две камеры, доступные программе. Общий ракурс записан для просмотра. Значения под кадром описывают положение руки перед следующей командой. На последнем кадре команды уже нет.</p>
+  <label>Сравнение<select id="clip"></select></label>
+  <p id="movieNote"></p>
+  <div id="players" class="duo"></div>
+  <div class="controls">
+    <div class="row"><button id="play" class="primary">Пуск</button><button id="prev" aria-label="На один кадр назад">−1</button><button id="next" aria-label="На один кадр вперёд">+1</button>
+    <select id="speed" aria-label="Скорость воспроизведения"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <output id="clock" for="seek"></output></div>
+    <input id="seek" aria-label="Номер кадра" type="range" min="0" max="1" value="0">
+    <div class="row" id="jumps"></div>
+  </div>
+  <p id="playNote" role="status"></p>
+  <div id="movieSources" class="row"></div>
+</section>
+<section id="results">
+  <p class="eyebrow">04 &nbsp; / &nbsp; Главный результат</p>
+  <h2>На новых сценах</h2>
+  <p class="intro">На каждую задачу приходится 128 новых стартов. Их использовали во всех трёх повторах поиска. Каждый раз обе ветки проходили один и тот же тест. Выберите строку, чтобы увидеть исходы на отдельных стартах.</p>
+  <div class="card" id="pairs"></div>
+  <div class="card">
+    <div class="row apart"><h3 id="gridTitle"></h3><label>Показать<select id="filter"><option value="all">Все 128 сцен</option><option value="success">Есть успех</option><option value="win">Успех только с проверкой</option><option value="loss">Успех только со сводкой</option><option value="error">Ошибка исполнения</option><option value="difference">Есть различия при повторе</option></select></label></div>
+    <div class="legend"><span><i class="swatch win"></i>С проверкой</span><span><i class="swatch loss"></i>Сводка</span><span><i class="swatch both"></i>Обе</span><span><i class="swatch miss"></i>Без побед</span><span>! Ошибка</span></div>
+    <div class="map" id="scenes" role="group" aria-label="Сцены закрытого теста"></div>
+    <div id="sceneDetail"></div>
+  </div>
+  <div id="effects" class="note"></div>
+</section>
+<section id="search">
+  <p class="eyebrow">05 &nbsp; / &nbsp; Все попытки</p>
+  <h2>Что изменилось в ходе поиска</h2>
+  <p>Две общие программы на задачу и повтор, затем по четыре запроса каждой ветки. После разделения обеим веткам показывали одну и ту же сводку опытов с фигурными деталями из Kits.</p>
+  <div class="row apart">
+    <div id="scope" class="segment" role="group" aria-label="Задачи"><button value="all">Обе задачи</button><button value="peg">Штифт</button><button value="assembly">Сборка</button></div>
+    <div id="timeframe" class="segment" role="group" aria-label="Продолжения"><button value="all">Все ходы</button><button value="first">Первый после разделения</button></div>
+  </div>
+  <div class="card" id="cohort"></div>
+  <div class="card">
+    <div class="row apart"><h3>Лучший результат по ходу поиска</h3>
+      <div class="row"><select id="metricPanel" aria-label="Панель оценки"><option value="training">Обучение</option><option value="validation_posthoc">Отбор после поиска</option></select>
+      <select id="axis" aria-label="Горизонтальная ось"><option value="call">Запросы</option><option value="training_steps">Команды</option><option value="training_assignments">Эпизоды</option></select></div>
+    </div>
+    <div class="legend"><span><i class="swatch rec"></i>Сводка, круг</span><span><i class="swatch aud"></i>С проверкой, точка</span><span>По вертикали — число побед</span></div>
+    <div id="curves" class="plots"></div>
+    <p class="small">Каждая линия показывает лучший результат уже написанной версии. Оба пути включают общие первые две программы. Данные отбора посчитаны после поиска и не показывались модели.</p>
+  </div>
+</section>
+<section id="repeat">
+  <p class="eyebrow">06 &nbsp; / &nbsp; Проверка</p>
+  <h2>Повторяются ли результаты?</h2>
+  <div id="repeatStats"></div>
+  <div class="card" id="budget"></div>
+  <p>Все ответы, программы и команды доступны в таблицах и архивах. Для быстрой сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays</code>.</p>
+</section>
+<section id="files">
+  <p class="eyebrow">07 &nbsp; / &nbsp; Материалы</p>
+  <h2>Где посмотреть данные</h2>
+  <div class="links">
+    <div><h3>Исследование</h3>
+      <a href="README.md">Руководство на русском</a><a href="intent.pdf">Статья в формате ICML</a>
+      <a href="PROTOCOL.md">План до запуска</a><a href="REPLAY_RU.md">План дополнительных проверок</a>
+      <a href="REPRODUCTION.md">Воспроизведение</a><a href="../lessons/index.html">Предыдущий пилот</a></div>
+    <div><h3>История решений</h3>
+      <a href="registration.json">Регистрация</a><a href="receipts/fork.json">Поиск</a><a href="receipts/validation.json">Отбор</a>
+      <a href="receipts/choices.json">12 выборов программ</a><a href="receipts/test.json">Тест</a>
+      <a href="receipts/result.json">Оценка эффекта</a></div>
+    <div><h3>Таблицы</h3>
+      <a href="results/calls.csv">60 запросов</a><a href="results/programs.csv">Попытки</a><a href="results/trials.csv">Эпизоды</a>
+      <a href="results/forecasts.csv">Прогнозы</a><a href="results/responses.csv">Следующий ход</a>
+      <a href="results/learning.csv">Кривые поиска</a><a href="results/pairs.csv">Сравнение</a>
+      <a href="results/milestones.csv">События на тесте</a></div>
+    <div><h3>Проверки</h3>
+      <a href="results/journal.json">Полный журнал запросов</a><a href="results/summary.json">Сводка</a>
+      <a href="replay/physics.json">Повтор действий</a><a href="replay/policy.json">Повтор программ</a><a href="replay/policy.csv">Все расхождения и совпадения</a>
+      <a href="replay/forecasts.csv">Повтор прогнозов</a><a href="replay/settling.json">Устойчивость после сборки</a><a href="replay/settling.csv">Измерения устойчивости</a></div>
+  </div>
+  <details><summary>Видео MP4 и стоп-кадры</summary><ul class="media">__MEDIA__</ul><a href="movies/index.json">Все команды и положения руки по кадрам</a></details>
+</section>
+</main>
+<footer><div class="wide row apart"><span>DeepSeek Flash · ManiSkill · robosuite</span><a href="#top">Наверх ↑</a></div></footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+__PLAY__
+__JS__
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from intent import analysis, check, measure, publish
+from intent import analysis, check, measure, publish, view
 from lessons import publish as files
 from search import logs
 from tests.test_intent_evidence import experiment
@@ -87,6 +87,21 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
     assert (
         sum(group["status"].get("met", 0) for group in summary["forecasts"]["train"].values()) == 1
     )
+    index = {"test": summary["test"], "groups": [], "movies": []}
+    browser = view.content(dest, index)
+    assert len(browser["programs"]) == 60 and len(browser["test"]) == 12
+    assert {len(scenes) for scenes in browser["test"].values()} == {128}
+    assert browser["programs"]["1/peg-prefix-01"]["text"] == ""
+    p = browser["programs"]["1/peg-record-03"]
+    assert p["forecast"]["train"]["verdict"] == "met"
+    assert p["record"]["arm"] == "record"
+    assert p["record"]["text"]["record"] in p["prompt"]
+    assert p["record"]["text"]["audit"] not in p["prompt"]
+    assert len(p["versions"][1]["validation"]) == 16
+    assert p["versions"][1]["train"][0]["value"] == 1
+    assert b"__DATA__" not in view.render(browser)
+    with pytest.raises(ValueError, match="same held-out data"):
+        view.content(dest, {**index, "test": "other"})
     shutil.copyfile(check.__file__, tmp_path / "check.py")
     result = json.loads(
         subprocess.check_output([sys.executable, "-I", "-S", tmp_path / "check.py"])

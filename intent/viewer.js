@@ -1,0 +1,557 @@
+"use strict";
+(() => {
+  const by = id => document.getElementById(id);
+  const D = JSON.parse(by("data").textContent);
+  const S=D.summary;
+  const args=new URL(location.href).searchParams;
+  const f=(v,d=2)=>Number(v).toLocaleString("ru-RU",{maximumFractionDigits:d});
+  const signed=(x,d=3)=> x==="" || x==null?"—":(Number(x)>0?"+":"")+f(x,d);
+  const arms=["record","audit"], tasks=["peg","assembly"];
+  const labels={record:"Сводка",audit:"С проверкой",prefix:"Общий старт"};
+  const taskName=k=>k==="peg"?"Штифт":"Сборка";
+  const title=k=>labels[k];
+  const split=n=>n.split(".")[0];
+  const qty={
+    close_step:["Первое закрытие","шаг."],
+    close_x_mm:["Координата X при закрытии","мм"],
+    close_y_mm:["Координата Y при закрытии","мм"],
+    close_z_mm:["Высота при закрытии","мм"],
+    gap5_mm:["Зазор через пять шагов","мм"],
+    min_z_mm:["Минимальная высота руки","мм"],
+    arm_steps:["Команды руке","шаг."],
+    turn_steps:["Команды поворота","шаг."],
+    close_runs:["Серии закрытия","серий"]
+  };
+  const names={
+    met:"Порог достигнут",short:"Меньше прогноза",opposite:"В другую сторону",
+    flat:"Средний сдвиг равен нулю",unknown:"Нет пар измерений",
+    missing_or_malformed:"Нет численного прогноза",no_comparison:"Нет двух версий"
+  };
+  const states={
+    success:"Успех",policy_error:"Ошибка кода",policy_timeout:"Остановка по времени",
+    invalid_action:"Недопустимая команда",interrupted:"Нет записи",
+    truncated:"Лимит шагов",step_limit:"Лимит шагов",terminated:"Завершено без успеха"
+  };
+  const events={
+    near:"Рука у штифта",grasped:"Захват штифта",lifted:"Подъём штифта",entered:"Вход в отверстие",
+    piece_1_near:"Рука у вставки",piece_1_grasped:"Захват вставки",piece_1_lifted:"Подъём вставки",
+    first_piece_assembled:"Вставка установлена",lost_insert:"Смещение вставки",
+    piece_2_near:"Рука у крышки",piece_2_grasped:"Захват крышки",piece_2_lifted:"Подъём крышки"
+  };
+  const fault=r=>["policy_error","policy_timeout","invalid_action","interrupted"].includes(r);
+  const outcome=r=>states[r] || r;
+  const yes=x=>x==="True" || x===true;
+  const sum=(arr,key)=>arr.reduce((s,v)=>s+Number(v[key]||0),0);
+  const count=(arr,test)=>arr.filter(test).length;
+  const tone=v=>v==="met"?"good":v==="opposite"?"bad":v==="short"?"blue":"";
+  const deltaGoal=v=>Number(v.minimum)*(v.direction==="up"?1:-1);
+  function forecastText(v) {
+    if (!v.metric) return names[v.verdict]+".";
+    const [label,unit]=qty[v.metric];
+    return label+". Прогноз "+signed(deltaGoal(v))+" "+unit+
+      (v.delta!==""?", средняя разница "+signed(v.delta)+" "+unit+".":". "+names[v.verdict]+".");
+  }
+  function param(name,min,max,defaultValue) {
+    const v=Number(args.get(name));
+    return args.has(name) && Number.isInteger(v) && v>=min && v<=max?v:defaultValue;
+  }
+  function txt(tag,text="",cls="") {
+    const n=document.createElement(tag); n.textContent=text;
+    if(cls) n.className=cls; return n;
+  }
+  function box(cls,...contents) {
+    const n=txt("div","",cls);
+    n.append(...contents); return n;
+  }
+  function note(text,cls="small") {return txt("p",text,cls);}
+  function tag(label,cls="") {return txt("span",label,"tag "+cls);}
+  function button(label,fn,cls="") {
+    const n=txt("button",label,cls); n.onclick=fn; n.type="button"; return n;
+  }
+  function option(value,label) {const n=txt("option",label);n.value=value;return n;}
+  function disclosure(label,...children) {
+    const d=txt("details");d.append(txt("summary",label),...children);return d;
+  }
+  function table(headers,rows,active=-1) {
+    const t=txt("table");
+    const tr=t.createTHead().insertRow();
+    for(const word of headers){const th=txt("th",word);th.scope="col";tr.append(th);}
+    const body=t.createTBody();
+    rows.forEach((cols,i)=>{
+      const r=body.insertRow();
+      if(i===active)r.className="current";
+      for(const value of cols)r.insertCell().append(value==null?"—":value);
+    });
+    const holder=box("scroll",t);holder.tabIndex=0;return holder;
+  }
+  function url(data={},anchor=null) {
+    const u=new URL(location.href);
+    for(const [k,v] of Object.entries(data))u.searchParams.set(k,v);
+    if(anchor)u.hash=anchor;
+    try{window.history.replaceState(null,"",u.href);}catch(e){if(anchor)location.hash=anchor;}
+    if(anchor)by(anchor).scrollIntoView();
+  }
+  const state={
+    task:tasks.includes(args.get("task"))?args.get("task"):"peg",
+    repeat:param("repeat",1,3,1),arm:arms.includes(args.get("arm"))?args.get("arm"):"audit",
+    turn:param("turn",1,6,4),panel:args.get("panel")==="validation"?"validation":"train"
+  };
+  function id(turn=state.turn,arm=state.arm) {
+    return state.repeat+"/"+state.task+"-"+(turn<=2?"prefix":arm)+"-"+String(turn).padStart(2,"0");
+  }
+  function selected(){return D.programs[id()];}
+  function segment(key,current,fn) {
+    const btns=by(key).querySelectorAll("button");
+    for(const b of btns){
+      b.setAttribute("aria-pressed",String(b.value===current));
+      b.onclick=()=>fn(b.value);
+    }
+  }
+  function quote(name,text) {
+    const block=txt("blockquote","","claim");
+    block.append(txt("span",name),text || "—");return block;
+  }
+  function mover(prog){
+    const show=[txt("h3","Идея DeepSeek")];
+    const c=prog.claims;
+    if(c.hypothesis)show.push(quote("Гипотеза",c.hypothesis));
+    if(c.variants)show.push(quote("Различия версий",c.variants));
+    if(c.expect)show.push(quote("Прогноз модели",c.expect));
+    if(prog.problem)show.push(tag("Программа не допущена","bad"),txt("pre",prog.problem));
+    if(c.learned||c.transfer)show.push(disclosure("Выводы и заимствования модели",
+      quote("Что модель вынесла из опыта",c.learned),quote("Перенос",c.transfer)));
+    const extras=D.schedule.map((g,i)=>[g,i]).filter(([g])=>g.clips.some(c=>
+      c.repeat+"/"+split(c.version)===id() && c.stage!=="test"));
+    extras.forEach(([g,i])=>show.push(button("Посмотреть движения · пара "+(i+1),()=>{
+      player.load(i);url({},"watch");
+    })));
+    by("idea").replaceChildren(...show);
+  }
+  function plot(prog) {
+    const v=prog.forecast[state.panel],mode=state.panel==="train";
+    const blocks=[box("row apart",txt("h3",v.metric?qty[v.metric][0]:"Прогноз"),tag(names[v.verdict],tone(v.verdict)))];
+    by("distribution").replaceChildren();
+    if(v.metric){
+      const unit=qty[v.metric][1];
+      blocks.push(box("values",
+        box("",txt("span","Цель · V=1 − V=0","small"),txt("b",signed(deltaGoal(v))+" "+unit)),
+        box("",txt("span","Средняя разница","small"),txt("b",v.delta===""?"—":signed(v.delta)+" "+unit))));
+    }
+    const n=mode?6:16;
+    if(!v.metric || !v.n) {
+      blocks.push(note(!v.metric?"В начале ответа не найден единственный прогноз в заданном формате. Обычная оценка задачи сохраняется.":
+        "Для проверки нужны две исполненные версии. Этот ответ их не дал."));
+    }else{
+      const data=prog.versions[0][state.panel].map((t,j)=>{
+        const b=prog.versions[1][state.panel][j];
+        return t.value===null || b.value===null ? null : b.value-t.value;
+      });
+      const limit=deltaGoal(v),max=Math.max(1,Math.abs(limit),...data.map(x=>Math.abs(x||0)))*1.08;
+      const chart=box("distribution");
+      data.forEach((x,i)=>{
+        const track=box("track"+(x==null?" no":""));
+        const l=box("limit");l.style.left=(50+limit*50/max)+"%";track.append(l);
+        if(x!==null){
+          const bar=box("bar"+(x*limit<0?" contra":""));
+          bar.style.left=(50+Math.min(0,x)*50/max)+"%";
+          bar.style.width=Math.abs(x)*50/max+"%";
+          track.append(bar);
+        }
+        chart.append(box("barline",txt("span","№"+i),track,txt("strong",signed(x))));
+      });
+      by("distribution").append(chart,note("Коричневая отметка — цель. Отрицательные разницы слева от нуля. Штриховка — нет пары."));
+      blocks.push(note("Подходящих пар "+v.eligible+" из "+n+". Учитываем среднее по доступным парам без ошибок. Пустое измерение не равно нулю."));
+    }
+    if(!mode)blocks.push(note("Отбор состоялся после поиска. Эту оценку модель не видела."));
+    by("prediction").replaceChildren(...blocks);
+    const rerun=prog.rerun[state.panel];
+    if(rerun && v.metric && v.n) {
+      const match=rerun.verdict===v.verdict && rerun.delta===v.delta && rerun.eligible===v.eligible;
+      by("distribution").append(disclosure(match?"Повтор дал тот же вывод и среднее":"На повторе есть расхождение",
+        note("Повтор программы · "+names[rerun.verdict]+" · пар "+rerun.eligible+
+          (rerun.delta!==""?" · среднее "+signed(rerun.delta):"")),
+        table(["Старт","V=0","V=1","Разность"],rerun.values.map(([a,b],j)=>[j,a,b,a!=null && b!=null?signed(b-a):"—"]))));
+    }
+  }
+  function shortResult(t){
+    if (!t) return "—";
+    const s=t.r==="success"?"Успех":fault(t.r)?"Ошибка":"Промах";
+    const label=tag(s,s==="Успех"?"good":fault(t.r)?"bad":"");
+    label.title=outcome(t.r)+" · "+t.steps+" команд";return label;
+  }
+  function breakdown(prog) {
+    const container=by("measurements");
+    container.replaceChildren(txt("h3","Что произошло на каждом старте"));
+    const v=prog.forecast[state.panel];
+    const versions=prog.versions;
+    if (!versions.length) {
+      const why=prog.audit.reserved_names || [];
+      container.append(note("Симуляций для этой программы нет. Запрос учтён в общем бюджете."));
+      why.forEach(s=>container.append(button("Строка "+s.line+" · "+s.symbol,()=>openProgram(id(),s.line))));
+      return;
+    }
+    const label=t=>{
+      if(!t)return "—";
+      return t.change==="changed"?"Шаг "+t.start:t.change==="length_only"?"Только длина":
+             t.change==="same"?"Совпали":"—";
+    };
+    const number=t=>!t || t.value===null?"—":f(t.value);
+    const original=versions[0][state.panel];
+    const values=original.map((a,i)=>{
+      const b=versions[1]?.[state.panel][i],c=versions[2]?.[state.panel][i];
+      const delta=a.value==null || b?.value==null?"—":signed(b.value-a.value);
+      return ["№ "+i,number(a),number(b),delta,label(b),shortResult(a),shortResult(b),shortResult(c)];
+    });
+    container.append(table(["Старт","V=0","V=1","V=1 − V=0","Отличие команд","Итог V=0","Итог V=1","Итог V=2"],values));
+    const wins=versions.map((r,j)=>"V="+j+" · "+count(r[state.panel],t=>t.r==="success")+"/"+original.length);
+    container.append(note("Полные успехи     "+wins.join("   /   ")));
+    container.append(note("Время и номера шагов начинаются с нуля. Первое отличие учитывается при разнице команд больше 0,00001. Одна дополнительная команда в конце меняет только длину."));
+    if(prog.audit.commands?.length){
+      const c=prog.audit.commands;
+      const info=table(["Версия","Без команд руке","Было закрытие","Пусто","Пропуск","Команды руке","Всего команд"],
+        c.map(x=>["V="+x.v,x.zero_arm,x.starts_with_close,x.empty,x.missing,f(x.arm_steps),f(x.steps)]));
+      container.append(disclosure("Что измерено по всем учебным командам",info,
+        note("В первом столбце с числами учтены непустые эпизоды, где первые шесть каналов равнялись нулю во всех командах. Закрытие означает отрицательный сигнал пальцам.")));
+    }
+  }
+  function response(prog) {
+    const holder=by("feedback");
+    holder.replaceChildren(txt("h3","Что DeepSeek получила дальше"));
+    if(state.turn===1 || state.turn===6) {
+      holder.append(note(state.turn===1?"Вторая программа создавалась независимо. Оба результата становятся доступны при разделении на третьем ходу.":"Последний ход. Его измерения сохранены в журнале. Следующего запроса не было."));
+      return;
+    }
+    const next=D.programs[id(state.turn+1)];
+    const ctx=next.record,actual=ctx.arm,other=actual==="audit"?"record":"audit";
+    const actualText=state.turn===2?"Обе версии переданы в соответствующие ветки.":"Вторая вкладка показывает расчёт для той же истории. Вторая ветка к этому моменту уже имеет собственную историю.";
+    holder.append(note(actualText));
+    const switcher=box("segment");
+    switcher.id="feedbackChoice"; switcher.setAttribute("role","group");
+    switcher.setAttribute("aria-label","Вариант обратной связи");
+    const cap=note(""),pre=txt("pre","");
+    function change(k){
+      for(const b of switcher.children)b.setAttribute("aria-pressed",String(k===b.value));
+      pre.textContent=ctx.text[k];
+      cap.textContent=(k===actual?"Отправлено в запросе "+next.name:state.turn===2?
+        "Отправлено в запросе "+D.programs[id(3,k)].name:"Альтернативный текст, не отправлялся")+" · "+ctx.tokens+" токенов";
+    }
+    for (const k of [actual,other]){
+      const b=button(title(k),()=>change(k));b.value=k;switcher.append(b);
+    }
+    holder.append(switcher,cap,pre);
+    change(actual);
+    if(next.claims.learned)holder.append(quote("Следующий комментарий модели",next.claims.learned));
+    holder.append(box("row",button("Следующий ход →",()=>goTo(state.turn+1)),
+      button("Полный запрос",()=>openProgram(id(state.turn+1),null,"prompt"))));
+  }
+
+  const keyOf=c=>c.repeat+"/"+c.name;
+  const callById=new Map(D.calls.map(c=>[keyOf(c),c]));
+  let mode=["prompt","system"].includes(args.get("mode"))?args.get("mode"):"code";
+  let line=param("line",1,100000,null);
+  function source(prog) {return mode==="system"?D.system:mode==="prompt"?prog.prompt:prog.text;}
+  function showSource() {
+    const p=selected(),req=callById.get(id()),code=by("code");
+    const timing=req.seconds?f(req.input_tokens)+" + "+f(req.output_tokens)+" токенов · "+f(req.seconds,1)+" c":"Нет сохранённого ответа";
+    by("programInfo").textContent=timing+(p.leader?" · Лидером до хода была "+p.leader:"")+
+      (yes(req.abridged)?" · Сокращённая история":"")+(yes(req.without_replay)?" · Без подробных данных выполнения":"");
+    by("proposal").value=id();
+    by("copyNote").textContent="";
+    segment("sourceMode",mode,v=>{mode=v;line=null;showSource();url({mode,line:""});});
+    code.replaceChildren();
+    by("lines").disabled=mode!=="code" || !/^\s*#\s*EXPECT\s*:/im.test(p.text);
+    by("copy").disabled=!source(p);
+    if(mode==="code" && p.text){
+      const frag=document.createDocumentFragment();
+      p.text.split("\n").forEach((s,i)=>{
+        const el=box("line"+(/^\s*#/.test(s)?" comment":"")+(line===i+1?" highlight":""),txt("span",i+1),s);
+        frag.append(el);
+      });
+      code.append(frag);
+    }else code.append(txt("pre",source(p)||"Ответ не сохранён."));
+    const hilite=code.querySelector(".highlight");
+    code.scrollTop=hilite?hilite.getBoundingClientRect().top-code.getBoundingClientRect().top+code.scrollTop-80:0;
+    code.scrollLeft=0;
+    const nav=by("stepNav");nav.replaceChildren();
+    const jump=n=>openProgram(id(n),null,mode);
+    if(state.turn>1) nav.append(button("← Ход "+(state.turn-1),()=>jump(state.turn-1)));
+    if(state.turn<6) nav.append(button("Ход "+(state.turn+1)+" →",()=>jump(state.turn+1)));
+    if(state.turn>2) {
+      const arm=state.arm==="audit"?"record":"audit";
+      nav.append(button("Вторая ветка · "+title(arm),()=>openProgram(id(state.turn,arm),null,mode)));
+    }
+    if(p.leader) nav.append(button("Код лидера",()=>openProgram(p.repeat+"/"+split(p.leader))));
+  }
+  function showTurns() {
+    by("turns").replaceChildren(...Array.from({length:6},(_,k)=>{
+      const p=D.programs[id(k+1)],n=p.versions.length,v=p.forecast[state.panel];
+      const label={met:"Есть сдвиг",opposite:"Наоборот",unknown:"Нет пары",flat:"Нет сдвига",short:"Ниже цели"};
+      const b=button("",()=>goTo(k+1));
+      b.setAttribute("aria-pressed",String(k+1===state.turn));
+      b.append(txt("small",k<2?"Общий":title(state.arm)),txt("span","Ход "+(k+1),"label"),
+        txt("span",!n?"Отклонено":label[v.verdict]||"Нет оценки"));
+      b.title=p.name+" · "+names[v.verdict];return b;
+    }));
+    const current=selected();
+    by("badge").textContent="Запрос "+callById.get(id()).slot+" из 60 · "+current.name+" · Версий "+current.versions.length;
+  }
+  function renderAll(save=true) {
+    for(const [k,v] of Object.entries(state))if(k!=="turn")by(k==="repeat"?"run":k).value=String(v);
+    const p=selected();
+    showTurns();mover(p);plot(p);breakdown(p);response(p);showSource();
+    if(save)url({...state,mode,line:line||""});
+  }
+  function goTo(turn) {
+    state.turn=turn;line=null;mode="code";
+    renderAll();by("turns").scrollIntoView({block:"start"});
+  }
+  function openProgram(key,number=null,newMode="code",arm=state.arm) {
+    const p=D.programs[key];
+    Object.assign(state,{repeat:p.repeat,task:p.task,turn:p.turn,arm:p.arm==="prefix"?arm:p.arm});
+    line=number;mode=newMode;
+    renderAll();url({},"program");
+  }
+  by("proposal").replaceChildren(...D.calls.map(c=>option(keyOf(c),
+    c.slot.padStart(2,"0")+" · Повтор "+c.repeat+" · "+c.name)));
+  by("proposal").onchange=e=>openProgram(e.target.value,null,mode);
+  by("openForecast").onclick=()=>url({},"forecast");
+  by("openSource").onclick=()=>{mode="code";line=null;showSource();url({mode,line:""});};
+  by("lines").onclick=()=>{
+    line=selected().text.split("\n").findIndex(s=>/^\s*#\s*EXPECT\s*:/i.test(s))+1;
+    showSource();url({line});
+  };
+  by("copy").onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(source(selected()));
+      by("copyNote").textContent="Скопировано.";
+    }catch(e){
+      const area=document.createElement("textarea");area.value=source(selected());
+      area.setAttribute("readonly","");area.style.position="fixed";area.style.top="0";
+      document.body.append(area);area.select();
+      let done=false;try{done=document.execCommand("copy");}catch(err){}
+      area.remove();
+      by("copyNote").textContent=done?"Скопировано.":"Браузер ограничил доступ к буферу. Выделите текст вручную.";
+    }
+  };
+  for(const name of ["task","arm","run","panel"])by(name).onchange=e=>{
+    state[name==="run"?"repeat":name]=name==="run"?Number(e.target.value):e.target.value;
+    line=null;renderAll();
+  };
+
+  let pair=param("pair",0,D.pairs.length-1,0),scene=param("scene",0,127,0);
+  function pairedResults() {
+    const rows=D.pairs.map((r,j)=>{
+      const select=button(taskName(r.task)+" · "+r.repeat,()=>{
+        pair=j;scene=0;by("filter").value="all";pairedResults();drawMap(true);
+        by("gridTitle").scrollIntoView({block:"start"});
+      });
+      select.setAttribute("aria-pressed",String(j===pair));
+      return [select,r.record_wins,r.audit_wins,r.both,r.gains,r.losses,r.neither,signed(r.difference_pp,2)];
+    });
+    by("pairs").replaceChildren(table(["Задача · повтор","Сводка","Проверка","Обе","+ Проверка","+ Сводка","Ни одна","Δ, п. п."],rows,pair),
+      note("Первые два счётчика включают все победы ветки. Столбцы с плюсом учитывают победы, которых нет у второй ветки. Δ — разница долей успеха в процентных пунктах."));
+    const effects=by("effects");
+    effects.replaceChildren(txt("h3","Три повтора поиска"),table(["Результат, п. п.","Повтор 1","Повтор 2","Повтор 3","Среднее","Станд. отклонение"],
+      [...tasks,"mean"].map(k=>{
+        const row=S.primary[k];
+        return [k==="mean"?"Поровну по задачам":taskName(k),...row.difference_pp.map(x=>signed(x,2)),signed(row.mean_pp,2),f(row.sd_pp,2)];
+      })), note("Положительная разница означает больше побед у ветки с проверкой. Разброс посчитан между тремя повторами. Такого пилота мало для уверенного вывода о других задачах или новых запусках."));
+  }
+  function describeScene(r,arm,t) {
+    const version=r[arm+"_version"],headline=txt("h3",title(arm));
+    const details=box("",headline,box("row",shortResult(t),txt("span",f(t.steps)+" команд")));
+    if(version) details.append(button(version,()=>openProgram(r.repeat+"/"+split(version),t.line,"code",arm)));
+    if(t.issue) details.append(note(t.issue));
+    else details.append(note(outcome(t.r)+(t.close==null?" · Закрытие не зарегистрировано":" · Первое закрытие на шаге "+t.close)));
+    const flags=t.events.split(" ").filter(Boolean).map(s=>s.split("=")).sort((a,b)=>a[1]-b[1]);
+    details.append(note(flags.length?flags.map(([n,s])=>(events[n]||n)+" · "+s).join(" / "):"Нет промежуточных отметок."));
+    const x=t.changed;
+    if(x) details.append(note("Повтор кода · "+outcome(x.repeat_outcome)+" · "+x.repeat_steps+" команд. "+
+        (x.first_action_difference!==""?"Первое отличие команды на шаге "+x.first_action_difference+". ":"")+
+        (x.first_state_difference!==""?"Первое отличие состояния "+x.first_state_difference+". ":"")+x.differences));
+    else if(t.r!=="interrupted") details.append(note("Повтор кода совпал."));
+    return details;
+  }
+  function drawMap(save=false) {
+    const r=D.pairs[pair],filter=by("filter").value;
+    const [left,right]=arms.map(a=>D.test[[r.repeat,r.task,a].join("/")]);
+    const grid=by("scenes"),detail=by("sceneDetail"),visible=[];
+    by("gridTitle").textContent=taskName(r.task)+" · Повтор "+r.repeat;
+    grid.replaceChildren();detail.replaceChildren();
+    function show(i,remember=true){
+      scene=i;
+      for(const b of grid.children){
+        const found=Number(b.value)===scene;
+        b.classList.toggle("active",found);b.setAttribute("aria-pressed",String(found));
+      }
+      const top=box("row apart",txt("b","Старт "+scene+" · seed "+left[i].seed));
+      const clip=D.schedule.findIndex(g=>g.task===r.task && g.clips[0].stage==="test" &&
+        Number(g.clips[0].repeat)===Number(r.repeat) && Number(g.clips[0].index)===scene);
+      if(clip>=0)top.append(button("К этой записи",()=>{player.load(clip);url({},"watch");}));
+      detail.replaceChildren(top,box("twin",describeScene(r,"record",left[i]),describeScene(r,"audit",right[i])),
+        note("Отметки симулятора приведены для разбора. Модель их не получала."+
+          (yes(r.same_policy)?" Выбрана одна и та же программа.":"")));
+      if(remember)url({scene,pair,filter});
+    }
+    left.forEach((a,i)=>{
+      const b=right[i],x=a.r==="success",y=b.r==="success",issue=fault(a.r)||fault(b.r);
+      const kind=x?(y?"both":"loss"):y?"win":"miss";
+      const changed=a.changed||b.changed;
+      if(filter!=="all" && filter!==kind && !(filter==="success" && (x||y)) &&
+        !(filter==="error" && issue) && !(filter==="difference" && changed))return;
+      const btn=button(String(i),()=>show(i),kind+(issue?" fail":""));
+      btn.title="Старт "+i+". Сводка · "+outcome(a.r)+". С проверкой · "+outcome(b.r);
+      btn.setAttribute("aria-label",btn.title);btn.value=String(i);
+      grid.append(btn);visible.push(i);
+    });
+    if(visible.length)show(visible.includes(scene)?scene:visible[0],save);
+    else{
+      detail.append(note("Для выбранного повтора таких сцен нет."));
+      if(save)url({pair,scene,filter});
+    }
+  }
+  if([...by("filter").options].some(o=>o.value===args.get("filter")))by("filter").value=args.get("filter");
+  by("filter").onchange=()=>drawMap(true);
+
+  let scope="all",timeframe="all";
+  function cohort() {
+    segment("scope",scope,v=>{scope=v;cohort();});
+    segment("timeframe",timeframe,v=>{timeframe=v;cohort();});
+    const rows=[["Запросы"],["Допущено"],["Была команда руке"],["V=1 изменила команду"],
+      ["Удалось проверить прогноз"],["Порог достигнут"],["Выросло число побед V=1"],
+      ["Достигнут порог и стало больше побед"],["Достигнут порог на отборе"],
+      ["Попытки после ошибки с именем"],["Из них допущено"],["Повторено то же имя"],
+      ["После нулевых команд руке"],["Из них вернулась команда руке"],
+      ["Выбраны прежние метрика и знак"],["Из них достигнут прежний порог"]];
+    const allMetrics=Object.keys(qty).map(k=>[qty[k][0]]);
+    const verdicts=Object.keys(names).map(k=>[names[k]]);
+    arms.forEach(arm=>{
+      const include=p=>p.arm===arm && (scope==="all" || p.task===scope) &&
+        (timeframe==="all" || Number(p.turn)===3);
+      const group=D.calls.filter(include).map(c=>D.programs[keyOf(c)]);
+      const follow=D.responses.filter(include);
+      const train=group.map(p=>p.forecast.train);
+      const win=t=>Number(t.gains)>Number(t.losses);
+      const met=t=>t.verdict==="met";
+      const values=[group.length,count(group,p=>p.versions.length),
+        count(follow,p=>yes(p.current_issued_arm)),count(train,t=>Number(t.changed)>0),
+        count(train,t=>Number(t.eligible)>0),count(train,met),count(train,win),count(train,t=>met(t)&&win(t)),
+        count(group,p=>met(p.forecast.validation)),count(follow,x=>x.previous_reserved),
+        count(follow,x=>x.previous_reserved && yes(x.current_admitted)),count(follow,x=>yes(x.same_reserved)),
+        count(follow,x=>yes(x.previous_finger_only)),
+        count(follow,x=>yes(x.previous_finger_only) && yes(x.current_issued_arm)),
+        count(follow,x=>x.against_original_minimum),count(follow,x=>x.against_original_minimum==="met")];
+      rows.forEach((r,j)=>r.push(values[j]));
+      Object.keys(qty).forEach((m,j)=>allMetrics[j].push(count(train,t=>t.metric===m)));
+      Object.keys(names).forEach((m,j)=>verdicts[j].push(count(train,t=>t.verdict===m)));
+    });
+    const hdr=["После разделения",...arms.map(title)];
+    by("cohort").replaceChildren(txt("h3","Сколько программ прошло каждую проверку"),
+      table(hdr,rows.slice(0,9)),note("Считаем ответы, включая отклонённые. Проверка команд и побед относится к V=1 по сравнению с V=0 на учебных сценах. Порог может быть выполнен при нуле побед."),
+      disclosure("По каким величинам были прогнозы",table(["Величина",...arms.map(title)],allMetrics),
+        table(["Что получилось на обучении",...arms.map(title)],verdicts)),
+      disclosure("Что сделала модель в следующей попытке", table(hdr,rows.slice(9)),
+        note("Состав проблем менялся вместе с программами. До первого хода после разделения обе ветки видели одни и те же программы. При повторном выборе направления и метрики проверяем цель старого прогноза.")));
+  }
+  function svgEl(tag,attrs={},word=null){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));
+    if(word!=null)el.textContent=word;
+    return el;
+  }
+  const axes={call:"Номер запроса",training_steps:"Команды",training_assignments:"Эпизоды"};
+  function curves() {
+    const axis=by("axis").value,metric=by("metricPanel").value,key="best_"+metric;
+    const container=by("curves");
+    const high=metric==="training"?6:16;
+    container.replaceChildren();
+    for(const task of tasks){
+      const rows=D.learning.filter(r=>r.task===task);
+      const xhi=Math.max(1,...rows.map(r=>Number(r[axis])));
+      const X=x=>30+Number(x)*252/xhi,Y=y=>144-Number(y)*123/high;
+      for(let repeat=1;repeat<=3;repeat++){
+        const fig=txt("figure"),caption=txt("figcaption",taskName(task)+" · повтор "+repeat);
+        const svg=svgEl("svg",{viewBox:"0 0 310 195",role:"img","font-size":"12",fill:"#4e616b"});
+        const description=[];
+        for(const y of [0,high/2,high]){
+          svg.append(svgEl("line",{x1:30,y1:Y(y),x2:282,y2:Y(y),stroke:"#c2cecc"}),
+            svgEl("text",{x:20,y:Y(y)+4,"text-anchor":"end"},y));
+        }
+        const horizontal=axis==="call"?[0,1,2,3,4,5,6]:[...new Set([0,Math.round(xhi/2),xhi])];
+        for(const x of horizontal){
+          svg.append(svgEl("text",{x:X(x),y:166,"text-anchor":"middle"},f(x,0)));
+        }
+        svg.append(svgEl("text",{x:156,y:188,"text-anchor":"middle"},axes[axis]));
+        const final=[];
+        for(const a of arms){
+          const record=a==="record";
+          const points=rows.filter(r=>r.arm===a && Number(r.repeat)===repeat && r[key]!=="");
+          description.push(title(a)+" · "+(points.map(p=>p[axis]+" → "+p[key]).join(", ")||"нет результатов"));
+          final.push(title(a)+" "+(points.at(-1)?.[key]??"—"));
+          if(!points.length)continue;
+          const color=record?"#ab5526":"#086956";
+          const d=points.map((p,i)=>(i?"H":"M")+X(p[axis])+(i?" V":" ")+Y(p[key])).join(" ");
+          svg.append(svgEl("path",{d,fill:"none",stroke:color,"stroke-width":record?3:2,"stroke-dasharray":record?"none":"6 3"}));
+          for(const p of points){
+            const o=svgEl("circle",{cx:X(p[axis]),cy:Y(p[key]),r:record?5.4:2.9,
+              fill:record?"white":color,stroke:color,"stroke-width":record?2:1});
+            o.append(svgEl("title",{},title(a)+" · "+p.id+" · "+p[key]+" из "+high+" · "+axes[axis]+" "+p[axis]));
+            svg.append(o);
+          }
+        }
+        svg.setAttribute("aria-label",caption.textContent+". "+axes[axis]+", успехи из "+high+". "+description.join(". "));
+        fig.append(caption,svg,note(final.join("  /  ")));
+        container.append(fig);
+      }
+    }
+  }
+  by("metricPanel").onchange=curves;by("axis").onchange=curves;
+  function checks(){
+    const {policy:p,physics:x,settling:s,forecasts:t}=D.replays;
+    const same=t.train.same_verdict+t.validation.same_verdict;
+    const h=(n)=>f(n/3600,2)+" ч";
+    const timing=k=>(D.durations[k].partial?"не менее ":"")+h(D.durations[k].active_s);
+    const tests=[
+      ["Повтор команд",f(x.episodes)+" записей",f(x.states)+" состояний совпало",timing("physics")],
+      ["Повтор программ",f(p.records)+" записей",f(p.matched)+" точных совпадений",timing("policy")],
+      ["Устойчивость сборки",f(s.replays)+" побед",s.replays?f(s.every_sample)+" сохранились всю секунду":"Нет побед для проверки",h(D.settling_elapsed)],
+      ["Видеозапись",f(Object.keys(D.videos).length)+" роликов",D.schedule.length+" пар",h(D.movies_elapsed)]
+    ];
+    by("repeatStats").replaceChildren(box("card",
+      txt("h3","Что получилось при повторном исполнении программ"),
+      note("Критерий успеха совпал в "+f(p.same_success)+" из "+f(p.records)+" записей. Полный тип исхода совпал в "+f(p.same_outcome)+". Вердикт по прогнозу совпал в "+same+" из 120 случаев, включая пропуски."),
+      table(["Проверка","Объём","Результат","Длительность"],tests),
+      note("Мы повторяли каждую отличающуюся запись один раз. Время операций измерено по отдельности. Повтор кода стартовал с сохранённого первого наблюдения, затем программа видела новые кадры. Расхождения не меняют первоначальный результат."),
+      disclosure("Повтор измерений по панелям",table(["Панель","Строки","Тот же вердикт","То же число пар","То же среднее"],
+        ["train","validation"].map(k=>[k==="train"?"Обучение":"Отбор",t[k].all,t[k].same_verdict,t[k].same_reading_count,t[k].same_mean])),
+        note("Если оба средних отсутствуют, это тоже совпадение. Исходные и повторные значения приведены на странице прогноза."))));
+    const u=S.usage,panels=Object.values(S.panels),stages={prefix:"Общий старт",fork:"Поиск по веткам",validation:"Отбор",test:"Закрытый тест"};
+    const amounts=Object.entries(stages).map(([k,label])=>{
+      const a=S.accounting[k],part=Object.keys(S.panels).filter(id=>id.endsWith("/"+k)).map(id=>S.panels[id]);
+      return [label,f(a.assignments),f(a.distinct),f(a.commands),f(sum(part,"probes")),h(sum(part,"active_seconds"))];
+    });
+    by("budget").replaceChildren(txt("h3","Сколько стоил поиск"),
+      note("Зарезервировано "+u.reserved+" запросов, сохранено ответов "+u.replies+". По данным сервиса получено "+f(u.input_tokens)+" входных и "+f(u.output_tokens)+" выходных токенов. Суммарное время запросов с ответом "+f(u.model_seconds/60,1)+" мин."),
+      table(["Этап","Назначения","Записи","Команды","Диагностики","Время"],amounts),
+      note((panels.some(r=>r.partial)?"Минимальное время":"Сумма длительностей")+" этапов "+h(sum(panels,"active_seconds"))+
+        ". Общие программы входят в расчёт один раз. Отдельные диагностические запуски не входят в число записей и команд. Стоимость в токенах зависит от длины ответов и истории."));
+  }
+
+  const player=pairedPlayer(D,{by,box,txt,button,option,taskName,outcome,title,openProgram,url,param,f,events,forecastText});
+  renderAll(false);pairedResults();drawMap();cohort();curves();checks();
+  if(!player)document.querySelector("nav a[href='#watch']").hidden=true;
+  const nav=[...document.querySelectorAll("nav a")].filter(a=>!a.hidden);
+  let queued=false;
+  function mark(){
+    queued=false;
+    const link=nav.filter(a=>by(a.hash.slice(1)).getBoundingClientRect().top<=112).at(-1);
+    for(const a of nav){
+      a.classList.toggle("active",a===link);
+      if(a===link)a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    }
+  }
+  addEventListener("scroll",()=>{if(!queued){queued=true;requestAnimationFrame(mark);}},{passive:true});
+  if(location.hash && by(location.hash.slice(1)))by(location.hash.slice(1)).scrollIntoView();
+  mark();
+})();
