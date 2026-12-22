@@ -611,6 +611,37 @@
         table(["Повтор","Ветка","Правило","Исходная","Альтернатива","Δ подъёмов","Δ побед"],choices)));
   }
 
+  function historical(){
+    const a=D.archives;
+    const groups={discovery:"Первый",lessons:"Второй",intent:"Третий"};
+    const titles={peg:"Штифт",assembly:"Сборка",kits:"Kits",hang:"ToolHang"};
+    const rate=(hits,total)=>total?f(100*hits/total,1)+"%":"—";
+    function select(){
+      const marker=by("oldMarker").value,panel=by("oldPanel").value;
+      const data=[...a.accuracy,...D.diagnostics.accuracy.map(x=>({...x,study:"intent"}))];
+      const filtered=data.filter(x=>x.panel===panel && x.marker===marker);
+      const rows=Object.entries(titles).flatMap(([task,name])=>filtered.filter(x=>x.task===task).map(t=>{
+        const hit=Number(t.tp),wrong=Number(t.fp),miss=Number(t.fn);
+        return [name,groups[t.study],f(t.seen),hit,wrong,miss,rate(hit,hit+wrong),rate(hit,hit+miss)];
+      }));
+      by("priorAccuracy").replaceChildren(
+        table(["Задача","Пилот","Записи","Попадания","Ложная тревога","Пропуск","Точность","Полнота"],rows),
+        note("Считаем непустые записи, включая команды до ошибки. В этой таблице пропущено пустых записей "+sum(filtered,"empty")+", без записи "+sum(filtered,"missing")+". Прочерк означает, что знаменатель равен нулю."));
+    }
+    by("oldMarker").onchange=select;
+    by("oldPanel").onchange=select;
+    select();
+    const label={native:"Обычное правило",rise:"Подъём руки",hold:"Стабильный зазор"};
+    const rows=Object.entries(a.summary).map(([key,r])=>[
+      label[key],r.changed,r.lifts,r.lifted_gains,r.lifted_losses,r.wins,r.proposal_faults]);
+    const changes=a.choices.filter(x=>yes(x.changed)).map(x=>[groups[x.study],x.repeat,x.ordinary,x.candidate,signed(x.lifted_delta),signed(x.success_delta)]);
+    by("priorChoices").replaceChildren(disclosure("Как изменился выбор в 20 историях первых двух пилотов",
+      note("Только архивные программы первых двух поисков. Выбираем программу по шести учебным стартам, затем сравниваем по 16 отборочным. Обе ветки могут использовать одну версию. Всего 320 назначений по каждому правилу."),
+      table(["Правило","Замен из 20","Подъёмы","+ Подъём","− Подъём","Победы","Ошибки"],rows),
+      table(["Пилот","Повтор","Исходная","Альтернатива","Δ подъёмов","Δ побед"],changes),
+      note("Результат описывает сохранённые программы. Запросы к модели с этим правилом не проводились.")));
+  }
+
   function cpuTable(){
     const {attempts,lost,limit,rows}=D.cpu;
     const names={finished:"Завершение",exit:"Выход",one_more_reply:"Ещё одна команда",
@@ -679,7 +710,7 @@
   }
 
   const player=pairedPlayer(D,{by,box,txt,button,option,taskName,outcome,title,openProgram,url,param,f,events,forecastText});
-  renderAll(false);pairedResults();drawMap();cohort();curves();diagnostics();checks();
+  renderAll(false);pairedResults();drawMap();cohort();curves();diagnostics();historical();checks();
   if(!player)document.querySelector("nav a[href='#watch']").hidden=true;
   const nav=[...document.querySelectorAll("nav a")].filter(a=>!a.hidden);
   let queued=false;

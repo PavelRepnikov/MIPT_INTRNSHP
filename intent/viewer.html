@@ -128,6 +128,16 @@
    <div id="signalAccuracy" aria-live="polite"></div>
   </div>
   <div id="auxChoices" class="card"></div>
+  <div id="archives" class="card">
+   <h3>Переносится ли этот признак на другие задачи?</h3>
+   <p class="small">Дополнительная проверка на уже известных записях. В первых двух пилотах пороги остались теми же. Для сравнения показываем и данные текущего поиска. В разных пилотах менялись программы и старты. На ToolHang целевой предмет — рамка, на сборке — первая вставка.</p>
+   <div class="row">
+    <label>Признак<select id="oldMarker"><option value="hold">Стабильный зазор при подъёме</option><option value="rise">Подъём руки</option><option value="close">Команда закрытия</option></select></label>
+    <label>Сцены<select id="oldPanel"><option value="validation">Отбор</option><option value="train">Обучение</option></select></label>
+   </div>
+   <div id="priorAccuracy" aria-live="polite"></div>
+   <div id="priorChoices"></div>
+  </div>
 </section>
 <section id="repeat">
   <p class="eyebrow">07 &nbsp; / &nbsp; Проверка</p>
@@ -160,6 +170,7 @@
       <a href="replay/forecasts.csv">Повтор прогнозов</a><a href="replay/settling.json">Устойчивость после сборки</a><a href="replay/settling.csv">Измерения устойчивости</a></div>
   </div>
   <details><summary>Проверка подъёма на прежних записях</summary><div class="links"><div><a href="SIGNALS_RU.md">План</a><a href="receipts/signals.json">Решения до отбора</a></div><div><a href="diagnostics/signals.csv">Измерения по записям</a><a href="diagnostics/accuracy.csv">Точность признаков</a></div><div><a href="diagnostics/choices.csv">Последствия выбора</a><a href="diagnostics/effects.csv">Прогнозы и события</a></div><div><a href="diagnostics/summary.json">Итоговые счётчики</a></div></div></details>
+  <details><summary>Ретроспективная проверка на первых двух пилотах</summary><div class="links"><div><a href="ARCHIVES_RU.md">План</a><a href="archives/training.json">Учебные лидеры</a></div><div><a href="archives/results/accuracy.csv">Точность признаков</a><a href="archives/results/choices.csv">Сравнение решений</a></div><div><a href="archives/results/readings.csv">Измерения по записям</a><a href="archives/results/summary.json">Итоги</a></div></div></details>
   <details><summary>Почему прерывались некоторые программы</summary><div class="links"><div><a href="RUNTIME_RU.md">План диагностики</a><a href="receipts/runtime.json">Список учебных эпизодов</a><a href="runtime.json">Измерения времени CPU</a></div></div></details>
   <details><summary>Видео MP4 и стоп-кадры</summary><ul class="media">__MEDIA__</ul><a href="movies/index.json">Все команды и положения руки по кадрам</a></details>
 </section>

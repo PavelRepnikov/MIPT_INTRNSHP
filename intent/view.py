@@ -10,8 +10,20 @@ from pathlib import Path
 from discovery.design import STAGES, check
 from search import logs
 
+from . import (
+    archive_review,
+    evidence,
+    films,
+    messages,
+    origin,
+    plan,
+    progress,
+    publish,
+    replay,
+    runtime,
+    study,
+)
 from . import check as independent
-from . import evidence, films, messages, origin, plan, progress, publish, replay, runtime, study
 
 HERE = plan.HERE
 OUTPUT = HERE / "index.html"
@@ -181,6 +193,17 @@ def cpu_details(sample, verification):
     }
 
 
+def archived():
+    """Distinct from the pre-validation decisions for the current search."""
+    folder = archive_review.OUT
+    archive_review.publish.verify(archive_review.outputs(), folder)
+    return {
+        "summary": logs.read(folder / "summary.json")["choices"],
+        "accuracy": independent.table(folder / "accuracy.csv"),
+        "choices": independent.table(folder / "choices.csv"),
+    }
+
+
 def collect(root):
     independent.verify()
     raw = logs.read(publish.OUT / "journal.json")
@@ -195,6 +218,7 @@ def collect(root):
     data = content(publish.OUT, groups, records, reruns)
     data["diagnostics"] = diagnostics(progress.OUT)
     data.update(replays=results, settling=independent.table(replay.OUT / "settling.csv"))
+    data["archives"] = archived()
     data["single_layout"] = observed["single_layout"]
     data["cpu"] = cpu_details(logs.read(runtime.frozen()), logs.read(runtime.OUT))
     check(

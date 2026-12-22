@@ -18,6 +18,7 @@ BASE = Path("intent")
 GUIDES = (
     "README.md",
     "OBSERVATIONS_RU.md",
+    "ARCHIVES_RU.md",
     "PROTOCOL.md",
     "REPLAY_RU.md",
     "RUNTIME_RU.md",
@@ -28,6 +29,8 @@ CODE = (
     "__init__.py",
     "__main__.py",
     "analysis.py",
+    "archive_choices.py",
+    "archive_review.py",
     "check.py",
     "evidence.py",
     "figures.py",
@@ -136,6 +139,14 @@ def members(*, raw=False):
         Path("lessons/runtime.py"),
         Path("lessons/tokens.py"),
         Path("discovery/readings.py"),
+        Path("discovery/progress.py"),
+        Path("evaluator/osc.py"),
+        Path("evaluator/simulator.py"),
+        BASE / "archives/training.json",
+        *(
+            BASE / "archives/results" / name
+            for name in ("accuracy.csv", "choices.csv", "readings.csv", "summary.json")
+        ),
         BASE / "intent.tex",
         BASE / "intent.pdf",
     }
