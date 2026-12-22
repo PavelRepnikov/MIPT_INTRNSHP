@@ -56,7 +56,7 @@ CODE = (
     "viewer.html",
     "viewer.js",
 )
-PLOTS = ("pipeline", "forecasts", "learning", "steps", "events", "accuracy", "closing")
+PLOTS = ("pipeline", "forecasts", "learning", "steps", "lifts", "events", "accuracy", "closing")
 
 
 def recordings():

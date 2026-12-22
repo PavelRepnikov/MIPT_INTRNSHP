@@ -279,3 +279,31 @@ def test_public_movie_steps_and_heights_match_the_actions_in_the_reader():
         assert original["actions"][:change] == revised["actions"][:change]
         assert original["actions"][change] != revised["actions"][change]
         assert retry[1] - first[1] == 2
+
+
+def test_lift_chart_contains_every_admitted_variant_and_no_test_assignment():
+    from intent import figures
+
+    rows = table("results/trials")
+    programs = table("results/programs")
+    cells = figures.lift_grid(rows, programs)
+    assert len(cells) == 2 * 143
+    assert sum(total for total, _ in cells.values()) == 858 + 2288
+    for phase, observed in (("train", 203 + 170), ("selection", 591 + 480)):
+        assert sum(count for (*_, panel), (_, count) in cells.items() if panel == phase) == observed
+    second_peg = {
+        variant: hits
+        for (repeat, variant, phase), (_, hits) in cells.items()
+        if repeat == "2" and variant.startswith("peg-") and phase == "selection"
+    }
+    assert {v: n for v, n in second_peg.items() if n} == {
+        f"peg-prefix-01.{i}": 16 for i in range(3)
+    }
+    assert all(
+        r["best_training"] == r["best_validation_posthoc"] and r["best_training"] in ("", "0")
+        for r in table("results/learning")
+    )
+    for entry in rows:
+        if entry["stage"] == "test":
+            entry["milestones"] = ""
+    assert figures.lift_grid(rows, programs) == cells
