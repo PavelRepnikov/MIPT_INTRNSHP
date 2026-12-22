@@ -90,3 +90,55 @@ def test_reordering_only_affects_tied_native_scores():
     ]
     assert set(markers.compare([row(1, 0, 0, wins=1), *rows]).values()) == {"peg-audit-01.0"}
     assert set(markers.compare([]).values()) == {None}
+
+
+def test_accuracy_reports_empty_and_missing_without_calling_them_misses():
+    from intent import progress
+
+    def example(hit, hold, status="seen"):
+        return {
+            "task": "assembly",
+            "panel": "validation",
+            "close": 0,
+            "rise": 8,
+            "hold": 10 if hold else None,
+            "status": status,
+            "lifted": hit,
+        }
+
+    cases = [
+        example(True, True),
+        example(False, True),
+        example(False, False),
+        example(True, False),
+        example(False, False, "empty"),
+        example(False, False, "missing"),
+    ]
+    table = [x for x in progress.confusion(cases) if x["seen"]]
+    baseline, _, hold = table
+    assert baseline["marker"] == "close" and baseline["tp"] == baseline["fp"] == 2
+    assert hold["seen"] == 4 and hold["empty"] == hold["missing"] == 1
+    assert hold["tp"] == hold["fp"] == hold["tn"] == hold["fn"] == 1
+
+
+def test_overlap_uses_target_and_counts_before_faults():
+    from intent import progress
+
+    def trial(s, flags="", state="step_limit"):
+        return {"seed": s, "outcome": state, "milestones": flags}
+
+    a = {0: trial(15, "piece_2_lifted=8"), 1: trial(16, "piece_1_lifted=12")}
+    b = {0: trial(15, "piece_1_lifted=4", "policy_error"), 1: trial(16)}
+    data = {(2, "assembly", "validation", k): v for k, v in (("x", a), ("y", b))}
+    choice = {
+        "repeat": 2,
+        "task": "assembly",
+        "arm": "record",
+        "selected": {"native": "x", "hold": "y"},
+    }
+    old, new = progress.compare(data, [choice])
+    assert old["lifts"] == new["lifts"] == 1
+    assert new["lifted_gains"] == new["lifted_losses"] == new["proposal_faults"] == 1
+    a[0]["seed"] = 0
+    with pytest.raises(ValueError, match="progress starts"):
+        list(progress.compare(data, [choice]))

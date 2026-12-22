@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from intent import analysis, check, measure, publish, view
+from intent import analysis, check, markers, measure, progress, publish, view
 from lessons import publish as files
 from search import logs
 from tests.test_intent_evidence import experiment
@@ -102,6 +102,27 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
     assert b"__DATA__" not in view.render(browser)
     with pytest.raises(ValueError, match="same held-out data"):
         view.content(dest, {**index, "test": "other"})
+    # Secondary checks should work even if several selections share one recording.
+    training = markers.prepare(root)
+    logs.write(markers.saved(), training)
+    with pytest.raises(ValueError, match="precede validation"):
+        markers.freeze(root)
+    extra = progress.outputs(root, dest)
+    folder = tmp_path / "diagnostics"
+    files.write(extra, folder)
+    assert len(check.table(folder / "accuracy.csv")) == 18
+    assert len(check.table(folder / "choices.csv")) == 36
+    assert len(check.table(folder / "signals.csv")) == sum(
+        x["distinct"] for x in summary["accounting"].values()
+    )
+    outcomes = logs.read(folder / "summary.json")
+    assert outcomes["training_ties"]["hold"]["n"] == 12 * 16
+    assert outcomes["forecast_progress"]["command"]["validation"]["success"] == 1
+    assert outcomes["forecast_progress"]["hand"]["validation"]["paired"] == 0
+    logs.write(markers.saved(), {**training, "choices": []})
+    with pytest.raises(ValueError, match="published markers"):
+        progress.outputs(root, dest)
+    logs.write(markers.saved(), training)
     shutil.copyfile(check.__file__, tmp_path / "check.py")
     result = json.loads(
         subprocess.check_output([sys.executable, "-I", "-S", tmp_path / "check.py"])
