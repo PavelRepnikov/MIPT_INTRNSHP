@@ -194,6 +194,49 @@ def counterexamples(trials):
         }
 
 
+def validation_examples(trials, choices):
+    """Illustrations chosen after the validation outcomes were known, never used for selection.
+
+    The first peg layout with the recovered founder, the single lost peg lift,
+    and first assembly placement with and without a subsequent loss. The two
+    policies must be the previously committed alternatives for that exact arm.
+    """
+    lookup = {
+        (t["repeat"], t["task"], t["version"], t["index"]): t
+        for t in trials
+        if t["stage"] == "validation"
+    }
+    selected = {(c["repeat"], c["task"], c["arm"]): c["selected"] for c in choices}
+    for repeat, task, arm, index, kind, side, flag in (
+        (2, "peg", "audit", 0, "founder", 1, "entered"),
+        (1, "peg", "audit", 11, "lost_lift", 0, "lifted"),
+        (1, "assembly", "record", 0, "seat", 1, "first_piece_assembled"),
+        (1, "assembly", "record", 4, "displaced", 1, "lost_insert"),
+    ):
+        decision = selected[repeat, task, arm]
+        a, b = (lookup[repeat, task, decision[rule], index] for rule in ("native", "hold"))
+        keys = [{event.split("=")[0] for event in t["milestones"].split()} for t in (a, b)]
+        lift = "lifted" if task == "peg" else "piece_1_lifted"
+        check(
+            a["seed"] == b["seed"]
+            and a["record"] != b["record"]
+            and a["policy"] != b["policy"]
+            and all(t["steps"] and t["outcome"] not in sensors.FAULTS for t in (a, b))
+            and flag in keys[side]
+            and lift in keys[side]
+            and lift not in keys[1 - side]
+            and (kind != "seat" or "lost_insert" not in keys[1]),
+            "recorded selection illustration",
+        )
+        yield {
+            "kind": kind,
+            "task": task,
+            "same_layout": True,
+            "branch": arm,
+            "clips": [camera.info(a), camera.info(b)],
+        }
+
+
 def schedule():
     independent.verify()
     sample = rows()
@@ -204,7 +247,8 @@ def schedule():
             for name in ("calls", "forecasts", "responses")
         ),
     )
-    return [*primary, *counterexamples(sample)]
+    decisions = independent.read(plan.RECEIPTS / "signals.json")["choices"]
+    return [*primary, *counterexamples(sample), *validation_examples(sample, decisions)]
 
 
 def receipt(root):

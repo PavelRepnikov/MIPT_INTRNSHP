@@ -28,12 +28,12 @@
     missing_or_malformed:"Нет численного прогноза",no_comparison:"Нет двух версий"
   };
   const states={
-    success:"Успех",policy_error:"Ошибка кода",policy_timeout:"Остановка по времени",
+    success:"Успех",policy_error:"Сбой исполнения",policy_timeout:"Остановка по времени",
     invalid_action:"Недопустимая команда",interrupted:"Нет записи",
     truncated:"Лимит шагов",step_limit:"Лимит шагов",terminated:"Завершено без успеха"
   };
   const events={
-    near:"Рука у штифта",grasped:"Захват штифта",lifted:"Подъём штифта",entered:"Вход в отверстие",
+    near:"Рука у штифта",grasped:"Захват штифта",lifted:"Подъём штифта",entered:"Конец у отверстия",
     piece_1_near:"Рука у вставки",piece_1_grasped:"Захват вставки",piece_1_lifted:"Подъём вставки",
     first_piece_assembled:"Вставка установлена",lost_insert:"Смещение вставки",
     piece_2_near:"Рука у крышки",piece_2_grasped:"Захват крышки",piece_2_lifted:"Подъём крышки"
@@ -602,6 +602,7 @@
       return [taskName(r.task)+" · "+r.repeat,title(r.arm),label[r.rule],handle(r.ordinary),
         handle(r.candidate),signed(r.lifted_delta),signed(r.success_delta)];
     });
+    laterSteps(label);
     const holder=by("auxChoices");
     holder.replaceChildren(txt("h3","Если учебные баллы равны"),
       note("В конце поиска выбирали одну программу по числу успехов и минимуму ошибок на обучении. При ничьей обычное правило оставляло более свежий вариант. Для сравнения зафиксировали ещё два выбора с учётом показаний руки. Все три правила проверили на 16 отборочных стартах в каждом из 12 случаев."),
@@ -609,6 +610,41 @@
       note("Плюсы и минусы — приобретения и потери относительно обычного выбора на тех же стартах. Две ветки могут использовать одну версию. Здесь учитываются все 192 назначения. В основном опыте программы для теста выбирали после оценки на отборочных сценах."));
     if(choices.length)holder.append(disclosure("Какие программы поменялись",
         table(["Повтор","Ветка","Правило","Исходная","Альтернатива","Δ подъёмов","Δ побед"],choices)));
+  }
+
+  function laterSteps(label){
+    const mount=by("afterLift"),stats=D.selection_events;
+    if(!stats) {mount.hidden=true;return;}
+    const tableRows=[];
+    for (const task of tasks) {
+      for (const [k,v] of Object.entries(stats)) {
+        const d=v[task];
+        tableRows.push([taskName(task),label[k],d.records,d.distinct,d.lifts,d.after_lift,
+          task==="peg"?"—":d.later_lost,task==="peg"?"—":d.then_cap]);
+      }
+    }
+    const clips=box("row");
+    const jumps={
+      founder:["Штифт · сохранили подъём",1,"entered"],
+      lost_lift:["Штифт · потеряли подъём",0,"lifted"],
+      seat:["Сборка · первая вставка",1,"first_piece_assembled"],
+      displaced:["Сборка · вставка сместилась",1,"lost_insert"]
+    };
+    D.schedule.forEach((g,i)=>{
+      if(g.clips[0].stage!=="validation")return;
+      const [text,side,target]=jumps[g.kind];
+      const frame=D.videos[g.clips[side].record].milestones[target];
+      clips.append(button(text,()=>{player.load(i,frame);url({},"watch");}));
+    });
+    const peg=stats.hold.peg;
+    mount.replaceChildren(txt("h3","Что получилось после подъёма"),
+      note("Дополнительный разбор после отбора. Мы оставили те же решения и посмотрели, что ещё произошло с деталью. Слева в видео робот использует более новую программу. Справа он действует по программе, выбранной с учётом зазора пальцев."),
+      clips,
+      note("Следующий этап для штифта — его конец впервые оказался у отверстия после подъёма. Для сборки — первое срабатывание условия установки вставки после её подъёма. Критерий близости штифта мягче условия полной вставки."),
+      table(["Задача","Правило","Назначения","Разных записей","Подъём","Следующий этап","Смещение","Подъём крышки"],tableRows),
+      note("Последние четыре столбца учитывают все назначения. При сборке указываем, сколько раз после первой установки условие нарушалось хотя бы раз и сколько раз после неё впервые подняли крышку. Эти события могут встретиться вместе."),
+      note("При стабильном зазоре на штифте обе ветки второго повтора выбрали одну начальную программу. Если учесть каждую траекторию только один раз, останется "+peg.distinct+" записей, "+peg.distinct_lifts+" подъёмов и "+peg.distinct_after_lift+" случаев приближения к отверстию. Видеопримеры подобраны после просмотра результатов.")
+    );
   }
 
   function historical(){

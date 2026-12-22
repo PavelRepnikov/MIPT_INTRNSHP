@@ -6,6 +6,8 @@ function pairedPlayer(D, ui) {
     short: "Сдвиг меньше прогноза", met: "Прогноз выполнен", opposite: "Обратный эффект",
     flat: "Нет сдвига в среднем", unknown: "Измерения не хватило", training: "Победа и промах одной версии",
     counterexample: "Одна сцена и контрпример",
+    founder:"Сохранить программу первого хода",lost_lift:"Потерянный подъём",
+    seat:"Положение вставки сохранилось",displaced:"Вставка сместилась",
     motion: "Появилась команда руке", gain: "Только с проверкой", loss: "Только со сводкой", tie: "Равный исход"
   };
   if (!D.schedule.length) {
@@ -132,7 +134,9 @@ function pairedPlayer(D, ui) {
     by("clip").value=String(index);
     const group=D.schedule[index];
     const isTest=group.clips[0].stage==="test";
+    const isSelection=group.clips[0].stage==="validation";
     const caption=(entry,k)=>{
+      if (isSelection) return k?"Стабильный зазор":"Новее по времени";
       if (group.kind==="counterexample") return k?"Контрпример · старт "+entry.index:"Подробная запись · старт 0";
       if (group.kind==="training") return `Старт ${entry.index}`;
       if (group.kind==="motion") return k?"Следующий ход":"До изменения";
@@ -146,8 +150,16 @@ function pairedPlayer(D, ui) {
     by("players").replaceChildren(...feeds.map(f=>f.panel));
     by("playNote").textContent="";
     let note=equalStart(group) ? `Один старт № ${group.clips[0].index}. ` : "Одна программа на разных стартах. ";
-    note+=isTest?"Две версии, выбранные до теста. ":group.kind==="motion"?"Сравнение соседних программ. ":"Учебные сцены. ";
-    if (group.kind==="counterexample") {
+    note+=isSelection?"Отборочные сцены. Ветка «"+title(group.branch)+"». ":isTest?"Две версии, выбранные до теста. ":group.kind==="motion"?"Сравнение соседних программ. ":"Учебные сцены. ";
+    if (isSelection) {
+      note+="При одинаковых учебных баллах слева оставили более новую программу, справа учли зазор пальцев при подъёме руки. Этот пример подобран после отбора. ";
+      note+={
+        founder:"Начальная программа поднимает штифт и подводит конец к отверстию. Событие близости допускает больший зазор по глубине, чем условие успеха.",
+        lost_lift:"Здесь более новая программа поднимает штифт. Это единственный потерянный подъём в этом сравнении.",
+        seat:"Оценщик зафиксировал положение первой вставки. Подъём крышки не зарегистрирован.",
+        displaced:"Положение первой вставки удовлетворяло условию сборки всего два шага до первого смещения."
+      }[group.kind];
+    } else if (group.kind==="counterexample") {
       note+="В следующем ответе модель написала, что пальцы ни разу не закрывались. На старте 0 сигнала действительно не было. Во всей серии V=0 команда закрытия была на "+group.closed+" из "+group.starts+" стартов. Этот пример выбран после чтения ответа.";
     } else if (!isTest && !["motion","training"].includes(group.kind)) {
       const id=group.clips[0].version.split(".")[0];
@@ -166,13 +178,21 @@ function pairedPlayer(D, ui) {
       const t=feeds[1].m.milestones.lifted;
       jumps.push(button("Справа · подъём "+t,()=>jump(t)));
     }
+    if (isSelection) {
+      feeds.forEach((f,k)=>{
+        for (const name of ["lifted","entered","piece_1_lifted","first_piece_assembled","lost_insert","piece_2_lifted"]) {
+          const t=f.m.milestones[name];
+          if (t!=null) jumps.push(button((k?"Справа":"Слева")+" · "+events[name]+" "+t,()=>jump(t)));
+        }
+      });
+    }
     jumps.push(button("Финал",()=>jump(end)));
     by("jumps").replaceChildren(...jumps);
     const sources=[];
     for (const [k,entry] of group.clips.entries()) {
       if (k && group.clips[0].version.split(".")[0]===entry.version.split(".")[0]) continue;
       const id=entry.version.split(".")[0];
-      sources.push(button("Код "+id,()=>{stop();openProgram(entry.repeat+"/"+id);}));
+      sources.push(button("Код "+id,()=>{stop();openProgram(entry.repeat+"/"+id,null,"code",group.branch);}));
     }
     if (group.kind==="counterexample") {
       const c=group.clips[0],key=c.repeat+"/peg-"+c.arm+"-04";

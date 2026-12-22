@@ -100,3 +100,86 @@ def test_separate_counterexamples_are_training_only_and_show_the_same_version():
     trials[0]["close_step"] = "0"
     with pytest.raises(ValueError, match="first layout"):
         list(films.counterexamples(trials))
+
+
+def test_extra_illustrations_are_selected_from_committed_validation_alternatives():
+    import pytest
+
+    choices = []
+    trials = []
+    for repeat, task, arm, index, left, right in (
+        (2, "peg", "audit", 0, "", "lifted=1 entered=5"),
+        (1, "peg", "audit", 11, "lifted=12", ""),
+        (1, "assembly", "record", 0, "", "piece_1_lifted=4 first_piece_assembled=7"),
+        (1, "assembly", "record", 4, "", "piece_1_lifted=6 first_piece_assembled=7 lost_insert=9"),
+    ):
+        before, after = f"{task}-{arm}-06", f"{task}-prefix-01"
+        if index != 4:
+            choices.append(
+                {
+                    "repeat": repeat,
+                    "task": task,
+                    "arm": arm,
+                    "selected": {"native": before + ".0", "hold": after + ".1"},
+                }
+            )
+        for version, (name, marks) in enumerate(((before, left), (after, right))):
+            row = example(name, index, version, task=task, stage="validation")
+            row.update(repeat=repeat, milestones=marks)
+            trials.extend((row, {**row, "stage": "test", "seed": 32}))
+    result = list(films.validation_examples(trials, choices))
+    assert [g["kind"] for g in result] == ["founder", "lost_lift", "seat", "displaced"]
+    for entry in result:
+        first, second = entry["clips"]
+        assert first["seed"] == second["seed"]
+        assert first["stage"] == second["stage"] == "validation"
+        assert second["arm"] == "prefix"
+
+    bad = [dict(t) for t in trials]
+    bad[0]["seed"] += 1
+    with pytest.raises(ValueError, match="selection illustration"):
+        list(films.validation_examples(bad, choices))
+    trials[0]["milestones"] = "lifted=4"
+    with pytest.raises(ValueError, match="selection illustration"):
+        list(films.validation_examples(trials, choices))
+
+
+def test_look_past_a_lift_with_two_uses_of_one_record_and_out_of_order_events():
+    import pytest
+
+    from intent import check
+
+    trials = []
+    for i in range(16):
+        row = example("assembly-prefix-02", i, 0, task="assembly", stage="validation")
+        row["milestones"] = {
+            0: "piece_1_lifted=3 first_piece_assembled=5 lost_insert=9",
+            1: "first_piece_assembled=2 piece_1_lifted=7",
+            2: "piece_1_lifted=4 first_piece_assembled=9 piece_2_lifted=12",
+        }.get(i, "")
+        trials.append(row)
+    choices = [
+        {
+            "arm": a,
+            "candidate": "assembly-prefix-02.0",
+            "repeat": 1,
+            "task": "assembly",
+            "rule": "hold",
+            "lifts": 3,
+        }
+        for a in check.ARMS
+    ]
+    report = check.selection_events(trials, choices)
+    assert report["hold"]["assembly"] == {
+        "records": 32,
+        "distinct": 16,
+        "lifts": 6,
+        "distinct_lifts": 3,
+        "after_lift": 4,
+        "distinct_after_lift": 2,
+        "later_lost": 2,
+        "then_cap": 2,
+    }
+    choices[0]["lifts"] = 4
+    with pytest.raises(ValueError, match="selected target lifts"):
+        check.selection_events(trials, choices)

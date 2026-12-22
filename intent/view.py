@@ -220,6 +220,7 @@ def collect(root):
     data.update(replays=results, settling=independent.table(replay.OUT / "settling.csv"))
     data["archives"] = archived()
     data["single_layout"] = observed["single_layout"]
+    data["selection_events"] = observed["selection_events"]
     data["cpu"] = cpu_details(logs.read(runtime.frozen()), logs.read(runtime.OUT))
     check(
         all(key(row["repeat"], row["version"]) in data["programs"] for row in data["cpu"]["rows"]),

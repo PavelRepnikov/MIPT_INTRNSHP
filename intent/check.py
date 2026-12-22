@@ -1129,6 +1129,71 @@ def total_ties(choices, field):
             )
 
 
+def selection_events(trials, choices):
+    """Exploratory. Did a chosen controller reach a second milestone after a target lift?
+
+    Count assignments and distinct recordings separately. A common founder can
+    be picked by both branches. A milestone gives only the first matching step.
+    """
+    lookup = {
+        (int(t["repeat"]), t["task"], t["version"], int(t["index"])): t
+        for t in trials
+        if t["stage"] == "validation"
+    }
+    result = {}
+    for rule in ("native", "rise", "hold"):
+        result[rule] = {}
+        for task in TASKS:
+            primary, secondary = (
+                ("lifted", "entered")
+                if task == "peg"
+                else ("piece_1_lifted", "first_piece_assembled")
+            )
+            samples = []
+            for pick in choices:
+                if (pick["rule"], pick["task"]) != (rule, task):
+                    continue
+                panel = []
+                for i in range(SIZES["validation"]):
+                    if not pick["candidate"]:
+                        continue
+                    t = lookup[int(pick["repeat"]), task, pick["candidate"], i]
+                    stamp = {
+                        name: int(at)
+                        for name, at in (f.split("=") for f in t["milestones"].split())
+                    }
+                    lifted = primary in stamp
+                    next_step = lifted and secondary in stamp and stamp[primary] < stamp[secondary]
+                    lost = (
+                        next_step
+                        and "lost_insert" in stamp
+                        and stamp[secondary] < stamp["lost_insert"]
+                    )
+                    cap = (
+                        next_step
+                        and "piece_2_lifted" in stamp
+                        and stamp[secondary] < stamp["piece_2_lifted"]
+                    )
+                    panel.append((t["record"], lifted, next_step, lost, cap))
+                require(sum(x[1] for x in panel) == int(pick["lifts"]), "selected target lifts")
+                samples.extend(panel)
+            unique = set(samples)
+            require(
+                len(unique) == len({t[0] for t in samples}), "repeat use of an identical recording"
+            )
+            result[rule][task] = {
+                "records": len(samples),
+                "distinct": len(unique),
+                "lifts": sum(t[1] for t in samples),
+                "after_lift": sum(t[2] for t in samples),
+                "later_lost": sum(t[3] for t in samples),
+                "then_cap": sum(t[4] for t in samples),
+                "distinct_lifts": sum(t[1] for t in unique),
+                "distinct_after_lift": sum(t[2] for t in unique),
+            }
+    return result
+
+
 def signals(home=HERE):
     saved, summary, groups = signal_panels(home)
     mentions(home, groups)
@@ -1187,6 +1252,7 @@ def signals(home=HERE):
             )
     return {
         "paired_forecast_panels": len(effects),
+        "selection_events": selection_events(table(home / "results/trials.csv"), choices),
         "training_ties": field,
         "single_layout": one_layout(
             read(home / "results/journal.json")["files"], saved["readings"]
