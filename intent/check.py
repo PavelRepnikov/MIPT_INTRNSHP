@@ -1,0 +1,586 @@
+"""Recount the third pilot offline. Only Python's standard library, no model imports."""
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+from collections import Counter, defaultdict
+from fractions import Fraction
+from pathlib import Path
+from statistics import mean, stdev
+
+HERE = Path(__file__).resolve().parent
+TASKS = ("peg", "assembly")
+ARMS = ("record", "audit")
+REPEATS = (1, 2, 3)
+TRAIN = ("prefix", "fork")
+STAGES = (*TRAIN, "validation", "test")
+SIZES = {"train": 6, "validation": 16, "test": 128}
+FAULTS = {"policy_error", "policy_timeout", "invalid_action", "interrupted"}
+ALLOWED = FAULTS | {"success", "truncated", "step_limit", "terminated"}
+TABLES = (
+    "calls",
+    "programs",
+    "trials",
+    "forecasts",
+    "responses",
+    "pairs",
+    "milestones",
+    "learning",
+)
+SIGNALS = (
+    "close_step",
+    "close_x_mm",
+    "close_y_mm",
+    "close_z_mm",
+    "gap5_mm",
+    "min_z_mm",
+    "arm_steps",
+    "turn_steps",
+    "close_runs",
+)
+
+
+def require(ok, label):
+    if not ok:
+        raise ValueError(f"Unverified evidence ({label})")
+
+
+def digest(data):
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def read(path):
+    item = json.loads(path.read_bytes())
+    require(item.pop("checksum", None) == digest(item), path.name)
+    return item
+
+
+def table(path):
+    with path.open(newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+
+def clean(raw):
+    lines = raw.strip().splitlines()
+    if len(lines) > 1 and lines[0].lower() in {"```python", "```", "```py"} and lines[-1] == "```":
+        lines = lines[1:-1]
+    return "\n".join(lines) + "\n"
+
+
+def controller(text, v):
+    prefix = (
+        f"V = {v}\nmem = {{}}\n__note = ()\ndef trace(*values):\n"
+        "    global __note\n    __note = values\n"
+    )
+    return "candidate:" + hashlib.sha256((prefix + clean(text)).encode()).hexdigest()
+
+
+def history(task, arm, turn=7):
+    return [f"{task}-{'prefix' if n <= 2 else arm}-{n:02d}" for n in range(1, turn)]
+
+
+def score(panel, n):
+    results = [x["result"] for x in panel]
+    require(len(results) == n and set(results) <= ALLOWED, "complete outcomes")
+    return results.count("success"), -sum(t in FAULTS for t in results)
+
+
+def select(task, rows, val):
+    """Both the intermediate leader and final election are recomputed from trial labels."""
+    require(set(rows) == set(history(task, ARMS[0]) + history(task, ARMS[1])), "all 10 controllers")
+    train, policies, ranks = {}, {}, {}
+    for name in sorted(rows, key=lambda s: int(s[-2:])):
+        r = rows[name]
+        key, arm, turn = name.split("-")
+        turn = int(turn)
+        require(
+            (r["name"], r["task"], r["arm"], r["turn"]) == (name, task, arm, turn)
+            and key == task
+            and len(r["versions"]) in (0, 1, 3)
+            and bool(r["versions"]) != bool(r["problem"]),
+            "controller identity",
+        )
+        prior = history(key, arm, turn) if turn > 2 else []
+        ids = [v for v in train if v.partition(".")[0] in prior]
+        best = max(ids, key=train.get, default=None)
+        require(
+            r["leader"] == best
+            and set(r["shown"]) <= set(prior)
+            and (not prior or r["shown"][0] == prior[-1]),
+            "training parent",
+        )
+        for idx, v in enumerate(r["versions"]):
+            full = name + f".{idx}"
+            policies[full] = controller(r["text"], idx)
+            require((v["name"], v["v"], v["policy"]) == (full, idx, policies[full]), "source hash")
+            train[full] = (*score(v["train"], 6), turn, -idx)
+            ranks[full] = (*score(val[full], 16), *train[full])
+    require(set(val) == set(policies), "every version in validation")
+    selected = {}
+    for arm in ARMS:
+        eligible = [v for v in ranks if v.partition(".")[0] in history(task, arm)]
+        selected[arm] = max(eligible, key=ranks.get, default=None)
+    return policies, selected
+
+
+def verify_calls(d, files, programs, rows):
+    slots = [
+        f"search/repeat-{i:02d}/requests/{name}"
+        for i, group in enumerate(d["order"], 1)
+        for name in group
+    ]
+    require(
+        len(slots) == len(set(slots)) == len(rows) == d["request_cap"] == 60
+        and d["ledger"] == slots,
+        "budget",
+    )
+    first = {}
+    usage = {
+        "reservations": 60,
+        "replies": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "input_mismatches": 0,
+    }
+    require(
+        {p for p in files if "/requests/" in p}
+        == {f"{s}/{side}.json" for s in slots for side in ("request", "response")},
+        "only scheduled calls",
+    )
+    for number, (key, csv_row) in enumerate(zip(slots, rows, strict=True), 1):
+        _, part, _, name = key.split("/")
+        i = int(part[-2:])
+        req, reply = (files[f"{key}/{k}.json"] for k in ("request", "response"))
+        row = programs[i, name]
+        gen = reply["generation"]
+        require(
+            req["slot"] == name
+            and req["shown"] == row["shown"]
+            and req["leader"] == row["leader"]
+            and reply["request"] == digest(req)
+            and row["response"] == digest(reply)
+            and row["text"] == (clean(gen["source"]) if gen else ""),
+            "bound reply",
+        )
+        require(
+            (
+                int(csv_row["slot"]),
+                int(csv_row["repeat"]),
+                csv_row["name"],
+                csv_row["reply"],
+                int(csv_row["input_estimate"]),
+            )
+            == (number, i, name, str(bool(gen)), req["input_estimate"]),
+            "billed row",
+        )
+        body = req["body"]
+        require(
+            body["model"] == d["model"]
+            and body["max_tokens"] == 6144
+            and len(json.dumps(body).encode()) <= 112 * 1024
+            and req["input_estimate"] <= 24000,
+            "model limits",
+        )
+        if gen:
+            usage["replies"] += 1
+            usage["input_mismatches"] += gen["input_tokens"] != req["input_estimate"]
+            for field in ("input_tokens", "output_tokens"):
+                require(int(csv_row[field]) == gen[field], "token accounting")
+                usage[field] += gen[field]
+        system, user = body["messages"]
+        if row["turn"] <= 2:
+            require(
+                "context" not in req and "Kits records\n" not in user["content"],
+                "no source for founders",
+            )
+            continue
+        ctx = req["context"]
+        left, right = user["content"].rsplit("\n\nPrevious local experiment\n", 1)
+        block, end = right.split("End of local record.\n\n")
+        source = left.rsplit("\nKits records\n", 1)[1]
+        require(
+            source.endswith("End of Kits records.")
+            and digest(source.removesuffix("End of Kits records."))
+            == ctx["source"]
+            == d["source_reports"][i - 1]["digest"],
+            "same Kits evidence",
+        )
+        require(
+            ctx["previous"] == row["shown"][0]
+            and digest(block) == ctx["blocks"][row["arm"]]
+            and ctx["tokens"]
+            == {0: 256, 1: 320, 3: 544}[len(programs[i, ctx["previous"]]["versions"])],
+            "assigned local feedback",
+        )
+        if row["turn"] == 3:
+            stripped = {**body, "messages": [system, {**user, "content": [left, end]}]}
+            first.setdefault((i, row["task"]), []).append((stripped, ctx, req["input_estimate"]))
+    require(
+        len(first) == 6 and all(len(g) == 2 and g[0] == g[1] for g in first.values()), "first pairs"
+    )
+    return usage
+
+
+def bindings(seal, seeds, policies, index):
+    """Derive each seal's ordered digest from the published CSV and episode keys."""
+    data, stage = seal["data"], seal["stage"]
+    if stage in TRAIN:
+        pool = {v["name"]: v["train"] for r in data["rows"].values() for v in r["versions"]}
+    else:
+        pool = data["validation" if stage == "validation" else "outcomes"]
+    head = seal["previous"]
+    seen = {}
+    assigned = commands = lost = 0
+    for name, labels in pool.items():
+        version = data["selected"][name] if stage == "test" else name
+        policy = policies.get(version, "")
+        records = []
+        group = index.pop((stage, name))
+        for j, (seed, trial, row) in enumerate(zip(seeds, labels, group, strict=True)):
+            steps = int(row["steps"])
+            code = trial["result"]
+            require(
+                (int(row["index"]), int(row["seed"]), row["version"], row["policy"], row["outcome"])
+                == (j, seed, version or "", policy, code)
+                and trial.get("steps", steps) == steps,
+                "trial identity",
+            )
+            rec = row["record"]
+            key = policy, seed
+            if not policy:
+                require(
+                    not rec and not steps and row["first_use"] == "False" and code == "interrupted",
+                    "no selection",
+                )
+                continue
+            require(re.fullmatch(r"[a-f0-9]{64}", rec), "trial hash")
+            require(row["first_use"] == str(key not in seen), "unique record")
+            if key not in seen:
+                commands += steps
+                lost += code == "interrupted"
+            identity = rec, steps, code, row["motion_sha256"]
+            require(seen.setdefault(key, identity) == identity, "same record")
+            assigned += 1
+            records.append(rec)
+        if policy:
+            head = digest([head, name, policy, records])
+    expect = (assigned, len(seen), commands, lost, head)
+    require(
+        expect
+        == tuple(
+            seal["summary"][k]
+            for k in ("assigned", "distinct", "commands", "interrupted", "episodes_digest")
+        ),
+        "episode digest",
+    )
+
+
+def claim_of(text):
+    comments = []
+    for line in text.split("\n"):
+        line = line.strip()
+        if line and not line.startswith("#"):
+            break
+        if tag := re.match(r"#[ \t]*expect[ \t]*:", line, re.IGNORECASE):
+            comments.append(line[tag.end() :].strip())
+    if len(comments) != 1:
+        return None
+    match = re.fullmatch(
+        r"([a-z0-9_]+)[ \t]+(up|down)[ \t]+([0-9]{1,5}(?:\.[0-9]{1,3})?)(?:[ \t]*\|.*)?",
+        comments[0],
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+    metric, sign, floor = match.groups()
+    if metric.lower() not in SIGNALS or not 0 < float(floor) <= 10000:
+        return None
+    return metric.lower(), sign.lower(), float(floor)
+
+
+def judgment(values, direction, threshold):
+    changes = [b - a for a, b in values if a is not None and b is not None]
+    if not changes:
+        return "unknown", 0, None
+    avg = Fraction(sum(changes), len(changes))
+    directed = avg if direction == "up" else -avg
+    if directed == 0:
+        outcome = "flat"
+    elif directed < 0:
+        outcome = "opposite"
+    elif directed >= Fraction(str(threshold)):
+        outcome = "met"
+    else:
+        outcome = "short"
+    return outcome, len(changes), float(round(avg, 5))
+
+
+def predictions(rows, forecasts, ledger):
+    for name, row in rows.items():
+        claim = claim_of(row["text"])
+        for panel in ("train", "validation"):
+            entry = forecasts.pop((name, panel))
+            require(
+                (entry["task"], entry["arm"], int(entry["turn"]))
+                == (row["task"], row["arm"], row["turn"]),
+                "forecast identity",
+            )
+            value = row["audit"]["expect"]
+            if claim:
+                metric, sign, floor = claim
+                require(
+                    (entry["metric"], entry["direction"], float(entry["minimum"])) == claim,
+                    "numeric prediction",
+                )
+            else:
+                require(
+                    not any(entry[k] for k in ("metric", "direction", "minimum")), "no forecast"
+                )
+            if not claim or len(row["versions"]) < 2:
+                label = "no_comparison" if claim else "missing_or_malformed"
+                require(
+                    entry["verdict"] == value == label
+                    and entry["eligible"] == "0"
+                    and not entry["delta"],
+                    "unmeasured forecast",
+                )
+                continue
+            stage = ("prefix" if row["arm"] == "prefix" else "fork") if panel == "train" else panel
+            x, y = [ledger[stage, name + f".{v}"] for v in (0, 1)]
+            values = []
+            for a, b in zip(x, y, strict=True):
+                require(a["seed"] == b["seed"], "paired signal")
+                values.append([int(r[metric]) if r[metric] else None for r in (a, b)])
+            label, n, avg = judgment(values, sign, floor)
+            require(
+                (
+                    entry["verdict"],
+                    int(entry["eligible"]),
+                    float(entry["delta"]) if entry["delta"] else None,
+                )
+                == (label, n, avg),
+                "forecast from recorded measurements",
+            )
+            if panel == "train":
+                require(
+                    value
+                    == {
+                        "metric": metric,
+                        "direction": sign,
+                        "minimum": floor,
+                        "pairs_v0_v1": values,
+                        "n": n,
+                        "mean_v1_minus_v0": avg,
+                        "verdict": label,
+                    },
+                    "visible training audit",
+                )
+
+
+def paired(test):
+    scores = {}
+    for arm in ARMS:
+        successes, neg = score(test["outcomes"][arm], 128)
+        scores[arm] = {"n": 128, "success": successes, "fault": -neg}
+    require(scores == test["test_scores"], "test scores")
+    wins = [[x["result"] == "success" for x in test["outcomes"][a]] for a in ARMS]
+    counts = Counter(zip(*wins, strict=True))
+    delta = counts[False, True] - counts[True, False]
+    return {
+        "control": "record",
+        "intervention": "audit",
+        "n": 128,
+        "gains": counts[False, True],
+        "losses": counts[True, False],
+        "both": counts[True, True],
+        "neither": counts[False, False],
+        "difference_pp": round(100 * delta / 128, 6),
+    }
+
+
+def estimates(values):
+    require(len(values) == 3, "three full searches")
+    return {
+        "difference_pp": [round(x, 6) for x in values],
+        "mean_pp": round(mean(values), 6),
+        "sd_pp": round(stdev(values), 6),
+        "positive": sum(x > 0 for x in values),
+        "negative": sum(x < 0 for x in values),
+        "tied": values.count(0),
+    }
+
+
+def chain(home, files, lock):
+    design = lock["design"]
+    require(
+        files["manifest.json"] == {**design, "registration": digest(lock)}, "registered experiment"
+    )
+    meta = files["search/manifest.json"]
+    require(
+        meta
+        == {
+            **design["search"],
+            "registration": digest(lock),
+            "order": design["order"],
+            "source_reports": design["source_reports"],
+        },
+        "registered search",
+    )
+    require(design["arms"] == list(ARMS) and design["metrics"] == list(SIGNALS), "contrast")
+    head = digest(meta)
+    folders = {i: f"search/repeat-{i:02d}" for i in REPEATS}
+    heads = {}
+    for i, base in folders.items():
+        local = files[base + "/manifest.json"]
+        require(
+            local["repeat"] == i and local["study"] == head and local["panels"] == meta["panels"],
+            "repeat identity",
+        )
+        heads[i] = digest(local)
+    receipts = home / "receipts"
+    decisions = read(receipts / "choices.json")
+    for phase in ("fork", "validation", "test"):
+        layouts = {}
+        for i, base in folders.items():
+            for stage in TRAIN if phase == "fork" else (phase,):
+                for task in TASKS:
+                    path = f"{base}/{stage}/{task}/"
+                    seal = files[path + "seal.json"]
+                    require(
+                        (seal["stage"], seal["task"], seal["previous"], seal["timing"])
+                        == (stage, task, heads[i], files[path + "timing.json"]),
+                        "local decision chain",
+                    )
+                    heads[i] = digest(seal)
+                    for seed, layout in seal["summary"]["layouts"].items():
+                        key = f"{stage}/{task}/{seed}"
+                        require(layouts.setdefault(key, layout) == layout, "matching starts")
+            if phase == "test":
+                report = files[base + "/summary.json"]
+                require(report["final"] == heads[i], "final per repeat")
+                heads[i] = digest(report)
+        receipt = read(receipts / f"{phase}.json")
+        require(
+            receipt
+            == files[f"search/{phase}.json"]
+            == {
+                "phase": phase,
+                "previous": head,
+                "decisions": list(heads.values()),
+                "layouts": digest(layouts),
+            },
+            "sealed phases",
+        )
+        head = digest(receipt)
+        if phase == "validation":
+            require(decisions["validation"] == head, "pretest choices")
+    require(read(receipts / "result.json") == files["result.json"], "published score")
+    return head, folders, decisions["choices"]
+
+
+def verify(home=HERE):
+    out = home / "results"
+    summary = read(out / "summary.json")
+    for name in ("journal.json", *(k + ".csv" for k in TABLES)):
+        require(
+            hashlib.sha256((out / name).read_bytes()).hexdigest() == summary["files"][name], name
+        )
+    lock = read(home / "registration.json")
+    journal = read(out / "journal.json")
+    require(journal["registration"] == digest(lock), "registration")
+    files = journal["files"]
+    final, folders, choices = chain(home, files, lock)
+    total = files["search/summary.json"]
+    require(final == total["final"] == summary["test"], "test receipt")
+    frozen = {(x["repeat"], x["task"], x["arm"]): x for x in choices}
+    require(len(choices) == len(frozen) == 12, "twelve choices")
+    ledgers = defaultdict(lambda: defaultdict(list))
+    for t in table(out / "trials.csv"):
+        key = int(t["repeat"]), t["task"]
+        ledgers[key][t["stage"], t["assignment"]].append(t)
+    forecast = defaultdict(dict)
+    forecasts = table(out / "forecasts.csv")
+    require(len(forecasts) == 120, "120 forecasts")
+    for t in forecasts:
+        forecast[int(t["repeat"]), t["task"]][t["id"], t["panel"]] = t
+    arms = {arm: {"wins": 0, "faults": 0, "n": 0} for arm in ARMS}
+    effects = {}
+    programs = {}
+    pair_rows = table(out / "pairs.csv")
+    require(len(pair_rows) == 6, "six paired reports")
+    for i, base in folders.items():
+        for task in TASKS:
+            panels = lock["design"]["search"]["panels"][task]
+            require(
+                {k: len(v) for k, v in panels.items()} == SIZES
+                and len(set().union(*panels.values())) == sum(SIZES.values()),
+                "disjoint panels",
+            )
+            seals = {s: files[f"{base}/{s}/{task}/seal.json"] for s in STAGES}
+            validation, test = (seals[s]["data"] for s in ("validation", "test"))
+            rows = {k: v for s in TRAIN for k, v in seals[s]["data"]["rows"].items()}
+            programs.update({(i, k): v for k, v in rows.items()})
+            policies, chosen = select(task, rows, validation["validation"])
+            report = files[f"{base}/summary.json"]
+            require(
+                chosen == validation["selected"] == test["selected"] == report["selected"][task],
+                "elected using validation and training only",
+            )
+            for arm, version in chosen.items():
+                frozen_item = frozen[i, task, arm]
+                require(
+                    frozen_item["version"] == version
+                    and frozen_item["policy"] == policies.get(version),
+                    "committed version",
+                )
+                wins, negative = score(test["outcomes"][arm], 128)
+                arms[arm]["wins"] += wins
+                arms[arm]["faults"] -= negative
+                arms[arm]["n"] += 128
+            layout = ledgers.pop((i, task))
+            predicts = forecast.pop((i, task))
+            predictions(rows, predicts, layout)
+            for s, seal in seals.items():
+                bindings(seal, panels["train" if s in TRAIN else s], policies, layout)
+            require(not layout and not predicts, "all predictions and trials recounted")
+            votes = paired(test)
+            require(votes == report["paired"][task], "paired contrast")
+            row = next(p for p in pair_rows if int(p["repeat"]) == i and p["task"] == task)
+            require(
+                all(int(row[k]) == votes[k] for k in ("n", "both", "gains", "losses", "neither")),
+                "gains and losses table",
+            )
+            effects[i, task] = 100 * (votes["gains"] - votes["losses"]) / 128
+    require(not ledgers and not forecast, "all registered")
+    usage = verify_calls(lock["design"], files, programs, table(out / "calls.csv"))
+    require(usage == files["result.json"]["usage"], "API consumption")
+    net = {k: estimates([effects[i, k] for i in REPEATS]) for k in TASKS}
+    net["mean"] = estimates([mean(effects[i, k] for k in TASKS) for i in REPEATS])
+    require(
+        net == summary["primary"] == files["result.json"]["paired"] == total["paired"]
+        and digest(total) == files["result.json"]["receipt"],
+        "paired averages",
+    )
+    require(arms == summary["arms"], "success totals")
+    return {
+        "usage": usage,
+        "arms": arms,
+        "paired": net,
+        "forecasts": {
+            p: dict(Counter(r["verdict"] for r in forecasts if r["panel"] == p))
+            for p in ("train", "validation")
+        },
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    print(json.dumps(verify(), indent=2))
+
+
+if __name__ == "__main__":
+    main()

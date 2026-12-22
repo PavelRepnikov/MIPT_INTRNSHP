@@ -1,6 +1,12 @@
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+
 import pytest
 
-from intent import analysis, measure, publish
+from intent import analysis, check, measure, publish
 from lessons import publish as files
 from search import logs
 from tests.test_intent_evidence import experiment
@@ -81,6 +87,20 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
     assert (
         sum(group["status"].get("met", 0) for group in summary["forecasts"]["train"].values()) == 1
     )
+    shutil.copyfile(check.__file__, tmp_path / "check.py")
+    result = json.loads(
+        subprocess.check_output([sys.executable, "-I", "-S", tmp_path / "check.py"])
+    )
+    assert result["arms"] == summary["arms"]
+    assert result["forecasts"]["validation"]["met"] == 1
+    data = (dest / "forecasts.csv").read_bytes()
+    forged = data.replace(b",met,", b",short,", 1)
+    assert data != forged
+    (dest / "forecasts.csv").write_bytes(forged)
+    summary["files"]["forecasts.csv"] = hashlib.sha256(forged).hexdigest()
+    logs.write(dest / "summary.json", summary)
+    with pytest.raises(ValueError, match="forecast from recorded measurements"):
+        check.verify(tmp_path)
     chosen = next(
         iter((root / "search" / "repeat-01" / "requests").glob("peg-audit-03/request.json"))
     )
