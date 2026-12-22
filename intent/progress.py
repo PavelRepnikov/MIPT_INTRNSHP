@@ -11,7 +11,7 @@ from lessons import journal
 from lessons import publish as files
 from search import logs
 
-from . import analysis, evidence, markers, plan, publish
+from . import analysis, evidence, markers, origin, plan, publish
 from . import check as independent
 
 OUT = plan.HERE / "diagnostics"
@@ -207,6 +207,7 @@ def outputs(root, results=publish.OUT):
     data = {
         "signals.csv": files.csv_bytes(events),
         "accuracy.csv": files.csv_bytes(list(confusion(events))),
+        "mentions.csv": files.csv_bytes(origin.citations(results, trials)),
         "choices.csv": files.csv_bytes(changes),
         "effects.csv": files.csv_bytes(paired) if paired else b"",
     }

@@ -776,7 +776,7 @@ def signal_panels(home):
         and summary["trials"] == hashlib.sha256(path.read_bytes()).hexdigest(),
         "diagnostic inputs",
     )
-    for name in ("accuracy.csv", "signals.csv", "effects.csv", "choices.csv"):
+    for name in ("accuracy.csv", "signals.csv", "effects.csv", "choices.csv", "mentions.csv"):
         require(
             summary["files"][name] == hashlib.sha256((out / name).read_bytes()).hexdigest(),
             "signal table " + name,
@@ -838,6 +838,9 @@ def signal_panels(home):
                     "fault": t["outcome"] in FAULTS,
                     "lifted": prefix + "lifted" in flags,
                     "grasped": prefix + "grasped" in flags,
+                    "observed": status == "seen" and t["outcome"] not in FAULTS,
+                    "closed": t["close_step"] != "",
+                    "multiple": int(t["close_runs"] or 0) > 1,
                     "rise": rise is not None and t["outcome"] not in FAULTS,
                     "hold": hold is not None and t["outcome"] not in FAULTS,
                 }
@@ -878,8 +881,49 @@ def events(a, b, row):
         require(int(row[k + "_faults"]) == sum(x["fault"] for x in group), "progress errors")
 
 
+def mentions(home, groups):
+    """Match literal source names to the three records actually sent to each branch."""
+    raw = read(home / "results/journal.json")["files"]
+    records = table(home / "diagnostics/mentions.csv")
+    seen = set()
+    for r in records:
+        i = int(r["repeat"])
+        name = r["id"]
+        root = f"search/repeat-{i:02d}"
+        item = raw[f"{root}/fork/{r['task']}/seal.json"]["data"]["rows"][name]
+        require(
+            item["arm"] == r["arm"]
+            and int(r["turn"]) == item["turn"] > 2
+            and (i, name) not in seen,
+            "one citation row per continuation",
+        )
+        seen.add((i, name))
+        text = item["claims"].get("transfer", "").lower()
+        ids = set(re.findall(r"(?<![\w-])kits-(?:prefix|local)-\d{2}(?![\w-])", text))
+        issued = raw[f"{root}/requests/{name}/request.json"]["body"]["messages"][-1]["content"]
+        report = issued.rsplit("Kits records\n", 1)[1].split("End of Kits records.", 1)[0]
+        available = {json.loads(s)["id"] for s in report.splitlines() if s.startswith("{")}
+        require(
+            len(available) == 3 and sorted(ids & available) == r["source_ids"].split(),
+            "literal transfer references",
+        )
+        versions = item["versions"]
+        panel = [v for k in versions for v in groups[i, r["task"], "train", k["name"]]]
+        require(
+            int(r["versions"]) == len(versions)
+            and int(r["assigned"]) == len(panel)
+            and int(r["measurable"]) == sum(x["observed"] for x in panel)
+            and int(r["closed"]) == sum(x["closed"] for x in panel)
+            and int(r["multiple_close_runs"]) == sum(x["multiple"] for x in panel)
+            and int(r["wins"]) == sum(x["success"] for x in panel),
+            "mentioned motion",
+        )
+    require(len(seen) == 48, "all inspected responses")
+
+
 def signals(home=HERE):
     saved, summary, groups = signal_panels(home)
+    mentions(home, groups)
     out = home / "diagnostics"
     choices = table(out / "choices.csv")
     rules = ("native", "rise", "hold")

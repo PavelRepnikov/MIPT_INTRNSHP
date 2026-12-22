@@ -422,7 +422,38 @@
   by("filter").onchange=()=>drawMap(true);
 
   let scope="all",timeframe="all";
+  function sources() {
+    const {cards,citations}=D.diagnostics;
+    const host=by("sources");
+    const rows=citations.filter(r=>(scope==="all"||scope===r.task)&&(timeframe==="all"||r.turn==="3"));
+    const picked=rows.filter(r=>r.source_ids);
+    const tallies=arms.map(a=>{
+      const group=picked.filter(r=>r.arm===a);
+      return [title(a),count(rows,r=>r.arm===a),group.length,count(group,r=>Number(r.versions)>0),
+        sum(group,"measurable"),sum(group,"closed"),sum(group,"multiple_close_runs"),sum(group,"wins")];
+    });
+    host.replaceChildren(txt("h3","Какие примеры из Kits упоминала модель"),
+      note("Разбор после знакомства с ответами. Учитываем точные имена трёх доступных исходных программ в комментарии TRANSFER. Прямое упоминание не доказывает, что модель перенесла алгоритм. Фильтры над таблицей попыток применяются и здесь."),
+      table(["Ветка","Запросы","Упоминали","Допущено","Запуски","Закрытие","Две серии и более","Победы"],tallies),
+      note("Последние четыре столбца относятся к программам с упоминанием Kits. Считаем непустые учебные запуски без ошибок по всем версиям. Отдельные серии отрицательных команд могут относиться к разным деталям."));
+    for(const [name,card] of Object.entries(cards)) {
+      const group=picked.filter(r=>r.source_ids.split(" ").includes(name));
+      const link=txt("a","Открыть исходный опыт в первом пилоте ↗");
+      link.href="../discovery/index.html?task=kits&arm=local&turn="+Number(name.split("-")[2])+"&v="+card.on+"&i="+card.witness+"#loop";
+      const item=disclosure(name+" · Упоминаний "+group.length,
+        quote("Исходные варианты модели",card.variants),note("На старте "+card.witness+" выиграла версия V="+card.on+
+          ", версия V="+card.off+" не справилась. На старте "+card.limit+" прежний победитель проиграл."),link);
+      if(group.length){
+        item.append(table(["Повтор","Программа","Прогноз","Запуски","Закрытие","Победы"],group.map(r=>{
+          const key=r.repeat+"/"+r.id;
+          return [r.repeat,button(r.id,()=>openProgram(key)),names[D.programs[key].forecast.train.verdict],r.measurable,r.closed,r.wins];
+        })));
+      }
+      host.append(item);
+    }
+  }
   function cohort() {
+    sources();
     segment("scope",scope,v=>{scope=v;cohort();});
     segment("timeframe",timeframe,v=>{timeframe=v;cohort();});
     const rows=[["Запросы"],["Допущено"],["Была команда руке"],["V=1 изменила команду"],

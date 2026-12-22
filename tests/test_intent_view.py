@@ -42,3 +42,14 @@ def test_show_alternative_even_when_it_was_never_sent(monkeypatch):
     with pytest.raises(ValueError, match="both record"):
         view.evidence_block(req, [])
     assert view.evidence_block({"slot": "peg-prefix-01"}, []) is None
+
+
+def test_mentions_match_visible_source_ids_only():
+    from intent import origin
+
+    values = {"kits-local-10", "kits-prefix-05"}
+    assert origin.mentions(
+        "KITS-LOCAL-10.1 and kits-local-10, kits-prefix-05; kits-local-07", values
+    ) == ["kits-local-10", "kits-prefix-05"]
+    for s in ("not-kits-prefix-05", "kits-prefix-055", "_kits-local-10", "try a deeper placement"):
+        assert not origin.mentions(s, values)

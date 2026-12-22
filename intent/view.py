@@ -11,7 +11,7 @@ from discovery.design import STAGES, check
 from search import logs
 
 from . import check as independent
-from . import evidence, films, messages, plan, progress, publish, replay, study
+from . import evidence, films, messages, origin, plan, progress, publish, replay, study
 
 HERE = plan.HERE
 OUTPUT = HERE / "index.html"
@@ -157,6 +157,8 @@ def diagnostics(out):
         "accuracy": independent.table(out / "accuracy.csv"),
         "choices": independent.table(out / "choices.csv"),
         "effects": independent.table(out / "effects.csv"),
+        "citations": independent.table(out / "mentions.csv"),
+        "cards": origin.cards(logs.read(plan.SOURCE)["repeats"][0]["views"]["text"]["report"]),
     }
 
 
