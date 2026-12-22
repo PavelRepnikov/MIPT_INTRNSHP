@@ -1,0 +1,47 @@
+{
+  "code": "585b24324e1ecb4d30b662007df60376b3d31fba4a6c8f711d7e21af68459ec9",
+  "plan": "f37f596740c58901ca678d502d6c03f3f32f6c11453dfc5d7c98f9b6a4f367c9",
+  "sample": "7c4ff06785a4c870ac37996a5f2d57115ed24131ac78c7a8d88a1b5ca75c66df",
+  "policy": "73cdbd6a24331ad8906c6148b3d6794877c60fd7eca27c9d50cc440fda7f395c",
+  "order": [
+    {
+      "pass": "a1",
+      "logical_cpu": 14,
+      "core_id": 28,
+      "siblings": "14-15",
+      "max_khz": 5100000,
+      "governor": "powersave"
+    },
+    {
+      "pass": "b1",
+      "logical_cpu": 16,
+      "core_id": 32,
+      "siblings": "16",
+      "max_khz": 3900000,
+      "governor": "powersave"
+    },
+    {
+      "pass": "b2",
+      "logical_cpu": 16,
+      "core_id": 32,
+      "siblings": "16",
+      "max_khz": 3900000,
+      "governor": "powersave"
+    },
+    {
+      "pass": "a2",
+      "logical_cpu": 14,
+      "core_id": 28,
+      "siblings": "14-15",
+      "max_khz": 5100000,
+      "governor": "powersave"
+    }
+  ],
+  "passes": {
+    "a1": "ddf25d82d0a1a8a816de7be33154837435892614be11ae157dcc5a1310ece991",
+    "b1": "8761f625fd3bdfdab0b5539258cf00557b8ccf894f855e7f0208462cdc5bd530",
+    "b2": "abcdd1c953b46e1bb52fceedad563fafff65182ddbea7461058104f42ad41b14",
+    "a2": "04360cdd2fa2a0800180e20a76bbf10e8dd725161ff4dd58973635331248be42"
+  },
+  "checksum": "a643b4ba377f42ceaeb40e589dba4c92789cd733252d06c76e3c3594da18475b"
+}

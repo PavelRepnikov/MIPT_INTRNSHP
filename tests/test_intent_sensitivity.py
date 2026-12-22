@@ -186,3 +186,77 @@ def test_allocation_restores_affinity_and_reuses_completed_passes(tmp_path, monk
     monkeypatch.setattr(affinity, "topology", lambda cpu: {"logical_cpu": 99})
     with pytest.raises(ValueError, match="same CPU allocation"):
         affinity.run(tmp_path, work, out)
+
+
+def test_sequential_sample_is_the_same_under_four_worker_execution(reruns):
+    jobs = check.read(check.HERE / "receipts/runtime.json")["jobs"]
+    timed = check.read(check.HERE / "runtime.json")["cases"]
+    replay = {t["record"]: t for t in reruns}
+    outcomes = Counter()
+    for job, case in zip(jobs, timed, strict=True):
+        row = replay[job["record"]]
+        assert case["record"] == row["record"] and row["task"] == "assembly"
+        assert row["stage"] in check.TRAIN and case["matched"] == int(row["steps"])
+        outcomes[job["group"], case["status"], row["repeat_outcome"]] += 1
+    assert outcomes == {
+        ("completed", "finished", "truncated"): 59,
+        ("completed", "finished", "policy_error"): 1,
+        ("lost", "one_more_reply", "policy_error"): 17,
+    }
+
+
+def test_both_cpu_16_passes_lose_the_same_two_workers_at_different_steps():
+    for name, old_loss, old_finish in (
+        ("b1", (672, 999), (961, 1001)),
+        ("b2", (670, 996), (959, 1000)),
+    ):
+        report = check.read(check.HERE / f"affinity/{name}.json")
+        cases = report["cases"]
+        assert Counter(x["status"] for x in cases) == {
+            "finished": 59,
+            "one_more_reply": 16,
+            "exit": 2,
+        }
+        assert all(r["ticks_per_s"] == 100 for r in cases)
+        assert {
+            (r["repeat"], r["version"], r["index"], r["steps"], r["group"]): (
+                r["matched"],
+                r["ticks"][-1],
+            )
+            for r in cases
+            if r["status"] == "exit"
+        } == {
+            (3, "assembly-audit-04.2", 0, 672, "lost"): old_loss,
+            (3, "assembly-audit-05.1", 2, 1000, "completed"): old_finish,
+        }
+
+
+def test_published_comparisons_cover_all_77_training_starts_in_each_order():
+    result = sensitivity.verify()
+    assert result["changed"] == 1 and result["choices"] == 12
+    assert [row["cpu"] for row in result["passes"].values()] == [14, 16, 16, 14]
+    for name in ("a1", "a2"):
+        report = result["passes"][name]
+        assert report["completed"]["status"] == {"finished": 60}
+        assert report["lost"]["status"] == {"one_more_reply": 17}
+    for i, n, extra in ((1, 17, 0.42), (2, 16, 0.43)):
+        lost, ordinary = (result["pairs"][f"{i}/{k}"] for k in ("lost", "completed"))
+        assert lost["full"]["n"] == n and lost["full"]["median_delta_s"] == 4.13
+        assert ordinary["full"]["n"] == 59 and ordinary["full"]["median_delta_s"] == extra
+        assert sum(g[k]["b_slower"] for g in (lost, ordinary) for k in ("full", "partial")) == 77
+        assert sum(g[k]["a_slower"] for g in (lost, ordinary) for k in ("full", "partial")) == 0
+
+
+def test_recount_rejects_relabelled_pass_or_reordered_allocation():
+    from copy import deepcopy
+
+    folder = check.HERE / "affinity"
+    allocation = check.read(folder / "allocation.json")
+    changed = deepcopy(allocation)
+    changed["order"].reverse()
+    with pytest.raises(ValueError, match="CPU order"):
+        list(sensitivity.passes(check.HERE, changed))
+    changed = deepcopy(allocation)
+    changed["passes"]["a1"] = changed["passes"]["a2"]
+    with pytest.raises(ValueError, match="complete CPU pass"):
+        list(sensitivity.passes(check.HERE, changed))
