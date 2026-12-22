@@ -144,6 +144,7 @@ def members(*, raw=False):
         Path("discovery/progress.py"),
         Path("evaluator/osc.py"),
         Path("evaluator/simulator.py"),
+        Path("evaluator/mimicgen/d2.py"),
         BASE / "conditions/summary.json",
         BASE / "conditions/episodes.csv",
         BASE / "conditions/margins.jsonl.xz",

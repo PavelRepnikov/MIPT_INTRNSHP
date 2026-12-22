@@ -16,8 +16,8 @@
   <div class="hero">
     <div><p class="eyebrow">DeepSeek Flash &nbsp; / &nbsp; 60 запросов</p>
       <h1>Сделал ли робот то, что обещала модель?</h1>
-      <p class="lead">DeepSeek сама писала программы управления. После двух общих попыток поиск разделился на две ветки. Одна ветка получала сводку результатов. Вторая дополнительно видела, как движение руки согласуется с прогнозом. Помогло ли это решить задачу целиком?</p>
-      <div class="row"><a class="action" href="#forecast">Разобрать прогноз ↓</a><a href="intent.pdf">Статья в PDF ↗</a></div>
+      <p class="lead">DeepSeek писала программы управления и предсказывала, как изменится движение руки. В одной ветке модель получала сводку результатов, в другой ещё и проверку прогноза. Посмотрите, когда совпадение с прогнозом помогало роботу и что мешало закончить задачу.</p>
+      <div class="row"><a class="action" id="startVideo" href="#watch">Сравнить две сцены ↓</a><a href="#forecast">Разобрать прогноз</a><a href="intent.pdf">Статья в PDF ↗</a></div>
     </div>
     <aside class="score" aria-label="Итог на закрытом тесте">__OVERVIEW__</aside>
   </div>
@@ -69,8 +69,11 @@
   <p class="eyebrow">03 &nbsp; / &nbsp; Повтор движений</p>
   <h2>Две записи рядом</h2>
   <p>Справа в каждом видео показаны две камеры, доступные программе. Общий ракурс записан для просмотра. Значения под кадром описывают положение руки перед следующей командой. На последнем кадре команды уже нет.</p>
+  <div id="examples" class="row" role="group" aria-label="Примеры на видео"></div>
   <label>Сравнение<select id="clip"></select></label>
   <p id="movieNote"></p>
+  <div class="play-area">
+  <button type="button" class="measure-toggle" id="instruments" aria-expanded="false" aria-controls="players">Показать команды и измерения</button>
   <div id="players" class="duo"></div>
   <div class="controls">
     <div class="row"><button id="play" class="primary">Пуск</button><button id="prev" aria-label="На один кадр назад">−1</button><button id="next" aria-label="На один кадр вперёд">+1</button>
@@ -78,6 +81,7 @@
     <output id="clock" for="seek"></output></div>
     <input id="seek" aria-label="Номер кадра" type="range" min="0" max="1" value="0">
     <div class="row" id="jumps"></div>
+  </div>
   </div>
   <p id="playNote" role="status"></p>
   <div id="movieSources" class="row"></div>
@@ -154,14 +158,14 @@
   <h2>Повторяются ли результаты?</h2>
   <div id="repeatStats"></div>
   <div class="card" id="budget"></div>
-  <p>Все ответы, программы и команды доступны в таблицах и архивах. Для быстрой сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays --signals --runtime</code>.</p>
+  <p>Все ответы, программы и команды доступны в таблицах и архивах. Для быстрой сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions</code>.</p>
 </section>
 <section id="files">
   <p class="eyebrow">08 &nbsp; / &nbsp; Материалы</p>
   <h2>Где посмотреть данные</h2>
   <div class="links">
     <div><h3>Исследование</h3>
-      <a href="README.md">Руководство на русском</a><a href="intent.pdf">Статья в формате ICML</a>
+      <a href="README.md">Руководство на русском</a><a href="OBSERVATIONS_RU.md">Что придумала модель</a><a href="intent.pdf">Статья в формате ICML</a>
       <a href="PROTOCOL.md">План до запуска</a><a href="REPLAY_RU.md">План дополнительных проверок</a>
       <a href="REPRODUCTION.md">Воспроизведение</a><a href="../lessons/index.html">Предыдущий пилот</a></div>
     <div><h3>История решений</h3>

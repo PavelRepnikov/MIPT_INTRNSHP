@@ -205,3 +205,77 @@ def test_retry_movies_include_all_changed_action_sequences(trials):
     assert {(a["record"], b["record"]) for a, b in pairs} == {
         (group[stage, i, "2"]["record"], group[stage, i, "1"]["record"]) for stage, i in changed
     }
+
+
+def test_goal_distances_count_one_best_qualifying_step_per_trial(holdout):
+    stats = check.conditions()
+    rows = {e["record"]: e for e in table("conditions/episodes")}
+    assert set(rows) == {h["record"] for h in holdout}
+    for arm, aligned, shortfall in (("record", 160, 89.0), ("audit", 76, 93.8)):
+        peg = stats[f"peg/{arm}/all"]
+        assert peg["deep"] == 0 and peg["lateral"] == aligned
+        assert peg["only"] == {"depth": aligned, "y": 0, "z": 0}
+        assert round(peg["median_mm"]["depth"], 1) == shortfall
+        assembly = stats[f"assembly/{arm}/all"]
+        assert assembly["insert_xy_cap"] == 0
+    assert stats["assembly/record/after"]["n"] == 0
+    after = stats["assembly/audit/after"]
+    assert (after["insert"], after["insert_z_cap"], after["insert_free_cap"]) == (51, 49, 39)
+    assert after["insert_z_free"] == after["only"]["cap_xy"] == 33
+    assert round(after["median_mm"]["cap_xy"] + 20, 1) == 118.0
+    closest = min(
+        (
+            float(r["after_cap_xy_mm"]),
+            int(r["repeat"]),
+            int(r["index"]),
+            int(r["after_only_cap_xy"]),
+        )
+        for r in rows.values()
+        if r["after_cap_xy_mm"]
+    )
+    assert round(closest[0], 1) == 76.7 and closest[1:] == (2, 114, 320)
+    # A sole miss before a cap lift cannot supply a value for the later interval.
+    group = next(g for g in films.schedule() if g["kind"] == "cap")
+    movie = rows[group["clips"][1]["record"]]
+    assert (movie["all_only_cap_xy"], movie["checkpoint"], movie["after_only_cap_xy"]) == (
+        "95",
+        "186",
+        "",
+    )
+    peg = next(g for g in films.schedule() if g["kind"] == "opening")
+    example = rows[peg["clips"][0]["record"]]
+    assert int(example["after_only_depth"]) == 40
+    assert round(float(example["after_depth_mm"]), 1) == 54.7
+
+
+def test_public_movie_steps_and_heights_match_the_actions_in_the_reader():
+    data = logs.read(films.OUT / "index.json")
+    movies = {m["record"]: m for m in data["movies"]}
+    assert len(movies) == len(data["movies"]) == 34
+    assert sum(m["steps"] for m in movies.values()) == 17800
+    assert len(data["groups"]) == 17 and data["groups"] == films.schedule()
+    assert all(len(m["actions"]) == m["steps"] == len(m["hand"]) - 1 for m in movies.values())
+
+    def clips(index):
+        return [movies[t["record"]] for t in data["groups"][index]["clips"]]
+
+    def closes(item):
+        actions = item["actions"]
+        return [
+            (i, item["hand"][i][2])
+            for i, a in enumerate(actions)
+            if a[6] < 0 and (i == 0 or actions[i - 1][6] >= 0)
+        ]
+
+    no_close, other = clips(7)
+    assert not closes(no_close) and closes(other)[0][0] == 10
+    assert (other["milestones"]["grasped"], other["milestones"]["lifted"]) == (11, 20)
+    assert [closes(m)[0][0] for m in clips(0)] == [14, 8]
+    assert [closes(m)[0][0] for m in clips(1)] == [20, 26]
+    for i, change, first, retry in ((15, 45, (32, 69), (46, 71)), (16, 49, (36, 68), (50, 70))):
+        original, revised = clips(i)
+        assert closes(original)[0] == first
+        assert closes(revised)[:2] == [first, retry]
+        assert original["actions"][:change] == revised["actions"][:change]
+        assert original["actions"][change] != revised["actions"][change]
+        assert retry[1] - first[1] == 2

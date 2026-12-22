@@ -224,14 +224,17 @@ def add_conditions(data, folder):
                 int(t["seed"]) == item["seed"] and t["outcome"] == item["r"], "native scene summary"
             )
             item["checkpoint"] = number(t["checkpoint"])
-            item["isolated"] = {
-                name: [
-                    int(t["all_only_" + name]),
-                    float(t["all_" + name + "_mm"]) if t.get("all_" + name + "_mm") else None,
-                ]
-                for name in independent.TERMS[t["task"]]
-                if t["all_only_" + name]
-            }
+            for scope, field in (("all", "isolated"), ("after", "after")):
+                item[field] = {
+                    name: [
+                        int(t[scope + "_only_" + name]),
+                        float(t[scope + "_" + name + "_mm"])
+                        if t.get(scope + "_" + name + "_mm")
+                        else None,
+                    ]
+                    for name in independent.TERMS[t["task"]]
+                    if t[scope + "_only_" + name]
+                }
             if t["record"] in wanted:
                 sample = json.loads(line)
                 movie = data["videos"][t["record"]]
@@ -306,13 +309,17 @@ def overview(summary):
         return f"<b>{counts[k]['wins']}</b> из {counts[k]['n']}"
 
     winning = summary["primary"]["mean"]["positive"]
+    note = (
+        "Ни одна программа не решила задачу целиком. При таких результатах нельзя судить о равноценности методов."
+        if not any(counts[a]["wins"] for a in plan.SPEC.arms)
+        else f"Проверка дала больше побед в {winning} из 3 повторов."
+    )
     return (
-        '<div class="big"><span>Разность успеха</span>'
+        '<div class="big"><span>Разница в доле успехов</span>'
         f"<strong>{shown} <small>п. п.</small></strong></div>"
         f"<div><span>С проверкой</span><strong>{count('audit')}</strong></div>"
         f"<div><span>Сводка</span><strong>{count('record')}</strong></div>"
-        f"<p>Проверка дала больше побед в {winning} из 3 повторов. "
-        "Обе ветки проверены на тех же 256 сценах.</p>"
+        f"<p>Обе ветки прошли те же 256 сцен в трёх повторах. {note}</p>"
     )
 
 

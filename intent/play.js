@@ -18,6 +18,11 @@ function pairedPlayer(D, ui) {
   let feeds = [], playing = false, generation = 0, raf = 0;
   let time = 0, end = 0, pairIndex = 0, hz = 20;
   const playback = by("play"), slider = by("seek");
+  by("instruments").onclick=()=>{
+    const visible=by("players").classList.toggle("expanded");
+    by("instruments").setAttribute("aria-expanded",String(visible));
+    by("instruments").textContent=visible?"Скрыть команды и измерения":"Показать команды и измерения";
+  };
   const frames = m => m.actions.findIndex(a => a[6] < 0);
   const equalStart = g => g.clips[0].seed === g.clips[1].seed;
   const firstDifference = () => {
@@ -177,9 +182,9 @@ function pairedPlayer(D, ui) {
     note+=isRetry?(group.clips[0].stage==="validation"?"Отбор. ":"Обучение. "):isSelection?"Отборочные сцены. Ветка «"+title(group.branch)+"». ":isTest?"Две версии, выбранные до теста. ":group.kind==="motion"?"Сравнение соседних программ. ":"Учебные сцены. ";
     if(isRetry){
       const tape=feeds[1].m,close=tape.actions.flatMap((cmd,j)=>cmd[6]<0&&(!j||tape.actions[j-1][6]>=0)?[j]:[]);
-      note+="В обеих версиях задана одна высота первого захвата. Справа DeepSeek добавила повтор с целью на 8 мм ниже. Фактическая высота руки при начале закрытия "+tape.hand[close[0]][2]+" мм, при повторе "+tape.hand[close[1]][2]+" мм. Для разбора взяты обе сцены из 22, где команды различались.";
+      note+="В обеих версиях задана одна высота первого захвата. В варианте V=1 DeepSeek добавила повтор с целью на 8 мм ниже. Фактическая высота руки при начале закрытия "+tape.hand[close[0]][2]+" мм, при повторе "+tape.hand[close[1]][2]+" мм. Для разбора взяты обе сцены из 22, где команды различались.";
     } else if (isSelection) {
-      note+="При одинаковых учебных баллах слева оставили более новую программу, справа учли зазор пальцев при подъёме руки. Этот пример подобран после отбора. ";
+      note+="При одинаковых учебных баллах в первом видео оставили более новую программу, во втором учли зазор пальцев при подъёме руки. Этот пример подобран после отбора. ";
       note+={
         founder:"Начальная программа поднимает штифт и подводит конец к отверстию. Событие близости допускает больший зазор по глубине, чем условие успеха.",
         lost_lift:"Здесь более новая программа поднимает штифт. Это единственный потерянный подъём в этом сравнении.",
@@ -194,8 +199,8 @@ function pairedPlayer(D, ui) {
       note+=ui.forecastText(p.forecast.train);
     }
     if(isTest&&feeds[0].m.margins){
-      if(group.kind==="cap")note+="Справа вставка уже на месте, затем рука поднимает крышку. ";
-      if(group.kind==="opening")note+="Слева конец штифта подведён к отверстию. ";
+      if(group.kind==="cap")note+="Во втором видео вставка уже на месте, затем рука поднимает крышку. ";
+      if(group.kind==="opening")note+="В первом видео конец штифта подведён к отверстию. ";
       note+="Под кадрами показаны проверки симулятора после каждого действия. Галочка означает, что условие выполнено. При промахе указано превышение допуска. Эти данные закрыты от программы.";
     }
     by("movieNote").textContent=note;
@@ -204,32 +209,33 @@ function pairedPlayer(D, ui) {
     if (d>=0 && equalStart(group)) jumps.push(button("Первое отличие · "+d,()=>jump(d)));
     feeds.forEach((f,k)=>{
       const close=frames(f.m);
-      if (close>=0) jumps.push(button((k?"Справа":"Слева")+" · закрытие "+close,()=>jump(close)));
+      if (close>=0) jumps.push(button((k?"Видео 2":"Видео 1")+" · закрытие "+close,()=>jump(close)));
     });
     if(group.kind==="counterexample" && feeds[1].m.milestones.lifted!=null) {
       const t=feeds[1].m.milestones.lifted;
-      jumps.push(button("Справа · подъём "+t,()=>jump(t)));
+      jumps.push(button("Видео 2 · подъём "+t,()=>jump(t)));
     }
     if(isRetry){
       const c=feeds[1].m.actions;
       const at=c.findIndex((a,k)=>a[6]<0&&k>frames(feeds[1].m)&&c[k-1][6]>=0);
       if(at>=0)jumps.push(button("Повторное закрытие · "+at,()=>jump(at)));
     }
-    if (group.frame!=null)jumps.push(button((group.side?"Справа":"Слева")+" · "+(group.kind==="cap"?"подъём крышки ":"конец у отверстия ")+group.frame,()=>jump(group.frame)));
+    if (group.frame!=null)jumps.push(button((group.side?"Видео 2":"Видео 1")+" · "+(group.kind==="cap"?"подъём крышки ":"конец у отверстия ")+group.frame,()=>jump(group.frame)));
     if (isTest && group.kind==="cap"){
       const t=feeds[group.side].m.milestones.first_piece_assembled;
-      jumps.push(button("Справа · вставка на месте "+t,()=>jump(t)));
+      jumps.push(button("Видео 2 · вставка на месте "+t,()=>jump(t)));
     }
     if (isSelection) {
       feeds.forEach((f,k)=>{
         for (const name of ["lifted","entered","piece_1_lifted","first_piece_assembled","lost_insert","piece_2_lifted"]) {
           const t=f.m.milestones[name];
-          if (t!=null) jumps.push(button((k?"Справа":"Слева")+" · "+events[name]+" "+t,()=>jump(t)));
+          if (t!=null) jumps.push(button((k?"Видео 2":"Видео 1")+" · "+events[name]+" "+t,()=>jump(t)));
         }
       });
     }
     jumps.push(button("Финал",()=>jump(end)));
     by("jumps").replaceChildren(...jumps);
+    by("jumps").scrollLeft=0;
     const sources=[];
     for (const [k,entry] of group.clips.entries()) {
       if (k && group.clips[0].version.split(".")[0]===entry.version.split(".")[0]) continue;

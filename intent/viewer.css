@@ -234,3 +234,49 @@ footer{padding:1.7rem 0;font-size:.95rem}
 .terms span{border-radius:5px;font:600 .8rem/1.45 var(--mono);padding:.2rem .46rem;background:#253e4a}
 .terms .met{color:#c6f4dd;background:#0d534d}
 .terms .missed{color:#ffe0bd;background:#693922}
+
+#examples{margin-bottom:1.15rem;gap:.45rem}
+#examples button{font-size:.86rem;padding:.54rem .75rem;min-height:40px}
+@media (max-width:680px){
+  #examples{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem}
+  #examples button{flex:none}
+  .hero .row{gap:1rem}
+}
+
+.miss-plot{margin-top:1.25rem}
+.miss-plot>p{margin:.65rem 0 1rem}
+.miss-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.miss-body.single{grid-template-columns:minmax(0,600px)}
+.miss-list{display:flex;flex-direction:column;align-items:start;gap:.6rem;min-width:0;background:#f2f5f4;border-radius:12px;padding:1rem}
+.miss-list svg{width:100%;height:auto;max-width:530px;align-self:center}
+.miss-list circle{cursor:pointer}
+.miss-list circle:hover{opacity:1}
+.miss-list label{width:100%;overflow:hidden}
+.miss-list select{font-size:.92rem}
+.miss-list button{margin-top:auto;font-size:.88rem}
+.miss-list p{margin:0}
+#sceneDetail{scroll-margin-top:1rem}
+@media (max-width:780px){
+  .miss-body{grid-template-columns:minmax(0,1fr)}
+  .miss-list{padding:.75rem}
+  .miss-list select{font-size:.82rem}
+}
+
+.measure-toggle{display:none}
+@media (max-width:690px){
+  .measure-toggle{display:block;font-size:.88rem;margin:.75rem 0}
+  #players:not(.expanded) .movie :is(.terms,.channel,.tele:not(.row)){display:none}
+  #players{gap:8px}
+  .movie{padding:.62rem}
+  .movie h3{margin-bottom:.4rem;font-size:.9rem}
+  .movie h3 span{margin-left:auto;font-size:.82rem;color:#c5dedc}
+  .movie .tele{font-size:.77rem;margin-top:.45rem}
+  .movie .tele.row{gap:.15rem .4rem}
+  .movie video{max-height:28vh;max-height:28svh}
+  .controls{margin-top:8px}
+}
+@media (max-width:910px),(max-height:780px){
+  #jumps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px}
+  #jumps button{flex:none}
+}
+@media (max-height:510px){.controls{position:static}}
