@@ -2,11 +2,23 @@
 
 **[All documentation](docs/README.md)** · [Search and read offline](docs/index.html) · [Compare two StackCube programs](docs/stackcube.html)
 
-**[See the autonomous search](discovery/index.html)** · [Три примера](START_HERE.md) · [По-русски](discovery/START_RU.md) · [Discovery paper](discovery/discovery.pdf) · [Reproduce the pilot](discovery/REPRODUCTION.md) · [Installation](#install)
+**[Can a robot coding agent transfer a hypothesis?](lessons/index.html)** · [По-русски](lessons/README.md) · [Watch the two pilots](START_HERE.md) · [Research paper](lessons/lessons.pdf) · [Reproduce](lessons/REPRODUCTION.md) · [Installation](#install)
 
 The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.
 
-**Current research · [Can DeepSeek discover the controller itself?](discovery/README.md)**
+**Second pilot · [Can a reviewed hypothesis improve cross-task transfer?](lessons/README.md)**
+
+We ran a new 60-request study. DeepSeek compared its earlier Procedural Kits programs, then wrote fresh controllers for peg insertion and three-piece assembly. Both search arms saw the same source observations. We matched a factual summary to the exact token count of a reviewed hypothesis. Three repeats used the same 128 held-out layouts per task.
+
+The hypothesis arm solved **0/768** assignments and the factual arm **2/768**. The mean paired difference was **−0.26 percentage points**. Both wins came from one assembly program. This small pilot provides little evidence about which format will work better in future searches.
+
+[Watch a test success](lessons/index.html?clip=4&frame=359#watch) · [Check a claimed change of grasp depth](lessons/index.html?clip=1&frame=10#watch) · [Read the code that actually ran](lessons/index.html?task=peg&repeat=2&arm=lesson&turn=4#program) · [Inspect all six comparisons](lessons/results/pairs.csv)
+
+Replaying 4,052 archived action streams matched [every recorded state](lessons/replay/physics.json). Re-executing the model's original code preserved [all 1,415 success or failure decisions](lessons/replay/policy.csv). One assembly program ran longer on 51 starts and still missed each one.
+
+Run `python3 -I -S lessons/check.py --replays` in the repository root for an offline recount. Use [the reproduction guide](lessons/REPRODUCTION.md) to restore the full logs and rerun the model's programs in isolation.
+
+**First pilot · [Can DeepSeek discover the controller itself?](discovery/README.md)** · [Interactive search](discovery/index.html) · [Paper](discovery/discovery.pdf) · [Reproduce](discovery/REPRODUCTION.md)
 
 In 60 requests DeepSeek wrote 48 accepted programs and designed 144 variants on four tasks. The model chose the phases, grasps, alternative parameters and measurements. We provided the calibrated vision tools, action interface, [worker isolation](#worker-boundary), selection rule and evaluation.
 

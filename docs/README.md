@@ -2,9 +2,11 @@
 
 **[Search offline](index.html)** · [Full catalog](CATALOG.md) · [Project overview](PROJECT.md) · [Assignment PDF](test_task_evolve%20%283%29.pdf) · [Plan](PLAN.md)
 
-**[Open the new discovery pilot](discovery/index.html)** · [Три примера](START_HERE.md) · [Объяснение на русском](discovery/START_RU.md) · [Research paper](discovery/discovery.pdf) · [Verify the pilot](discovery/REPRODUCTION.md)
+**[С чего начать](START_HERE.md)** · [Помогают ли гипотезы](lessons/README.md) · [Интерактивная проверка](lessons/index.html) · [Разбор действий](lessons/OBSERVATIONS_RU.md) · [Что взять из новых статей](references/DISCOVERY_RU.md)
 
-[Перенос гипотез между задачами](lessons/README.md) · [Что взять из новых статей](references/DISCOVERY_RU.md)
+The [second pilot](lessons/lessons.pdf) repeated the search three times on peg insertion and three-piece assembly. Both arms received the same Kits observations. The reviewed hypotheses yielded 0 of 768 held-out assignments. A factual summary of identical token length yielded 2 of 768. Both wins came from a single assembly program. [Watch the first test success](lessons/index.html?clip=4&frame=359#watch), [inspect a proposed change that affected the wrong action](lessons/index.html?clip=1&frame=10#watch) or [verify the results](lessons/REPRODUCTION.md).
+
+**[Open the first discovery pilot](discovery/index.html)** · [Три примера](START_HERE.md) · [Объяснение на русском](discovery/START_RU.md) · [Research paper](discovery/discovery.pdf) · [Verify the pilot](discovery/REPRODUCTION.md)
 
 DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved **20 of 512 new starts**. With only local experience they solved **4**. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.
 
@@ -23,11 +25,13 @@ In the [preceding experiment](rewind/README.md), numerical search found one move
 5. **[Follow the camera warning](CODE_TOUR.md#5-when-a-movement-takes-over).** Watch the arm pull back at command 44 and finish the insertion at command 60. [Try a case where it misses](rewind/index.html?case=2/334221528&move=22#examples).
 6. **[Trace the peg search](CODE_TOUR.md#6-change-the-grip-and-alignment-together).** Follow 13 numbers from a model response to a robot motion. Then [see why the arm waited three commands](CODE_TOUR.md#7-follow-a-correction-before-the-push).
 7. **[Choose a pickup](CODE_TOUR.md#8-choose-where-to-grip).** See how the search learned two cutoffs. The [calibration table](joint/grip/index.html#calibration) lets you compare all seven pickups.
+8. **[Test a claim against actions](CODE_TOUR.md#10-follow-one-claim-into-a-robot-command).** Read the source, the model's experiment and the commands that reached the arm.
 
 ## Explore the experiments
 
 | Study | Findings | Interactive replay or analysis | Paper | Verification |
 |---|---|---|---|---|
+| Cross-task hypotheses | [Three pairs per task](lessons/README.md) | [Follow the model from claim to action](lessons/index.html) | [PDF](lessons/lessons.pdf) | [Steps](lessons/REPRODUCTION.md) |
 | Autonomous discovery | [Four tasks, 60 requests](discovery/README.md) | [Read the code and watch matched attempts](discovery/index.html) | [PDF](discovery/discovery.pdf) | [Steps](discovery/REPRODUCTION.md) |
 | Pickup selection | [The 2,048-layout test](joint/grip/README.md) | [Explore grips and matched replays](joint/grip/index.html) | [PDF](joint/grip/grip.pdf) | [Steps](joint/grip/REPRODUCTION.md) |
 | Grip, alignment and timing | [Earlier studies](joint/README.md) | [Follow a search and watch the push](joint/index.html) | [PDF](joint/joint.pdf) | [Steps](joint/REPRODUCTION.md) |

@@ -205,3 +205,15 @@ def test_all_51_different_reruns_keep_their_full_prefix_and_finish_without_a_win
             assert source[row["record"]]["worker_error"] == "CandidateExited"
     assert sum(x["new_steps"] - x["steps"] for x in changes) == 6120
     assert report["timing"]["partial"] and not report["timing"]["running"]
+
+
+def test_public_replay_accounting_from_episode_rows():
+    counts = check.replays()
+    assert counts["physics"] == {"records": 4052, "states": 1_846_826}
+    assert counts["policy"]["all"]["same_success"] == 1415
+    assert counts["policy"]["primary"]["matched"] == 1229
+    assert counts["differences"] == {
+        "records": 51,
+        "same_prefix": 51,
+        "transitions": {"policy_error -> truncated": 51},
+    }

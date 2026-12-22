@@ -203,6 +203,17 @@ The latest [discovery experiment](discovery/README.md) removes the fixed phase d
 
 The [lab runner](../discovery/lab.py) connects generation, simulation, feedback, selection and testing for independent experiments. A [plan](discovery/LAB_RU.md) costs no calls. Check the completed pilot with `python3 -I -S discovery/check.py` from the repository root.
 
+## 10. Follow one claim into a robot command
+
+The [second pilot](lessons/index.html) asks what a coding agent should learn from a past trial. There are three separate questions. Did the model cite an example, did its program implement the proposed change, and did the change help?
+
+1. **Find the source.** [The source selector](../lessons/source.py) uses training attempts from the first pilot. In [one Kits comparison](lessons/index.html?repeat=2&donor=2#source) a deeper close coincided with one success. On another layout both versions missed. The [memory builder](../lessons/memory.py) gives one arm a description and the other a reviewed hypothesis of the same length.
+2. **Read the new program.** In [the second peg search](lessons/index.html?task=peg&repeat=2&arm=lesson&turn=4#program), open the model reply. It says that version one closes 8 mm lower. The [parser](../lessons/contrast.py) records a valid reference and a forecast of higher success. Neither changes the score.
+3. **Check the first close.** Open [scene zero at command 10](lessons/index.html?clip=1&frame=10#watch). Both versions issued the first closing signal at the same measured height. [The command audit](../lessons/diagnostics.py) checks every output through that command. The first different command was 26, when [the isolated probe](../lessons/probe.py) saw a version test at line 194. The line controls orientation. The [case notes](lessons/OBSERVATIONS_RU.md) show all six pairs.
+4. **Read the outcomes.** [Training and selection comparisons](lessons/results/transfer.csv) measure each switch inside the generated program. [The six test pairs](lessons/results/pairs.csv) compare whole searches. The [standalone checker](../lessons/check.py) reads source text, verifies the first paired requests differ only in their memory block and reconstructs the twelve choices and paired scores. Run `python3 -I -S lessons/check.py` from the repository root.
+
+The [prospective feedback](../lessons/feedback.py) was computed from the archived actions after search ended. It exposes motionless arm commands and exact equality through the first closing signal. The model never saw this message in the pilot.
+
 ## Where to go next
 
 * **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
@@ -216,9 +227,11 @@ uv run --locked --offline python -m pytest -q tests/test_search.py -k saved_sear
 uv run --locked --offline python -I -S guard/review.py
 python3 -I -S rewind/check.py --tables --supplements
 python3 -I -S joint/check.py --route --aperture --pace --grip
+python3 -I -S discovery/check.py --replays
+python3 -I -S lessons/check.py --replays
 ```
 
-The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. All four checks work without repeating the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
+The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last two commands check the autonomous pilots, including the program replay counts. None of these commands repeat the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
 
 
 ### How can we tell whether another task contributed?

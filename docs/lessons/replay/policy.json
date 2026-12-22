@@ -1,0 +1,131 @@
+{
+  "mode": "policy",
+  "test": "06a566838a34f3b5331c5f3d3de3abf905def0ae0d39a80ed19165a139412968",
+  "trials": "bbb56ef999b629bca3b030cc40e627b6449e4899c4adea807f37156be2f29ed3",
+  "plan": "9bebe5344eee6258d078ba39a958b4b95d7cc58e8a21c945fb18abb49375cf04",
+  "evaluator": "c28ce7579e5fae567e2f55aa50e7b7cd86895b9fa61af973d6256d5a038ff376",
+  "verification": {
+    "replay.py": "fe463f0be6817cadc75637dd6d6c6c66fce0d0fce1de6c150143ebfe981c2061",
+    "closed_loop.py": "a966d936384a2b9256b9f69233894cca69090e9830d12e1a732589c5ed983b09",
+    "physics.py": "eae017454fcb8565f22fb54205002f809c05ed760935ed339311a23cbc3be433"
+  },
+  "missing_assignments": 0,
+  "groups": {
+    "prefix/peg": {
+      "records": 0,
+      "commands": 0,
+      "states": 0,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 0,
+      "jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "prefix/assembly": {
+      "records": 0,
+      "commands": 0,
+      "states": 0,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 0,
+      "jobs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "fork/peg": {
+      "records": 12,
+      "commands": 1084,
+      "states": 1096,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 12,
+      "jobs": "261b7b3120e5aacdccf3424e3369ea2fd289a267956f645e88ca90b10e53bade"
+    },
+    "fork/assembly": {
+      "records": 25,
+      "commands": 24337,
+      "states": 24362,
+      "success": 1,
+      "test_assignments": 0,
+      "paired": 24,
+      "jobs": "c48f698702212298971002f04e7adeb0ef9b83dc14f808de163c21b9f57e3f1c"
+    },
+    "validation/peg": {
+      "records": 32,
+      "commands": 2672,
+      "states": 2704,
+      "success": 0,
+      "test_assignments": 0,
+      "paired": 32,
+      "jobs": "4ce22e475e779630389c4b162923c20fddc6e358497e09da727c821b5670a798"
+    },
+    "validation/assembly": {
+      "records": 66,
+      "commands": 64757,
+      "states": 64823,
+      "success": 2,
+      "test_assignments": 0,
+      "paired": 64,
+      "jobs": "5fe6b6f5d13d31bdcce378ce0163fc2b7faf90c2910a11597759ee4a758b22b1"
+    },
+    "test/peg": {
+      "records": 640,
+      "commands": 64000,
+      "states": 64640,
+      "success": 0,
+      "test_assignments": 768,
+      "paired": 0,
+      "jobs": "7fc3fbf1971a188a05d5439ce66fb561c8182f050979b9dcec657b4bc6ff9e4f"
+    },
+    "test/assembly": {
+      "records": 640,
+      "commands": 632585,
+      "states": 633225,
+      "success": 2,
+      "test_assignments": 768,
+      "paired": 0,
+      "jobs": "e6fd3762839cd5724e1aa89578224580b8de8424d1f86fdcc750b37f755fa8e9"
+    }
+  },
+  "timing": {
+    "active_s": 3505.7318228000076,
+    "running": false,
+    "partial": true
+  },
+  "all": {
+    "records": 1415,
+    "matched": 1364,
+    "same_success": 1415,
+    "same_outcome": 1364,
+    "commands": 789435,
+    "repeat_commands": 795555,
+    "rounded_resets": 0
+  },
+  "primary": {
+    "records": 1280,
+    "matched": 1229,
+    "same_success": 1280,
+    "same_outcome": 1229,
+    "commands": 696585,
+    "repeat_commands": 702705,
+    "rounded_resets": 0
+  },
+  "wins": {
+    "records": 5,
+    "matched": 5,
+    "same_success": 5,
+    "same_outcome": 5,
+    "commands": 1799,
+    "repeat_commands": 1799,
+    "rounded_resets": 0
+  },
+  "paired": {
+    "records": 132,
+    "matched": 132,
+    "same_success": 132,
+    "same_outcome": 132,
+    "commands": 91756,
+    "repeat_commands": 91756,
+    "rounded_resets": 0
+  },
+  "compressed_sha256": "4b90d4414121f3f0ff4055fadd62e842f276fd7df3b8df453d6b30af5925fa8d",
+  "table_sha256": "dedf38d56b8acfa049d51be23afc7d1bfc4bfeaaad1e71b8a8f3b3397560259f",
+  "checksum": "461df67fcaf3ed56ebe99af54a72fb27c1b39ceb1e2c4c961bdc965fae51bf97"
+}

@@ -4,12 +4,15 @@
 
 ## Which results answer my question?
 
-The original study compared **whole searches** across tasks. Several follow-ups isolated decisions on peg insertion. The latest pilot returns to discovery of complete programs on four tasks. Compare methods within a row. The studies use different programs, budgets and layouts.
+The original study compared **whole searches** across tasks. Several follow-ups isolated decisions on peg insertion. Two subsequent pilots study autonomous controller discovery and transfer between tasks. Compare methods within a row. The studies use different programs, budgets and layouts.
 
 The [original protocol](PROTOCOL.md), [preflight review](PREFLIGHT.md) and [recommendations after Step 11](report/IMPROVEMENTS.md) describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.
 
 | Question | Experiment | What happened |
 |---|---|---|
+| Did a reviewed hypothesis improve cross-task transfer? | [Second pilot](lessons/README.md) · [Journal](lessons/index.html) · [Paper](lessons/lessons.pdf) | **0/768** with hypotheses and **2/768** with matched factual summaries. The equal-weight difference was −0.26 percentage points over three repeats and two tasks. Both wins were on assembly in the first repeat. |
+| Did the model actually test a source idea? | [All 36 opportunities](lessons/results/transfer.csv) · [Case studies](lessons/OBSERVATIONS_RU.md) | There were three explicit paired tests. Two changed commands. None gained or lost a completion. In a [claimed 8 mm grasp change](lessons/index.html?clip=1&frame=10#watch), commands were identical through the first closing signal on all six training starts. |
+| Did the test assemblies persist? | [One-second diagnostic](lessons/replay/settling.csv) · [How to reproduce](lessons/REPRODUCTION.md) | Both test successes passed 20 checks after removing robot contacts. Four of five successes across all stages passed every check. This additional analysis left task scores unchanged. |
 | Can DeepSeek discover a whole controller? | [60-call pilot](discovery/README.md) · [Journal](discovery/index.html) · [Paper](discovery/discovery.pdf) | **20/512** with access to peer examples and **4/512** with only local evidence. Assembly contributed 14 versus 2, kits 6 versus 2. Both missed every peg and ToolHang start. |
 | Did the model borrow an idea from another task? | [Sources offered and cited](discovery/results/reuse.csv) · [Matched effects](discovery/results/effects.csv) | No response named an offered peer experiment. The observed +3.125 points describe one fork per task. The higher-scoring kit program came from the common history. |
 | Did a new code fragment come from the peer? | [Matching rules](discovery/TRANSFER_CHECK.md) · [Comparisons](discovery/results/structure.csv) | No qualifying new matches in 120 comparisons per rule, including after normalizing names and numbers. All 40 replies shared literal code with their own training leader. An idea could have been rewritten. |

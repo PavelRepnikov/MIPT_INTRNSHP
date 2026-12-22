@@ -4,7 +4,7 @@
 
 The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
 
-[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Engineering pilots](#engineering-pilots) · [Literature](#literature) · [Lessons](#lessons)
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Cross-task hypotheses](#cross-task-hypotheses) · [Engineering pilots](#engineering-pilots) · [Literature](#literature)
 
 ## Project guide
 
@@ -268,6 +268,19 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Paper source](discovery/discovery.tex) · `discovery/discovery.tex`
 - [Как DeepSeek ищет программу для робота](discovery/index.html) · `discovery/index.html`
 
+## Cross-task hypotheses
+
+- [Помогает ли перенос гипотез между задачами?](lessons/README.md) · `lessons/README.md`
+- [Что DeepSeek придумала сама и где разошлись слова и действия](lessons/OBSERVATIONS_RU.md) · `lessons/OBSERVATIONS_RU.md`
+- [Пилот по переносу проверяемых гипотез между задачами](lessons/PROTOCOL.md) · `lessons/PROTOCOL.md`
+- [Как проверяются повторы в симуляторе](lessons/REPLAY_RU.md) · `lessons/REPLAY_RU.md`
+- [Как воспроизвести исследование переноса из Kits](lessons/REPRODUCTION.md) · `lessons/REPRODUCTION.md`
+- [Проверка внезапных остановок программ сборки](lessons/RUNTIME_RU.md) · `lessons/RUNTIME_RU.md`
+- [Какая альтернатива остаётся при нулевом счёте](lessons/TIES_RU.md) · `lessons/TIES_RU.md`
+- [Чужие гипотезы · Как DeepSeek учится управлять роботом](lessons/index.html) · `lessons/index.html`
+- [Can a Robot Coding Agent Transfer a Hypothesis?](lessons/lessons.pdf) · `lessons/lessons.pdf`
+- [Paper source](lessons/lessons.tex) · `lessons/lessons.tex`
+
 ## Engineering pilots
 
 - [Can one controller reach all three tasks?](cross/PILOT.md) · `cross/PILOT.md`
@@ -277,10 +290,3 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Assignment bibliography](references/README.md) · `references/README.md`
 - [Как передать другой задаче опыт, который можно проверить](references/DISCOVERY_RU.md) · `references/DISCOVERY_RU.md`
 - [Which part of a robot program should evolution repair?](references/REVIEW.md) · `references/REVIEW.md`
-
-## Lessons
-
-- [Как проверить перенос опыта Kits на штифт и сборку](lessons/README.md) · `lessons/README.md`
-- [Пилот по переносу проверяемых гипотез между задачами](lessons/PROTOCOL.md) · `lessons/PROTOCOL.md`
-- [Как проверяются повторы в симуляторе](lessons/REPLAY_RU.md) · `lessons/REPLAY_RU.md`
-- [Какая альтернатива остаётся при нулевом счёте](lessons/TIES_RU.md) · `lessons/TIES_RU.md`

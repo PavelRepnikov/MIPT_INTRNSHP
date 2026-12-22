@@ -1,0 +1,860 @@
+{
+  "study": "deepseek-lessons-01",
+  "test": "06a566838a34f3b5331c5f3d3de3abf905def0ae0d39a80ed19165a139412968",
+  "primary": {
+    "peg": {
+      "difference_pp": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_pp": 0.0,
+      "sd_pp": 0.0,
+      "positive": 0,
+      "negative": 0,
+      "tied": 3
+    },
+    "assembly": {
+      "difference_pp": [
+        -1.5625,
+        0.0,
+        0.0
+      ],
+      "mean_pp": -0.520833,
+      "sd_pp": 0.90211,
+      "positive": 0,
+      "negative": 1,
+      "tied": 2
+    },
+    "mean": {
+      "difference_pp": [
+        -0.78125,
+        0.0,
+        0.0
+      ],
+      "mean_pp": -0.260417,
+      "sd_pp": 0.451055,
+      "positive": 0,
+      "negative": 1,
+      "tied": 2
+    }
+  },
+  "arms": {
+    "report": {
+      "wins": 2,
+      "faults": 0,
+      "n": 768
+    },
+    "lesson": {
+      "wins": 0,
+      "faults": 51,
+      "n": 768
+    }
+  },
+  "same_policy_pairs": 2,
+  "memory": [
+    [
+      {
+        "id": "kits-prefix-03",
+        "status": "included",
+        "tokens": 982,
+        "variable_tokens": 145
+      },
+      {
+        "id": "kits-prefix-05",
+        "status": "included",
+        "tokens": 1098,
+        "variable_tokens": 135
+      },
+      {
+        "id": "kits-local-10",
+        "status": "included",
+        "tokens": 1408,
+        "variable_tokens": 146
+      }
+    ],
+    [
+      {
+        "id": "kits-prefix-03",
+        "status": "included",
+        "tokens": 966,
+        "variable_tokens": 129
+      },
+      {
+        "id": "kits-prefix-05",
+        "status": "included",
+        "tokens": 1087,
+        "variable_tokens": 124
+      },
+      {
+        "id": "kits-local-10",
+        "status": "included",
+        "tokens": 1387,
+        "variable_tokens": 125
+      }
+    ],
+    [
+      {
+        "id": "kits-prefix-03",
+        "status": "included",
+        "tokens": 1000,
+        "variable_tokens": 163
+      },
+      {
+        "id": "kits-prefix-05",
+        "status": "included",
+        "tokens": 1107,
+        "variable_tokens": 144
+      },
+      {
+        "id": "kits-local-10",
+        "status": "included",
+        "tokens": 1419,
+        "variable_tokens": 157
+      }
+    ]
+  ],
+  "usage": {
+    "reserved": 60,
+    "replies": 60,
+    "input_tokens": 669690,
+    "output_tokens": 167366,
+    "model_seconds": 432.257719,
+    "input_mismatches": 0,
+    "abridged": 0,
+    "without_replay": 0
+  },
+  "usage_by_role": {
+    "extract": {
+      "reserved": 3,
+      "replies": 3,
+      "input_tokens": 38787,
+      "output_tokens": 1648,
+      "model_seconds": 8.604916,
+      "input_mismatches": 0,
+      "abridged": 0,
+      "without_replay": 0
+    },
+    "review": {
+      "reserved": 3,
+      "replies": 3,
+      "input_tokens": 40561,
+      "output_tokens": 1749,
+      "model_seconds": 7.3161,
+      "input_mismatches": 0,
+      "abridged": 0,
+      "without_replay": 0
+    },
+    "prefix": {
+      "reserved": 18,
+      "replies": 18,
+      "input_tokens": 78225,
+      "output_tokens": 55703,
+      "model_seconds": 147.492929,
+      "input_mismatches": 0,
+      "abridged": 0,
+      "without_replay": 0
+    },
+    "lesson": {
+      "reserved": 18,
+      "replies": 18,
+      "input_tokens": 256823,
+      "output_tokens": 54745,
+      "model_seconds": 135.812129,
+      "input_mismatches": 0,
+      "abridged": 0,
+      "without_replay": 0
+    },
+    "report": {
+      "reserved": 18,
+      "replies": 18,
+      "input_tokens": 255294,
+      "output_tokens": 53521,
+      "model_seconds": 133.031645,
+      "input_mismatches": 0,
+      "abridged": 0,
+      "without_replay": 0
+    }
+  },
+  "search": {
+    "admitted": 42,
+    "duplicate": 1,
+    "invalid": 11
+  },
+  "training_replays": {
+    "replays": 123,
+    "matched": 123,
+    "fields_matched": 123,
+    "worker_seconds": 2255.8685067639453
+  },
+  "switch_probes": {
+    "matched": 3,
+    "condition": 3,
+    "entered": 3,
+    "read": 3,
+    "direct_one_site": 1,
+    "seconds": 79.20712264312897
+  },
+  "uptake": {
+    "all": {
+      "offered": 36,
+      "replies": 36,
+      "exact_headers": 3,
+      "status": {
+        "declined": 26,
+        "rejected": 7,
+        "paired": 3
+      },
+      "tested": 3,
+      "by_source": {
+        "kits-prefix-03": 1,
+        "kits-local-10": 2
+      },
+      "probe_status": {
+        "matched": 3
+      },
+      "probe": {
+        "condition": {
+          "yes": 3,
+          "no": 0,
+          "unknown": 0
+        },
+        "entered": {
+          "yes": 3,
+          "no": 0,
+          "unknown": 0
+        },
+        "read": {
+          "yes": 3,
+          "no": 0,
+          "unknown": 0
+        },
+        "direct_one_site": {
+          "yes": 1,
+          "no": 2,
+          "unknown": 0
+        }
+      },
+      "forecasts": {
+        "issued": 1,
+        "available": 6,
+        "missing": 0,
+        "by_metric": {
+          "success": 1
+        },
+        "verdict": {
+          "flat": 1
+        }
+      },
+      "train": {
+        "n": 18,
+        "both": 0,
+        "gains": 0,
+        "losses": 0,
+        "neither": 18,
+        "faults_0": 1,
+        "faults_1": 1,
+        "changed": 11,
+        "length_only": 0,
+        "same": 7,
+        "unavailable": 0,
+        "programs_changed": 2,
+        "programs_helped": 0,
+        "programs_hurt": 0
+      },
+      "validation": {
+        "n": 48,
+        "both": 0,
+        "gains": 0,
+        "losses": 0,
+        "neither": 48,
+        "faults_0": 4,
+        "faults_1": 4,
+        "changed": 24,
+        "length_only": 0,
+        "same": 24,
+        "unavailable": 0,
+        "programs_changed": 2,
+        "programs_helped": 0,
+        "programs_hurt": 0
+      }
+    },
+    "report": {
+      "offered": 18,
+      "replies": 18,
+      "exact_headers": 1,
+      "status": {
+        "rejected": 4,
+        "declined": 13,
+        "paired": 1
+      },
+      "tested": 1,
+      "by_source": {
+        "kits-local-10": 1
+      },
+      "probe_status": {
+        "matched": 1
+      },
+      "probe": {
+        "condition": {
+          "yes": 1,
+          "no": 0,
+          "unknown": 0
+        },
+        "entered": {
+          "yes": 1,
+          "no": 0,
+          "unknown": 0
+        },
+        "read": {
+          "yes": 1,
+          "no": 0,
+          "unknown": 0
+        },
+        "direct_one_site": {
+          "yes": 0,
+          "no": 1,
+          "unknown": 0
+        }
+      },
+      "forecasts": {
+        "issued": 0,
+        "available": 0,
+        "missing": 0,
+        "by_metric": {},
+        "verdict": {}
+      },
+      "train": {
+        "n": 6,
+        "both": 0,
+        "gains": 0,
+        "losses": 0,
+        "neither": 6,
+        "faults_0": 0,
+        "faults_1": 0,
+        "changed": 6,
+        "length_only": 0,
+        "same": 0,
+        "unavailable": 0,
+        "programs_changed": 1,
+        "programs_helped": 0,
+        "programs_hurt": 0
+      },
+      "validation": {
+        "n": 16,
+        "both": 0,
+        "gains": 0,
+        "losses": 0,
+        "neither": 16,
+        "faults_0": 0,
+        "faults_1": 0,
+        "changed": 16,
+        "length_only": 0,
+        "same": 0,
+        "unavailable": 0,
+        "programs_changed": 1,
+        "programs_helped": 0,
+        "programs_hurt": 0
+      }
+    },
+    "lesson": {
+      "offered": 18,
+      "replies": 18,
+      "exact_headers": 2,
+      "status": {
+        "declined": 13,
+        "paired": 2,
+        "rejected": 3
+      },
+      "tested": 2,
+      "by_source": {
+        "kits-prefix-03": 1,
+        "kits-local-10": 1
+      },
+      "probe_status": {
+        "matched": 2
+      },
+      "probe": {
+        "condition": {
+          "yes": 2,
+          "no": 0,
+          "unknown": 0
+        },
+        "entered": {
+          "yes": 2,
+          "no": 0,
+          "unknown": 0
+        },
+        "read": {
+          "yes": 2,
+          "no": 0,
+          "unknown": 0
+        },
+        "direct_one_site": {
+          "yes": 1,
+          "no": 1,
+          "unknown": 0
+        }
+      },
+      "forecasts": {
+        "issued": 1,
+        "available": 6,
+        "missing": 0,
+        "by_metric": {
+          "success": 1
+        },
+        "verdict": {
+          "flat": 1
+        }
+      },
+      "train": {
+        "n": 12,
+        "both": 0,
+        "gains": 0,
+        "losses": 0,
+        "neither": 12,
+        "faults_0": 1,
+        "faults_1": 1,
+        "changed": 5,
+        "length_only": 0,
+        "same": 7,
+        "unavailable": 0,
+        "programs_changed": 1,
+        "programs_helped": 0,
+        "programs_hurt": 0
+      },
+      "validation": {
+        "n": 32,
+        "both": 0,
+        "gains": 0,
+        "losses": 0,
+        "neither": 32,
+        "faults_0": 4,
+        "faults_1": 4,
+        "changed": 8,
+        "length_only": 0,
+        "same": 24,
+        "unavailable": 0,
+        "programs_changed": 1,
+        "programs_helped": 0,
+        "programs_hurt": 0
+      }
+    }
+  },
+  "panels": {
+    "1/peg/prefix": {
+      "assignments": 54,
+      "assigned": 54,
+      "steps_if_separate": 3600,
+      "distinct": 54,
+      "interrupted": 0,
+      "commands": 3600,
+      "success": 0,
+      "fault": 18,
+      "episode_seconds": 117.644494,
+      "probe_seconds": 27.196372,
+      "probes": 54,
+      "lost_probes": 0,
+      "active_seconds": 74.47094708995428
+    },
+    "1/peg/fork": {
+      "assignments": 90,
+      "assigned": 90,
+      "steps_if_separate": 9000,
+      "distinct": 90,
+      "interrupted": 0,
+      "commands": 9000,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 384.071193,
+      "probe_seconds": 116.996525,
+      "probes": 90,
+      "lost_probes": 0,
+      "active_seconds": 192.31622951698955
+    },
+    "1/peg/validation": {
+      "assignments": 384,
+      "assigned": 384,
+      "steps_if_separate": 33600,
+      "distinct": 384,
+      "interrupted": 0,
+      "commands": 33600,
+      "success": 0,
+      "fault": 48,
+      "episode_seconds": 946.689929,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 259.55164542095736
+    },
+    "1/peg/test": {
+      "assignments": 256,
+      "assigned": 256,
+      "steps_if_separate": 25600,
+      "distinct": 256,
+      "interrupted": 0,
+      "commands": 25600,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 767.578775,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 208.4153447819408
+    },
+    "1/assembly/prefix": {
+      "assignments": 36,
+      "assigned": 36,
+      "steps_if_separate": 36000,
+      "distinct": 36,
+      "interrupted": 0,
+      "commands": 36000,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 1304.484658,
+      "probe_seconds": 179.38208,
+      "probes": 36,
+      "lost_probes": 0,
+      "active_seconds": 465.69287253706716
+    },
+    "1/assembly/fork": {
+      "assignments": 108,
+      "assigned": 108,
+      "steps_if_separate": 107337,
+      "distinct": 108,
+      "interrupted": 0,
+      "commands": 107337,
+      "success": 1,
+      "fault": 0,
+      "episode_seconds": 4017.173484,
+      "probe_seconds": 564.358467,
+      "probes": 108,
+      "lost_probes": 0,
+      "active_seconds": 1429.5696449180832
+    },
+    "1/assembly/validation": {
+      "assignments": 384,
+      "assigned": 384,
+      "steps_if_separate": 382757,
+      "distinct": 384,
+      "interrupted": 0,
+      "commands": 382757,
+      "success": 2,
+      "fault": 0,
+      "episode_seconds": 10824.469106,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 2731.5794094429584
+    },
+    "1/assembly/test": {
+      "assignments": 256,
+      "assigned": 256,
+      "steps_if_separate": 254705,
+      "distinct": 256,
+      "interrupted": 0,
+      "commands": 254705,
+      "success": 2,
+      "fault": 0,
+      "episode_seconds": 7418.560329,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 1874.188635041006
+    },
+    "2/peg/prefix": {
+      "assignments": 54,
+      "assigned": 54,
+      "steps_if_separate": 5180,
+      "distinct": 54,
+      "interrupted": 0,
+      "commands": 5180,
+      "success": 0,
+      "fault": 6,
+      "episode_seconds": 167.562185,
+      "probe_seconds": 40.21652,
+      "probes": 54,
+      "lost_probes": 0,
+      "active_seconds": 93.99533553398214
+    },
+    "2/peg/fork": {
+      "assignments": 108,
+      "assigned": 108,
+      "steps_if_separate": 9764,
+      "distinct": 108,
+      "interrupted": 0,
+      "commands": 9764,
+      "success": 0,
+      "fault": 17,
+      "episode_seconds": 216.014727,
+      "probe_seconds": 23.942011,
+      "probes": 108,
+      "lost_probes": 0,
+      "active_seconds": 133.7548773769522
+    },
+    "2/peg/validation": {
+      "assignments": 432,
+      "assigned": 432,
+      "steps_if_separate": 36743,
+      "distinct": 432,
+      "interrupted": 0,
+      "commands": 36743,
+      "success": 0,
+      "fault": 102,
+      "episode_seconds": 802.363199,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 223.3357629670063
+    },
+    "2/peg/test": {
+      "assignments": 256,
+      "assigned": 256,
+      "steps_if_separate": 25600,
+      "distinct": 128,
+      "interrupted": 0,
+      "commands": 12800,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 418.23885,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 115.55384676996619
+    },
+    "2/assembly/prefix": {
+      "assignments": 18,
+      "assigned": 18,
+      "steps_if_separate": 18000,
+      "distinct": 18,
+      "interrupted": 0,
+      "commands": 18000,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 525.025756,
+      "probe_seconds": 28.007909,
+      "probes": 18,
+      "lost_probes": 0,
+      "active_seconds": 201.3344159539556
+    },
+    "2/assembly/fork": {
+      "assignments": 0,
+      "assigned": 0,
+      "steps_if_separate": 0,
+      "distinct": 0,
+      "interrupted": 0,
+      "commands": 0,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 0.0,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 47.36660561605822
+    },
+    "2/assembly/validation": {
+      "assignments": 48,
+      "assigned": 48,
+      "steps_if_separate": 48000,
+      "distinct": 48,
+      "interrupted": 0,
+      "commands": 48000,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 1269.82259,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 326.2336452109739
+    },
+    "2/assembly/test": {
+      "assignments": 256,
+      "assigned": 256,
+      "steps_if_separate": 256000,
+      "distinct": 128,
+      "interrupted": 0,
+      "commands": 128000,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 3326.553855,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 844.1891656070948
+    },
+    "3/peg/prefix": {
+      "assignments": 54,
+      "assigned": 54,
+      "steps_if_separate": 5400,
+      "distinct": 54,
+      "interrupted": 0,
+      "commands": 5400,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 173.779382,
+      "probe_seconds": 41.897367,
+      "probes": 54,
+      "lost_probes": 0,
+      "active_seconds": 92.34417876193766
+    },
+    "3/peg/fork": {
+      "assignments": 108,
+      "assigned": 108,
+      "steps_if_separate": 9872,
+      "distinct": 108,
+      "interrupted": 0,
+      "commands": 9872,
+      "success": 0,
+      "fault": 15,
+      "episode_seconds": 276.803717,
+      "probe_seconds": 56.23252,
+      "probes": 108,
+      "lost_probes": 0,
+      "active_seconds": 150.48524934309535
+    },
+    "3/peg/validation": {
+      "assignments": 432,
+      "assigned": 432,
+      "steps_if_separate": 41087,
+      "distinct": 432,
+      "interrupted": 0,
+      "commands": 41087,
+      "success": 0,
+      "fault": 36,
+      "episode_seconds": 978.362457,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 267.25077980104834
+    },
+    "3/peg/test": {
+      "assignments": 256,
+      "assigned": 256,
+      "steps_if_separate": 25600,
+      "distinct": 256,
+      "interrupted": 0,
+      "commands": 25600,
+      "success": 0,
+      "fault": 0,
+      "episode_seconds": 546.668863,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 152.31645653094165
+    },
+    "3/assembly/prefix": {
+      "assignments": 18,
+      "assigned": 18,
+      "steps_if_separate": 9678,
+      "distinct": 18,
+      "interrupted": 0,
+      "commands": 9678,
+      "success": 0,
+      "fault": 18,
+      "episode_seconds": 651.476151,
+      "probe_seconds": 188.694856,
+      "probes": 18,
+      "lost_probes": 6,
+      "active_seconds": 253.48475144500844
+    },
+    "3/assembly/fork": {
+      "assignments": 108,
+      "assigned": 108,
+      "steps_if_separate": 89036,
+      "distinct": 108,
+      "interrupted": 0,
+      "commands": 89036,
+      "success": 0,
+      "fault": 70,
+      "episode_seconds": 4440.366858,
+      "probe_seconds": 935.88896,
+      "probes": 108,
+      "lost_probes": 35,
+      "active_seconds": 1576.2984613659792
+    },
+    "3/assembly/validation": {
+      "assignments": 336,
+      "assigned": 336,
+      "steps_if_separate": 301135,
+      "distinct": 336,
+      "interrupted": 0,
+      "commands": 301135,
+      "success": 0,
+      "fault": 177,
+      "episode_seconds": 10556.890472,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 2674.7894389529247
+    },
+    "3/assembly/test": {
+      "assignments": 256,
+      "assigned": 256,
+      "steps_if_separate": 249880,
+      "distinct": 256,
+      "interrupted": 0,
+      "commands": 249880,
+      "success": 0,
+      "fault": 51,
+      "episode_seconds": 8348.512423,
+      "probe_seconds": 0.0,
+      "probes": 0,
+      "lost_probes": 0,
+      "active_seconds": 2116.303391381982
+    }
+  },
+  "accounting": {
+    "prefix": {
+      "assignments": 234,
+      "assigned": 234,
+      "steps_if_separate": 77858,
+      "distinct": 234,
+      "interrupted": 0,
+      "commands": 77858,
+      "success": 0,
+      "fault": 42
+    },
+    "fork": {
+      "assignments": 522,
+      "assigned": 522,
+      "steps_if_separate": 225009,
+      "distinct": 522,
+      "interrupted": 0,
+      "commands": 225009,
+      "success": 1,
+      "fault": 102
+    },
+    "validation": {
+      "assignments": 2016,
+      "assigned": 2016,
+      "steps_if_separate": 843322,
+      "distinct": 2016,
+      "interrupted": 0,
+      "commands": 843322,
+      "success": 2,
+      "fault": 363
+    },
+    "test": {
+      "assignments": 1536,
+      "assigned": 1536,
+      "steps_if_separate": 837385,
+      "distinct": 1280,
+      "interrupted": 0,
+      "commands": 696585,
+      "success": 2,
+      "fault": 51
+    }
+  },
+  "probe": "f4d44057eed198abcdb3e3c0e82f84f214281a8a5a477d04c4931047f24899d4",
+  "files": {
+    "journal.json": "8dab48169280f8536eb0ab955e3716509053c729f389d0866a3085297fae6290",
+    "calls.csv": "b7106e99478ca2dbf08517624baffea1162136a1139f59f6755792482490ad59",
+    "trials.csv": "bbb56ef999b629bca3b030cc40e627b6449e4899c4adea807f37156be2f29ed3",
+    "programs.csv": "0a0b03c77dd0ca4f4aca6249df4d30b5713137b184a4dcb6b416ae846702f8c6",
+    "learning.csv": "3ac8d7dd5199b98fc383f0429a64f93a9850f5357376dac1710924cc1a5a9e80",
+    "transfer.csv": "af37c4877845ea7602dcb31bc89cc9aef81ddf66ce42db3a84e9c247e5b6a483",
+    "pairs.csv": "83061850ffcc646236e271beeeba4e37cd9389b6d4968cb63fe44b5528b18462",
+    "milestones.csv": "c2cc570c3e5cfd4f0ba249f8cdd0984fab417c820f1d7d5dafbc3e93bf5004cc"
+  },
+  "checksum": "0458c5021d087132322a2ec30225585551751bf2a0ba1e1d283ebe0efd2f9b53"
+}
