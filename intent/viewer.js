@@ -125,6 +125,11 @@
     extras.forEach(([g,i])=>show.push(button("Посмотреть движения · пара "+(i+1),()=>{
       player.load(i);url({},"watch");
     })));
+    const counter=D.schedule.findIndex(g=>g.kind==="counterexample" &&
+      g.clips[0].repeat+"/"+split(g.clips[0].version)===id(state.turn-1));
+    if(counter>=0)show.push(button("Проверить вывод о прошлом ходе на двух сценах",()=>{
+      player.load(counter);url({},"watch");
+    }));
     by("idea").replaceChildren(...show);
   }
   function plot(prog) {
@@ -250,6 +255,20 @@
     holder.append(switcher,cap,pre);
     change(actual);
     if(next.claims.learned)holder.append(quote("Следующий комментарий модели",next.claims.learned));
+    const example=D.schedule.findIndex(g=>g.kind==="counterexample" &&
+      g.clips[0].repeat+"/"+split(g.clips[0].version)===id());
+    if(example>=0){
+      const rows=prog.versions.map((v,k)=>{
+        const tally=ts=>count(ts,t=>t.close!=null);
+        const lifts=count(v.train,t=>t.events.split(" ").some(s=>s.startsWith("lifted=")));
+        return ["V="+k,v.train[0].close??"—",tally(v.train)+" / "+v.train.length,lifts+" / "+v.train.length,
+          tally(v.validation)+" / "+v.validation.length];
+      });
+      holder.append(txt("h3","Что скрывает одна сцена"),
+        note("Слова модели о прошлом ходе можно сопоставить с результатом каждого варианта. В подробной записи фигурирует учебная сцена 0. Ниже указан шаг первого сигнала на ней и частоты событий по всем сценам. Отметки подъёма и отборочные старты известны только оценщику."),
+        table(["Версия","Шаг на сцене 0","Закрытие на обучении","Подъём на обучении","Закрытие при отборе"],rows),
+        button("Увидеть контрпример для V=0",()=>{player.load(example);url({},"watch");}));
+    }
     holder.append(box("row",button("Следующий ход →",()=>goTo(state.turn+1)),
       button("Полный запрос",()=>openProgram(id(state.turn+1),null,"prompt"))));
   }

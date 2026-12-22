@@ -155,15 +155,56 @@ def choose(trials, calls, predictions, responses):
     return examples
 
 
+def counterexamples(trials):
+    """Two illustrations chosen after reading training comments, before validation.
+
+    In both next responses the model wrote that closing never occurred. Show
+    the exact same V0 program on the diagnostic layout and the first other
+    training layout with a close. These examples do not estimate a frequency.
+    """
+    for repeat, arm in ((1, "audit"), (3, "record")):
+        name = f"peg-{arm}-03.0"
+        group = sorted(
+            (
+                t
+                for t in trials
+                if t["repeat"] == repeat and t["stage"] == "fork" and t["version"] == name
+            ),
+            key=lambda t: t["index"],
+        )
+        check([t["index"] for t in group] == list(range(plan.SPEC.train)), "all example starts")
+        closed = [t for t in group if t["close_step"] != ""]
+        a = group[0]
+        check(a["close_step"] == "" and closed, "first layout misses a closing command")
+        b = closed[0]
+        check(
+            a["seed"] != b["seed"]
+            and a["record"] != b["record"]
+            and a["policy"] == b["policy"]
+            and all(t["outcome"] not in sensors.FAULTS and t["steps"] for t in group),
+            "same controller and complete recordings",
+        )
+        yield {
+            "kind": "counterexample",
+            "task": "peg",
+            "same_layout": False,
+            "closed": len(closed),
+            "starts": len(group),
+            "clips": [camera.info(a), camera.info(b)],
+        }
+
+
 def schedule():
     independent.verify()
-    return choose(
-        rows(),
+    sample = rows()
+    primary = choose(
+        sample,
         *(
             independent.table(publish.OUT / (name + ".csv"))
             for name in ("calls", "forecasts", "responses")
         ),
     )
+    return [*primary, *counterexamples(sample)]
 
 
 def receipt(root):

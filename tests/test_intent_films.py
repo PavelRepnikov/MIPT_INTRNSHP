@@ -77,3 +77,26 @@ def test_repair_uses_the_same_layout_and_excludes_missing_controls():
     choice = films.choose(trials, calls, [], [response])
     assert len(choice) == 1 and choice[0]["kind"] == "motion"
     assert [t["index"] for t in choice[0]["clips"]] == [1, 1]
+
+
+def test_separate_counterexamples_are_training_only_and_show_the_same_version():
+    import pytest
+
+    trials = [
+        {
+            **example(f"peg-{arm}-03", index, 0),
+            "repeat": repeat,
+            "close_step": "8" if index in (2, 4) else "",
+        }
+        for repeat, arm in ((1, "audit"), (3, "record"))
+        for index in range(6)
+    ]
+    extra = {**trials[1], "stage": "validation", "close_step": "3"}
+    cases = list(films.counterexamples([extra, *reversed(trials)]))
+    assert len(cases) == 2
+    for case in cases:
+        assert case["closed"] == 2 and case["starts"] == 6
+        assert [x["index"] for x in case["clips"]] == [0, 2]
+    trials[0]["close_step"] = "0"
+    with pytest.raises(ValueError, match="first layout"):
+        list(films.counterexamples(trials))

@@ -5,6 +5,7 @@ function pairedPlayer(D, ui) {
   const labels = {
     short: "Сдвиг меньше прогноза", met: "Прогноз выполнен", opposite: "Обратный эффект",
     flat: "Нет сдвига в среднем", unknown: "Измерения не хватило", training: "Победа и промах одной версии",
+    counterexample: "Одна сцена и контрпример",
     motion: "Появилась команда руке", gain: "Только с проверкой", loss: "Только со сводкой", tie: "Равный исход"
   };
   if (!D.schedule.length) {
@@ -132,6 +133,7 @@ function pairedPlayer(D, ui) {
     const group=D.schedule[index];
     const isTest=group.clips[0].stage==="test";
     const caption=(entry,k)=>{
+      if (group.kind==="counterexample") return k?"Контрпример · старт "+entry.index:"Подробная запись · старт 0";
       if (group.kind==="training") return `Старт ${entry.index}`;
       if (group.kind==="motion") return k?"Следующий ход":"До изменения";
       if (isTest) return title(entry.arm);
@@ -145,7 +147,9 @@ function pairedPlayer(D, ui) {
     by("playNote").textContent="";
     let note=equalStart(group) ? `Один старт № ${group.clips[0].index}. ` : "Одна программа на разных стартах. ";
     note+=isTest?"Две версии, выбранные до теста. ":group.kind==="motion"?"Сравнение соседних программ. ":"Учебные сцены. ";
-    if (!isTest && !["motion","training"].includes(group.kind)) {
+    if (group.kind==="counterexample") {
+      note+="В следующем ответе модель написала, что пальцы ни разу не закрывались. На старте 0 сигнала действительно не было. Во всей серии V=0 команда закрытия была на "+group.closed+" из "+group.starts+" стартов. Этот пример выбран после чтения ответа.";
+    } else if (!isTest && !["motion","training"].includes(group.kind)) {
       const id=group.clips[0].version.split(".")[0];
       const p=D.programs[group.clips[0].repeat+"/"+id];
       note+=ui.forecastText(p.forecast.train);
@@ -158,6 +162,10 @@ function pairedPlayer(D, ui) {
       const close=frames(f.m);
       if (close>=0) jumps.push(button((k?"Справа":"Слева")+" · закрытие "+close,()=>jump(close)));
     });
+    if(group.kind==="counterexample" && feeds[1].m.milestones.lifted!=null) {
+      const t=feeds[1].m.milestones.lifted;
+      jumps.push(button("Справа · подъём "+t,()=>jump(t)));
+    }
     jumps.push(button("Финал",()=>jump(end)));
     by("jumps").replaceChildren(...jumps);
     const sources=[];
@@ -165,6 +173,10 @@ function pairedPlayer(D, ui) {
       if (k && group.clips[0].version.split(".")[0]===entry.version.split(".")[0]) continue;
       const id=entry.version.split(".")[0];
       sources.push(button("Код "+id,()=>{stop();openProgram(entry.repeat+"/"+id);}));
+    }
+    if (group.kind==="counterexample") {
+      const c=group.clips[0],key=c.repeat+"/peg-"+c.arm+"-04";
+      sources.push(button("Что написала модель дальше",()=>{stop();openProgram(key,5);}));
     }
     by("movieSources").replaceChildren(...sources);
     draw(n,true);
