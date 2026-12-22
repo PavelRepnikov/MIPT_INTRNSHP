@@ -1055,16 +1055,124 @@ def signals(home=HERE):
     return {"paired_forecast_panels": len(effects), "training_ties": field}
 
 
+def cpu_sample(trials):
+    """Choose one first exit and one first clean finish per version when available."""
+    panel = [r for r in trials if r["task"] == "assembly" and r["stage"] in TRAIN]
+    found = {}
+    lost = 0
+    for row in panel:
+        if row["worker_error"] == "CandidateExited":
+            group = "lost"
+            lost += 1
+        elif row["outcome"] not in FAULTS:
+            group = "completed"
+        else:
+            continue
+        key = (row["repeat"], row["version"], group)
+        if key not in found or int(row["index"]) < int(found[key]["index"]):
+            found[key] = row
+    jobs = {}
+    for (_, _, group), row in found.items():
+        spec = {k: row[k] for k in ("stage", "version", "record", "outcome", "policy")}
+        spec.update({k: int(row[k]) for k in ("repeat", "index", "seed", "steps")})
+        spec["worker_error"] = row["worker_error"] or None
+        spec["policy_seconds"] = float(row["policy_seconds"]) if row["policy_seconds"] else None
+        jobs.setdefault(row["record"], {"group": group, **spec})
+    return {"attempts": len(panel), "lost": lost, "jobs": list(jobs.values())}
+
+
+def cpu_stats(jobs, cases, limit):
+    require(len(jobs) == len(cases), "CPU sample size")
+    stats = {}
+    for chosen, r in zip(jobs, cases, strict=True):
+        group = chosen["group"]
+        matched, status = r["matched"], r["status"]
+        ticks, frequency = r["ticks"], r["ticks_per_s"]
+        require(
+            all(r[k] == v for k, v in chosen.items())
+            and type(matched) is int
+            and 0 <= matched <= r["steps"]
+            and type(r["returncode"]) is int
+            and min(r["child_cpu_s"], r["wall_s"]) >= 0
+            and status
+            in {
+                "finished",
+                "exit",
+                "one_more_reply",
+                "invalid",
+                "diverged",
+                "timeout",
+                "forced_stop",
+            }
+            and (status != "finished" or group == "completed" and matched == r["steps"])
+            and (status != "one_more_reply" or group == "lost" and matched == r["steps"]),
+            "CPU sample binding and actions",
+        )
+        require(
+            type(frequency) is int
+            and frequency > 0
+            and len(ticks) == matched + 1 + (status == "one_more_reply")
+            and all(type(t) is int and t >= 0 for t in ticks)
+            and sorted(ticks) == ticks,
+            "CPU readings at matching replies",
+        )
+    for name in ("completed", "lost"):
+        rows = [r for r in cases if r["group"] == name]
+        seconds = [r["ticks"][-1] / r["ticks_per_s"] for r in rows]
+        stats[name] = {
+            "n": len(rows),
+            "status": dict(Counter(r["status"] for r in rows)),
+            "last_cpu_min": min(seconds, default=None),
+            "last_cpu_max": max(seconds, default=None),
+            "exits_near_limit": sum(
+                r["status"] == "exit"
+                and 10 * abs(r["ticks"][-1] - limit * r["ticks_per_s"]) <= r["ticks_per_s"]
+                for r in rows
+            ),
+        }
+    return stats
+
+
+def timing(home=HERE):
+    choice = read(home / "receipts/runtime.json")
+    data = read(home / "runtime.json")
+    limit = read(home / "registration.json")["design"]["sandbox"]["cpu_seconds"]
+    checks = {
+        "code": home / "runtime.py",
+        "plan": home / "RUNTIME_RU.md",
+        "observer": home.parent / "discovery/runtime.py",
+        "sampling": home.parent / "lessons/runtime.py",
+    }
+    require(
+        choice["fork"] == digest(read(home / "receipts/fork.json"))
+        and data["training"] == digest(choice)
+        and data["test"] == digest(read(home / "receipts/test.json"))
+        and choice["cpu_limit"] == limit
+        and all(
+            choice[k] == hashlib.sha256(path.read_bytes()).hexdigest() for k, path in checks.items()
+        ),
+        "CPU diagnostic inputs",
+    )
+    panel = cpu_sample(table(home / "results/trials.csv"))
+    require(all(v == choice[k] for k, v in panel.items()), "first eligible training episodes")
+    stats = cpu_stats(choice["jobs"], data["cases"], limit)
+    require(stats == data["summary"], "CPU sample totals")
+    return stats
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replays", action="store_true")
     parser.add_argument("--signals", action="store_true")
+    parser.add_argument("--runtime", action="store_true")
     args = parser.parse_args()
     result = verify()
     if args.replays:
         result["replays"] = replays()
     if args.signals:
         result["signals"] = signals()
+    if args.runtime:
+        result["runtime"] = timing()
     print(json.dumps(result, indent=2))
 
 

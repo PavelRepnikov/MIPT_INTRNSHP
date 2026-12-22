@@ -157,6 +157,7 @@ def main():
     independent.verify()
     independent.replays()
     independent.signals()
+    independent.timing()
     if args.root:
         check(view.render(view.collect(args.root)) == view.OUTPUT.read_bytes(), "review contents")
     paths = members(raw=args.raw)
