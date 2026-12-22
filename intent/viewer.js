@@ -658,6 +658,64 @@
     return el;
   }
   const axes={call:"Номер запроса",training_steps:"Команды",training_assignments:"Эпизоды"};
+  function liftHistory() {
+    const task=by("liftTask"),repeat=by("liftRun");
+    if(tasks.includes(args.get("liftTask")))task.value=args.get("liftTask");
+    repeat.value=String(param("liftRun",1,3,2));
+    function draw(save=true) {
+      const t=task.value,i=repeat.value;
+      const signal=t==="peg"?"lifted=":"piece_1_lifted=";
+      const current=D.calls.filter(r=>r.task===t&&r.repeat===i);
+      const decision=D.pairs.find(r=>r.repeat===i&&r.task===t);
+      const picks=arms.map(arm=>decision[arm+"_version"]);
+      const rows=[];
+      for(const arm of ["prefix",...arms]){
+        for(const row of current.filter(c=>c.arm===arm)){
+          const key=i+"/"+row.name, p=D.programs[key];
+          const label=(arm==="prefix"?"Общий":arm==="record"?"Сводка":"Проверка")+" · "+row.turn;
+          const link=button(label,()=>openProgram(key));
+          const values=(panel,n)=>{
+            const triplet=box("lift-counts");
+            if(!p.versions.length)return txt("span","Отклонено","faded");
+            for(let v=0;v<3;v++){
+              const trials=p.versions[v]?.[panel];
+              const hits=trials?count(trials,x=>x.events.split(" ").some(s=>s.startsWith(signal))):null;
+              const cell=txt("span",hits==null?"—":String(hits));
+              cell.title="V="+v+" · "+(hits==null?"нет версии":hits+" из "+n);
+              const chosen=trials&&panel==="validation"?picks.indexOf(p.versions[v].name):-1;
+              if(chosen>=0){
+                cell.classList.add("test-pick");
+                cell.title+=" · На тесте в ветке «"+title(arms[chosen])+"»";
+              }
+              cell.setAttribute("aria-label",cell.title);
+              if(hits!==null){
+                const rate=hits/n;
+                const rgb=[240-233*rate,244-202*rate,244-168*rate].map(Math.round);
+                cell.style.backgroundColor="rgb("+rgb.join(",")+")";
+                cell.style.color=rate>=.6?"white":"#071829";
+              }
+              triplet.append(cell);
+            }
+            return triplet;
+          };
+          rows.push([link,values("train",6),values("validation",16)]);
+        }
+      }
+      by("liftTable").replaceChildren(table(["Ветка · ход","Из 6","Из 16"],rows));
+      const choices=picks.map((name,k)=>{
+        const id=split(name),v=name.split(".")[1],p=D.programs[i+"/"+id];
+        return button(title(arms[k])+" · "+(p.arm==="prefix"?"общий ":"")+"ход "+p.turn+" · V="+v,
+          ()=>openProgram(i+"/"+id,null,"code",arms[k]));
+      });
+      by("liftChoice").replaceChildren(note("На закрытом тесте"),box("row",...choices));
+      const story=by("liftObservation");
+      story.hidden=t!=="peg"||i!=="2";
+      story.textContent="Все варианты первой программы подняли штифт на каждом отборочном старте. Дальше ни одного подъёма.";
+      if(save)url({liftTask:t,liftRun:i});
+    }
+    task.onchange=repeat.onchange=()=>draw();draw(false);
+  }
+
   function curves() {
     const axis=by("axis").value,metric=by("metricPanel").value,key="best_"+metric;
     const container=by("curves");
@@ -886,7 +944,7 @@
   }
 
   const player=pairedPlayer(D,{by,box,txt,button,option,taskName,outcome,title,openProgram,url,param,f,events,forecastText,termLabel,mm});
-  renderAll(false);pairedResults();drawMap();goals();cohort();curves();diagnostics();historical();checks();
+  renderAll(false);pairedResults();drawMap();goals();cohort();curves();liftHistory();diagnostics();historical();checks();
   if(!player){
     by("startVideo").hidden=true;
     document.querySelector("nav a[href='#watch']").hidden=true;

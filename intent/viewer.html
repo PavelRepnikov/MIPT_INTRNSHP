@@ -127,6 +127,24 @@
     <div id="curves" class="plots"></div>
     <p class="small">Каждая линия показывает лучший результат уже написанной версии. Оба пути включают общие первые две программы. Данные отбора посчитаны после поиска и не показывались модели.</p>
   </div>
+  <div class="card" id="liftHistory">
+    <div class="row apart"><h3>Какие программы поднимали деталь?</h3>
+      <div class="row">
+        <select id="liftTask" aria-label="Задача для сравнения подъёмов"><option value="peg">Штифт</option><option value="assembly">Сборка</option></select>
+        <select id="liftRun" aria-label="Повтор поиска для сравнения подъёмов"><option value="1">Повтор 1</option><option value="2">Повтор 2</option><option value="3">Повтор 3</option></select>
+      </div>
+    </div>
+    <div class="lift-layout">
+      <div>
+        <p>Каждая тройка показывает подъёмы у V=0, V=1 и V=2 на шести учебных или шестнадцати отборочных стартах. Рамкой отмечены выбранные для теста версии. Прочерк означает, что такой версии нет.</p>
+        <div id="liftChoice"></div>
+        <p id="liftObservation"></p>
+        <p class="small">Нажмите на ход, чтобы открыть код. Модель не видела эти отметки. Считаем подъём штифта или вставки даже при последующей ошибке.</p>
+        <a href="plots/lifts.png">Все шесть поисков ↗</a>
+      </div>
+      <div id="liftTable" aria-live="polite"></div>
+    </div>
+  </div>
 </section>
 <section id="signals">
   <p class="eyebrow">06 &nbsp; / &nbsp; Дополнительная проверка</p>
