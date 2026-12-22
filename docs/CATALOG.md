@@ -294,3 +294,4 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 ## Intent
 
 - [Предварительный план третьего пилота](intent/PROTOCOL.md) · `intent/PROTOCOL.md`
+- [Как проверим движение и воспроизводимость](intent/REPLAY_RU.md) · `intent/REPLAY_RU.md`
