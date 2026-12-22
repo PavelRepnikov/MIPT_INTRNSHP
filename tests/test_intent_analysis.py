@@ -156,6 +156,21 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
         check.signals(tmp_path)
     assert result["forecasts"]["validation"]["met"] == 1
     assert result["support_among_met"]["validation"]["assigned"] == 16
+    pairs = dest / "pairs.csv"
+    original = pairs.read_bytes()
+    altered = original.replace(b"peg-record-03.1", b"peg-record-03.0", 1)
+    assert original != altered
+    pairs.write_bytes(altered)
+    logs.write(
+        dest / "summary.json",
+        {
+            **summary,
+            "files": {**summary["files"], "pairs.csv": hashlib.sha256(altered).hexdigest()},
+        },
+    )
+    with pytest.raises(ValueError, match="paired versions and scores"):
+        check.verify(tmp_path)
+    pairs.write_bytes(original)
     data = (dest / "forecasts.csv").read_bytes()
     forged = data.replace(b",met,", b",short,", 1)
     assert data != forged

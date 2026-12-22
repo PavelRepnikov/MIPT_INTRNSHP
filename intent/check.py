@@ -574,6 +574,18 @@ def verify(home=HERE):
                 all(int(row[k]) == votes[k] for k in ("n", "both", "gains", "losses", "neither")),
                 "gains and losses table",
             )
+            a, b = [policies.get(chosen[k]) for k in ARMS]
+            require(
+                all(
+                    row[arm + "_version"] == (chosen[arm] or "")
+                    and int(row[arm + "_wins"]) == test["test_scores"][arm]["success"]
+                    and int(row[arm + "_faults"]) == test["test_scores"][arm]["fault"]
+                    for arm in ARMS
+                )
+                and row["same_policy"] == str(bool(a) and a == b)
+                and float(row["difference_pp"]) == votes["difference_pp"],
+                "paired versions and scores",
+            )
             effects[i, task] = 100 * (votes["gains"] - votes["losses"]) / 128
     require(not ledgers and not forecast, "all registered")
     usage = verify_calls(lock["design"], files, programs, table(out / "calls.csv"))
@@ -647,7 +659,16 @@ def coverage(jobs):
 
 
 def recount_policy(jobs, rows):
-    groups = {k: Counter() for k in ("all", "primary", "wins", "paired")}
+    fields = (
+        "records",
+        "matched",
+        "same_success",
+        "same_outcome",
+        "commands",
+        "repeat_commands",
+        "rounded_resets",
+    )
+    groups = {k: Counter(dict.fromkeys(fields, 0)) for k in ("all", "primary", "wins", "paired")}
     for job, row in zip(jobs, rows, strict=True):
         require(all(row[k] == str(v) for k, v in job.items()), "ordered replays")
         repeated = row["repeat_outcome"]

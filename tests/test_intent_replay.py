@@ -82,6 +82,8 @@ def test_full_agreement_and_longer_rollout_do_not_have_the_same_status():
     )
     stats = check.recount_policy(jobs, rows)
     assert stats["primary"]["matched"] == 1 and stats["all"]["same_success"] == 2
+    for name in ("wins", "paired"):
+        assert dict(stats[name]) == replay.closed_loop.summary([])
     rows[1]["first_action_difference"] = "26"
     with pytest.raises(ValueError, match="first difference"):
         check.recount_policy(jobs, rows)
