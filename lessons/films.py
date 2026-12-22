@@ -200,14 +200,14 @@ def view(result, case):
     }
 
 
-def create(root, dest, groups):
+def create(root, dest, groups, *, receipt=journal.receipt, tasks=plan.SPEC.tasks):
     check(not dest.exists() and not dest.is_symlink(), "unused movie folder")
     start = time.monotonic()
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         folder = Path(tmp) / "movies"
         folder.mkdir()
         entries = []
-        for task in plan.SPEC.tasks:
+        for task in tasks:
             cases = [c for c in clips(groups) if c["task"] == task]
             if not cases:
                 continue
@@ -240,7 +240,7 @@ def create(root, dest, groups):
         logs.write(
             folder / "index.json",
             {
-                "test": journal.receipt(root),
+                "test": receipt(root),
                 "groups": groups,
                 "movies": entries,
                 "elapsed_s": time.monotonic() - start,
@@ -249,10 +249,10 @@ def create(root, dest, groups):
         folder.rename(dest)
 
 
-def verify(root, dest, groups):
+def verify(root, dest, groups, *, receipt=journal.receipt):
     data = logs.read(dest / "index.json")
     check(
-        data["groups"] == groups and data["test"] == journal.receipt(root),
+        data["groups"] == groups and data["test"] == receipt(root),
         "first-in-order examples",
     )
     items = {x["record"]: x for x in data["movies"]}

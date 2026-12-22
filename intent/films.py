@@ -1,0 +1,199 @@
+"""Choose side-by-side runs deterministically, render from physics and verify all frames."""
+
+import argparse
+from pathlib import Path
+
+from discovery import sensors
+from discovery.design import check
+from lessons import films as camera
+
+from . import check as independent
+from . import evidence, plan, publish
+
+OUT = plan.HERE / "movies"
+
+
+def rows():
+    return [
+        {**r, **{k: int(r[k]) for k in ("repeat", "index", "seed", "steps")}}
+        for r in independent.table(publish.OUT / "trials.csv")
+    ]
+
+
+def motion_pair(panel, case):
+    """Choose one layout closest to the mean shift, preferring informative missing events."""
+    metric = case["metric"]
+    candidates = []
+    for index in range(plan.SPEC.train):
+        key = int(case["repeat"]), case["id"], index
+        a, b = [panel.get((*key, v)) for v in ("0", "1")]
+        if not a or not b:
+            continue
+        check(a["seed"] == b["seed"], "paired reset")
+        if case["verdict"] == "unknown":
+            missing = [m[metric] == "" for m in (a, b)]
+            if not any(missing):
+                continue
+            cost = sum(missing)
+        elif a[metric] != "" and b[metric] != "":
+            cost = abs(int(b[metric]) - int(a[metric]) - float(case["delta"]))
+        else:
+            continue
+        candidates.append((cost, index, a, b))
+    return min(candidates)[2:] if candidates else None
+
+
+def choose(trials, calls, predictions, responses):
+    """Before any viewing, fix the precedence and tie rules for examples."""
+    examples = []
+    available = [
+        x for x in trials if x["record"] and x["outcome"] not in sensors.FAULTS and x["steps"] > 0
+    ]
+    order = {(int(r["repeat"]), r["name"]): int(r["slot"]) for r in calls}
+    train = sorted(
+        [t for t in available if t["stage"] in ("prefix", "fork")],
+        key=lambda t: (order[t["repeat"], t["version"].split(".")[0]], t["version"], t["index"]),
+    )
+    panel = {
+        (x["repeat"], x["version"].split(".")[0], x["index"], x["version"][-1]): x for x in train
+    }
+
+    def add(kind, a, b, *, same=True):
+        check(
+            a["task"] == b["task"]
+            and a["record"] != b["record"]
+            and (a["seed"] == b["seed"]) == same,
+            "distinct comparison on intended scenes",
+        )
+        examples.append(
+            {
+                "kind": kind,
+                "task": a["task"],
+                "same_layout": same,
+                "clips": [camera.info(a), camera.info(b)],
+            }
+        )
+
+    def slot(r):
+        return order[int(r["repeat"]), r["id"]]
+
+    claims = sorted(
+        [x for x in predictions if x["panel"] == "train" and x["arm"] == "audit"], key=slot
+    )
+    for label in ("short", "met", "opposite", "flat", "unknown"):
+        for item in claims:
+            if item["verdict"] != label:
+                continue
+            found = motion_pair(panel, item)
+            if found:
+                add(label, *found)
+                break
+    for task in plan.SPEC.tasks:
+        eligible = [t for t in train if t["task"] == task]
+        for x in eligible:
+            if x["outcome"] != "success":
+                continue
+            y = next(
+                (
+                    t
+                    for t in eligible
+                    if (x["version"], x["repeat"]) == (t["version"], t["repeat"])
+                    and t["outcome"] != "success"
+                ),
+                None,
+            )
+            if y:
+                add("training", x, y, same=False)
+                break
+        test = {
+            (t["repeat"], t["index"], t["arm"]): t
+            for t in available
+            if t["stage"] == "test" and t["task"] == task
+        }
+        both = []
+        for i in evidence.REPEATS:
+            for j in range(plan.SPEC.test):
+                x, y = [test.get((i, j, arm)) for arm in plan.SPEC.arms]
+                if x and y and x["policy"] != y["policy"]:
+                    both.append((x, y))
+        # One example per observed kind of discordance. Otherwise retain a tied comparison.
+        changed = False
+        for direction in (("loss", True, False), ("gain", False, True)):
+            kind, first, second = direction
+            for x, y in both:
+                if (x["outcome"] == "success") == first and (y["outcome"] == "success") == second:
+                    add(kind, x, y)
+                    changed = True
+                    break
+        if not changed and both:
+            a, b = next(((x, y) for x, y in both if x["outcome"] == "success"), both[0])
+            add("tie", a, b)
+    for r in sorted(responses, key=slot):
+        if r["previous_finger_only"] != "True" or r["current_issued_arm"] != "True":
+            continue
+        i = int(r["repeat"])
+        found = None
+        for t in train:
+            if t["repeat"] != i or not t["version"].startswith(r["id"] + "."):
+                continue
+            if int(t["arm_steps"] or 0) <= 0:
+                continue
+            prev = next(
+                (
+                    panel[i, r["previous"], t["index"], v]
+                    for v in "012"
+                    if (i, r["previous"], t["index"], v) in panel
+                ),
+                None,
+            )
+            if prev:
+                found = prev, t
+                break
+        if found:
+            add("motion", *found)
+            break
+    return examples
+
+
+def schedule():
+    independent.verify()
+    return choose(
+        rows(),
+        *(
+            independent.table(publish.OUT / (name + ".csv"))
+            for name in ("calls", "forecasts", "responses")
+        ),
+    )
+
+
+def receipt(root):
+    return evidence.chain(root, "test")
+
+
+def verify(root, dest=OUT):
+    return camera.verify(root, dest, schedule(), receipt=receipt)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=plan.ROOT)
+    parser.add_argument("--output", type=Path, default=OUT)
+    parser.add_argument("--make", action="store_true")
+    args = parser.parse_args()
+    groups = schedule()
+    if args.make:
+        plan.history("test")
+        camera.create(args.root, args.output, groups, receipt=receipt, tasks=plan.SPEC.tasks)
+    dataset = camera.verify(args.root, args.output, groups, receipt=receipt)
+    print(
+        len(groups),
+        "pairs",
+        len(dataset["movies"]),
+        "videos",
+        sum(m["steps"] for m in dataset["movies"]),
+        "commands",
+    )
+
+
+if __name__ == "__main__":
+    main()
