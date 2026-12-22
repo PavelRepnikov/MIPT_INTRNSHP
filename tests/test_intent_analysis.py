@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from intent import analysis, check, markers, measure, progress, publish, view
+from intent import analysis, check, markers, measure, progress, publish, runtime, view
 from lessons import publish as files
 from search import logs
 from tests.test_intent_evidence import experiment
@@ -103,6 +103,11 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
     with pytest.raises(ValueError, match="same held-out data"):
         view.content(dest, {**index, "test": "other"})
     # Secondary checks should work even if several selections share one recording.
+    timing = runtime.choose(root)
+    assert (timing["attempts"], timing["lost"]) == (18, 0)
+    assert len(timing["jobs"]) == len(list(runtime.runtime.jobs(root, timing))) == 3
+    with pytest.raises(ValueError, match="timing sample before validation"):
+        runtime.freeze(root, timing)
     training = markers.prepare(root)
     logs.write(markers.saved(), training)
     with pytest.raises(ValueError, match="precede validation"):

@@ -46,6 +46,7 @@ SECTIONS = {
     "joint": "Joint grasp and alignment",
     "discovery": "Autonomous controller discovery",
     "lessons": "Cross-task hypotheses",
+    "intent": "Checking motion forecasts",
     "cross": "Engineering pilots",
     "references": "Literature",
 }
@@ -56,6 +57,7 @@ TITLES = {
     "test_task_evolve (3).pdf": "MIPT assignment",
     "experiments/results/development.html": "Development runs",
     "experiments/results/discovery/searches.html": "Autonomous discovery runs",
+    "intent/intent.pdf": "Does Checking a Robot Program’s Motion Forecast Help It Solve the Task?",
     "lessons/lessons.pdf": "Can a Robot Coding Agent Transfer a Hypothesis?",
     "guard/REVIEW.txt": "Review the branch restriction archive",
     "recovery/REVIEW.txt": "Review the autonomous repair archive",

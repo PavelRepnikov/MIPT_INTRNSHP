@@ -4,7 +4,7 @@
 
 The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
 
-[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Cross-task hypotheses](#cross-task-hypotheses) · [Engineering pilots](#engineering-pilots) · [Literature](#literature) · [Intent](#intent)
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Cross-task hypotheses](#cross-task-hypotheses) · [Checking motion forecasts](#checking-motion-forecasts) · [Engineering pilots](#engineering-pilots) · [Literature](#literature)
 
 ## Project guide
 
@@ -281,6 +281,13 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Can a Robot Coding Agent Transfer a Hypothesis?](lessons/lessons.pdf) · `lessons/lessons.pdf`
 - [Paper source](lessons/lessons.tex) · `lessons/lessons.tex`
 
+## Checking motion forecasts
+
+- [Предварительный план третьего пилота](intent/PROTOCOL.md) · `intent/PROTOCOL.md`
+- [Как проверим движение и воспроизводимость](intent/REPLAY_RU.md) · `intent/REPLAY_RU.md`
+- [Проверка остановок изолированного процесса](intent/RUNTIME_RU.md) · `intent/RUNTIME_RU.md`
+- [Можно ли узнать о подъёме предмета по движению руки?](intent/SIGNALS_RU.md) · `intent/SIGNALS_RU.md`
+
 ## Engineering pilots
 
 - [Can one controller reach all three tasks?](cross/PILOT.md) · `cross/PILOT.md`
@@ -290,9 +297,3 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Assignment bibliography](references/README.md) · `references/README.md`
 - [Как передать другой задаче опыт, который можно проверить](references/DISCOVERY_RU.md) · `references/DISCOVERY_RU.md`
 - [Which part of a robot program should evolution repair?](references/REVIEW.md) · `references/REVIEW.md`
-
-## Intent
-
-- [Предварительный план третьего пилота](intent/PROTOCOL.md) · `intent/PROTOCOL.md`
-- [Как проверим движение и воспроизводимость](intent/REPLAY_RU.md) · `intent/REPLAY_RU.md`
-- [Можно ли узнать о подъёме предмета по движению руки?](intent/SIGNALS_RU.md) · `intent/SIGNALS_RU.md`
