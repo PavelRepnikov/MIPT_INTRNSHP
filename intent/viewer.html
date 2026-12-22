@@ -176,7 +176,7 @@
   <h2>Повторяются ли результаты?</h2>
   <div id="repeatStats"></div>
   <div class="card" id="budget"></div>
-  <p>Все ответы, программы и команды доступны в таблицах и архивах. Для быстрой сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions</code>.</p>
+  <p>Все ответы, программы и команды доступны в таблицах и архивах. Для быстрой сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions</code>. Для проверки времени CPU и повторного отбора выполните <code>python3 -I -S intent/sensitivity.py</code>.</p>
 </section>
 <section id="files">
   <p class="eyebrow">08 &nbsp; / &nbsp; Материалы</p>
@@ -204,7 +204,10 @@
   <details><summary>Условия успеха на каждом шаге теста</summary><div class="links"><div><a href="CONDITIONS_RU.md">Определения и ограничения</a><a href="conditions/summary.json">Счётчики</a></div><div><a href="conditions/episodes.csv">По эпизодам</a><a href="conditions/margins.jsonl.xz">Все измерения · XZ</a></div></div></details>
   <details><summary>Проверка подъёма на прежних записях</summary><div class="links"><div><a href="SIGNALS_RU.md">План</a><a href="receipts/signals.json">Решения до отбора</a></div><div><a href="diagnostics/signals.csv">Измерения по записям</a><a href="diagnostics/accuracy.csv">Точность признаков</a></div><div><a href="diagnostics/choices.csv">Последствия выбора</a><a href="diagnostics/effects.csv">Прогнозы и события</a></div><div><a href="diagnostics/summary.json">Итоговые счётчики</a></div></div></details>
   <details><summary>Ретроспективная проверка на первых двух пилотах</summary><div class="links"><div><a href="ARCHIVES_RU.md">План</a><a href="archives/training.json">Учебные лидеры</a></div><div><a href="archives/results/accuracy.csv">Точность признаков</a><a href="archives/results/choices.csv">Сравнение решений</a></div><div><a href="archives/results/readings.csv">Измерения по записям</a><a href="archives/results/summary.json">Итоги</a></div></div></details>
-  <details><summary>Почему прерывались некоторые программы</summary><div class="links"><div><a href="RUNTIME_RU.md">План диагностики</a><a href="receipts/runtime.json">Список учебных эпизодов</a><a href="runtime.json">Измерения времени CPU</a></div></div></details>
+  <details><summary>Почему прерывались некоторые программы</summary><div class="links"><div><a href="RUNTIME_RU.md">План диагностики</a><a href="receipts/runtime.json">Список учебных эпизодов</a><a href="runtime.json">Измерения времени CPU</a></div>
+    <div><a href="AFFINITY_RU.md">Повтор на двух ядрах</a><a href="affinity/summary.json">Итоги четырёх проходов</a><a href="affinity/cases.csv">Попарные наблюдения</a><a href="affinity/choices.csv">Как меняется выбор</a></div>
+    <div><a href="affinity/allocation.json">Порядок и характеристики CPU</a><a href="affinity/a1.json">CPU 14 · первый проход</a><a href="affinity/b1.json">CPU 16 · первый проход</a><a href="affinity/b2.json">CPU 16 · второй проход</a><a href="affinity/a2.json">CPU 14 · второй проход</a></div>
+  </div></details>
   <details><summary>Видео MP4 и стоп-кадры</summary><ul class="media">__MEDIA__</ul><a href="movies/index.json">Все команды и положения руки по кадрам</a></details>
 </section>
 </main>

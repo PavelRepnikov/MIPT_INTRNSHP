@@ -40,7 +40,9 @@
   <template data-page="README.md" data-title="Documentation home" data-section="Project guide">
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
-<p><strong><a href="#START_HERE.md">С чего начать</a></strong> · <a href="#lessons/README.md">Помогают ли гипотезы</a> · <a href="lessons/index.html">Интерактивная проверка</a> · <a href="#lessons/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#references/DISCOVERY_RU.md">Что взять из новых статей</a></p>
+<p><strong><a href="#START_HERE.md">С чего начать</a></strong> · <a href="#intent/README.md">Что придумала DeepSeek</a> · <a href="intent/index.html">Код и видео</a> · <a href="#intent/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#intent/REPRODUCTION.md">Повторить измерения</a></p>
+<p>The <a href="intent/intent.pdf">third pilot</a> compared checking a motion forecast against an equally long recap. DeepSeek wrote the controller and predicted the change. Six forecasts held again on selection layouts. Only one variant increased target lifts compared with its control. Both arms finished <strong>0/768</strong> test assignments. <a href="intent/index.html?clip=7&amp;frame=20#watch">Compare two runs of the same program</a>, <a href="intent/index.html?clip=15&amp;frame=45#watch">inspect a missed correction</a> or <a href="intent/index.html#conditions">check the distances to the goal</a>.</p>
+<p><a href="#lessons/README.md">Помогают ли гипотезы</a> · <a href="lessons/index.html">Интерактивная проверка</a> · <a href="#lessons/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#references/DISCOVERY_RU.md">Что взять из новых статей</a></p>
 <p>The <a href="lessons/lessons.pdf">second pilot</a> repeated the search three times on peg insertion and three-piece assembly. Both arms received the same Kits observations. The reviewed hypotheses yielded 0 of 768 held-out assignments. A factual summary of identical token length yielded 2 of 768. Both wins came from a single assembly program. <a href="lessons/index.html?clip=4&amp;frame=359#watch">Watch the first test success</a>, <a href="lessons/index.html?clip=1&amp;frame=10#watch">inspect a proposed change that affected the wrong action</a> or <a href="#lessons/REPRODUCTION.md">verify the results</a>.</p>
 <p><strong><a href="discovery/index.html">Open the first discovery pilot</a></strong> · <a href="#START_HERE.md">Три примера</a> · <a href="#discovery/START_RU.md">Объяснение на русском</a> · <a href="discovery/discovery.pdf">Research paper</a> · <a href="#discovery/REPRODUCTION.md">Verify the pilot</a></p>
 <p>DeepSeek chose the whole algorithm, designed variants and rewrote its own code after simulation. With access to other tasks' experiments, its programs solved <strong>20 of 512 new starts</strong>. With only local experience they solved <strong>4</strong>. Most of the difference came from assembly. One search fork per task leaves open whether the model actually transferred an idea.</p>
@@ -452,12 +454,19 @@ python3 scripts/sync_docs.py --check
 </ul>
 <h2 id="checking-motion-forecasts">Checking motion forecasts</h2>
 <ul>
+<li><a href="#intent/README.md">Стал ли робот чаще решать задачу после проверки прогноза DeepSeek?</a> · <code>intent/README.md</code></li>
+<li><a href="#intent/AFFINITY_RU.md">Влияет ли выбор ядра на остановку программы?</a> · <code>intent/AFFINITY_RU.md</code></li>
 <li><a href="#intent/ARCHIVES_RU.md">Перенос правила выбора на четыре задачи из двух архивов</a> · <code>intent/ARCHIVES_RU.md</code></li>
 <li><a href="#intent/CONDITIONS_RU.md">Какие условия успеха оставались невыполненными?</a> · <code>intent/CONDITIONS_RU.md</code></li>
+<li><a href="#intent/OBSERVATIONS_RU.md">Когда робот опровергает комментарий DeepSeek</a> · <code>intent/OBSERVATIONS_RU.md</code></li>
 <li><a href="#intent/PROTOCOL.md">Предварительный план третьего пилота</a> · <code>intent/PROTOCOL.md</code></li>
 <li><a href="#intent/REPLAY_RU.md">Как проверим движение и воспроизводимость</a> · <code>intent/REPLAY_RU.md</code></li>
+<li><a href="#intent/REPRODUCTION.md">Как перепроверить опыт с прогнозом движения</a> · <code>intent/REPRODUCTION.md</code></li>
 <li><a href="#intent/RUNTIME_RU.md">Проверка остановок изолированного процесса</a> · <code>intent/RUNTIME_RU.md</code></li>
 <li><a href="#intent/SIGNALS_RU.md">Можно ли узнать о подъёме предмета по движению руки?</a> · <code>intent/SIGNALS_RU.md</code></li>
+<li><a href="intent/index.html">Прогноз и движение · DeepSeek в симуляторе</a> · <code>intent/index.html</code></li>
+<li><a href="intent/intent.pdf">Does Checking a Robot Program’s Motion Forecast Help It Solve the Task?</a> · <code>intent/intent.pdf</code></li>
+<li><a href="intent/intent.tex">Paper source</a> · <code>intent/intent.tex</code></li>
 </ul>
 <h2 id="engineering-pilots">Engineering pilots</h2>
 <ul>
@@ -474,7 +483,7 @@ python3 scripts/sync_docs.py --check
 <h1 id="from-a-deepseek-reply-to-a-robot-action">From a DeepSeek reply to a robot action</h1>
 <p><a href="#README.md">All documentation</a> · <a href="stackcube.html">Step through both StackCube clips together</a> · <a href="rewind/index.html?case=2/319086487&amp;move=22#examples">Watch a stalled peg recover</a></p>
 <p><strong>The Python program drives the arm during an attempt.</strong> Between attempts DeepSeek can write Python or suggest settings for a compiler. The search evolves the program. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.</p>
-<p>For the current autonomous loop, <a href="#CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm">jump to the full-program example</a>. The first sections explain the older structured search.</p>
+<p>For the autonomous loop, <a href="#CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm">start with a full program</a> or <a href="#CODE_TOUR.md#11-check-the-motion-the-model-predicted">see how a forecast changes the next request</a>. The first sections explain the older structured search.</p>
 <p>Start with two short clips of the same StackCube layout. Watch the fingers at the end of <a href="benchmarks/search/stack-4-scene-3.mp4">the parent program</a> and <a href="benchmarks/search/stack-5-scene-3.mp4">its edited child</a>. Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.</p>
 <h2 id="1-follow-one-command">1. Follow one command</h2>
 <p>Open <a href="../search/program.py"><code>search/program.py</code></a> at <code>DRIVER</code>. This is the part we wrote. DeepSeek supplies four functions that run in order.</p>
@@ -720,7 +729,7 @@ PY
 <p>Now inspect <a href="joint/grip/index.html?mode=double&amp;layout=493#caseDetail">layout 493</a>. Its reach of 791 mm just passes the threshold. Both programs grasped the peg and reached the opening, but only the original finished. The rule changed a pickup that already worked.</p>
 <p>The <a href="joint/grip/index.html?calibration=19#calibration">calibration table</a> explains why the search kept both pickups. Using slot 19 everywhere lost 12 insertions on balance. Switching on the two camera measurements gained 14. These numbers come from the layouts used to learn the thresholds. The <a href="#joint/grip/README.md#what-did-we-compare">fresh test</a> measures whether that choice generalized.</p>
 <h2 id="9-let-the-model-choose-the-whole-algorithm">9. Let the model choose the whole algorithm</h2>
-<p>The latest <a href="#discovery/README.md">discovery experiment</a> removes the fixed phase driver. There is no required grasp, transport or release function. The model even chooses what to measure. To follow one complete update, open the <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=1&amp;i=3#loop">ninth assembly request</a>. Expand the prompt in the code section to see exactly what DeepSeek received.</p>
+<p>The first <a href="#discovery/README.md">discovery experiment</a> removes the fixed phase driver. There is no required grasp, transport or release function. The model even chooses what to measure. To follow one complete update, open the <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=1&amp;i=3#loop">ninth assembly request</a>. Expand the prompt in the code section to see exactly what DeepSeek received.</p>
 <ol>
 <li><strong>Start from evidence.</strong> The <a href="../discovery/prompts.py">prompt builder</a> includes the task contract, local record, latest program and current training leader. In this example the leader was <code>assembly-transfer-08.0</code>. With access to other tasks DeepSeek also received a peg example. Its <code>TRANSFER</code> comment credits the local assembly program.</li>
 <li><strong>Inspect the generated algorithm.</strong> In <a href="discovery/index.html?task=assembly&amp;arm=transfer&amp;turn=9&amp;v=0&amp;i=3#source">the source panel</a>, switch between the new text, previous leader and peer example. The model proposed gripping the fin or the foot. The <a href="../discovery/program.py">binding code</a> sets <code>V</code>, gives each episode an empty <code>mem</code> dictionary and attaches a recorder. It leaves motion decisions inside the generated functions.</li>
@@ -738,6 +747,29 @@ PY
 <li><strong>Read the outcomes.</strong> <a href="lessons/results/transfer.csv">Training and selection comparisons</a> measure each switch inside the generated program. <a href="lessons/results/pairs.csv">The six test pairs</a> compare whole searches. The <a href="../lessons/check.py">standalone checker</a> reads source text, verifies the first paired requests differ only in their memory block and reconstructs the twelve choices and paired scores. Run <code>python3 -I -S lessons/check.py</code> from the repository root.</li>
 </ol>
 <p>The <a href="../lessons/feedback.py">prospective feedback</a> was computed from the archived actions after search ended. It exposes motionless arm commands and exact equality through the first closing signal. The model never saw this message in the pilot.</p>
+<h2 id="11-check-the-motion-the-model-predicted">11. Check the motion the model predicted</h2>
+<p>The <a href="#intent/README.md">third pilot</a> gives DeepSeek a way to ask a quantitative question about its own program. Follow a change to the approach in the first peg search.</p>
+<ol>
+<li>
+<p><strong>Find a counterexample.</strong> The <a href="intent/index.html?clip=7&amp;frame=20#watch">third program on two layouts</a> never closed the hand on the left. On the right the same Python code had already raised the peg by step 20. The <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4#program">fourth reply</a> claims the earlier program never closed the gripper.</p>
+</li>
+<li>
+<p><strong>Read the forecast.</strong> The comment <code># EXPECT: close_step down 20.000</code> commits to a mean change of at least 20 steps earlier. <a href="../intent/measure.py"><code>intention</code></a> reads the comment before the Python body. The browser lets you compare the generated code with the previous version. The forecast itself compares two variants <strong>inside</strong> this new program.</p>
+</li>
+<li>
+<p><strong>Check the numbers.</strong> <a href="intent/index.html?clip=0&amp;frame=8#watch">The two variants</a> issue the first negative finger command on steps 14 and 8. <a href="../intent/measure.py"><code>sample</code></a> uses the command index starting at zero. <a href="../intent/measure.py"><code>verdict</code></a> subtracts V=0 from V=1 on every layout with both measurements. Six differences of −6 give <code>short</code>. An execution error would remove that pair from this calculation while still counting as failure for selection.</p>
+</li>
+<li>
+<p><strong>Inspect the next request.</strong> <a href="../intent/messages.py"><code>blocks</code></a> builds two texts of equal token count from the same history. Only one goes to DeepSeek. The <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4#feedback">sent message</a> shows the six pairs. The <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=5#forecast">fifth program</a> changes the target to six steps later. It reaches the new threshold on all six starts. The experimental variant lifts no peg.</p>
+</li>
+<li>
+<p><strong>Follow the score.</strong> <a href="../intent/study.py"><code>study</code></a> keeps selection separate from feedback. See the <a href="intent/receipts/choices.json">twelve decisions</a> and <a href="intent/index.html#results">test results</a>. <a href="../intent/progress.py"><code>forecast_effects</code></a> compares hand movements with the evaluator's private object events after testing. Those events cannot change any score or request.</p>
+</li>
+<li>
+<p><strong>Check the selection again.</strong> <a href="intent/index.html#repeat">The complete rerun</a> reproduced the common action sequence on every layout. Differences in when a process stopped would have changed <a href="intent/affinity/choices.csv">one of twelve choices</a>. The <a href="#intent/AFFINITY_RU.md">CPU comparison</a> used the same 77 recorded training episodes twice per processor. It left the selected programs unchanged.</p>
+</li>
+</ol>
+<p>Read the <a href="#intent/OBSERVATIONS_RU.md">case notes</a> or <a href="#intent/REPRODUCTION.md">repeat the comparison</a>. The <a href="#intent/ARCHIVES_RU.md">checks on four tasks</a> use earlier programs to ask whether a lift of the hand indicates a lift of the intended object.</p>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
 <li><strong>Read results</strong> in the <a href="#RESULTS.md">study index</a>. Each row links to the question, evidence and interpretation.</li>
@@ -751,8 +783,10 @@ python3 -I -S rewind/check.py --tables --supplements
 python3 -I -S joint/check.py --route --aperture --pace --grip
 python3 -I -S discovery/check.py --replays
 python3 -I -S lessons/check.py --replays
+python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions
+python3 -I -S intent/sensitivity.py
 </code></pre>
-<p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last two commands check the autonomous pilots, including the program replay counts. None of these commands repeat the physics. The local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
+<p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last four commands check the autonomous pilots, including the replay counts and the CPU comparison. None of these commands repeat the physics. The local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
 <h3 id="how-can-we-tell-whether-another-task-contributed">How can we tell whether another task contributed?</h3>
 <p>Follow <a href="discovery/index.html?task=kits&amp;turn=5&amp;v=1&amp;i=2#feedback">one successful kit trial</a> to the six later requests that received it. The <a href="../discovery/feedback.py">prompt audit</a> reconstructs which results arrived. The <a href="../discovery/structure.py">structural comparison</a> checks for matching code in the response. A piece of code already present in the recipient's history cannot count as new borrowing.</p>
 <p>The pilot never offered an import mechanism. For a new <a href="#discovery/LIBRARY.md">library experiment</a>, follow the data through four files.</p>
@@ -786,12 +820,20 @@ python3 -I -S lessons/check.py --replays
 </template>
 <template data-page="PLAN.md" data-title="Assignment plan and progress" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
-<h2 id="current-priority--can-the-agent-tell-whether-its-experiment-ran">Current priority · Can the agent tell whether its experiment ran?</h2>
+<h2 id="current-priority--can-autonomous-search-keep-a-useful-skill-when-every-program-fails">Current priority · Can autonomous search keep a useful skill when every program fails?</h2>
+<p>The <a href="#intent/README.md">third pilot</a> is complete. We <a href="#intent/PROTOCOL.md">registered</a> a 60-request comparison of checking a model's motion forecast against a recap of matched length. Each of six paired searches began from two proposals. DeepSeek chose the code, changes and prediction. Both branches received the same earlier Kits observations. We observed <strong>0/768 completions per branch</strong> on peg insertion and three-piece assembly. <a href="intent/intent.pdf">Read the paper</a>, <a href="intent/index.html">inspect the code and films</a> or <a href="#intent/REPRODUCTION.md">reproduce the measurements</a>.</p>
+<ul>
+<li>Six forecasts held on both training and selection layouts. One intervention increased target lifts. <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=5&amp;panel=validation#forecast">An exact timing change</a> lost all four lifts. On assembly, <a href="intent/index.html?clip=15&amp;frame=45#watch">the retry</a> wrote a correction that the next movement never read.</li>
+<li>In an <a href="#intent/SIGNALS_RU.md">additional comparison frozen before selection</a>, the last choice among tied training variants used a rise in hand height with a stable finger opening. The selected policies lifted the target 128 times in 192 assignments, versus 74 for recency. Neither selection rule gained a completion. <a href="intent/index.html#archives">The archived evidence</a> shows that the signal can mistake one part for another.</li>
+<li>In the <a href="intent/index.html#repeat">full re-execution</a>, every shared action prefix matched, yet one of twelve decisions would change because errors break ties. Pin comparable CPU cores, track worker time and keep the same resource limits and concurrency in both branches of a future comparison.</li>
+<li><strong>Proposed next experiment.</strong> During search, vary only which parent survives a tie in full successes and faults. Keep the candidate pool rules, observations, examples, context size, calls and evaluation budget matched. Let DeepSeek design the subsequent experiment. Measure held-out completion as the primary endpoint and track lost object skills as a secondary outcome. Resolve the risk of selecting the wrong object on assembly before treating this signal as a general measure. No calls have been made for this proposal.</li>
+</ul>
+<h2 id="second-pilot--how-should-the-agent-receive-experience-from-another-task">Second pilot · How should the agent receive experience from another task?</h2>
 <p>The <a href="#lessons/README.md">second autonomous pilot</a> is complete. A <a href="#lessons/PROTOCOL.md">registered test</a> compared a reviewed hypothesis against an equal-length summary of the same Kits trials. We spent 60 requests on source analysis and three paired searches per target. The hypothesis arm obtained <strong>0/768</strong> completions and the factual arm <strong>2/768</strong>. One assembly program produced both wins. <a href="lessons/index.html#results">See the six pairs</a>, <a href="lessons/lessons.pdf">read the paper</a> or <a href="#lessons/REPRODUCTION.md">rebuild the study</a>.</p>
 <ul>
 <li>The model produced three explicit source comparisons in 36 continuation requests. Two changed commands. None gained or lost a complete solution on training or selection layouts. For a <a href="lessons/index.html?clip=1&amp;frame=10#watch">claimed 8 mm change in grasp depth</a>, all three versions matched through the initial closing signal on all 18 starts that reached it. On four selection starts none closed. <a href="lessons/index.html?task=assembly&amp;repeat=3&amp;arm=report&amp;turn=5#program">A different program</a> claimed a change in sensing alone while retaining a deeper close on all 22 starts.</li>
 <li>The <a href="lessons/index.html#ties">exploratory alternative-parent check</a> found no extra selection wins in 14 tied pools. Choosing the most different hand trajectory also reduced lifts. This gives little reason to select parents by that distance alone.</li>
-<li><strong>Next question.</strong> Do short reports about actual commands and parser errors improve autonomous revision? <a href="lessons/feedback.json">Prototype messages</a> use the agent's own syntax and actions. In a <a href="lessons/preview.csv">local budget check</a> they fit all 42 prompts with history. They have never been sent. Compare matched feedback on fresh, independently generated programs. Keep motions, subgoals and edits under model control. Evaluate whole-task completion on untouched scenes. No calls have been made for this follow-up.</li>
+<li><a href="lessons/feedback.json">Prototype messages</a> and a <a href="lessons/preview.csv">local budget check</a> motivated the next study. The third pilot above added a numeric prediction and checked the combined feedback package.</li>
 </ul>
 <h2 id="first-pilot--can-deepseek-discover-the-controller-itself">First pilot · Can DeepSeek discover the controller itself?</h2>
 <p>The <a href="#discovery/README.md">first autonomous discovery pilot</a> is complete. It started with a task description, a calibrated robot interface and an empty program history. DeepSeek chose the algorithm, measurements, hypotheses, variants and whether to reuse ideas. We provided isolation, budgets, matched experiments, selection and independent checks.</p>
@@ -1111,8 +1153,13 @@ python3 -I -S lessons/check.py --replays
 <template data-page="PROJECT.md" data-title="Project overview, setup and evaluator" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
 <p><strong><a href="#README.md">All documentation</a></strong> · <a href="index.html">Search and read offline</a> · <a href="stackcube.html">Compare two StackCube programs</a></p>
-<p><strong><a href="lessons/index.html">Can a robot coding agent transfer a hypothesis?</a></strong> · <a href="#lessons/README.md">По-русски</a> · <a href="#START_HERE.md">Watch the two pilots</a> · <a href="lessons/lessons.pdf">Research paper</a> · <a href="#lessons/REPRODUCTION.md">Reproduce</a> · <a href="#PROJECT.md#install">Installation</a></p>
+<p><strong><a href="intent/index.html">Can DeepSeek tell whether its edit worked?</a></strong> · <a href="#intent/README.md">По-русски</a> · <a href="#START_HERE.md">Watch the three pilots</a> · <a href="intent/intent.pdf">Paper</a> · <a href="#intent/REPRODUCTION.md">Reproduce</a> · <a href="#PROJECT.md#install">Installation</a></p>
 <p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.</p>
+<p><strong>Third pilot · <a href="#intent/README.md">Can checking a motion forecast help the robot finish the task?</a></strong></p>
+<p>DeepSeek wrote complete controllers and predicted how two versions of its own code would differ. In six paired searches, one branch received a check of its prediction and diagnostics about the last program. The other received a recap of equal token length. Across 60 requests, six predictions met their thresholds in training and again on selection layouts. Only one of the six changes increased target lifts. On the <a href="intent/index.html#results">256 held-out layouts</a>, <strong>both branches scored 0/768</strong> across three repeats. The experiment leaves differences between the methods unresolved.</p>
+<p><a href="intent/index.html?clip=7&amp;frame=20#watch">Watch one program on two layouts</a> · <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4#forecast">Trace the next reply</a> · <a href="intent/index.html?clip=15&amp;frame=45#watch">Inspect a failed retry</a> · <a href="intent/index.html#liftHistory">Follow all 143 variants</a> · <a href="intent/index.html#archives">Compare signals across tasks</a></p>
+<p>An <a href="#intent/SIGNALS_RU.md">additional check</a> used the robot's motion and finger opening to break ties among its own programs. It changed four of twelve training choices. The chosen variants lifted the target on 128 of 192 selection assignments versus 74 under the original rule. Both rules produced zero full solutions. Two branches picked a common starting program, accounting for 16 repeated assignments under the new rule. The search received none of these measurements as a new reward.</p>
+<p>Run <code>python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions</code> at the repository root for an offline recount. Use <code>python3 -I -S intent/sensitivity.py</code> to verify the additional selection and CPU comparisons. Read the <a href="#CODE_TOUR.md#11-check-the-motion-the-model-predicted">code tour</a> or the <a href="#intent/OBSERVATIONS_RU.md">case notes in Russian</a>.</p>
 <p><strong>Second pilot · <a href="#lessons/README.md">Can a reviewed hypothesis improve cross-task transfer?</a></strong></p>
 <p>We ran a new 60-request study. DeepSeek compared its earlier Procedural Kits programs, then wrote fresh controllers for peg insertion and three-piece assembly. Both search arms saw the same source observations. We matched a factual summary to the exact token count of a reviewed hypothesis. Three repeats used the same 128 held-out layouts per task.</p>
 <p>The hypothesis arm solved <strong>0/768</strong> assignments and the factual arm <strong>2/768</strong>. The mean paired difference was <strong>−0.26 percentage points</strong>. Both wins came from one assembly program. This small pilot provides little evidence about which format will work better in future searches.</p>
@@ -1858,7 +1905,7 @@ uv run --locked ruff format --check .
 <h1 id="project-results">Project results</h1>
 <p><a href="#CODE_TOUR.md">Code tour</a> · <a href="report/final.pdf">Main paper</a> · <a href="#RESULTS.md#steps-711">Steps 7–11</a> · <a href="#RESULTS.md#development-results-through-step-6">Steps 1–6</a> · <a href="#report/REPRODUCTION.md">Main study verification</a></p>
 <h2 id="which-results-answer-my-question">Which results answer my question?</h2>
-<p>The original study compared <strong>whole searches</strong> across tasks. Several follow-ups isolated decisions on peg insertion. Two subsequent pilots study autonomous controller discovery and transfer between tasks. Compare methods within a row. The studies use different programs, budgets and layouts.</p>
+<p>The original study compared <strong>whole searches</strong> across tasks. Several follow-ups isolated decisions on peg insertion. Three subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.</p>
 <p>The <a href="#PROTOCOL.md">original protocol</a>, <a href="#PREFLIGHT.md">preflight review</a> and <a href="#report/IMPROVEMENTS.md">recommendations after Step 11</a> describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.</p>
 <table>
 <thead>
@@ -1869,6 +1916,31 @@ uv run --locked ruff format --check .
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Did a numeric forecast check improve task completion?</td>
+<td><a href="#intent/README.md">Third pilot</a> · <a href="intent/results/pairs.csv">Six pairs</a> · <a href="intent/intent.pdf">Paper</a></td>
+<td><strong>0/768</strong> in each arm. The same 256 layouts were used in three repeats. All 74 test faults came from one assembly program.</td>
+</tr>
+<tr>
+<td>Did the code do what DeepSeek predicted?</td>
+<td><a href="intent/index.html#forecast">Traces</a> · <a href="intent/diagnostics/effects.csv">Object events</a></td>
+<td>Six of 35 measurable forecasts held in training and again on selection layouts. Only one of these changes increased target lifts.</td>
+</tr>
+<tr>
+<td>Did keeping a successful lift help?</td>
+<td><a href="intent/index.html#liftHistory">Lift history</a> · <a href="intent/index.html#signals">Tie rules</a> · <a href="intent/index.html#archives">Earlier programs</a></td>
+<td>Breaking training ties with hand height and finger opening yielded 128 versus 74 target lifts in 192 selection assignments. Two branches reused the same 16 recordings in the 128 count. No full wins.</td>
+</tr>
+<tr>
+<td>Which conditions remained unmet?</td>
+<td><a href="intent/index.html#conditions">Test only</a> · <a href="intent/conditions/episodes.csv">Per episode</a></td>
+<td>None of 768 peg trials reached the required depth. In 51 assembly trials the first cap lift occurred while the first insert placement still held. None met all conditions together.</td>
+</tr>
+<tr>
+<td>Did repeated execution change the result?</td>
+<td><a href="intent/replay/policy.csv">Replay</a> · <a href="intent/affinity/choices.csv">Selection</a> · <a href="#intent/AFFINITY_RU.md">CPU timing</a></td>
+<td>The success indicator agreed in all 4,682 runs. Different stopping times on assembly would have changed one of twelve decisions among the same programs.</td>
+</tr>
 <tr>
 <td>Did a reviewed hypothesis improve cross-task transfer?</td>
 <td><a href="#lessons/README.md">Second pilot</a> · <a href="lessons/index.html">Journal</a> · <a href="lessons/lessons.pdf">Paper</a></td>
@@ -2319,8 +2391,11 @@ PY
 <template data-page="START_HERE.md" data-title="" data-section="Project guide">
 <h1 id="как-посмотреть-чему-научилась-deepseek">Как посмотреть, чему научилась DeepSeek</h1>
 <p>Распакуйте ZIP целиком и откройте нужную страницу в браузере. Для просмотра ни ключ, ни симулятор не нужны. В <a href="test_task_evolve%20%283%29.pdf">исходном задании</a> сформулирован главный вопрос о самостоятельном открытии программ управления.</p>
+<h2 id="третий-пилот--понимает-ли-модель-что-изменила-программа">Третий пилот · понимает ли модель, что изменила программа</h2>
+<p>Если у вас репозиторий или архив трёх пилотов, откройте <code>intent/index.html</code>. Выберите «Сравнить две сцены». Один и тот же код на первой сцене ни разу не закрывает захват, а на второй к шагу 20 уже поднял штифт. Под видео нажмите «Что написала модель дальше». Сопоставьте вывод DeepSeek с обеими записями.</p>
+<p>В двух ветках на закрытом тесте получилось по <strong>0 решений из 768</strong>. Шесть прогнозов модели подтвердились и на обучении, и при отборе. Только в одном из этих сравнений робот стал чаще поднимать нужную деталь. В разделе видео выберите «Повторный захват», чтобы посмотреть, куда пропала поправка высоты. Подробный разбор есть в <code>intent/OBSERVATIONS_RU.md</code>. Для сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions</code>.</p>
 <h2 id="второй-пилот--как-опыт-из-одной-задачи-меняет-другую">Второй пилот · как опыт из одной задачи меняет другую</h2>
-<p>Если у вас репозиторий или архив обоих пилотов, начните с <strong><a href="lessons/index.html">lessons/index.html</a></strong>. В отдельном архиве первого пилота доступен следующий раздел.</p>
+<p>Второй пилот можно открыть на странице <strong><a href="lessons/index.html">lessons/index.html</a></strong>. В отдельном архиве первого пилота доступен следующий раздел.</p>
 <ol>
 <li><strong>Посмотрите победу.</strong> В <a href="lessons/index.html?clip=4&amp;frame=285#watch">записи сборки</a> кадр 285 показывает подъём второй детали. Нажмите «Пуск». На шаге 359 программа ветки со сводкой завершит задачу. Во второй записи робот действует по программе из ветки с гипотезой на том же старте.</li>
 <li><strong>Проверьте слова модели.</strong> На <a href="lessons/index.html?clip=1&amp;frame=10#watch">кадре 10</a> обе версии дают команду закрыть пальцы на одной высоте. Модель обещала разницу 8 мм. Нажмите «Первое отличие команд», затем откройте <a href="lessons/index.html?task=peg&amp;repeat=2&amp;arm=lesson&amp;turn=4#program">строку 194 в программе</a>. Изменение касается более позднего поворота.</li>
@@ -22802,6 +22877,201 @@ python3 scripts/sync_docs.py --check
 <p>На 16 <strong>отборочных</strong> сценах посчитать, сколько раз выбранная альтернатива решила задачу при неудаче лидера и наоборот. Отдельно повторить подсчёт для события «поднял предмет хотя бы один раз». Для штифта это <code>lifted</code>, для сборки — <code>piece_1_lifted</code>. Эти внутренние события оценщика недоступны модели, скрипту выбора и основному правилу ранжирования. Показать частоту ошибок. Сравнить с ожидаемыми значениями равномерного выбора. Единица описания — один различный набор альтернатив.</p>
 <p>Сравнения перекрываются по версиям и сценам. Отдельная победа альтернативы показывает возможность, которой не было у лидера на той же сцене. Решение о том, какой контроллер сработает на неизвестном старте, остаётся открытым. Движение руки не измеряет ориентацию кисти и не говорит, следует ли за ней предмет. Проверка не оценивает, какие программы написала бы модель с другим родителем. Для этого понадобятся новые независимые поиски.</p>
 </template>
+<template data-page="intent/README.md" data-title="" data-section="Checking motion forecasts">
+<h1 id="стал-ли-робот-чаще-решать-задачу-после-проверки-прогноза-deepseek">Стал ли робот чаще решать задачу после проверки прогноза DeepSeek?</h1>
+<p><strong><a href="intent/index.html">Открыть опыт и видео</a></strong> · <a href="intent/intent.pdf">Статья на английском</a> · <a href="#intent/OBSERVATIONS_RU.md">Что придумала модель</a> · <a href="#intent/REPRODUCTION.md">Перепроверить результаты</a> · <a href="#intent/PROTOCOL.md">План до запуска</a></p>
+<p><strong>В этом пилоте выигрыша не было.</strong> Каждая ветка завершила успешно <strong>0 из 768</strong> тестовых назначений на штифте и сборке. DeepSeek смогла предсказать изменения отдельных команд. Все шесть удачных численных прогнозов подтвердились на новых отборочных сценах. Лишь в одном из этих шести сравнений робот стал чаще поднимать нужную деталь. В другом он безошибочно сдвинул закрытие захвата на шесть шагов и потерял все четыре подъёма штифта.</p>
+<h2 id="три-минуты-на-один-эксперимент">Три минуты на один эксперимент</h2>
+<ol>
+<li><strong><a href="intent/index.html?clip=7&amp;frame=20#watch">Сравните одну программу на разных сценах</a>.</strong> Справа робот уже поднял штифт. Слева он за весь эпизод ни разу не подаст команду закрытия. Под видео можно перейти к выводу DeepSeek о том, что закрытия не было вообще.</li>
+<li><strong><a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4&amp;line=40#program">Прочитайте новую гипотезу</a>.</strong> Модель решила ограничить число шагов на подход. Она ожидала, что вторая версия начнёт закрывать пальцы хотя бы на 20 шагов раньше первой. <a href="intent/index.html?clip=0&amp;frame=8#watch">Сравните их на одной сцене</a>. Разница составила шесть шагов на каждом из шести стартов.</li>
+<li><strong><a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4#feedback">Откройте обратную связь и следующий ответ</a>.</strong> Теперь DeepSeek предложила боковой захват и решила закрывать пальцы на шесть шагов позже. <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=5#forecast">Новый прогноз сбылся</a> на всех шести стартах. Экспериментальная версия ни разу не подняла штифт.</li>
+</ol>
+<p>На странице есть все 60 ответов, исходные запросы, результаты вариантов и команды по кадрам для выбранных примеров. После распаковки архива откройте <code>intent/index.html</code> в браузере. На узком экране левое видео расположено сверху, правое снизу. Нажмите «Показать команды и измерения», чтобы видеть значения по кадрам. Для просмотра не нужны сеть, ключ, Python или GPU.</p>
+<h2 id="как-устроен-цикл">Как устроен цикл</h2>
+<p>DeepSeek получает описание задачи, интерфейс робота, доступные измерения, свои предыдущие программы и исходы. Она пишет целиком <code>act(obs)</code>, выбирает гипотезу, способ проверки, захват, порядок этапов, повторные измерения и восстановление. Оценщик запускает программу в изолированном процессе и проверяет команды. Во время движения модель не вызывается.</p>
+<p>За один запрос можно получить до трёх вариантов программы. V=0 — текущая идея, V=1 — эксперимент, V=2 — свободный вариант. Модель сама пишет, как должна измениться одна из девяти величин у V=1 относительно V=0. Время закрытия выбирает робот, положение руки вычисляется по суставам. Координаты предметов из симулятора, контакты и промежуточные события закрыты от модели. Для зрения есть две камеры RGB-D, калибровка и разработанные человеком функции оценки позы.</p>
+<p>После двух общих предложений поиск разделяется на две ветки. У каждой ещё четыре запроса. Для каждой истории строятся два текста одинаковой длины. В следующем запросе оказывается только назначенный текст.</p>
+<table>
+<thead>
+<tr>
+<th>Что получает DeepSeek</th>
+<th>Сводка <code>record</code></th>
+<th>С проверкой <code>audit</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Те же правила, шесть учебных стартов, наблюдения из Kits</td>
+<td>Да</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Собственная история после разделения</td>
+<td>Да</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Задача сделать численный прогноз</td>
+<td>Да</td>
+<td>Да</td>
+</tr>
+<tr>
+<td>Дополнительный текст о предыдущем ходе</td>
+<td>Повтор известных исходов</td>
+<td>Анализ команд, ошибки в коде, парные измерения и вердикт</td>
+</tr>
+<tr>
+<td>Что определяет победителя</td>
+<td>Полный успех и правила разрешения ничьих</td>
+<td>Те же критерии</td>
+</tr>
+</tbody>
+</table>
+<p>В первом запросе каждой ветки история совпадает. После первого ответа программы и результаты могут различаться. Обе ветки получают одинаковый объём дополнительного текста на <strong>одной истории</strong>. Общие расходы токенов за весь поиск могут различаться. Эксперимент оценивает весь набор подсказок в дополнительном тексте.</p>
+<h2 id="отбор-и-закрытый-тест">Отбор и закрытый тест</h2>
+<p>Три повтора на каждой из двух задач. Бюджет на один поиск — две общие программы и по четыре на каждую ветку. Отклонённые ответы входят в бюджет. После всего поиска каждый допущенный вариант получает 16 отборочных стартов. До открытия теста зафиксированы <a href="intent/receipts/choices.json">двенадцать выборов</a>. Каждая пара программ затем проходит 128 одинаковых новых стартов. Стартовые сцены повторно используются в трёх повторах, поэтому тест охватывает <strong>256 разных сцен</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th align="right">Сводка</th>
+<th align="right">С проверкой</th>
+<th align="right">Успех только у одной ветки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Вставить штифт</td>
+<td align="right">0/384</td>
+<td align="right">0/384</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Собрать три детали</td>
+<td align="right">0/384</td>
+<td align="right">0/384</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Всего</td>
+<td align="right"><strong>0/768</strong></td>
+<td align="right"><strong>0/768</strong></td>
+<td align="right"><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Разность долей успеха равна нулю во всех трёх повторах. При полном отсутствии решений это слабая проверка различий между методами. Тестовые сцены не дают независимых повторов самого поиска. На всех 858 учебных и 2 288 отборочных назначениях также не нашлось ни одного полного решения. В 11 из 12 финальных выборов после сравнения побед и ошибок на двух панелях осталось несколько равных вариантов.</p>
+<p><a href="intent/index.html#results">Открыть все сцены</a> · <a href="intent/results/pairs.csv">Скачать шесть парных сравнений</a> · <a href="intent/index.html#search">Посмотреть лучший результат по ходу поиска</a> · <a href="intent/results/milestones.csv">Увидеть промежуточные события</a></p>
+<p>Частичные результаты разошлись. Из 384 тестовых назначений на задачу в ветке с проверкой штифт поднялся 110 раз против 217 со сводкой. На сборке в той же ветке оценщик зафиксировал положение первой вставки 112 раз против 29. В 67 из 112 эпизодов это положение потом хотя бы раз нарушалось. Все 74 ошибки теста пришлись на одну программу сборки в третьем повторе, в ветке с проверкой. Ошибки считаются неудачами, достигнутые до остановки события сохраняются.</p>
+<p><a href="intent/index.html?clip=13&amp;frame=38#watch">Проверить приближение штифта</a> · <a href="intent/index.html?clip=14&amp;frame=186#watch">Наблюдать подъём крышки после установки вставки</a> · <a href="intent/index.html#conditions">Разобрать условия на одном шаге</a></p>
+<h2 id="до-какого-шага-дошли-программы">До какого шага дошли программы</h2>
+<p>После закрытия теста мы <a href="#intent/CONDITIONS_RU.md">зафиксировали способ дополнительной проверки</a> и воспроизвели команды ещё раз. Для каждого шага оценщик записал, какие требования к положению и захвату деталей выполнялись <strong>одновременно</strong>. DeepSeek этих измерений не получала.</p>
+<p><strong>Штифт.</strong> Ни в одном из 768 эпизодов конец штифта не достиг нужной глубины. Обе поперечные координаты попадали в допуск хотя бы раз в 160 из 384 эпизодов со сводкой и в 76 из 384 с проверкой. Даже в этих случаях не хватало по медиане 89,0 и 93,8 мм соответственно. Для каждого эпизода брали наименьший недобор глубины среди шагов с выравниванием. Отметка «конец у отверстия» на графике допускает большее расстояние до цели, которое зависит от длины штифта.</p>
+<p><strong>Сборка.</strong> Ни в одном из 768 эпизодов крышка не оказалась достаточно близко по горизонтали к вставке одновременно с выполнением условия установки вставки. В ветке с проверкой 51 раз робот впервые поднял крышку, когда вставка ещё сохраняла первое установленное положение. Из этих эпизодов 16 позднее закончились ошибкой исполнения. В ветке со сводкой подходящих эпизодов нет.</p>
+<p>С момента этого подъёма на одном шаге с установленной вставкой встречались следующие события.</p>
+<table>
+<thead>
+<tr>
+<th>Что ещё получилось</th>
+<th align="right">Эпизодов из 51</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Высота крышки попала в допуск</td>
+<td align="right">49</td>
+</tr>
+<tr>
+<td>Крышка отпущена по критерию среды</td>
+<td align="right">39</td>
+</tr>
+<tr>
+<td>Обе отметки вместе</td>
+<td align="right">33</td>
+</tr>
+<tr>
+<td>Крышка в пределах 20 мм от вставки по горизонтали</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>В этих 33 случаях минимальное расстояние между центрами по горизонтали при выполнении остальных условий составило по медиане <strong>118,0 мм</strong>. Даже в <a href="intent/index.html?pair=3&amp;scene=114#sceneDetail">самой близкой попытке</a> на шаге 320 центры разделяли 96,7 мм. В <a href="intent/index.html?condition=assembly&amp;portion=after#conditions">просмотре расстояний</a> можно выбрать отдельный эпизод. Шкала показывает превышение допуска, поэтому для ближайшей попытки она даёт 76,7 мм.</p>
+<p>Установка вставки в этом тесте означает, что центр вставки находится меньше чем в 20 мм от основания по горизонтали и захват отпущен. Её высоту и угол это условие не проверяет. Отбор по подъёму зависит от самой программы. Здесь мы описываем уже записанные траектории, вывод об эффекте обратной связи делаем по полному тесту.</p>
+<p><a href="intent/conditions/episodes.csv">Проверить каждый эпизод</a> · <a href="intent/conditions/summary.json">Сводка и медианы</a> · <a href="intent/conditions/margins.jsonl.xz">Покадровые измерения</a></p>
+<h2 id="что-меняла-модель">Что меняла модель</h2>
+<p>Из 60 ответов оценщик допустил 49 программ и исполнил 143 варианта. На обучении 770 эпизодов завершились без успеха, ещё 88 прервались потерей процесса. В сумме <strong>0 полных решений из 858</strong>. После разделения ветка с проверкой дала 22 допущенные программы из 24, ветка со сводкой — 19 из 24. При этом у первой было 70 сбоев исполнения, у второй ни одного. Ещё 18 сбоев пришлись на общую часть. Число допущенных вариантов и распределение по задачам отличаются.</p>
+<p>На сборке во втором повторе обе ветки получили ошибку о зарезервированном имени <code>mem</code>. Ветка со сводкой повторила её четыре раза. Ветка с проверкой исправила ошибку и на следующем ходу изменила работу с камерой. Все 54 учебных запуска последних трёх программ этой ветки дошли до конца. <a href="#intent/OBSERVATIONS_RU.md">Пошаговый разбор</a> показывает, где заканчивается доказательство изменения поведения и начинается предположение о причине.</p>
+<p>Из 47 программ с парой версий у 35 получился численно проверяемый прогноз на обучении. Сбылись шесть. Все шесть снова достигли заданного среднего на 16 новых отборочных стартах. Только у <a href="intent/index.html?task=peg&amp;repeat=3&amp;arm=record&amp;turn=4&amp;panel=validation#forecast">одной из этих программ</a> экспериментальная версия чаще поднимала нужную деталь. В <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=5&amp;panel=validation#forecast">другой</a> сдвиг на шесть шагов совпал с прогнозом на всех 16 стартах, а подъёмов стало ноль вместо четырёх.</p>
+<p>Есть и пример собственного механизма восстановления. <a href="intent/index.html?clip=15&amp;frame=45#watch">В этом сравнении</a> DeepSeek решила повторить захват с целью на 8 мм ниже. Поправка записывается в память, а при расчёте нового движения код берёт исходное значение. В <a href="intent/index.html?clip=16&amp;frame=49#watch">обеих записях</a>, где повтор менял команды, рука начала второе закрытие на 2 мм выше. Сравнение выбрано после получения результатов.</p>
+<h2 id="когда-поиск-потерял-полезную-программу">Когда поиск потерял полезную программу</h2>
+<p><a href="intent/index.html?liftTask=peg&amp;liftRun=2#liftHistory">Откройте подъёмы по ходам</a> и сравните код начальной программы с продолжением. <a href="intent/plots/lifts.png">На графике всех вариантов</a> посмотрите на второй повтор со штифтом. Каждый из трёх вариантов первой программы поднял штифт на всех 16 отборочных стартах. У всех следующих вариантов подъёмов было ноль. Полных решений не было ни у первой программы, ни у следующих. Правило разрешения ничьих оставило в обеих ветках более поздние версии.</p>
+<p>В таблице каждые три соседние ячейки соответствуют V=0, V=1, V=2. Сверху указано число подъёмов из шести учебных стартов, снизу из шестнадцати отборочных. Прочерк означает, что такой версии нет, крестик обозначает отклонённую программу. Эту картину восстановили после закрытия теста. Самой модели отметок подъёма не передавали.</p>
+<h2 id="можно-ли-отличить-движение-руки-от-движения-детали">Можно ли отличить движение руки от движения детали?</h2>
+<p>На обучении 0/6 могло означать и полный промах, и почти законченную сборку. В <a href="#intent/SIGNALS_RU.md">отдельной проверке</a> при равном числе побед и ошибок мы выбрали программы, у которых рука после команды закрытия поднималась больше чем на 30 мм со стабильным расстоянием между пальцами. Обычное правило при ничьей предпочитало более свежий вариант. Выборы сделали <strong>до отбора</strong> и сравнили на одних и тех же 16 новых стартах.</p>
+<p>Подъёмов нужной детали оказалось <strong>128 из 192 против 74 из 192</strong>. Выбор изменился в четырёх из двенадцати случаев. Две ветки выбрали одного предка, так что среди 192 назначений нового правила было 176 разных записей. Полных решений ни одно правило не добавило. Этот опыт проверяет выбор из уже написанных программ. К тесту программы по-прежнему отбирали по исходному протоколу.</p>
+<p><a href="intent/index.html?clip=9&amp;frame=40#watch">Сохранённый подъём</a> · <a href="intent/index.html?clip=10&amp;frame=30#watch">Потерянный подъём</a> · <a href="intent/index.html?clip=12&amp;frame=151#watch">Смещение вставки</a> · <a href="intent/index.html#afterLift">Следующие этапы и повторное использование записей</a></p>
+<p>Дополнительно мы <a href="intent/index.html#archives">пересчитали старые записи</a>. Для штифта в 1 728 непустых отборочных эпизодах двух прошлых пилотов стабильный зазор при подъёме руки совпал с подъёмом штифта каждый раз. В сборке было 82 ложных срабатывания, в 59 из этих эпизодов робот поднял крышку вместо первой вставки. При выборе программы этот признак дал на девять подъёмов больше, а полных решений осталось 5 из 320. <a href="#intent/OBSERVATIONS_RU.md">Разбор по четырём задачам</a> включает и ToolHang, где способность распознать подъём рамки оценить не удалось.</p>
+<h2 id="что-именно-проверено-в-переносе">Что именно проверено в переносе</h2>
+<p>В <a href="#discovery/START_RU.md">первом пилоте</a> модель могла видеть код и результаты с других задач. Во <a href="#lessons/README.md">втором</a> мы сравнили две формы передачи опыта из Procedural Kits при равном числе токенов. Здесь сводка фактов из Kits доступна обеим веткам. Она описывает три эксперимента на подгонку деталей и случаи, ограничивающие их выводы.</p>
+<p>В <a href="intent/diagnostics/mentions.csv">поле переноса</a> DeepSeek назвала опыт <code>kits-local-10</code> в 38 из 48 продолжений, каждый раз это был один и тот же источник. Разные варианты контроллера могут ссылаться на него по разным причинам. Отделить влияние источника от собственной идеи модели по такому комментарию нельзя.</p>
+<p><a href="#joint/grip/README.md">Инженерный ориентир 96,8%</a> получен на штифте в отдельном поиске с заранее заданной человеком структурой управления и другим бюджетом. Код, параметры и траектории этого решения в запросы не вошли. Различия между пилотами нельзя приписывать одному механизму. Менялись сцены, распределение запросов, история и постановка эксперимента.</p>
+<h2 id="откуда-взялась-идея">Откуда взялась идея</h2>
+<p>В <a href="#references/DISCOVERY_RU.md">обзоре статей</a> мы выделили несколько механизмов. В этом опыте использовали проверку с помощью исполняемых вариантов и связь следующей правки с наблюдаемым эффектом. С <a href="https://arxiv.org/abs/2611.10510v2">ReSkill</a> нас роднит сравнение программ, с <a href="https://arxiv.org/abs/2612.23648v1">SCALPEL</a> — внимание к тому, пригоден ли результат отдельного действия для дальнейшего решения. Здесь модель сама формулирует проверяемую разницу, может переписать весь алгоритм и не получает экспертную демонстрацию. Подробности и границы сравнения со статьями приведены в <a href="intent/intent.pdf">отчёте</a>.</p>
+<h2 id="проверки-и-расходы">Проверки и расходы</h2>
+<p>Потрачены <strong>60 из 60</strong> запросов к DeepSeek, 655 432 входных и 159 834 выходных токена. Поиск, отбор и тест заняли не менее 5,90 часа активного времени с четырьмя исполнителями. Во время сбора после 35-го запроса процесс остановился. Ответ был сохранён, повторного запроса не было. Поэтому длительность этого этапа известна лишь снизу.</p>
+<table>
+<thead>
+<tr>
+<th>Независимая проверка после теста</th>
+<th>Что повторилось</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="intent/replay/physics.json">Записанные действия в симуляторе</a></td>
+<td>Совпали все 2 386 246 состояний, включая начальные. Время не менее 3,13 часа с двумя перезапусками.</td>
+</tr>
+<tr>
+<td><a href="intent/replay/policy.csv">Исполнение исходных программ заново</a></td>
+<td>За 5,14 часа точно повторились 4 246 из 4 682 записей. Успех или неудача совпали во всех.</td>
+</tr>
+<tr>
+<td><a href="intent/replay/forecasts.csv">Прогнозы по двум панелям</a></td>
+<td>Совпали 116 из 120 вердиктов, включая отсутствие данных. Все шесть исходных подтверждений сохранились.</td>
+</tr>
+<tr>
+<td><a href="intent/affinity/choices.csv">Выбор программы по повторным исходам</a></td>
+<td>Сохранились 11 из 12 решений. В одном поиске сборки из-за числа ошибок победил бы другой вариант.</td>
+</tr>
+<tr>
+<td><a href="intent/replay/settling.json">Устойчивость после сборки</a></td>
+<td>Успешных сборок не было. Проверить устойчивость не на чем.</td>
+</tr>
+</tbody>
+</table>
+<p>В 436 запусках сборки изменилась длина записи. Каждая команда и каждое состояние на общей части траекторий совпали. В исходном опыте оценщик зафиксировал 376 потерь процесса, при полном повторе 396. <a href="#intent/OBSERVATIONS_RU.md">Разбор</a> показывает, почему это важно для отбора и что удалось узнать в <a href="#intent/AFFINITY_RU.md">проверке на двух ядрах</a>. Из 77 учебных эпизодов на CPU 16 одни и те же два прервались у лимита 10 секунд в обоих проходах. На CPU 14 таких остановок не было. Отдельная проверка не устанавливает причину каждой исходной ошибки. Исходные оценки сохранены.</p>
+<p>Пересчёт из корня репозитория или архива обзора использует только стандартную библиотеку Python.</p>
+<pre><code class="language-sh">python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions
+python3 -I -S intent/sensitivity.py
+</code></pre>
+<p><a href="#intent/REPRODUCTION.md">Как восстановить записи и повторить запуск</a> · <a href="intent/registration.json">Порядок фиксации решений</a> · <a href="intent/results/calls.csv">Расход по каждому вызову</a> · <a href="intent/index.html#repeat">Сводка проверок</a></p>
+<h2 id="какой-следующий-опыт-имеет-смысл">Какой следующий опыт имеет смысл</h2>
+<p>Самая перспективная проверяемая идея — сохранять уже найденное умение, когда программы одинаково проваливают всю задачу. На очередном ходу можно дать DeepSeek её собственный ранний вариант и две разные сцены, где сигнал работы захвата появился или пропал. Предложить модели самой объяснить разницу, изменить алгоритм и выбрать, что проверять дальше.</p>
+<p>В следующем сравнении я бы менял только способ выбора родительской программы при одинаковом числе побед и ошибок. Обе ветки получают одинаковые типы измерений и столько же примеров. Одна сохраняет более новую программу, другая учитывает устойчивый зазор при подъёме руки. Важно сохранить полный успех на новых стартах главным критерием. На сборке рука может держать другую деталь. Поэтому отдельно стоит проверить ошибки распознавания предмета. Для обеих веток стоит заранее закрепить одинаковый тип процессорных ядер, число исполнителей и лимит времени. При нуле решений ошибки исполнения решают, чей код получит модель на следующем ходу. Новых запросов на эту идею пока не было.</p>
+</template>
+<template data-page="intent/AFFINITY_RU.md" data-title="" data-section="Checking motion forecasts">
+<h1 id="влияет-ли-выбор-ядра-на-остановку-программы">Влияет ли выбор ядра на остановку программы?</h1>
+<p><a href="#intent/RUNTIME_RU.md">Первичная диагностика</a> · <a href="#intent/REPLAY_RU.md">Проверка воспроизводимости</a></p>
+<p>Мы задаём этот вопрос <strong>после</strong> закрытия теста и повторного запуска всех программ. При одном последовательном повторе 17 учебных эпизодов сборки процесс ответил ещё раз во всех случаях, где ранее оборвался. При полном повторе с четырьмя исполнителями все 17 программ на этих сценах снова оборвались, хотя и на других шагах. В третьем поиске сборки изменение числа ошибок могло бы изменить выбор программы в ветке с проверкой. В исходном опыте мы не записывали номер ядра или затраты CPU по шагам.</p>
+<h2 id="что-будем-сравнивать">Что будем сравнивать</h2>
+<p>Сохраняем <a href="intent/receipts/runtime.json">те же 77 учебных эпизодов</a>, их порядок, программы, действия симулятора, наблюдатель и лимит 10 с CPU. Из диапазона 14–21, доступного основному запуску, берём по одному логическому процессору с разной топологией. У CPU 14 есть второй поток на том же физическом ядре, у CPU 16 его нет. По данным Linux предельные частоты составляют соответственно 5,1 и 3,9 ГГц. Фактические частоты и фоновая нагрузка не фиксируются.</p>
+<p><a href="../intent/affinity.py">Программа проверки</a> выполнит четыре последовательных прохода по 77 эпизодам в порядке CPU 14, 16, 16, 14. Получаются две пары с разным порядком запуска. Ограничение касается всего процесса диагностики и его потомков, включая симулятор. Исполнитель один. После разрыва возобновляем с сохранённых записей.</p>
+<p>Для каждой пары сравним статус на одной сцене. Воспроизвелись ли 60 обычных завершений? В скольких из 17 прежних остановок получен ещё один ответ? Этот ответ не передаётся роботу. При потере процесса укажем число случаев, где последнее измерение находится в пределах 0,1 с от лимита. Также сравним время CPU при одинаковом количестве совпавших ответов до исходной остановки или до конца записи. Неполные пары покажем отдельно.</p>
+<h2 id="как-это-связано-с-выводом">Как это связано с выводом</h2>
+<p>Отдельно пересчитаем 12 решений об отборе при неизменном наборе программ, подставив результаты повторного исполнения кода на учебных и отборочных сценах. Здесь используем <a href="intent/replay/policy.csv">полный повтор</a>, <strong>без</strong> данных четырёх проходов по 77 эпизодам и без тестовых результатов. Это проверка чувствительности выбора. При других ответах в ходе поиска могли бы измениться и сами программы.</p>
+<p>Эти измерения не меняют первоначальные результаты, гипотезы или состав теста. Четыре прохода не позволяют выделить вклад частоты, нагрузки и планировщика или восстановить причину каждой исходной остановки. Новых запросов к DeepSeek нет.</p>
+</template>
 <template data-page="intent/ARCHIVES_RU.md" data-title="" data-section="Checking motion forecasts">
 <h1 id="перенос-правила-выбора-на-четыре-задачи-из-двух-архивов">Перенос правила выбора на четыре задачи из двух архивов</h1>
 <p><a href="#intent/SIGNALS_RU.md">Три признака руки</a> · <a href="#discovery/START_RU.md">Первый пилот</a> · <a href="#lessons/README.md">Второй пилот</a></p>
@@ -22819,7 +23089,7 @@ python3 scripts/sync_docs.py --check
 </template>
 <template data-page="intent/CONDITIONS_RU.md" data-title="" data-section="Checking motion forecasts">
 <h1 id="какие-условия-успеха-оставались-невыполненными">Какие условия успеха оставались невыполненными?</h1>
-<p><a href="#intent/PROTOCOL.md">Протокол</a> · <a href="../intent/results/pairs.csv">Закрытое сравнение</a> · <a href="../intent/results/milestones.csv">События на тесте</a></p>
+<p><a href="#intent/PROTOCOL.md">Протокол</a> · <a href="intent/results/pairs.csv">Закрытое сравнение</a> · <a href="intent/results/milestones.csv">События на тесте</a></p>
 <p>Это разбор неудач, задуманный <strong>после</strong> закрытия теста. Уже известно, что обе ветки получили ноль побед, а у 51 записи в ветке с проверкой на момент первого подъёма крышки сохранялось первое установленное положение вставки. По уже известным результатам выбрали дополнительный вопрос. Все ли требования можно было выполнить одновременно хотя бы за исключением одного? Здесь фиксируем, что именно пересчитаем, до извлечения новых измерений. Такой анализ даёт описание записей и не служит тестом исходной гипотезы.</p>
 <h2 id="материал">Материал</h2>
 <p>Взять все 1 536 тестовых назначений, включая команды до выхода процесса. Воспроизвести <strong>записанные действия</strong>. Совпадение хеша состояния проверять на старте и после каждой команды. Не менять номер шага остановки, действие, результат, состав программ или способ подсчёта успеха. Измерения ниже получены из закрытого состояния симулятора только у оценщика после завершения поиска. Они недоступны DeepSeek и исполняемому контроллеру. Никаких новых запросов или исправлений кода робота.</p>
@@ -22837,6 +23107,367 @@ python3 scripts/sync_docs.py --check
 <li>Один эпизод может попасть в несколько строк на разных шагах. В выборках после промежуточных событий состав программ и сцен различается. Отсутствие одного требования в некоторый момент не даёт победы и не доказывает, что изменение одной команды решило бы задачу.</li>
 </ol>
 <p>Для каждого эпизода сверить первое срабатывание условия сборки первой детали и его первую потерю с журналом. Для обеих задач сравнить покадровое решение среды с исходным результатом. Учитывать стоимость и время дополнительного воспроизведения отдельно.</p>
+</template>
+<template data-page="intent/OBSERVATIONS_RU.md" data-title="" data-section="Checking motion forecasts">
+<h1 id="когда-робот-опровергает-комментарий-deepseek">Когда робот опровергает комментарий DeepSeek</h1>
+<p><a href="#intent/README.md">Результаты</a> · <a href="intent/index.html">Программы и видео</a> · <a href="intent/results/forecasts.csv">Численные прогнозы</a> · <a href="#intent/REPRODUCTION.md">Как перепроверить</a></p>
+<p>У агента есть две разные задачи. Ему нужно установить, <strong>что произошло</strong>, и решить, <strong>какую программу написать дальше</strong>. В этом опыте мы видели, как модель меняет логику контроллера и устраняет сбои. Видели и случаи, когда она неверно пересказывает собственные измерения. Ниже можно пройти весь путь от фразы в ответе до команд и поведения предмета.</p>
+<p>Сцены и шаги считаются с нуля, повторы поиска и ходы с единицы. В каждой программе V=0 — основной вариант, V=1 — эксперимент, V=2 — свободный вариант. Команда закрыть пальцы означает отрицательное значение седьмого выхода. Произошёл ли захват и поднялась ли деталь, проверяет симулятор. Модель этих отметок не видела.</p>
+<h2 id="1-одна-сцена-даёт-неверное-представление-о-программе">1. Одна сцена даёт неверное представление о программе</h2>
+<p><strong><a href="intent/index.html?clip=7&amp;frame=20#watch">Посмотрите две сцены первого повтора, шаг 20</a>.</strong> Это одна и та же <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=3#forecast">третья программа для штифта</a>, V=0. Слева пальцы ни разу не получили команду закрыться. Справа команда появилась на шаге 10, захват на шаге 11, подъём на шаге 20. Нажмите «Код» или «Что написала модель дальше».</p>
+<p>В <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4&amp;mode=prompt#program">запросе следующего хода</a> есть два масштаба наблюдения. В подробной записи <code>layout</code> равен 0, а <code>close_commands</code> равен 0 во всех трёх версиях. В конце запроса сводка <code>starts_with_close</code> считает, на скольких из шести стартов была такая команда.</p>
+<table>
+<thead>
+<tr>
+<th>Версия</th>
+<th align="right">Команд закрытия на старте 0</th>
+<th align="right">Стартов с закрытием</th>
+<th align="right">Стартов с подъёмом</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V=0</td>
+<td align="right">0</td>
+<td align="right">3/6</td>
+<td align="right">3/6</td>
+</tr>
+<tr>
+<td>V=1</td>
+<td align="right">0</td>
+<td align="right">3/6</td>
+<td align="right">3/6</td>
+</tr>
+<tr>
+<td>V=2</td>
+<td align="right">0</td>
+<td align="right">5/6</td>
+<td align="right">3/6</td>
+</tr>
+</tbody>
+</table>
+<p>В <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4&amp;line=5#program">строке 5 ответа</a> DeepSeek пишет, что программа ни разу не подала команду закрытия. Для старта 0 это верно. По всей серии команда была в <strong>11 из 18</strong> эпизодов. Из текста нельзя установить, какой частью запроса модель руководствовалась.</p>
+<p>Подобное утверждение есть и в <a href="intent/index.html?task=peg&amp;repeat=3&amp;arm=record&amp;turn=4&amp;line=5#program">ветке со сводкой</a>. В третьем повторе на старте 0 первые две версии предыдущего хода не закрывали пальцы, третья подала 66 команд закрытия. Во всей серии у каждой версии было по пять стартов с закрытием. <a href="intent/index.html?clip=8&amp;frame=19#watch">На шаге 19 другой сцены</a> тот же V=0 уже поднял штифт.</p>
+<p>Оба примера выбраны после чтения учебных ответов. Для каждого показаны старт 0 и первый другой старт с закрытием у V=0. Оценивать частоту неверных утверждений по двум примерам нельзя. Размер расхождения между одной сценой и набором в целом можно проверить независимо.</p>
+<p>В 37 из 48 запросов после разделения в тексте была подробная запись одной сцены предыдущей программы для всех её версий. В остальных 11 не было допущенной версии. В 19 из этих 37 записей ни одна версия не подавала сигнал закрытия на показанном старте. В <strong>12 из этих 19 запросов</strong> команда была на других стартах. Это десять разных предыдущих программ, поскольку обе ветки могли получить данные общего предшественника. По этому критерию учитываем команду даже в начале эпизода, прерванного затем ошибкой. <a href="intent/index.html#repeat">Посмотреть охват</a>.</p>
+<p><a href="../discovery/readings.py">Правило выбора подробной сцены</a> ищет первый старт, где версии различаются по полному успеху. Если такого нет, оно берёт первый, на котором хотя бы одна версия выполнилась без ошибки. В последнюю очередь берёт нулевой. При редких успехах такая запись может пропустить значимые различия. Пересчёт в <a href="../intent/check.py">независимой проверке</a> учитывает и команды, записанные до остановки контроллера.</p>
+<h2 id="2-сначала-минус-шесть-потом-плюс-шесть">2. Сначала минус шесть, потом плюс шесть</h2>
+<p>В том же первом поиске DeepSeek самостоятельно перешла от ожидания сближения к отсчёту шагов. В <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4&amp;line=40#program">строке 40</a> подход длится 12 шагов для V=0 и 6 для V=1. Заявленное ускорение первого закрытия составляет минимум 20 шагов.</p>
+<table>
+<thead>
+<tr>
+<th>Номер старта</th>
+<th align="right">0</th>
+<th align="right">1</th>
+<th align="right">2</th>
+<th align="right">3</th>
+<th align="right">4</th>
+<th align="right">5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V=0</td>
+<td align="right">14</td>
+<td align="right">15</td>
+<td align="right">17</td>
+<td align="right">13</td>
+<td align="right">19</td>
+<td align="right">17</td>
+</tr>
+<tr>
+<td>V=1</td>
+<td align="right">8</td>
+<td align="right">9</td>
+<td align="right">11</td>
+<td align="right">7</td>
+<td align="right">13</td>
+<td align="right">11</td>
+</tr>
+<tr>
+<td>Разность</td>
+<td align="right">−6</td>
+<td align="right">−6</td>
+<td align="right">−6</td>
+<td align="right">−6</td>
+<td align="right">−6</td>
+<td align="right">−6</td>
+</tr>
+</tbody>
+</table>
+<p><a href="intent/index.html?clip=0&amp;frame=8#watch">На шаге 8</a> справа уже начинается закрытие. Слева его нужно ждать ещё шесть шагов. Теперь команда была на всех 18 стартах, а три подъёма на версию остались теми же. Модель получила все шесть пар чисел и отметку о недостигнутом пороге.</p>
+<p>На <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=5&amp;line=47#program">следующем ходу</a> DeepSeek предложила боковой захват. Продолжительность подготовительной фазы изменилась с 6 до 12 шагов. Новый прогноз — закрыться <strong>позже</strong> минимум на шесть шагов. Во всех шести парах закрытие сдвинулось с шага 20 на шаг 26. Этот прогноз выполнен точно. При этом у V=0 остался один подъём, у V=1 ни одного. В обоих случаях полных побед нет. Для статистики исправлений это смена цели.</p>
+<p>Проверка на 16 новых отборочных стартах укрепляет вывод. На <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4&amp;panel=validation#forecast">четвёртом ходу</a> V=1 опять закрылся на шесть шагов раньше на всех 16 сценах. Обе версии подняли штифт по девять раз. На <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=5&amp;panel=validation#forecast">пятом ходу</a> все 16 сдвигов снова равнялись +6. V=0 поднял штифт четыре раза, V=1 — ни разу.</p>
+<h2 id="3-один-большой-сдвиг-меняет-среднее">3. Один большой сдвиг меняет среднее</h2>
+<p>В <a href="intent/index.html?task=peg&amp;repeat=3&amp;arm=record&amp;turn=4#forecast">четвёртой программе контрольной ветки третьего повтора</a> модель рассчитывала закрыть пальцы на пять шагов раньше. На двух стартах обе версии остались без закрытия. На одном оно было только в V=0. Среди трёх оставшихся пар две дали нулевую разницу, а последняя дала 27 − 48 = −21.</p>
+<p>По исходному правилу среднее равно −7, прогноз выполнен. На одном из шести стартов удалось наблюдать сдвиг нужного размера. О том, что произошло бы на стартах без парного измерения, данных нет. При пропуске мы не подставляем ноль. В <a href="intent/index.html?task=peg&amp;repeat=3&amp;arm=record&amp;turn=4&amp;panel=validation#forecast">просмотрщике</a> обе панели можно сопоставить напрямую.</p>
+<p>На 16 отборочных стартах у этой же программы есть 12 парных измерений. Средний сдвиг составил −15,42 шага. Порог достигнут на пяти стартах. Число захватов выросло с 10 до 14, подъёмов с 7 до 13. Это единственный среди шести сбывшихся на обучении прогнозов, где на отборе был чистый выигрыш в числе подъёмов. До отверстия ни одна из двух версий не довела штифт по критерию близости его конца.</p>
+<p><a href="intent/index.html?task=assembly&amp;repeat=3&amp;arm=record&amp;turn=5&amp;panel=validation#forecast">Другая программа той же ветки на сборке</a> обещала закрытие на 50 шагов раньше. Средняя разница −115,44 шага выглядит убедительно. Однако в 12 из 16 эпизодов закрытие ускорилось всего на 10–11 шагов. В четырёх остальных разница составила 128, 276, 421 и 900 шагов. Обе версии подняли первую вставку по 10 раз.</p>
+<p>В целом на обучении сбылось шесть прогнозов. Четыре из них можно было измерить на всех стартах. Только у одного сдвиг достигал порога каждый раз. Из 36 назначенных пар мы получили 32 численных разности. На 21 из них порог был достигнут по отдельности. Это дополнительная проверка, она не меняет ни одного официального вердикта.</p>
+<h2 id="4-как-deepseek-справилась-с-двумя-разными-сбоями">4. Как DeepSeek справилась с двумя разными сбоями</h2>
+<p>Во втором повторе сборки <a href="intent/index.html?task=assembly&amp;repeat=2&amp;turn=2&amp;line=42#program">вторая общая программа</a> использует имя <code>mem</code> как аргумент вспомогательных функций. Интерфейс уже предоставляет под этим именем память между шагами. Присваивать его заново запрещено. Обе ветки получили ошибку. Ветка с проверкой также получила номера строк и пояснение о параметрах.</p>
+<p>В <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=record&amp;turn=6&amp;line=62#program">контрольной ветке</a> все четыре следующих ответа сохранили проблему. В <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=3#program">другой ветке</a> все четыре прошли проверку. У первой принятой программы процесс пропал в девяти из 18 запусков.</p>
+<p>На следующем ходу DeepSeek изменила и частоту измерений, и условия смены этапов. В <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=3&amp;line=61#program">третьей программе</a> оценки по камерам обновлялись в нескольких фазах. В <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=4&amp;line=65#program">четвёртой</a> робот запоминает первую доступную оценку. На одной и той же учебной сцене 0 отдельный диагностический запуск с теми же командами показал следующее.</p>
+<table>
+<thead>
+<tr>
+<th>Версия</th>
+<th align="right">Ход 3, шагов с вызовом <code>landmarks</code></th>
+<th align="right">Ход 4, шагов с вызовом <code>landmarks</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V=0</td>
+<td align="right">842 из 842</td>
+<td align="right">1 из 1 000</td>
+</tr>
+<tr>
+<td>V=1</td>
+<td align="right">37 из 1 000</td>
+<td align="right">1 из 1 000</td>
+</tr>
+<tr>
+<td>V=2</td>
+<td align="right">162 из 1 000</td>
+<td align="right">1 из 1 000</td>
+</tr>
+</tbody>
+</table>
+<p>На ходах 4–6 все 54 учебных запуска дошли до конца. Это наблюдение об изменении программы. Одновременно поменялось несколько частей алгоритма. Определить вклад сохранения оценки камеры отдельно по этим данным нельзя.</p>
+<h3 id="почему-процесс-обрывался">Почему процесс обрывался</h3>
+<p>Потеря процесса обозначается <code>CandidateExited</code>. Она не устанавливает причину выхода. В <a href="#intent/RUNTIME_RU.md">отдельной проверке</a> ещё до отбора из 396 учебных запусков сборки взяли по первому случаю потери процесса и первому обычному завершению на вариант, где они были. После теста предъявили программам наблюдения при воспроизведении записанных действий. У каждой программы сверили все ответы с исходной последовательностью до её конца.</p>
+<p>Все 60 обычных завершений повторились. Во всех 17 случаях потери процесса программа на повторе выдала ещё одну команду. После дополнительного ответа счётчик времени CPU показывал от 4,56 до 7,46 секунды при лимите 10 секунд. На этом проверку остановили. Что случилось бы позднее, по одному ответу узнать нельзя. Измерений CPU в точке исходной остановки нет. <a href="intent/runtime.json">Показания по шагам</a> · <a href="intent/index.html#repeat">Найти программу по результату проверки</a>.</p>
+<h3 id="может-ли-повтор-изменить-выбор-программы">Может ли повтор изменить выбор программы?</h3>
+<p>Мы заново исполнили код для <a href="intent/replay/policy.csv">всех 4 682 назначений</a> с четырьмя исполнителями. У контроллеров совпали первые наблюдения. Дальше симулятор выдавал новые наблюдения. В 243 случаях программа остановилась раньше, в 193 позже. Все 436 расхождений пришлись на сборку. Каждая из 2 356 937 пар действий до конца более короткой записи совпала. В 336 эпизодах ошибка исполнения повторилась на другом шаге. В 40 случаях программа дошла до конца после исходной ошибки, в 60 произошло обратное. Только в двух отборочных записях изменился список промежуточных событий. У одной версии рука успела приблизиться к крышке, у другой повтор закончился до такого приближения. По <a href="#intent/REPRODUCTION.md">исходным записям повторов</a> все 396 ошибок означают выход процесса. Нет ни одного изменения полного успеха.</p>
+<p>Среди 120 сравнений численного прогноза по двум панелям <a href="intent/replay/forecasts.csv">изменились четыре вердикта</a>. Во всех четырёх на одном из запусков для среднего не нашлось ни одной пары. У всех шести прогнозов, подтвердившихся сначала на обучении и затем на отборе, сохранились оба средних и оба вердикта.</p>
+<p>Достаточно ли этой воспроизводимости для отбора? Если заменить только исходы на обучении и отборе при фиксированных программах, <a href="intent/affinity/choices.csv">из 12 выборов изменился бы один</a>. В третьем поиске сборки ветка с проверкой выбрала бы другой вариант.</p>
+<table>
+<thead>
+<tr>
+<th>Программа</th>
+<th align="right">Ошибок из 16 при отборе</th>
+<th align="right">Ошибок из 16 при повторе</th>
+<th align="right">Решений на этих сценах</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="intent/index.html?task=assembly&amp;repeat=3&amp;arm=audit&amp;turn=5#program">Выбранная V=2, ход 5</a></td>
+<td align="right">7</td>
+<td align="right">11</td>
+<td align="right">0 в обоих запусках</td>
+</tr>
+<tr>
+<td><a href="intent/index.html?task=assembly&amp;repeat=3&amp;arm=audit&amp;turn=6#program">Альтернатива V=1, ход 6</a></td>
+<td align="right">13</td>
+<td align="right">10</td>
+<td align="right">0 в обоих запусках</td>
+</tr>
+</tbody>
+</table>
+<p>На закрытом тесте проверяли только исходный выбор. Все 74 ошибки теста пришлись на эту программу. При повторном исполнении в 91 из её 128 эпизодов изменилась длина записи. Процесс потерян в 83 из 128 случаев, включая 66 повторных потерь. Неизвестно, что показала бы альтернатива на тесте. Более ранние ошибки в ходе поиска также могли бы изменить сами ответы DeepSeek.</p>
+<h3 id="что-показала-проверка-на-двух-ядрах">Что показала проверка на двух ядрах</h3>
+<p>После полного повторного запуска мы <a href="#intent/AFFINITY_RU.md">заранее записали порядок дополнительной проверки</a>. Взяли те же 77 учебных эпизодов из диагностики CPU. Каждый эпизод прошли четырежды, по одному исполнителю, закрепляя симулятор и контроллер за одним логическим процессором. Сначала CPU 14, затем дважды CPU 16 и снова CPU 14. В каждой паре сравниваем время процесса на одном и том же числе совпавших ответов. Дополнительный ответ в сравнение времени не входит.</p>
+<p>На CPU 14 оба раза повторились все 60 завершений и во всех 17 прерванных ранее эпизодах удалось получить ещё один ответ. На CPU 16 для одной и той же последовательности команд потребовалось больше процессорного времени <strong>во всех 77 парах в каждом порядке</strong>. Это два наблюдения одних и тех же 77 случаев. Четыре прохода заняли 2,01 часа, отдельно от основного опыта.</p>
+<table>
+<thead>
+<tr>
+<th>Прежний исход</th>
+<th align="right">Первый порядок, полная запись</th>
+<th align="right">Медиана разницы CPU 16 − CPU 14</th>
+<th align="right">Обратный порядок, полная запись</th>
+<th align="right">Медиана разницы CPU 16 − CPU 14</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Завершение</td>
+<td align="right">59/60</td>
+<td align="right">+0,42 с</td>
+<td align="right">59/60</td>
+<td align="right">+0,43 с</td>
+</tr>
+<tr>
+<td>Выход процесса</td>
+<td align="right">17/17</td>
+<td align="right">+4,13 с</td>
+<td align="right">16/17</td>
+<td align="right">+4,13 с</td>
+</tr>
+</tbody>
+</table>
+<p>В строке «Выход процесса» полная запись означает совпадение до исходной остановки. Программа могла не ответить на дополнительный запрос. Для частичных записей разница на последнем общем ответе составила +4,56 с в первом порядке и +4,60 и +4,89 с в обратном.</p>
+<p>На CPU 16 в обоих проходах процесс пропал в двух случаях. Перед остановкой программа всегда выдавала те же команды, что и в исходной записи. Последние показания счётчика во всех четырёх случаях попали в диапазон 9,96–10,01 с при ограничении 10 с. Счётчик читается между ответами с разрешением 0,01 с.</p>
+<table>
+<thead>
+<tr>
+<th>Программа третьего поиска сборки</th>
+<th align="right">Учебная сцена</th>
+<th>Исходная запись</th>
+<th>Первый проход на CPU 16</th>
+<th>Второй проход на CPU 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="intent/index.html?task=assembly&amp;repeat=3&amp;arm=audit&amp;turn=4#program">Ход 4, V=2</a></td>
+<td align="right">0</td>
+<td>Выход после 672 команд</td>
+<td>672 команды, 9,99 с</td>
+<td>670 команд, 9,96 с</td>
+</tr>
+<tr>
+<td><a href="intent/index.html?task=assembly&amp;repeat=3&amp;arm=audit&amp;turn=5#program">Ход 5, V=1</a></td>
+<td align="right">2</td>
+<td>1 000 команд без ошибки</td>
+<td>961 команда, 10,01 с</td>
+<td>959 команд, 10,00 с</td>
+</tr>
+</tbody>
+</table>
+<p>CPU 14 поддерживает два потока на одном физическом ядре, CPU 16 — один. Их паспортные верхние частоты различаются. Мы не измеряли фактические частоты и фоновую нагрузку. Используются только два логических процессора на одном компьютере. Близость к пределу в этих четырёх эпизодах поддерживает объяснение, связанное с бюджетом CPU. Установить причину всех прежних выходов или отнести потерю конкретной тестовой программы к выбору ядра нельзя.</p>
+<p><a href="intent/affinity/summary.json">Все исходы</a> · <a href="intent/affinity/cases.csv">Попарные показания</a> · <a href="intent/affinity/allocation.json">Распределение процессов</a> · <a href="intent/index.html#repeat">Открыть код из таблицы</a></p>
+<h2 id="5-повторный-ответ-не-обязательно-даёт-новый-опыт">5. Повторный ответ не обязательно даёт новый опыт</h2>
+<p>Во втором поиске штифта <a href="intent/index.html?task=peg&amp;repeat=2&amp;arm=audit&amp;turn=4#forecast">четвёртая программа с проверкой</a> подавала команды руке на всех 1 800 шагах. Первая и вторая версии дали одинаковые последовательности действий на всех шести стартах. Ни в одной из трёх версий не было закрытия. Для прогноза о времени закрытия это означает отсутствие данных.</p>
+<p><a href="intent/index.html?task=peg&amp;repeat=2&amp;arm=audit&amp;turn=5#program">Пятый</a> и <a href="intent/index.html?task=peg&amp;repeat=2&amp;arm=audit&amp;turn=6#program">шестой</a> ответы полностью повторили 5 049 символов этой программы с комментариями. Обе копии отклонены. В последнем запросе уже было сообщение о дубликате. Два запроса потрачены, новых движений нет.</p>
+<p>Другая форма повторения есть в <a href="intent/index.html?task=assembly&amp;repeat=1&amp;arm=record&amp;turn=3&amp;line=2#program">первом поиске сборки</a>. Численный прогноз требовал снизить инструмент на 10 мм, пояснение обещало закрыть пальцы выше. Среднее измерение снизилось на 6 мм. На <a href="intent/index.html?task=assembly&amp;repeat=1&amp;arm=record&amp;turn=4&amp;line=2#program">следующем ходу</a> модель записала новый прогноз на 30 мм выше. После разбора Python само дерево программы совпало с предыдущим. Оценщик не запускал её повторно.</p>
+<h2 id="6-что-дошло-из-другой-задачи">6. Что дошло из другой задачи</h2>
+<p>В 38 из 48 продолжений в поле <code>TRANSFER</code> встречается обозначение конкретного эксперимента из Kits. Все 38 раз модель называет один и тот же опыт <code>kits-local-10</code>. В 31 случае код был допущен. <a href="intent/index.html#search">Сравнить упоминания с командами</a> · <a href="intent/diagnostics/mentions.csv">Все 48 ответов по строкам</a>.</p>
+<p>В <a href="discovery/index.html?task=kits&amp;arm=local&amp;turn=10&amp;v=1&amp;i=3#loop">исходном опыте</a> менялась глубина захвата детали. В <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4&amp;line=6#program">четвёртой программе штифта</a> модель связала эту идею с фиксированным подходом. В явном сравнении V=1 с V=0 здесь менялось число шагов. В <a href="intent/index.html?task=peg&amp;repeat=3&amp;arm=record&amp;turn=4&amp;line=6#program">другой ссылке на то же место</a> модель говорит о повторной проверке позы и зазора пальцев. Один и тот же идентификатор сопровождает разные правки. По упоминаниям нельзя судить, появилась бы идея без архива. Отдельной ветки без опыта Kits в этом пилоте нет.</p>
+<h2 id="7-повторный-захват-и-поправка-оставшаяся-в-памяти">7. Повторный захват и поправка, оставшаяся в памяти</h2>
+<p>В <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=6&amp;line=3#program">последней программе сборки второго повтора</a> DeepSeek предложила проверить зазор после закрытия. Если он больше 45 мм, роботу следует сделать ещё одну попытку с целью на 8 мм ниже. Эта проверка встроена в V=0 и V=1. Вариант V=2 использует ту же высоту первого захвата, что и V=1, без проверки зазора.</p>
+<p>В <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=6&amp;line=130#program">строке 130</a> поправка записывается в <code>mem['gz_off']</code>. Проследите, откуда берётся значение на следующем шаге. В <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=6&amp;line=51#program">строках 51–59</a> локальная переменная <code>gz_off</code> снова получает константу по номеру варианта. <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=6&amp;line=112#program">Строка 112</a> использует локальную переменную. Сохранённое значение больше нигде не читается. Управление действительно возвращается к этапу подхода, но цель по этой поправке не меняется.</p>
+<p>Сравним V=2 и V=1 на всех шести учебных и шестнадцати отборочных стартах. На <strong>20 из 22</strong> записи команд одинаковы. Вот оба исключения. Слева V=2 без повтора, справа V=1. Высота инструмента указана в миллиметрах перед первой отрицательной командой каждой серии.</p>
+<table>
+<thead>
+<tr>
+<th>Старт</th>
+<th align="right">Первое различие</th>
+<th>Первое закрытие V=1</th>
+<th>Повтор V=1</th>
+<th align="right">Изменилась высота</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="intent/index.html?clip=15&amp;frame=45#watch">Учебный 2</a></td>
+<td align="right">45</td>
+<td>69 мм, шаг 32</td>
+<td>71 мм, шаг 46</td>
+<td align="right">+2 мм</td>
+</tr>
+<tr>
+<td><a href="intent/index.html?clip=16&amp;frame=49#watch">Отборочный 6</a></td>
+<td align="right">49</td>
+<td>68 мм, шаг 36</td>
+<td>70 мм, шаг 50</td>
+<td align="right">+2 мм</td>
+</tr>
+</tbody>
+</table>
+<p>В учебном примере обе версии уже захватили вставку на шаге 38. После повтора она поднялась на шаге 63, без него на 49. При повторе первое установленное положение сохранилось до конца эпизода, без повтора было потеряно на шаге 247. В отборочном примере положение потеряли оба варианта. Полных решений нет. По высоте руки нельзя восстановить точную целевую координату программы. Отсутствие чтения поправки устанавливается по исходному коду.</p>
+<p>Это дополнительное сравнение выбрано после чтения результатов. <a href="intent/index.html?task=assembly&amp;repeat=2&amp;arm=audit&amp;turn=6#forecast">Заявленный прогноз</a> сравнивал <strong>первое</strong> закрытие V=1 с V=0. Вместо снижения на 8 мм среднее снижение оказалось 2,33 мм на обучении и 3,06 мм при отборе. Эту проверку нельзя смешивать с отдельным вопросом о повторе.</p>
+<h2 id="8-что-поиск-уже-умел-и-мог-потерять">8. Что поиск уже умел и мог потерять</h2>
+<p>В <a href="#intent/SIGNALS_RU.md">дополнительном опыте</a> сравнили три способа выбрать программу в конце обучения. При равном числе побед и ошибок обычное правило выбирает самую свежую, затем версию с меньшим номером. Два дополнительных правила сначала считают, на скольких стартах без ошибки робот поднял руку после закрытия. Одно из них требует ещё и стабильного зазора между пальцами. У DeepSeek этих счётчиков не было. Решения по шести учебным стартам <a href="intent/receipts/signals.json">зафиксированы</a> до отборочной панели. Основной выбор для теста оставался прежним.</p>
+<table>
+<thead>
+<tr>
+<th>Выбор при ничьей</th>
+<th align="right">Изменилось из 12</th>
+<th align="right">Подъём нужной детали из 192</th>
+<th align="right">Приобретено</th>
+<th align="right">Потеряно</th>
+<th align="right">Полных решений</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>По новизне</td>
+<td align="right">0</td>
+<td align="right">74</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Подъём руки</td>
+<td align="right">4</td>
+<td align="right">90</td>
+<td align="right">16</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Стабильный зазор</td>
+<td align="right">4</td>
+<td align="right">128</td>
+<td align="right">55</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Четыре сравнения на видео выбраны <strong>после</strong> подсчёта результатов. Слева программа, которую выбрало бы обычное правило только по обучению. Справа вариант с учётом зазора. Ни одна запись не использовалась для создания нового контроллера.</p>
+<ul>
+<li><strong><a href="intent/index.html?clip=9&amp;frame=40#watch">Штифт, первый ход против четвёртого</a>.</strong> Во втором повторе первая программа поднимает штифт на всех 16 отборочных стартах. Новая не поднимает ни разу. На показанном старте 0 исходная программа уже на шаге 40 подводит конец штифта к отверстию. Для успешной вставки действует более строгое условие. Обе ветки выбрали одного предка, так что его 16 подъёмов вошли в таблицу дважды.</li>
+<li><strong><a href="intent/index.html?clip=10&amp;frame=30#watch">Потерянный подъём</a>.</strong> В первом повторе на старте 11 старая программа промахивается. Более новая на шаге 30 уже подняла штифт. На остальных сценах в этом сравнении у старой семь дополнительных подъёмов без других потерь.</li>
+<li><strong><a href="intent/index.html?clip=11&amp;frame=230#watch">Первая вставка оказалась на месте</a>.</strong> В первом повторе сборки на старте 0 выбранная начальная программа поднимает вставку на шаге 67. С шага 230 и до конца выполняется условие положения первой детали. Подъёма крышки нет.</li>
+<li><strong><a href="intent/index.html?clip=12&amp;frame=151#watch">Положение сохраняется два шага</a>.</strong> Те же две программы на старте 4. Справа условие для вставки выполнено на шаге 151. Перейдите к шагу 153. Оно уже нарушено. Отметка о потере фиксирует первое нарушение, дальнейшее возвращение возможно.</li>
+</ul>
+<p><a href="intent/index.html#afterLift">Что получалось после подъёма</a> разобрали дополнительно по первым отметкам каждого события. На штифте правило с зазором дало 22 из 96 назначений с приближением конца к отверстию после подъёма против 8 из 96 по новизне. Учитывая каждую запись однократно, получаем 15 из 80 против 8 из 96. Это уже разные наборы, прямое парное сравнение долей здесь неуместно.</p>
+<p>На сборке при тех же 96 назначениях после подъёма нужной детали первая установка наблюдалась 23 раза против 15. Затем положение хотя бы раз нарушалось в 14 против 10 эпизодов. Первый подъём крышки после установки был в пяти случаях по каждому правилу. Чтобы проверить, как модель будет учиться с таким сигналом, нужен отдельный поиск.</p>
+<h2 id="9-что-даёт-тот-же-признак-на-четырёх-задачах">9. Что даёт тот же признак на четырёх задачах</h2>
+<p>Выполнили <a href="#intent/ARCHIVES_RU.md">отдельное сравнение</a> на старых архивах. После команды закрытия проверили, был ли подъём руки более чем на 30 мм со стабильным зазором между пальцами. Результат сравнили с меткой реального подъёма нужной детали хотя бы раз за эпизод. Для обоих событий могло пройти разное время. Вся таблица ниже относится к отборочным стартам <strong>первых двух пилотов</strong>. Перед подсчётом убрали 48 записей штифта без команд из-за ошибки. Непустые записи со сбоями учитывали до момента остановки.</p>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th align="right">Непустые записи</th>
+<th align="right">Совпавшие подъёмы</th>
+<th align="right">Ложные срабатывания</th>
+<th align="right">Пропуски</th>
+<th align="right">Оба события отсутствовали</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт</td>
+<td align="right">1 728</td>
+<td align="right">1 261</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">467</td>
+</tr>
+<tr>
+<td>Kits</td>
+<td align="right">720</td>
+<td align="right">405</td>
+<td align="right">0</td>
+<td align="right">6</td>
+<td align="right">309</td>
+</tr>
+<tr>
+<td>Сборка</td>
+<td align="right">1 296</td>
+<td align="right">701</td>
+<td align="right">82</td>
+<td align="right">0</td>
+<td align="right">513</td>
+</tr>
+<tr>
+<td>ToolHang</td>
+<td align="right">528</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">528</td>
+</tr>
+</tbody>
+</table>
+<p>Источник — <a href="intent/archives/results/accuracy.csv">все признаки по задачам и панелям</a>. У штифта 108 версий разделяют всего 32 сцены. Повторные совпадения на одних и тех же стартах не гарантируют точность на других контроллерах. На ToolHang ни разу не зарегистрирован подъём рамки, поэтому способность находить такой подъём остаётся неизвестной.</p>
+<p>Особенно показателен случай сборки. Во всех 82 ложных срабатываниях целевая вставка так и не поднялась. В <strong>59</strong> из них оценщик зафиксировал подъём крышки. В такой задаче рука может держать предмет, а система всё равно ошибается насчёт того, что именно она держит. Совпадение событий в эпизоде не удостоверяет совпадение по кадру.</p>
+<p>Затем спросили, повлияет ли это на выбор программы при счёте 0/6 у нескольких вариантов. На 20 наборах в двух прошлых пилотах <a href="intent/archives/results/choices.csv">правило с зазором изменило два решения</a>, оба на штифте. В первом пилоте вместо <code>peg-local-10.0</code> оно взяло <code>peg-local-07.0</code> и дало 12 подъёмов вместо нуля на 16 отборочных стартах. Во втором пилоте замена <code>peg-report-05.1</code> на <code>peg-prefix-01.0</code> дала 7 подъёмов вместо 10. Изменения разного знака. Всего подъёмов стало 182 вместо 173, а полных решений по обоим правилам по 5 из 320. Это сравнение сохранённых вариантов при одном выборе в конце поиска. Чтобы проверить, как модель будет учиться с таким сигналом, нужен отдельный поиск.</p>
 </template>
 <template data-page="intent/PROTOCOL.md" data-title="" data-section="Checking motion forecasts">
 <h1 id="предварительный-план-третьего-пилота">Предварительный план третьего пилота</h1>
@@ -22896,6 +23527,151 @@ python3 scripts/sync_docs.py --check
 <li>На каждой исходной успешной сборке продолжить физику на одну секунду без контактной поддержки робота. Применить прежнюю проверку с двадцатью отсчётами. Это дополнительное условие устойчивости.</li>
 </ol>
 <p>Считать затраты повторов отдельно. При возобновлении сохранять контрольные точки и указывать неполное измерение времени, если точное восстановление длительности невозможно. Именно данные первого запуска были доступны DeepSeek. Новых запросов к сервису для всех проверок не требуется.</p>
+</template>
+<template data-page="intent/REPRODUCTION.md" data-title="" data-section="Checking motion forecasts">
+<h1 id="как-перепроверить-опыт-с-прогнозом-движения">Как перепроверить опыт с прогнозом движения</h1>
+<p><a href="#intent/README.md">Результаты</a> · <a href="intent/index.html">Интерактивная страница</a> · <a href="intent/intent.pdf">Статья</a> · <a href="#intent/PROTOCOL.md">Исходный план</a></p>
+<p>Все команды ниже работают <strong>без запросов к DeepSeek и без ключа</strong>. Первую проверку можно провести прямо в распакованном архиве обзора. Для остальных нужен репозиторий. Команды для Linux выполняются из его корня, в одном терминале.</p>
+<h2 id="1-пересчитать-опубликованные-таблицы">1. Пересчитать опубликованные таблицы</h2>
+<p>Откройте <code>intent/index.html</code> вместе с соседним каталогом <code>movies/</code>. Текст и графики встроены в страницу. Команды модели показаны как текст. Для проверки итогов нужен Python 3.11 или новее со стандартной библиотекой.</p>
+<pre><code class="language-sh">python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions
+python3 -I -S intent/sensitivity.py
+</code></pre>
+<p>Без флагов <code>check.py</code> сверяет последовательность решений и связи между запросами, ответами, версиями и результатами. Она восстанавливает выбор по исходным баллам, средние на одних и тех же стартах и вердикты численных прогнозов. Поле <code>support_among_met</code> показывает, на скольких отдельных стартах достигнут порог среди программ с верным средним прогнозом. Это дополнительное описание. Флаг <code>--replays</code> сверяет охват проверок, точные совпадения, повторные прогнозы и проверку устойчивости. Флаг <code>--signals</code> заново выбирает версии при ничьих, сверяет изменения частоты захвата и подъёма, а также таблицы ошибок признаков. Основа этой проверки — <a href="intent/diagnostics/signals.csv">записи измерений</a> и <a href="intent/results/trials.csv">таблица испытаний</a>. Поле <code>single_layout</code> сравнивает записи одной сцены в запросах со всеми шестью стартами предыдущей программы. Дополнительная секция <code>selection_events</code> в результатах <code>--signals</code> показывает, как часто за подъёмом следовало первое приближение к отверстию или выполнение условия установки первой вставки. Здесь отдельно считаются назначения и разные записи. Этот разбор и четыре отборочных примера на видео добавлены после получения отборочных результатов. Флаг <code>--runtime</code> заново выбирает <a href="intent/receipts/runtime.json">эпизоды для проверки CPU</a>, сверяет последовательности отсчётов и подсчитывает исходы. Флаг <code>--archives</code> независимо пересчитывает точность измерений, частоту подъёма другой детали и все 20 решений по CSV из двух предыдущих пилотов. Данные для него включены в обычный архив обзора. Как проверить сами измерения по исходным записям, описано в разделах 3 и 5.</p>
+<p>Флаг <code>--conditions</code> сверяет <a href="#intent/CONDITIONS_RU.md">дополнительную проверку</a> по 832 189 шагам теста. Проверка читает <a href="intent/conditions/margins.jsonl.xz">сжатые записи</a> и сопоставляет их с <a href="intent/conditions/episodes.csv">отклонениями по эпизодам</a>. В каждой строке JSONL есть идентификатор эпизода и массив <code>values</code> с одним элементом на действие, начиная с первого шага после сброса. Первые три числа — отклонения в метрах. У сборки четвёртое и пятое значения обозначают отсутствие захвата первой и второй детали. В столбцах <code>all_only_*</code> и <code>after_only_*</code> дан номер шага с минимальным промахом по единственному нарушенному требованию. Для двоичного признака указывается первый такой шаг. Столбцы <code>after_*</code> ограничены частью эпизода с момента <code>checkpoint</code> включительно. Условия задают <a href="#intent/CONDITIONS_RU.md">протокол разбора</a> и <a href="../intent/check.py">независимая от симулятора проверка</a>.</p>
+<p>В каждом ZIP есть файл <code>SHA256SUMS</code>. После распаковки выполните <code>sha256sum --check --quiet SHA256SUMS</code> из каталога, содержащего его. Это проверяет целостность копии. Для установления происхождения самого архива нужна независимая доверенная копия его хеша.</p>
+<p>Вторая команда проверяет <a href="#intent/AFFINITY_RU.md">дополнительный опыт с двумя ядрами</a>. Она проверяет исходный список из 77 записей, порядок четырёх проходов, соответствие отсчётов CPU и повторно создаёт в памяти <a href="intent/affinity/cases.csv">сравнение времени</a>. Для <a href="intent/affinity/choices.csv">сверки отбора</a> берутся только известные программы и результаты их исполнения на учебной и отборочной панелях. Отбор сверяется с <a href="intent/receipts/choices.json">решением до открытия теста</a>, затем повторяется со вторыми исходами из <a href="intent/replay/policy.csv">полного повтора программ</a>. Для дополнительного ответа на последнем кадре баллы не вычисляются.</p>
+<h2 id="2-проверить-порядок-решения-и-окружение">2. Проверить порядок решения и окружение</h2>
+<p>Установите <a href="#PROJECT.md#install">зависимости и ресурсы симуляторов</a>. Для проверки последовательности коммитов понадобится полная история Git.</p>
+<pre><code class="language-sh">uv sync --locked --python 3.12
+py=.venv/bin/python
+&quot;$py&quot; -m intent verify
+&quot;$py&quot; -m intent history
+</code></pre>
+<p><a href="intent/registration.json">Регистрация</a> содержит списки всех сцен, порядок 60 вызовов, параметры модели, входные файлы и характеристики машины. Ключи 2026122201 и 2026122202 определяют панели и порядок веток. Сервису генерации кодов начальное значение генератора случайных чисел не передавалось. Для проверки используйте сохранённые ответы.</p>
+<table>
+<thead>
+<tr>
+<th>Когда</th>
+<th>Что было опубликовано</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>До поиска</td>
+<td><a href="#intent/PROTOCOL.md">Основной протокол</a>, <a href="intent/registration.json">код, настройки и контрольные суммы</a>. Обе ветки получают одни и те же сводки Kits из <a href="lessons/receipts/memory.json">второго опыта</a>.</td>
+</tr>
+<tr>
+<td>После первых ответов, до отбора</td>
+<td>Дополнительные планы <a href="#intent/REPLAY_RU.md">воспроизведения</a>, <a href="#intent/SIGNALS_RU.md">оценки движения руки</a> и <a href="#intent/RUNTIME_RU.md">диагностики CPU</a>.</td>
+</tr>
+<tr>
+<td>До отборочных испытаний</td>
+<td><a href="intent/receipts/fork.json">Итог поиска</a>, <a href="intent/receipts/signals.json">решения по учебным ничьим</a> и <a href="intent/receipts/runtime.json">выборка для измерения времени CPU</a>.</td>
+</tr>
+<tr>
+<td>До теста</td>
+<td><a href="intent/receipts/validation.json">Итог отбора</a> и <a href="intent/receipts/choices.json">все 12 выборов программ</a>.</td>
+</tr>
+<tr>
+<td>После теста</td>
+<td><a href="intent/receipts/test.json">Итог испытаний</a>, <a href="intent/receipts/result.json">эффект проверки прогнозов</a> и <a href="#intent/CONDITIONS_RU.md">план проверки условий успеха</a>.</td>
+</tr>
+<tr>
+<td>После полного повторного исполнения кода</td>
+<td><a href="#intent/AFFINITY_RU.md">План сравнения двух CPU</a> и <a href="../intent/affinity.py">программа запуска</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>intent history</code> проверяет основной порядок публикаций и неизменность материалов. <code>intent.markers</code> дополнительно сверяет положение решений по ничьим в истории. Git хранит последовательность локальных фиксаций. Независимой службы временных меток здесь нет.</p>
+<h2 id="3-пересобрать-отчёт-из-записей-эксперимента">3. Пересобрать отчёт из записей эксперимента</h2>
+<p>Нужны исходные архивы внутри <code>intent/evidence/</code>. Каждый шаг повторно проверяет предусмотренные пути, размеры и контрольные суммы соответствующих частей. Укажите свободное место во временном каталоге. Восстановление требует нового пути, чтобы сохранить предыдущие данные.</p>
+<pre><code class="language-sh">mkdir -p runs
+work=$(mktemp -d &quot;$PWD/runs/intent-review.XXXXXXXX&quot;)
+data=&quot;$work/study&quot;
+&quot;$py&quot; -m intent.evidence --verify all
+&quot;$py&quot; -m intent.evidence --restore &quot;$data&quot;
+&quot;$py&quot; -m intent.markers --root &quot;$data&quot;
+&quot;$py&quot; -m intent.progress --root &quot;$data&quot;
+</code></pre>
+<p>Восстановление самих запросов требует дополнительного <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json">словаря DeepSeek</a>. Для него и отдельной версии библиотеки подсчёта токенов нужен однократный доступ к сети. Этот файл тот же, что в предыдущем опыте.</p>
+<pre><code class="language-sh">dir=runs/lessons-tools/DeepSeek-V4.1-Flash
+mkdir -p &quot;$dir&quot;
+if [ ! -f &quot;$dir/tokenizer.json&quot; ]; then
+  curl --fail --location --output &quot;$dir/tokenizer.json&quot; \
+    https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json
+fi
+printf '%s  %s\n' c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b \
+  &quot;$dir/tokenizer.json&quot; | sha256sum --check
+uv run --locked --with tokenizers==0.23.3 python -m intent audit --root &quot;$data&quot;
+uv run --locked --with tokenizers==0.23.3 python -m intent.publish --root &quot;$data&quot;
+uv run --locked --with tokenizers==0.23.3 python -m intent.view --root &quot;$data&quot; --verify
+</code></pre>
+<p><code>audit</code> в этой команде означает проверку данных обеих веток. Программа восстанавливает контекст каждого запроса, сравнивает его с сохранённым, проверяет решения и цепочки записей. <code>intent.publish</code> сверяет все первичные CSV и JSON по байтам. <code>intent.view</code> воспроизводит HTML вместе с текстом запросов и обоих вариантов дополнительных сведений. Страница явно помечает гипотетический текст, которого не было в запросе.</p>
+<h2 id="4-что-проверяют-повторы-в-симуляторе">4. Что проверяют повторы в симуляторе</h2>
+<p>Проверка записанных результатов не требует GPU. Для полного пересчёта повторных прогнозов нужны файлы <code>intent/replay/policy.json.xz</code> и данные, восстановленные на предыдущем шаге.</p>
+<pre><code class="language-sh">&quot;$py&quot; -m intent.replay physics --root &quot;$data&quot; --verify
+&quot;$py&quot; -m intent.replay policy --root &quot;$data&quot; --verify
+&quot;$py&quot; -m intent.settling --verify
+&quot;$py&quot; -m intent.conditions --verify
+&quot;$py&quot; -m intent.runtime --root &quot;$data&quot; --verify
+for pass in a1 b1 b2 a2; do
+  &quot;$py&quot; -m intent.runtime --root &quot;$data&quot; --verify --output &quot;intent/affinity/$pass.json&quot;
+done
+&quot;$py&quot; -m intent.films --root &quot;$data&quot;
+</code></pre>
+<p>Новые повторы требуют исправных симуляторов, изоляции процессов и много времени. Сгенерированный Python-код запускает только изолированный оценщик. Приведённые команды создают собственные результаты в <code>$work</code>, оставляя исходные данные на месте.</p>
+<pre><code class="language-sh">export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+&quot;$py&quot; -m intent.replay physics --root &quot;$data&quot; --workers 5 \
+  --work &quot;$work/physics&quot; --output &quot;$work/checks&quot;
+&quot;$py&quot; -m intent.replay policy --root &quot;$data&quot; --workers 4 \
+  --work &quot;$work/programs&quot; --output &quot;$work/checks&quot;
+&quot;$py&quot; -m intent.settling --root &quot;$data&quot; --repeat
+&quot;$py&quot; -m intent.conditions --root &quot;$data&quot; --workers 2 \
+  --work &quot;$work/observe&quot; --output &quot;$work/conditions&quot;
+cmp intent/conditions/episodes.csv &quot;$work/conditions/episodes.csv&quot;
+&quot;$py&quot; -m intent.runtime --root &quot;$data&quot; --work &quot;$work/worker&quot; --output &quot;$work/timing.json&quot;
+&quot;$py&quot; -m intent.runtime --root &quot;$data&quot; --verify --output &quot;$work/timing.json&quot;
+&quot;$py&quot; -m intent.films --root &quot;$data&quot; --make --output &quot;$work/movies&quot;
+</code></pre>
+<ul>
+<li><code>physics</code> применяет сохранённые команды и проверяет каждое состояние, начиная с исходного. Ошибка до конца траектории ограничивает проверку записанным началом. <a href="intent/replay/physics.json">Охват</a>.</li>
+<li><code>policy</code> повторно исполняет все программы на всех записанных эпизодах. Входом служат сохранённый первый кадр и далее новые наблюдения. <a href="intent/replay/policy.csv">Различия по эпизодам</a> и <a href="intent/replay/forecasts.csv">повторные прогнозы</a> отделяют воспроизведение решения от воспроизведения движения.</li>
+<li><code>settling</code> проверяет, сохраняется ли успех сборки после отключения контактов с роботом на одну секунду. Подробности в <a href="#discovery/ASSEMBLY_CHECK.md">методике</a> и <a href="intent/replay/settling.json">показаниях</a>. В третьем пилоте подходящих успешных эпизодов нет. Команда проверяет, что выборка пуста.</li>
+<li><code>conditions</code> повторяет все тестовые действия с наблюдателем требований задачи после каждого шага. Строгое совпадение определяется по состояниям и флагу успеха. Таблица результатов должна совпасть, длительность будет иной. Во время исследования этот повтор и <code>physics</code> частично шли одновременно на раздельных ядрах и общем GPU.</li>
+<li><code>runtime</code> повторяет выбранные до отбора учебные эпизоды сборки на записанных действиях, измеряет <a href="intent/runtime.json">время CPU</a> и проверяет совпадение команд до исходной остановки. Эти данные собраны отдельно, после теста.</li>
+<li><code>films</code> повторяет действия и проверяет состояния при записи видео. Дополнительный ракурс принадлежит оценщику. Две малые камеры дают представление о наблюдениях контроллера. Съёмка шла одновременно с частью повтора <code>physics</code>. Исходные команды и проверка совпадения состояний те же. Порядок отбора примеров описан в <a href="../intent/films.py">программе съёмки</a> и в приложениях к <a href="intent/intent.pdf">статье</a>.</li>
+</ul>
+<p>Отдельную проверку влияния CPU выполняли последовательно. В основных запусках процессам были доступны логические CPU 14–21 с приоритетом <code>nice</code> 8. Для проверки выбирали по одному из них. Новый запуск приведённой ниже команды имеет смысл на такой же машине с доступными CPU 14 и 16. На другом компьютере номера логических процессоров могут обозначать совсем другие ядра. Сведения о топологии этой машины и точная очередность приведены в <a href="intent/affinity/allocation.json">записи запуска</a>.</p>
+<pre><code class="language-sh">taskset --cpu-list 14-21 nice -n 8 &quot;$py&quot; -m intent.affinity --root &quot;$data&quot; \
+  --work &quot;$work/affinity&quot; --out &quot;$work/affinity-results&quot;
+</code></pre>
+<p>Входы сверяются с прежней выборкой. Результаты всех четырёх измерений остаются в <code>$work/affinity-results</code>. Время CPU и момент выхода процесса могут отличаться при следующем запуске. Для проверки опубликованных результатов этой процедуры достаточно команды <code>python3 -I -S intent/sensitivity.py</code>.</p>
+<p>Если понадобится остановить долгий проход <code>replay</code>, создайте файл <code>PAUSE</code> внутри соответствующего каталога <code>--work</code>. Для возобновления уберите этот файл и повторите ту же команду с прежними путями. Флаг <code>timing.partial</code> предупреждает о неполном измерении времени. В учебном поиске процесс сбора был прерван после 35-го запроса. Ответ сохранился, его повторной отправки не потребовалось. Время поиска служит нижней границей. Во время дополнительного повтора <code>physics</code> было два прерывания, после проверки 3 658 и 3 907 записей. Мы продолжили со сверкой всех уже созданных контрольных точек. Счётчик времени этого прохода тоже даёт нижнюю границу. На других драйверах или версиях симулятора возможны расхождения.</p>
+<h2 id="5-пересчитать-дополнительную-проверку-на-старых-архивах">5. Пересчитать дополнительную проверку на старых архивах</h2>
+<p><a href="#intent/ARCHIVES_RU.md">Постановка</a> отделена от основного опыта. Первый шаг сверяет <a href="intent/archives/training.json">все решения</a> и <a href="intent/archives/results/summary.json">итоги</a> с сохранёнными показаниями руки и таблицами первых двух пилотов. Тестовые сцены не входят в расчёт.</p>
+<pre><code class="language-sh">&quot;$py&quot; -m intent.archive_review
+</code></pre>
+<p>Для независимого расчёта показаний из команд понадобятся файлы <code>discovery/evidence/</code> и <code>lessons/evidence/</code> из репозитория. Архив обзора третьего опыта содержит таблицы, а исходные симуляции прошлых исследований поставляются с теми исследованиями. Восстановление можно ограничить этапом отбора.</p>
+<pre><code class="language-sh">&quot;$py&quot; -m discovery.evidence --restore &quot;$work/first&quot; --through validation
+&quot;$py&quot; -m lessons.evidence --restore &quot;$work/second&quot; --through validation
+&quot;$py&quot; -m intent.archive_choices --discovery &quot;$work/first&quot; --lessons &quot;$work/second&quot;
+&quot;$py&quot; -m intent.archive_review --discovery &quot;$work/first&quot; --lessons &quot;$work/second&quot;
+</code></pre>
+<p>Сначала пересчитываются решения по шести учебным стартам. Затем проверяются 5 940 записей со старых учебных и отборочных сцен. Для аудита исключённых пустых записей, эпизодов с подъёмом другой детали и исходных групп используйте <code>uv run --locked python -m pytest -q tests/test_intent_archives.py</code>.</p>
+<h2 id="6-собрать-pdf-и-архив-для-чтения">6. Собрать PDF и архив для чтения</h2>
+<p>Использованы Tectonic 0.17.0, <a href="https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip">официальный стиль ICML 2025</a> и шрифты из набора Tectonic. Команда <code>--check</code> сверяет байты итоговых рисунков и статьи. Результат зависит от версий шрифтов и окружения. После первой сборки с сетью можно добавить <code>--only-cached</code>.</p>
+<pre><code class="language-sh">curl --fail --location --output &quot;$work/icml2025.zip&quot; \
+  https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip
+&quot;$py&quot; -m intent.paper --style &quot;$work/icml2025.zip&quot; --check
+uv run --locked --with tokenizers==0.23.3 python -m intent.release \
+  --root &quot;$data&quot; --out &quot;$work/review.zip&quot;
+uv run --locked --with tokenizers==0.23.3 python -m intent.release \
+  --root &quot;$data&quot; --raw --out &quot;$work/review-raw.zip&quot;
+python3 scripts/sync_docs.py --check
+</code></pre>
+<p>Оба архива предназначены для чтения. Они включают три автономных просмотра и отчёты вместе с таблицами, видео и исходниками, на которые ведут прямые ссылки из руководств пилота. Расширенный вариант добавляет записи третьего опыта и повторов кода. Для выполнения модулей проекта нужен репозиторий. Затраты на пересборку документов и сверку файлов зависят от машины и не входят в бюджет эксперимента.</p>
+<p>В этом опыте уже израсходовано 60 обращений. Команда <code>intent run</code> предназначена для первоначального сбора. При заданном разрешении на живой поиск и пустом рабочем каталоге она способна отправлять платные запросы. Для повторения опубликованных измерений и проверки сохранённых программ она не нужна.</p>
 </template>
 <template data-page="intent/RUNTIME_RU.md" data-title="" data-section="Checking motion forecasts">
 <h1 id="проверка-остановок-изолированного-процесса">Проверка остановок изолированного процесса</h1>

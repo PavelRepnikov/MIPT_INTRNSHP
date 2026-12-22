@@ -23,6 +23,7 @@ from . import (
     publish,
     replay,
     runtime,
+    sensitivity,
     study,
 )
 from . import check as independent
@@ -266,6 +267,21 @@ def collect(root):
     data["single_layout"] = observed["single_layout"]
     data["selection_events"] = observed["selection_events"]
     add_conditions(data, conditions.OUT)
+    data["sensitivity"] = sensitivity.verify()
+    data["cpu_changes"] = [
+        row
+        for row in independent.table(HERE / "affinity/cases.csv")
+        if row["a_status"] != row["b_status"] or row["a_matched"] != row["b_matched"]
+    ]
+    data["reelections"] = independent.table(HERE / "affinity/choices.csv")
+    check(
+        all(
+            key(row["repeat"], row[field]) in data["programs"]
+            for row in data["reelections"]
+            for field in ("original", "repeat_choice")
+        ),
+        "each selection points at a submitted program",
+    )
     data["cpu"] = cpu_details(logs.read(runtime.frozen()), logs.read(runtime.OUT))
     check(
         all(key(row["repeat"], row["version"]) in data["programs"] for row in data["cpu"]["rows"]),

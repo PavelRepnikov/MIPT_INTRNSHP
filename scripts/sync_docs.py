@@ -170,7 +170,12 @@ def inventory(tracked):
             continue
         files.add(path)
         links.update(Viewer(path, source).links)
-    files.update(p for p in links if p.suffix in {".csv", ".json"})
+    # The per-step goal table uses lossless compression to retain every signed margin.
+    files.update(
+        p
+        for p in links
+        if p.suffix in {".csv", ".json"} or p == Path("intent/conditions/margins.jsonl.xz")
+    )
     if missing := links - files:
         raise ValueError(f"Viewer links outside the library: {sorted(missing)}")
     if missing := files - public:

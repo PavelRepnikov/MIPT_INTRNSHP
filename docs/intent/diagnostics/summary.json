@@ -1,0 +1,158 @@
+{
+  "test": "f470c80c935eb7a8fef88c311b8e5486d4b1515ee6a4b5b0aadf3e8a7ac0a7b8",
+  "decisions": "37aded6e8781aa1a613b2742dbb5d0179aa1aa2f3797026a7427bbf7cf2bba5e",
+  "trials": "82aa2dc7d15177e84bcbc7f1f593728e663bd755f33f63c06b088f54bcb5e9c7",
+  "training_ties": {
+    "native": {
+      "n": 192,
+      "changed": 0,
+      "wins": 0,
+      "lifts": 74,
+      "proposal_faults": 13,
+      "lifted_gains": 0,
+      "lifted_losses": 0,
+      "success_gains": 0,
+      "success_losses": 0
+    },
+    "rise": {
+      "n": 192,
+      "changed": 4,
+      "wins": 0,
+      "lifts": 90,
+      "proposal_faults": 13,
+      "lifted_gains": 16,
+      "lifted_losses": 0,
+      "success_gains": 0,
+      "success_losses": 0
+    },
+    "hold": {
+      "n": 192,
+      "changed": 4,
+      "wins": 0,
+      "lifts": 128,
+      "proposal_faults": 13,
+      "lifted_gains": 55,
+      "lifted_losses": 1,
+      "success_gains": 0,
+      "success_losses": 0
+    }
+  },
+  "forecast_progress": {
+    "all": {
+      "train": {
+        "paired": 47,
+        "met_on_training": 6,
+        "also_met": 6,
+        "grasped": 1,
+        "lifted": 1,
+        "success": 0
+      },
+      "validation": {
+        "paired": 47,
+        "met_on_training": 6,
+        "also_met": 6,
+        "grasped": 1,
+        "lifted": 1,
+        "success": 0
+      }
+    },
+    "hand": {
+      "train": {
+        "paired": 8,
+        "met_on_training": 1,
+        "also_met": 1,
+        "grasped": 0,
+        "lifted": 0,
+        "success": 0
+      },
+      "validation": {
+        "paired": 8,
+        "met_on_training": 1,
+        "also_met": 1,
+        "grasped": 0,
+        "lifted": 0,
+        "success": 0
+      }
+    },
+    "command": {
+      "train": {
+        "paired": 38,
+        "met_on_training": 5,
+        "also_met": 5,
+        "grasped": 1,
+        "lifted": 1,
+        "success": 0
+      },
+      "validation": {
+        "paired": 38,
+        "met_on_training": 5,
+        "also_met": 5,
+        "grasped": 1,
+        "lifted": 1,
+        "success": 0
+      }
+    },
+    "record": {
+      "train": {
+        "paired": 19,
+        "met_on_training": 3,
+        "also_met": 3,
+        "grasped": 1,
+        "lifted": 1,
+        "success": 0
+      },
+      "validation": {
+        "paired": 19,
+        "met_on_training": 3,
+        "also_met": 3,
+        "grasped": 1,
+        "lifted": 1,
+        "success": 0
+      }
+    },
+    "audit": {
+      "train": {
+        "paired": 22,
+        "met_on_training": 2,
+        "also_met": 2,
+        "grasped": 0,
+        "lifted": 0,
+        "success": 0
+      },
+      "validation": {
+        "paired": 22,
+        "met_on_training": 2,
+        "also_met": 2,
+        "grasped": 0,
+        "lifted": 0,
+        "success": 0
+      }
+    },
+    "prefix": {
+      "train": {
+        "paired": 6,
+        "met_on_training": 1,
+        "also_met": 1,
+        "grasped": 0,
+        "lifted": 0,
+        "success": 0
+      },
+      "validation": {
+        "paired": 6,
+        "met_on_training": 1,
+        "also_met": 1,
+        "grasped": 0,
+        "lifted": 0,
+        "success": 0
+      }
+    }
+  },
+  "files": {
+    "signals.csv": "b92f380a0d7dadb0cc30d4288acaf10c0d7c33af827f50e6938779f9949088be",
+    "accuracy.csv": "1aab39d4b7f69fd0a05f2ffb09ce0b132bf42fab4a8280ad13d22e28b91563a5",
+    "mentions.csv": "0ee5ff132535da3286b61ae577ae935e54edaac65a39c4afca9576ade33a14f9",
+    "choices.csv": "ad1c7391f125b058e5c1276b2f2dac1ae833faf24bd446bcefcd09ebd0481683",
+    "effects.csv": "10a5462e2dc0f68d13bedbf45d372812698bf6630c78ca6ede9c05579de3dcd6"
+  },
+  "checksum": "2f250b6e17720ea078045548f9b49d899d046c1c6b651317595eb34e4c0c875c"
+}

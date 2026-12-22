@@ -1,0 +1,196 @@
+{
+  "allocation": "a643b4ba377f42ceaeb40e589dba4c92789cd733252d06c76e3c3594da18475b",
+  "passes": {
+    "a1": {
+      "cpu": 14,
+      "active_s": 1200.2047191610327,
+      "running": false,
+      "partial": false,
+      "completed": {
+        "n": 60,
+        "status": {
+          "finished": 60
+        },
+        "last_cpu_min": 0.33,
+        "last_cpu_max": 5.65,
+        "exits_near_limit": 0
+      },
+      "lost": {
+        "n": 17,
+        "status": {
+          "one_more_reply": 17
+        },
+        "last_cpu_min": 4.27,
+        "last_cpu_max": 5.35,
+        "exits_near_limit": 0
+      }
+    },
+    "b1": {
+      "cpu": 16,
+      "active_s": 2418.037212858093,
+      "running": false,
+      "partial": false,
+      "completed": {
+        "n": 60,
+        "status": {
+          "finished": 59,
+          "exit": 1
+        },
+        "last_cpu_min": 0.62,
+        "last_cpu_max": 10.01,
+        "exits_near_limit": 1
+      },
+      "lost": {
+        "n": 17,
+        "status": {
+          "one_more_reply": 16,
+          "exit": 1
+        },
+        "last_cpu_min": 8.17,
+        "last_cpu_max": 9.99,
+        "exits_near_limit": 1
+      }
+    },
+    "b2": {
+      "cpu": 16,
+      "active_s": 2415.0158695409773,
+      "running": false,
+      "partial": false,
+      "completed": {
+        "n": 60,
+        "status": {
+          "finished": 59,
+          "exit": 1
+        },
+        "last_cpu_min": 0.62,
+        "last_cpu_max": 10.0,
+        "exits_near_limit": 1
+      },
+      "lost": {
+        "n": 17,
+        "status": {
+          "one_more_reply": 16,
+          "exit": 1
+        },
+        "last_cpu_min": 8.16,
+        "last_cpu_max": 9.96,
+        "exits_near_limit": 1
+      }
+    },
+    "a2": {
+      "cpu": 14,
+      "active_s": 1194.2417867759941,
+      "running": false,
+      "partial": false,
+      "completed": {
+        "n": 60,
+        "status": {
+          "finished": 60
+        },
+        "last_cpu_min": 0.32,
+        "last_cpu_max": 5.63,
+        "exits_near_limit": 0
+      },
+      "lost": {
+        "n": 17,
+        "status": {
+          "one_more_reply": 17
+        },
+        "last_cpu_min": 4.27,
+        "last_cpu_max": 5.29,
+        "exits_near_limit": 0
+      }
+    }
+  },
+  "pairs": {
+    "1/lost": {
+      "statuses": {
+        "one_more_reply / one_more_reply": 16,
+        "one_more_reply / exit": 1
+      },
+      "full": {
+        "n": 17,
+        "b_slower": 17,
+        "a_slower": 0,
+        "median_delta_s": 4.13
+      },
+      "partial": {
+        "n": 0,
+        "b_slower": 0,
+        "a_slower": 0,
+        "median_delta_s": null
+      }
+    },
+    "1/completed": {
+      "statuses": {
+        "finished / finished": 59,
+        "finished / exit": 1
+      },
+      "full": {
+        "n": 59,
+        "b_slower": 59,
+        "a_slower": 0,
+        "median_delta_s": 0.42
+      },
+      "partial": {
+        "n": 1,
+        "b_slower": 1,
+        "a_slower": 0,
+        "median_delta_s": 4.56
+      }
+    },
+    "2/lost": {
+      "statuses": {
+        "one_more_reply / one_more_reply": 16,
+        "one_more_reply / exit": 1
+      },
+      "full": {
+        "n": 16,
+        "b_slower": 16,
+        "a_slower": 0,
+        "median_delta_s": 4.13
+      },
+      "partial": {
+        "n": 1,
+        "b_slower": 1,
+        "a_slower": 0,
+        "median_delta_s": 4.89
+      }
+    },
+    "2/completed": {
+      "statuses": {
+        "finished / finished": 59,
+        "finished / exit": 1
+      },
+      "full": {
+        "n": 59,
+        "b_slower": 59,
+        "a_slower": 0,
+        "median_delta_s": 0.43
+      },
+      "partial": {
+        "n": 1,
+        "b_slower": 1,
+        "a_slower": 0,
+        "median_delta_s": 4.6
+      }
+    }
+  },
+  "replay": {
+    "common_actions": 2356937,
+    "earlier": 243,
+    "later": 193,
+    "changed_lengths": {
+      "assembly": 436
+    },
+    "changed_outcomes": 100,
+    "changed_milestones": 2
+  },
+  "choices": 12,
+  "changed": 1,
+  "files": {
+    "cases.csv": "c51defbf4527123fe9262b3b78c418778f7081b8e951e9a91f0442354a8b410d",
+    "choices.csv": "4f2030bbec77ae77c03ea13f46445a23faaf012e7ea8d56dca1bd7f0e7ebf25c"
+  },
+  "checksum": "469e51d4e205111c2bad90392096b4ca47746a61dda7ce92ea39973070a4ea88"
+}

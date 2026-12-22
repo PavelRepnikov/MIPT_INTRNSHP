@@ -2,9 +2,19 @@
 
 **[All documentation](docs/README.md)** · [Search and read offline](docs/index.html) · [Compare two StackCube programs](docs/stackcube.html)
 
-**[Can a robot coding agent transfer a hypothesis?](lessons/index.html)** · [По-русски](lessons/README.md) · [Watch the two pilots](START_HERE.md) · [Research paper](lessons/lessons.pdf) · [Reproduce](lessons/REPRODUCTION.md) · [Installation](#install)
+**[Can DeepSeek tell whether its edit worked?](intent/index.html)** · [По-русски](intent/README.md) · [Watch the three pilots](START_HERE.md) · [Paper](intent/intent.pdf) · [Reproduce](intent/REPRODUCTION.md) · [Installation](#install)
 
 The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.
+
+**Third pilot · [Can checking a motion forecast help the robot finish the task?](intent/README.md)**
+
+DeepSeek wrote complete controllers and predicted how two versions of its own code would differ. In six paired searches, one branch received a check of its prediction and diagnostics about the last program. The other received a recap of equal token length. Across 60 requests, six predictions met their thresholds in training and again on selection layouts. Only one of the six changes increased target lifts. On the [256 held-out layouts](intent/index.html#results), **both branches scored 0/768** across three repeats. The experiment leaves differences between the methods unresolved.
+
+[Watch one program on two layouts](intent/index.html?clip=7&frame=20#watch) · [Trace the next reply](intent/index.html?task=peg&repeat=1&arm=audit&turn=4#forecast) · [Inspect a failed retry](intent/index.html?clip=15&frame=45#watch) · [Follow all 143 variants](intent/index.html#liftHistory) · [Compare signals across tasks](intent/index.html#archives)
+
+An [additional check](intent/SIGNALS_RU.md) used the robot's motion and finger opening to break ties among its own programs. It changed four of twelve training choices. The chosen variants lifted the target on 128 of 192 selection assignments versus 74 under the original rule. Both rules produced zero full solutions. Two branches picked a common starting program, accounting for 16 repeated assignments under the new rule. The search received none of these measurements as a new reward.
+
+Run `python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions` at the repository root for an offline recount. Use `python3 -I -S intent/sensitivity.py` to verify the additional selection and CPU comparisons. Read the [code tour](docs/CODE_TOUR.md#11-check-the-motion-the-model-predicted) or the [case notes in Russian](intent/OBSERVATIONS_RU.md).
 
 **Second pilot · [Can a reviewed hypothesis improve cross-task transfer?](lessons/README.md)**
 

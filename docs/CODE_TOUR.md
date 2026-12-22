@@ -4,7 +4,7 @@
 
 **The Python program drives the arm during an attempt.** Between attempts DeepSeek can write Python or suggest settings for a compiler. The search evolves the program. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
 
-For the current autonomous loop, [jump to the full-program example](#9-let-the-model-choose-the-whole-algorithm). The first sections explain the older structured search.
+For the autonomous loop, [start with a full program](#9-let-the-model-choose-the-whole-algorithm) or [see how a forecast changes the next request](#11-check-the-motion-the-model-predicted). The first sections explain the older structured search.
 
 Start with two short clips of the same StackCube layout. Watch the fingers at the end of [the parent program](benchmarks/search/stack-4-scene-3.mp4) and [its edited child](benchmarks/search/stack-5-scene-3.mp4). Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.
 
@@ -193,7 +193,7 @@ The [calibration table](joint/grip/index.html?calibration=19#calibration) explai
 
 ## 9. Let the model choose the whole algorithm
 
-The latest [discovery experiment](discovery/README.md) removes the fixed phase driver. There is no required grasp, transport or release function. The model even chooses what to measure. To follow one complete update, open the [ninth assembly request](discovery/index.html?task=assembly&arm=transfer&turn=9&v=1&i=3#loop). Expand the prompt in the code section to see exactly what DeepSeek received.
+The first [discovery experiment](discovery/README.md) removes the fixed phase driver. There is no required grasp, transport or release function. The model even chooses what to measure. To follow one complete update, open the [ninth assembly request](discovery/index.html?task=assembly&arm=transfer&turn=9&v=1&i=3#loop). Expand the prompt in the code section to see exactly what DeepSeek received.
 
 1. **Start from evidence.** The [prompt builder](../discovery/prompts.py) includes the task contract, local record, latest program and current training leader. In this example the leader was `assembly-transfer-08.0`. With access to other tasks DeepSeek also received a peg example. Its `TRANSFER` comment credits the local assembly program.
 2. **Inspect the generated algorithm.** In [the source panel](discovery/index.html?task=assembly&arm=transfer&turn=9&v=0&i=3#source), switch between the new text, previous leader and peer example. The model proposed gripping the fin or the foot. The [binding code](../discovery/program.py) sets `V`, gives each episode an empty `mem` dictionary and attaches a recorder. It leaves motion decisions inside the generated functions.
@@ -214,6 +214,20 @@ The [second pilot](lessons/index.html) asks what a coding agent should learn fro
 
 The [prospective feedback](../lessons/feedback.py) was computed from the archived actions after search ended. It exposes motionless arm commands and exact equality through the first closing signal. The model never saw this message in the pilot.
 
+## 11. Check the motion the model predicted
+
+The [third pilot](intent/README.md) gives DeepSeek a way to ask a quantitative question about its own program. Follow a change to the approach in the first peg search.
+
+1. **Find a counterexample.** The [third program on two layouts](intent/index.html?clip=7&frame=20#watch) never closed the hand on the left. On the right the same Python code had already raised the peg by step 20. The [fourth reply](intent/index.html?task=peg&repeat=1&arm=audit&turn=4#program) claims the earlier program never closed the gripper.
+2. **Read the forecast.** The comment `# EXPECT: close_step down 20.000` commits to a mean change of at least 20 steps earlier. [`intention`](../intent/measure.py) reads the comment before the Python body. The browser lets you compare the generated code with the previous version. The forecast itself compares two variants **inside** this new program.
+3. **Check the numbers.** [The two variants](intent/index.html?clip=0&frame=8#watch) issue the first negative finger command on steps 14 and 8. [`sample`](../intent/measure.py) uses the command index starting at zero. [`verdict`](../intent/measure.py) subtracts V=0 from V=1 on every layout with both measurements. Six differences of −6 give `short`. An execution error would remove that pair from this calculation while still counting as failure for selection.
+4. **Inspect the next request.** [`blocks`](../intent/messages.py) builds two texts of equal token count from the same history. Only one goes to DeepSeek. The [sent message](intent/index.html?task=peg&repeat=1&arm=audit&turn=4#feedback) shows the six pairs. The [fifth program](intent/index.html?task=peg&repeat=1&arm=audit&turn=5#forecast) changes the target to six steps later. It reaches the new threshold on all six starts. The experimental variant lifts no peg.
+5. **Follow the score.** [`study`](../intent/study.py) keeps selection separate from feedback. See the [twelve decisions](intent/receipts/choices.json) and [test results](intent/index.html#results). [`forecast_effects`](../intent/progress.py) compares hand movements with the evaluator's private object events after testing. Those events cannot change any score or request.
+
+6. **Check the selection again.** [The complete rerun](intent/index.html#repeat) reproduced the common action sequence on every layout. Differences in when a process stopped would have changed [one of twelve choices](intent/affinity/choices.csv). The [CPU comparison](intent/AFFINITY_RU.md) used the same 77 recorded training episodes twice per processor. It left the selected programs unchanged.
+
+Read the [case notes](intent/OBSERVATIONS_RU.md) or [repeat the comparison](intent/REPRODUCTION.md). The [checks on four tasks](intent/ARCHIVES_RU.md) use earlier programs to ask whether a lift of the hand indicates a lift of the intended object.
+
 ## Where to go next
 
 * **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
@@ -229,9 +243,11 @@ python3 -I -S rewind/check.py --tables --supplements
 python3 -I -S joint/check.py --route --aperture --pace --grip
 python3 -I -S discovery/check.py --replays
 python3 -I -S lessons/check.py --replays
+python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions
+python3 -I -S intent/sensitivity.py
 ```
 
-The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last two commands check the autonomous pilots, including the program replay counts. None of these commands repeat the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
+The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last four commands check the autonomous pilots, including the replay counts and the CPU comparison. None of these commands repeat the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
 
 
 ### How can we tell whether another task contributed?

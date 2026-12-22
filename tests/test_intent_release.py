@@ -1,8 +1,10 @@
+import shutil
 from pathlib import Path
 
 import pytest
 
 from intent import release
+from scripts.sync_docs import Viewer, markdown
 
 
 @pytest.mark.parametrize("name", ["../.env", "../runs/file.csv", "../discovery/other.md"])
@@ -39,3 +41,20 @@ def test_review_needs_clean_tracked_sources(monkeypatch):
     monkeypatch.setattr(release.previous.earlier, "tracked", set)
     with pytest.raises(ValueError, match="unpublished review file"):
         release.members()
+
+
+@pytest.mark.skipif(
+    not shutil.which("cmark-gfm") or not (release.plan.PROJECT / ".git").exists(),
+    reason="checking portable links requires a Git checkout and cmark-gfm",
+)
+def test_all_pilot_documents_work_in_the_small_offline_review():
+    files = set(release.members())
+    guides = {release.BASE / name for name in release.GUIDES}
+    assert guides == {
+        path for path in files if path.parent == release.BASE and path.suffix == ".md"
+    }
+    assert {Path("intent/sensitivity.py"), Path("intent/intent.pdf")} <= files
+    assert Path("intent/replay/policy.json.xz") not in files
+    for guide in sorted(guides):
+        links = Viewer(guide, markdown(release.package.member(guide)).decode()).links
+        assert not links - files, (guide, links - files)

@@ -283,12 +283,19 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 
 ## Checking motion forecasts
 
+- [Стал ли робот чаще решать задачу после проверки прогноза DeepSeek?](intent/README.md) · `intent/README.md`
+- [Влияет ли выбор ядра на остановку программы?](intent/AFFINITY_RU.md) · `intent/AFFINITY_RU.md`
 - [Перенос правила выбора на четыре задачи из двух архивов](intent/ARCHIVES_RU.md) · `intent/ARCHIVES_RU.md`
 - [Какие условия успеха оставались невыполненными?](intent/CONDITIONS_RU.md) · `intent/CONDITIONS_RU.md`
+- [Когда робот опровергает комментарий DeepSeek](intent/OBSERVATIONS_RU.md) · `intent/OBSERVATIONS_RU.md`
 - [Предварительный план третьего пилота](intent/PROTOCOL.md) · `intent/PROTOCOL.md`
 - [Как проверим движение и воспроизводимость](intent/REPLAY_RU.md) · `intent/REPLAY_RU.md`
+- [Как перепроверить опыт с прогнозом движения](intent/REPRODUCTION.md) · `intent/REPRODUCTION.md`
 - [Проверка остановок изолированного процесса](intent/RUNTIME_RU.md) · `intent/RUNTIME_RU.md`
 - [Можно ли узнать о подъёме предмета по движению руки?](intent/SIGNALS_RU.md) · `intent/SIGNALS_RU.md`
+- [Прогноз и движение · DeepSeek в симуляторе](intent/index.html) · `intent/index.html`
+- [Does Checking a Robot Program’s Motion Forecast Help It Solve the Task?](intent/intent.pdf) · `intent/intent.pdf`
+- [Paper source](intent/intent.tex) · `intent/intent.tex`
 
 ## Engineering pilots
 

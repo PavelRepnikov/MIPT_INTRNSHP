@@ -875,14 +875,15 @@
       note("Результат описывает сохранённые программы. Запросы к модели с этим правилом не проводились.")));
   }
 
+  const workerStatus={finished:"Завершение",exit:"Выход",one_more_reply:"Ещё одна команда",
+      invalid:"Ошибка ответа",diverged:"Другое действие",timeout:"Превышено время",forced_stop:"Остановлен"};
+
   function cpuTable(){
     const {attempts,lost,limit,rows}=D.cpu;
-    const names={finished:"Завершение",exit:"Выход",one_more_reply:"Ещё одна команда",
-      invalid:"Ошибка ответа",diverged:"Другое действие",timeout:"Превышено время",forced_stop:"Остановлен"};
     const data=rows.map(c=>{
       const key=c.repeat+"/"+split(c.version);
       return [c.repeat,button(c.version,()=>openProgram(key)),c.index,c.group==="lost"?"Выход":"Завершение",
-        f(c.matched)+" / "+f(c.steps),names[c.status],f(c.cpu,3)];
+        f(c.matched)+" / "+f(c.steps),workerStatus[c.status],f(c.cpu,3)];
     });
     const removed=rows.filter(c=>c.group==="lost");
     const again=count(removed,c=>c.status==="exit"),extra=count(removed,c=>c.status==="one_more_reply");
@@ -891,6 +892,50 @@
       note("Из "+removed.length+" выбранных остановок при повторе процесс снова вышел в "+again+" случаях, а в "+extra+" успел выдать ещё одну команду. Исходная оценка сохранена."),
       table(["Повтор","Программа","Старт","Исходно","Совпало команд","При повторе","CPU, с"],data),
       note("После каждой совпавшей команды до исходной остановки мы считывали счётчик CPU процесса. В таблице приведено последнее доступное измерение, в том числе после одной дополнительной команды. Близость к пределу в "+limit+" с сама по себе не доказывает причину выхода. Нажмите на имя программы, чтобы увидеть код."));
+  }
+
+  function reelections(){
+    const a=D.sensitivity, r=a.replay;
+    const rows=D.reelections.map(d=>{
+      const program=name=>button(name,()=>openProgram(d.repeat+"/"+split(name),null,"code",d.arm));
+      const faults=key=>d[key+"_first_validation_faults"]+" → "+d[key+"_again_validation_faults"];
+      const changed=yes(d.changed);
+      return [taskName(d.task),d.repeat,title(d.arm),program(d.original),faults("chosen"),
+        changed?program(d.repeat_choice):"Та же",changed?faults("alternative"):"—"];
+    });
+    return disclosure("Изменился бы выбор программы на повторных запусках?",
+      note("Все "+f(r.common_actions)+" пар команд совпали до конца более короткой записи. В "+r.earlier+" случаях программа остановилась раньше, в "+r.later+" позже. Все такие случаи относятся к сборке. Промежуточные события различались в "+r.changed_milestones+" записях."),
+      note("Оставляем те же программы и подставляем результаты повторного исполнения на обучении и отборе. Из "+a.choices+" решений изменилось "+a.changed+". Стрелка показывает число ошибок на 16 отборочных сценах до и после повтора. Нажмите на программу, чтобы открыть код."),
+      table(["Задача","Повтор","Ветка","Первый выбор","Ошибки","Новый выбор","Ошибки"],rows),
+      note("В этом пересчёте не используются тестовые результаты или измерения на отдельных ядрах. Новый кандидат на закрытом тесте не испытан. При других ответах в ходе поиска набор программ мог бы измениться."));
+  }
+
+  function processors(){
+    const {passes,pairs}=D.sensitivity;
+    const runs=Object.values(passes).map((p,i)=>{
+      const x=p.completed,y=p.lost;
+      return [i+1,p.cpu,x.status.finished||0,y.status.one_more_reply||0,
+        (x.status.exit||0)+(y.status.exit||0),x.exits_near_limit+y.exits_near_limit];
+    });
+    const data=Object.entries(pairs).flatMap(([key,r])=>{
+      const [pair,kind]=key.split("/");
+      return ["full","partial"].filter(k=>r[k].n).map(k=>[
+        pair,kind==="lost"?"Выход":"Завершение",k==="full"?"Вся запись":"Часть",r[k].n,
+        r[k].b_slower,r[k].a_slower,signed(r[k].median_delta_s)]);
+    });
+    const examples=D.cpu_changes.map(r=>{
+      const key=r.repeat+"/"+split(r.version);
+      const reading=tag=>workerStatus[r[tag+"_status"]]+" · "+f(r[tag+"_matched"])+" · "+f(r[tag+"_last_s"])+" с";
+      return [r.pair,r.repeat,button(r.version,()=>openProgram(key)),r.index,reading("a"),reading("b")];
+    });
+    return disclosure("Что меняет привязка процесса к одному ядру",
+      note("После теста повторили те же 77 учебных эпизодов на двух логических процессорах. В каждом проходе один исполнитель. Проверили 60 обычных завершений и 17 остановок. Дополнительную команду в симулятор не передаём. В последнем столбце считаем выходы с последним показанием в пределах 0,1 с от лимита 10 с."),
+      table(["Проход","CPU","До конца из 60","Ещё ответ из 17","Всего выходов","У лимита"],runs),
+      note("В каждой паре сравниваем время CPU по одному и тому же числу совпавших ответов. Дополнительный ответ исключён. Положительная разница показывает, на сколько дольше работал CPU 16. Неполные записи сравниваем отдельно."),
+      table(["Пара","Исходно","Охват","Сцен","Дольше на 16","Дольше на 14","Медиана 16 − 14, с"],data),
+      note("Ниже приведены все пары с разным исходом или числом ответов. Для каждой стороны указаны исход, число совпавших команд и последнее показание CPU с учётом дополнительного ответа. Выберите программу, чтобы увидеть код."),
+      table(["Пара","Повтор","Программа","Старт","CPU 14","CPU 16"],examples),
+      note("Привязка действовала на симулятор и контроллер. Загрузка компьютера могла меняться. Измерений CPU в момент исходных остановок нет."));
   }
 
   function coverage(){
@@ -920,6 +965,9 @@
       ["Видеозапись",f(Object.keys(D.videos).length)+" роликов",D.schedule.length+" пар",h(D.movies_elapsed)]
     ];
     if(D.conditions)tests.splice(2,0,["Условия успеха","1 536 тестовых записей",f(D.conditions.steps)+" шагов",h(D.conditions.timing.active_s,D.conditions.timing.partial)]);
+    const passes=Object.values(D.sensitivity.passes);
+    tests.push(["Привязка к ядру",passes.length+" × "+cpu.rows.length+" записей","Два порядка запуска",
+      h(sum(passes,"active_s"),passes.some(p=>p.partial))]);
     by("repeatStats").replaceChildren(box("card",
       txt("h3","Что получилось при повторном исполнении программ"),
       note("Критерий успеха совпал в "+f(p.same_success)+" из "+f(p.records)+" записей. Полный тип исхода совпал в "+f(p.same_outcome)+". Вердикт по прогнозу совпал в "+same+" из 120 случаев, включая пропуски."),
@@ -927,6 +975,8 @@
       note("Мы повторяли каждую отличающуюся запись один раз. Время операций измерено по отдельности. Часть повтора команд шла одновременно с проверкой условий, а затем со съёмкой. Повтор кода стартовал с сохранённого первого наблюдения, затем программа видела новые кадры. Расхождения не меняют первоначальный результат."),
       coverage(),
       cpuTable(),
+      processors(),
+      reelections(),
       disclosure("Повтор измерений по панелям",table(["Панель","Строки","Тот же вердикт","То же число пар","То же среднее"],
         ["train","validation"].map(k=>[k==="train"?"Обучение":"Отбор",t[k].all,t[k].same_verdict,t[k].same_reading_count,t[k].same_mean])),
         note("Если оба средних отсутствуют, это тоже совпадение. Исходные и повторные значения приведены на странице прогноза."))));

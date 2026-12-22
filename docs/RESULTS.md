@@ -4,12 +4,17 @@
 
 ## Which results answer my question?
 
-The original study compared **whole searches** across tasks. Several follow-ups isolated decisions on peg insertion. Two subsequent pilots study autonomous controller discovery and transfer between tasks. Compare methods within a row. The studies use different programs, budgets and layouts.
+The original study compared **whole searches** across tasks. Several follow-ups isolated decisions on peg insertion. Three subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.
 
 The [original protocol](PROTOCOL.md), [preflight review](PREFLIGHT.md) and [recommendations after Step 11](report/IMPROVEMENTS.md) describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.
 
 | Question | Experiment | What happened |
 |---|---|---|
+| Did a numeric forecast check improve task completion? | [Third pilot](intent/README.md) · [Six pairs](intent/results/pairs.csv) · [Paper](intent/intent.pdf) | **0/768** in each arm. The same 256 layouts were used in three repeats. All 74 test faults came from one assembly program. |
+| Did the code do what DeepSeek predicted? | [Traces](intent/index.html#forecast) · [Object events](intent/diagnostics/effects.csv) | Six of 35 measurable forecasts held in training and again on selection layouts. Only one of these changes increased target lifts. |
+| Did keeping a successful lift help? | [Lift history](intent/index.html#liftHistory) · [Tie rules](intent/index.html#signals) · [Earlier programs](intent/index.html#archives) | Breaking training ties with hand height and finger opening yielded 128 versus 74 target lifts in 192 selection assignments. Two branches reused the same 16 recordings in the 128 count. No full wins. |
+| Which conditions remained unmet? | [Test only](intent/index.html#conditions) · [Per episode](intent/conditions/episodes.csv) | None of 768 peg trials reached the required depth. In 51 assembly trials the first cap lift occurred while the first insert placement still held. None met all conditions together. |
+| Did repeated execution change the result? | [Replay](intent/replay/policy.csv) · [Selection](intent/affinity/choices.csv) · [CPU timing](intent/AFFINITY_RU.md) | The success indicator agreed in all 4,682 runs. Different stopping times on assembly would have changed one of twelve decisions among the same programs. |
 | Did a reviewed hypothesis improve cross-task transfer? | [Second pilot](lessons/README.md) · [Journal](lessons/index.html) · [Paper](lessons/lessons.pdf) | **0/768** with hypotheses and **2/768** with matched factual summaries. The equal-weight difference was −0.26 percentage points over three repeats and two tasks. Both wins were on assembly in the first repeat. |
 | Did the model actually test a source idea? | [All 36 opportunities](lessons/results/transfer.csv) · [Case studies](lessons/OBSERVATIONS_RU.md) | There were three explicit paired tests. Two changed commands. None gained or lost a completion. In a [claimed 8 mm grasp change](lessons/index.html?clip=1&frame=10#watch), commands were identical through the first closing signal on all six training starts. |
 | Did the test assemblies persist? | [One-second diagnostic](lessons/replay/settling.csv) · [How to reproduce](lessons/REPRODUCTION.md) | Both test successes passed 20 checks after removing robot contacts. Four of five successes across all stages passed every check. This additional analysis left task scores unchanged. |

@@ -1,12 +1,21 @@
 # Evolutionary discovery of robot motion planners
 
-## Current priority · Can the agent tell whether its experiment ran?
+## Current priority · Can autonomous search keep a useful skill when every program fails?
+
+The [third pilot](intent/README.md) is complete. We [registered](intent/PROTOCOL.md) a 60-request comparison of checking a model's motion forecast against a recap of matched length. Each of six paired searches began from two proposals. DeepSeek chose the code, changes and prediction. Both branches received the same earlier Kits observations. We observed **0/768 completions per branch** on peg insertion and three-piece assembly. [Read the paper](intent/intent.pdf), [inspect the code and films](intent/index.html) or [reproduce the measurements](intent/REPRODUCTION.md).
+
+- Six forecasts held on both training and selection layouts. One intervention increased target lifts. [An exact timing change](intent/index.html?task=peg&repeat=1&arm=audit&turn=5&panel=validation#forecast) lost all four lifts. On assembly, [the retry](intent/index.html?clip=15&frame=45#watch) wrote a correction that the next movement never read.
+- In an [additional comparison frozen before selection](intent/SIGNALS_RU.md), the last choice among tied training variants used a rise in hand height with a stable finger opening. The selected policies lifted the target 128 times in 192 assignments, versus 74 for recency. Neither selection rule gained a completion. [The archived evidence](intent/index.html#archives) shows that the signal can mistake one part for another.
+- In the [full re-execution](intent/index.html#repeat), every shared action prefix matched, yet one of twelve decisions would change because errors break ties. Pin comparable CPU cores, track worker time and keep the same resource limits and concurrency in both branches of a future comparison.
+- **Proposed next experiment.** During search, vary only which parent survives a tie in full successes and faults. Keep the candidate pool rules, observations, examples, context size, calls and evaluation budget matched. Let DeepSeek design the subsequent experiment. Measure held-out completion as the primary endpoint and track lost object skills as a secondary outcome. Resolve the risk of selecting the wrong object on assembly before treating this signal as a general measure. No calls have been made for this proposal.
+
+## Second pilot · How should the agent receive experience from another task?
 
 The [second autonomous pilot](lessons/README.md) is complete. A [registered test](lessons/PROTOCOL.md) compared a reviewed hypothesis against an equal-length summary of the same Kits trials. We spent 60 requests on source analysis and three paired searches per target. The hypothesis arm obtained **0/768** completions and the factual arm **2/768**. One assembly program produced both wins. [See the six pairs](lessons/index.html#results), [read the paper](lessons/lessons.pdf) or [rebuild the study](lessons/REPRODUCTION.md).
 
 - The model produced three explicit source comparisons in 36 continuation requests. Two changed commands. None gained or lost a complete solution on training or selection layouts. For a [claimed 8 mm change in grasp depth](lessons/index.html?clip=1&frame=10#watch), all three versions matched through the initial closing signal on all 18 starts that reached it. On four selection starts none closed. [A different program](lessons/index.html?task=assembly&repeat=3&arm=report&turn=5#program) claimed a change in sensing alone while retaining a deeper close on all 22 starts.
 - The [exploratory alternative-parent check](lessons/index.html#ties) found no extra selection wins in 14 tied pools. Choosing the most different hand trajectory also reduced lifts. This gives little reason to select parents by that distance alone.
-- **Next question.** Do short reports about actual commands and parser errors improve autonomous revision? [Prototype messages](lessons/feedback.json) use the agent's own syntax and actions. In a [local budget check](lessons/preview.csv) they fit all 42 prompts with history. They have never been sent. Compare matched feedback on fresh, independently generated programs. Keep motions, subgoals and edits under model control. Evaluate whole-task completion on untouched scenes. No calls have been made for this follow-up.
+- [Prototype messages](lessons/feedback.json) and a [local budget check](lessons/preview.csv) motivated the next study. The third pilot above added a numeric prediction and checked the combined feedback package.
 
 ## First pilot · Can DeepSeek discover the controller itself?
 

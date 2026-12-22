@@ -2,7 +2,11 @@
 
 **[Search offline](index.html)** · [Full catalog](CATALOG.md) · [Project overview](PROJECT.md) · [Assignment PDF](test_task_evolve%20%283%29.pdf) · [Plan](PLAN.md)
 
-**[С чего начать](START_HERE.md)** · [Помогают ли гипотезы](lessons/README.md) · [Интерактивная проверка](lessons/index.html) · [Разбор действий](lessons/OBSERVATIONS_RU.md) · [Что взять из новых статей](references/DISCOVERY_RU.md)
+**[С чего начать](START_HERE.md)** · [Что придумала DeepSeek](intent/README.md) · [Код и видео](intent/index.html) · [Разбор действий](intent/OBSERVATIONS_RU.md) · [Повторить измерения](intent/REPRODUCTION.md)
+
+The [third pilot](intent/intent.pdf) compared checking a motion forecast against an equally long recap. DeepSeek wrote the controller and predicted the change. Six forecasts held again on selection layouts. Only one variant increased target lifts compared with its control. Both arms finished **0/768** test assignments. [Compare two runs of the same program](intent/index.html?clip=7&frame=20#watch), [inspect a missed correction](intent/index.html?clip=15&frame=45#watch) or [check the distances to the goal](intent/index.html#conditions).
+
+[Помогают ли гипотезы](lessons/README.md) · [Интерактивная проверка](lessons/index.html) · [Разбор действий](lessons/OBSERVATIONS_RU.md) · [Что взять из новых статей](references/DISCOVERY_RU.md)
 
 The [second pilot](lessons/lessons.pdf) repeated the search three times on peg insertion and three-piece assembly. Both arms received the same Kits observations. The reviewed hypotheses yielded 0 of 768 held-out assignments. A factual summary of identical token length yielded 2 of 768. Both wins came from a single assembly program. [Watch the first test success](lessons/index.html?clip=4&frame=359#watch), [inspect a proposed change that affected the wrong action](lessons/index.html?clip=1&frame=10#watch) or [verify the results](lessons/REPRODUCTION.md).
 

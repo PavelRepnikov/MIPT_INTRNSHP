@@ -12,12 +12,13 @@ from scripts.sync_docs import Viewer
 from search import logs
 
 from . import check as independent
-from . import evidence, films, plan, replay, view
+from . import evidence, films, plan, replay, sensitivity, view
 
 BASE = Path("intent")
 GUIDES = (
     "README.md",
     "OBSERVATIONS_RU.md",
+    "AFFINITY_RU.md",
     "ARCHIVES_RU.md",
     "CONDITIONS_RU.md",
     "PROTOCOL.md",
@@ -29,6 +30,7 @@ GUIDES = (
 CODE = (
     "__init__.py",
     "__main__.py",
+    "affinity.py",
     "analysis.py",
     "archive_choices.py",
     "archive_review.py",
@@ -49,6 +51,7 @@ CODE = (
     "release.py",
     "replay.py",
     "runtime.py",
+    "sensitivity.py",
     "settling.py",
     "study.py",
     "view.py",
@@ -95,6 +98,10 @@ def tables():
         "forecasts.csv",
     ):
         yield BASE / "replay" / name
+    for name in ("allocation.json", "summary.json", "choices.csv", "cases.csv"):
+        yield BASE / "affinity" / name
+    for name, _ in sensitivity.ORDER:
+        yield BASE / "affinity" / (name + ".json")
     for name in (*plan.PHASES, "signals", "runtime", "choices", "result"):
         yield BASE / "receipts" / (name + ".json")
 
@@ -179,6 +186,7 @@ def main():
     independent.timing()
     independent.earlier()
     independent.conditions()
+    sensitivity.verify()
     if args.root:
         check(view.render(view.collect(args.root)) == view.OUTPUT.read_bytes(), "review contents")
     paths = members(raw=args.raw)
