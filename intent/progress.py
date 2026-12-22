@@ -59,9 +59,9 @@ def rows_for(root, trials, training):
             check(saved == {"record": ref, **unique[ref]}, "identical preselection marker")
 
 
-def confusion(rows):
-    for task in plan.SPEC.tasks:
-        for part in ("train", "validation", "test"):
+def confusion(rows, *, tasks=plan.SPEC.tasks, panels=("train", "validation", "test")):
+    for task in tasks:
+        for part in panels:
             sample = [x for x in rows if x["task"] == task and x["panel"] == part]
             sizes = Counter(t["status"] for t in sample)
             valid = [t for t in sample if t["status"] == "seen"]
