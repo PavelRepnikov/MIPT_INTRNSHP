@@ -119,3 +119,70 @@ def test_cpu_comparisons_end_at_last_common_reply_ignoring_the_extra_one():
         list(sensitivity.paired([row], [{**row, "record": "other"}], 1))
     with pytest.raises(ValueError):
         list(sensitivity.paired([row], [], 2))
+
+
+def test_exact_change_in_closing_time_can_coincide_with_a_loss_of_target_lifts():
+    rows = [
+        r
+        for r in reported("results/trials.csv")
+        if r["repeat"] == "1"
+        and r["stage"] == "validation"
+        and r["version"] in {"peg-audit-05.0", "peg-audit-05.1"}
+    ]
+    reference = {r["seed"]: r for r in rows if r["version"].endswith(".0")}
+    revised = {r["seed"]: r for r in rows if r["version"].endswith(".1")}
+    assert reference.keys() == revised.keys() and len(reference) == 16
+    assert {r["close_step"] for r in reference.values()} == {"20"}
+    assert {r["close_step"] for r in revised.values()} == {"26"}
+    assert sum("lifted=" in r["milestones"] for r in reference.values()) == 4
+    assert not any("lifted=" in r["milestones"] for r in revised.values())
+
+
+def test_allocation_restores_affinity_and_reuses_completed_passes(tmp_path, monkeypatch):
+    from intent import affinity
+    from search import logs
+
+    allowed = {14, 15, 16}
+    seen = []
+    work, out = tmp_path / "work", tmp_path / "reports"
+    cpus = set(allowed)
+
+    def pin(pid, requested):
+        assert pid == 0
+        cpus.clear()
+        cpus.update(requested)
+
+    def launch(args, *, check):
+        target = args[args.index("--output") + 1]
+        assert check and len(cpus) == 1
+        seen.append((target.stem, next(iter(cpus)), args[-1] == "--verify"))
+        if args[-1] == "--verify":
+            assert target.is_file()
+        elif len(seen) == 2:
+            raise OSError("interrupt during second pass")
+        else:
+            assert not target.exists()
+            logs.write(target, {"pass": target.stem})
+
+    monkeypatch.setattr(affinity.register, "publication", lambda path: "precommitted")
+    monkeypatch.setattr(affinity, "topology", lambda cpu: {"logical_cpu": cpu})
+    monkeypatch.setattr(affinity.os, "sched_getaffinity", lambda pid: cpus.copy())
+    monkeypatch.setattr(affinity.os, "sched_setaffinity", pin)
+    monkeypatch.setattr(affinity.subprocess, "run", launch)
+    with pytest.raises(OSError, match="interrupt"):
+        affinity.run(tmp_path, work, out)
+    assert cpus == allowed and not (out / "allocation.json").exists()
+    affinity.run(tmp_path, work, out)
+    assert seen == [
+        ("a1", 14, False),
+        ("b1", 16, False),
+        ("a1", 14, True),
+        ("b1", 16, False),
+        ("b2", 16, False),
+        ("a2", 14, False),
+    ]
+    assert cpus == allowed
+    assert list(logs.read(out / "allocation.json")["passes"]) == ["a1", "b1", "b2", "a2"]
+    monkeypatch.setattr(affinity, "topology", lambda cpu: {"logical_cpu": 99})
+    with pytest.raises(ValueError, match="same CPU allocation"):
+        affinity.run(tmp_path, work, out)
