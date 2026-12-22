@@ -14,6 +14,23 @@ from search import logs
 from . import check as independent
 from . import evidence, films, plan, replay, view
 
+# The Russian guides also link to these files outside the HTML viewer. Keep the
+# list explicit so an arbitrary link in Markdown cannot add a file to a ZIP.
+GUIDE_SOURCES = {
+    Path("README.md"),
+    Path("discovery/evolution.py"),
+    Path("discovery/runtime.py"),
+    Path("evaluator/robot.py"),
+    Path("guard/README.md"),
+    Path("lessons/feedback.py"),
+    Path("lessons/history.py"),
+    Path("lessons/memory.py"),
+    Path("lessons/preview.py"),
+    Path("lessons/replay.py"),
+    Path("lessons/source.py"),
+    Path("lessons/study.py"),
+}
+
 
 def reviewed_parts(stage):
     """Only add files listed in the matching verified archive."""
@@ -38,6 +55,7 @@ def members(*, raw=False):
     files = (
         prior
         | links
+        | GUIDE_SOURCES
         | {
             index,
             base / "check.py",

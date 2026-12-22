@@ -1,8 +1,26 @@
+import shutil
 from pathlib import Path
 
 import pytest
 
 from lessons import history, release
+from scripts.sync_docs import Viewer, markdown
+
+
+@pytest.mark.skipif(
+    not shutil.which("cmark-gfm") or not (release.plan.PROJECT / ".git").exists(),
+    reason="checking published links requires a Git checkout and cmark-gfm",
+)
+def test_offline_review_includes_direct_links_from_the_pilot_guides():
+    files = set(release.members())
+    guides = {Path("START_HERE.md"), Path("references/DISCOVERY_RU.md")}
+    guides.update(p for p in files if p.parent == Path("lessons") and p.suffix == ".md")
+    assert Path("lessons/README.md") in guides
+    for guide in sorted(guides):
+        assert guide in files
+        page = markdown(release.package.member(guide)).decode()
+        missing = Viewer(guide, page).links - files
+        assert not missing, (guide, missing)
 
 
 def test_selections_and_test_require_separate_commits(monkeypatch):
