@@ -19,6 +19,7 @@ GUIDES = (
     "README.md",
     "OBSERVATIONS_RU.md",
     "ARCHIVES_RU.md",
+    "CONDITIONS_RU.md",
     "PROTOCOL.md",
     "REPLAY_RU.md",
     "RUNTIME_RU.md",
@@ -32,6 +33,7 @@ CODE = (
     "archive_choices.py",
     "archive_review.py",
     "check.py",
+    "conditions.py",
     "evidence.py",
     "figures.py",
     "films.py",
@@ -142,6 +144,9 @@ def members(*, raw=False):
         Path("discovery/progress.py"),
         Path("evaluator/osc.py"),
         Path("evaluator/simulator.py"),
+        BASE / "conditions/summary.json",
+        BASE / "conditions/episodes.csv",
+        BASE / "conditions/margins.jsonl.xz",
         BASE / "archives/training.json",
         *(
             BASE / "archives/results" / name
@@ -172,6 +177,7 @@ def main():
     independent.signals()
     independent.timing()
     independent.earlier()
+    independent.conditions()
     if args.root:
         check(view.render(view.collect(args.root)) == view.OUTPUT.read_bytes(), "review contents")
     paths = members(raw=args.raw)

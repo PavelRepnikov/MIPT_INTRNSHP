@@ -4,11 +4,13 @@ import argparse
 import csv
 import hashlib
 import json
+import lzma
+import math
 import re
 from collections import Counter, defaultdict
 from fractions import Fraction
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean, median, stdev
 
 HERE = Path(__file__).resolve().parent
 TASKS = ("peg", "assembly")
@@ -1486,12 +1488,219 @@ def timing(home=HERE):
     return stats
 
 
+TERMS = {
+    "peg": ("depth", "y", "z"),
+    "assembly": ("insert_xy", "cap_xy", "cap_z", "free_insert", "free_cap"),
+}
+COMBINATIONS = {
+    "peg": {"lateral": (1, 2), "deep": (0,)},
+    "assembly": {
+        "insert": (0, 3),
+        "insert_xy_cap": (0, 3, 1),
+        "insert_z_cap": (0, 3, 2),
+        "insert_free_cap": (0, 3, 4),
+        "insert_cap_position": (0, 3, 1, 2),
+        "insert_xy_free": (0, 3, 1, 4),
+        "insert_z_free": (0, 3, 2, 4),
+    },
+}
+
+
+def condition_flags(task, frame):
+    """The input is signed metric excess in metres, then the two release indicators for D2."""
+    require(
+        len(frame) == len(TERMS[task])
+        and all(type(x) is float and math.isfinite(x) for x in frame[:3]),
+        "finite geometry",
+    )
+    if task == "peg":
+        return tuple(v <= 0 for v in frame)
+    require(all(type(v) is bool for v in frame[3:]), "two release flags")
+    return (frame[0] < 0, frame[1] < 0, frame[2] < 0, frame[3], frame[4])
+
+
+def checkpoint(task, milestones):
+    if task == "peg":
+        return milestones.get("lifted")
+    t = milestones.get("piece_2_lifted")
+    first = milestones.get("first_piece_assembled")
+    lost = milestones.get("lost_insert")
+    if t and first and first < t and (not lost or t < lost):
+        return t
+    return None
+
+
+def condition_episode(trial, steps):
+    """Retain the earliest step for each conjunction and least excess for a sole failure."""
+    task = trial["task"]
+    marks = {key: int(value) for key, value in (s.split("=") for s in trial["milestones"].split())}
+    start = checkpoint(task, marks)
+    require(
+        len(steps) == int(trial["steps"]) and all(0 < t <= len(steps) for t in marks.values()),
+        "measured trajectory length",
+    )
+    data = {
+        name: trial[name]
+        for name in (
+            "repeat",
+            "task",
+            "arm",
+            "index",
+            "seed",
+            "version",
+            "record",
+            "outcome",
+            "steps",
+        )
+    }
+    data["checkpoint"] = start
+    # Fixed columns across tasks. Blank means absent or inapplicable.
+    labels = dict.fromkeys(("success", *COMBINATIONS["peg"], *COMBINATIONS["assembly"]))
+    for keys in TERMS.values():
+        for i, k in enumerate(keys):
+            labels["only_" + k] = None
+            if i < 3:
+                labels[k + "_mm"] = None
+    sections = {"all": labels.copy(), "after": labels.copy()}
+    first = lost = None
+    for step, frame in enumerate(steps, 1):
+        flags = condition_flags(task, frame)
+        if task == "assembly":
+            if flags[0] and flags[3]:
+                if first is None:
+                    first = step
+            elif first and lost is None:
+                lost = step
+        fulfilled = all(flags)
+        require(
+            fulfilled == (step == len(steps) and trial["outcome"] == "success"),
+            "native criterion at every step",
+        )
+        hits = [k for k, ids in COMBINATIONS[task].items() if all(flags[j] for j in ids)]
+        if fulfilled:
+            hits.append("success")
+        for panel in ("all", "after") if start and step >= start else ("all",):
+            part = sections[panel]
+            for k in hits:
+                if part[k] is None:
+                    part[k] = step
+            if flags.count(False) != 1:
+                continue
+            i = flags.index(False)
+            key = TERMS[task][i]
+            previous = part["only_" + key]
+            if previous is None or (i < 3 and frame[i] < steps[previous - 1][i]):
+                part["only_" + key] = step
+                if i < 3:
+                    part[key + "_mm"] = 1000 * frame[i]
+    if task == "assembly":
+        require(
+            first == marks.get("first_piece_assembled") and lost == marks.get("lost_insert"),
+            "first placement and first loss",
+        )
+    for section, detail in sections.items():
+        data.update({section + "_" + name: value for name, value in detail.items()})
+    return data
+
+
+def condition_counts(rows):
+    result = {}
+    for task in TASKS:
+        for arm in ARMS:
+            for scope in ("all", "after"):
+                selected = [
+                    s
+                    for s in rows
+                    if s["task"] == task and s["arm"] == arm and (scope == "all" or s["checkpoint"])
+                ]
+
+                def count(key, group=selected, part=scope):
+                    return sum(s[part + "_" + key] is not None for s in group)
+
+                item = {
+                    "n": len(selected),
+                    "faults": sum(s["outcome"] in FAULTS for s in selected),
+                    "success": count("success"),
+                    **{k: count(k) for k in COMBINATIONS[task]},
+                    "only": {k: count("only_" + k) for k in TERMS[task]},
+                }
+                mm = {}
+                for k in TERMS[task][:3]:
+                    deltas = [
+                        s[scope + "_" + k + "_mm"]
+                        for s in selected
+                        if s[scope + "_" + k + "_mm"] is not None
+                    ]
+                    require(len(deltas) == item["only"][k], "sole distance problem")
+                    mm[k] = median(deltas) if deltas else None
+                item["median_mm"] = mm
+                item["by_repeat"] = []
+                for repeat in REPEATS:
+                    group = [s for s in selected if int(s["repeat"]) == repeat]
+                    item["by_repeat"].append(
+                        {
+                            "n": len(group),
+                            "faults": sum(s["outcome"] in FAULTS for s in group),
+                            "only": {k: count("only_" + k, group) for k in TERMS[task]},
+                        }
+                    )
+                result[f"{task}/{arm}/{scope}"] = item
+    return result
+
+
+def condition_rows(trials, stream):
+    for trial, line in zip(trials, stream, strict=True):
+        sample = json.loads(line)
+        require(sample["record"] == trial["record"], "same assignment for every measurement")
+        yield condition_episode(trial, sample["values"])
+
+
+def conditions(home=HERE, directory=None):
+    out = directory or home / "conditions"
+    meta = read(out / "summary.json")
+    files = {
+        "design": home / "CONDITIONS_RU.md",
+        "observer": home / "conditions.py",
+        "measurements": home / "check.py",
+        "trials": home / "results/trials.csv",
+        "observations": out / "margins.jsonl.xz",
+        "episodes": out / "episodes.csv",
+    }
+    require(
+        all(meta[k] == hashlib.sha256(path.read_bytes()).hexdigest() for k, path in files.items())
+        and meta["test"] == digest(read(home / "receipts/test.json")),
+        "condition records and score identity",
+    )
+    trials = [r for r in table(files["trials"]) if r["stage"] == "test"]
+    require(
+        len(trials) == len({t["record"] for t in trials}) == 1536
+        and sum(int(t["steps"]) for t in trials) == meta["steps"],
+        "all recorded test cases",
+    )
+    with lzma.open(files["observations"], "rb") as stream:
+        values = list(condition_rows(trials, stream))
+    for observation, row in zip(values, table(files["episodes"]), strict=True):
+        require(
+            row == {k: str(v) if v is not None else "" for k, v in observation.items()},
+            "per-trial geometric summary",
+        )
+    timing = meta["timing"]
+    require(
+        timing["running"] is False and type(timing["partial"]) is bool and timing["active_s"] > 0,
+        "duration for post-test observations",
+    )
+    summary = condition_counts(values)
+    require(summary == meta["counts"], "simultaneous outcomes")
+    return summary
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replays", action="store_true")
     parser.add_argument("--signals", action="store_true")
     parser.add_argument("--runtime", action="store_true")
     parser.add_argument("--archives", action="store_true")
+    parser.add_argument("--conditions", action="store_true")
     args = parser.parse_args()
     result = verify()
     if args.replays:
@@ -1502,6 +1711,8 @@ def main():
         result["runtime"] = timing()
     if args.archives:
         result["archives"] = earlier()
+    if args.conditions:
+        result["conditions"] = conditions()
     print(json.dumps(result, indent=2))
 
 
