@@ -1,0 +1,93 @@
+import pytest
+
+from intent import analysis, measure, publish
+from lessons import publish as files
+from search import logs
+from tests.test_intent_evidence import experiment
+
+
+def record(turn, text, left, right, arm="audit", state="motion"):
+    def episode(z):
+        action = [0.1 if state == "motion" else 0] * 6 + [-1]
+        return [action], [[0, 0, z, 40], [0, 0, z, 30]], "truncated"
+
+    name = f"peg-{arm}-{turn:02d}"
+    audit = measure.assess(
+        "# EXPECT: " + text + "\ndef act(o):return [V]*7",
+        "",
+        [[episode(x)] for x in (left, right, 0)],
+    )
+    return {
+        "name": name,
+        "text": text,
+        "turn": turn,
+        "task": "peg",
+        "arm": arm,
+        "versions": [{}, {}, {}],
+        "audit": audit,
+    }
+
+
+@pytest.mark.parametrize(
+    "text, start, end, new, previous",
+    [
+        ("close_z_mm down 2", 20, 18, "met", "short"),
+        ("close_z_mm up 2", 17, 19, "met", None),
+        ("min_z_mm down 2", 17, 15, "met", None),
+        ("close_z_mm down 12", 21, 13, "short", "met"),
+    ],
+)
+def test_changed_goals_cannot_be_mistaken_for_a_repair(text, start, end, new, previous):
+    before = record(2, "close_z_mm down 8", 21, 17, "prefix", "no arm")
+    curr = record(3, text, start, end)
+    row = analysis.follow(1, {before["name"]: before}, curr)
+    assert row["previous_verdict"] == "short" and row["current_verdict"] == new
+    assert row["against_original_minimum"] == previous
+    totals = analysis.transitions([row])
+    assert totals["finger_only"] == totals["issued_after_idle"] == 1
+    assert totals["newly_met"] == int(previous == "met")
+
+
+def test_forecast_does_not_require_a_held_out_success():
+    row = record(4, "close_step up 1", 12, 20)
+    row["text"] = "# EXPECT: close_step up 1"
+    a, b, c = row["versions"]
+    a["name"], b["name"], c["name"] = "a", "b", "c"
+    values = {
+        "a": [{"close_step": None, "seed": 45}, {"close_step": 8, "seed": 46}],
+        "b": [{"close_step": 30, "seed": 45}, {"close_step": 16, "seed": 46}],
+    }
+    forecast = analysis.forecast(row, values)
+    assert forecast["n"] == 1 and forecast["verdict"] == "met"
+    values["a"].reverse()
+    with pytest.raises(ValueError, match="paired variants"):
+        analysis.forecast(row, values)
+
+
+def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monkeypatch):
+    root = experiment(tmp_path, monkeypatch)
+    dest = tmp_path / "results"
+    data = publish.outputs(root)
+    files.write(data, dest)
+    files.verify(data, dest)
+    summary = logs.read(dest / "summary.json")
+    assert summary["usage"]["reserved"] == 60
+    assert summary["usage"]["replies"] == 7
+    assert sum(group["wins"] for group in summary["arms"].values()) == 1
+    assert sum(group["n"] for group in summary["arms"].values()) == 1536
+    assert sum(group["n"] for group in summary["programs"].values()) == 60
+    assert sum(group["n"] for group in summary["transitions"]["all"].values()) == 48
+    assert sum(group["n"] for group in summary["transitions"]["first"].values()) == 12
+    assert (
+        sum(group["status"].get("met", 0) for group in summary["forecasts"]["train"].values()) == 1
+    )
+    chosen = next(
+        iter((root / "search" / "repeat-01" / "requests").glob("peg-audit-03/request.json"))
+    )
+    req = logs.read(chosen)
+    req["body"]["messages"][0]["content"] += " unexpected"
+    logs.write(chosen, req)
+    reply = chosen.with_name("response.json")
+    logs.write(reply, {**logs.read(reply), "request": logs.digest(req)})
+    with pytest.raises(ValueError, match="first continuations"):
+        list(analysis.generations(root))
