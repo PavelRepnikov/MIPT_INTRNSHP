@@ -149,6 +149,8 @@ def test_sealed_tables_cover_every_slot_even_with_sparse_replies(tmp_path, monke
         subprocess.check_output([sys.executable, "-I", "-S", tmp_path / "check.py", "--signals"])
     )
     assert result["signals"]["paired_forecast_panels"] == 2
+    assert result["signals"]["single_layout"]["requests"] == 48
+    assert result["signals"]["single_layout"]["shown"] == 0
     assert result["arms"] == summary["arms"]
     counts = folder / "accuracy.csv"
     counts.write_bytes(counts.read_bytes() + b"\n")

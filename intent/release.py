@@ -134,6 +134,8 @@ def members(*, raw=False):
         BASE / "registration.json",
         BASE / "runtime.json",
         Path("lessons/runtime.py"),
+        Path("lessons/tokens.py"),
+        Path("discovery/readings.py"),
         BASE / "intent.tex",
         BASE / "intent.pdf",
     }

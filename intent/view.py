@@ -188,13 +188,14 @@ def collect(root):
     check(logs.read(plan.RECEIPTS / "choices.json") == study.choices(root), "chosen programs")
     groups = films.verify(root)
     results = independent.replays()
-    independent.signals()
+    observed = independent.signals()
     independent.timing()
     records = independent.table(replay.OUT / "policy.csv")
     reruns = independent.table(replay.OUT / "forecasts.csv")
     data = content(publish.OUT, groups, records, reruns)
     data["diagnostics"] = diagnostics(progress.OUT)
     data.update(replays=results, settling=independent.table(replay.OUT / "settling.csv"))
+    data["single_layout"] = observed["single_layout"]
     data["cpu"] = cpu_details(logs.read(runtime.frozen()), logs.read(runtime.OUT))
     check(
         all(key(row["repeat"], row["version"]) in data["programs"] for row in data["cpu"]["rows"]),

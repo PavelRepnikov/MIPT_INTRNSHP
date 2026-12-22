@@ -964,6 +964,74 @@ def mentions(home, groups):
     require(len(seen) == 48, "all inspected responses")
 
 
+def one_layout(files, readings):
+    """Describe the scope of one trace. This does not classify what a model believed."""
+    total = Counter(
+        shown=0,
+        no_version=0,
+        no_full_trace=0,
+        no_close_on_layout=0,
+        no_close_here_close_elsewhere=0,
+    )
+    distinct = set()
+    for i in REPEATS:
+        base = f"search/repeat-{i:02d}"
+        for task in TASKS:
+            rows = {
+                k: v
+                for s in TRAIN
+                for k, v in files[f"{base}/{s}/{task}/seal.json"]["data"]["rows"].items()
+            }
+            samples = readings[f"{i}/{task}"]
+            for name, row in rows.items():
+                if row["arm"] == "prefix":
+                    continue
+                total["requests"] += 1
+                request = files[f"{base}/requests/{name}/request.json"]
+                previous = request["context"]["previous"]
+                old = rows[previous]
+                trace = old.get("execution") or {}
+                versions = trace.get("versions", {})
+                if not old["versions"]:
+                    total["no_version"] += 1
+                    continue
+                if request.get("without_replay") or len(versions) != len(old["versions"]):
+                    total["no_full_trace"] += 1
+                    continue
+                sent = request["body"]["messages"][-1]["content"]
+                part = json.dumps(trace, ensure_ascii=False, separators=(",", ":"))
+                for key in rows:
+                    part = part.replace(key, key.replace("-" + row["arm"] + "-", "-branch-"))
+                require(part in sent, "visible single-layout trace")
+                layout = trace["layout"]
+                total["shown"] += 1
+                total["first_layout"] += int(layout == 0)
+                all_missed = True
+                conflicts = 0
+                for item, counts in zip(old["versions"], old["audit"]["commands"], strict=True):
+                    group = samples[item["name"]]
+                    issued = [s["close"] is not None for s in group]
+                    brief = versions[str(item["v"])]["close_commands"]
+                    require(
+                        (brief > 0) == issued[layout]
+                        and sum(issued) == counts["starts_with_close"],
+                        "same closing event in both views",
+                    )
+                    all_missed &= brief == 0
+                    conflicts += int(brief == 0 and any(issued))
+                    total["versions"] += 1
+                total["at_least_one_version_only_elsewhere"] += int(conflicts > 0)
+                total["variants_with_close_only_elsewhere"] += conflicts
+                if all_missed:
+                    total["no_close_on_layout"] += 1
+                    if conflicts:
+                        total["no_close_here_close_elsewhere"] += 1
+                        distinct.add((i, previous))
+    total["distinct_no_close_here_close_elsewhere"] = len(distinct)
+    require(total["requests"] == 48, "all continuation contexts")
+    return dict(total)
+
+
 def signals(home=HERE):
     saved, summary, groups = signal_panels(home)
     mentions(home, groups)
@@ -1095,7 +1163,13 @@ def signals(home=HERE):
                 Counter(summary["forecast_progress"][subset][part]) == counts[subset, part],
                 "progress totals",
             )
-    return {"paired_forecast_panels": len(effects), "training_ties": field}
+    return {
+        "paired_forecast_panels": len(effects),
+        "training_ties": field,
+        "single_layout": one_layout(
+            read(home / "results/journal.json")["files"], saved["readings"]
+        ),
+    }
 
 
 def cpu_sample(trials):
