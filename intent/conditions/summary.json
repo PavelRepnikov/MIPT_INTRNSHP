@@ -1,0 +1,439 @@
+{
+  "design": "2163c1b9c48639f5966c7e4e98bf50d3c74f47bb3e6c26239028ef91c7b659fa",
+  "test": "f470c80c935eb7a8fef88c311b8e5486d4b1515ee6a4b5b0aadf3e8a7ac0a7b8",
+  "observer": "49dd42bd5734a6f08f8664a9b48cd0c9550eae9caec48a9d44cf947b9aa7f837",
+  "measurements": "34f596c1d5b9db6008853c5f8df87ed6ae0f4e09d5a5757cdf722cc5da6b5d0a",
+  "trials": "82aa2dc7d15177e84bcbc7f1f593728e663bd755f33f63c06b088f54bcb5e9c7",
+  "steps": 832189,
+  "evaluator": "c28ce7579e5fae567e2f55aa50e7b7cd86895b9fa61af973d6256d5a038ff376",
+  "timing": {
+    "active_s": 6160.86345071008,
+    "running": false,
+    "partial": false
+  },
+  "episodes": "4c57eaaf82b50bccd05b9e874c408d2db89f767c8c18eb5edc676c112b9ba120",
+  "observations": "17932d0a76465d12d5f12cc0519d78283656a936427386a621e8197dd841d4c1",
+  "counts": {
+    "peg/record/all": {
+      "n": 384,
+      "faults": 0,
+      "success": 0,
+      "lateral": 160,
+      "deep": 0,
+      "only": {
+        "depth": 160,
+        "y": 0,
+        "z": 0
+      },
+      "median_mm": {
+        "depth": 89.0071177855134,
+        "y": null,
+        "z": null
+      },
+      "by_repeat": [
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "depth": 68,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "depth": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "depth": 92,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    "peg/record/after": {
+      "n": 217,
+      "faults": 0,
+      "success": 0,
+      "lateral": 160,
+      "deep": 0,
+      "only": {
+        "depth": 160,
+        "y": 0,
+        "z": 0
+      },
+      "median_mm": {
+        "depth": 89.0071177855134,
+        "y": null,
+        "z": null
+      },
+      "by_repeat": [
+        {
+          "n": 95,
+          "faults": 0,
+          "only": {
+            "depth": 68,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 0,
+          "faults": 0,
+          "only": {
+            "depth": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 122,
+          "faults": 0,
+          "only": {
+            "depth": 92,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    "peg/audit/all": {
+      "n": 384,
+      "faults": 0,
+      "success": 0,
+      "lateral": 76,
+      "deep": 0,
+      "only": {
+        "depth": 76,
+        "y": 0,
+        "z": 0
+      },
+      "median_mm": {
+        "depth": 93.84651202708483,
+        "y": null,
+        "z": null
+      },
+      "by_repeat": [
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "depth": 4,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "depth": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "depth": 72,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    "peg/audit/after": {
+      "n": 110,
+      "faults": 0,
+      "success": 0,
+      "lateral": 76,
+      "deep": 0,
+      "only": {
+        "depth": 76,
+        "y": 0,
+        "z": 0
+      },
+      "median_mm": {
+        "depth": 93.84651202708483,
+        "y": null,
+        "z": null
+      },
+      "by_repeat": [
+        {
+          "n": 29,
+          "faults": 0,
+          "only": {
+            "depth": 4,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 0,
+          "faults": 0,
+          "only": {
+            "depth": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "n": 81,
+          "faults": 0,
+          "only": {
+            "depth": 72,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    "assembly/record/all": {
+      "n": 384,
+      "faults": 0,
+      "success": 0,
+      "insert": 29,
+      "insert_xy_cap": 0,
+      "insert_z_cap": 29,
+      "insert_free_cap": 29,
+      "insert_cap_position": 0,
+      "insert_xy_free": 0,
+      "insert_z_free": 29,
+      "only": {
+        "insert_xy": 0,
+        "cap_xy": 29,
+        "cap_z": 0,
+        "free_insert": 0,
+        "free_cap": 0
+      },
+      "median_mm": {
+        "insert_xy": null,
+        "cap_xy": 287.7337423647776,
+        "cap_z": null
+      },
+      "by_repeat": [
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 0,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 0,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 29,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        }
+      ]
+    },
+    "assembly/record/after": {
+      "n": 0,
+      "faults": 0,
+      "success": 0,
+      "insert": 0,
+      "insert_xy_cap": 0,
+      "insert_z_cap": 0,
+      "insert_free_cap": 0,
+      "insert_cap_position": 0,
+      "insert_xy_free": 0,
+      "insert_z_free": 0,
+      "only": {
+        "insert_xy": 0,
+        "cap_xy": 0,
+        "cap_z": 0,
+        "free_insert": 0,
+        "free_cap": 0
+      },
+      "median_mm": {
+        "insert_xy": null,
+        "cap_xy": null,
+        "cap_z": null
+      },
+      "by_repeat": [
+        {
+          "n": 0,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 0,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 0,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 0,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 0,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 0,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        }
+      ]
+    },
+    "assembly/audit/all": {
+      "n": 384,
+      "faults": 74,
+      "success": 0,
+      "insert": 112,
+      "insert_xy_cap": 0,
+      "insert_z_cap": 111,
+      "insert_free_cap": 112,
+      "insert_cap_position": 0,
+      "insert_xy_free": 0,
+      "insert_z_free": 111,
+      "only": {
+        "insert_xy": 0,
+        "cap_xy": 111,
+        "cap_z": 0,
+        "free_insert": 0,
+        "free_cap": 0
+      },
+      "median_mm": {
+        "insert_xy": null,
+        "cap_xy": 133.46363369388408,
+        "cap_z": null
+      },
+      "by_repeat": [
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 0,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 26,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 128,
+          "faults": 74,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 85,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        }
+      ]
+    },
+    "assembly/audit/after": {
+      "n": 51,
+      "faults": 16,
+      "success": 0,
+      "insert": 51,
+      "insert_xy_cap": 0,
+      "insert_z_cap": 49,
+      "insert_free_cap": 39,
+      "insert_cap_position": 0,
+      "insert_xy_free": 0,
+      "insert_z_free": 33,
+      "only": {
+        "insert_xy": 0,
+        "cap_xy": 33,
+        "cap_z": 0,
+        "free_insert": 0,
+        "free_cap": 0
+      },
+      "median_mm": {
+        "insert_xy": null,
+        "cap_xy": 98.01107233414155,
+        "cap_z": null
+      },
+      "by_repeat": [
+        {
+          "n": 0,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 0,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 20,
+          "faults": 0,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 5,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        },
+        {
+          "n": 31,
+          "faults": 16,
+          "only": {
+            "insert_xy": 0,
+            "cap_xy": 28,
+            "cap_z": 0,
+            "free_insert": 0,
+            "free_cap": 0
+          }
+        }
+      ]
+    }
+  },
+  "checksum": "31bd1a60c321c761831c1b75738b0b935a601e23523c9f921b842be504410639"
+}
