@@ -21,14 +21,14 @@ SCOPE = plan.HERE / "MISSING_RU.md"
 # Observe only model-owned variables and the public sensor helper. The robot is driven by
 # the already recorded command stream, even if the secondary process fails or diverges.
 OBSERVE = b"""
-__api=robot
-__view=[0]
+_retention_api=robot
+_retention_view=[0]
 class _Read:
     def __getattr__(self,key):
-        return getattr(__api,key)
+        return getattr(_retention_api,key)
     def landmarks(self,*a,**kw):
-        report=__api.landmarks(*a,**kw)
-        __view[0]=1 if report is None else 2 if report.get("target") is None else 3
+        report=_retention_api.landmarks(*a,**kw)
+        _retention_view[0]=1 if report is None else 2 if report.get("target") is None else 3
         return report
 robot=_Read()
 __old=act
@@ -38,10 +38,10 @@ def __state():
     return __phases.index(phase) if phase in __phases else -1
 def act(obs):
     before=__state()
-    __view[0]=0
+    _retention_view[0]=0
     answer=__old(obs)
     trace(254,before,__state(),int(mem.get("peg") is not None),
-          int(mem.get("hole") is not None),__view[0])
+          int(mem.get("hole") is not None),_retention_view[0])
     return answer
 """
 

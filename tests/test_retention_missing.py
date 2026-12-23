@@ -10,6 +10,8 @@ def test_separate_recording_does_not_change_returned_command():
     obs, _ = env.reset(1, {"reconfigure": True})
     source = program.bind(
         """def act(obs):
+    robot.fk(obs.qpos)
+    robot.landmarks(obs, 'peg')
     mem['phase']='align'
     mem['hole']=None
     return [V]*7
@@ -22,6 +24,7 @@ def test_separate_recording_does_not_change_returned_command():
         log = proc.finish([[0] * 7])
     status = missing.extract({"record": "x", "steps": 1}, {"record": "x", "signal": log})
     assert status["observer"] == "matched"
+    assert status["camera_count"] == 1
     assert status["end_no_hole"] == 1 and not status["target_seen"]
 
 
