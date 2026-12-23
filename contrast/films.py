@@ -35,7 +35,16 @@ def valid(a, b):
     return True
 
 
-def select(rows, choices, exposures):
+# Explanatory examples identified after seeing the training traces. These cases are
+# never used to choose a program or estimate a rate. Indices below are one-based.
+ILLUSTRATIONS = (
+    ("reach", 6, 3, "C.0", "G.0"),
+    ("aperture", 7, 3, "D.0", "F.0"),
+    ("estimate", 2, 4, "C.0", "C.1"),
+)
+
+
+def select(rows, choices, exposures, illustrations=()):
     """Select one illustrative pair per search and preserve first examples separately."""
     trials = {trial_key(r): r for r in rows}
     pairs = {}
@@ -136,6 +145,11 @@ def select(rows, choices, exposures):
             if other := next((x for x in others if valid(t, x)), None):
                 add(kind, other, t)
                 examples.add((t["task"], kind))
+    for kind, case, i, one, two in illustrations:
+        (unit,) = {t["unit"] for t in rows if t["case"] == case}
+        a, b = (trials[unit, "fork", k, i] for k in (one, two))
+        check(valid(a, b), "paired illustration")
+        add(kind, a, b)
     check(pairs, "paired examples")
     return list(pairs.values())
 
@@ -147,7 +161,7 @@ def schedule():
     links = {(t["unit"], t["name"]): t["base"] for t in analysis.table(export.OUT, "calls")}
     for r in rows:
         r["base"] = links.get((r["unit"], r["version"][0]))
-    return select(rows, choices, independent.table(export.OUT / "exposure.csv"))
+    return select(rows, choices, independent.table(export.OUT / "exposure.csv"), ILLUSTRATIONS)
 
 
 def projection(item, case):

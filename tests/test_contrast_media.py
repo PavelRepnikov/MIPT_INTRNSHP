@@ -86,3 +86,14 @@ def test_markup_from_experimental_source_is_inert():
     assert json.loads(value) == subject and bad not in page
     assert "'sha256-" in page and "__HASH__" not in page
     assert "innerHTML" not in page
+
+
+def test_case_studies_require_two_exactly_matched_training_executions():
+    rows = [example(3, f"C.{i}", "paired", stage="fork", base="B.0") for i in [0, 1]]
+    pair = ("estimate", 1, 3, "C.0", "C.1")
+    films_list = films.select(rows, {}, [], [pair])
+    assert len(films_list) == 1 and films_list[0]["reasons"] == ["estimate"]
+    assert films_list[0]["stage"] == "fork" and films_list[0]["index"] == 3
+    rows[1]["record"] = rows[0]["record"]
+    with pytest.raises(ValueError, match="paired illustration"):
+        films.select(rows, {}, [], [pair])
