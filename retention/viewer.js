@@ -640,6 +640,34 @@
       t.lang = "en";
       root.append(node("p", caption, "kicker"), t);
     }
+    if (p.excerpts) {
+      const transfer = node("details");
+      const origin =
+        "X · случай " + u.donor.case + " · " + u.donor.version + " · Общих позиций кода " + d.donor_overlap;
+      transfer.append(node("summary", origin));
+      if (!p.excerpts.length)
+        transfer.append(node("p", "Не найдено совпадений, уникальных для X в этом запросе."));
+      for (const clip of p.excerpts) {
+        const pos = (a) => (a[0] === a[1] ? a[0] : a.join("–"));
+        transfer.append(
+          node(
+            "p",
+            "Строки ответа " + pos(clip.child) + " · строки X " + pos(clip.donor) + " · " +
+              clip.tokens + " токенов",
+            "note"
+          ),
+          node("code", clip.text, "excerpt")
+        );
+      }
+      transfer.append(
+        node(
+          "p",
+          "Убраны комментарии и отступы. Совпадения могут возникать при обычных операциях с матрицами и вызовах общего API. Сравнить полные тексты можно ниже.",
+          "note"
+        )
+      );
+      root.append(transfer);
+    }
     root.append(
       node(
         "p",
@@ -689,6 +717,7 @@
     ];
     if (p.parent[0] !== d.alternative[0])
       choices.push(["Другой " + d.alternative, u.programs[d.alternative[0]].text]);
+    if (+c.donor_source && u.donor) choices.push(["Пример X", u.donor.text]);
     choices.push(
       ["Запрос", u.prompts[p.turn] + "\n\nRecommended parent\n" + p.parent],
       ["Инструкция", D.system]
@@ -787,6 +816,23 @@
   for (const [name, text] of items) {
     const x = paper(name);
     x.append(node("p", text));
+    if (name === "Перенос") {
+      const links = node("div", null, "settings");
+      for (const { p, id, n } of all) {
+        if (!p.excerpts?.length) continue;
+        const b = button("№ " + p.call.slot, () => {
+          openProgram(id, n);
+          const target = $("proposalSummary").querySelector("details");
+          target.open = true;
+          location.hash = "programs";
+          target.scrollIntoView({ block: "center" });
+          target.querySelector("summary").focus({ preventScroll: true });
+        });
+        b.title = "Открыть совпадающие фрагменты ответа № " + p.call.slot;
+        links.append(b);
+      }
+      x.append(links);
+    }
     checks.append(x);
   }
   /* Locations in the guide are one-based, except the camera reset at frame zero. */

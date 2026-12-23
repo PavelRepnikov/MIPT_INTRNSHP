@@ -6,7 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import check
+from . import check, transfer
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "viewer.html.in"
@@ -41,12 +41,14 @@ def collect(home=HERE):
     data = check.read(results / "summary.json")
     check.require(all(data[k] == v for k, v in summary.items()), "same headline")
     units = {}
+    cards = {r["case"]: r["cards"]["hold"] for r in check.read(home / "archive.json")["cases"]}
     common = None
     calls = {(r["unit"], r["name"]): r for r in check.table(results / "calls.csv")}
     descent = {(r["unit"], r["name"]): r for r in check.table(results / "descent.csv")}
     for path in sorted(design["units"]):
         unit = design["units"][path]
         rows = check.stamp(files, path, unit, "fork")["data"]["rows"]
+        donor = cards[unit["donor"]]
         prompts = {}
         proposals = {}
         for name, row in sorted(rows.items()):
@@ -64,7 +66,8 @@ def collect(home=HERE):
             else:
                 call = calls[path, name]
                 key = path + "/requests/" + name
-                body = files[key + "/request.json"]["body"]
+                request = files[key + "/request.json"]
+                body = request["body"]
                 system, message = [x["content"] for x in body["messages"]]
                 if common is None:
                     common = system
@@ -79,6 +82,7 @@ def collect(home=HERE):
                     reports=row["reports"],
                     call=call,
                     descent=descent[path, name],
+                    excerpts=transfer.locate(request, rows, donor, row, descent[path, name]),
                 )
             proposals[name] = entry
         units[path] = {
@@ -87,6 +91,7 @@ def collect(home=HERE):
             "task": unit["task"],
             "choices": files["choices.json"]["choices"][path],
             "programs": proposals,
+            "donor": {"version": donor["id"], "text": donor["text"], "case": unit["donor"]},
             "seeds": unit["panels"],
             "panels": {p: {} for p in check.PHASES},
             "prompts": prompts,

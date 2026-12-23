@@ -544,6 +544,11 @@ footer {
   background: transparent;
   border-color: #86b1ae;
 }
+.excerpt {
+  display: block;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 code,
 pre {
   font: 0.88rem/1.53 "Liberation Mono", "Consolas", monospace;
