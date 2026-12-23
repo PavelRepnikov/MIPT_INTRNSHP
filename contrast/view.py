@@ -118,6 +118,35 @@ def movie_data(home):
     return {"pairs": manifest["pairs"], "clips": clips}
 
 
+def intervals(files, results):
+    """Rebuild the prices' exact prompt hashes before showing offline rows."""
+    data = check.read(results / "intervals.json")
+    ledger = files["manifest.json"]["design"]["ledger"]
+    by_slot = {}
+    for r in check.table(results / "interval_cost.csv"):
+        key = r["slot"]
+        req = files[ledger[int(key) - 1] + "/request.json"]
+        body = req["body"]
+        first, user = body["messages"]
+        text, mark, parent = user["content"].rpartition("\n\nRecommended parent\n")
+        check.require(key not in by_slot and mark and parent == req["local"], "interval source")
+        pair = data["by_slot"][key]
+        for mode in ("event", "random"):
+            block = pair[mode]
+            check.require(req["latest"] == block["experiment"], "same predecessor")
+            payload = json.dumps(block, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            message = text + "\n" + data["note"] + payload + mark + parent
+            updated = {**body, "messages": [first, {**user, "content": message}]}
+            check.require(
+                check.digest(updated) == r[mode + "_hash"]
+                and len(json.dumps(updated).encode()) == int(r[mode + "_bytes"]),
+                "exact offline message",
+            )
+        by_slot[key] = {**pair, "pricing": r}
+    check.require(by_slot.keys() == data["by_slot"].keys(), "all offline prices")
+    return by_slot
+
+
 def collect(home=HERE):
     audit = check.verify(home)
     results, repeat = home / "results", home / "replay"
@@ -208,6 +237,7 @@ def collect(home=HERE):
         ],
         "movies": movies,
         "exposure": shown,
+        "intervals": intervals(files, results),
         **tables,
     }
 

@@ -483,6 +483,77 @@
     $("disagree").onclick = () => inspect(different.find((i) => i > scene) ?? different[0]);
     inspect(scene);
   }
+  function when(c, n, i, real) {
+    const region = $("interval"),
+      card = D.intervals?.[c.slot];
+    region.hidden = true;
+    if (!real || !card || c.latest !== n[0]) return;
+    const find = (label) => card[label].rows.find((r) => r[0] === Number(n.slice(2)) && r[1] === i);
+    const a = find("event"),
+      b = find("random");
+    if (!a || !b) return;
+    const [, , kind, mark] = a;
+    const cost = card.pricing;
+    const names = {
+      "L+": "Первое подтверждение эффекта после R",
+      L0: "Первый отрицательный ответ после R, без подтверждений позже",
+      R: "Сработал признак R, но позднее эффект не проверялся",
+      R0: "Изменение не отмечено, оба блока получили одинаковые отсчёты",
+      "?": "Нет измерения R, оба блока получили одинаковые отсчёты",
+      fault: "Исполнение прервано или программа дала сбой. Наблюдений в обоих блоках нет",
+    };
+    const view = $("interval-body");
+    view.replaceChildren(
+      el("h3", n + " · сцена " + i + " · " + names[kind] + (mark == null ? "" : " · шаг " + mark)),
+      p(
+        "Ни один блок не отправлялся. Для обеих копий сообщения используются те же попытки, датчики и число отсчётов.",
+        "aside",
+      ),
+    );
+    if (a[5].length) {
+      const both = block("columns times");
+      for (const [label, row] of [
+        [mark == null ? "Общий момент" : "У отметки", a],
+        ["Случайный момент", b],
+      ]) {
+        const panel = block("");
+        panel.append(strong(label + " · " + row[4]));
+        for (const [offset, z, gap, sign] of row[5]) {
+          const selected = row[4] + offset === mark;
+          panel.append(
+            block(
+              "time-sample" + (selected ? " selected" : ""),
+              span(row[4] + offset),
+              span(z + " мм"),
+              strong(gap + " мм"),
+              span(sign == null ? "—" : sign < 0 ? "Закрыть" : sign > 0 ? "Открыть" : "Ноль"),
+            ),
+          );
+        }
+        both.append(panel);
+      }
+      view.append(
+        p(
+          "Слева направо — шаг, высота кисти, раскрытие и команда пальцам. Выделен шаг, выбранный по самоотчёту.",
+          "aside",
+        ),
+        both,
+      );
+    }
+    view.append(
+      p(
+        "Входных токенов во всём запросе с дополнением — " +
+          number(cost.event_tokens) +
+          " и " +
+          number(cost.random_tokens) +
+          (cost.usable === "1"
+            ? ". Обе версии помещаются в бюджет."
+            : ". Пара не удовлетворяет условиям включения."),
+        "aside",
+      ),
+    );
+    region.hidden = false;
+  }
   function searchChanged(slot, focus) {
     const u = unit($("search").value);
     const calls = u.calls.slice().sort((a, b) => a.slot - b.slot);
@@ -576,6 +647,7 @@
         p("Можно открыть исходную попытку с разбором событий симулятора.", "note"),
         button("К программе " + global, () => openVersion(u.case, global, "fork", i - 1), "minor"),
       );
+      when(c, n, i, real);
       for (const [b, key, j] of cells) b.setAttribute("aria-pressed", String(n === key && i === j));
     }
     grid.replaceChildren(span("Код"), ...Array.from({ length: 6 }, (_, i) => span(i + 1)));
@@ -593,7 +665,7 @@
       }
     }
     const first = Object.keys(indices)[0];
-    if (Array.isArray(focus)) display(...focus);
+    if (Array.isArray(focus) && cells.some(([, n, j]) => n === focus[0] && j === focus[1])) display(...focus);
     else display(first, Number(indices[first][0]));
     $("prompt").textContent = "SYSTEM\n" + D.system + "\n\nUSER\n" + c.prompt;
     const r = u.programs[c.name],
@@ -1248,7 +1320,8 @@
   $("search").onchange = () => searchChanged();
   $("which").onchange = messageChanged;
   $("mode").onchange = message;
-  searchChanged(query.get("slot"));
+  searchChanged(query.get("slot"), [query.get("sample"), Number(query.get("layout"))]);
+  if (location.hash === "#interval" && !$("interval").hidden) $("interval").open = true;
   $("unit").onchange = () => loadVersion($("unit").value);
   $("version").onchange = () => stagesChanged($("stage").value, +$("scene").value);
   $("stage").onchange = () => sceneChanged(0);
