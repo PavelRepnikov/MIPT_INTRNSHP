@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 if __name__ == "__main__" and not __package__:
     sys.path.append(str(HERE.parent))
 
-from contrast import check, windows
+from contrast import cameras, check, windows
 
 PAGE = HERE / "index.html"
 TEMPLATE = HERE / "viewer.html.in"
@@ -128,7 +128,7 @@ def collect(home=HERE):
             c["states"] = detail["frames"]
             c["reach"] = detail.get("reach", {}).get("changes", [])
 
-    repeats = check.replays(home, on_physics=attach)
+    repeats, reports = cameras.audit(home, on_physics=attach)
     check.require(all("states" in c for c in movies["clips"].values()), "matched movie timelines")
     files = check.read(results / "journal.json")["files"]
     summary = check.read(results / "summary.json")
@@ -176,7 +176,7 @@ def collect(home=HERE):
         check.require(len(group) + 1 == int(t["index"]), "scene order")
         window = measurements.get(t["record"], {})
         samples = [[tick, *values] for tick, values in window.items()]
-        group.append([*pack(t, reach.get(t["record"], {})), samples])
+        group.append([*pack(t, reach.get(t["record"], {})), samples, reports.get(t["record"])])
     check.require(len(system) == 1, "one common contract")
     tables = {
         key: check.table(results / (key + ".csv"))
@@ -204,6 +204,7 @@ def collect(home=HERE):
             "observer",
             "marks",
             "window",
+            "cameras",
         ],
         "movies": movies,
         "exposure": shown,

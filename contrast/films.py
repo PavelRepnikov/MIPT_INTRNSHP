@@ -35,12 +35,15 @@ def valid(a, b):
     return True
 
 
-# Explanatory examples identified after seeing the training traces. These cases are
-# never used to choose a program or estimate a rate. Indices below are one-based.
+# Post-hoc illustrations on the training and validation panels. They are never used
+# to choose a program or estimate a rate. Indices below are one-based.
 ILLUSTRATIONS = (
-    ("reach", 6, 3, "C.0", "G.0"),
-    ("aperture", 7, 3, "D.0", "F.0"),
-    ("estimate", 2, 4, "C.0", "C.1"),
+    ("reach", "fork", 6, 3, "C.0", "G.0"),
+    ("aperture", "fork", 7, 3, "D.0", "F.0"),
+    ("estimate", "fork", 2, 4, "C.0", "C.1"),
+    ("sustained", "validation", 7, 7, "D.0", "F.0"),
+    ("refit_reverse", "validation", 1, 10, "C.0", "C.2"),
+    ("refit_forward", "validation", 1, 11, "C.0", "C.2"),
 )
 
 
@@ -145,9 +148,10 @@ def select(rows, choices, exposures, illustrations=()):
             if other := next((x for x in others if valid(t, x)), None):
                 add(kind, other, t)
                 examples.add((t["task"], kind))
-    for kind, case, i, one, two in illustrations:
+    for kind, stage, case, i, one, two in illustrations:
+        check(stage in ("fork", "validation"), "illustrations only on development panels")
         (unit,) = {t["unit"] for t in rows if t["case"] == case}
-        a, b = (trials[unit, "fork", k, i] for k in (one, two))
+        a, b = (trials[unit, stage, k, i] for k in (one, two))
         check(valid(a, b), "paired illustration")
         add(kind, a, b)
     check(pairs, "paired examples")

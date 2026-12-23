@@ -828,6 +828,32 @@
     }
     set(at);
   }
+  function cameraCard(samples) {
+    const rows = el("details");
+    rows.className = "cameras";
+    rows.append(el("summary", "Что вернули функции камеры?"));
+    const labels = ["За весь эпизод", "В момент R", "После R", "В момент L"];
+    const kind = { None: "нет значения", value: "есть значение", both: "оба исхода" };
+    samples.forEach((value, i) => {
+      if (!value) return;
+      rows.append(el("b", labels[i]));
+      if (value === "-") {
+        rows.append(p("Нет записанных возвратов", "aside"));
+        return;
+      }
+      for (const pair of value.split(" ")) {
+        const [api, status] = pair.split("=");
+        rows.append(block("row aside", el("code", api), span(kind[status])));
+      }
+    });
+    rows.append(
+      p(
+        "Учитываются шесть функций. Прямое чтение пикселей и исключения здесь не видны. Полученное значение может остаться без применения.",
+        "aside",
+      ),
+    );
+    return rows;
+  }
   function source() {
     const u = unit($("unit").value),
       key = $("version").value;
@@ -965,6 +991,7 @@
               ["Камера после R", short(t.camera_after_run)],
             ]),
           );
+          if (t.cameras) info.append(cameraCard(t.cameras));
           if (r.eligible > r.sites.length)
             info.append(p("Отмечено " + r.sites.length + " из " + r.eligible + " участков.", "aside"));
         } else info.append(p("Нет подтверждённого наблюдения строк.", "aside"));
@@ -1033,6 +1060,9 @@
     aperture: "Разбор обучения · Обе программы сообщили об эффекте, но ни одна не захватила вставку",
     estimate:
       "Разбор обучения · По оценке программы штифт прошёл плоскость отверстия. Критерий входа в симуляторе не выполнен",
+    sustained: "Проверка · Здесь пальцы удержали вставку, и обе программы дошли до первой установки",
+    refit_reverse: "Проверка · C.0 сообщает о продвижении, C.2 отрицает. Вход зарегистрирован только у C.2",
+    refit_forward: "Проверка · Те же ответы программ, но на этом старте в отверстие вошёл штифт C.0",
     witness: "Отметка эффекта и продвижение",
     witness_only: "Отметка эффекта без следующего этапа",
     native_fork: "Успех на обучении",

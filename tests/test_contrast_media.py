@@ -90,10 +90,34 @@ def test_markup_from_experimental_source_is_inert():
 
 def test_case_studies_require_two_exactly_matched_training_executions():
     rows = [example(3, f"C.{i}", "paired", stage="fork", base="B.0") for i in [0, 1]]
-    pair = ("estimate", 1, 3, "C.0", "C.1")
+    pair = ("estimate", "fork", 1, 3, "C.0", "C.1")
     films_list = films.select(rows, {}, [], [pair])
     assert len(films_list) == 1 and films_list[0]["reasons"] == ["estimate"]
     assert films_list[0]["stage"] == "fork" and films_list[0]["index"] == 3
     rows[1]["record"] = rows[0]["record"]
     with pytest.raises(ValueError, match="paired illustration"):
         films.select(rows, {}, [], [pair])
+
+
+def test_identical_self_reports_can_accompany_opposite_outcomes_in_validation():
+    rows = []
+    for i, better in ((10, 2), (11, 0)):
+        for v in (0, 2):
+            rows.append(
+                example(
+                    i,
+                    f"C.{v}",
+                    "standard",
+                    stage="validation",
+                    effect=int(v == 0),
+                    lift=1,
+                    next=int(v == better),
+                )
+            )
+    options = [item for item in films.ILLUSTRATIONS if item[0].startswith("refit_")]
+    pairs = films.select(rows, {}, [], options)
+    assert [r["index"] for r in pairs] == [10, 11]
+    assert [[c["effect"] for c in r["clips"]] for r in pairs] == [[1, 0], [1, 0]]
+    assert [[c["next"] for c in r["clips"]] for r in pairs] == [[0, 1], [1, 0]]
+    with pytest.raises(ValueError, match="development panels"):
+        films.select(rows, {}, [], [("example", "test", 1, 11, "C.0", "C.2")])

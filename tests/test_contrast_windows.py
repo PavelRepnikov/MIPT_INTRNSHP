@@ -2,7 +2,7 @@
 
 import pytest
 
-from contrast import windows
+from contrast import cameras, windows
 
 
 def observation(t=5, n=16):
@@ -77,3 +77,34 @@ def test_archived_table_keeps_missing_signals_and_rejects_an_extra_row(tmp_path)
         f.write((tmp_path / "hand_windows.csv").read_text().splitlines()[-1] + "\n")
     with pytest.raises(ValueError, match="same hand_windows"):
         windows.audit(tmp_path, trials)
+
+
+def test_camera_helpers_at_trigger_and_later_with_zero_origin_and_persistent_masks():
+    t, _ = observation(t=2, n=5)
+    trace = {
+        "status": "matched",
+        "changes": [
+            (0, f"{(4 << 108) | 3:030x}"),
+            (3, f"{(8 | 2) << 108:030x}"),
+            (4, f"{0:030x}"),
+        ],
+    }
+    row = cameras.observation(t, trace)
+    assert row["episode"] == row["after_R"] == "landmarks=value track_peg=both"
+    assert row["at_R"] == row["at_L"] == "track_peg=None"
+    row = cameras.observation({**t, "run_at": "3", "effect_at": "4"}, trace)
+    assert row["at_R"] == "landmarks=value track_peg=value"
+    assert row["at_L"] == row["after_R"] == "-"
+    trace["status"] = "diverged"
+    assert all(cameras.observation(t, trace)[k] == "" for k in cameras.SCOPES)
+
+
+def test_camera_unmeasured_step_is_distinct_from_no_completed_call():
+    t, _ = observation(t=2, n=3)
+    t.update(run_at="2", effect_at="")
+    trace = {"status": "matched", "changes": [(0, "0" * 30)]}
+    row = cameras.observation(t, trace)
+    assert row["after_R"] == row["at_L"] == ""
+    assert row["episode"] == row["at_R"] == "-"
+    with pytest.raises(ValueError, match="delayed check"):
+        cameras.observation({**t, "effect_at": "2"}, trace)
