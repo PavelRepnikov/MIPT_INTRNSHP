@@ -126,12 +126,13 @@ def select(rows, choices):
                     examples.append(pair(direction, c, b))
                     break
 
-    # Two pre-identified training discrepancies. Never use these episodes for testing.
-    for case, label, ref, index, kind in (
-        (4, "H.0", None, 1, "signal"),
-        (2, "C.0", "G.0", 3, "error"),
+    # Pre-identified training examples. Never use these episodes for testing.
+    for case, repeat, label, ref, index, kind in (
+        (4, 1, "H.0", None, 1, "signal"),
+        (2, 1, "C.0", "G.0", 3, "error"),
+        (3, 2, "F.0", "F.1", 3, "angle"),
     ):
-        path = plan.name(case, 1)
+        path = plan.name(case, repeat)
         if ref is None:
             row = next((x for x in rows if x["unit"] == path and x["version"] == label), None)
             if not row:
