@@ -447,3 +447,74 @@ def differences(summary):
             ax.barh(ypos, 0.50 * yes / n, left=0.244, height=0.076, color="#375e92")
             ax.text(0.99, ypos, f"{yes} / {n}", va="center", size=7.3, ha="right")
     return fig
+
+
+def placement(trials):
+    """Case 3, repeat 2. A cell describes one complete selection trajectory."""
+    from . import analysis, plan
+
+    path = plan.name(3, 2)
+    entries = {
+        (r["version"], int(r["index"])): analysis.events(dict(r))
+        for r in trials
+        if r["stage"] == "validation" and r["unit"] == path
+    }
+    names = sorted({label for label, _ in entries})
+    check(len(entries) == 16 * len(names) == 272, "all assembly variants")
+    fig = Figure(figsize=(WIDTH, 3.92))
+    ax = fig.add_axes((0, 0, 1, 1), xlim=(0, 25.8), ylim=(-1.1, 20.25))
+    ax.axis("off")
+    key = [
+        ("No lift", "#e7edf1", 0.1),
+        ("Lift only", "#abc8e0", 3.5),
+        ("Placed, lost", "#eeaa79", 7.24),
+        ("Placed, no loss", HOLD, 12.22),
+    ]
+    for name, color, start in key:
+        ax.add_patch(Rectangle((start, 19.36), 0.63, 0.68, fc=color, ec="none"))
+        ax.text(start + 0.84, 19.7, name, size=7.15, va="center")
+    ax.plot(18.85, 19.7, marker="D", mec="white", mfc=INK, ms=4.4, mew=0.5)
+    ax.text(19.3, 19.7, "Cap lift before loss", va="center", size=7.2)
+    ax.text(0.06, 18.3, "Code", size=7.45, weight=700, va="center")
+    for j in range(1, 17):
+        ax.text(j + 1.55, 18.3, str(j), size=7.1, ha="center", va="center", color=SLATE)
+    cols = [18.92, 20.72, 22.58, 24.78]
+    for x, title in zip(cols, ("H", "Lift", "Seat", "Kept"), strict=True):
+        ax.text(x, 18.3, title, ha="center", va="center", weight=700, size=7.45)
+    for i, version in enumerate(names):
+        y = 17.18 - i
+        if version[0] in "EFGH" and version.endswith(".0"):
+            ax.plot([0, 25.7], [y + 0.5] * 2, color=LINE, lw=0.55, zorder=0)
+        important = version in ("E.0", "G.0", "H.0")
+        weight = 700 if important else 400
+        ax.text(0.06, y, version, size=7.15, weight=weight, va="center")
+        rows = [entries[version, j] for j in range(1, 17)]
+        for j, r in enumerate(rows, 1):
+            check(r["outcome"] == "truncated", "complete comparison")
+            level = (
+                3 if r["placement_kept"] else 2 if r["placement_lost"] else 1 if r["lift"] else 0
+            )
+            ax.add_patch(Rectangle((j + 1.08, y - 0.436), 0.94, 0.872, fc=key[level][1], ec="none"))
+            if r["ordered"]:
+                ax.plot(j + 1.55, y, marker="D", ms=4.2, mfc=INK, mec="white", mew=0.6)
+        for x, m in zip(cols, ("H", "lift", "next", "placement_kept"), strict=True):
+            ax.text(
+                x,
+                y,
+                str(sum(r[m] for r in rows)),
+                ha="center",
+                va="center",
+                size=7.1,
+                weight=weight,
+            )
+    ax.text(0.06, -0.65, "Assembly, second search", weight=700, size=7.35, va="center")
+    ax.text(
+        25.57,
+        -0.65,
+        "Columns 1–16 are the same selection scenes in every row",
+        ha="right",
+        color=SLATE,
+        va="center",
+        size=7.2,
+    )
+    return fig

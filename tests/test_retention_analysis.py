@@ -41,6 +41,11 @@ def test_invalid_placement_order():
         "step_lost_insert": 4,
     }
     assert analysis.events(trial.copy())["ordered"] == 0
+    assert analysis.events(trial.copy())["placement_lost"] == 1
+    assert analysis.events(dict(trial, step_lost_insert=None))["placement_kept"] == 1
+    absent = analysis.events(dict(trial, step_first_piece_assembled=None, step_lost_insert=None))
+    assert absent["placement_kept"] == absent["placement_lost"] == 0
+    assert "placement_kept" not in analysis.metrics("peg")
     assert analysis.events(dict(trial, step_lost_insert=8))["ordered"] == 1
     assert analysis.events(dict(trial, step_piece_2_lifted=1))["ordered"] == 0
 

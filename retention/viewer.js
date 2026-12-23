@@ -76,6 +76,8 @@
   function hit(r, m) {
     if (!r) return false;
     if (m === "success") return r[0] === "success";
+    if (m === "placement_kept") return r.length === 12 && !!r[7] && !r[11];
+    if (m === "ordered") return r[10] > r[7] && !!r[7] && (!r[11] || r[10] < r[11]);
     if (m === "fault")
       return ["policy_error", "policy_timeout", "invalid_action", "interrupted"].includes(r[0]);
     return r[{ H: 2, grasp: 5, lift: 6, next: 7 }[m]] > 0;
@@ -279,6 +281,7 @@
     error: "Ошибка кода",
     angle: "Ориентация крышки",
     timing: "Момент закрытия",
+    placement: "Потеря установки",
   };
   const labels = {
     near: "Рука у штифта",
@@ -387,6 +390,10 @@
           ? i
             ? "Поздняя версия"
             : "Сбой"
+          : group.kind === "placement"
+          ? i
+            ? "Изменение"
+            : "Общий родитель"
           : group.kind === "timing"
           ? i
             ? "На шаг раньше"
@@ -446,13 +453,19 @@
         ? "Обе версии установили вставку на шаге 117 и подняли крышку на шаге 207. Первая разница команд — при переходе от шага 247 к 248. На шаге 279 F.1 потеряла установку. У F.0 и F.1 различается и исходный угол, и план повторов."
         : group.kind === "timing"
         ? "При одинаковых H и подцели C.1 закрыла захват на шаг раньше. Обе версии подняли штифт на шаге 20. Только C.1 довела кончик до отверстия на шаге 47. На отборочных сценах у обеих по семь подведений, в том числе пять общих."
+        : group.kind === "placement"
+        ? "Обеим веткам рекомендовали E.0. На этой отборочной сцене E.0 установила вставку на шаге 120 и подняла крышку на шаге 192. " +
+          (group.clips[1].version === "G.0"
+            ? "G.0 потеряла установку на шаге 164."
+            : "H.0 потеряла установку на шаге 456.") +
+          " Все три версии получили H. Полного решения нет."
         : group.kind === "branches"
         ? "Сравнение двух выбранных потомков."
         : "Сравнение архивной программы и потомка ветки с удержанием. Прогресс определяется по полному успеху, следующему этапу и подъёму в этом порядке.";
     $("filmNote").textContent =
       title(group) +
       " · " +
-      (group.stage === "test" ? "Тест" : "Обучение") +
+      ({ test: "Тест", validation: "Отбор", fork: "Обучение" }[group.stage]) +
       " · Сцена " +
       group.index +
       " · Ключ " +
@@ -463,7 +476,8 @@
     seek(0);
   }
   media.pairs.forEach((g, i) =>
-    option("film", String(i), kind[g.kind] + " · " + title(g) + " · Сцена " + g.index)
+    option("film", String(i), kind[g.kind] + " · " + title(g) + " · Сцена " + g.index +
+      (g.kind === "placement" ? " · " + g.clips[1].version : ""))
   );
   $("film").onchange = showFilm;
   $("play").onclick = play;
@@ -613,6 +627,8 @@
         line(x.u.task === "peg" ? "У отверстия" : "Установка", event(7)),
         line("Удержание H", r[2] ? "Да" : "Нет")
       );
+      if (x.u.task === "assembly")
+        card.append(line("Потеря установки", event(11)), line("Подъём крышки", event(10)));
       if (stage === "fork") card.append(line("Подцель", r[3] === "" ? "?" : r[3]));
       card.append(node("p", outcomes[r[0]], "note"));
       root.append(card);
@@ -637,6 +653,7 @@
     put($("changeCase"));
     for (const x of all) {
       if (x.p.versions.length !== 3) continue;
+      if (["placement_kept", "ordered"].includes(m) && x.u.task !== "assembly") continue;
       for (let i = 0; i < x.u.seeds[stage].length; i++) {
         const rows = x.p.versions.map((v) => x.u.panels[stage][v][i]);
         if (rows.some((r) => r[0] === "interrupted")) continue;
@@ -779,9 +796,14 @@
         if (!s) continue;
         card.append(
           line(lab + " · Успех", amount(s, "success") + " / " + s.length),
-          line("Подъём / След. этап", amount(s, "lift") + " / " + amount(s, "next")),
-          line("Сбои", amount(s, "fault"))
+          line("Подъём / След. этап", amount(s, "lift") + " / " + amount(s, "next"))
         );
+        if (u.task === "assembly")
+          card.append(
+            line("Установка без потери", amount(s, "placement_kept")),
+            line("Крышка до потери", amount(s, "ordered"))
+          );
+        card.append(line("Сбои", amount(s, "fault")));
       }
       card.append(line("Изменения H", signs), line("Подцель", own));
       $("variants").append(card);
@@ -954,7 +976,7 @@
   }
   if (
     location.hash &&
-    ["test", "films", "evolution", "programs", "audit"].includes(location.hash.slice(1))
+    ["test", "films", "evolution", "contrast", "programs", "audit"].includes(location.hash.slice(1))
   ) {
     requestAnimationFrame(() => $(location.hash.slice(1))?.scrollIntoView());
   }

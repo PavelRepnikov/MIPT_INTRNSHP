@@ -142,6 +142,14 @@ def select(rows, choices):
         a, b = (trials.get((path, "fork", k, index)) for k in (label, ref))
         if a and b and a["steps"] and b["steps"]:
             examples.append(pair(kind, a, b))
+    # The same public recommendation led to G and H. On this selection layout
+    # their parent lifted the cap, while both edits lost the initial placement.
+    path = plan.name(3, 2)
+    parent = trials.get((path, "validation", "E.0", 11))
+    for label in ("G.0", "H.0"):
+        edited = trials.get((path, "validation", label, 11))
+        if parent and edited and edited["recommended"] == "E.0":
+            examples.append(pair("placement", parent, edited))
     done = {}
     for group in examples:
         ids = tuple(c["record"] for c in group["clips"])

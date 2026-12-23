@@ -51,3 +51,15 @@ def test_partial_is_not_a_measured_failure():
     stats = variation.summarize([t, missing])["fork"]["assembly"]
     assert stats["lift"] == {"n": 1, "triples": 1, "answers": 1, "eligible": 1}
     assert stats["complete"]["n"] == 2 and stats["complete"]["triples"] == 1
+
+
+def test_placement_is_assembly_only():
+    rows, offsets, probes = sample()
+    rows[0]["placement_kept"] = 1
+    assert variation.triple(rows, offsets, probes)["placement_kept"] == 1
+    for row in rows:
+        row["task"] = "peg"
+        for field in variation.ASSEMBLY:
+            del row[field]
+    event = variation.triple(rows, offsets, probes)
+    assert all(event[m] is None for m in variation.ASSEMBLY)

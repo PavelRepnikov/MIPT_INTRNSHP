@@ -11,7 +11,18 @@ from . import export, plan
 
 ARMS = plan.ARMS
 RULES = ("new", "anchors", "protected")
-REACH = ("H", "grasp", "lift", "next", "after", "second_grasp", "second_lift", "ordered")
+REACH = (
+    "H",
+    "grasp",
+    "lift",
+    "next",
+    "after",
+    "second_grasp",
+    "second_lift",
+    "ordered",
+    "placement_lost",
+    "placement_kept",
+)
 METRICS = ("success", "fault", *REACH)
 BASE = ("unit", "case", "repeat", "task")
 INTEGERS = {
@@ -83,10 +94,14 @@ def events(t):
     third, fourth = export.EVENTS[t["task"]][2:4]
     lift, goal = t["step_" + third], t["step_" + fourth]
     t["after"] = int(bool(lift and goal and goal >= lift))
-    t["ordered"] = None
+    t["ordered"] = t["placement_lost"] = t["placement_kept"] = None
     if t["task"] == "assembly":
         last, lost = t["step_piece_2_lifted"], t["step_lost_insert"]
         t["ordered"] = int(bool(last and goal and last > goal and (not lost or last < lost)))
+        # Count a first placement even when the object immediately leaves the goal.
+        # "Kept" means no first loss until this recording ends, including early stops.
+        t["placement_lost"] = int(bool(goal and lost))
+        t["placement_kept"] = int(bool(goal and not lost))
     return t
 
 
@@ -95,7 +110,7 @@ def info(row):
 
 
 def metrics(task):
-    return METRICS if task == "assembly" else METRICS[:-3]
+    return METRICS if task == "assembly" else METRICS[: METRICS.index("second_grasp")]
 
 
 def panel(index, path, p, version):

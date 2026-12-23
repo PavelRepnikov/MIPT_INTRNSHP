@@ -99,7 +99,7 @@
 <p>DeepSeek выбирает, что меняется при V=0, 1 и 2. Сравните их на одной сцене. Если деталь поднялась только в одном варианте, узнала ли об этом модель?</p>
 <div class="settings">
 <label>Этап<select id="changeStage"><option value="fork">Обучение</option><option value="validation">Отбор</option></select></label>
-<label>Что изменилось на сцене<select id="changeMetric"><option value="next">Следующий этап</option><option value="lift">Подъём детали</option><option value="grasp">Захват</option><option value="H">Признак удержания H</option><option value="own">Подцель модели</option><option value="success">Полная задача</option></select></label>
+<label>Что изменилось на сцене<select id="changeMetric"><option value="next">Следующий этап</option><option value="lift">Подъём детали</option><option value="grasp">Захват</option><option value="H">Признак удержания H</option><option value="own">Подцель модели</option><option value="success">Полная задача</option><option value="placement_kept">Сборка · установка без потери</option><option value="ordered">Сборка · крышка до потери</option></select></label>
 </div>
 <p id="changeStats" role="status"></p>
 <div id="examples">
@@ -108,7 +108,7 @@
 <p class="note" id="changeNote"></p>
 <button id="goExample">Открыть гипотезу и код</button>
 </div>
-<p class="note">Захват, подъём и следующий этап видны оценщику. В поиске доступны H, исход и собственные записи программы. Для подцели засчитывается только различие двух явных значений, 0 и 1. Знак вопроса означает пропущенную запись. Тройки с прерванным запуском пропущены в этом разборе.</p>
+<p class="note">Захват, подъём и следующий этап видны оценщику. В поиске доступны H, исход и собственные записи программы. Для подцели засчитывается только различие двух явных значений, 0 и 1. Знак вопроса означает пропущенную запись. Тройки с прерванным запуском пропущены в этом разборе. Для сборки можно отдельно сравнить установку без потери до конца записи и первый подъём крышки после установки до первой потери.</p>
 </div>
 </section>
 <section id="programs">

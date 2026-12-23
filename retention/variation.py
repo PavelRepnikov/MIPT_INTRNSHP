@@ -9,7 +9,8 @@ from search import logs
 from . import analysis, export, replay
 from . import check as external
 
-PHYSICAL = ("success", "fault", "grasp", "lift", "next", "ordered", "H")
+ASSEMBLY = ("ordered", "placement_kept")
+PHYSICAL = ("success", "fault", "grasp", "lift", "next", *ASSEMBLY, "H")
 AUX = ("motion", "any_own", "own", "paired", "paired_own", "dedicated")
 BOTH = {f"{m}_and_{q}": (m, q) for m in ("lift", "next") for q in ("H", "own", "dedicated")}
 
@@ -42,7 +43,7 @@ def triple(items, offsets, probes):
     }
     if complete:
         for field in PHYSICAL:
-            if field == "ordered" and first["task"] != "assembly":
+            if field in ASSEMBLY and first["task"] != "assembly":
                 continue
             hits = [t[field] for t in items]
             check(set(hits) <= {0, 1}, "binary observations")

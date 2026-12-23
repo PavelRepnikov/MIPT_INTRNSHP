@@ -134,7 +134,7 @@ def gallery(movies):
                 re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\.[0-9]+-[0-9]+", name),
                 "local movie stem",
             )
-            label = "Тест" if pair["stage"] == "test" else "Обучение"
+            label = {"fork": "Обучение", "validation": "Отбор", "test": "Тест"}[pair["stage"]]
             title = (
                 f"{label} · {int(pair['case'])}.{int(pair['repeat'])} · "
                 f"{clip['version']} · Сцена {int(pair['index'])}"
