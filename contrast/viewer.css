@@ -271,3 +271,6 @@ footer { border-top:1px solid var(--line); padding:23px 0 55px; color:var(--seco
 }
 .hand-axis { position:relative; }
 .hand-axis span:nth-child(3) { position:absolute; color:var(--accent); transform:translateX(-50%); }
+.delivery { margin-top:18px; border-top:1px solid var(--line); padding-top:16px; }
+.delivery .row { justify-content:flex-start; margin-top:8px; }
+.delivery .row p { flex:1 1 400px; margin:0; }

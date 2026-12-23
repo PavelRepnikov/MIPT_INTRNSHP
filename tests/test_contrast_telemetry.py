@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from contrast import telemetry
+from contrast import around, telemetry
 
 
 def history():
@@ -96,3 +96,77 @@ def test_token_ceiling_applies_to_the_complete_body():
     result = telemetry.project(files, specs, measured, count=cost)
     row = result["map_cost"][0]
     assert row["fits"] == row["usable"] == 0 and row["added_tokens"] == 23991
+
+
+def windows():
+    files, _, _ = history()
+    v = files["u/fork/peg/seal.json"]["data"]["rows"]["D"]["versions"][0]
+    v["signals"] = [{"self": {"effect_at": s}} for s in (10, 4, None, None, 10, None)]
+    for t in v["train"]:
+        t["steps"] = 20 if t is v["train"][0] else 5
+    rows = []
+    for i, t, offsets in ((1, 10, (-5, 0, 10)), (2, 4, (0,))):
+        for delta in offsets:
+            rows.append(
+                {
+                    "unit": "u",
+                    "stage": "fork",
+                    "index": i,
+                    "version": "D.0",
+                    "step": t + delta,
+                    "offset": delta,
+                    "z_mm": 95 + delta,
+                    "gap_mm": 25 - delta,
+                    "next_grip_sign": "" if delta == 10 else -1,
+                    "fault": 0,
+                }
+            )
+    return files, rows, {"1": {"experiment": "C", "locations": []}}
+
+
+def test_exact_visible_measurements_and_clipped_windows(monkeypatch):
+    example = {
+        "hand": [[10, 1, 2, 95, 25, -1], [20, 1, 3, 105, 15, None]],
+        "readings": [[10, 255, 1]],
+    }
+    monkeypatch.setattr(
+        around.export,
+        "samples",
+        lambda r: {"C.0": {"1": example, "2": {"readings": "unavailable"}}},
+    )
+    files, rows, maps = windows()
+    before = deepcopy((files, rows, maps))
+
+    def count(body):
+        text = body["messages"][1]["content"]
+        return 10 + (1 if around.HEADER in text else 0) + (23990 if telemetry.HEADER in text else 0)
+
+    result = around.project(files, rows, maps, count=count)
+    assert (files, rows, maps) == before
+    assert result["around"]["by_slot"]["1"]["rows"] == [
+        [0, 1, 10, [90, 30, -1], [95, 25, -1], [105, 15, None]],
+        [0, 2, 4, None, [95, 25, -1], None],
+    ]
+    left, right = result["around_delivery"]
+    assert left["both"] == left["tag_at_L"] == left["available_ten"] == 1
+    assert right["both"] == right["hand"] == right["available_ten"] == right["tag_at_L"] == 0
+    assert [(r["mode"], r["fits"]) for r in result["around_cost"]] == [("hand", 1), ("both", 0)]
+    rows.extend(dict(rows[0], stage=s, z_mm=200) for s in ("test", "validation"))
+    rows.extend([dict(rows[0], version="C.0"), dict(rows[0], unit="other")])
+    for r in rows:
+        r.update(seed=11, grasp=1, score=1)
+    assert around.project(files, rows, maps, count=count) == result
+    example["hand"][0][4] += 1
+    with pytest.raises(ValueError, match="agree"):
+        around.project(files, rows, maps, count=count)
+
+
+def test_hand_measurement_requires_precise_origin(monkeypatch):
+    files, rows, maps = windows()
+    monkeypatch.setattr(around.export, "samples", lambda r: {})
+    with pytest.raises(ValueError, match="one record"):
+        around.training(rows + [rows[0]])
+    with pytest.raises(ValueError, match="available observations"):
+        around.project(files, rows[1:], maps)
+    with pytest.raises(ValueError, match="public sample"):
+        around.training([dict(rows[0], gap_mm=12345)])

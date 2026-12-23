@@ -483,7 +483,7 @@
     $("disagree").onclick = () => inspect(different.find((i) => i > scene) ?? different[0]);
     inspect(scene);
   }
-  function searchChanged(slot) {
+  function searchChanged(slot, focus) {
     const u = unit($("search").value);
     const calls = u.calls.slice().sort((a, b) => a.slot - b.slot);
     options(
@@ -491,13 +491,13 @@
       calls.map((c) => [c.slot, c.slot + " · раунд " + c.turn + " · " + branches[c.arm]]),
       slot,
     );
-    messageChanged();
+    messageChanged(focus);
   }
-  function messageChanged() {
+  function messageChanged(focus) {
     $("mode").value = "actual";
-    message();
+    message(focus);
   }
-  function message() {
+  function message(focus) {
     const u = unit($("search").value),
       c = u.calls.find((x) => x.slot === +$("which").value);
     const real = $("mode").value === "actual";
@@ -593,7 +593,8 @@
       }
     }
     const first = Object.keys(indices)[0];
-    display(first, Number(indices[first][0]));
+    if (Array.isArray(focus)) display(...focus);
+    else display(first, Number(indices[first][0]));
     $("prompt").textContent = "SYSTEM\n" + D.system + "\n\nUSER\n" + c.prompt;
     const r = u.programs[c.name],
       alias = String.fromCharCode(66 + c.turn);
@@ -686,7 +687,48 @@
     panel.scrollLeft = 0;
     if (document.body.clientWidth < 710) panel.scrollIntoView({ block: "center" });
   }
-  function handWindow(t) {
+  function recipients(u, key, scene, at) {
+    const links = block("delivery");
+    const calls = u.calls.filter((c) => c.aliases[key[0]]).sort((a, b) => a.slot - b.slot);
+    if (!calls.length) {
+      links.append(
+        p("В этой ветке больше не было запросов, которым можно было передать наблюдение.", "aside"),
+      );
+      return links;
+    }
+    links.append(el("h3", "Что получила модель после этой попытки?"));
+    for (const c of calls) {
+      const alias = c.aliases[key[0]] + key.slice(1);
+      const hand = (c.examples[alias]?.[scene]?.hand || []).map((r) => r[0]);
+      const near = hand.filter((step) => step >= at && step <= at + 10);
+      let description = "В сводке есть время L. ";
+      if (hand.length) {
+        description += "Шаги с показаниями кисти — " + hand.join(", ") + ". ";
+        description += near.length
+          ? "В интервале от L до L + 10 есть " + near.length + "."
+          : "От L до L + 10 отсчётов кисти нет.";
+      } else {
+        description += "Для этой версии и сцены в примерах нет показаний кисти.";
+      }
+      links.append(
+        block(
+          "row",
+          button(
+            "Запрос " + c.slot + " · " + alias + " · сцена " + scene,
+            () => {
+              $("search").value = u.case;
+              searchChanged(c.slot, [alias, scene]);
+              navigate("evidence");
+            },
+            "minor",
+          ),
+          p(description, "aside"),
+        ),
+      );
+    }
+    return links;
+  }
+  function handWindow(t, u, key, phase) {
     const container = $("hand");
     container.replaceChildren();
     container.hidden = !t?.window?.length;
@@ -763,6 +805,7 @@
       value,
       p(story + " Масштаб для каждого графика свой. Сама отметка не доказывает физический эффект.", "aside"),
     );
+    if (phase === "fork") container.append(recipients(u, key, +$("scene").value + 1, now[0]));
     function set(i) {
       const [step, z, gap, g] = series[i];
       slider.value = i;
@@ -793,7 +836,7 @@
     const r = u.programs[letter],
       c = u.calls.find((x) => x.name === letter);
     const t = trial(u, phase, key, +$("scene").value);
-    handWindow(t);
+    handWindow(t, u, key, phase);
     const content = $("program-info");
     const name = title(u) + "  /  " + key + "  /  " + branches[r.arm];
     content.replaceChildren(el("h3", name));

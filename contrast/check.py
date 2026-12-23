@@ -157,6 +157,15 @@ def message(req, prior, donor):
             for key, field in zip("RWL", ("run", "witness", "effect"), strict=True):
                 value = "".join(number(s["self"][field]) or "?" for s in v["signals"])
                 require(shown[n][key] == value, "reported timeline")
+            events = [r["self"] for r in v["signals"]]
+            require(
+                shown[n]["at"] == [[e["run_at"], e["witness_at"], e["effect_at"]] for e in events],
+                "reported event indices",
+            )
+            require(
+                shown[n]["checks"] == [[e["samples"], e["after_checks"]] for e in events],
+                "reported sample counts",
+            )
     latest = max(n[0] for n in pool)
     parent = names[latest]["base"]
     base = alias[parent[0]] + parent[1:]

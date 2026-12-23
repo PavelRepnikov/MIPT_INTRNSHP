@@ -97,27 +97,17 @@ def card(name, spec, values, limit=8):
     }
 
 
-def extend(body, value):
+def extend(body, value, *, header=HEADER):
     system, user = body["messages"]
     prefix, label, parent = user["content"].rpartition(LABEL)
     check(label and parent, "recommendation boundary")
-    content = prefix + "\n" + HEADER + prompts.compact(value) + label + parent
+    content = prefix + "\n" + header + prompts.compact(value) + label + parent
     return {**body, "messages": [system, {**user, "content": content}]}
 
 
-def project(files, specs, measurements, *, count=tokens.count):
-    # The lookup crosses no histories. Neither historical outcomes of the other arm nor
-    # a validation or test measurement can enter a map.
-    measured = defaultdict(dict)
-    for m in measurements:
-        if m["stage"] == "fork":
-            key = m["unit"]
-            item = (m["version"], int(m["index"]))
-            check(item not in measured[key], "one training replay per key")
-            measured[key][item] = m
+def predecessors(files):
+    """Only the most recent admitted local revision, in the order of its next recipient."""
     design = files["manifest.json"]["design"]
-    maps = {}
-    costs = []
     for slot, path in enumerate(design["ledger"], 1):
         unit, name = path.split("/requests/")
         req = files[path + "/request.json"]
@@ -131,6 +121,22 @@ def project(files, specs, measurements, *, count=tokens.count):
             prior["arm"] == req["arm"] and prior["turn"] < rows[name]["turn"] and prior["versions"],
             "admitted predecessor in this history",
         )
+        yield slot, unit, u["task"], req, latest, prior
+
+
+def project(files, specs, measurements, *, count=tokens.count):
+    # The lookup crosses no histories. Neither historical outcomes of the other arm nor
+    # a validation or test measurement can enter a map.
+    measured = defaultdict(dict)
+    for m in measurements:
+        if m["stage"] == "fork":
+            key = m["unit"]
+            item = (m["version"], int(m["index"]))
+            check(item not in measured[key], "one training replay per key")
+            measured[key][item] = m
+    maps = {}
+    costs = []
+    for slot, unit, task, req, latest, prior in predecessors(files):
         spec = specs[unit][latest]
         values = masks(spec, prior["versions"], measured[unit])
         item = card(req["latest"], spec, values)
@@ -146,7 +152,7 @@ def project(files, specs, measurements, *, count=tokens.count):
             {
                 "slot": slot,
                 "unit": unit,
-                "task": u["task"],
+                "task": task,
                 "arm": req["arm"],
                 "prior": latest,
                 "full_source": int(visible),
