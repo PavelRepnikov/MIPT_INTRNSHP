@@ -1,6 +1,8 @@
 """Post-test count of paired training evidence actually sent in the very next prompt."""
 
 import argparse
+import csv
+import io
 import json
 from collections import defaultdict
 from itertools import combinations
@@ -170,13 +172,24 @@ def derive(folder=check.HERE / "results"):
     return {"feedback": rows, "feedback_groups": groups}
 
 
-def verify(*, save=False):
-    from . import export
-
-    data = derive()
+def tables(data, *, save=False):
+    """The offline reader can check all counts using the standard library alone."""
     for name, rows in data.items():
-        export.write(export.OUT, name, rows, save)
+        path = check.HERE / "results" / (name + ".csv")
+        buffer = io.StringIO(newline="")
+        writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+        expected = buffer.getvalue().encode()
+        if save and not path.exists():
+            with path.open("xb") as file:
+                file.write(expected)
+        check.require(path.read_bytes() == expected, "recomputed " + name)
     return data
+
+
+def verify(*, save=False):
+    return tables(derive(), save=save)
 
 
 def main():

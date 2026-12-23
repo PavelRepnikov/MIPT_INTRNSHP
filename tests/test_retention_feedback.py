@@ -84,3 +84,100 @@ def test_one_missing_sibling_only_allows_individual_pairs():
         k: {"1": pool[k][0]} for k in pool
     }
     assert list(repack.choose(rows, pool, 2, lambda x: True, family=True)) == ["A.0", "D.2"]
+
+
+def test_original_and_offline_contrasts_do_not_change_in_the_reader():
+    from retention import exposure, view
+
+    data = exposure.verify()
+    packets = view.next_requests()
+    assert packets["totals"] == data["exposure_groups"]
+    assert len(packets["inputs"]) == 20
+    keys = {(r["unit"], r["first"], r["second"], r["index"]) for r in packets["comparisons"]}
+    assert len(keys) == len(data["exposure"]) == 1323
+    for group in packets["totals"]:
+        assert group["kept"] + group["gained"] == group["hand_paired"] <= group["pairs"]
+        assert group["hand_different"] <= group["hand_paired"]
+        assert group["covered_layouts"] <= group["layouts"]
+        assert group["covered_contexts"] <= group["contexts"]
+    results = {
+        (r["source"], r["method"]): (r["hand_paired"], r["covered_layouts"], r["kept"])
+        for r in packets["totals"]
+        if r["task"] == "all" and r["group"] == "different_next"
+    }
+    assert results["recommended", "original"] == (0, 0, 0)
+    assert results["recommended", "paired_h"] == (26, 16, 0)
+    assert results["recommended", "family"] == (33, 12, 0)
+    assert results["variants", "original"] == (6, 2, 6)
+    assert results["variants", "family"] == (4, 2, 0)
+    info = packets["inputs"]["case-04/repeat-01/2"]
+    for v in ("C.0", "E.0"):
+        assert not info["samples"]["original"].get(v, {}).get("5")
+        assert info["cards"][v]["times"][4] == [9, 17, 17]
+        assert info["samples"]["family"][v]["5"]["hand"]
+
+
+def test_repeated_layout_over_multiple_children_is_a_single_layout():
+    from retention import exposure
+
+    rows = []
+    for i, method in enumerate(("paired", "paired_h", "family")):
+        row = {
+            "source": "recommended",
+            "task": "peg",
+            "group": "different_next",
+            "unit": "a",
+            "turn": 1,
+            "index": 4,
+        }
+        for name in exposure.METHODS:
+            hit = int(name == method or name == "original" and i == 0)
+            row.update(
+                {
+                    name + "_hand_paired": hit,
+                    name + "_hand_different": hit,
+                    name + "_readings_paired": 0,
+                    name + "_readings_different": None,
+                }
+            )
+        rows.append(row)
+    cats = [
+        {
+            "source": "recommended",
+            "task": "all",
+            "group": "different_next",
+            "pairs": 3,
+            "hand_paired": 1,
+        }
+    ]
+    blocks = list(exposure.groups(rows, cats))
+    assert all(r["layouts"] == r["contexts"] == 1 for r in blocks)
+    assert blocks[1]["kept"] == 1 and blocks[-1]["lost"] == blocks[-1]["gained"] == 1
+
+
+def test_unsent_examples_do_not_publish_hidden_observations_and_match_original_caps(monkeypatch):
+    from retention import check, exposure
+
+    real_read = check.read
+
+    def larger(path):
+        content = real_read(path)
+        if path == repack.FAMILY:
+            first = content["records"][0]
+            first["family"]["tokens"] = first["original"]["tokens"] + 1
+        return content
+
+    monkeypatch.setattr(check, "read", larger)
+    with pytest.raises(ValueError, match="budget"):
+        exposure.inputs()
+
+    def altered(path):
+        content = real_read(path)
+        if path == repack.FAMILY:
+            examples = content["records"][0]["family"]["examples"]
+            next(iter(next(iter(examples.values())).values()))["step_lifted"] = 100
+        return content
+
+    monkeypatch.setattr(check, "read", altered)
+    with pytest.raises(ValueError, match="saved request"):
+        exposure.inputs()
