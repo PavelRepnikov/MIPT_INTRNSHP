@@ -35,6 +35,30 @@ def trial(t):
     ]
 
 
+def timeline(task, flags, row):
+    """Run-length encode simultaneous conditions, with one-based inclusive end steps."""
+    names = (
+        ("depth", "y", "z")
+        if task == "peg"
+        else ("insert_xy", "cap_xy", "cap_z", "free_insert", "free_cap")
+    )
+    spans = []
+    for end, bits in enumerate(flags, 1):
+        check.require(len(bits) == len(names), "right number of task conditions")
+        mask = sum(int(hit) << k for k, hit in enumerate(bits))
+        if not spans or spans[-1][1] != mask:
+            spans.append([end, mask])
+        else:
+            spans[-1][0] = end
+    single = []
+    for k, name in enumerate(names):
+        at = row["all_only_" + name]
+        if at:
+            excess = float(row["all_" + name + "_mm"]) if k < 3 else None
+            single.append([k, int(at), excess])
+    return [spans, single]
+
+
 def collect(home=HERE):
     summary = check.verify(home)
     results = home / "results"
@@ -128,6 +152,19 @@ def collect(home=HERE):
                 )
             }
     check.require(not camera, "camera results linked to original trajectories")
+
+    def attach(t, flags, row):
+        unit = units[t["unit"]]
+        index = t["version"] + "/" + t["index"]
+        record = unit.setdefault("conditions", {})
+        check.require(index not in record, "one timeline per test assignment")
+        record[index] = timeline(t["task"], flags, row)
+
+    check.replays(home, on_test=attach)
+    check.require(
+        sum(len(u["conditions"]) for u in units.values()) == data["cost"]["test"]["assigned"],
+        "physical conditions on every test assignment",
+    )
     movies = check.read(home / "movies/manifest.json")
     check.require(movies["result"] == check.digest(files["result.json"]), "movie sample")
     table = {n: check.table(results / (n + ".csv")) for n in ("learning", "totals", "markers")}

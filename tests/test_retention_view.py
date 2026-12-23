@@ -93,3 +93,49 @@ def test_static_download_links_are_local_and_escape_labels():
     one["name"] = "../outside"
     with pytest.raises(ValueError, match="movie stem"):
         view.gallery(manifest)
+
+
+def test_native_timeline_keeps_simultaneous_steps_and_single_condition_gaps():
+    from intent import check as earlier
+    from retention import check
+
+    # End indices are inclusive and start at one. Exact zero passes the peg test.
+    trial = {
+        "repeat": 1,
+        "task": "peg",
+        "arm": "recent",
+        "index": 1,
+        "seed": 22,
+        "version": "C.0",
+        "record": "x",
+        "outcome": "truncated",
+        "steps": 4,
+        "step_lifted": "1",
+        "milestones": "lifted=1",
+        "success": "0",
+    }
+    values = [[0.08, 0.02, 0.02], [0.07, 0.0, -0.02], [0.003, -0.1, 0.0], [0.0, 0.01, 0.0]]
+    raw = earlier.condition_episode(trial, values)
+    report = {k: "" if v is None else str(v) for k, v in raw.items()}
+    flags = check.conditions(trial, values, report)
+    assert view.timeline("peg", flags, report) == [
+        [[1, 0], [3, 6], [4, 5]],
+        [[0, 3, 3.0], [1, 4, 10.0]],
+    ]
+
+    # Assembly uses a strict threshold. A missed release has no metric excess.
+    trial.update(
+        task="assembly",
+        milestones="first_piece_assembled=2",
+        step_first_piece_assembled="2",
+        step_piece_2_lifted="",
+        step_lost_insert="",
+        steps=2,
+    )
+    values = [[0.0, -0.03, -0.02, True, True], [-0.01, -0.03, -0.02, True, False]]
+    raw = earlier.condition_episode(trial, values)
+    report = {k: "" if v is None else str(v) for k, v in raw.items()}
+    assert view.timeline("assembly", check.conditions(trial, values, report), report) == [
+        [[1, 30], [2, 15]],
+        [[0, 1, 0.0], [4, 2, None]],
+    ]

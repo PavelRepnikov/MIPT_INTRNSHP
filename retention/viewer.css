@@ -789,3 +789,60 @@ footer {
     display: grid;
   }
 }
+
+#stepTime {
+  width: 100%;
+  margin: 0.25rem 0 1rem;
+  cursor: pointer;
+  accent-color: var(--hint);
+}
+#stepName,
+.physical .status {
+  color: var(--ink);
+  font-weight: 700;
+}
+.physical {
+  min-width: 0;
+}
+.physical button {
+  text-align: left;
+  white-space: normal;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+.physical .rowline {
+  color: var(--ink);
+  padding: 0.22rem 0;
+  border: none;
+  font-size: 0.9rem;
+}
+.band {
+  position: relative;
+  height: 0.55rem;
+  margin-bottom: 0.68rem;
+  background: var(--wash);
+}
+.band span,
+.band i {
+  position: absolute;
+  height: 100%;
+  min-width: 1px;
+  background: currentColor;
+}
+.band i {
+  top: -3px;
+  height: calc(100% + 6px);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  outline: 1px solid var(--sheet);
+}
+.band .stopped {
+  right: 0;
+  background: repeating-linear-gradient(45deg, var(--border) 0 2px, var(--sheet) 2px 6px);
+}
+@media (max-width: 580px) {
+  #conditions {
+    padding: 0.64rem;
+  }
+}

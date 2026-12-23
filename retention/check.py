@@ -739,9 +739,10 @@ def conditions(t, values, report):
                     float(report[section + "_" + key + "_mm"]) == values[best - 1][idx] * 1000,
                     "excess in millimetres",
                 )
+    return ok
 
 
-def replays(home=HERE):
+def replays(home=HERE, *, on_test=None):
     directory = home / "replay"
     rows = [
         r
@@ -777,7 +778,10 @@ def replays(home=HERE):
                     )
                     count["states"] += detail["states"]
                     if t["stage"] == "test":
-                        conditions(t, detail["values"], report.pop(name))
+                        row = report.pop(name)
+                        flags = conditions(t, detail["values"], row)
+                        if on_test:
+                            on_test(t, flags, row)
                         count["test_trajectories"] += 1
                     elif t["stage"] == "fork" and t["arm"] != "anchor":
                         r = visibility.pop(name)

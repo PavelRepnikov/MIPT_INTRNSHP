@@ -244,6 +244,93 @@
     card.append(details);
     return card;
   }
+  function simultaneous(unit, versions, names) {
+    // All intervals are post-action and one based. A stopped stream has an unknown tail.
+    const peg = unit.task === "peg";
+    const labels = peg
+      ? ["Глубина", "Центрирование по Y", "Центрирование по Z"]
+      : ["Вставка на месте по XY", "Крышка на месте по XY", "Высота крышки",
+         "Вставка отпущена", "Крышка отпущена"];
+    const limit = peg ? 100 : 1000;
+    const slider = $("stepTime");
+    slider.max = limit;
+    const root = $("physicalPair");
+    put(root);
+    $("physicalTask").textContent = peg
+      ? "Кончик штифта должен пройти порог глубины и поместиться в оба поперечных допуска на одном шаге."
+      : "Для сборки нужны три совпадения положения с допуском меньше 20 мм. Обе детали должны быть отпущены на том же шаге.";
+    const columns = [];
+    function stepTo(t) {
+      const current = Math.min(limit, Math.max(Math.round(t) || 1, 1));
+      slider.value = current;
+      $("stepName").textContent = "Шаг " + current + " из " + count(limit);
+      $("backStep").disabled = current === 1;
+      $("forwardStep").disabled = current === limit;
+      for (const { spans, cells, caption, cursor } of columns) {
+        const segment = spans.find(([end]) => end >= current);
+        let yes = 0;
+        for (const [k, cell] of cells.entries()) {
+          const hit = !!(segment && segment[1] & (1 << k));
+          if (hit) yes++;
+          cell.textContent = segment ? (hit ? "Да" : "Нет") : "—";
+        }
+        caption.textContent = segment
+          ? "Выполнено " + yes + " из " + labels.length
+          : "Запись уже закончилась";
+        for (const mark of cursor)
+          mark.style.left = (100 * (current - 0.5)) / limit + "%";
+      }
+    }
+    for (const [i, version] of versions.entries()) {
+      if (!version) continue;
+      const item = unit.conditions[version + "/" + (scene + 1)];
+      const [spans, jumps] = item;
+      const col = node("div", null, "physical " + arms[i]);
+      col.append(node("h3", names[i] + " · " + version));
+      const caption = node("p", null, "status");
+      col.append(caption);
+      const cells = [], cursor = [];
+      for (const [k, name] of labels.entries()) {
+        const label = line(name, "");
+        cells.push(label.lastChild);
+        const rail = node("div", null, "band");
+        rail.setAttribute("aria-hidden", "true");
+        let begin = 0;
+        for (const [end, mask] of spans) {
+          if (mask & (1 << k)) {
+            const bar = node("span");
+            bar.style.left = (100 * begin) / limit + "%";
+            bar.style.width = (100 * (end - begin)) / limit + "%";
+            rail.append(bar);
+          }
+          begin = end;
+        }
+        if (begin < limit) {
+          const cut = node("span", null, "stopped");
+          cut.style.left = (100 * begin) / limit + "%";
+          rail.append(cut);
+        }
+        const mark = node("i");
+        cursor.push(mark);
+        rail.append(mark);
+        col.append(label, rail);
+      }
+      columns.push({spans, cells, cursor, caption});
+      if (jumps.length) {
+        col.append(node("p", "Не хватало одного условия", "note"));
+        for (const [k, t, gap] of jumps) {
+          const amount = gap === null ? "" : " · " +
+            (gap > 0 && gap < 0.1 ? "<0,1" : dec(gap)) + " мм";
+          col.append(button("Шаг " + t + " · " + labels[k] + amount, () => stepTo(t)));
+        }
+      }
+      root.append(col);
+    }
+    slider.oninput = () => stepTo(+slider.value);
+    $("backStep").onclick = () => stepTo(+slider.value - 1);
+    $("forwardStep").onclick = () => stepTo(+slider.value + 1);
+    stepTo(+slider.value);
+  }
   function showScene() {
     const u = U[$("unit").value],
       rule = $("rule").value,
@@ -271,6 +358,7 @@
         $("scenePair"),
         ...versions.map((n, k) => describeScene(n, pan[k][scene], rules[rule][k], k, u.task))
       );
+      simultaneous(u, versions, rules[rule]);
       $("prevSeed").disabled = scene === 0;
       $("nextSeed").disabled = scene === 127;
     }
@@ -1041,6 +1129,12 @@
   if (params.has("scene"))
     scene = Math.max(0, Math.min(127, (Number.parseInt(params.get("scene"), 10) || 1) - 1));
   if (params.size) showOverall();
+  if (params.has("step") || location.hash === "#conditions") {
+    $("conditions").open = true;
+    const step = Number.parseInt(params.get("step"), 10);
+    if (Number.isFinite(step)) $("stepTime").value = step;
+    $("stepTime").oninput();
+  }
   const proposal = all.find((p) => +p.p.call.slot === +params.get("slot"));
   if (proposal) openProgram(proposal.id, proposal.n);
   else if (sceneUnit && params.has("letter"))
@@ -1052,7 +1146,7 @@
   }
   if (
     location.hash &&
-    ["test", "films", "evolution", "contrast", "programs", "audit"].includes(location.hash.slice(1))
+    ["test", "conditions", "films", "evolution", "contrast", "programs", "audit"].includes(location.hash.slice(1))
   ) {
     requestAnimationFrame(() => $(location.hash.slice(1))?.scrollIntoView());
   }

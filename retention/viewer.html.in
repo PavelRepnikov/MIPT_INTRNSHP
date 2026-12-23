@@ -61,6 +61,15 @@
 <div class="subnav"><button id="prevSeed" aria-label="Предыдущая сцена">←</button>
 <strong id="sceneLabel" aria-live="polite"></strong><button id="nextSeed" aria-label="Следующая сцена">→</button></div>
 <div id="scenePair" class="two"></div>
+<details id="conditions">
+<summary>Когда одновременно выполнены условия успеха?</summary>
+<p id="physicalTask" class="note"></p>
+<div class="subnav"><button id="backStep" aria-label="На один шаг назад">←</button>
+<output id="stepName" for="stepTime"></output><button id="forwardStep" aria-label="На один шаг вперёд">→</button></div>
+<input type="range" min="1" value="1" max="100" step="1" id="stepTime" aria-label="Шаг двух программ">
+<div class="two" id="physicalPair"></div>
+<p class="note">Цветная полоса показывает шаги, на которых условие выполнено. Вертикальная черта отмечает выбранный шаг. Если нарушено только одно условие, кнопка ведёт к наименьшему превышению его допуска или к первой неудаче освобождения детали при выполнении остальных условий. Расстояния даны в координатах задачи. Модель этих измерений не получала.</p>
+</details>
 <p class="note">Захват, подъём и следующий этап означают хотя бы одно срабатывание за эпизод. Их время может различаться. Для штифта следующий этап означает попадание конца в окрестность отверстия. Для сборки это установка первой детали, даже если позже она сдвинулась.</p>
 </div>
 </section>
