@@ -13,7 +13,7 @@
 <header><nav aria-label="Разделы"><a class="brand" href="#top" aria-label="Пилот 04, к началу"><span aria-hidden="true">◫</span><b>Пилот 04</b></a>
 <a href="#test">Тест</a><a href="#films">Видео</a><a href="#evolution">Поиск</a>
 <a href="#programs">Код</a><a href="#audit">Проверка</a></nav></header>
-<noscript><p>Для интерактивного разбора включите JavaScript. <a href="retention.pdf">PDF</a> и <a href="README.md">текстовый отчёт</a> открываются отдельно.</p></noscript>
+<noscript><p>Для интерактивного разбора включите JavaScript. Доступны <a href="#downloads">прямые ссылки на видео</a>. <a href="retention.pdf">PDF</a> и <a href="README.md">текстовый отчёт</a> открываются отдельно.</p></noscript>
 <main id="top">
 <div class="intro">
 <div>
@@ -79,6 +79,9 @@
 </div>
 <p class="note" id="filmNote"></p><div id="jump" class="key"></div>
 <p class="note" id="status" role="status"></p>
+<details id="downloads"><summary>Открыть MP4 отдельно</summary>
+<p class="note">Здесь каждый ролик доступен без плеера страницы. Перед буквой указаны номер случая и повтор. В большом окне вид со стороны, справа обе камеры робота.</p>
+<div class="links gallery">__GALLERY__</div></details>
 </section>
 <section id="evolution">
 <p class="kicker">03 · Отбор на обучении</p>
@@ -116,7 +119,9 @@
 <a href="README.md">Путеводитель</a><a href="retention.pdf">Статья · PDF</a>
 <a href="PROTOCOL.md">Протокол</a><a href="ANALYSIS_RU.md">Правила анализа</a>
 <a href="REPLAY_RU.md">План проверок</a><a href="REPRODUCTION.md">Воспроизведение</a>
-<a href="OBSERVATIONS_RU.md">Разбор ошибок</a><a href="MISSING_RU.md">План проверки камеры</a></div></details>
+<a href="OBSERVATIONS_RU.md">Разбор ошибок</a><a href="MISSING_RU.md">План проверки камеры</a>
+<a href="RETRY_RU.md">Проверка повтора</a><a href="VARIANTS_RU.md">Как различить варианты</a>
+<a href="INTERRUPTION_RU.md">Четыре прерванные попытки</a></div></details>
 <details><summary>Таблицы и журналы</summary><div class="links">
 <a href="archive.json">Исходные версии</a><a href="screen.csv">142 решения</a>
 <a href="registration.json">Регистрация</a><a href="results/journal.json">Полный журнал</a>
@@ -129,6 +134,9 @@
 <a href="receipts/fork.json">Фиксация поиска</a><a href="receipts/choices.json">Победители</a>
 <a href="receipts/validation.json">Отбор</a><a href="receipts/test.json">Тест</a><a href="receipts/result.json">Главный итог</a>
 <a href="missing/counts.csv">Повторное измерение</a><a href="missing/episodes.csv">Поиск цели</a>
+<a href="retry/counts.csv">Попытки установки</a><a href="retry/episodes.csv">Решения при спуске</a>
+<a href="results/variation.json">Различия вариантов</a><a href="results/variants.csv">Тройки версий</a>
+<a href="interruption/summary.json">Влияние прерывания</a><a href="interruption/combinations.csv">81 сочетание</a>
 <a href="replay/visibility.csv">Видимость сигналов</a><a href="replay/geometry.csv">Условия задачи</a>
 <a href="replay/policy.csv">Повтор кода</a><a href="replay/physics.json">Проверка состояний</a>
 <a href="replay/policy.json">Сводка повторов кода</a><a href="movies/manifest.json">Видео и показания</a>

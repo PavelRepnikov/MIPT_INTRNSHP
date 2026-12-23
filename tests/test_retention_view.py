@@ -78,3 +78,18 @@ def test_published_view_if_available():
     reader.feed(view.PAGE.read_text())
     assert {"programs", "films", "evolution", "audit", "test", "data"} <= reader.names
     assert len(payload["units"]) == 10 and len(payload["movies"]["pairs"]) >= 2
+
+
+def test_static_download_links_are_local_and_escape_labels():
+    import pytest
+
+    one = {"record": "abc", "name": "c1-fork-2-F.1-003"}
+    variant = {"record": "abc", "version": "F.1<svg>"}
+    pair = {"case": 1, "repeat": 2, "index": 3, "stage": "fork", "clips": [variant]}
+    manifest = {"items": [one], "pairs": [pair, pair]}
+    html = view.gallery(manifest)
+    assert html.count(".mp4") == html.count(".png") == 1
+    assert "<svg>" not in html and "&lt;svg&gt;" in html
+    one["name"] = "../outside"
+    with pytest.raises(ValueError, match="movie stem"):
+        view.gallery(manifest)

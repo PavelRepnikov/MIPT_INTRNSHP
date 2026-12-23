@@ -4,6 +4,8 @@ import argparse
 import base64
 import hashlib
 import json
+import re
+from html import escape
 from pathlib import Path
 
 from . import check, transfer
@@ -115,6 +117,36 @@ def collect(home=HERE):
     }
 
 
+def gallery(movies):
+    """Provide safe, local links even if scripting or the browser's player is unavailable."""
+    if not movies:
+        return ""
+    index = {x["record"]: x["name"] for x in movies["items"]}
+    result = []
+    visited = set()
+    for pair in movies["pairs"]:
+        for clip in pair["clips"]:
+            name = index[clip["record"]]
+            if name in visited:
+                continue
+            visited.add(name)
+            check.require(
+                re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\.[0-9]+-[0-9]+", name),
+                "local movie stem",
+            )
+            label = "Тест" if pair["stage"] == "test" else "Обучение"
+            title = (
+                f"{label} · {int(pair['case'])}.{int(pair['repeat'])} · "
+                f"{clip['version']} · Сцена {int(pair['index'])}"
+            )
+            result.append(
+                f'<a href="movies/{name}.mp4"><img loading="lazy" alt="" '
+                f'src="movies/{name}.png">{escape(title)}</a>'
+            )
+    check.require(len(visited) == len(index), "all recordings linked")
+    return "\n".join(result)
+
+
 def render(data):
     page = TEMPLATE.read_text()
     script = (HERE / "viewer.js").read_text()
@@ -124,6 +156,7 @@ def render(data):
         ("__HASH__", sha),
         ("__STYLE__", style),
         ("__SCRIPT__", script),
+        ("__GALLERY__", gallery(data.get("movies"))),
         ("__DATA__", encode(data)),
     ):
         check.require(page.count(tag) == 1, "one template " + tag)
