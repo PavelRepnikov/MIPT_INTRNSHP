@@ -13,7 +13,7 @@ from evaluator.rollout import Episode
 from experiments import records
 from search import logs
 
-from . import dataset, export, plan
+from . import analysis, dataset, export, plan
 
 OUT = plan.HERE / "missing"
 SCOPE = plan.HERE / "MISSING_RU.md"
@@ -87,6 +87,56 @@ def schedule(root):
                     }
                     jobs.append((trial, sources[name]))
     check(len(jobs) == 176, "two studies of 22 scenes and 4 programs")
+    return jobs
+
+
+def fault_sample(root):
+    """Post-test illustration using every case 2 start where the initial Recent failed."""
+    jobs = []
+    results = analysis.table(export.OUT, "trials")
+    choices = logs.read(root / "choices.json")["choices"]
+    for repeat in (1, 2):
+        unit = plan.name(2, repeat)
+        base = root / unit
+        sources = evolution.materialize(logs.read(base / "fork/peg/seal.json")["data"]["rows"])
+        panel = [r for r in results if r["stage"] == "test" and r["unit"] == unit]
+        parent = choices[unit]["anchors"]["recent"]
+        seeds = {r["seed"] for r in panel if r["version"] == parent and r["fault"]}
+        keep = {parent, *choices[unit]["new"].values()}
+        for r in panel:
+            if r["version"] not in keep or r["seed"] not in seeds:
+                continue
+            trial = {
+                k: r[k]
+                for k in (
+                    "unit",
+                    "task",
+                    "repeat",
+                    "stage",
+                    "index",
+                    "seed",
+                    "version",
+                    "policy",
+                    "record",
+                    "outcome",
+                    "steps",
+                    "lift",
+                    "next",
+                    "success",
+                    "arm",
+                )
+            }
+            fault = closed_loop.original(base, trial)["fault"]
+            trial.update(
+                type_error=int(fault.get("exception") == "TypeError"), line=fault.get("line")
+            )
+            jobs.append((trial, sources[trial["version"]]))
+    check(
+        len(jobs) == 75
+        and len({j["seed"] for j, _ in jobs}) == 25
+        and len({(j["seed"], j["version"]) for j, _ in jobs}) == 75,
+        "both preselected test winners and the same archived error on 25 layouts",
+    )
     return jobs
 
 
@@ -181,18 +231,21 @@ def aggregate(rows):
         }
 
 
-def study(root=plan.ROOT, dest=OUT, run=False):
-    decision = dataset.chain(root, "validation")
-    jobs = schedule(root)
+def study(root=plan.ROOT, dest=OUT, run=False, *, faults=False):
+    stage = "test" if faults else "validation"
+    decision = dataset.chain(root, stage)
+    jobs = fault_sample(root) if faults else schedule(root)
     meta = {
         "selection": decision,
         "scope": records.file_hash(SCOPE),
         "observer": records.file_hash(Path(__file__)),
         "jobs": logs.digest([j for j, _ in jobs]),
     }
+    if faults:
+        meta["scope_note"] = "post-test subset of the Recent anchor errors, both fixed winners"
     path = dest / "sample.json"
     if run and not path.exists():
-        plan.history("validation")
+        plan.history(stage)
         dest.mkdir(exist_ok=True, parents=True)
         with logs.locked(dest):
             with (
@@ -230,10 +283,12 @@ def study(root=plan.ROOT, dest=OUT, run=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=plan.ROOT)
-    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--test-faults", action="store_true", help="Separate post-test sample")
     parser.add_argument("--run", action="store_true")
     args = parser.parse_args()
-    trials = study(args.root, args.out, args.run)
+    dest = args.out or (plan.HERE / "faults" if args.test_faults else OUT)
+    trials = study(args.root, dest, args.run, faults=args.test_faults)
     print("Matched", sum(r["observer"] == "matched" for r in trials), "/", len(trials))
     print("TypeError", sum(r["type_error"] for r in trials))
 
