@@ -1,0 +1,142 @@
+"""Build the offline Russian explorer. Untrusted experimental text is always inert."""
+
+import argparse
+import base64
+import hashlib
+import json
+from pathlib import Path
+
+from . import check
+
+HERE = Path(__file__).resolve().parent
+TEMPLATE = HERE / "viewer.html.in"
+PAGE = HERE / "index.html"
+
+
+def encode(value):
+    return (
+        json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        .replace("&", r"\u0026")
+        .replace("<", r"\u003c")
+        .replace(">", r"\u003e")
+    )
+
+
+def trial(t):
+    flags = check.TAGS[t["task"]]
+    return [
+        t["outcome"],
+        int(t["steps"]),
+        int(t["H"]),
+        t["own"],
+        *(int(t["step_" + k] or 0) for k in flags),
+    ]
+
+
+def collect(home=HERE):
+    summary = check.verify(home)
+    results = home / "results"
+    files = check.read(results / "journal.json")["files"]
+    design = files["manifest.json"]["design"]
+    data = check.read(results / "summary.json")
+    check.require(all(data[k] == v for k, v in summary.items()), "same headline")
+    units = {}
+    common = None
+    calls = {(r["unit"], r["name"]): r for r in check.table(results / "calls.csv")}
+    descent = {(r["unit"], r["name"]): r for r in check.table(results / "descent.csv")}
+    for path in sorted(design["units"]):
+        unit = design["units"][path]
+        rows = check.stamp(files, path, unit, "fork")["data"]["rows"]
+        prompts = {}
+        proposals = {}
+        for name, row in sorted(rows.items()):
+            entry = {
+                "arm": row["arm"],
+                "turn": row["turn"],
+                "text": row["text"],
+                "notes": row["claims"],
+                "problem": row["problem"],
+                "versions": [v["name"] for v in row["versions"]],
+            }
+            if row["arm"] == "anchor":
+                entry["archive"] = row["archive"]
+                entry["prior"] = row["prior"]
+            else:
+                call = calls[path, name]
+                key = path + "/requests/" + name
+                body = files[key + "/request.json"]["body"]
+                system, message = [x["content"] for x in body["messages"]]
+                if common is None:
+                    common = system
+                check.require(system == common, "same instructions")
+                stem, ending = message.rsplit("\n\nRecommended parent\n", 1)
+                check.require(
+                    ending == row["parent"] and prompts.setdefault(row["turn"], stem) == stem,
+                    "common context",
+                )
+                entry.update(
+                    parent=row["parent"],
+                    reports=row["reports"],
+                    call=call,
+                    descent=descent[path, name],
+                )
+            proposals[name] = entry
+        units[path] = {
+            "case": unit["case"],
+            "repeat": unit["repeat"],
+            "task": unit["task"],
+            "choices": files["choices.json"]["choices"][path],
+            "programs": proposals,
+            "seeds": unit["panels"],
+            "panels": {p: {} for p in check.PHASES},
+            "prompts": prompts,
+            "pairs": unit["pairs"],
+        }
+    for t in check.table(results / "trials.csv"):
+        panel = units[t["unit"]]["panels"][t["stage"]].setdefault(t["version"], [])
+        check.require(len(panel) + 1 == int(t["index"]), "ordered scene data")
+        panel.append(trial(t))
+    movies = check.read(home / "movies/manifest.json")
+    check.require(movies["result"] == check.digest(files["result.json"]), "movie sample")
+    table = {n: check.table(results / (n + ".csv")) for n in ("learning", "totals", "markers")}
+    replays = {m: check.read(home / f"replay/{m}.json") for m in ("physics", "policy")}
+    return {
+        "summary": data,
+        "system": common,
+        "units": units,
+        "movies": movies,
+        "replays": replays,
+        **table,
+    }
+
+
+def render(data):
+    page = TEMPLATE.read_text()
+    script = (HERE / "viewer.js").read_text()
+    style = (HERE / "viewer.css").read_text()
+    sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    for tag, value in (
+        ("__HASH__", sha),
+        ("__STYLE__", style),
+        ("__SCRIPT__", script),
+        ("__DATA__", encode(data)),
+    ):
+        check.require(page.count(tag) == 1, "one template " + tag)
+        page = page.replace(tag, value)
+    return page.encode()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--save", action="store_true")
+    args = parser.parse_args()
+    data = collect()
+    blob = render(data)
+    if args.save:
+        PAGE.write_bytes(blob)
+    check.require(PAGE.read_bytes() == blob, "same offline viewer")
+    print(PAGE.name, len(blob), "bytes", len(data["movies"]["pairs"]), "pairs")
+
+
+if __name__ == "__main__":
+    main()

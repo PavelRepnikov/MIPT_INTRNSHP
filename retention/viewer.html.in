@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Удержание навыка · Четвёртый пилот DeepSeek</title>
+<link rel="icon" href="data:,">
+<style>__STYLE__</style>
+</head>
+<body>
+<header><nav aria-label="Разделы"><a class="brand" href="#top" aria-label="Пилот 04, к началу"><span aria-hidden="true">◫</span><b>Пилот 04</b></a>
+<a href="#test">Тест</a><a href="#films">Видео</a><a href="#evolution">Поиск</a>
+<a href="#programs">Код</a><a href="#audit">Проверка</a></nav></header>
+<noscript><p>Для интерактивного разбора включите JavaScript. <a href="retention.pdf">PDF</a> и <a href="README.md">текстовый отчёт</a> открываются отдельно.</p></noscript>
+<main id="top">
+<div class="intro">
+<div>
+<p class="kicker">Автономный поиск · DeepSeek · Две задачи</p>
+<h1>Сохраняет ли робот освоенный навык?</h1>
+<p class="lead">В каждом поколении DeepSeek дважды видел один и тот же архив. При равном счёте одна ветка рекомендовала более свежую программу, другая учитывала признаки удержания детали.</p>
+<div class="legend"><span class="recent">Недавняя</span><span class="hold">С удержанием</span></div>
+</div>
+<aside class="scorecard">
+<p class="kicker">Полные решения на новых сценах</p>
+<div id="headline"></div><p id="verdict"></p>
+</aside>
+</div>
+<div class="ribbon" id="ribbon"></div>
+<section id="test">
+<p class="kicker">01 · Зафиксированные программы</p>
+<h2>Что изменилось на тесте</h2>
+<p>Выберите сравнение и посмотрите, на каких сценах результат изменился. За одной и той же долей успехов могут скрываться и приобретения, и потери.</p>
+<div class="settings">
+<label>Сравнение<select id="rule">
+<option value="new">Новые программы двух веток</option>
+<option value="anchors">Два исходных родителя</option>
+<option value="protected">Две ветки с возвратом в архив</option>
+<option value="adapt_recent">Недавняя версия и её продолжение</option>
+<option value="adapt_hold">Версия с удержанием и её продолжение</option>
+<option value="archive_to_recent">Архив и продолжение недавней версии</option>
+<option value="fallback_recent">Недавняя ветка до и после защиты</option>
+<option value="fallback_hold">Ветка с удержанием до и после защиты</option>
+</select></label>
+<label>Что сравнить<select id="metric">
+<option value="success">Полная задача</option><option value="lift">Подъём детали</option>
+<option value="next">Следующий этап</option><option value="grasp">Захват</option>
+<option value="H">Признак удержания H</option><option value="fault">Сбой программы</option>
+</select></label></div>
+<p id="whyMetric" class="note" hidden>Обе ветки завершили тест без полных решений. Сначала показан подъём детали, чтобы можно было сравнить промежуточный навык.</p>
+<p class="note" id="ruleNote"></p>
+<div class="two" id="overall"></div>
+<div class="settings" id="unitPick"><label>Случай и повтор<select id="unit"></select></label>
+<button id="goProgram">К коду этой пары ↓</button></div>
+<div class="paper scene">
+<h3 id="sceneTitle"></h3>
+<p id="sceneNote"></p>
+<div class="key"><span class="both">В обеих</span><span class="left">Только в первой</span><span class="right">Только во второй</span><span class="none">Ни в одной</span></div>
+<div id="seeds" aria-label="128 парных сцен"></div>
+<div class="subnav"><button id="prevSeed" aria-label="Предыдущая сцена">←</button>
+<strong id="sceneLabel" aria-live="polite"></strong><button id="nextSeed" aria-label="Следующая сцена">→</button></div>
+<div id="scenePair" class="two"></div>
+<p class="note">Захват, подъём и следующий этап означают хотя бы одно срабатывание за эпизод. Их время может различаться. Для штифта следующий этап означает попадание конца в окрестность отверстия. Для сборки это установка первой детали, даже если позже она сдвинулась.</p>
+</div>
+</section>
+<section id="films">
+<p class="kicker">02 · Одна сцена, две попытки</p>
+<h2>Движение в симуляторе</h2>
+<p>Слева внутри каждого видео показан общий вид. Справа расположены два изображения, которые доступны программе. Сравнение можно остановить на любой команде.</p>
+<label>Пара записей<select id="film"></select></label>
+<div class="two clips" id="movies"></div>
+<div class="transport">
+<button id="play" class="primary">Пуск</button>
+<button id="back" aria-label="Предыдущий кадр">−1</button>
+<button id="forward" aria-label="Следующий кадр">+1</button>
+<input type="range" min="0" max="1" value="0" id="seek" aria-label="Текущий кадр">
+<label class="speed"><select id="rate" aria-label="Скорость"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+</div>
+<p class="note" id="filmNote"></p><div id="jump" class="key"></div>
+<p class="note" id="status" role="status"></p>
+</section>
+<section id="evolution">
+<p class="kicker">03 · Отбор на обучении</p>
+<h2>Три поколения поиска</h2>
+<p>После каждой пары ответов обе ветки получают общий архив. Одно поколение требует двух запросов на поиск. Две ветки могут получить одинаковую рекомендацию.</p>
+<div class="settings"><label>Признак<select id="curveMetric">
+<option value="success">Полные решения</option><option value="lift">Подъём детали</option>
+<option value="next">Следующий этап</option><option value="H">Признак удержания H</option></select></label>
+<label>Кандидаты<select id="curvePool"><option value="best">С исходным родителем</option><option value="descendant">Только новые программы</option></select></label></div>
+<div class="two" id="curves"></div>
+<p class="note">Для каждого поиска взята лучшая доля на шести учебных сценах, затем подсчитано среднее по поискам. Начальная точка учитывает соответствующего родителя или ноль для пустого набора. Признаки могут достигать максимума у разных программ. Симулятор сообщает агенту исход задачи и разрешённые наблюдения. Разметка фактического подъёма и следующего этапа используется только в отчёте.</p>
+<div id="recommend" class="paper"></div>
+</section>
+<section id="programs">
+<p class="kicker">04 · Лабораторный журнал</p>
+<h2>Что придумал DeepSeek</h2>
+<p>Выберите любой из 60 ответов. Текст гипотезы и код приведены на языке оригинала. Отметка модели о достижении подцели может расходиться с фактическим результатом.</p>
+<label>Предложение<select id="proposal"></select></label>
+<div class="settings" id="rounds"></div>
+<div id="proposalSummary" class="paper"></div>
+<div id="variants" class="variants"></div>
+<div class="settings" id="sources"></div>
+<div class="codebox"><div><strong id="codeTitle"></strong><button id="copy">Скопировать</button></div>
+<pre id="code" tabindex="0" dir="ltr"></pre></div>
+<p class="note">Старые имена в комментариях относятся к прежним опытам. Архивные программы A и B проверяются только при указанном значении V. Запрос содержит доступный на этом шаге контекст. Никакая программа из журнала не исполняется в браузере.</p>
+</section>
+<section id="audit">
+<p class="kicker">05 · Ограничения и данные</p>
+<h2>Что можно проверить</h2>
+<div id="checks" class="two"></div>
+<p>Пять исходных случаев специально выбраны из прошлых разногласий. Четыре из них относятся к штифту. Одна тысяча двести восемьдесят пар сцен приходятся на десять поисков. Обобщение на новые задачи потребует отдельного эксперимента.</p>
+<p>H срабатывает после закрытия, если инструмент поднялся более чем на 30 мм за интервал от трёх наблюдений, раскрытие осталось в пределах 5–75 мм и менялось не более чем на 2 мм. Сбой обнуляет H. Движение руки возможно без целевой детали в захвате.</p>
+<details open><summary>Отчёт и материалы</summary>
+<div class="links">
+<a href="README.md">Путеводитель</a><a href="retention.pdf">Статья · PDF</a>
+<a href="PROTOCOL.md">Протокол</a><a href="ANALYSIS_RU.md">Правила анализа</a>
+<a href="REPLAY_RU.md">План проверок</a><a href="REPRODUCTION.md">Воспроизведение</a>
+<a href="OBSERVATIONS_RU.md">Разбор ошибок</a></div></details>
+<details><summary>Таблицы и журналы</summary><div class="links">
+<a href="archive.json">Исходные версии</a><a href="screen.csv">142 решения</a>
+<a href="registration.json">Регистрация</a><a href="results/journal.json">Полный журнал</a>
+<a href="results/summary.json">Итог</a><a href="results/trials.csv">Эпизоды</a>
+<a href="results/calls.csv">Обращения</a><a href="results/descent.csv">Происхождение</a>
+<a href="results/programs.csv">Версии</a><a href="results/learning.csv">Поколения</a>
+<a href="results/changes.csv">Изменения</a><a href="results/immediate.csv">V=0</a>
+<a href="results/markers.csv">Показания руки</a><a href="results/pairs.csv">Пары</a>
+<a href="results/totals.csv">Сводные результаты</a><a href="results/timing.csv">Время</a>
+<a href="receipts/fork.json">Фиксация поиска</a><a href="receipts/choices.json">Победители</a>
+<a href="receipts/validation.json">Отбор</a><a href="receipts/test.json">Тест</a><a href="receipts/result.json">Главный итог</a>
+<a href="replay/visibility.csv">Видимость сигналов</a><a href="replay/geometry.csv">Условия задачи</a>
+<a href="replay/policy.csv">Повтор кода</a><a href="replay/physics.json">Проверка состояний</a>
+<a href="replay/policy.json">Сводка повторов кода</a><a href="movies/manifest.json">Видео и показания</a>
+</div></details>
+<p class="note">В полном репозитории можно запустить <code>python3 -I -S retention/check.py</code>. Проверка журнала не требует GPU, ключа DeepSeek и запуска сгенерированных программ.</p>
+</section>
+<footer>Пилот 04 · Локальная версия <a href="#top">Наверх ↑</a></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>__SCRIPT__</script>
+</body></html>

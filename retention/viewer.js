@@ -1,0 +1,792 @@
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const D = JSON.parse($("data").textContent);
+  const { summary: S, units: U } = D;
+  const arms = ["recent", "hold"];
+  const titles = { recent: "Недавняя", hold: "С удержанием", anchor: "Архив" };
+  const tasks = { peg: "Штифт", assembly: "Сборка" };
+  const ids = Object.keys(U);
+  const locale = new Intl.NumberFormat("ru");
+  const count = (v) => locale.format(v);
+  const dec = (v, p = 1) =>
+    v.toLocaleString("ru", { minimumFractionDigits: p, maximumFractionDigits: p });
+  const pct = (n, d) => (d ? dec((100 * n) / d) + "%" : "—");
+  const delta = (n, d = 1) => (n > 0 ? "+" : "") + dec(n, d) + " п. п.";
+  const title = (unit) => tasks[unit.task] + " · Случай " + unit.case + " · Повтор " + unit.repeat;
+  const stats = {
+    success: "Полная задача",
+    lift: "Подъём детали",
+    next: "Следующий этап",
+    H: "Признак удержания H",
+    grasp: "Захват",
+    fault: "Сбой программы",
+  };
+  const outcomes = {
+    policy_error: "Ошибка в программе",
+    policy_timeout: "Превышено время",
+    invalid_action: "Недопустимая команда",
+    interrupted: "Прервано",
+    success: "Успех",
+    terminated: "Завершено без успеха",
+    truncated: "Исчерпан горизонт",
+    step_limit: "Исчерпан горизонт",
+  };
+  function node(tag, text, cls) {
+    const x = document.createElement(tag);
+    if (text != null) x.textContent = String(text);
+    if (cls) x.className = cls;
+    return x;
+  }
+  function put(parent, ...children) {
+    parent.replaceChildren(...children);
+  }
+  function option(id, v, txt) {
+    $(id).append(new Option(txt, v));
+  }
+  function button(txt, action, active) {
+    const b = node("button", txt);
+    b.type = "button";
+    b.onclick = action;
+    if (active !== undefined) b.setAttribute("aria-pressed", String(active));
+    return b;
+  }
+  function line(l, r, cls = "rowline") {
+    const x = node("div", null, cls);
+    x.append(node("span", l), node("b", r));
+    return x;
+  }
+  function paper(name) {
+    const x = node("article", null, "paper");
+    x.append(node("h3", name));
+    return x;
+  }
+  function total(metric, rule, group) {
+    return D.totals.find((t) => t.metric === metric && t.comparison === rule && t.group === group);
+  }
+  function bar(parent, cls, head, value, n) {
+    const x = line(head, count(value) + " / " + count(n) + " · " + pct(value, n));
+    x.classList.add(cls);
+    const track = node("div", null, "track " + cls);
+    const span = node("i");
+    span.style.width = (100 * value) / n + "%";
+    track.append(span);
+    parent.append(x, track);
+  }
+  function hit(r, m) {
+    if (!r) return false;
+    if (m === "success") return r[0] === "success";
+    if (m === "fault")
+      return ["policy_error", "policy_timeout", "invalid_action", "interrupted"].includes(r[0]);
+    return r[{ H: 2, grasp: 5, lift: 6, next: 7 }[m]] > 0;
+  }
+  function amount(panel, m) {
+    return panel.filter((t) => hit(t, m)).length;
+  }
+  const rules = {
+    new: [
+      "Недавняя",
+      "С удержанием",
+      "Только новые потомки. Для каждой ветки применён один порядок отбора по полным решениям, ошибкам и давности.",
+    ],
+    anchors: [
+      "Недавний родитель",
+      "Архивный родитель",
+      "Две неизменённые программы, с которых начался поиск.",
+    ],
+    protected: [
+      "Недавняя с защитой",
+      "Удержание с защитой",
+      "Новый победитель заменяет архивную программу, если на отборе и обучении у него лучше набор оценок. При равенстве сохраняется архив.",
+    ],
+    adapt_recent: [
+      "Недавний родитель",
+      "Его продолжение",
+      "Сравнение первой подсказки с новым победителем ветки недавней версии.",
+    ],
+    adapt_hold: [
+      "Архивный родитель",
+      "Его продолжение",
+      "Насколько победитель ветки с удержанием сохранил навыки исходного родителя.",
+    ],
+    archive_to_recent: [
+      "Архивный родитель",
+      "Недавняя ветка",
+      "Какая часть навыков архивного родителя есть у победителя другой ветки.",
+    ],
+    fallback_recent: [
+      "Потомок",
+      "С защитой",
+      "Эффект разрешения вернуться к архивной программе для недавней ветки.",
+    ],
+    fallback_hold: [
+      "Потомок",
+      "С защитой",
+      "Эффект разрешения вернуться к архивной программе для ветки с удержанием.",
+    ],
+  };
+  function choose(x, rule) {
+    if (x[rule]) return arms.map((k) => x[rule][k]);
+    const a = rule.endsWith("_recent") ? "recent" : "hold";
+    if (rule.startsWith("fallback")) return [x.new[a], x.protected[a]];
+    return [x.anchors[rule === "archive_to_recent" ? "hold" : a], x.new[a]];
+  }
+  function hero() {
+    const pr = S.primary;
+    for (const a of arms) {
+      const x = node("div");
+      x.append(node("strong", pr[a]), node("small", " / " + count(pr.n)), node("span", titles[a]));
+      $("headline").append(x);
+    }
+    $("verdict").textContent =
+      "Разность " +
+      delta(S.primary_pp, 2) +
+      ". Успех только при удержании — " +
+      pr.gain +
+      ", только в недавней ветке — " +
+      pr.loss +
+      ". " +
+      (pr.gain + pr.loss === 0
+        ? "Совпадение результатов не доказывает равенство методов."
+        : "В обоих направлениях учитываются одни и те же старты.");
+    for (const [n, t] of [
+      [5, "исходных случаев"],
+      [10, "поисков"],
+      [S.usage.reservations, "запросов к модели"],
+      [count(S.distinct), "запусков в симуляторе"],
+    ]) {
+      const cell = node("span");
+      cell.append(node("b", n), " " + t);
+      $("ribbon").append(cell);
+    }
+  }
+  let scene = 0;
+  function showOverall() {
+    const metric = $("metric").value,
+      rule = $("rule").value,
+      names = rules[rule];
+    $("ruleNote").textContent =
+      names[2] + (metric === "fault" ? " Для сбоев меньшее значение лучше." : "");
+    put($("overall"));
+    for (const [key, task] of Object.entries(tasks)) {
+      const box = paper(task),
+        r = total(metric, rule, key);
+      bar(box, "recent", names[0], +r.base, +r.n);
+      bar(box, "hold", names[1], +r.candidate, +r.n);
+      const note = line("Разность", delta(+r.delta_pp, 2));
+      note.lastChild.className = "delta";
+      box.append(
+        note,
+        node(
+          "p",
+          "Только в первой — " +
+            r.losses +
+            ", только во второй — " +
+            r.gains +
+            ", в обеих — " +
+            r.both +
+            ".",
+          "note"
+        )
+      );
+      $("overall").append(box);
+    }
+    showScene();
+  }
+  function describeScene(n, raw, heading, i, task) {
+    const card = node("div");
+    card.append(node("h3", heading + " · " + (n || "нет версии"), arms[i]));
+    if (!raw) {
+      card.append("Ни одна программа не прошла допуск.");
+      return card;
+    }
+    const step = (t) => (t ? "Шаг " + t : "—");
+    card.append(
+      line("Исход", outcomes[raw[0]]),
+      line("Действия", raw[1]),
+      line("H по руке", raw[2] ? "Да" : "Нет"),
+      line("Захват", step(raw[5])),
+      line("Подъём", step(raw[6])),
+      line(task === "peg" ? "Конец у отверстия" : "Установка", step(raw[7]))
+    );
+    if (task === "assembly")
+      card.append(line("Подъём крышки", step(raw[10])), line("Потеря установки", step(raw[11])));
+    return card;
+  }
+  function showScene() {
+    const u = U[$("unit").value],
+      rule = $("rule").value,
+      m = $("metric").value;
+    const versions = choose(u.choices, rule),
+      pan = versions.map((n) => u.panels.test[n] || []);
+    $("sceneTitle").textContent = title(u) + " · " + stats[m];
+    $("sceneNote").textContent =
+      "Выберите одну из 128 пар. Цвет показывает, в какой из двух программ зарегистрировано выбранное событие.";
+    put($("seeds"));
+    function update() {
+      for (const b of $("seeds").children)
+        b.setAttribute("aria-pressed", String(+b.textContent === scene + 1));
+      $("sceneLabel").textContent = "Сцена " + (scene + 1) + " · Ключ " + u.seeds.test[scene];
+      put(
+        $("scenePair"),
+        ...versions.map((n, k) => describeScene(n, pan[k][scene], rules[rule][k], k, u.task))
+      );
+      $("prevSeed").disabled = scene === 0;
+      $("nextSeed").disabled = scene === 127;
+    }
+    for (let i = 0; i < 128; i++) {
+      const code = Number(hit(pan[0][i], m)) + 2 * Number(hit(pan[1][i], m));
+      const b = button(i + 1, () => {
+        scene = i;
+        update();
+      });
+      b.className = ["none", "left", "right", "both"][code];
+      b.title = ["Ни в одной", "Только в первой", "Только во второй", "В обеих"][code];
+      b.setAttribute("aria-label", "Сцена " + (i + 1) + ". " + b.title);
+      $("seeds").append(b);
+    }
+    $("prevSeed").onclick = () => {
+      scene = Math.max(scene - 1, 0);
+      update();
+    };
+    $("nextSeed").onclick = () => {
+      scene = Math.min(127, scene + 1);
+      update();
+    };
+    update();
+  }
+  for (const id of ids) option("unit", id, title(U[id]));
+  $("unit").onchange = () => {
+    scene = 0;
+    showScene();
+  };
+  $("rule").onchange = showOverall;
+  $("metric").onchange = showOverall;
+  hero();
+  if (S.primary.recent + S.primary.hold === 0) {
+    $("metric").value = "lift";
+    $("whyMetric").hidden = false;
+  }
+  showOverall();
+
+  const media = D.movies,
+    byRecord = new Map(media.items.map((x) => [x.record, x]));
+  const kind = {
+    branches: "Потомки",
+    gain: "Улучшение",
+    loss: "Регрессия",
+    signal: "Сигнал подцели",
+    error: "Ошибка кода",
+  };
+  const labels = {
+    near: "Рука у штифта",
+    grasped: "Захват",
+    lifted: "Подъём",
+    entered: "У отверстия",
+    piece_1_near: "Рука у детали",
+    piece_1_grasped: "Захват детали",
+    piece_1_lifted: "Подъём детали",
+    first_piece_assembled: "Первая установка",
+    piece_2_near: "Рука у крышки",
+    piece_2_grasped: "Захват крышки",
+    piece_2_lifted: "Подъём крышки",
+    lost_insert: "Смещение первой детали",
+  };
+  let playing = false,
+    animation = 0,
+    anchorTime = 0,
+    start = 0,
+    frame = 0,
+    players = [],
+    speed = 1;
+  function paint(f, force = false) {
+    frame = Math.max(0, Math.min(+$("seek").max, Math.round(f)));
+    $("seek").value = String(frame);
+    for (const { item, video, status } of players) {
+      const t = Math.min(frame, item.steps),
+        sec = (t + 0.08) / item.hz;
+      if (video.readyState && (force || Math.abs(video.currentTime - sec) > 0.085))
+        video.currentTime = sec;
+      const h = item.hand[t],
+        a = item.actions[t];
+      const grip = !a ? "конец" : a[6] > 0 ? "раскрыть" : a[6] < 0 ? "закрыть" : "без команды";
+      status.textContent =
+        "Шаг " + t + " / " + item.steps + " · z " + h[2] + " мм · пальцы " + h[3] + " мм · " + grip;
+    }
+  }
+  function stop() {
+    playing = false;
+    cancelAnimationFrame(animation);
+    players.forEach((p) => p.video.pause());
+    $("play").textContent = frame === +$("seek").max ? "Сначала" : "Пуск";
+  }
+  function seek(t) {
+    stop();
+    paint(t, true);
+    stop();
+  }
+  function loop(now) {
+    if (!playing) return;
+    const goal = start + ((now - anchorTime) * players[0].item.hz * speed) / 1000;
+    paint(goal);
+    if (frame >= +$("seek").max) seek(frame);
+    else animation = requestAnimationFrame(loop);
+  }
+  async function play() {
+    if (playing) {
+      seek(frame);
+      return;
+    }
+    if (frame === +$("seek").max) seek(0);
+    const group = players;
+    playing = true;
+    $("play").textContent = "Пауза";
+    $("status").textContent = "";
+    try {
+      await Promise.all(
+        group.map(({ video, item }) => {
+          video.playbackRate = speed;
+          if (frame < item.steps) return video.play();
+        })
+      );
+      if (!playing || players !== group) return;
+      start = frame;
+      anchorTime = performance.now();
+      animation = requestAnimationFrame(loop);
+    } catch (e) {
+      if (group === players && playing) {
+        stop();
+        $("status").textContent =
+          "Видео не запустилось. Откройте MP4 отдельно по ссылке под кадром. Для локального просмотра нужна папка movies рядом с этой страницей.";
+      }
+    }
+  }
+  function showFilm() {
+    stop();
+    players = [];
+    frame = 0;
+    put($("movies"));
+    put($("jump"));
+    put($("status"));
+    const group = media.pairs[+$("film").value];
+    $("seek").max = String(Math.max(...group.clips.map((t) => t.steps)));
+    group.clips.forEach((clip, i) => {
+      const item = byRecord.get(clip.record);
+      const file = "movies/" + item.name;
+      const card = node("article", null, "film");
+      const top = node("div"),
+        bottom = node("div");
+      const heading =
+        group.kind === "signal"
+          ? i
+            ? "Родитель"
+            : "Проверка модели"
+          : group.kind === "error"
+          ? i
+            ? "Поздняя версия"
+            : "Сбой"
+          : clip.arm === "anchor"
+          ? "Архивный родитель"
+          : titles[clip.arm];
+      top.append(
+        node("h3", heading + " · " + clip.version, arms[i]),
+        node("p", outcomes[clip.outcome], "note")
+      );
+      const video = node("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.poster = file + ".png";
+      video.src = file + ".mp4";
+      video.setAttribute("aria-label", heading + " · " + tasks[clip.task]);
+      video.onclick = play;
+      video.onloadedmetadata = () => {
+        if (!playing) paint(frame, true);
+      };
+      video.onerror = () => {
+        $("status").textContent = "Проверьте наличие локальных видео в папке movies и поддержку MP4.";
+      };
+      const status = node("p", "", "frame");
+      const open = node("a", "Открыть MP4");
+      open.href = video.src;
+      open.target = "_blank";
+      open.rel = "noopener";
+      const names = item.camera.calls;
+      const camera =
+        item.camera.status === "matched"
+          ? "Шаги с вызовом визуальных оценок — " + new Set(names.map((x) => x[0])).size + "."
+          : "Вызовы камер не подтверждены.";
+      bottom.append(status, node("p", camera, "note"), open);
+      card.append(top, video, bottom);
+      $("movies").append(card);
+      players.push({ video, item, status });
+      for (const [k, t] of Object.entries(item.milestones).sort((a, b) => a[1] - b[1])) {
+        if (k.endsWith("near")) continue;
+        const jump = button(clip.version + " · " + labels[k] + " · " + t, () => seek(t));
+        jump.className = arms[i];
+        $("jump").append(jump);
+      }
+    });
+    const text =
+      group.kind === "signal"
+        ? "У H.0 следующий вызов trace на том же шаге затирает сигнал 255. Проверка не включает заявленный угол."
+        : group.kind === "error"
+        ? "В C.0 случилась ошибка после подъёма. G.0 написана в другом поколении. Между программами несколько отличий."
+        : group.kind === "branches"
+        ? "Сравнение двух выбранных потомков."
+        : "Сравнение архивной программы и потомка ветки с удержанием. Прогресс определяется по полному успеху, следующему этапу и подъёму в этом порядке.";
+    $("filmNote").textContent =
+      title(group) +
+      " · " +
+      (group.stage === "test" ? "Тест" : "Обучение") +
+      " · Сцена " +
+      group.index +
+      " · Ключ " +
+      group.seed +
+      ". " +
+      text +
+      " Примеры отобраны для иллюстрации после завершения поиска. Более короткая запись останавливается на последнем кадре.";
+    seek(0);
+  }
+  media.pairs.forEach((g, i) =>
+    option("film", String(i), kind[g.kind] + " · " + title(g) + " · Сцена " + g.index)
+  );
+  $("film").onchange = showFilm;
+  $("play").onclick = play;
+  $("seek").oninput = () => seek(+$("seek").value);
+  $("back").onclick = () => seek(frame - 1);
+  $("forward").onclick = () => seek(frame + 1);
+  $("rate").onchange = () => {
+    const p = playing;
+    seek(frame);
+    speed = +$("rate").value;
+    if (p) play();
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && playing) seek(frame);
+  });
+  showFilm();
+
+  function svg(tag, attrs, text) {
+    const x = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) x.setAttribute(k, String(v));
+    if (text != null) x.textContent = text;
+    return x;
+  }
+  function showCurves() {
+    put($("curves"));
+    const metric = $("curveMetric").value,
+      field = $("curvePool").value + "_" + metric;
+    for (const [task, title] of Object.entries(tasks)) {
+      const card = paper(title);
+      const chart = svg("svg", {
+        viewBox: "0 0 405 213",
+        role: "img",
+        "aria-label": stats[metric] + " по поколениям",
+      });
+      const horizontal = (t) => 49 + t * 109;
+      const vertical = (f) => 166 - 140 * f;
+      for (const q of [0, 0.25, 0.5, 0.75, 1]) {
+        const y = vertical(q);
+        chart.append(
+          svg("line", { x1: 46, x2: 382, y1: y, y2: y, class: "grid" }),
+          svg("text", { x: 37, y: y + 4, "text-anchor": "end" }, 100 * q + "%")
+        );
+      }
+      for (const j of [0, 1, 2, 3])
+        chart.append(
+          svg(
+            "text",
+            { x: horizontal(j), y: 193, "text-anchor": "middle" },
+            j === 0 ? "Старт" : String(j)
+          )
+        );
+      for (const a of arms) {
+        const values = [0, 1, 2, 3].map((j) => {
+          const sample = D.learning.filter(
+            (r) => r.task === task && r.arm === a && +r.generation === j
+          );
+          return sample.reduce((s, t) => s + Number(t[field]), 0) / 6 / sample.length;
+        });
+        const stroke = a === "recent" ? "var(--a)" : "var(--b)";
+        const xy = values.map((z, j) => [horizontal(j), vertical(z)]);
+        chart.append(
+          svg("polyline", {
+            points: xy.map((p) => p.join(",")).join(" "),
+            stroke,
+            fill: "none",
+            "stroke-width": a === "recent" ? 5 : 2.5,
+            "stroke-dasharray": a === "hold" ? "7 4" : "none",
+          })
+        );
+        xy.forEach(([x, y], j) => {
+          const dot = svg("circle", { cx: x, cy: y, r: a === "recent" ? 6.5 : 3.8, fill: stroke });
+          dot.append(svg("title", {}, titles[a] + " · " + pct(values[j], 1)));
+          chart.append(dot);
+        });
+        const row = line(titles[a], values.map((v) => pct(v, 1)).join(" → "));
+        row.classList.add(a);
+        card.append(row);
+      }
+      card.children[0].after(chart);
+      $("curves").append(card);
+    }
+  }
+  if (D.learning.every((r) => +r.best_success === 0)) $("curveMetric").value = "lift";
+  $("curvePool").onchange = showCurves;
+  $("curveMetric").onchange = showCurves;
+  showCurves();
+  const exp = S.exposure;
+  $("recommend").append(
+    node("h3", "Как часто менялась рекомендация"),
+    node(
+      "p",
+      "В " +
+        exp.different +
+        " из 30 пар ветки получили разные рекомендации. В " +
+        exp.different_sources +
+        " парах различался и исходник. Когда рекомендация одинакова, разницу ответов нельзя приписать метке родителя."
+    ),
+    node(
+      "p",
+      "На " +
+        2 * exp.different +
+        " ответов при разных рекомендациях пришлось " +
+        exp.followed_on_different +
+        " точных совпадений с заявленным родителем. По сходству первых команд с рекомендуемой версией ближе оказались " +
+        (exp.motion_vote.recommended || 0) +
+        " ответов, с другой — " +
+        (exp.motion_vote.other || 0) +
+        ". Равных результатов — " +
+        (exp.motion_vote.tie || 0) +
+        ", без сравнения — " +
+        (exp.motion_vote.missing || 0) +
+        ". Это описательные признаки происхождения программы."
+    )
+  );
+  const all = ids
+    .flatMap((id) =>
+      Object.entries(U[id].programs)
+        .filter(([, p]) => p.call)
+        .map(([n, p]) => ({ id, n, p, u: U[id], key: id + "/" + n }))
+    )
+    .sort((a, b) => a.p.call.slot - b.p.call.slot);
+  for (const x of all)
+    option(
+      "proposal",
+      x.key,
+      "№ " + x.p.call.slot + " · " + title(x.u) + " · " + x.n + " · " + titles[x.p.arm]
+    );
+  function openProgram(id, n) {
+    const key = id + "/" + n;
+    if (all.some((x) => x.key === key)) $("proposal").value = key;
+    showProgram();
+  }
+  function formatVote(v) {
+    return (
+      {
+        recommended: "Предложенный родитель",
+        other: "Другой претендент",
+        tie: "Совпадение оценок",
+        missing: "Нет сравнения",
+        same: "Один источник",
+      }[v] || "—"
+    );
+  }
+  function showProgram() {
+    const x = all.find((p) => p.key === $("proposal").value);
+    const { id, n, p, u } = x;
+    const c = p.call,
+      d = p.descent;
+    put($("rounds"));
+    for (const pair of u.pairs) {
+      for (const a of arms) {
+        const k = pair.names[a];
+        $("rounds").append(
+          button(pair.turn + " · " + k + " · " + titles[a], () => openProgram(id, k), k === n)
+        );
+      }
+    }
+    const root = $("proposalSummary");
+    put(root, node("h3", title(u) + " · Поколение " + p.turn + " · " + n));
+    const cols = node("div", null, "two");
+    const a = node("div"),
+      b = node("div");
+    a.append(
+      line("Рекомендация", p.parent),
+      line("Заявлен родитель", p.reports.parent || "Неясно"),
+      line("Второй запрос пары", d.alternative),
+      line("Токены входа / выхода", count(+c.input_tokens) + " / " + count(+c.output_tokens))
+    );
+    b.append(
+      line("По фрагментам кода", formatVote(d.code_vote)),
+      line("По началу движения", formatVote(d.motion_vote)),
+      line("Отметка X в TRANSFER", +c.mentions_X ? "Есть" : "Нет"),
+      line("Допущено версий", c.versions)
+    );
+    cols.append(a, b);
+    root.append(cols);
+    if (p.problem) root.append(node("p", p.problem, "recent"));
+    for (const [caption, v] of [
+      ["Гипотеза", p.notes.hypothesis],
+      ["Собственная подцель", p.reports.skill],
+      ["Прогноз", p.notes.expect],
+      ["Варианты", p.notes.variants],
+      ["Вывод модели", p.notes.learned],
+      ["Заявленный перенос", p.notes.transfer],
+    ]) {
+      if (!v) continue;
+      const t = node("p", v);
+      t.lang = "en";
+      root.append(node("p", caption, "kicker"), t);
+    }
+    root.append(
+      node(
+        "p",
+        "Фрагментом считается уникальная последовательность из 12 токенов. Сходство движения оценивается по началу команд V=0 на шести сценах. Эти проверки не доказывают заимствование идеи.",
+        "note"
+      )
+    );
+    put($("variants"));
+    for (const v of p.versions) {
+      const pan = u.panels,
+        rows = pan.fork[v],
+        val = pan.validation[v],
+        test = pan.test[v];
+      const card = paper(v + (u.choices.new[p.arm] === v ? " · Победитель" : ""));
+      const prior = pan.fork[p.parent];
+      const signs = rows
+        .map((r, j) => (r[2] === prior[j][2] ? (r[2] ? "=" : ".") : r[2] ? "+" : "−"))
+        .join("");
+      const own = rows.map((r) => (r[3] === "" ? "?" : r[3])).join("");
+      for (const [lab, s] of [
+        ["Обучение", rows],
+        ["Отбор", val],
+        ["Тест", test],
+      ]) {
+        if (!s) continue;
+        card.append(
+          line(lab + " · Успех", amount(s, "success") + " / " + s.length),
+          line("Подъём / След. этап", amount(s, "lift") + " / " + amount(s, "next")),
+          line("Сбои", amount(s, "fault"))
+        );
+      }
+      card.append(line("Изменения H", signs), line("Подцель", own));
+      $("variants").append(card);
+    }
+    if (p.versions.length) {
+      const note = node(
+        "p",
+        "Шесть знаков соответствуют шести учебным сценам. Для H сравнение с рекомендацией отмечено как + приобретено, − потеряно, = осталось, точка — отсутствует в обеих. Для подцели 1 означает срабатывание, 0 — явный отрицательный сигнал, ? — результат неизвестен.",
+        "note"
+      );
+      note.style.gridColumn = "1 / -1";
+      $("variants").append(note);
+    }
+    const choices = [
+      ["Ответ", p.text || "Ответ не записан."],
+      ["Родитель " + p.parent, u.programs[p.parent[0]].text],
+    ];
+    if (p.parent[0] !== d.alternative[0])
+      choices.push(["Другой " + d.alternative, u.programs[d.alternative[0]].text]);
+    choices.push(
+      ["Запрос", u.prompts[p.turn] + "\n\nRecommended parent\n" + p.parent],
+      ["Инструкция", D.system]
+    );
+    function pick(i) {
+      const [what, source] = choices[i];
+      $("codeTitle").textContent = what + " · " + n + " · " + titles[p.arm];
+      $("code").textContent = source;
+      $("code").scrollTop = 0;
+      Array.from($("sources").children).forEach((b, j) =>
+        b.setAttribute("aria-pressed", String(i === j))
+      );
+    }
+    put($("sources"), ...choices.map(([txt], i) => button(txt, () => pick(i), false)));
+    pick(0);
+  }
+  $("copy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("code").textContent);
+      $("copy").textContent = "Готово";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents($("code"));
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      $("copy").textContent = "Ctrl+C или ⌘C";
+    }
+    setTimeout(() => {
+      $("copy").textContent = "Скопировать";
+    }, 2100);
+  };
+  $("proposal").onchange = showProgram;
+  $("goProgram").onclick = () => {
+    const id = $("unit").value,
+      u = U[id];
+    const n = (u.choices.new.hold || u.choices.new.recent || "C")[0];
+    openProgram(id, n);
+    location.hash = "programs";
+    $("proposal").focus({ preventScroll: true });
+  };
+  openProgram("case-04/repeat-01", "H");
+
+  const checks = $("checks"),
+    cost = S.cost.all;
+  const items = [
+    [
+      "Расходы поиска",
+      count(S.usage.input_tokens) +
+        " входных и " +
+        count(S.usage.output_tokens) +
+        " выходных токенов. Поиск, отбор и тест заняли " +
+        (cost.partial ? "не менее " : "") +
+        dec(cost.active_s / 3600, 2) +
+        " ч. Дополнительные проверки посчитаны отдельно.",
+    ],
+    [
+      "Отбор",
+      exp.accepted +
+        " из 60 ответов допущены. С учётом собственных вариантов модели получено " +
+        exp.versions +
+        " новых версий. Во всех сравнениях победители определялись до теста.",
+    ],
+    [
+      "Повтор физики",
+      count(D.replays.physics.summary.states) +
+        " состояний сверены при воспроизведении команд. На тесте также проверено совместное выполнение условий задачи на каждом шаге.",
+    ],
+    [
+      "Исполнение заново",
+      count(D.replays.policy.summary.match) +
+        " из " +
+        count(D.replays.policy.binding.count) +
+        " полных записей совпали. Совпадений успеха или неудачи — " +
+        count(D.replays.policy.summary.same_success) +
+        ". Результаты исходного теста сохранены.",
+    ],
+    [
+      "Отметки подцелей",
+      "Отдельная запись метки 255 позволила увидеть сигнал в " +
+        D.replays.physics.summary.recovered +
+        " дополнительных обучающих эпизодах из " +
+        D.replays.physics.summary.paired +
+        " с двумя совпавшими копиями. Задним числом эти данные в поиск не передавались.",
+    ],
+    [
+      "Перенос",
+      "В " +
+        exp.mentions_X +
+        " ответах упомянут межзадачный источник X. В " +
+        exp.child_with_donor_overlap +
+        " из " +
+        exp.child_with_donor_comparable +
+        " сопоставимых программ найдены уникальные фрагменты его текста. Обе ветки имели одинаковый доступ к источнику.",
+    ],
+  ];
+  for (const [name, text] of items) {
+    const x = paper(name);
+    x.append(node("p", text));
+    checks.append(x);
+  }
+})();

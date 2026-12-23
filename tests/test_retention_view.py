@@ -1,0 +1,80 @@
+"""The offline review presents recorded data only. No script tags supplied by a model."""
+
+import json
+from html.parser import HTMLParser
+
+from retention import films, view
+
+
+def test_untrusted_markup_is_text():
+    sample = {"model": "</script><script>neither()</script>\n& <style>"}
+    safe = view.encode(sample)
+    assert "<" not in safe and "&" not in safe and json.loads(safe) == sample
+    html = view.render(sample).decode()
+    assert "<script>neither" not in html and "script-src 'sha256-" in html
+    assert "innerHTML" not in html and "eval(" not in html
+    assert 'id="data">' + safe + "</script>" in html
+
+
+def test_paired_examples_use_matching_scenes():
+    rows = []
+    for arm, source in (("anchor", "A.0"), ("recent", "C.0"), ("hold", "D.0")):
+        for index in (1, 2):
+            win = int(arm == "recent" and index == 2)
+            rows.append(
+                {
+                    "stage": "test",
+                    "unit": "case-01/repeat-01",
+                    "case": 1,
+                    "repeat": 1,
+                    "task": "peg",
+                    "version": source,
+                    "record": arm + str(index),
+                    "index": index,
+                    "arm": arm,
+                    "seed": index,
+                    "steps": 50,
+                    "outcome": "success" if win else "truncated",
+                    "success": win,
+                    "lift": int(arm == "hold"),
+                    "next": win,
+                    "ordered": None,
+                    "H": 0,
+                    "after": win,
+                    "own": None,
+                    "fault": 0,
+                    "reset": str(index),
+                    "layout": str(index),
+                    "policy": arm,
+                }
+            )
+    choices = {
+        "case-01/repeat-01": {"new": {"recent": "C.0", "hold": "D.0"}, "anchors": {"hold": "A.0"}}
+    }
+    groups = films.select(rows, choices)
+    assert groups[0]["index"] == 2
+    assert [g["kind"] for g in groups] == ["branches", "gain"]
+    assert all(len({x["seed"] for x in g["clips"]}) == 1 for g in groups)
+
+
+def test_published_view_if_available():
+    if not view.PAGE.exists():
+        return
+
+    class Tags(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.names = set()
+
+        def handle_starttag(self, tag, attrs):
+            d = dict(attrs)
+            if "id" in d:
+                assert d["id"] not in self.names
+                self.names.add(d["id"])
+
+    payload = view.collect()
+    assert view.PAGE.read_bytes() == view.render(payload)
+    reader = Tags()
+    reader.feed(view.PAGE.read_text())
+    assert {"programs", "films", "evolution", "audit", "test", "data"} <= reader.names
+    assert len(payload["units"]) == 10 and len(payload["movies"]["pairs"]) >= 2
