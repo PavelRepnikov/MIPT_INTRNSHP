@@ -206,13 +206,23 @@
     card.append(
       line("Исход", outcomes[raw[0]]),
       line("Действия", raw[1]),
-      line("H по руке", raw[2] ? "Да" : "Нет"),
+      line("H по руке", step(U[$("unit").value].firstH?.[n + "/" + (scene + 1)])),
       line("Захват", step(raw[5])),
       line("Подъём", step(raw[6])),
       line(task === "peg" ? "Конец у отверстия" : "Установка", step(raw[7]))
     );
     if (task === "assembly")
       card.append(line("Подъём крышки", step(raw[10])), line("Потеря установки", step(raw[11])));
+    if (task === "assembly" && raw[2] && !raw[6])
+      card.append(
+        node(
+          "p",
+          raw[10]
+            ? "Был подъём крышки. Вставка не поднялась, хотя H сработал."
+            : "H сработал без подъёма обеих целевых деталей.",
+          "note"
+        )
+      );
     const u = U[$("unit").value];
     const diagnostic = u.camera?.[n + "/" + (scene + 1)];
     if (diagnostic) {

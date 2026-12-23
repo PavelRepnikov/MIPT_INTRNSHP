@@ -131,6 +131,10 @@ def collect(home=HERE):
         panel = units[t["unit"]]["panels"][t["stage"]].setdefault(t["version"], [])
         check.require(len(panel) + 1 == int(t["index"]), "ordered scene data")
         panel.append(trial(t))
+        if t["stage"] == "test" and int(t["H"]):
+            units[t["unit"]].setdefault("firstH", {})[t["version"] + "/" + t["index"]] = int(
+                t["hold"]
+            )
         if raw := camera.pop(t["record"], None):
             check.require(
                 t["stage"] == "test"
