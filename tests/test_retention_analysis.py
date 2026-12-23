@@ -109,3 +109,53 @@ def test_simulated_release(tmp_path, monkeypatch):
     row.write_bytes(row.read_bytes()[:-2])
     with pytest.raises(ValueError, match="compressed part"):
         check.raw(tmp_path)
+
+
+def test_development_comparisons_follow_the_recommendation():
+    def row(version, lift, goal, signal, **fields):
+        return {
+            "stage": "fork",
+            "unit": "u",
+            "version": version,
+            "v": int(version[-1]),
+            "turn": 2,
+            "arm": "hold" if version[0] == "F" else "anchor",
+            "index": 1,
+            "seed": 981,
+            "task": "peg",
+            "lift": lift,
+            "next": goal,
+            "H": signal,
+            "fault": 0,
+            "outcome": "truncated",
+            **fields,
+        }
+
+    rows = [
+        row("A.2", 1, 1, 1),
+        row("F.0", 1, 0, 1),
+        row("F.1", 0, 0, 0),
+        row("F.2", 1, 1, 1, fault=1),
+        row("F.0", 0, 0, 0, stage="test"),
+    ]
+    calls = [{"unit": "u", "name": "F", "recommended": "A.2"}]
+    results = analysis.directions(rows, calls)
+    assert len(results) == 8
+    for d in results:
+        assert d["pairs"] == 3 and d["valid"] == 2 - (d["source"] == "variants")
+        assert d["lift_H_correct"] == 1
+        assert d["next_H_both"] == d["next_losses"] == int(d["source"] == "recommended")
+        assert not d["next_gains"]
+    rows[3]["outcome"] = "interrupted"
+    assert all(r["source"] == "recommended" for r in analysis.directions(rows, calls))
+    rows[1]["seed"] += 1
+    with pytest.raises(ValueError, match="common start"):
+        analysis.directions(rows, calls)
+
+
+def test_one_pair_can_have_the_wrong_sign():
+    a = {"lift": 1, "next": 0, "H": 1, "fault": 0}
+    b = dict(a, next=1, H=0, unit="unit", version="E.2")
+    result = analysis.direction("recommended", "fork", "all", "peg", [(a, b)])
+    assert result["next_H_reversed"] == result["next_gains"] == 1
+    assert result["next_H_correct"] == result["next_losses"] == 0

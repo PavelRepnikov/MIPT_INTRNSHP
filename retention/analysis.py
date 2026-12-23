@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 
 from discovery.design import check
@@ -433,6 +434,70 @@ def motions(trials):
                     }
 
 
+def direction(source, stage, scope, task, paired):
+    """Where the two records differ, does H favor the one that made progress?"""
+    valid = [(a, b) for a, b in paired if not a["fault"] and not b["fault"]]
+    lifts = [(a, b) for a, b in valid if a["lift"] != b["lift"]]
+    both = [(a, b) for a, b in valid if a["lift"] and b["lift"]]
+    target = [(a, b) for a, b in both if a["next"] != b["next"]]
+
+    def compare(observations, event):
+        return {
+            event + "_different": len(observations),
+            event + "_H_correct": sum(
+                a["H"] == a[event] and b["H"] == b[event] for a, b in observations
+            ),
+            event + "_H_reversed": sum(
+                a["H"] != a[event] and b["H"] != b[event] for a, b in observations
+            ),
+            event + "_H_both": sum(a["H"] == b["H"] == 1 for a, b in observations),
+            event + "_H_neither": sum(a["H"] == b["H"] == 0 for a, b in observations),
+        }
+
+    return {
+        "source": source,
+        "stage": stage,
+        "rounds": scope,
+        "task": task,
+        "pairs": len(paired),
+        "valid": len(valid),
+        **compare(lifts, "lift"),
+        "both_lift": len(both),
+        **compare(target, "next"),
+        "next_gains": sum(b["next"] for _, b in target),
+        "next_losses": sum(a["next"] for a, _ in target),
+        "answers": len({(b["unit"], b["version"][0]) for _, b in target}),
+    }
+
+
+def directions(trials, calls):
+    """Exploratory paired diagnostics on development panels only, never on test."""
+    children = defaultdict(list)
+    parent = {(r["unit"], r["name"]): r["recommended"] for r in calls}
+    index = {}
+    groups = defaultdict(list)
+    for t in trials:
+        if t["stage"] not in ("fork", "validation"):
+            continue
+        key = (t["unit"], t["stage"], t["index"])
+        index[*key, t["version"]] = t
+        if t["arm"] != "anchor":
+            children[*key, t["version"][0]].append(t)
+    for (unit, phase, slot, name), candidates in children.items():
+        ordered = sorted(candidates, key=lambda x: x["v"])
+        prior = index[unit, phase, slot, parent[unit, name]]
+        check([t["v"] for t in ordered] == [0, 1, 2], "three proposals per scene")
+        pairs = [("recommended", prior, child) for child in ordered]
+        if all(r["outcome"] != "interrupted" for r in ordered):
+            pairs.extend(("variants", a, b) for a, b in combinations(ordered, 2))
+        for source, a, b in pairs:
+            check(a["seed"] == b["seed"] and a["task"] == b["task"], "common start")
+            for scope in ("all", "1-2") if b["turn"] < 3 else ("all",):
+                for key in ("all", b["task"]):
+                    groups[source, phase, scope, key].append((a, b))
+    return [direction(*key, groups[key]) for key in sorted(groups)]
+
+
 def derive(base):
     verified = independent.verify(base.parent)
     inputs = independent.read(base / "journal.json")["files"]
@@ -478,6 +543,7 @@ def derive(base):
         records["immediate"].extend(immediate(data, own, index))
     records["totals"] = list(totals(records["pairs"]))
     records["markers"] = list(motions(trials))
+    records["direction"] = directions(trials, calls)
     primary = {
         r["group"]: r
         for r in records["totals"]

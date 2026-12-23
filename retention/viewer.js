@@ -615,11 +615,12 @@
   function showExample() {
     const e = examples[$("changeCase").selectedIndex];
     if (!e) return;
-    const { x, rows, index, stage } = e;
+    const { x, rows, index, stage, child } = e;
     const root = $("changeVersions");
     put(root);
     for (const [j, r] of rows.entries()) {
-      const card = paper(x.p.versions[j]);
+      const label = child ? (j ? "Изменение · " + child : "Рекомендация · " + x.p.parent) : x.p.versions[j];
+      const card = paper(label);
       const event = (s) => (r[s] ? "Шаг " + r[s] : "—");
       card.append(
         line("Захват", event(5)),
@@ -635,7 +636,13 @@
     }
     $("changeNote").textContent =
       title(x.u) + ". Ключ сцены " + x.u.seeds[stage][index] + ". " +
-      (stage === "validation" ? "Во время отбора подцель не записывалась." : "Указан шаг первого события.");
+      (stage === "validation"
+        ? "Разметка отбора модели не сообщалась."
+        : x.p.turn === 3
+        ? "Последнее поколение. Следующей подсказки уже не было."
+        : "Сравнение H могло войти в подсказку следующего поколения.") +
+      " Указан шаг первого события." +
+      (child ? " Свои подцели программ могут различаться." : "");
     $("goExample").onclick = () => {
       openProgram(x.id, x.n);
       location.hash = "programs";
@@ -648,6 +655,7 @@
     select.querySelector('[value="own"]').disabled = stage !== "fork";
     if (stage !== "fork" && select.value === "own") select.value = "next";
     const m = select.value;
+    const parent = m.startsWith("parent_");
     examples = [];
     let total = 0;
     put($("changeCase"));
@@ -656,6 +664,24 @@
       if (["placement_kept", "ordered"].includes(m) && x.u.task !== "assembly") continue;
       for (let i = 0; i < x.u.seeds[stage].length; i++) {
         const rows = x.p.versions.map((v) => x.u.panels[stage][v][i]);
+        if (parent) {
+          const prior = x.u.panels[stage][x.p.parent][i];
+          const target = m === "parent_lift" ? "lift" : "next";
+          for (const [j, now] of rows.entries()) {
+            const pair = [prior, now];
+            if (pair.some((r) => hit(r, "fault"))) continue;
+            if (target === "next" && !pair.every((r) => hit(r, "lift"))) continue;
+            total++;
+            if (!different(pair, target)) continue;
+            const key = x.key + "/" + (i + 1) + "/" + j;
+            const child = x.p.versions[j];
+            const desc = title(x.u) + " · " + x.p.parent + " → " + child;
+            const sign = hit(now, target) ? "Приобретение" : "Потеря";
+            examples.push({x, rows:pair, stage, index:i, child});
+            option("changeCase", key, desc + " · Сцена " + (i + 1) + " · " + sign);
+          }
+          continue;
+        }
         if (rows.some((r) => r[0] === "interrupted")) continue;
         total++;
         if (!different(rows, m)) continue;
@@ -667,9 +693,18 @@
     }
     let text = "Результат различается в " + examples.length + " из " + total + " троек.";
     const changed = (key) => examples.filter((e) => different(e.rows, key)).length;
-    if (examples.length && m !== "H")
+    if (parent) {
+      const field = m === "parent_lift" ? "lift" : "next";
+      const good = examples.filter((e) => e.rows.every((r) => hit(r, "H") === hit(r, field))).length;
+      const gain = examples.filter((e) => hit(e.rows[1], field)).length;
+      text = "Событие различается в " + examples.length + " из " + total +
+        " пар. Приобретений " + gain + ", потерь " + (examples.length - gain) +
+        ". H указывает на успешную в этом событии версию в " + good +
+        " парах, на другую в " + (changed("H") - good) +
+        ". Совпадает у обеих в " + (examples.length - changed("H")) + ".";
+    } else if (examples.length && m !== "H")
       text += " Из них с разными значениями H — " + changed("H") + ".";
-    if (examples.length && stage === "fork" && m !== "own")
+    if (!parent && examples.length && stage === "fork" && m !== "own")
       text += " С явными 0 и 1 у модели — " + changed("own") + ".";
     $("changeStats").textContent = text;
     $("examples").hidden = !examples.length;
@@ -954,7 +989,8 @@
   showDifferences();
   if (sceneUnit) {
     $("unit").value = sceneUnit;
-    setOption("changeCase", sceneUnit + "/" + params.get("letter") + "/" + params.get("scene"));
+    const suffix = $("changeMetric").value.startsWith("parent_") ? "/" + (params.get("v") || "0") : "";
+    setOption("changeCase", sceneUnit + "/" + params.get("letter") + "/" + params.get("scene") + suffix);
     showExample();
   }
   if (params.has("metric")) {

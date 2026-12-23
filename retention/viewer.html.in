@@ -95,20 +95,20 @@
 <p class="note">Для каждого поиска взята лучшая доля на шести учебных сценах, затем подсчитано среднее по поискам. Начальная точка учитывает соответствующего родителя или ноль для пустого набора. Признаки могут достигать максимума у разных программ. Симулятор сообщает агенту исход задачи и разрешённые наблюдения. Разметка фактического подъёма и следующего этапа используется только в отчёте.</p>
 <div id="recommend" class="paper"></div>
 <div id="contrast" class="paper">
-<h3>Чем различались три версии одной программы?</h3>
-<p>DeepSeek выбирает, что меняется при V=0, 1 и 2. Сравните их на одной сцене. Если деталь поднялась только в одном варианте, узнала ли об этом модель?</p>
+<h3>Что изменилось на одной сцене?</h3>
+<p>DeepSeek выбирает, что меняется при V=0, 1 и 2. Сравните их на одной сцене. В двух последних пунктах списка можно сравнить каждый вариант с рекомендованной программой и проверить, что видно по H.</p>
 <div class="settings">
 <label>Этап<select id="changeStage"><option value="fork">Обучение</option><option value="validation">Отбор</option></select></label>
-<label>Что изменилось на сцене<select id="changeMetric"><option value="next">Следующий этап</option><option value="lift">Подъём детали</option><option value="grasp">Захват</option><option value="H">Признак удержания H</option><option value="own">Подцель модели</option><option value="success">Полная задача</option><option value="placement_kept">Сборка · установка без потери</option><option value="ordered">Сборка · крышка до потери</option></select></label>
+<label>Что изменилось на сцене<select id="changeMetric"><option value="next">Следующий этап</option><option value="lift">Подъём детали</option><option value="grasp">Захват</option><option value="H">Признак удержания H</option><option value="own">Подцель модели</option><option value="success">Полная задача</option><option value="placement_kept">Сборка · установка без потери</option><option value="ordered">Сборка · крышка до потери</option><option value="parent_lift">С родителем · разный подъём</option><option value="parent_next">С родителем · после подъёма</option></select></label>
 </div>
 <p id="changeStats" role="status"></p>
 <div id="examples">
-<label>Три версии с разными результатами<select id="changeCase"></select></label>
+<label>Участники сравнения<select id="changeCase"></select></label>
 <div id="changeVersions" class="variants"></div>
 <p class="note" id="changeNote"></p>
 <button id="goExample">Открыть гипотезу и код</button>
 </div>
-<p class="note">Захват, подъём и следующий этап видны оценщику. В поиске доступны H, исход и собственные записи программы. Для подцели засчитывается только различие двух явных значений, 0 и 1. Знак вопроса означает пропущенную запись. Тройки с прерванным запуском пропущены в этом разборе. Для сборки можно отдельно сравнить установку без потери до конца записи и первый подъём крышки после установки до первой потери.</p>
+<p class="note">Захват, подъём и следующий этап видны оценщику. В поиске доступны H, исход и собственные записи программы. Для подцели засчитывается только различие двух явных значений, 0 и 1. Знак вопроса означает пропущенную запись. Из сравнения троек исключены тройки с прерванным запуском. В сравнение с рекомендованным родителем входят только пары без сбоев. Во втором таком фильтре обе версии подняли деталь, а до следующего этапа дошла одна. Для сборки можно отдельно сравнить установку без потери до конца записи и первый подъём крышки после установки до первой потери.</p>
 </div>
 </section>
 <section id="programs">
@@ -151,6 +151,7 @@
 <a href="receipts/validation.json">Отбор</a><a href="receipts/test.json">Тест</a><a href="receipts/result.json">Главный итог</a>
 <a href="missing/counts.csv">Повторное измерение</a><a href="missing/episodes.csv">Поиск цели</a>
 <a href="retry/counts.csv">Попытки установки</a><a href="retry/episodes.csv">Решения при спуске</a>
+<a href="results/direction.csv">Видимость изменений по H</a>
 <a href="results/variation.json">Различия вариантов</a><a href="results/variants.csv">Тройки версий</a>
 <a href="interruption/summary.json">Влияние прерывания</a><a href="interruption/combinations.csv">81 сочетание</a>
 <a href="replay/visibility.csv">Видимость сигналов</a><a href="replay/geometry.csv">Условия задачи</a>
