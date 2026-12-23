@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 if __name__ == "__main__" and not __package__:
     sys.path.append(str(HERE.parent))
 
-from contrast import check
+from contrast import check, windows
 
 PAGE = HERE / "index.html"
 TEMPLATE = HERE / "viewer.html.in"
@@ -168,11 +168,15 @@ def collect(home=HERE):
             c = calls[path, k]
             item["calls"].append(proposal(r, req, c, bets[c["slot"]]))
         by_path[path] = item
-    for t in check.table(results / "trials.csv"):
+    trials = check.table(results / "trials.csv")
+    _, measurements = windows.audit(results, trials)
+    for t in trials:
         panels = by_path[t["unit"]]["panels"][t["stage"]]
         group = panels.setdefault(t["version"], [])
         check.require(len(group) + 1 == int(t["index"]), "scene order")
-        group.append(pack(t, reach.get(t["record"], {})))
+        window = measurements.get(t["record"], {})
+        samples = [[tick, *values] for tick, values in window.items()]
+        group.append([*pack(t, reach.get(t["record"], {})), samples])
     check.require(len(system) == 1, "one common contract")
     tables = {
         key: check.table(results / (key + ".csv"))
@@ -190,7 +194,17 @@ def collect(home=HERE):
         "system": system.pop(),
         "units": list(by_path.values()),
         "tags": check.TAGS,
-        "fields": [*COLUMNS, *REACH, "outcome", "status", "error", "hit", "observer", "marks"],
+        "fields": [
+            *COLUMNS,
+            *REACH,
+            "outcome",
+            "status",
+            "error",
+            "hit",
+            "observer",
+            "marks",
+            "window",
+        ],
         "movies": movies,
         "exposure": shown,
         **tables,

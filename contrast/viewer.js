@@ -686,6 +686,105 @@
     panel.scrollLeft = 0;
     if (document.body.clientWidth < 710) panel.scrollIntoView({ block: "center" });
   }
+  function handWindow(t) {
+    const container = $("hand");
+    container.replaceChildren();
+    container.hidden = !t?.window?.length;
+    if (container.hidden) return;
+    const series = t.window;
+    const at = series.findIndex((row) => row[0] === t.effect_at);
+    const last = series.at(-1),
+      now = series[at];
+    container.append(
+      block("row", el("h3", "Что делала рука в момент проверки?"), span("L · шаг " + now[0], "meta")),
+      p(
+        "Зелёный столбец отмечает первое подтверждение после запуска по критерию модели. Выберите другой шаг и сравните показания датчиков.",
+        "aside",
+      ),
+    );
+    const graphs = block("columns windows");
+    const numbers = [];
+    const bars = [];
+    for (const [idx, title] of [
+      [1, "Высота кисти"],
+      [2, "Раскрытие пальцев"],
+    ]) {
+      const graph = block("hand-plot");
+      const samples = series.map((s) => s[idx]);
+      const low = Math.min(0, ...samples),
+        high = Math.max(1, ...samples);
+      const n = strong("");
+      numbers.push(n);
+      const line = block("hand-bars");
+      for (const [i, s] of series.entries()) {
+        const b = button("", () => set(i), "hand-point" + (i === at ? " signal" : ""));
+        b.setAttribute("aria-label", "Шаг " + s[0] + ", " + title.toLowerCase() + " " + s[idx] + " мм");
+        b.title = b.getAttribute("aria-label");
+        const fill = span();
+        fill.style.height = (Math.abs(s[idx]) * 100) / (high - low) + "%";
+        fill.style.bottom = ((Math.min(0, s[idx]) - low) * 100) / (high - low) + "%";
+        b.append(fill);
+        bars.push([b, i]);
+        line.append(b);
+      }
+      const axis = block("row meta hand-axis", span(series[0][0]), span(last[0]));
+      const position = (at + 0.5) / series.length;
+      if (position > 0.22 && position < 0.78) {
+        const flag = span("L · " + now[0]);
+        flag.style.left = 100 * position + "%";
+        axis.append(flag);
+      }
+      graph.append(block("row", span(title), n), line, axis);
+      graphs.append(graph);
+    }
+    const value = el("output");
+    const slider = el("input");
+    slider.type = "range";
+    slider.min = 0;
+    slider.max = series.length - 1;
+    slider.step = 1;
+    slider.setAttribute("aria-label", "Наблюдение рядом с отметкой эффекта");
+    slider.oninput = () => set(+slider.value);
+    const until = last[0] - now[0];
+    const story = until
+      ? "От шага " +
+        now[0] +
+        " до " +
+        last[0] +
+        " раскрытие изменилось с " +
+        now[2] +
+        " до " +
+        last[2] +
+        " мм."
+      : "После L нет более поздних измерений.";
+    container.append(
+      graphs,
+      slider,
+      value,
+      p(story + " Масштаб для каждого графика свой. Сама отметка не доказывает физический эффект.", "aside"),
+    );
+    function set(i) {
+      const [step, z, gap, g] = series[i];
+      slider.value = i;
+      slider.setAttribute(
+        "aria-valuetext",
+        "Шаг " + step + " · высота " + z + " мм · раскрытие " + gap + " мм",
+      );
+      for (const [b, index] of bars) b.setAttribute("aria-pressed", i === index);
+      numbers[0].textContent = z + " мм";
+      numbers[1].textContent = gap + " мм";
+      const what =
+        g == null
+          ? "последнее наблюдение"
+          : g === 0
+            ? "нейтральная команда"
+            : g < 0
+              ? "команда закрыть пальцы"
+              : "команда открыть пальцы";
+      value.textContent = "Шаг " + step + (i === at ? " · первая L" : "") + " · " + what;
+    }
+    set(at);
+  }
   function source() {
     const u = unit($("unit").value),
       key = $("version").value;
@@ -694,6 +793,7 @@
     const r = u.programs[letter],
       c = u.calls.find((x) => x.name === letter);
     const t = trial(u, phase, key, +$("scene").value);
+    handWindow(t);
     const content = $("program-info");
     const name = title(u) + "  /  " + key + "  /  " + branches[r.arm];
     content.replaceChildren(el("h3", name));

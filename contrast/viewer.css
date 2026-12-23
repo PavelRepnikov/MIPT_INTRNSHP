@@ -255,3 +255,19 @@ footer { border-top:1px solid var(--line); padding:23px 0 55px; color:var(--seco
   .sib-line { grid-template-columns:1fr; gap:0; padding-block:14px; }
   #sib-controls>label:last-child { flex-basis:100%; }
 }
+
+#hand { margin:16px 0; }
+#hand output { display:block; font-size:.91rem; font-weight:620; margin:4px 0 7px; }
+#hand input { width:100%; min-height:32px; accent-color:var(--accent); margin:0; }
+.windows { grid-template-columns:repeat(2,minmax(0,1fr)); margin:18px 0 9px; }
+.hand-bars { display:flex; gap:3px; margin:10px 0 6px; height:108px; border-bottom:1px solid var(--line); }
+.hand-bars .hand-point { position:relative; flex:1; padding:0; height:100%; border:0; border-radius:3px; background:var(--muted); }
+.hand-point span { position:absolute; width:100%; min-height:1px; border-radius:3px; left:0; background:var(--neutral); }
+.hand-point.signal span { background:var(--sea); }
+.hand-point:is([aria-pressed="true"],:hover) { outline:2px solid var(--rust); outline-offset:1px; }
+@media(max-width:710px) {
+  .windows { grid-template-columns:1fr; }
+  .hand-bars { height:75px; }
+}
+.hand-axis { position:relative; }
+.hand-axis span:nth-child(3) { position:absolute; color:var(--accent); transform:translateX(-50%); }

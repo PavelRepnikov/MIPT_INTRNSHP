@@ -96,6 +96,7 @@
 <label>Сцена<select id="scene"></select></label>
 </div>
 <div id="program-info" class="card"></div>
+<div class="card" id="hand" hidden></div>
 <div class="workspace">
 <div class="card inspector"><div id="sample-status" aria-live="polite"></div>
 <div class="jump"><button type="button" id="show-trace">Проверка</button><button type="button" id="show-edit">Новая ветка</button><button type="button" id="show-error">Ошибка</button><button type="button" id="show-start">Начало кода</button></div></div>
@@ -131,7 +132,7 @@
 <div class="card linklist">
 <div><h3>Читать</h3><a href="contrast.pdf">Статья с графиками</a><a href="README.md">Главные выводы</a><a href="PROTOCOL.md">Протокол до запуска</a><a href="OBSERVATIONS_RU.md">Отчёт модели и исполнение</a><a href="REPLAY_RU.md">Проверка исполнения</a><a href="TELEMETRY_RU.md">Сводка для будущего поиска</a><a href="REPRODUCTION.md">Команды воспроизведения</a></div>
 <div><h3>Проверять</h3><a href="registration.json">Регистрация</a><a href="results/calls.csv">Все запросы</a><a href="results/journal.json">Журнал и ответы</a><a href="results/trials.csv">Все испытания</a><a href="results/learning.csv">Ход поиска</a><a href="results/discrimination.csv">Различия по показателям</a><a href="results/siblings.csv">Варианты одного ответа</a><a href="results/budget.csv">Расход ресурсов</a></div>
-<div><h3>Сравнивать</h3><a href="results/pairs.csv">Пары испытаний</a><a href="results/forecast.csv">Прогнозы модели</a><a href="results/exposure.csv">Состав примеров</a><a href="replay/alignment.csv">События на момент проверки</a><a href="replay/reach.csv">Достижимость строк</a><a href="replay/policy.csv">Повторный запуск кода</a><a href="results/preference_totals.csv">Выбор варианта при ничьей</a><a href="results/maps.json">Какие строки выполнялись</a></div>
+<div><h3>Сравнивать</h3><a href="results/pairs.csv">Пары испытаний</a><a href="results/forecast.csv">Прогнозы модели</a><a href="results/exposure.csv">Состав примеров</a><a href="replay/alignment.csv">События на момент проверки</a><a href="replay/reach.csv">Достижимость строк</a><a href="replay/policy.csv">Повторный запуск кода</a><a href="results/preference_totals.csv">Выбор варианта при ничьей</a><a href="results/maps.json">Какие строки выполнялись</a><a href="results/hand_windows.csv">Рука до и после отметки L</a><a href="results/delay.csv">Десять команд спустя</a></div>
 </div>
 <details id="downloads" open><summary>Прямые ссылки на видео MP4</summary><div class="links">__GALLERY__</div></details>
 </section>

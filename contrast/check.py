@@ -697,7 +697,7 @@ def packet(row, item, start_hashes, prior, repeats=None):
     require(start_hashes.setdefault(row["seed"], first) == first, "same start on each layout")
 
 
-def raw(home=HERE, *, repeats=None):
+def raw(home=HERE, *, repeats=None, on_episode=None):
     """Read tar members one at a time. Never extract files or evaluate model text."""
     data = home / "results"
     journal = read(data / "journal.json")["files"]
@@ -763,13 +763,10 @@ def raw(home=HERE, *, repeats=None):
                     total += len(content)
                     count += 1
                     if name in packets:
-                        packet(
-                            packets.pop(name),
-                            signed(content),
-                            initial,
-                            journal[phase + ".json"]["previous"],
-                            repeats,
-                        )
+                        row, item = packets.pop(name), signed(content)
+                        packet(row, item, initial, journal[phase + ".json"]["previous"], repeats)
+                        if on_episode is not None:
+                            on_episode(row, item["result"])
                     elif name in frame_files:
                         require(
                             hashlib.sha256(content[32:]).digest() == content[:32], "frame checksum"
