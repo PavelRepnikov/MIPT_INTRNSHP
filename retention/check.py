@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import lzma
+import math
 import tarfile
 from collections import Counter, deque
 from itertools import zip_longest
@@ -546,7 +547,70 @@ def number(value):
     return "" if value is None else str(value)
 
 
-def packet(row, item, start_hashes, prior):
+def rebuild_repeat(original, delta, report):
+    """Check a fresh policy run against its raw episode, independently of the simulator."""
+    clocks = {k: delta[k] for k in ("elapsed_s", "policy_s")}
+    require(all(math.isfinite(x) and x >= 0 for x in clocks.values()), "repeat times")
+    before = original["episode"]
+    predicted = {
+        **original,
+        "capture": delta["capture"],
+        "episode": {**before, **clocks},
+        "notes": None,
+    }
+    # Replacing the whole record is only allowed if clocks, capture and removing
+    # diagnostics cannot explain the difference. Never run the controller here.
+    matched = digest(predicted) == delta["digest"]
+    require(matched == ("new" not in delta), "repeat reconstruction")
+    item = delta.get("new", predicted)
+    after = item["episode"]
+    if not matched:
+        require(
+            digest(item) == delta["digest"]
+            and item["notes"] is None
+            and item["capture"] == delta["capture"]
+            and all(after[k] == v for k, v in clocks.items())
+            and item["policy"] == original["policy"]
+            and all(
+                after[k] == before[k] for k in ("seed", "task", "layout_hash", "reset_sensor_hash")
+            ),
+            "complete repeat on the same start",
+        )
+
+    def first(key):
+        for i, (x, y) in enumerate(zip_longest(before[key], after[key])):
+            if x != y:
+                return i
+        return None
+
+    action, state = first("actions"), first("state_hashes")
+    limit = min(len(before["actions"]), len(after["actions"]))
+    change = (
+        "same_commands"
+        if action is None
+        else "length_only"
+        if action == limit
+        else "command_change"
+    )
+    expected = {
+        "match": matched,
+        "repeat_digest": delta["digest"],
+        "repeat_outcome": after["outcome"],
+        "repeat_steps": len(after["actions"]),
+        "first_action_difference": action,
+        "first_state_difference": state,
+        "commands": change,
+        "same_prefix_states": state is None or state > limit,
+        "same_success": original["success"] == item["success"],
+        "repeat_success": item["success"],
+        "repeat_milestones": " ".join(f"{k}={v}" for k, v in sorted(after["milestones"].items())),
+        "rounded_channels": delta["capture"]["rounded_channels"],
+        "seconds": round(clocks["elapsed_s"], 6),
+    }
+    require(all(report[k] == number(v) for k, v in expected.items()), "raw policy comparison")
+
+
+def packet(row, item, start_hashes, prior, repeats=None):
     require(digest(item) == row["record"], "raw episode hash")
     bind = item["binding"]
     require(
@@ -561,6 +625,9 @@ def packet(row, item, start_hashes, prior):
     if result is None:
         require(row["outcome"] == "interrupted", "interruption")
         return
+    if repeats is not None:
+        require(row["record"] in repeats, "one repeat for each raw trajectory")
+        rebuild_repeat(result, *repeats.pop(row["record"]))
     episode = result["episode"]
     actions = episode["actions"]
     require(
@@ -591,13 +658,14 @@ def packet(row, item, start_hashes, prior):
     require(start_hashes.setdefault(row["seed"], first) == first, "same start on each layout")
 
 
-def raw(home=HERE):
+def raw(home=HERE, *, repeats=None):
     """Read tar members one at a time. Never extract files or evaluate model text."""
     data = home / "results"
     journal = read(data / "journal.json")["files"]
     trials = table(data / "trials.csv")
     fixed = set(journal)
     initial = {}
+    n_repeats = len(repeats) if repeats is not None else 0
     total = 0
     for phase in PHASES:
         frame_files = {}
@@ -660,6 +728,7 @@ def raw(home=HERE):
                             signed(content),
                             initial,
                             journal[phase + ".json"]["previous"],
+                            repeats,
                         )
                     elif name in frame_files:
                         require(
@@ -683,7 +752,11 @@ def raw(home=HERE):
             )
         require(not packets and not frame_files, "raw stage coverage")
     require(not fixed, "raw ledger coverage")
-    return {"bytes": total, "starts": len(initial)}
+    require(not repeats, "all policy repeats matched to raw trajectories")
+    summary = {"bytes": total, "starts": len(initial)}
+    if n_repeats:
+        summary["reconstructed_policy_results"] = n_repeats
+    return summary
 
 
 def conditions(t, values, report):
@@ -742,7 +815,17 @@ def conditions(t, values, report):
     return ok
 
 
-def replays(home=HERE, *, on_test=None):
+def replay_job(row):
+    fields = ("unit", "stage", "task", "policy", "arm", "version", "record", "outcome")
+    job = {key: row[key] for key in fields}
+    job.update({key: int(row[key]) for key in ("seed", "steps", "case", "repeat", "index")})
+    job["milestones"] = " ".join(
+        name + "=" + row["step_" + name] for name in TAGS[row["task"]] if row["step_" + name]
+    )
+    return job
+
+
+def replays(home=HERE, *, on_test=None, repeats=None):
     directory = home / "replay"
     rows = [
         r
@@ -750,6 +833,13 @@ def replays(home=HERE, *, on_test=None):
         if r["distinct"] == "1" and r["outcome"] != "interrupted"
     ]
     output = {}
+    binding = {
+        "jobs": digest([replay_job(row) for row in rows]),
+        "registration": digest(read(home / "registration.json")),
+        "result": digest(read(home / "receipts/result.json")),
+        "count": len(rows),
+        "steps": sum(int(row["steps"]) for row in rows),
+    }
     for mode in ("physics", "policy"):
         meta = read(directory / (mode + ".json"))
         blob = directory / (mode + ".jsonl.xz")
@@ -757,15 +847,20 @@ def replays(home=HERE, *, on_test=None):
         require(
             sha(blob.read_bytes()) == meta["sha256"]
             and sha(data.read_bytes()) == meta["table"]
-            and meta["binding"]["count"] == len(rows),
+            and meta["binding"]["mode"] == mode
+            and all(meta["binding"][k] == v for k, v in binding.items()),
             "bound replay files",
         )
-        report = {r["record"]: r for r in table(data)}
+        records = table(data)
+        report = {r["record"]: r for r in records}
+        require(len(report) == len(records), "unique replay records")
         visibility = {}
         if mode == "physics":
             path = directory / "visibility.csv"
             require(sha(path.read_bytes()) == meta["summary"]["visibility"], "visibility table")
-            visibility = {r["record"]: r for r in table(path)}
+            diagnostics = table(path)
+            visibility = {r["record"]: r for r in diagnostics}
+            require(len(visibility) == len(diagnostics), "unique diagnostics")
         count = Counter()
         with lzma.open(blob, "rt") as stream:
             for t, line in zip_longest(rows, stream):
@@ -799,7 +894,15 @@ def replays(home=HERE, *, on_test=None):
                         count["changed"] += paired and bool(t["own"]) and t["own"] != number(own)
                 else:
                     repeat = report.pop(name)
-                    require(repeat["repeat_digest"] == detail["digest"], "policy delta")
+                    require(
+                        repeat["repeat_digest"] == detail["digest"]
+                        and repeat["match"] == str("new" not in detail)
+                        and all(repeat[k] == str(v) for k, v in replay_job(t).items()),
+                        "policy delta",
+                    )
+                    if repeats is not None:
+                        require(name not in repeats, "distinct policy results")
+                        repeats[name] = (detail, repeat)
                     count["match"] += int("new" not in detail)
                     if "new" in detail:
                         replay = detail["new"]
@@ -831,10 +934,11 @@ def main():
     )
     args = parser.parse_args()
     result = verify()
-    if args.raw:
-        result["raw"] = raw()
+    repeats = {} if args.raw and args.replays else None
     if args.replays:
-        result["replay"] = replays()
+        result["replay"] = replays(repeats=repeats)
+    if args.raw:
+        result["raw"] = raw(repeats=repeats)
     print(json.dumps(result, indent=2))
 
 
