@@ -11,7 +11,7 @@
 </head>
 <body>
 <header><nav aria-label="Разделы исследования">
-<a class="brand" href="#top"><svg viewBox="0 0 34 29" aria-hidden="true"><path d="M1 22h9l5-7 6 6h12M1 8h9l5 7 6-10h12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="23" cy="5" r="4" fill="var(--sea)"/><circle cx="23" cy="21" r="4" fill="var(--rust)"/></svg>Пилот 05</a>
+<a class="brand" href="#top" aria-label="Пилот 05, к началу"><svg viewBox="0 0 34 29" aria-hidden="true"><path d="M1 22h9l5-7 6 6h12M1 8h9l5 7 6-10h12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="23" cy="5" r="4" fill="var(--sea)"/><circle cx="23" cy="21" r="4" fill="var(--rust)"/></svg>Пилот 05</a>
 <a href="#results">Результат</a><a href="#evidence">Опыт</a><a href="#source">Код</a><a href="#film">Видео</a><a href="#audit">Данные</a>
 <a class="pdf" href="contrast.pdf">Статья ↗</a>
 </nav></header>
@@ -73,7 +73,23 @@
 <h2>Сработала ли правка?</h2>
 <p class="lede">Модель сама задаёт два признака. R отмечает исполнение изменения. L означает, что позже модель увидела ожидаемый эффект. Мы отдельно проверили, какие строки кода выполнялись, и измерили физические события в симуляторе.</p>
 <div id="funnel"></div>
+<details id="siblings" class="card">
+<summary>Увидела ли программа, что один вариант продвинулся дальше?</summary>
+<p class="note">Здесь сопоставлены две версии одного ответа DeepSeek на одной проверочной сцене. Каждая тройка версий даёт до трёх пар без ошибок. Одна программа и одна сцена могут участвовать в нескольких парах.</p>
 <div class="filters">
+<label>Задача<select id="sib-task"><option value="all">Обе задачи</option><option value="peg">Штифт</option><option value="assembly">Сборка</option></select></label>
+<label>Подборка<select id="sib-arm"><option value="all">Обе ветки</option><option value="standard">Обычная</option><option value="paired">Парная</option></select></label>
+<label>Различие<select id="sib-event"><option value="next">После подъёма</option><option value="lift">При подъёме</option></select></label>
+</div>
+<div id="sib-plot" aria-live="polite"></div>
+<div class="filters" id="sib-controls">
+<label>Показатель<select id="sib-sign"><option value="effect">L · Эффект позже</option><option value="witness">W · Эффект когда-либо</option><option value="run">R · Исполнение</option><option value="H">H · Движение кисти</option></select></label>
+<label>Открыть пару<select id="sib-example"></select></label>
+</div>
+<div class="row" id="sib-start"></div>
+<p class="note">Начало восстановления может указывать на трудность. Поэтому положительная отметка у отставшего варианта тоже бывает полезной. Смысл проверки для каждого алгоритма задаёт его автор. <a href="DISCRIMINATION_RU.md">Как считаются пары</a></p>
+</details>
+<div class="filters" id="inspect-lines">
 <label>Поиск<select id="unit" class="cases"></select></label>
 <label>Программа<select id="version"></select></label>
 <label>Панель<select id="stage"></select></label>
@@ -113,9 +129,9 @@
 <h2>Как проверить результат</h2>
 <div class="tiles" id="checks"></div>
 <div class="card linklist">
-<div><h3>Читать</h3><a href="contrast.pdf">Статья с графиками</a><a href="README.md">Главные выводы</a><a href="PROTOCOL.md">Протокол до запуска</a><a href="REPLAY_RU.md">Проверка исполнения</a><a href="REPRODUCTION.md">Команды воспроизведения</a></div>
-<div><h3>Проверять</h3><a href="registration.json">Регистрация</a><a href="results/calls.csv">Все запросы</a><a href="results/journal.json">Журнал и ответы</a><a href="results/trials.csv">Все испытания</a><a href="results/learning.csv">Ход поиска</a><a href="results/budget.csv">Расход ресурсов</a></div>
-<div><h3>Сравнивать</h3><a href="results/pairs.csv">Пары испытаний</a><a href="results/forecast.csv">Прогнозы модели</a><a href="results/exposure.csv">Состав примеров</a><a href="replay/alignment.csv">События на момент проверки</a><a href="replay/reach.csv">Достижимость строк</a><a href="replay/policy.csv">Повторный запуск кода</a></div>
+<div><h3>Читать</h3><a href="contrast.pdf">Статья с графиками</a><a href="README.md">Главные выводы</a><a href="PROTOCOL.md">Протокол до запуска</a><a href="OBSERVATIONS_RU.md">Отчёт модели и исполнение</a><a href="REPLAY_RU.md">Проверка исполнения</a><a href="TELEMETRY_RU.md">Сводка для будущего поиска</a><a href="REPRODUCTION.md">Команды воспроизведения</a></div>
+<div><h3>Проверять</h3><a href="registration.json">Регистрация</a><a href="results/calls.csv">Все запросы</a><a href="results/journal.json">Журнал и ответы</a><a href="results/trials.csv">Все испытания</a><a href="results/learning.csv">Ход поиска</a><a href="results/discrimination.csv">Различия по показателям</a><a href="results/siblings.csv">Варианты одного ответа</a><a href="results/budget.csv">Расход ресурсов</a></div>
+<div><h3>Сравнивать</h3><a href="results/pairs.csv">Пары испытаний</a><a href="results/forecast.csv">Прогнозы модели</a><a href="results/exposure.csv">Состав примеров</a><a href="replay/alignment.csv">События на момент проверки</a><a href="replay/reach.csv">Достижимость строк</a><a href="replay/policy.csv">Повторный запуск кода</a><a href="results/preference_totals.csv">Выбор варианта при ничьей</a><a href="results/maps.json">Какие строки выполнялись</a></div>
 </div>
 <details id="downloads" open><summary>Прямые ссылки на видео MP4</summary><div class="links">__GALLERY__</div></details>
 </section>

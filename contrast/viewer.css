@@ -181,7 +181,10 @@ footer { border-top:1px solid var(--line); padding:23px 0 55px; color:var(--seco
 }
 @media (max-width:710px) {
   nav,main { width:92%; }
-  nav { min-height:52px; }
+  nav { min-height:52px; justify-content:space-between; gap:9px; font-size:.86rem; }
+  nav .pdf { display:none; }
+  nav .brand { margin-right:0; }
+  :root { scroll-padding-top:66px; }
   .hero, .workspace { grid-template-columns:1fr; }
   .score .big { font-size:2.1rem; }
   .tiles,.linklist { grid-template-columns:1fr; }
@@ -206,6 +209,11 @@ footer { border-top:1px solid var(--line); padding:23px 0 55px; color:var(--seco
   .deck { overflow:clip; }
   #play { min-width:58px; }
 }
+@media (max-width:540px) {
+  nav { gap:8px; font-size:clamp(.75rem,3.54vw,.88rem); }
+  nav .brand { gap:0; font-size:0; }
+  nav svg { width:24px; }
+}
 @media (max-width:450px) {
   .filters label { flex-basis:130px; }
   #grid { grid-template-columns:repeat(8,1fr); }
@@ -223,4 +231,27 @@ footer { border-top:1px solid var(--line); padding:23px 0 55px; color:var(--seco
   header,.transport,button,#downloads,.editor { display:none; }
   .deck { break-inside:avoid; }
   section { padding-block:1.5rem; }
+}
+
+#siblings { margin:26px 0; }
+#siblings[open] summary { margin-bottom:16px; }
+#siblings [hidden] { display:none; }
+#sib-controls>label:last-child { flex-basis:60%; }
+#sib-example { text-overflow:ellipsis; }
+.sib-legend { padding:18px 0 10px; font-size:.8rem; }
+.kind0 { --key-color:var(--sea); }
+.kind1 { --key-color:var(--rust); }
+.kind2 { --key-color:var(--neutral); }
+.kind3 { --key-color:var(--line); }
+.sib-legend span:before, .sib-counts strong:before {
+  content:""; display:inline-block; height:.74em; width:.74em; margin-right:6px;
+  background:var(--key-color); border-radius:2px; vertical-align:baseline;
+}
+.sib-line { display:grid; grid-template-columns:215px minmax(0,1fr) 240px; align-items:center;
+  gap:20px; font-size:.87rem; border-top:1px solid var(--line); padding:7px 0; }
+.sib-line .stack>* { background:var(--key-color); }
+.sib-counts { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+@media(max-width:870px) {
+  .sib-line { grid-template-columns:1fr; gap:0; padding-block:14px; }
+  #sib-controls>label:last-child { flex-basis:100%; }
 }

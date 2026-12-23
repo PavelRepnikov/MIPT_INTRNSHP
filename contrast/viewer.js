@@ -134,7 +134,7 @@
         span("p = " + dec(prob, 3) + " · 200 назначений", "meta"),
       ),
       p(
-        prob < 0.05
+        prob <= 0.05
           ? "Результат различается по основному критерию."
           : "Преимущество парной подборки по основной метрике не установлено. Равенство методов из этого не следует.",
         "note",
@@ -213,6 +213,128 @@
   // An individual start is paired across both selected versions and the archive.
   let selected = 1,
     scene = 0;
+  const signals = {
+    H: "Движение кисти",
+    run: "Исполнение",
+    witness: "Эффект в любое время",
+    effect: "Эффект позже",
+  };
+  const symbols = { H: "H", run: "R", witness: "W", effect: "L" };
+  const kinds = ["Только у версии с событием", "Только у версии без события", "Одинаково", "Мало данных"];
+  let contrasts = [];
+  function readPairs() {
+    const task = $("sib-task").value,
+      arm = $("sib-arm").value,
+      event = $("sib-event").value;
+    contrasts = [];
+    for (const u of D.units) {
+      if (task !== "all" && u.task !== task) continue;
+      for (const src of Object.values(u.programs)) {
+        if (src.arm === "anchor" || (arm !== "all" && src.arm !== arm) || src.versions.length !== 3) continue;
+        const runs = src.versions.map((v) => series(u, "validation", v));
+        for (const [a, b] of [
+          [0, 1],
+          [0, 2],
+          [1, 2],
+        ]) {
+          for (const [index, x] of runs[a].entries()) {
+            const y = runs[b][index];
+            if (
+              !y ||
+              [x, y].some((t) => !["terminated", "truncated", "step_limit", "success"].includes(t.outcome))
+            )
+              continue;
+            if (event === "next" && !(x.lift && y.lift)) continue;
+            if (x[event] === y[event]) continue;
+            const pair = [
+              { key: src.versions[a], t: x },
+              { key: src.versions[b], t: y },
+            ];
+            if (!x[event]) pair.reverse();
+            contrasts.push({ u, index, pair });
+          }
+        }
+      }
+    }
+    const plot = $("sib-plot");
+    const what =
+      event === "next" ? "Оба подняли деталь, дальше прошёл один." : "Только один вариант поднял деталь.";
+    plot.replaceChildren(block("row", strong(what), span("Пар без ошибок · " + contrasts.length, "meta")));
+    $("sib-controls").hidden = !contrasts.length;
+    $("sib-start").replaceChildren();
+    if (!contrasts.length) {
+      plot.append(p("С такими условиями подходящих пар нет. Попробуйте другую задачу или ветку.", "note"));
+      return;
+    }
+    plot.append(block("row sib-legend", ...kinds.map((label, j) => span(label, "kind" + j))));
+    for (const key of Object.keys(signals)) {
+      const tally = kinds.map(() => 0);
+      for (const c of contrasts) tally[category(c, key)]++;
+      const stack = block("stack");
+      stack.setAttribute("aria-hidden", "true");
+      for (const [j, n] of tally.entries()) {
+        const bar = span("", "kind" + j);
+        bar.style.width = (100 * n) / contrasts.length + "%";
+        bar.title = kinds[j] + " · " + n;
+        stack.append(bar);
+      }
+      const totals = block(
+        "sib-counts",
+        ...tally.map((n, j) => {
+          const v = strong(n, "kind" + j);
+          v.setAttribute("aria-label", kinds[j] + " " + n);
+          return v;
+        }),
+      );
+      plot.append(block("sib-line", span(symbols[key] + " · " + signals[key]), stack, totals));
+    }
+    exampleList();
+  }
+  function category(c, key) {
+    const [x, y] = c.pair.map((e) => e.t[key]);
+    return x == null || y == null ? 3 : x === y ? 2 : x === 1 ? 0 : 1;
+  }
+  function exampleList() {
+    const key = $("sib-sign").value;
+    options(
+      "sib-example",
+      contrasts.map((c, i) => [
+        i,
+        title(c.u) +
+          " · " +
+          c.pair.map((e) => e.key).join(" / ") +
+          " · сцена " +
+          (c.index + 1) +
+          " · " +
+          kinds[category(c, key)],
+      ]),
+      0,
+    );
+    exampleSelected();
+  }
+  function exampleSelected() {
+    const c = contrasts[+$("sib-example").value],
+      key = $("sib-sign").value;
+    if (!c) return;
+    $("sib-start").replaceChildren(
+      ...c.pair.map(({ key: id, t }, i) =>
+        button(
+          (i ? "Без события" : "С событием") +
+            " · " +
+            id +
+            " · " +
+            symbols[key] +
+            " " +
+            answer(t[key]) +
+            " ↓",
+          () => {
+            loadVersion(c.u.case, id, "validation", c.index);
+            navigate("inspect-lines");
+          },
+        ),
+      ),
+    );
+  }
   function taskChanged(id) {
     const task = $("task").value;
     selected = id || D.units.find((x) => x.task === task).case;
@@ -925,6 +1047,11 @@
   const initial = unit(query.get("case")) || D.units[0];
   const choices = D.units.map((u) => [u.case, title(u)]);
   headline();
+  for (const id of ["sib-task", "sib-arm", "sib-event"]) $(id).onchange = readPairs;
+  $("sib-sign").onchange = exampleList;
+  $("sib-example").onchange = exampleSelected;
+  if (location.hash === "#siblings") $("siblings").open = true;
+  readPairs();
   options("search", choices, initial.case);
   options("unit", choices, initial.case);
   $("task").value = initial.task;
