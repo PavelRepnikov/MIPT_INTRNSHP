@@ -5,14 +5,16 @@ import base64
 import hashlib
 import json
 import re
+import sys
 from html import escape
 from pathlib import Path
 
-from retention.view import encode
-
-from . import check
-
 HERE = Path(__file__).resolve().parent
+if __name__ == "__main__" and not __package__:
+    sys.path.append(str(HERE.parent))
+
+from contrast import check
+
 PAGE = HERE / "index.html"
 TEMPLATE = HERE / "viewer.html.in"
 COLUMNS = (
@@ -45,6 +47,12 @@ REACH = (
     "camera_later",
     "camera_after_run",
 )
+
+
+def encode(value):
+    """Keep arbitrary response text inert in the embedded JSON script element."""
+    text = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    return text.translate({ord(c): rf"\u{ord(c):04x}" for c in "<>&"})
 
 
 def pack(t, reach):
@@ -124,6 +132,9 @@ def collect(home=HERE):
     check.require(all("states" in c for c in movies["clips"].values()), "matched movie timelines")
     files = check.read(results / "journal.json")["files"]
     summary = check.read(results / "summary.json")
+    check.require(
+        audit["assignment"] == summary["primary"]["assignment_test"], "reported assignment test"
+    )
     design = files["manifest.json"]["design"]
     calls = {(r["unit"], r["name"]): r for r in check.table(results / "calls.csv")}
     bets = {r["slot"]: r for r in check.table(results / "forecast.csv")}

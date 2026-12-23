@@ -2,7 +2,7 @@
 
 import pytest
 
-from contrast import analysis, exposure, stats
+from contrast import analysis, check, exposure, stats
 from tests.test_contrast import material
 
 
@@ -153,3 +153,12 @@ def test_missing_detail_and_duplicate_opportunities():
     assert s["rows"] == s["paired_rows"] == 2
     assert s["pairs"] == s["layouts"] == s["seen_pairs"] == s["paired_pairs"] == 1
     assert s["standard_rows"] == 0 and s["with_readings"] == 0
+
+
+def test_independent_reassignment_verifies_full_distribution():
+    _, units = material()
+    effects = {p: (i % 4 - 1) * (i % 3 + 1) for i, p in enumerate(units)}
+    results = {p: {"new": {"standard": 20, "paired": 20 + y}} for p, y in effects.items()}
+    assert check.allocation_test(units, results) == stats.randomization(units, effects)
+    with pytest.raises(ValueError, match="randomized pairs"):
+        check.allocation_test(units, {})

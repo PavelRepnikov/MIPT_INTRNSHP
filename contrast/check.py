@@ -448,6 +448,50 @@ def panel(path, u, p, seal, rows, assignments, starts):
     require(all(seal["summary"][k] == x for k, x in expected.items()), "episode ledger")
 
 
+def allocation_test(units, results):
+    """Independently reassign the observed stream totals, conditioning on task balance."""
+    paths = sorted(units)
+    require(len(paths) == 10 and units.keys() == results.keys(), "ten randomized pairs")
+    first = []
+    observed = {}
+    streams = []
+    for p in paths:
+        paired_first = units[p]["pairs"][0]["names"]["paired"] == "C"
+        r = results[p]["new"]
+        standard, paired = r["standard"], r["paired"]
+        observed[p] = paired - standard
+        if paired_first:
+            first.append(p)
+        streams.append((standard, paired) if paired_first else (paired, standard))
+    distribution = Counter()
+    for mask in range(1 << 10):
+        if mask.bit_count() != 5:
+            continue
+        indices = [(mask >> j) & 1 for j in range(10)]
+        if sum(i for p, i in zip(paths, indices, strict=True) if units[p]["task"] == "peg") not in (
+            2,
+            3,
+        ):
+            continue
+        total = sum(pair[i] - pair[1 - i] for pair, i in zip(streams, indices, strict=True))
+        distribution[total] += 1
+    delta = sum(observed.values())
+    require(
+        distribution.total() == 200 and delta in distribution and len(first) == 5,
+        "exact assignments",
+    )
+    tail = sum(v for k, v in distribution.items() if abs(k) >= abs(delta))
+    return {
+        "units": 10,
+        "observed": delta,
+        "paired_first": first,
+        "distribution": {str(k): v for k, v in sorted(distribution.items())},
+        "allocations": 200,
+        "extreme": tail,
+        "two_sided_p": tail / 200,
+    }
+
+
 def verify(home=HERE):
     lock, cards = design(home)
     d = lock["design"]
@@ -539,8 +583,11 @@ def verify(home=HERE):
                 )
             previous = digest(item)
     require(not by_key and set(files) == expected and book["head"] == previous, "complete journal")
+    assignment = allocation_test(d["units"], results)
+    require(assignment["observed"] == primary["gain"] - primary["loss"], "paired net change")
     return {
         "primary": primary,
+        "assignment": assignment,
         "usage": bills,
         "assigned": len(trials),
         "distinct": len({t["record"] for t in trials}),
@@ -966,7 +1013,10 @@ def main():
     parser.add_argument("--raw", action="store_true")
     parser.add_argument("--replays", action="store_true")
     args = parser.parse_args()
-    print("Independent verification", verify(args.home), flush=True)
+    audit = verify(args.home)
+    summary = read(args.home / "results" / "summary.json")["primary"]
+    require(audit["assignment"] == summary["assignment_test"], "published randomization test")
+    print("Independent verification", audit, flush=True)
     also = {} if args.raw and args.replays else None
     if args.replays:
         print("Replays", replays(args.home, repeats=also), flush=True)
