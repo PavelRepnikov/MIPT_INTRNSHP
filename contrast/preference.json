@@ -1,0 +1,2151 @@
+{
+  "fork": "bead124eb36f238e8d22d446917afc44aecc52260bb45738348e90ff34478d1b",
+  "slots": [
+    {
+      "slot": 1,
+      "unit": "case-06/repeat-01",
+      "task": "assembly",
+      "name": "C",
+      "arm": "paired",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.0"
+    },
+    {
+      "slot": 2,
+      "unit": "case-06/repeat-01",
+      "task": "assembly",
+      "name": "D",
+      "arm": "standard",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 5,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 1
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 5,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 1
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 5,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 1
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 3,
+      "unit": "case-06/repeat-01",
+      "task": "assembly",
+      "name": "F",
+      "arm": "standard",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 1,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 5,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 1
+        }
+      },
+      "base": "F.1",
+      "L": "F.1",
+      "S": "F.1",
+      "H": "F.1"
+    },
+    {
+      "slot": 4,
+      "unit": "case-06/repeat-01",
+      "task": "assembly",
+      "name": "E",
+      "arm": "paired",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 5,
+      "unit": "case-06/repeat-01",
+      "task": "assembly",
+      "name": "G",
+      "arm": "paired",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 4,
+          "S": 4,
+          "H": 6
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 4,
+          "S": 4,
+          "H": 6
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 6,
+      "unit": "case-06/repeat-01",
+      "task": "assembly",
+      "name": "H",
+      "arm": "standard",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 5,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 1
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 5,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 1
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "H.2",
+      "L": "H.2",
+      "S": "H.2",
+      "H": "H.2"
+    },
+    {
+      "slot": 7,
+      "unit": "case-05/repeat-05",
+      "task": "peg",
+      "name": "C",
+      "arm": "paired",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.0"
+    },
+    {
+      "slot": 8,
+      "unit": "case-05/repeat-05",
+      "task": "peg",
+      "name": "D",
+      "arm": "standard",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 9,
+      "unit": "case-05/repeat-05",
+      "task": "peg",
+      "name": "F",
+      "arm": "standard",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 10,
+      "unit": "case-05/repeat-05",
+      "task": "peg",
+      "name": "E",
+      "arm": "paired",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 11,
+      "unit": "case-05/repeat-05",
+      "task": "peg",
+      "name": "G",
+      "arm": "paired",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 12,
+      "unit": "case-05/repeat-05",
+      "task": "peg",
+      "name": "H",
+      "arm": "standard",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 13,
+      "unit": "case-03/repeat-03",
+      "task": "peg",
+      "name": "C",
+      "arm": "paired",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.0"
+    },
+    {
+      "slot": 14,
+      "unit": "case-03/repeat-03",
+      "task": "peg",
+      "name": "D",
+      "arm": "standard",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 15,
+      "unit": "case-03/repeat-03",
+      "task": "peg",
+      "name": "F",
+      "arm": "standard",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 16,
+      "unit": "case-03/repeat-03",
+      "task": "peg",
+      "name": "E",
+      "arm": "paired",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 17,
+      "unit": "case-03/repeat-03",
+      "task": "peg",
+      "name": "G",
+      "arm": "paired",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 18,
+      "unit": "case-03/repeat-03",
+      "task": "peg",
+      "name": "H",
+      "arm": "standard",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 19,
+      "unit": "case-04/repeat-04",
+      "task": "peg",
+      "name": "C",
+      "arm": "standard",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 3
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 3
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.1"
+    },
+    {
+      "slot": 20,
+      "unit": "case-04/repeat-04",
+      "task": "peg",
+      "name": "D",
+      "arm": "paired",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 3,
+          "S": 0,
+          "H": 5
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 3,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 21,
+      "unit": "case-04/repeat-04",
+      "task": "peg",
+      "name": "F",
+      "arm": "paired",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 4,
+          "S": 0,
+          "H": 5
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 3,
+          "S": 0,
+          "H": 5
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 3,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 22,
+      "unit": "case-04/repeat-04",
+      "task": "peg",
+      "name": "E",
+      "arm": "standard",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 23,
+      "unit": "case-04/repeat-04",
+      "task": "peg",
+      "name": "G",
+      "arm": "standard",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 24,
+      "unit": "case-04/repeat-04",
+      "task": "peg",
+      "name": "H",
+      "arm": "paired",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 2,
+          "S": 0,
+          "H": 5
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 2,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 25,
+      "unit": "case-02/repeat-02",
+      "task": "peg",
+      "name": "C",
+      "arm": "standard",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 0
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 1,
+          "S": 1,
+          "H": 2
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 0
+        }
+      },
+      "base": "C.0",
+      "L": "C.1",
+      "S": "C.1",
+      "H": "C.1"
+    },
+    {
+      "slot": 26,
+      "unit": "case-02/repeat-02",
+      "task": "peg",
+      "name": "D",
+      "arm": "paired",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 5,
+          "S": 5,
+          "H": 6
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 5,
+          "S": 5,
+          "H": 6
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 27,
+      "unit": "case-02/repeat-02",
+      "task": "peg",
+      "name": "F",
+      "arm": "paired",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 5,
+          "S": 5,
+          "H": 6
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 5,
+          "S": 5,
+          "H": 6
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 28,
+      "unit": "case-02/repeat-02",
+      "task": "peg",
+      "name": "E",
+      "arm": "standard",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 0
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 1,
+          "S": 1,
+          "H": 2
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 0
+        }
+      },
+      "base": "E.0",
+      "L": "E.1",
+      "S": "E.1",
+      "H": "E.1"
+    },
+    {
+      "slot": 29,
+      "unit": "case-02/repeat-02",
+      "task": "peg",
+      "name": "G",
+      "arm": "standard",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 2,
+          "S": 2,
+          "H": 0
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 1,
+          "S": 1,
+          "H": 2
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 2,
+          "S": 2,
+          "H": 0
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.1"
+    },
+    {
+      "slot": 30,
+      "unit": "case-02/repeat-02",
+      "task": "peg",
+      "name": "H",
+      "arm": "paired",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 5,
+          "S": 5,
+          "H": 6
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 5,
+          "S": 5,
+          "H": 6
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 31,
+      "unit": "case-08/repeat-03",
+      "task": "assembly",
+      "name": "C",
+      "arm": "standard",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.0"
+    },
+    {
+      "slot": 32,
+      "unit": "case-08/repeat-03",
+      "task": "assembly",
+      "name": "D",
+      "arm": "paired",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 33,
+      "unit": "case-08/repeat-03",
+      "task": "assembly",
+      "name": "F",
+      "arm": "paired",
+      "scores": {},
+      "base": null,
+      "L": null,
+      "S": null,
+      "H": null
+    },
+    {
+      "slot": 34,
+      "unit": "case-08/repeat-03",
+      "task": "assembly",
+      "name": "E",
+      "arm": "standard",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 35,
+      "unit": "case-08/repeat-03",
+      "task": "assembly",
+      "name": "G",
+      "arm": "standard",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 36,
+      "unit": "case-08/repeat-03",
+      "task": "assembly",
+      "name": "H",
+      "arm": "paired",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 5
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 37,
+      "unit": "case-07/repeat-02",
+      "task": "assembly",
+      "name": "C",
+      "arm": "standard",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 4,
+          "S": 4,
+          "H": 3
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.1"
+    },
+    {
+      "slot": 38,
+      "unit": "case-07/repeat-02",
+      "task": "assembly",
+      "name": "D",
+      "arm": "paired",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 39,
+      "unit": "case-07/repeat-02",
+      "task": "assembly",
+      "name": "F",
+      "arm": "paired",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 0,
+          "H": 2
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 6,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 40,
+      "unit": "case-07/repeat-02",
+      "task": "assembly",
+      "name": "E",
+      "arm": "standard",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 41,
+      "unit": "case-07/repeat-02",
+      "task": "assembly",
+      "name": "G",
+      "arm": "standard",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 6,
+          "S": 6,
+          "H": 2
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 42,
+      "unit": "case-07/repeat-02",
+      "task": "assembly",
+      "name": "H",
+      "arm": "paired",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 43,
+      "unit": "case-01/repeat-01",
+      "task": "peg",
+      "name": "C",
+      "arm": "paired",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 2,
+          "S": 2,
+          "H": 6
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.0"
+    },
+    {
+      "slot": 44,
+      "unit": "case-01/repeat-01",
+      "task": "peg",
+      "name": "D",
+      "arm": "standard",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 45,
+      "unit": "case-01/repeat-01",
+      "task": "peg",
+      "name": "F",
+      "arm": "standard",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 46,
+      "unit": "case-01/repeat-01",
+      "task": "peg",
+      "name": "E",
+      "arm": "paired",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 2,
+          "S": 2,
+          "H": 6
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 47,
+      "unit": "case-01/repeat-01",
+      "task": "peg",
+      "name": "G",
+      "arm": "paired",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 3,
+          "S": 3,
+          "H": 6
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 48,
+      "unit": "case-01/repeat-01",
+      "task": "peg",
+      "name": "H",
+      "arm": "standard",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 6,
+          "S": 6,
+          "H": 6
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 49,
+      "unit": "case-09/repeat-04",
+      "task": "assembly",
+      "name": "C",
+      "arm": "standard",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.0"
+    },
+    {
+      "slot": 50,
+      "unit": "case-09/repeat-04",
+      "task": "assembly",
+      "name": "D",
+      "arm": "paired",
+      "scores": {
+        "D.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "D.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "D.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "D.0",
+      "L": "D.0",
+      "S": "D.0",
+      "H": "D.0"
+    },
+    {
+      "slot": 51,
+      "unit": "case-09/repeat-04",
+      "task": "assembly",
+      "name": "F",
+      "arm": "paired",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 52,
+      "unit": "case-09/repeat-04",
+      "task": "assembly",
+      "name": "E",
+      "arm": "standard",
+      "scores": {
+        "E.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "E.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "E.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "E.0",
+      "L": "E.0",
+      "S": "E.0",
+      "H": "E.0"
+    },
+    {
+      "slot": 53,
+      "unit": "case-09/repeat-04",
+      "task": "assembly",
+      "name": "G",
+      "arm": "standard",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 54,
+      "unit": "case-09/repeat-04",
+      "task": "assembly",
+      "name": "H",
+      "arm": "paired",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 2
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    },
+    {
+      "slot": 55,
+      "unit": "case-10/repeat-05",
+      "task": "assembly",
+      "name": "C",
+      "arm": "paired",
+      "scores": {
+        "C.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "C.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "C.0",
+      "L": "C.0",
+      "S": "C.0",
+      "H": "C.0"
+    },
+    {
+      "slot": 56,
+      "unit": "case-10/repeat-05",
+      "task": "assembly",
+      "name": "D",
+      "arm": "standard",
+      "scores": {},
+      "base": null,
+      "L": null,
+      "S": null,
+      "H": null
+    },
+    {
+      "slot": 57,
+      "unit": "case-10/repeat-05",
+      "task": "assembly",
+      "name": "F",
+      "arm": "standard",
+      "scores": {
+        "F.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "F.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "F.0",
+      "L": "F.0",
+      "S": "F.0",
+      "H": "F.0"
+    },
+    {
+      "slot": 58,
+      "unit": "case-10/repeat-05",
+      "task": "assembly",
+      "name": "E",
+      "arm": "paired",
+      "scores": {},
+      "base": null,
+      "L": null,
+      "S": null,
+      "H": null
+    },
+    {
+      "slot": 59,
+      "unit": "case-10/repeat-05",
+      "task": "assembly",
+      "name": "G",
+      "arm": "paired",
+      "scores": {
+        "G.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "G.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "G.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "G.0",
+      "L": "G.0",
+      "S": "G.0",
+      "H": "G.0"
+    },
+    {
+      "slot": 60,
+      "unit": "case-10/repeat-05",
+      "task": "assembly",
+      "name": "H",
+      "arm": "standard",
+      "scores": {
+        "H.0": {
+          "success": 0,
+          "fault": 0,
+          "v": 0,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.1": {
+          "success": 0,
+          "fault": 0,
+          "v": 1,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        },
+        "H.2": {
+          "success": 0,
+          "fault": 0,
+          "v": 2,
+          "L": 0,
+          "S": 0,
+          "H": 6
+        }
+      },
+      "base": "H.0",
+      "L": "H.0",
+      "S": "H.0",
+      "H": "H.0"
+    }
+  ],
+  "checksum": "7c3b41e224141eff23164e0536dc2d00756e316d9780b86d02ebfb4a4d0c2791"
+}
