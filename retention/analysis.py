@@ -419,14 +419,18 @@ def motions(trials):
                 data = [
                     r for r in group if arm == "all" or (r["arm"] == "anchor") == (arm == "anchor")
                 ]
-                for valid in ("all", "without_fault"):
-                    rows = [r for r in data if valid == "all" or not r["fault"]]
+                # The ranking charges every interruption as a fault. A missing
+                # trajectory is not evidence that the fingers and the object stayed down.
+                observed = [r for r in data if r["outcome"] != "interrupted"]
+                for valid in ("recorded", "without_fault"):
+                    rows = [r for r in observed if valid == "recorded" or not r["fault"]]
                     cross = Counter((r["lift"], r["H"]) for r in rows)
                     yield {
                         "stage": p,
                         "task": task,
                         "pool": arm,
                         "include": valid,
+                        "interrupted": len(data) - len(observed),
                         "n": len(rows),
                         "true_positive": cross[1, 1],
                         "false_positive": cross[0, 1],

@@ -165,3 +165,26 @@ def test_one_pair_can_have_the_wrong_sign():
     result = analysis.direction("recommended", "fork", "all", "peg", [(a, b)])
     assert result["next_H_reversed"] == result["next_gains"] == 1
     assert result["next_H_correct"] == result["next_losses"] == 0
+
+
+def test_missing_recording_is_not_a_measured_true_negative():
+    row = {
+        "stage": "validation",
+        "task": "assembly",
+        "distinct": 1,
+        "arm": "hold",
+        "fault": 1,
+        "outcome": "interrupted",
+        "H": 0,
+        "lift": 0,
+        "own": None,
+    }
+    t = list(analysis.motions([row, {**row, "outcome": "policy_error"}]))
+    group = {
+        r["include"]: r
+        for r in t
+        if r["stage"] == "validation" and r["task"] == "assembly" and r["pool"] == "new"
+    }
+    assert group["recorded"]["interrupted"] == 1
+    assert group["recorded"]["true_negative"] == group["recorded"]["n"] == 1
+    assert group["without_fault"]["n"] == 0
