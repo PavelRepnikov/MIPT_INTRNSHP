@@ -52,7 +52,7 @@
 <p class="note" id="ruleNote"></p>
 <div class="two" id="overall"></div>
 <div class="settings" id="unitPick"><label>Случай и повтор<select id="unit"></select></label>
-<button id="goProgram">К коду этой пары ↓</button></div>
+<button id="goProgram">К журналу поиска ↓</button></div>
 <div class="paper scene">
 <h3 id="sceneTitle"></h3>
 <p id="sceneNote"></p>
@@ -149,6 +149,7 @@
 <a href="results/totals.csv">Сводные результаты</a><a href="results/timing.csv">Время</a>
 <a href="receipts/fork.json">Фиксация поиска</a><a href="receipts/choices.json">Победители</a>
 <a href="receipts/validation.json">Отбор</a><a href="receipts/test.json">Тест</a><a href="receipts/result.json">Главный итог</a>
+<a href="missing/attempt-01.json">Сбой записи наблюдателя</a>
 <a href="missing/counts.csv">Повторное измерение</a><a href="missing/episodes.csv">Поиск цели</a>
 <a href="retry/counts.csv">Попытки установки</a><a href="retry/episodes.csv">Решения при спуске</a>
 <a href="results/direction.csv">Видимость изменений по H</a>

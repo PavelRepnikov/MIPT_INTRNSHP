@@ -213,6 +213,23 @@
     );
     if (task === "assembly")
       card.append(line("Подъём крышки", step(raw[10])), line("Потеря установки", step(raw[11])));
+    const program = U[$("unit").value].programs[n[0]];
+    const details = node("details");
+    const code = node("pre", program.text);
+    code.tabIndex = 0;
+    code.lang = "en";
+    details.append(
+      node("summary", "Код " + n + " · V=" + n.split(".")[1]),
+      node(
+        "p",
+        program.call
+          ? "Поколение " + program.turn + ". Модель получила рекомендацию " + program.parent + "."
+          : "Исходная программа из архива DeepSeek.",
+        "note"
+      ),
+      code
+    );
+    card.append(details);
     return card;
   }
   function showScene() {
@@ -222,8 +239,17 @@
     const versions = choose(u.choices, rule),
       pan = versions.map((n) => u.panels.test[n] || []);
     $("sceneTitle").textContent = title(u) + " · " + stats[m];
+    const [a, b] = versions.map((n) => u.programs[n?.[0]]);
+    let info = "";
+    if (a?.call && b?.call && versions[0] !== versions[1]) {
+      if (a.turn !== b.turn) info = "Отобраны разные поколения, " + a.turn + " и " + b.turn + ". ";
+      else if (a.parent === b.parent)
+        info = "Обе программы получены в ответ на одинаковый запрос с рекомендацией " + a.parent + ". ";
+      else info = "В паре запросов различалась рекомендация, " + a.parent + " и " + b.parent + ". ";
+    } else if (versions[0] && versions[0] === versions[1]) info = "Оба правила выбрали одну версию. ";
     $("sceneNote").textContent =
-      "Выберите одну из 128 пар. Цвет показывает, в какой из двух программ зарегистрировано выбранное событие.";
+      info + "На 128 сценах событие зарегистрировано " + amount(pan[0], m) +
+      " и " + amount(pan[1], m) + " раз соответственно. Выберите сцену для сравнения.";
     put($("seeds"));
     function update() {
       for (const b of $("seeds").children)
@@ -894,7 +920,9 @@
   $("goProgram").onclick = () => {
     const id = $("unit").value,
       u = U[id];
-    const n = (u.choices.new.hold || u.choices.new.recent || "C")[0];
+    const versions = choose(u.choices, $("rule").value);
+    const chosen = versions.slice().reverse().find((v) => u.programs[v?.[0]]?.call);
+    const n = (chosen || u.choices.new.hold || u.choices.new.recent || "C")[0];
     openProgram(id, n);
     location.hash = "programs";
     $("proposal").focus({ preventScroll: true });
