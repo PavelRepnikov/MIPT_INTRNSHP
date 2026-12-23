@@ -99,10 +99,35 @@ def collect(home=HERE):
             "prompts": prompts,
             "pairs": unit["pairs"],
         }
+    # These traces were collected after the outcome was frozen, and only on
+    # layouts where the archived Recent controller failed in case two.
+    camera = {t["record"]: t for t in check.table(home / "faults/episodes.csv")}
+    check.require(len(camera) == 75, "all test camera comparisons")
     for t in check.table(results / "trials.csv"):
         panel = units[t["unit"]]["panels"][t["stage"]].setdefault(t["version"], [])
         check.require(len(panel) + 1 == int(t["index"]), "ordered scene data")
         panel.append(trial(t))
+        if raw := camera.pop(t["record"], None):
+            check.require(
+                t["stage"] == "test"
+                and t["case"] == "2"
+                and all(raw[k] == t[k] for k in ("seed", "unit", "index", "version", "outcome"))
+                and raw["observer"] == "matched",
+                "camera records on the same starts",
+            )
+            data_key = t["version"] + "/" + t["index"]
+            units[t["unit"]].setdefault("camera", {})[data_key] = {
+                k: raw[k]
+                for k in (
+                    "camera_count",
+                    "waiting",
+                    "redetect",
+                    "recovered",
+                    "insert",
+                    "first_target",
+                )
+            }
+    check.require(not camera, "camera results linked to original trajectories")
     movies = check.read(home / "movies/manifest.json")
     check.require(movies["result"] == check.digest(files["result.json"]), "movie sample")
     table = {n: check.table(results / (n + ".csv")) for n in ("learning", "totals", "markers")}

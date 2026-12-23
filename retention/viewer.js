@@ -213,7 +213,19 @@
     );
     if (task === "assembly")
       card.append(line("Подъём крышки", step(raw[10])), line("Потеря установки", step(raw[11])));
-    const program = U[$("unit").value].programs[n[0]];
+    const u = U[$("unit").value];
+    const diagnostic = u.camera?.[n + "/" + (scene + 1)];
+    if (diagnostic) {
+      card.append(
+        node("p", "Проверка после теста", "kicker"),
+        line("Шагов с измерением", diagnostic.camera_count),
+        line("Первый кадр с целью", diagnostic.first_target || "—"),
+        line("Возврат к поиску", +diagnostic.redetect ? "Да" : "Нет"),
+        line("Ожидание все 100 шагов", +diagnostic.waiting ? "Да" : "Нет"),
+        line("Вошла в фазу вставки", +diagnostic.insert ? "Да" : "Нет")
+      );
+    }
+    const program = u.programs[n[0]];
     const details = node("details");
     const code = node("pre", program.text);
     code.tabIndex = 0;
@@ -474,7 +486,7 @@
       group.kind === "signal"
         ? "У H.0 следующий вызов trace на том же шаге затирает сигнал 255. Проверка не включает заявленный угол."
         : group.kind === "error"
-        ? "В C.0 случилась ошибка после подъёма. G.0 написана в другом поколении. Между программами несколько отличий."
+        ? "В C.0 случилась ошибка после подъёма. G.0 вернулась к распознаванию. Проверка отметила измерения на 27 шагах у G.0, но цели в них не было. Между программами несколько отличий."
         : group.kind === "angle"
         ? "Обе версии установили вставку на шаге 117 и подняли крышку на шаге 207. Первая разница команд — при переходе от шага 247 к 248. На шаге 279 F.1 потеряла установку. У F.0 и F.1 различается и исходный угол, и план повторов."
         : group.kind === "timing"

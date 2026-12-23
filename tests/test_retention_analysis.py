@@ -96,6 +96,12 @@ def test_simulated_release(tmp_path, monkeypatch):
     result = analysis.derive(out)
     assert result["summary"]["primary"]["n"] == 1280
     assert result["summary"]["primary"]["recent"] + result["summary"]["primary"]["hold"] == 1
+    assert len(result["winner_prompts"]) == 10
+    for name in ("immediate", "pairs"):
+        export.write(out, name, result[name], True)
+        label = "hold" if name == "immediate" else "after"
+        for actual, expected in zip(analysis.table(out, name), result[name], strict=True):
+            assert actual[label] == expected[label]
     assert len(result["learning"]) == 80 and len(result["immediate"]) > 120
     assert len(replay.jobs_from(check.table(out / "trials.csv"))) == result["summary"]["distinct"]
     compressed = tmp_path / "evidence"

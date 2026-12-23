@@ -86,8 +86,11 @@ def parse(k, v):
 
 
 def table(base, name):
+    # 'after' and 'hold' also name numeric observations in the episode log.
+    labels = {"pairs": ("after",), "immediate": ("hold",)}.get(name, ())
     return [
-        {k: parse(k, v) for k, v in r.items()} for r in independent.table(base / (name + ".csv"))
+        {k: (v or None) if k in labels else parse(k, v) for k, v in r.items()}
+        for r in independent.table(base / (name + ".csv"))
     ]
 
 
@@ -498,6 +501,34 @@ def directions(trials, calls):
     return [direction(*key, groups[key]) for key in sorted(groups)]
 
 
+def winner_prompts(pairs, calls):
+    """Describe the prompt exposure of frozen winners without making further choices."""
+    via = {(c["unit"], c["name"]): c for c in calls}
+    for r in pairs:
+        if r["comparison"] != "new" or r["metric"] != "next":
+            continue
+        a, b = [via[r["unit"], r[k][0]] if r[k] else None for k in ("before", "after")]
+        label = "no_pair"
+        if a and b:
+            if a["turn"] != b["turn"]:
+                label = "different_rounds"
+            else:
+                check(a["context"] == b["context"], "one shared history")
+                label = "identical" if a["recommended"] == b["recommended"] else "different_parent"
+        row = {**info(r), "requests": label}
+        for arm, k, answered in zip(ARMS, ("before", "after"), (a, b), strict=True):
+            row[arm + "_version"] = r[k]
+            for field in ("slot", "turn", "recommended"):
+                row[arm + "_" + field] = answered[field] if answered else None
+        yield {
+            **row,
+            "scenes": r["n"],
+            "recent_next": r["base"],
+            "hold_next": r["candidate"],
+            "net_next": r["gains"] - r["losses"],
+        }
+
+
 def derive(base):
     verified = independent.verify(base.parent)
     inputs = independent.read(base / "journal.json")["files"]
@@ -544,6 +575,7 @@ def derive(base):
     records["totals"] = list(totals(records["pairs"]))
     records["markers"] = list(motions(trials))
     records["direction"] = directions(trials, calls)
+    records["winner_prompts"] = list(winner_prompts(records["pairs"], calls))
     primary = {
         r["group"]: r
         for r in records["totals"]
