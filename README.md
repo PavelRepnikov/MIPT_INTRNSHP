@@ -2,9 +2,19 @@
 
 **[All documentation](docs/README.md)** · [Search and read offline](docs/index.html) · [Compare two StackCube programs](docs/stackcube.html)
 
-**[Can DeepSeek tell whether its edit worked?](intent/index.html)** · [По-русски](intent/README.md) · [Watch the three pilots](START_HERE.md) · [Paper](intent/intent.pdf) · [Reproduce](intent/REPRODUCTION.md) · [Installation](#install)
+**[Can DeepSeek preserve a skill across edits?](retention/index.html)** · [По-русски](retention/README.md) · [Watch the four pilots](START_HERE.md) · [Paper](retention/retention.pdf) · [Reproduce](retention/REPRODUCTION.md) · [Installation](#install)
 
 The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.
+
+**Fourth pilot · [Which program should DeepSeek revisit after a failure?](retention/README.md)**
+
+We [registered](retention/PROTOCOL.md) a 60-call experiment starting from five disagreements in the archives. Both requests in a pair share the same history. One recommends the most recent tied controller. The other favors controllers whose gripper rose with a stable opening. DeepSeek decides which code to use and what to change.
+
+The two branches each solved **0 of 1,280 held-out scenes**. The second branch brought the peg to the opening more often (202 vs 40 of 1,024) and seated the first assembly part less often (25 vs 84 of 256). The [requests to the selected programs](retention/results/winner_prompts.csv) were identical in five searches, including large contrasts in both directions. Both programs in [143 matched training comparisons](retention/results/direction.csv) lifted the target and only one reached the next stage. The gripper indicator was positive for both in every such comparison.
+
+[Watch a lost placement](retention/index.html?clip=14&frame=164#films) · [Compare a repair with its parent](retention/index.html?case=3&repeat=2&letter=H&panel=validation&change=parent_next&scene=1&v=0#contrast) · [Trace evidence into the next request](retention/index.html#feedback) · [Inspect all replies](retention/index.html#programs) · [Review the analysis](retention/OBSERVATIONS_RU.md) · [Check the interrupted selection](retention/INTERRUPTION_RU.md)
+
+Run `python3 -I -S retention/check.py --raw --replays` to verify the counts and archived recordings offline. The [reproduction guide](retention/REPRODUCTION.md) also shows how to run a published program on one new layout without contacting the model.
 
 **Third pilot · [Can checking a motion forecast help the robot finish the task?](intent/README.md)**
 

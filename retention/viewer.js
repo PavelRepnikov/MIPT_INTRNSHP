@@ -155,7 +155,7 @@
       [5, "исходных случаев"],
       [10, "поисков"],
       [S.usage.reservations, "запросов к модели"],
-      [count(S.distinct), "запусков в симуляторе"],
+      [count(D.replays.policy.binding.count), "сохранённые траектории"],
     ]) {
       const cell = node("span");
       cell.append(node("b", n), " " + t);
@@ -834,10 +834,12 @@
       const good = examples.filter((e) => e.rows.every((r) => hit(r, "H") === hit(r, field))).length;
       const gain = examples.filter((e) => hit(e.rows[1], field)).length;
       text = "Событие различается в " + examples.length + " из " + total +
-        " пар. Приобретений " + gain + ", потерь " + (examples.length - gain) +
-        ". H указывает на успешную в этом событии версию в " + good +
-        " парах, на другую в " + (changed("H") - good) +
-        ". Совпадает у обеих в " + (examples.length - changed("H")) + ".";
+        " пар. Приобретений " + gain + ", потерь " + (examples.length - gain) + ".";
+      if (examples.length && examples.every((e) => e.rows.every((r) => hit(r, "H"))))
+        text += " Во всех этих парах H сработал у обеих программ.";
+      else
+        text += " H сработал только у более успешной версии в " + good +
+          " парах. В " + (examples.length - changed("H")) + " парах значения H совпали.";
     } else if (examples.length && m !== "H")
       text += " Из них с разными значениями H — " + changed("H") + ".";
     if (!parent && examples.length && stage === "fork" && m !== "own")
@@ -1053,6 +1055,11 @@
         " ч. Дополнительные проверки посчитаны отдельно.",
     ],
     [
+      "Прерванные попытки",
+      "За три этапа назначено " + count(S.distinct) + " запусков. При отборе прервались " + cost.interrupted +
+        ". Их учли как сбои. При отдельной проверке на тех же стартах выбор новых программ остался прежним. Выбор с защитой изменился бы в одном поиске.",
+    ],
+    [
       "Отбор",
       exp.accepted +
         " из 60 ответов допущены. С учётом собственных вариантов модели получено " +
@@ -1069,9 +1076,7 @@
       count(D.replays.policy.summary.match) +
         " из " +
         count(D.replays.policy.binding.count) +
-        " полных записей совпали. Совпадений успеха или неудачи — " +
-        count(D.replays.policy.summary.same_success) +
-        ". Результаты исходного теста сохранены.",
+        " записей совпали по командам, состояниям и исходам. Время и служебные данные камеры могут отличаться. Диагностическую копию программы в этом повторе не запускали.",
     ],
     [
       "Отметки подцелей",

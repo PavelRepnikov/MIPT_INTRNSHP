@@ -40,7 +40,8 @@
   <template data-page="README.md" data-title="Documentation home" data-section="Project guide">
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
-<p><strong><a href="#START_HERE.md">С чего начать</a></strong> · <a href="#intent/README.md">Что придумала DeepSeek</a> · <a href="intent/index.html">Код и видео</a> · <a href="#intent/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#intent/REPRODUCTION.md">Повторить измерения</a></p>
+<p><strong><a href="#START_HERE.md">С чего начать</a></strong> · <a href="#retention/README.md">Четвёртый пилот</a> · <a href="retention/index.html">Код и видео</a> · <a href="retention/index.html#feedback">Опыт для DeepSeek</a> · <a href="#retention/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#retention/REPRODUCTION.md">Повторить измерения</a></p>
+<p>The <a href="retention/retention.pdf">fourth pilot</a> tests which earlier program to recommend when the robot has learned to lift a part. Ten paired searches and 60 model calls gave <strong>0/1,280 completions for both rules</strong>. <a href="retention/index.html?clip=14&amp;frame=164#films">Watch the robot lose an earlier placement</a>, <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=F#programs">see a prediction that failed</a> or <a href="retention/index.html?case=5&amp;repeat=2&amp;metric=next#test">compare the two test winners</a>. Both winners in that example had the same prompt.</p>
 <p>The <a href="intent/intent.pdf">third pilot</a> compared checking a motion forecast against an equally long recap. DeepSeek wrote the controller and predicted the change. Six forecasts held again on selection layouts. Only one variant increased target lifts compared with its control. Both arms finished <strong>0/768</strong> test assignments. <a href="intent/index.html?clip=7&amp;frame=20#watch">Compare two runs of the same program</a>, <a href="intent/index.html?clip=15&amp;frame=45#watch">inspect a missed correction</a> or <a href="intent/index.html#conditions">check the distances to the goal</a>.</p>
 <p><a href="#lessons/README.md">Помогают ли гипотезы</a> · <a href="lessons/index.html">Интерактивная проверка</a> · <a href="#lessons/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#references/DISCOVERY_RU.md">Что взять из новых статей</a></p>
 <p>The <a href="lessons/lessons.pdf">second pilot</a> repeated the search three times on peg insertion and three-piece assembly. Both arms received the same Kits observations. The reviewed hypotheses yielded 0 of 768 held-out assignments. A factual summary of identical token length yielded 2 of 768. Both wins came from a single assembly program. <a href="lessons/index.html?clip=4&amp;frame=359#watch">Watch the first test success</a>, <a href="lessons/index.html?clip=1&amp;frame=10#watch">inspect a proposed change that affected the wrong action</a> or <a href="#lessons/REPRODUCTION.md">verify the results</a>.</p>
@@ -176,7 +177,7 @@ python3 scripts/sync_docs.py --check
 <h1 id="documentation-catalog">Documentation catalog</h1>
 <p><a href="#README.md">Start here</a> · <a href="index.html">Search all guides offline</a></p>
 <p>The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the <a href="#references/README.md">bibliography</a>.</p>
-<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#autonomous-controller-discovery">Autonomous controller discovery</a> · <a href="#CATALOG.md#cross-task-hypotheses">Cross-task hypotheses</a> · <a href="#CATALOG.md#checking-motion-forecasts">Checking motion forecasts</a> · <a href="#CATALOG.md#engineering-pilots">Engineering pilots</a> · <a href="#CATALOG.md#literature">Literature</a></p>
+<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#autonomous-controller-discovery">Autonomous controller discovery</a> · <a href="#CATALOG.md#cross-task-hypotheses">Cross-task hypotheses</a> · <a href="#CATALOG.md#checking-motion-forecasts">Checking motion forecasts</a> · <a href="#CATALOG.md#preserving-skills-during-program-search">Preserving skills during program search</a> · <a href="#CATALOG.md#engineering-pilots">Engineering pilots</a> · <a href="#CATALOG.md#literature">Literature</a></p>
 <h2 id="project-guide">Project guide</h2>
 <ul>
 <li><a href="#README.md">Documentation home</a> · <code>README.md</code></li>
@@ -467,6 +468,25 @@ python3 scripts/sync_docs.py --check
 <li><a href="intent/index.html">Прогноз и движение · DeepSeek в симуляторе</a> · <code>intent/index.html</code></li>
 <li><a href="intent/intent.pdf">Does Checking a Robot Program’s Motion Forecast Help It Solve the Task?</a> · <code>intent/intent.pdf</code></li>
 <li><a href="intent/intent.tex">Paper source</a> · <code>intent/intent.tex</code></li>
+</ul>
+<h2 id="preserving-skills-during-program-search">Preserving skills during program search</h2>
+<ul>
+<li><a href="#retention/README.md">Какую программу стоит дорабатывать после неудачи?</a> · <code>retention/README.md</code></li>
+<li><a href="#retention/ANALYSIS_RU.md">Как проверять влияние рекомендации</a> · <code>retention/ANALYSIS_RU.md</code></li>
+<li><a href="#retention/FAMILY_RU.md">Что меняется, если показывать родителя со всеми вариантами?</a> · <code>retention/FAMILY_RU.md</code></li>
+<li><a href="#retention/FEEDBACK_RU.md">Что из опыта действительно дошло до следующего запроса?</a> · <code>retention/FEEDBACK_RU.md</code></li>
+<li><a href="#retention/INTERRUPTION_RU.md">Как на отбор могла повлиять остановка процесса</a> · <code>retention/INTERRUPTION_RU.md</code></li>
+<li><a href="#retention/MISSING_RU.md">Проверка сбоя при отсутствии цели</a> · <code>retention/MISSING_RU.md</code></li>
+<li><a href="#retention/OBSERVATIONS_RU.md">Что придумала DeepSeek и что получилось у робота</a> · <code>retention/OBSERVATIONS_RU.md</code></li>
+<li><a href="#retention/PROTOCOL.md">Четвёртый пилот. Что даёт рекомендация сохранить навык</a> · <code>retention/PROTOCOL.md</code></li>
+<li><a href="#retention/REPACK_RU.md">Можно ли показать парные примеры в том же бюджете?</a> · <code>retention/REPACK_RU.md</code></li>
+<li><a href="#retention/REPLAY_RU.md">Проверка воспроизводимости программ</a> · <code>retention/REPLAY_RU.md</code></li>
+<li><a href="#retention/REPRODUCTION.md">Как воспроизвести четвёртый пилот</a> · <code>retention/REPRODUCTION.md</code></li>
+<li><a href="#retention/RETRY_RU.md">Работает ли предложенная DeepSeek повторная попытка?</a> · <code>retention/RETRY_RU.md</code></li>
+<li><a href="#retention/VARIANTS_RU.md">Может ли модель отличить полезное изменение V?</a> · <code>retention/VARIANTS_RU.md</code></li>
+<li><a href="retention/index.html">Удержание навыка · Четвёртый пилот DeepSeek</a> · <code>retention/index.html</code></li>
+<li><a href="retention/retention.pdf">Which Failed Robot Program Should an Agent Revise?</a> · <code>retention/retention.pdf</code></li>
+<li><a href="retention/retention.tex">Paper source</a> · <code>retention/retention.tex</code></li>
 </ul>
 <h2 id="engineering-pilots">Engineering pilots</h2>
 <ul>
@@ -770,6 +790,17 @@ PY
 </li>
 </ol>
 <p>Read the <a href="#intent/OBSERVATIONS_RU.md">case notes</a> or <a href="#intent/REPRODUCTION.md">repeat the comparison</a>. The <a href="#intent/ARCHIVES_RU.md">checks on four tasks</a> use earlier programs to ask whether a lift of the hand indicates a lift of the intended object.</p>
+<h2 id="12-trace-which-parent-the-agent-revised">12. Trace which parent the agent revised</h2>
+<p>The <a href="#retention/README.md">fourth pilot</a> lets both calls in a pair inspect the same archive. The intervention fits on one line. The agent can ignore it, combine examples, or try a different algorithm.</p>
+<ol>
+<li><strong>Find a disagreement.</strong> <a href="../retention/archive.py">The archive builder</a> checks 142 historical continuation decisions and keeps the first occurrence of each distinct alternative program. <a href="../intent/markers.py">The signal H</a> measures a rise of the hand with stable finger opening. Its inputs are grip commands and readings derived from the robot's joints.</li>
+<li><strong>Compare the two prompts.</strong> Open <a href="retention/index.html?case=4&amp;repeat=1&amp;letter=D#programs">case 4, run 1, D</a> and choose «Запрос». Switch to C in the same round. <a href="../retention/messages.py">The builder</a> changes only the suggested parent at the end. <a href="../retention/study.py">The runner</a> saves both replies before simulating either. <a href="retention/results/calls.csv">The exposure table</a> contains the shared context hash, two identifiers and token counts.</li>
+<li><strong>Inspect an actual transfer claim.</strong> In D open the disclosure about X, then choose «Пример X». <a href="../retention/transfer.py">The fragment checker</a> finds rotation code unique to the donor among the programs shown. A suggestion, a text match and a matching sequence of commands provide different evidence.</li>
+<li><strong>Compare variants.</strong> <a href="retention/index.html?case=5&amp;repeat=1&amp;letter=C&amp;panel=fork&amp;change=next&amp;scene=6#contrast">Three versions of one response</a> all raised the peg, but only two brought the tip to the hole. The agent could see the hand signal and its own flag. Both gave the same value in this example. <a href="../retention/variation.py">The calculations</a> keep missing measurements separate from zero.</li>
+<li><strong>Follow the final decision.</strong> <a href="../retention/credit.py">The selector</a> chooses each winner using training and selection scenes. Compare <a href="retention/receipts/choices.json">frozen choices</a> with <a href="retention/index.html#test">paired test results</a>. In the second deployment rule an archived policy can still be used. The four interrupted selection episodes were charged as faults. <a href="#retention/INTERRUPTION_RU.md">A sensitivity study</a> checks which choices could change.</li>
+<li><strong>Follow an observation into the next request.</strong> <a href="retention/index.html?sample=4.1-C.0-E.0-5#feedback">C.0 and E.0</a> have identical timing summaries. Use «Открыть исходный запрос» to see what the model received. <a href="../retention/feedback.py">Feedback</a> reads the sent messages. <a href="../retention/repack.py">Repack</a> changes only the examples offline. <a href="../retention/exposure.py">Exposure</a> connects those saved choices to evaluator events after selection. The alternatives never drove the robot.</li>
+<li><strong>Run one program.</strong> <a href="#retention/REPRODUCTION.md">The reproduction guide</a> shows how to take a particular controller to a fresh layout. The <a href="../retention/demo.py">demo command</a> verifies the source and variant, runs in isolation and plays back the actions for a video. It never requests a replacement from DeepSeek.</li>
+</ol>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
 <li><strong>Read results</strong> in the <a href="#RESULTS.md">study index</a>. Each row links to the question, evidence and interpretation.</li>
@@ -785,8 +816,9 @@ python3 -I -S discovery/check.py --replays
 python3 -I -S lessons/check.py --replays
 python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions
 python3 -I -S intent/sensitivity.py
+python3 -I -S retention/check.py --replays
 </code></pre>
-<p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last four commands check the autonomous pilots, including the replay counts and the CPU comparison. None of these commands repeat the physics. The local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
+<p>The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last five commands check the autonomous pilots, including the replay counts and the CPU comparison. None of these commands repeat the physics. The local <code>runs/</code> directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.</p>
 <h3 id="how-can-we-tell-whether-another-task-contributed">How can we tell whether another task contributed?</h3>
 <p>Follow <a href="discovery/index.html?task=kits&amp;turn=5&amp;v=1&amp;i=2#feedback">one successful kit trial</a> to the six later requests that received it. The <a href="../discovery/feedback.py">prompt audit</a> reconstructs which results arrived. The <a href="../discovery/structure.py">structural comparison</a> checks for matching code in the response. A piece of code already present in the recipient's history cannot count as new borrowing.</p>
 <p>The pilot never offered an import mechanism. For a new <a href="#discovery/LIBRARY.md">library experiment</a>, follow the data through four files.</p>
@@ -820,13 +852,21 @@ python3 -I -S intent/sensitivity.py
 </template>
 <template data-page="PLAN.md" data-title="Assignment plan and progress" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
-<h2 id="current-priority--can-autonomous-search-keep-a-useful-skill-when-every-program-fails">Current priority · Can autonomous search keep a useful skill when every program fails?</h2>
+<h2 id="current-priority--can-the-agent-tell-that-a-new-behavior-actually-ran">Current priority · Can the agent tell that a new behavior actually ran?</h2>
+<p>The <a href="#retention/README.md">fourth pilot</a> is complete. We used the <a href="retention/archive.json">five archived disagreements</a> to start ten paired searches, with three generations and 60 DeepSeek requests in total. The <a href="#retention/PROTOCOL.md">registered intervention</a> varied the recommended parent while holding the available code and experience fixed within each pair. The primary outcome was <strong>0/1,280 completions for each rule</strong>. <a href="retention/retention.pdf">Paper</a> · <a href="retention/index.html">Offline viewer</a> · <a href="#retention/REPRODUCTION.md">Reproduction</a></p>
+<ul>
+<li>A gripper-motion indicator captured most changes in lifting the target. It stayed positive for both versions in all 143 fault-free training comparisons where both lifted but only one reached the next stage. <a href="retention/results/direction.csv">Matched comparisons</a> and <a href="#retention/OBSERVATIONS_RU.md">concrete examples</a> show how skills can disappear behind the same indicator.</li>
+<li>Four selection assignments were interrupted and counted as faults. The <a href="retention/interruption/summary.json">separate sensitivity check</a> leaves the primary choices unchanged when using the four observed repeat outcomes. It changes both protected choices in one search.</li>
+<li>A <a href="retention/index.html#feedback">post-test audit of the actual messages</a> found no detailed hand samples covering both programs on the same layout in the 100 such changes with another round left. <a href="retention/results/exposure_groups.csv">Offline substitutions</a> could cover up to 33 of the 100. They also displaced examples of variation within a single proposal. None were sent to DeepSeek.</li>
+<li><strong>Proposed next experiment.</strong> Let DeepSeek name one observation that shows its edit ran and a second that tests the intended physical effect. Give both arms the same reporting interface and the same initial archive. Compare the original sampler with paired samples on identical starts chosen using public signals only. Keep the two search histories separate after branching. Match the call, token and rollout budgets, use new layouts and include enough assembly searches to analyze each task separately. Freeze one sampling rule and native completion as the primary endpoint before collection. No requests have been spent on this follow-up.</li>
+</ul>
+<h2 id="third-pilot--can-autonomous-search-keep-a-useful-skill-when-every-program-fails">Third pilot · Can autonomous search keep a useful skill when every program fails?</h2>
 <p>The <a href="#intent/README.md">third pilot</a> is complete. We <a href="#intent/PROTOCOL.md">registered</a> a 60-request comparison of checking a model's motion forecast against a recap of matched length. Each of six paired searches began from two proposals. DeepSeek chose the code, changes and prediction. Both branches received the same earlier Kits observations. We observed <strong>0/768 completions per branch</strong> on peg insertion and three-piece assembly. <a href="intent/intent.pdf">Read the paper</a>, <a href="intent/index.html">inspect the code and films</a> or <a href="#intent/REPRODUCTION.md">reproduce the measurements</a>.</p>
 <ul>
 <li>Six forecasts held on both training and selection layouts. One intervention increased target lifts. <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=5&amp;panel=validation#forecast">An exact timing change</a> lost all four lifts. On assembly, <a href="intent/index.html?clip=15&amp;frame=45#watch">the retry</a> wrote a correction that the next movement never read.</li>
 <li>In an <a href="#intent/SIGNALS_RU.md">additional comparison frozen before selection</a>, the last choice among tied training variants used a rise in hand height with a stable finger opening. The selected policies lifted the target 128 times in 192 assignments, versus 74 for recency. Neither selection rule gained a completion. <a href="intent/index.html#archives">The archived evidence</a> shows that the signal can mistake one part for another.</li>
 <li>In the <a href="intent/index.html#repeat">full re-execution</a>, every shared action prefix matched, yet one of twelve decisions would change because errors break ties. Pin comparable CPU cores, track worker time and keep the same resource limits and concurrency in both branches of a future comparison.</li>
-<li><strong>Proposed next experiment.</strong> During search, vary only which parent survives a tie in full successes and faults. Keep the candidate pool rules, observations, examples, context size, calls and evaluation budget matched. Let DeepSeek design the subsequent experiment. Measure held-out completion as the primary endpoint and track lost object skills as a secondary outcome. Resolve the risk of selecting the wrong object on assembly before treating this signal as a general measure. No calls have been made for this proposal.</li>
+<li>This motivated the <a href="#retention/PROTOCOL.md">paired test of parent recommendations</a> in the fourth pilot.</li>
 </ul>
 <h2 id="second-pilot--how-should-the-agent-receive-experience-from-another-task">Second pilot · How should the agent receive experience from another task?</h2>
 <p>The <a href="#lessons/README.md">second autonomous pilot</a> is complete. A <a href="#lessons/PROTOCOL.md">registered test</a> compared a reviewed hypothesis against an equal-length summary of the same Kits trials. We spent 60 requests on source analysis and three paired searches per target. The hypothesis arm obtained <strong>0/768</strong> completions and the factual arm <strong>2/768</strong>. One assembly program produced both wins. <a href="lessons/index.html#results">See the six pairs</a>, <a href="lessons/lessons.pdf">read the paper</a> or <a href="#lessons/REPRODUCTION.md">rebuild the study</a>.</p>
@@ -1153,8 +1193,13 @@ python3 -I -S intent/sensitivity.py
 <template data-page="PROJECT.md" data-title="Project overview, setup and evaluator" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
 <p><strong><a href="#README.md">All documentation</a></strong> · <a href="index.html">Search and read offline</a> · <a href="stackcube.html">Compare two StackCube programs</a></p>
-<p><strong><a href="intent/index.html">Can DeepSeek tell whether its edit worked?</a></strong> · <a href="#intent/README.md">По-русски</a> · <a href="#START_HERE.md">Watch the three pilots</a> · <a href="intent/intent.pdf">Paper</a> · <a href="#intent/REPRODUCTION.md">Reproduce</a> · <a href="#PROJECT.md#install">Installation</a></p>
+<p><strong><a href="retention/index.html">Can DeepSeek preserve a skill across edits?</a></strong> · <a href="#retention/README.md">По-русски</a> · <a href="#START_HERE.md">Watch the four pilots</a> · <a href="retention/retention.pdf">Paper</a> · <a href="#retention/REPRODUCTION.md">Reproduce</a> · <a href="#PROJECT.md#install">Installation</a></p>
 <p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.</p>
+<p><strong>Fourth pilot · <a href="#retention/README.md">Which program should DeepSeek revisit after a failure?</a></strong></p>
+<p>We <a href="#retention/PROTOCOL.md">registered</a> a 60-call experiment starting from five disagreements in the archives. Both requests in a pair share the same history. One recommends the most recent tied controller. The other favors controllers whose gripper rose with a stable opening. DeepSeek decides which code to use and what to change.</p>
+<p>The two branches each solved <strong>0 of 1,280 held-out scenes</strong>. The second branch brought the peg to the opening more often (202 vs 40 of 1,024) and seated the first assembly part less often (25 vs 84 of 256). The <a href="retention/results/winner_prompts.csv">requests to the selected programs</a> were identical in five searches, including large contrasts in both directions. Both programs in <a href="retention/results/direction.csv">143 matched training comparisons</a> lifted the target and only one reached the next stage. The gripper indicator was positive for both in every such comparison.</p>
+<p><a href="retention/index.html?clip=14&amp;frame=164#films">Watch a lost placement</a> · <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=H&amp;panel=validation&amp;change=parent_next&amp;scene=1&amp;v=0#contrast">Compare a repair with its parent</a> · <a href="retention/index.html#feedback">Trace evidence into the next request</a> · <a href="retention/index.html#programs">Inspect all replies</a> · <a href="#retention/OBSERVATIONS_RU.md">Review the analysis</a> · <a href="#retention/INTERRUPTION_RU.md">Check the interrupted selection</a></p>
+<p>Run <code>python3 -I -S retention/check.py --raw --replays</code> to verify the counts and archived recordings offline. The <a href="#retention/REPRODUCTION.md">reproduction guide</a> also shows how to run a published program on one new layout without contacting the model.</p>
 <p><strong>Third pilot · <a href="#intent/README.md">Can checking a motion forecast help the robot finish the task?</a></strong></p>
 <p>DeepSeek wrote complete controllers and predicted how two versions of its own code would differ. In six paired searches, one branch received a check of its prediction and diagnostics about the last program. The other received a recap of equal token length. Across 60 requests, six predictions met their thresholds in training and again on selection layouts. Only one of the six changes increased target lifts. On the <a href="intent/index.html#results">256 held-out layouts</a>, <strong>both branches scored 0/768</strong> across three repeats. The experiment leaves differences between the methods unresolved.</p>
 <p><a href="intent/index.html?clip=7&amp;frame=20#watch">Watch one program on two layouts</a> · <a href="intent/index.html?task=peg&amp;repeat=1&amp;arm=audit&amp;turn=4#forecast">Trace the next reply</a> · <a href="intent/index.html?clip=15&amp;frame=45#watch">Inspect a failed retry</a> · <a href="intent/index.html#liftHistory">Follow all 143 variants</a> · <a href="intent/index.html#archives">Compare signals across tasks</a></p>
@@ -1905,7 +1950,7 @@ uv run --locked ruff format --check .
 <h1 id="project-results">Project results</h1>
 <p><a href="#CODE_TOUR.md">Code tour</a> · <a href="report/final.pdf">Main paper</a> · <a href="#RESULTS.md#steps-711">Steps 7–11</a> · <a href="#RESULTS.md#development-results-through-step-6">Steps 1–6</a> · <a href="#report/REPRODUCTION.md">Main study verification</a></p>
 <h2 id="which-results-answer-my-question">Which results answer my question?</h2>
-<p>The original study compared <strong>whole searches</strong> across tasks. Several follow-ups isolated decisions on peg insertion. Three subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.</p>
+<p>The original study compared <strong>whole searches</strong> across tasks. Several follow-ups isolated decisions on peg insertion. Four subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.</p>
 <p>The <a href="#PROTOCOL.md">original protocol</a>, <a href="#PREFLIGHT.md">preflight review</a> and <a href="#report/IMPROVEMENTS.md">recommendations after Step 11</a> describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.</p>
 <table>
 <thead>
@@ -1916,6 +1961,41 @@ uv run --locked ruff format --check .
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Did a recommendation to retain a skill help?</td>
+<td><a href="#retention/README.md">Fourth pilot</a> · <a href="retention/retention.pdf">Paper</a> · <a href="retention/index.html#test">Test panels</a></td>
+<td><strong>0/1,280</strong> for each rule. With retention, the peg reached the mouth on 202 vs 40 scenes and the first assembly part was seated on 25 vs 84. Each rule had the same code and evidence available.</td>
+</tr>
+<tr>
+<td>Were the winning requests different?</td>
+<td><a href="retention/results/winner_prompts.csv">All ten searches</a> · <a href="retention/index.html?case=3&amp;repeat=2&amp;metric=next#test">Identical inputs on assembly</a></td>
+<td>Five pairs of winners had identical prompts, three received different recommendations in one round, and two came from different rounds. The next-stage contrasts depend strongly on the case.</td>
+</tr>
+<tr>
+<td>Could the signal reveal a lost skill?</td>
+<td><a href="retention/results/direction.csv">Paired changes</a> · <a href="retention/index.html?clip=14&amp;frame=164#films">Watch E.0 and G.0</a></td>
+<td>When both lifted but only one advanced, both received H in all 143 training comparisons and all 433 selection comparisons. These counts compare each new variant to its recommended parent.</td>
+</tr>
+<tr>
+<td>Did the next prompt include both hand samples?</td>
+<td><a href="retention/index.html?sample=4.1-C.0-E.0-5#feedback">Read the actual inputs</a> · <a href="retention/results/exposure_groups.csv">Offline alternatives</a></td>
+<td>In 100 first- or second-round comparisons both versions lifted but only one advanced. None had both hand samples for that layout in the next prompt. Unsent alternatives covered 13, 26 or 33 such pairs within the original request budgets. No new behavior was evaluated.</td>
+</tr>
+<tr>
+<td>Did the proposed recovery execute?</td>
+<td><a href="retention/retry/counts.csv">Four angles</a> · <a href="retention/faults/counts.csv">Missing target</a> · <a href="#retention/OBSERVATIONS_RU.md">Walkthrough</a></td>
+<td>No second descent on 22 assembly layouts. On 25 selected test layouts with an archived camera-related error, each new winner recovered a target on two. Neither reached the peg opening there.</td>
+</tr>
+<tr>
+<td>How close were the new policies to solving the full task?</td>
+<td><a href="retention/index.html?case=5&amp;repeat=2&amp;scene=126&amp;metric=next&amp;step=45#conditions">Peg depth</a> · <a href="retention/index.html?case=3&amp;repeat=2&amp;scene=41&amp;metric=next&amp;step=527#conditions">Cap placement</a></td>
+<td>In the closest aligned frame the peg missed the depth requirement by 9.6 mm. After an ordered cap lift only two trajectories met every other condition except horizontal cap position. The smaller excess was 57.9 mm.</td>
+</tr>
+<tr>
+<td>Did the selection interruption matter?</td>
+<td><a href="retention/interruption/summary.json">Four repeats</a> · <a href="retention/interruption/combinations.csv">All 81 combinations</a></td>
+<td>Actual separate repeats would preserve the primary choices and change both protected choices in case 3 run 1. The original assignments count as faults.</td>
+</tr>
 <tr>
 <td>Did a numeric forecast check improve task completion?</td>
 <td><a href="#intent/README.md">Third pilot</a> · <a href="intent/results/pairs.csv">Six pairs</a> · <a href="intent/intent.pdf">Paper</a></td>
@@ -2391,8 +2471,12 @@ PY
 <template data-page="START_HERE.md" data-title="" data-section="Project guide">
 <h1 id="как-посмотреть-чему-научилась-deepseek">Как посмотреть, чему научилась DeepSeek</h1>
 <p>Распакуйте ZIP целиком и откройте нужную страницу в браузере. Для просмотра ни ключ, ни симулятор не нужны. В <a href="test_task_evolve%20%283%29.pdf">исходном задании</a> сформулирован главный вопрос о самостоятельном открытии программ управления.</p>
+<h2 id="четвёртый-пилот--как-сохранить-навык-после-доработки">Четвёртый пилот · как сохранить навык после доработки</h2>
+<p>В репозитории и архиве четвёртого пилота откройте <code>retention/index.html</code>. В разделе «Движение в симуляторе» выберите «Потеря установки» и версию G.0. На шаге 164 видно, как после доработки теряется уже установленная вставка. В разделе «Что изменилось на одной сцене?» можно сравнить любую из таких доработок с рекомендованной программой. Кнопка под сравнением открывает гипотезу и код.</p>
+<p>В разделе «Опыт» посмотрите, что увидела модель в запросах 17 и 18. Обе программы подняли штифт на шаге 17. Только E.0 подвела его к отверстию. Выберите «Родитель и три варианта», чтобы увидеть измерения, которые можно было добавить при том же лимите токенов. Эти альтернативы в эксперименте не отправлялись.</p>
+<p>Предложение продолжить программу с признаками удержания дало <strong>0 полных решений из 1 280</strong>. Обычная ветка тоже получила ноль. На штифте ветка с удержанием чаще подводила кончик к отверстию. На сборке она реже устанавливала вставку. В пяти из десяти поисков выбранные программы возникли из одинаковых запросов. Подробнее в <code>retention/README.md</code> и <code>retention/OBSERVATIONS_RU.md</code>. Отдельно запустить одну программу без ключа DeepSeek поможет <code>retention/REPRODUCTION.md</code>.</p>
 <h2 id="третий-пилот--понимает-ли-модель-что-изменила-программа">Третий пилот · понимает ли модель, что изменила программа</h2>
-<p>Если у вас репозиторий или архив трёх пилотов, откройте <code>intent/index.html</code>. Выберите «Сравнить две сцены». Один и тот же код на первой сцене ни разу не закрывает захват, а на второй к шагу 20 уже поднял штифт. Под видео нажмите «Что написала модель дальше». Сопоставьте вывод DeepSeek с обеими записями.</p>
+<p>Если у вас репозиторий или архив с третьим пилотом, откройте <code>intent/index.html</code>. Выберите «Сравнить две сцены». Один и тот же код на первой сцене ни разу не закрывает захват, а на второй к шагу 20 уже поднял штифт. Под видео нажмите «Что написала модель дальше». Сопоставьте вывод DeepSeek с обеими записями.</p>
 <p>В двух ветках на закрытом тесте получилось по <strong>0 решений из 768</strong>. Шесть прогнозов модели подтвердились и на обучении, и при отборе. Только в одном из этих сравнений робот стал чаще поднимать нужную деталь. В разделе видео выберите «Повторный захват», чтобы посмотреть, куда пропала поправка высоты. Подробный разбор есть в <code>intent/OBSERVATIONS_RU.md</code>. Для сверки из корня проекта или архива выполните <code>python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions</code>.</p>
 <h2 id="второй-пилот--как-опыт-из-одной-задачи-меняет-другую">Второй пилот · как опыт из одной задачи меняет другую</h2>
 <p>Второй пилот можно открыть на странице <strong><a href="lessons/index.html">lessons/index.html</a></strong>. В отдельном архиве первого пилота доступен следующий раздел.</p>
@@ -23706,6 +23790,786 @@ python3 scripts/sync_docs.py --check
 <p>Для второго и третьего считать признаки только в запусках без ошибок и при равенстве применять обычное правило. Пустая группа остаётся пустой. Зафиксировать все варианты в Git до отбора. Код выбора не получает частных меток прогресса. Оценивать только уже запланированные запуски на 16 отборочных стартах, сопоставлять приобретения и потери каждого варианта относительно обычного правила по подъёму целевой детали и полной победе, а также число ошибок. Публиковать и совпадающие решения. В тест попадают исключительно программы, выбранные по основному протоколу.</p>
 <p>Ожидаем, что при устойчивом раскрытии ложных срабатываний будет меньше, а разрешение ничьей чаще сохранит способность поднять предмет на новых сценах. Более строгий признак может одновременно снизить полноту. Приобретения и потери нужны для оценки практической пользы. Сравнение описывает записанную библиотеку программ, оно не показывает, как изменилась бы эволюция с новым сигналом. Переход к такому поиску потребует отдельного эксперимента.</p>
 </template>
+<template data-page="retention/README.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="какую-программу-стоит-дорабатывать-после-неудачи">Какую программу стоит дорабатывать после неудачи?</h1>
+<p><strong><a href="retention/index.html">Открыть журнал и видео</a></strong> · <a href="retention/retention.pdf">Статья на английском</a> · <a href="#retention/OBSERVATIONS_RU.md">Разбор действий и ошибок</a> · <a href="#retention/REPRODUCTION.md">Воспроизведение</a> · <a href="test_task_evolve%20%283%29.pdf">Исходное задание</a></p>
+<p>В четвёртом пилоте мы проверили, поможет ли DeepSeek подсказка вернуться к программе, которая уже умела удерживать деталь. На 1 280 новых сценах <strong>обе ветки получили по 0 полных решений</strong>. Свидетельств преимущества по главной метрике нет. Одинаковый нулевой счёт не доказывает равенство методов.</p>
+<p>Самое информативное наблюдение относится к следующему шагу робота. В 143 учебных сравнениях обе программы подняли нужную деталь и только одна продвинулась дальше. Во всех 143 сравнениях измеритель удержания H дал обеим программам единицу. Когда робот освоил подъём, одной этой метки для дальнейшего отбора уже не хватало.</p>
+<h3 id="какой-опыт-дошёл-до-deepseek">Какой опыт дошёл до DeepSeek</h3>
+<p>В 100 из 143 сравнений оставался ещё один раунд поиска. Ни разу в следующий запрос не попали подробные показания руки <strong>обеих программ с этой сцены</strong>. По времени движения они различались в 60 случаях. В <a href="retention/index.html?sample=4.1-C.0-E.0-5#feedback">одном примере</a> совпали даже времена, хотя только одна версия поднесла штифт к отверстию.</p>
+<p>На тех же записях при прежних ограничениях удалось составить <a href="retention/index.html?sample=4.1-C.0-E.0-5&amp;format=family#feedback">подсказки с парными примерами</a> для 33 из 100 сравнений. Они охватили 12 разных сцен из 25. Другой вариант охватил 16 сцен, но потерял ряд полезных сравнений. <a href="#retention/OBSERVATIONS_RU.md">Разбор</a> показывает цену каждого выбора. Эти подсказки составлены после опыта и не отправлялись DeepSeek. Повышение успеха ещё предстоит проверить.</p>
+<h2 id="три-примера-из-журнала">Три примера из журнала</h2>
+<ol>
+<li><strong><a href="retention/index.html?clip=14&amp;frame=164#films">Где потерялась уже установленная деталь</a>.</strong> Слева программа E.0. Справа доработка G.0, потерявшая установку на шаге 164. Перейдите к <a href="retention/index.html?clip=15&amp;frame=456#films">другой доработке</a>. Обеим рекомендовали E.0, обе получили H и обе прошли отбор в своих ветках. <a href="retention/plots/placement.png">Сравнение всех вариантов на 16 сценах</a> показывает масштаб потери.</li>
+<li><strong><a href="retention/index.html?clip=12&amp;frame=248#films">Почему четыре угла оказались одним</a>.</strong> После подъёма крышки два варианта начинают двигаться по-разному. <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=F#programs">Автор программы</a> ожидал повторный спуск. Проверка <a href="retention/retry/counts.csv">66 исполнений</a> показала, что условие восстановления ни разу не сработало. Вариант с четырьмя углами и вариант только с первым из них совпали на всех 22 стартах.</li>
+<li><strong><a href="retention/index.html?clip=11&amp;frame=37#films">Что изменилось после ошибки камеры</a>.</strong> C.0 читает отсутствующую оценку отверстия. G.0 пытается распознать цель снова. В <a href="retention/index.html?case=2&amp;repeat=1&amp;scene=89&amp;metric=lift#test">одном тестовом примере</a> модель восстановила оценку и перешла к вставке. В <a href="retention/index.html?case=2&amp;repeat=2&amp;scene=14&amp;metric=lift#test">другом</a> робот всё время ждал. Полного решения нет.</li>
+</ol>
+<p>Буквы обозначают программы внутри одного поиска. Число после точки — вариант V. Модель сама выбирает, чем отличаются варианты. В журнале есть все 60 ответов, их исходные запросы и 15 сравнений с видео. Для просмотра локально откройте <code>retention/index.html</code> вместе с папкой <code>movies/</code>. Без JavaScript доступны <a href="retention/index.html#downloads">все 28 файлов MP4</a>.</p>
+<h2 id="что-менялось-в-эксперименте">Что менялось в эксперименте</h2>
+<p><a href="#intent/SIGNALS_RU.md">Предыдущая проверка</a> показала преимущество выбора по удержанию при подъёме детали на отборе. Мы <a href="retention/screen.csv">пересмотрели 142 решения</a> из трёх пилотов. В 17 случаях новая рекомендация меняла версию, в 15 менялся и исходный текст. После удаления повторов осталось <a href="retention/archive.json">пять разных альтернативных контроллеров</a>. Четыре относятся к штифту, один к сборке. Все созданы DeepSeek.</p>
+<p>В каждой паре запросов доступны те же программы, предыдущие успехи, сбои, изменения H, подцели и пример с другой задачи. Отличаться может только последняя строка с рекомендуемой версией. Обе ветки сначала предпочитают больше полных решений и меньше ошибок. При равенстве одна рекомендует недавнюю программу (<code>recent</code>). Вторая дополнительно учитывает, на скольких сценах появился признак удержания (<code>hold</code>).</p>
+<p>H вычисляется по командам и показаниям суставов. После закрытия пальцев инструмент поднимается больше чем на 30 мм при устойчивом раскрытии захвата. <a href="#retention/PROTOCOL.md">Точное определение и ограничения</a> зафиксированы заранее. Сигнал не определяет, какая именно деталь находится в руке.</p>
+<p>DeepSeek вправе выбрать другой источник. Она пишет всю функцию управления, предлагает подцель, способ измерения, гипотезу и три варианта программы. После получения обоих ответов симулятор проверяет их в изоляции. Результаты поступают в общий архив следующего поколения этого поиска. Результаты отбора, теста и скрытые отметки физического прогресса модели не передавались. Веса модели не обновлялись.</p>
+<p><img src="retention/plots/pipeline.png" alt="Поток информации между двумя запросами, симулятором и архивом" /></p>
+<h2 id="результаты-на-новых-сценах">Результаты на новых сценах</h2>
+<p>Пять случаев, два независимых повтора истории на случай, три поколения и две ветки дали ровно <strong>60 обращений</strong>. Модель ответила на все. Допущены 56 программ, у каждой три варианта. Три ответа повторили существующий код, один пытался переназначить память <code>mem</code>. Для каждого поиска отведены шесть учебных, 16 отборочных и 128 тестовых сцен. В таблице сравниваются только новые программы, выбранные до теста.</p>
+<table>
+<thead>
+<tr>
+<th>Задача и событие</th>
+<th align="right">Недавняя</th>
+<th align="right">С удержанием</th>
+<th align="right">Только с удержанием</th>
+<th align="right">Только недавняя</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт, полное решение</td>
+<td align="right">0 / 1 024</td>
+<td align="right">0 / 1 024</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Подъём штифта</td>
+<td align="right">598</td>
+<td align="right">602</td>
+<td align="right">8</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>Кончик у отверстия</td>
+<td align="right">40</td>
+<td align="right">202</td>
+<td align="right">166</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>Сборка, полное решение</td>
+<td align="right">0 / 256</td>
+<td align="right">0 / 256</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Подъём вставки</td>
+<td align="right">127</td>
+<td align="right">141</td>
+<td align="right">14</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Первая установка вставки</td>
+<td align="right">84</td>
+<td align="right">25</td>
+<td align="right">6</td>
+<td align="right">65</td>
+</tr>
+<tr>
+<td>Установка без потери до конца</td>
+<td align="right">29</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">29</td>
+</tr>
+<tr>
+<td>Первый подъём крышки после установки до её потери</td>
+<td align="right">7</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">7</td>
+</tr>
+</tbody>
+</table>
+<p>Подведение штифта к отверстию засчитывается при входе его конца в заданную окрестность отверстия. Вставить его нужно с требуемой глубиной и выравниванием одновременно. Для сборки требуется также правильно расположить крышку и освободить детали. Показатели промежуточных событий нельзя складывать.</p>
+<p>На штифте особенно наглядно различие между подведением и полным успехом. Ветка с удержанием хотя бы раз выполнила оба поперечных допуска на 489 сценах и ни разу не прошла порог глубины. <a href="retention/index.html?case=5&amp;repeat=2&amp;scene=126&amp;metric=next&amp;step=45#conditions">На шаге 45 сцены 126</a> до этого порога оставалось 9,6 мм. В журнале под каждой парой откройте «Когда одновременно выполнены условия успеха?» и двигайте общий ползунок. Это данные оценщика после теста.</p>
+<p>Каждый из десяти поисков имеет одинаковый вес. Парная разность долей полных решений составила <strong>0 процентных пунктов</strong>. Результат тот же при равном весе двух задач и при исключении любого одного случая. Сцены внутри поиска проверяют одни и те же версии. Здесь десять поисков на пяти специально выбранных случаях. 1 280 сцен не дают 1 280 независимых повторов эволюции.</p>
+<p><img src="retention/plots/heldout.png" alt="Результаты двух исходных родителей и двух потомков в каждом поиске" /></p>
+<h3 id="откуда-взялась-разница">Откуда взялась разница</h3>
+<ul>
+<li>В <a href="retention/results/calls.csv">19 из 30 пар</a> рекомендации действительно различались. При разных рекомендациях в 33 из 38 ответов DeepSeek указала предложенного родителя. Совпадения <a href="retention/plots/evidence.png">текста и первых движений</a> дают менее однозначную картину.</li>
+<li>Самое большое различие на штифте получилось в <a href="retention/index.html?case=5&amp;repeat=2&amp;metric=next#test">случае 5 во втором повторе</a>. На одну и ту же подсказку модель выдала программы с 8 и 73 подведениями из 128. На сборке <a href="retention/index.html?case=3&amp;repeat=2&amp;metric=next#test">одинаковая подсказка</a> дала 84 и 19 установок. <a href="retention/results/winner_prompts.csv">Запросы всех победителей</a> показывают, что на штифте 116 из 162 дополнительных подведений приходятся на поиски с одинаковыми запросами к победителям. Остальные 46 приходятся на разные поколения. Общее преимущество по этому событию нельзя приписать одной строке рекомендации.</li>
+<li>Оба исходных родителя отдельно проверены на тех же стартах. Архивная программа <code>hold</code> подняла нужную деталь на 1 088 сценах. Её ветка после трёх поколений достигла 743 подъёмов, сохранила 638, потеряла 450 и добавила 105. <a href="retention/index.html?rule=protected&amp;metric=lift#test">Защита с возвратом к архиву</a> оставила исходную версию в шести из десяти поисков каждой ветки. Получилось 1 071 и 1 086 подъёмов, полных решений по-прежнему ноль.</li>
+<li>В обоих запросах был один и тот же пример X с другой задачи. 26 ответов ссылаются на X, в пяти допущенных ответах найдены совпадающие фрагменты кода, уникальные среди доступных источников. <a href="#retention/OBSERVATIONS_RU.md">Разбор этих фрагментов</a> показывает, почему пока нельзя сделать вывод о пользе переноса.</li>
+</ul>
+<h3 id="что-удалось-узнать-из-неудач">Что удалось узнать из неудач</h3>
+<p>В 2 048 тестовых исполнениях новых программ на штифте H совпал с фактическим подъёмом во всех случаях. В 512 исполнениях на сборке H сработал 23 раза без подъёма вставки. В 21 таком эпизоде робот поднял крышку. На <a href="retention/index.html?case=3&amp;repeat=1&amp;scene=17&amp;metric=H#test">сцене 17</a> оба события пришлись на шаг 170. Так движение руки может соответствовать работе с другой деталью.</p>
+<p>На сборке получилось семь подъёмов крышки в нужном порядке. Только на двух сценах после такого подъёма выполнялись все условия, кроме положения крышки в горизонтальной плоскости. В <a href="retention/index.html?case=3&amp;repeat=2&amp;scene=41&amp;metric=next&amp;step=527#conditions">лучшем кадре</a> до границы допуска оставалось 57,9 мм.</p>
+<p>В отдельной проверке удалось восстановить 171 пропущенную метку подцели DeepSeek. Даже с ними собственные метки различали варианты лишь в трёх тройках из 336. Ни в одной из трёх не менялся фактический подъём или следующий этап. <a href="#retention/OBSERVATIONS_RU.md">Почему метки терялись</a> можно понять по двум соседним вызовам записи в программе H.</p>
+<h2 id="проверки-и-ограничения">Проверки и ограничения</h2>
+<p>На весь пилот ушло 950 750 входных и 164 984 выходных токена. В каждой паре объёмы входа совпали. В симуляторе было 1 128 назначений на обучении, 3 008 при отборе и 5 120 на тесте, включая архивные проверки. Сохранились 9 252 траектории с 2 571 723 действиями. <a href="retention/replay/physics.json">Проверка физики</a> подтвердила 2 580 975 состояний, включая состояния после сброса. Для наблюдений руки <a href="retention/results/markers.csv">отдельно показаны</a> все сохранившиеся записи и подмножество без сбоев программ.</p>
+<p>В <a href="retention/replay/policy.json">повторе с исполнением исходных программ</a> робот начинал с того же первого наблюдения и после каждой команды получал новый кадр симулятора. Совпали <strong>9 252 из 9 252</strong> последовательностей команд, состояний и исходов. Из сравнения исключили длительности и служебные данные съёмки. Отдельный наблюдатель для меток модели при повторе не запускался. Воспроизведение записанных движений заняло 2,63 часа, повторное исполнение программ — ещё 3,14 часа. В поиск эти проверки не входили.</p>
+<p>Четыре отборочные попытки на сборке были прерваны при завершении процесса. В основном результате они учтены как сбои. <a href="#retention/INTERRUPTION_RU.md">Проверка всех 81 сочетания</a> и <a href="retention/interruption/summary.json">отдельное исполнение четырёх попыток</a> не подменяют исходные записи. Если использовать реально наблюдавшиеся дополнительные исходы, выбор по главному правилу останется прежним. Дополнительное правило с защитой вернуло бы обе ветки первого повтора сборки к B.0. Результаты остаются зафиксированными.</p>
+<p><a href="retention/results/journal.json">Полный журнал</a> · <a href="retention/results/changes.csv">Подъём, удержание и потери</a> · <a href="retention/index.html#programs">Изменения гипотез</a> · <a href="retention/plots/learning.png">Ход поиска</a> · <a href="retention/results/summary.json">Сводка и затраты</a> · <a href="#retention/REPRODUCTION.md">Как проверить расчёты и запустить одну программу</a></p>
+<h2 id="что-проверять-дальше">Что проверять дальше</h2>
+<p>Для следующего исследования предлагаем дать модели два отдельных вопроса. Вошла ли программа в ту ветку кода, которую DeepSeek решила изменить? И есть ли наблюдение, позволяющее отличить физический результат этой ветки от результата другого варианта на той же сцене? Пусть критерии и код проверки предлагает сама модель. Инфраструктура может предъявлять парные случаи, включая противоречия и пропущенные измерения, и проверять, что диагностика не изменила команды. Главным результатом следующего опыта снова должно остаться полное решение на новых сценах.</p>
+<p>Инженерный ориентир <strong>1 982 / 2 048 (96,8 %)</strong> на штифте получен в <a href="#joint/grip/README.md">отдельном исследовании</a> с заданной человеком структурой управления. Его управляющий код и траектории не включались в этот поиск.</p>
+</template>
+<template data-page="retention/ANALYSIS_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="как-проверять-влияние-рекомендации">Как проверять влияние рекомендации</h1>
+<p><a href="#retention/PROTOCOL.md">Основной протокол</a> · <a href="../retention/check.py">Независимый пересчёт</a> · <a href="#retention/REPLAY_RU.md">Проверка команд</a></p>
+<p>План уточнён во время первого повтора, когда уже видны четыре учебных поиска со штифтом и часть записей по сборке. Все пункты ниже дополнительные. Они не меняют ни главную метрику, ни отбор, ни сообщения агенту.</p>
+<h2 id="воспользовалась-ли-модель-рекомендацией">Воспользовалась ли модель рекомендацией</h2>
+<p>Сравниваем три вида свидетельств о происхождении программы. Для каждой пары отдельно помечаем, предлагали ли разные версии, разные тексты или одну и ту же версию. При одинаковой рекомендации наблюдаем естественный разброс двух ответов. Разногласие на следующих поколениях зависит от прежних ответов. Сравнение подгрупп описательное.</p>
+<ol>
+<li>Заявление в <code># PARENT</code>. Засчитывается точный идентификатор существующей версии из предыдущих поколений. Считать отдельно отказ <code>none</code> и отсутствие понятной ссылки. В отчёте приводить знаменатели по всем запросам и по парам разных версий.</li>
+<li>Совпадения в тексте допущенной программы. С помощью стандартного Python-токенизатора удалить комментарии, переводы строк и токены отступов. Сравнить все непрерывные группы из 12 токенов, сохранив имена и числа. Для каждой группы, которая встретилась ровно в одном из показанных полных исходников, отметить покрытые ею токены ответа. Считать позиции по одному разу на источник. Источник X учитывается наравне с локальными. Сравнивать только записи с полным текстом обоих претендентов. Из совпадения исходного кода нельзя установить, какую ветку V использовал автор. Отдельно помечать совпадение синтаксиса целиком и после замены чисел.</li>
+<li>Поведение. Брать V=0 каждой новой допущенной программы и обе рекомендованные версии. На каждой из тех же шести сцен считать число первых совпадающих команд до первого абсолютного отличия более 0,00001 хотя бы в одном канале или конца более короткой записи. Сравнить суммы по шести сценам для двух родителей. Если суммы равны, оставить ничью. Указать число траекторий с полностью одинаковыми командами. Пустую запись учитывать как префикс длины ноль, при потере записи не сравнивать. Общая стартовая поза и однотипные подводы руки сами по себе могут дать совпадающий префикс.</li>
+</ol>
+<p>Явную ссылку на X в <code># TRANSFER</code> считаем, если идентификатор стоит в начале, после разделителя (запятой, точки с запятой или вертикальной черты) или после слова <code>from</code>. Исключить «X axis» и «X-axis». Для контроля проверить тексты всех упоминаний. Заимствование идеи может не оставить буквального совпадения. Одинаковая подсказка X в обоих запросах не позволяет установить причинный эффект межзадачного переноса.</p>
+<h2 id="изменилось-ли-поведение">Изменилось ли поведение</h2>
+<ul>
+<li>Сопоставить на отборочных сценах обе программы V=0 непосредственно после каждой рекомендации. Неудачный ответ остаётся в знаменателе с нулём достижений. Отдельно показать подгруппу, где прошли допуск обе программы. После отбора применить основные правила для всех вариантов.</li>
+<li>Для каждой версии считать изменения относительно рекомендованной версии на одинаковых учебных и отборочных сценах. Показать по задачам вклад потерь исходного захвата, подъёма и достижения следующего этапа. Частоту сохранения считать только там, где исходник демонстрировал этот навык. Для каждого сравнения отдельно учитывать приобретения за пределами таких сцен. Одинаковое число подъёмов может скрывать разные причины.</li>
+<li>По тестовым программам считать разность веток, разность начальных программ и изменение относительно начальной программы каждой ветки. Показать также сравнение обоих победителей с сохранённой программой <code>hold</code> и последствия правила <code>protected</code>. Порядок событий проверять по шагам первой регистрации. Для сборки дополнительно учитывать, была ли первая установка уже потеряна к первому подъёму второй детали.</li>
+<li>Число обращений и число команд приводить раздельно. Кривая текущего максимума строится по полным решениям одной версии на шести учебных сценах. Нулевое поколение — соответствующий исходный вариант. Общая история требует обеих веток, поэтому для точки t сделано 2t обращений на поиск. Диагностические признаки закрыты от агента. Максимумы по разным признакам могут относиться к разным программам.</li>
+</ul>
+</template>
+<template data-page="retention/FAMILY_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="что-меняется-если-показывать-родителя-со-всеми-вариантами">Что меняется, если показывать родителя со всеми вариантами?</h1>
+<p>Дополнительный анализ после <a href="#retention/REPACK_RU.md">двух способов подбора пар</a>. При проверке исторических запросов второй способ дал совместные образцы руки для 26 из 100 изменений следующего этапа с рекомендованным родителем. У обоих способов пропали совместные образцы для шести из 39 различий между вариантами одного ответа. До этого они были доступны. Это наблюдение мотивирует дополнительную проверку. Она использует те же данные и не служит независимым подтверждением.</p>
+<p>Оставляем способ <code>paired_h</code> со всеми ограничениями на исходные данные, порядок, места, байты и токены. Сначала идём по его списку пар. При первой встрече на каждом старте для каждого ответа пробуем добавить в один блок рекомендованного родителя и все три варианта этого ответа. Нужны четыре исполнения без ошибок с доступными показаниями руки. Если блок не помещается, продолжаем со следующим. При оставшемся месте идём по изначальному списку с начала, добавляя только целые пары <code>родитель и один вариант</code>. Не дублируем занятые места.</p>
+<p>Для этого способа <code>family</code> сохраняем отдельный файл с примерами до сравнения с закрытыми событиями. Повторяем измерения по тем же группам на тех же стартах. Для всех способов отдельно указываем, сколько исходных сравнений с двумя образцами руки сохранилось, сколько исчезло и сколько появилось впервые. Считаем также число затронутых учебных сцен и пар запросов. Пересечение по строкам отличается от общего количества. Запросы модели не отправляем. В пилоте такая подсказка не использовалась.</p>
+</template>
+<template data-page="retention/FEEDBACK_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="что-из-опыта-действительно-дошло-до-следующего-запроса">Что из опыта действительно дошло до следующего запроса?</h1>
+<p><a href="#retention/PROTOCOL.md">Протокол</a> · <a href="retention/index.html#programs">Программы и исходные запросы</a> · <a href="retention/results/direction.csv">Изменения на одинаковых стартах</a></p>
+<p>Это дополнительная проверка после завершения теста и просмотра основных результатов. Уже известно, что в первых двух поколениях при сохранённом подъёме у 100 пар «рекомендация и потомок» изменился следующий этап, а H не изменился. Одинаковый H ещё не означает одинаковые показания в сообщении. Проверяем, какие сведения о каждой такой сцене вошли в ближайшую пару запросов. Протокол, вызовы, результаты и выбор программ остаются прежними.</p>
+<h2 id="правила-подсчёта">Правила подсчёта</h2>
+<ol>
+<li>Берём все учебные старты допущенных предложений первого и второго поколений. Сравниваем каждый вариант с его рекомендованным родителем. Отдельно берём три неупорядоченные пары вариантов одного предложения. Оба исполнения в паре должны быть без сбоя. Каждая строка — одна пара на одном старте. Одни и те же эпизоды могут входить в несколько строк.</li>
+<li>По сохранённым телам обоих следующих запросов сверяем общий текст до последней рекомендации. Извлекаем из него карточки программ и примеры именно с этого старта. Учитываем их один раз. Не подставляем данные из восстановленных сигналов, более поздних сообщений, отбора или теста.</li>
+<li>Считаем отдельно исход и H, наличие и различие тройки времён <code>times</code>, два явных значения <code>own</code> и их различие, наличие и различие двух образцов <code>hand</code> и <code>readings</code>. Для примеров различие означает неравенство списков вместе с номерами шагов. Отсутствие хотя бы одной стороны пары не считается ни равенством двух измерений, ни их различием. Запись собственных критериев у разных программ может иметь разный смысл.</li>
+<li>Разбиваем сравнения на разные подъёмы, одинаковый подъём обеими версиями с разным или одинаковым следующим этапом, отсутствие подъёма у обеих. Отдельно смотрим на задачи. Для проверки охвата сверяем числа пар с уже опубликованным анализом первых двух поколений.</li>
+<li>Интересуют различия в доступных полях. Они могут оказаться бесполезными для оценки прогресса. Даже при совпадении всех измерений у модели оставались код, пояснения, другие сцены и иногда позиция первого изменения команды относительно V=0. Контраст по скрытым физическим этапам вычисляется только при анализе. Нельзя передавать эти метки или выбирать по ним примеры для поиска.</li>
+</ol>
+<p>Никакие различия между этими группами не оценивают эффект новой подсказки. Для такой проверки потребуется отдельное сравнение с повторными поисками.</p>
+</template>
+<template data-page="retention/INTERRUPTION_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="как-на-отбор-могла-повлиять-остановка-процесса">Как на отбор могла повлиять остановка процесса</h1>
+<p><a href="#retention/PROTOCOL.md">Основной протокол</a> · <a href="../retention/interruption.py">Реализация</a> · <a href="#retention/REPLAY_RU.md">Проверка двух полных повторов</a></p>
+<p>Во время отбора 23 декабря 2026 года первый процесс прекратился с кодом 143. Точная внешняя причина неизвестна. Это произошло на сборке, случай 3, повтор 1. В четырёх зарезервированных записях не осталось результата. Это B.0 на старте 1165197747, D.1 на 434259157 и D.2 с H.1 на 994790061. К моменту описания этой дополнительной проверки часть отборочных данных уже известна. Выбор ещё не опубликован. Тестовые сцены не открывались.</p>
+<p>Прерванное назначение в основном эксперименте остаётся с нулём успехов, одним сбоем и неизвестным ходом попытки. В таблице назначений число сохранённых команд равно нулю. Последний интервал времени до остановки и число фактически выданных за него команд неизвестны. Время этого блока и общая сумма служат нижними оценками. Процесс возобновлён на тех же ядрах, с теми же ограничениями. Все законченные эпизоды сохранены, пропущенные результаты в основном эксперименте не восстанавливаются.</p>
+<h2 id="отдельная-проверка-чувствительности">Отдельная проверка чувствительности</h2>
+<p>Только после публикации основного теста проверить, мог ли измениться выбор программ в этом поиске.</p>
+<ol>
+<li>Перебрать все 81 сочетание трёх классов исходов для четырёх пропущенных назначений. В отборе различимы успех, штатная неудача и ошибка. Показать возможные изменения основного победителя каждой ветки и дополнительного решения о возврате в архив. Частоты комбинаций нельзя интерпретировать как вероятности.</li>
+<li>Отдельно выполнить эти же четыре версии на тех же стартах с сохранёнными первыми наблюдениями и без диагностических копий. Сохранить результаты в другом каталоге. В копии таблицы отбора подставить полученные классы и применить оба правила вновь. Этот опыт показывает один возможный сценарий. Он не восстанавливает утраченные траектории.</li>
+<li>Сравнить решения с опубликованными. Если в сценарии появляется другой победитель, не запускать его на тесте и не заменять им исходный результат. Не выдавать проверку чувствительности за часть заранее зарегистрированного протокола. Подсчитать затраты отдельно от двух основных повторов, которые возможны только для записей с сохранёнными командами.</li>
+</ol>
+</template>
+<template data-page="retention/MISSING_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="проверка-сбоя-при-отсутствии-цели">Проверка сбоя при отсутствии цели</h1>
+<p>Дополнительная диагностика случая 2. Сформулирована после просмотра обеих учебных историй этого случая, до допуска на новые сцены. Гипотеза относится к конкретным программам. Её нельзя автоматически распространять на другие задачи.</p>
+<p>В каждом повторе на одних и тех же шести учебных и шестнадцати отборочных сценах сравнить неизменённого родителя <code>recent</code> с C.0, E.0 и G.0. Это первая по букве программа V=0 в каждом поколении независимо от правила, по которому ей рекомендовали родителя. Они не составляют непрерывную цепочку редактирования. В первом повторе C.0 давала ошибку доступа к матрице в <code>_col</code>. E.0 и G.0 при отсутствии положения отверстия возвращались в поиск. Во втором повторе E.0 и G.0 могли оставаться в распознавании до нахождения обеих поз. Проверить, соответствует ли этому поведение на новых сценах.</p>
+<p>Во время воспроизведения записанных команд запустить только в изоляции наблюдатель из <a href="../retention/missing.py">файла диагностики</a>. Вызовы <code>robot.landmarks</code> делегируются тому же API. После каждого принятого шага записать фазу до и после вызова, наличие оценок штифта и отверстия в памяти и результат обращения к камере. Сверить команды со всей исходной последовательностью. При несовпадении пометить диагностику как отсутствующую. При аварии последний <strong>принятый</strong> шаг заслуживает отдельной проверки. Локальные переменные в момент исключения напрямую не наблюдаются.</p>
+<p>Показать число ошибок, эпизодов с последним сохранённым состоянием <code>align</code> без позы отверстия, переходов из выравнивания назад в поиск, последующего восстановления оценки при таком переходе, ожидания до конца без выхода из распознавания, переходов к установке, подъёмов и полных успехов. Разобрать те же сцены, где C.0 давала <code>TypeError</code>, отдельно от всех остальных. Не использовать результаты для переотбора или нового обращения к DeepSeek. Без отдельного эксперимента нельзя приписать изменение поведения единственной строке кода.</p>
+</template>
+<template data-page="retention/OBSERVATIONS_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="что-придумала-deepseek-и-что-получилось-у-робота">Что придумала DeepSeek и что получилось у робота</h1>
+<p><a href="#retention/README.md">Краткий итог</a> · <a href="retention/index.html">Интерактивный журнал</a> · <a href="#retention/REPRODUCTION.md">Как проверить расчёты</a></p>
+<p>Буква обозначает один ответ в одном поиске. Число после точки — значение V, смысл которого придумала сама модель. Имена заново назначались в каждом поиске. Например, F.0 и F.1 — два варианта одной программы. Сравнение F.0 с E.0 может затрагивать сразу несколько решений. Отдельно используем H без номера как обозначение измерителя удержания.</p>
+<h2 id="почему-полагаться-на-один-счёт-опасно">Почему полагаться на один счёт опасно</h2>
+<p>Возьмём <a href="retention/index.html?case=5&amp;repeat=1&amp;letter=C&amp;panel=fork&amp;change=next&amp;scene=6#contrast">одну программу на одной сцене</a>. Во всех трёх версиях сработал признак H и модель отметила выполнение своей подцели. C.0 и C.1 подняли штифт на шаге 20. До окрестности отверстия добрались C.1 на шаге 47 и C.2 на шаге 42. Во всех трёх записях итог один — полная задача не решена.</p>
+<p>C.1 подала первую команду закрытия на шаг раньше C.0 во всех 22 эпизодах обучения и отбора. Различие не составило четырёх шагов, которые можно было ожидать по комментарию. На обучении у C.1 на два подведения штифта больше. На 16 отборочных сценах обе версии подняли деталь и получили H все 16 раз. До отверстия добрались по семь раз, при этом пять сцен общие. Более раннее закрытие сопровождалось двумя приобретениями и двумя потерями. Этот пример подобран после просмотра записей.</p>
+<p>В разделе «Что изменилось на одной сцене?» можно переключать сцену, событие и панель. Кнопка под тремя версиями ведёт к тексту гипотезы и её реализации. В диагностике участвуют только полные тройки. Подробности в <a href="#retention/VARIANTS_RU.md">правилах сравнения</a>.</p>
+<p>На обучении 56 разных программ дали 336 троек. У 54 программ смена V хотя бы раз изменила команду или длину движения. Сигнал удержания различался у 11. Модель предложила собственный критерий в каждом из 60 ответов, включая четыре отклонённых. Две допущенные программы дали хотя бы на одной сцене разные <strong>явные</strong> значения 0 и 1 у собственных вариантов.</p>
+<table>
+<thead>
+<tr>
+<th>Что различалось на одном старте</th>
+<th align="right">Троек</th>
+<th align="right">В том числе с разными H</th>
+<th align="right">С явным различием собственной метки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Подъём нужной детали</td>
+<td align="right">12</td>
+<td align="right">12</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Подведение штифта к отверстию или установка вставки</td>
+<td align="right">33</td>
+<td align="right">4</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Одна и та же тройка может встретиться в двух строках. Внутри тройки разные показатели могли сработать на разных парах версий. Практическое следствие видно уже здесь. На 29 из 33 троек продвижение к цели менялось при неизменном H. Даже идеально прочитав такой H, модель не могла бы узнать из него, какой вариант лучше прошёл следующий этап. Дополнительные наблюдения камеры и собственные записи программы остаются доступными источниками.</p>
+<p>При отборе из 896 троек удалось полностью наблюдать 893. Последствия наблюдаются и на этом наборе. В 17 тройках различался подъём и во всех 17 различался H. В 135 тройках различался следующий этап, но только в шести из них менялся H. Иными словами, у <strong>129 из 135</strong> различий в достижении следующего этапа не было отличий в этом сигнале. Метки подцелей при отборе не собирались.</p>
+<p><img src="retention/plots/differences.png" alt="Различия H при различиях в движении детали" /></p>
+<h3 id="видит-ли-модель-какой-из-двух-вариантов-лучше">Видит ли модель, какой из двух вариантов лучше?</h3>
+<p>Проверим на тех же стартах каждую новую версию и рекомендованного ей родителя. Оставим сравнения без сбоев у обоих. Если деталь подняла только одна программа, H обычно указывает именно на неё. Если обе подняли и только одна дошла до следующего этапа, H у обеих <strong>всегда равен единице</strong>. Это верно на обеих задачах в этом наборе.</p>
+<table>
+<thead>
+<tr>
+<th>Сравнения с рекомендованным родителем</th>
+<th align="right">Обучение</th>
+<th align="right">Отбор</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Оба запуска без сбоев</td>
+<td align="right">984</td>
+<td align="right">2 658</td>
+</tr>
+<tr>
+<td>Подняла одна программа</td>
+<td align="right">262</td>
+<td align="right">656</td>
+</tr>
+<tr>
+<td>Из них H указал на поднявшую</td>
+<td align="right">255</td>
+<td align="right">644</td>
+</tr>
+<tr>
+<td>Подняли обе программы</td>
+<td align="right">497</td>
+<td align="right">1 382</td>
+</tr>
+<tr>
+<td>Из них только одна дошла до следующего этапа</td>
+<td align="right">143</td>
+<td align="right">433</td>
+</tr>
+<tr>
+<td>Приобретений / потерь следующего этапа</td>
+<td align="right">65 / 78</td>
+<td align="right">196 / 237</td>
+</tr>
+<tr>
+<td>H различил версии при этих изменениях</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Ограничимся двумя первыми поколениями, после которых у модели был ещё один запрос. При сохранённом подъёме мы видим 51 приобретение и 49 потерь следующего этапа на обучении. По одной бинарной метке H нельзя распознать ни одно из 100 изменений. В запросах были и другие сведения. Учебная история сообщала, например, когда программа впервые подала команду закрытия захвата.</p>
+<p>Если вместо родителя взять другую версию V из той же программы, при подъёме обеими версиями получаем 59 таких различий на обучении и 259 на отборе. Во всех этих парах H также совпадал. Одни и те же программы входят в несколько сравнений. Это <a href="#retention/VARIANTS_RU.md">дополнительный анализ</a> после просмотра обеих панелей. <a href="retention/results/direction.csv">Таблица по задачам и поколениям</a> · <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=H&amp;panel=validation&amp;change=parent_next&amp;scene=1&amp;v=0#contrast">Пример потери на сборке</a>.</p>
+<h3 id="какие-данные-дошли-до-следующего-поколения">Какие данные дошли до следующего поколения?</h3>
+<p>В тех же 100 сравнениях проверили <a href="#retention/FEEDBACK_RU.md">текст следующей пары запросов</a>. Это 25 разных стартов в восьми поисках и 14 общих контекстов. У 60 пар отличался хотя бы один момент из трёх — команда закрытия, подъём инструмента или срабатывание H. У девяти пар собственная метка была явно задана с обеих сторон и во всех девяти совпала. Нельзя считать, что модель видела два одинаковых эксперимента. Ей были доступны сводки, код и другие сцены.</p>
+<p>Однако <strong>ни в одном из этих 100 сравнений в следующий запрос не попали подробные показания руки обеих программ на нужной сцене</strong>. В 97 случаях для родителя вообще не выбрали подробного примера. В трёх остальных для потомка выбрали другой старт. Это следует из <a href="retention/results/feedback.csv">проверки фактических сообщений</a>. Причина связана с отбором примеров. Места в сообщении отводились недавним программам и кандидатам на следующую доработку. Для каждой версии независимо выбирались до двух стартов. Прежний родитель мог при этом выпасть из примеров.</p>
+<p>Откройте <a href="retention/index.html?sample=4.1-C.0-E.0-5#feedback">что пришло в запросах 17 и 18</a>. У версий C.0 и E.0 на пятой сцене одинаковый ответ по основной задаче, одинаковый H и одинаковые времена 9, 17 и 17. Обе собственные метки пропущены. Только E.0 доставила штифт к отверстию на шаге 31. Переключитесь на <a href="retention/index.html?sample=4.1-C.0-E.0-5&amp;format=family#feedback">совместную выборку для родителя и трёх вариантов</a>. Координаты инструмента в конце движения различаются. По этим данным ещё нельзя установить, кто выполнил условие задачи.</p>
+<h3 id="сколько-сравнений-поместилось-бы-в-тех-же-запросах">Сколько сравнений поместилось бы в тех же запросах?</h3>
+<p>После эксперимента изменяли только блок примеров в 20 парах запросов второго и третьего поколений. Ключи сцен и закрытые события оценщика не использовались для выбора. Проверены ограничения каждой пары по числу образцов, байтам и токенам. Сначала зафиксировали <a href="#retention/REPACK_RU.md">два способа отбора пар</a> и их примеры в <code>c4fbee5</code>. Оба потеряли прежние шесть сравнений между вариантами V. После этого отдельно проверили <a href="#retention/FAMILY_RU.md">показ целой группы</a>, зафиксировав её в <code>d8b4399</code> до сопоставления с физическими событиями. Только первая строка таблицы описывает опыт, который DeepSeek действительно получила.</p>
+<table>
+<thead>
+<tr>
+<th>Выбор примеров</th>
+<th align="right">Входных токенов за 40 запросов</th>
+<th align="right">Штифт, из 79</th>
+<th align="right">Сборка, из 21</th>
+<th align="right">Вместе, из 100</th>
+<th align="right">Разных сцен из 25</th>
+<th align="right">Между V, из 39</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>В эксперименте</td>
+<td align="right">743 760</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">6</td>
+</tr>
+<tr>
+<td>На одном старте</td>
+<td align="right">740 704</td>
+<td align="right">10</td>
+<td align="right">3</td>
+<td align="right">13</td>
+<td align="right">12</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Сначала две единицы H</td>
+<td align="right">741 002</td>
+<td align="right">19</td>
+<td align="right">7</td>
+<td align="right">26</td>
+<td align="right">16</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Родитель и три варианта</td>
+<td align="right">740 606</td>
+<td align="right">24</td>
+<td align="right">9</td>
+<td align="right">33</td>
+<td align="right">12</td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<p>Считаем пары, в которых обе версии поднимали деталь, а до следующего этапа дошла одна, и для обеих в запросе есть образец руки с данного старта. Последний столбец сравнивает два варианта одного ответа. Четыре сравнения в последней строке не включают ни одного из прежних шести. <a href="retention/index.html?sample=3.2-E.0-E.1-1#feedback">Один из потерянных примеров на сборке</a> показывает, чем обходится замена. На стартах с разным <strong>подъёмом</strong> совместные показания у родителя и потомка нашлись в 27, 44, 31 и 34 случаях из 212 соответственно. Ни один способ не дал максимум по всем критериям.</p>
+<p>Модель не получала изменённые запросы. Числа описывают доступность сравнений. О влиянии на число полных решений они ничего не говорят. <a href="retention/results/exposure_groups.csv">Сводка и пересечения</a> · <a href="retention/results/exposure.csv">Каждая пара</a> · <a href="retention/results/exposure_budget.csv">Стоимость</a> · <a href="retention/results/paired_prompts.json">Блоки пар</a> · <a href="retention/results/family_prompts.json">Блоки групп</a> · <a href="retention/results/feedback_groups.csv">Сводка исходных сообщений</a>.</p>
+<h2 id="почему-штифт-не-вошёл">Почему штифт не вошёл</h2>
+<p>Симулятор проверяет три условия <strong>в один момент</strong>. Кончик должен пройти границу по глубине и одновременно попасть в допуски по двум поперечным направлениям. Цветные полосы под каждой тестовой парой показывают, какие шаги удовлетворяли требованиям. Полосы появляются из независимого воспроизведения команд.</p>
+<p>У ветки с удержанием хотя бы раз совпали два поперечных условия на 489 сценах из 1 024. У недавней версии таких сцен 408. Это могло случиться ещё далеко от отверстия. Штатный порог глубины пройден ноль и один раз соответственно. В единственном эпизоде с достаточной глубиной оставалось боковое отклонение за допуск на 94,7 мм.</p>
+<p>Возьмём для каждой сцены наименьшую нехватку глубины на тех шагах, когда робот уже поднял штифт и оба поперечных условия выполнялись. У ветки с удержанием медиана на 489 сценах составила <strong>93,3 мм</strong>, минимум <strong>9,6 мм</strong>. У недавней на 408 сценах медиана <strong>104,3 мм</strong>, минимум <strong>46,5 мм</strong>. Это разные множества сцен. Разница до геометрической границы не указывает, на сколько нужно переместить руку. При движении могут меняться ориентация и контакт.</p>
+<p><a href="retention/index.html?case=5&amp;repeat=2&amp;scene=126&amp;metric=next&amp;step=45#conditions">Минимальное отклонение у G.0</a> · <a href="retention/index.html?case=2&amp;repeat=1&amp;scene=9&amp;metric=next&amp;step=49#conditions">Наименьший недобор глубины у недавней ветки</a> · <a href="retention/replay/geometry.csv">Измерения по всем сценам</a></p>
+<h2 id="как-отбор-потерял-более-устойчивую-установку">Как отбор потерял более устойчивую установку</h2>
+<p>Самый показательный пример — второй поиск на сборке. Он выбран после просмотра отборочных данных. Все 272 попытки длились по 1 000 шагов. В таблице показаны базовые варианты трёх поколений. Последний столбец учитывает первый подъём крышки после установки вставки и до первой потери этой установки.</p>
+<table>
+<thead>
+<tr>
+<th>Версия</th>
+<th align="right">H</th>
+<th align="right">Подъём вставки</th>
+<th align="right">Установка вставки</th>
+<th align="right">Без дальнейшей потери</th>
+<th align="right">Подъём крышки в нужном порядке</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="retention/index.html?case=3&amp;repeat=2&amp;letter=C#programs">C.0</a></td>
+<td align="right">16</td>
+<td align="right">16</td>
+<td align="right">8</td>
+<td align="right">4</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td><a href="retention/index.html?case=3&amp;repeat=2&amp;letter=E#programs">E.0</a></td>
+<td align="right">16</td>
+<td align="right">16</td>
+<td align="right">14</td>
+<td align="right"><strong>12</strong></td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td><a href="retention/index.html?case=3&amp;repeat=2&amp;letter=G#programs">G.0</a></td>
+<td align="right">16</td>
+<td align="right">16</td>
+<td align="right">11</td>
+<td align="right"><strong>3</strong></td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td><a href="retention/index.html?case=3&amp;repeat=2&amp;letter=H#programs">H.0</a></td>
+<td align="right">16</td>
+<td align="right">16</td>
+<td align="right">2</td>
+<td align="right"><strong>0</strong></td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Обеим веткам рекомендовали E.0. Обе назвали её родителем. На последнем шаге они получили одинаковый запрос. Когда число полных решений и сбоев у кандидатов совпало на отборе и обучении, правило предпочло более поздние G.0 и H.0. Сигнал H не различал эти версии даже задним числом. Отсюда нельзя заключить, что одна рекомендация работала лучше другой.</p>
+<p>Из 12 установок E.0 без последующей потери у G.0 сохранились две и добавилась одна на другой сцене. У H.0 таких эпизодов нет. Вариант G.2 хотя бы на миг устанавливал деталь на 15 сценах, а затем терял её на 11. Если поощрять только первое срабатывание признака, можно отобрать быстро теряющую результат программу.</p>
+<p><img src="retention/plots/placement.png" alt="Все 17 версий на тех же 16 сценах" /></p>
+<p>Столбцы 1–16 соответствуют одним и тем же сценам для каждой строки. Серый обозначает отсутствие подъёма вставки, голубой — подъём, оранжевый — установку с дальнейшей потерей, зелёный — установку без потери до горизонта. Ромб отмечает подъём крышки после установки и до первой потери. Позже вставка всё равно могла сдвинуться.</p>
+<p>В столбце 11 E.0 установила вставку на шаге 120 и подняла крышку на 192. G.0 впервые установила вставку на шаге 123 и потеряла на 164. H.0 установила на 454 и потеряла на 456. Ни одна не решила задачу. E.0 не прошла отбор, поэтому её результат на 128 закрытых сценах неизвестен.</p>
+<p><a href="retention/index.html?clip=14&amp;frame=164#films">Сравнить E.0 с G.0 на шаге 164</a> · <a href="retention/index.html?clip=15&amp;frame=456#films">Сравнить E.0 с H.0 на шаге 456</a></p>
+<p>На финальных 128 сценах этого повтора <a href="retention/index.html?case=3&amp;repeat=2&amp;metric=next#test">G.0 и H.0</a> подняли вставку по 127 раз. G.0 установила её на 84 сценах, сохранила установку до конца на 29. H.0 установила на 19 и потеряла во всех 19. У G.0 было семь первых подъёмов крышки в нужном порядке. У H.0 таких подъёмов не было. Поэтому 21 подъём крышки у ветки с удержанием по двум повторам сам по себе не доказывает продвижения к собранной конструкции.</p>
+<h2 id="воспользовалась-ли-модель-рекомендацией">Воспользовалась ли модель рекомендацией</h2>
+<p>В 19 парах из 30 предлагались разные исходники. Все десять первых пар различались по построению. Позже в общей истории появились совпадающие рекомендации. Во втором поколении различались четыре пары, в третьем пять. Среди 38 ответов на разные рекомендации получились такие результаты.</p>
+<table>
+<thead>
+<tr>
+<th>Наблюдение</th>
+<th align="right">Рекомендованный источник</th>
+<th align="right">Другой источник</th>
+<th align="right">Поровну</th>
+<th align="right">Нет сравнения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Прямое указание родителя</td>
+<td align="right">33</td>
+<td align="right">3</td>
+<td align="right">—</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Уникальные фрагменты исходника</td>
+<td align="right">14</td>
+<td align="right">15</td>
+<td align="right">5</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>Общая начальная последовательность команд</td>
+<td align="right">12</td>
+<td align="right">10</td>
+<td align="right">12</td>
+<td align="right">4</td>
+</tr>
+</tbody>
+</table>
+<p>Первая строка использует слова автора. Для остальных строк сравниваются два предложенных родителя одной пары. У отклонённых ответов нет надёжного сравнения по движению. Среди допущенных ответов код и первые команды часто похожи сразу на несколько программ. Эти данные не позволяют однозначно восстановить происхождение идеи. <a href="#retention/ANALYSIS_RU.md">Метод подсчёта</a> · <a href="retention/results/descent.csv">Строка для каждого ответа</a></p>
+<h2 id="какой-перенос-виден-между-задачами">Какой перенос виден между задачами</h2>
+<p>В обоих запросах каждой пары присутствовал один и тот же пример X с другой задачи. Все 26 явных ссылок на X в комментариях модели проверены вручную. У пяти из 56 допущенных ответов найдены фрагменты как минимум из 12 подряд идущих токенов, совпадающие с X и отсутствующие в других показанных исходниках. Во всех пяти случаях модель упоминала X. В раскрывающейся строке под гипотезой можно увидеть текст и номера строк, а внизу — переключить источник кода.</p>
+<table>
+<thead>
+<tr>
+<th>Случай, повтор и ответ</th>
+<th align="right">Совпало позиций</th>
+<th>Содержание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="retention/index.html?case=2&amp;repeat=1&amp;letter=E#programs">2.1 E</a></td>
+<td align="right">13</td>
+<td>Ветка обработки ошибки и отсутствующей оценки</td>
+</tr>
+<tr>
+<td><a href="retention/index.html?case=2&amp;repeat=2&amp;letter=F#programs">2.2 F</a></td>
+<td align="right">13</td>
+<td>Та же конструкция</td>
+</tr>
+<tr>
+<td><a href="retention/index.html?case=4&amp;repeat=1&amp;letter=C#programs">4.1 C</a></td>
+<td align="right">64</td>
+<td>Матрицы поворота</td>
+</tr>
+<tr>
+<td><a href="retention/index.html?case=4&amp;repeat=1&amp;letter=D#programs">4.1 D</a></td>
+<td align="right">122</td>
+<td>Функция поворота, восстановление угла и ориентация инструмента</td>
+</tr>
+<tr>
+<td><a href="retention/index.html?case=3&amp;repeat=2&amp;letter=C#programs">3.2 C</a></td>
+<td align="right">43</td>
+<td>Извлечение частей матрицы и две команды закрытия</td>
+</tr>
+</tbody>
+</table>
+<p>Те же операции возникают при независимой работе с одинаковым API. При переносе идеи код, наоборот, может быть переписан целиком. В этом опыте мы можем наблюдать сам факт обращения к примеру. Чтобы измерить выигрыш от доступа к X, нужна отдельная ветка без X с таким же бюджетом.</p>
+<h2 id="три-проверки-на-отдельных-программах">Три проверки на отдельных программах</h2>
+<p>Проверки возникли после чтения учебных ответов. Их планы сохранены до измерений соответствующими наблюдателями. Управляющие команды в этих проверках читались из первоначальной записи. Отдельная изолированная копия программы получала наблюдения и писала диагностические сведения. Если её команды расходились с исходными, сведения исключались. Ни одна из проверок не влияла на победителей.</p>
+<h3 id="потеря-оценки-камеры-на-штифте">Потеря оценки камеры на штифте</h3>
+<p><a href="#retention/MISSING_RU.md">План</a> · <a href="retention/missing/counts.csv">Сводка</a> · <a href="retention/missing/episodes.csv">Каждый запуск</a></p>
+<p>В <a href="retention/index.html?case=2&amp;repeat=1&amp;letter=C#programs">случае 2, повторе 1, программе C</a> строка 150 вызывает <code>_col(hole, 0)</code>. В строке 11 функция читает элемент матрицы. На обучении все 18 попыток трёх вариантов C достигли подъёма. Шесть завершились ошибкой, по две у каждого варианта. Среди всех новых вариантов этого повтора таких сбоев было 18, по шесть в программах C, D и F. Программа могла перейти к выравниванию, пока в памяти не было оценки отверстия. В <a href="retention/index.html?case=2&amp;repeat=1&amp;letter=E#programs">E</a> строки 162–164 возвращают контроллер в распознавание при отсутствии оценки. Похожая проверка есть в G. Во втором повторе изменилась сама логика выхода из распознавания.</p>
+<p>В первой серии на 16 новых отборочных сценах C.0 подняла штифт 16 раз, подвела его конец к отверстию шесть раз и один раз аварийно завершилась. У E.0 и G.0 по 16 подъёмов и пять подведений без ошибок. Здесь принципиально различить три ситуации. Программа могла получить оценку заново, ждать её до конца или просто не встретить исходный сбой.</p>
+<p>На <a href="retention/index.html?clip=11&amp;frame=37#films">учебной сцене 3</a> C.0 совершила 37 действий. Перед ошибкой в памяти не было оценки отверстия. G.0 снова перешла к поиску. На 27 шагах зарегистрированы попытки измерения, ни разу не давшие цель. На учебной сцене 6 повторный поиск G.0 дал цель и программа дошла до собственной фазы вставки. Зафиксированного симулятором подведения к отверстию не было. Из трёх сцен, где у C.0 в этом повторе случилась ошибка, в одной удалось получить новую оценку. Во втором повторе E.0 и G.0 на всех трёх проблемных сценах до конца ждали измерения.</p>
+<p><strong>Проверка на тестовых сценах</strong> добавлена после теста. Мы взяли все 25 стартов случая 2, на которых исходная недавняя версия остановилась с <code>TypeError</code>. У неё перед ошибкой программа дошла до выравнивания без оценки отверстия. На этих же стартах взяли обе уже выбранные программы.</p>
+<table>
+<thead>
+<tr>
+<th>Повтор</th>
+<th align="right">Сцен со сбоем родителя</th>
+<th align="right">Вернулись к поиску</th>
+<th align="right">Получили цель заново</th>
+<th align="right">Перешли к вставке</th>
+<th align="right">Ждали все 100 действий</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>2</td>
+<td align="right">15</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">15</td>
+</tr>
+</tbody>
+</table>
+<p>В каждой строке показано число сцен <strong>на одну ветку</strong>. У обеих результаты в таблице совпадают. На <a href="retention/index.html?case=2&amp;repeat=1&amp;scene=68&amp;metric=lift#test">сцене 68</a> цель обнаружена на кадре 72, на <a href="retention/index.html?case=2&amp;repeat=1&amp;scene=89&amp;metric=lift#test">сцене 89</a> на кадре 39. Только на второй из них обе программы успели начать вставку. На <a href="retention/index.html?case=2&amp;repeat=2&amp;scene=14&amp;metric=lift#test">сцене 14 второго повтора</a> обе ждали до конца. Физически ни на одной из 25 сцен ни одна ветка не довела штифт до отверстия. Эти цифры относятся к специально отобранным сбоям без контрольной группы новых программ, отличающихся ровно одной проверкой.</p>
+<p><a href="retention/faults/episodes.csv">Подробные наблюдения</a> · <a href="retention/faults/counts.csv">Сводка</a></p>
+<p>У первой версии диагностического наблюдателя обнаружилась собственная ошибка. Два имени, начинавшиеся с двойного подчёркивания, внутри метода класса Python обращались к другим переменным. <a href="retention/missing/attempt-01.json">Первый прогон</a> не дал ни одного показания из 176 и занял 65,5 секунды. После исправления наблюдателя все 176 повторов исходной проверки и 75 дополнительных совпали по командам с записями. В журнале <code>camera_count</code> — число шагов с вызовом <code>robot.landmarks</code>. Если на шаге вызовов несколько, остаётся последний результат. Отдельный наблюдатель не управляет роботом.</p>
+<h3 id="четыре-угла-для-установки-крышки">Четыре угла для установки крышки</h3>
+<p><a href="#retention/RETRY_RU.md">План</a> · <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=F#programs">Код F</a> · <a href="retention/retry/counts.csv">Таблица</a></p>
+<p>В повторе 2 на сборке DeepSeek придумала попробовать четыре ориентации крышки. Вариант F.0 допускает четыре поворота, F.1 выбирает только угол крышки из распознавания, F.2 допускает только первый угол F.0. В комментарии модель предсказала, что на одной из сцен будет хотя бы две попытки.</p>
+<p>На учебной сцене 3 все версии установили вставку на шаге 117 и подняли крышку на шаге 207. Первая разница команд F.0 и F.1 появилась при переходе от шага 247 к 248. На шаге 279 F.1 потеряла установку. Для проверки пользы повторов сравнивать эти две версии недостаточно, поскольку у них различается ещё и первый угол. У F.0 и F.2 первый угол совпадает.</p>
+<p>Строки 250–262 задают переход от спуска к восстановлению. Целевая высота инструмента — 98 мм. Сначала программа проверяет, не оказался ли он ближе 6 мм к этой высоте, а затем проверяет второй интервал. В итоге решение подняться и попробовать другой угол принимается при высоте руки от 104 до 110 мм, исключая верхнюю границу. Несмотря на комментарий о застревании, продолжительность задержки в этом условии не измеряется.</p>
+<p><strong>Проверка фактического исполнения.</strong> Наблюдатель подтвердил команды во всех 66 записях. У F.0 спуск начался всего на двух сценах из 22, по одной на каждой панели. Во всех 1 459 проверках при спуске высота была не ниже 110 мм. Минимум на учебной сцене составил 169 мм, на отборочной 111 мм с округлением до миллиметра. В обоих случаях запись закончилась в фазе спуска. Ни разу не сработало условие перехода к следующему углу. У F.0 и F.2 на всех 22 стартах совпали <strong>все команды и состояния физики</strong>. Проверка <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=F#programs">прогноза модели</a> дала ноль повторов. По этим попыткам нельзя узнать, помог бы другой угол, если бы алгоритм до него дошёл.</p>
+<p><a href="retention/index.html?clip=12&amp;frame=248#films">Два движения после подъёма крышки</a> · <a href="retention/index.html?clip=12&amp;frame=279#films">Момент потери вставки</a></p>
+<h3 id="пропавший-сигнал-о-собственной-подцели">Пропавший сигнал о собственной подцели</h3>
+<p><a href="#retention/REPLAY_RU.md">План</a> · <a href="retention/index.html?case=4&amp;repeat=1&amp;letter=H#programs">Код H</a> · <a href="retention/replay/visibility.csv">Наблюдения</a></p>
+<p>В случае 4, повтор 1 DeepSeek заявила критерий близости кончика штифта к отверстию в пределах 15 мм и угловой ошибки в пределах 10°. В коде строки 182–189 используют прежний флаг подъёма и расстояние до точки, продвинутой вдоль оси отверстия. Проверки угла в условии нет.</p>
+<p>Кроме этого, строка 189 вызывает <code>trace(255, crit)</code>, а строка 191 отправляет другую метку на том же шаге. Исходный интерфейс сохраняет последнее событие. В 18 учебных эпизодах программы H не зарегистрировано ни одного явного результата критерия. При повторном исполнении с отдельным каналом для метки 255 команды совпали во всех 18 эпизодах, и в каждом восстановилось явное значение <strong>0</strong>. Даже восстановление записи не исправит расхождение смысла проверки с описанием.</p>
+<p>Во всех 1 008 новых учебных исполнениях команды обоих наблюдателей совпали с исходными. Из <a href="retention/replay/visibility.csv">624 отсутствовавших меток</a> в отдельном канале удалось восстановить <strong>171</strong>. Из них 117 отрицательных и 54 положительных. Оставшиеся 453 по-прежнему неизвестны. Все 384 ранее наблюдавшихся значения сохранились.</p>
+<p>Мы <a href="retention/results/variants.csv">сравнили три варианта каждого ответа</a> на общем старте. До исправления записи явные значения 0 и 1 у разных вариантов встречались на трёх тройках из 336. После восстановления это те же три тройки. Ни в одной из них не различались подъём и следующий этап. Дополнительный канал даёт больше сведений о подцелях. На этих записях он не помогает выбрать из трёх вариантов тот, который справился лучше по фактическому продвижению. Как повлиял бы такой канал на следующий ответ DeepSeek, мы пока не проверяли.</p>
+<h2 id="какая-именно-деталь-поднята">Какая именно деталь поднята</h2>
+<p>Посмотрим две отобранные новые программы на каждой тестовой сцене. На штифте по 1 024 сцены в каждой ветке, всего 2 048 попыток. Для каждой совпало наличие H и фактического подъёма, хотя первый шаг их регистрации может различаться. В 1 200 попытках оба события были, в 848 не было ни одного.</p>
+<p>На 512 попытках сборки обе метки есть в 268, обе отсутствуют в 221. Ещё в <strong>23</strong> сработал H, хотя вставка не поднялась. Все 23 относятся к G.0 первого повтора, отобранной в ветке с удержанием. В 21 из них поднялась крышка. На <a href="retention/index.html?case=3&amp;repeat=1&amp;scene=17&amp;metric=H#test">сцене 17</a> это произошло ровно в момент первого H, на шаге 170. На <a href="retention/index.html?case=3&amp;repeat=1&amp;scene=36&amp;metric=H#test">сцене 36</a> H есть, а подъёма ни одной из целевых деталей нет. Прямая кинематика сообщает положение инструмента, но не распознаёт предмет.</p>
+<h2 id="что-означают-почти-выполненные-условия-сборки">Что означают почти выполненные условия сборки</h2>
+<p>На финальных сценах новые версии недавней ветки 83 раза хотя бы однажды выполняли четыре из пяти условий с единственным оставшимся ограничением по горизонтальному положению крышки. У ветки с удержанием таких сцен 25. В это число могут входить моменты, когда крышка ещё неподвижно лежит на столе. Поэтому важна проверка порядка.</p>
+<p>После первого подъёма крышки, которому предшествовала установка без потери до этого подъёма, только на <strong>двух</strong> сценах удалось одновременно сохранить остальные четыре условия. Оба раза это G.0 во втором повторе случая 3, недавняя ветка. На <a href="retention/index.html?case=3&amp;repeat=2&amp;scene=12&amp;metric=next&amp;step=618#conditions">сцене 12, шаг 618</a> расстояние до заданной области по горизонтали превышало допуск на 80,9 мм. На <a href="retention/index.html?case=3&amp;repeat=2&amp;scene=41&amp;metric=next&amp;step=527#conditions">сцене 41, шаг 527</a> на 57,9 мм. Это превышение сверх разрешённых 20 мм. <a href="retention/index.html?clip=3&amp;frame=618#films">Запись первой пары</a> позволяет сравнить положение деталей в этот момент.</p>
+<h2 id="что-можно-заключить-из-этих-разборов">Что можно заключить из этих разборов</h2>
+<p>Код изменения, факт исполнения и результат движения нужно оценивать отдельно. Программа может содержать восстановление, которое не запускается. Она может вернуться к поиску, но не получить измерение. Наконец, измеритель может достоверно отмечать один навык и одинаково срабатывать при успехе и неудаче следующего. Это наблюдения о программах четвёртого пилота. Их ещё предстоит проверить на других задачах и с новой генерацией кода.</p>
+</template>
+<template data-page="retention/PROTOCOL.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="четвёртый-пилот-что-даёт-рекомендация-сохранить-навык">Четвёртый пилот. Что даёт рекомендация сохранить навык</h1>
+<p><a href="test_task_evolve%20%283%29.pdf">Исходная задача</a> · <a href="#intent/SIGNALS_RU.md">Правило из третьего пилота</a> · <a href="retention/screen.csv">Полный отбор исходных случаев</a></p>
+<h2 id="предпосылки-и-гипотеза">Предпосылки и гипотеза</h2>
+<p>Может ли рекомендация продолжить программу с признаками удержания повысить частоту <strong>полных</strong> решений на новых сценах? Ожидается положительная разность <code>hold − recent</code>. Анализ первых трёх пилотов и некоторые их отборочные результаты уже известны. Здесь исследуются интересные случаи разногласия. Задачи не образуют случайную выборку. Прежний инженерный ориентир на штифте и его управляющий код в поиск не входят.</p>
+<p>Роль человека ограничена инфраструктурой, правилами эксперимента, средствами наблюдения, ограничениями исполнения и проверкой. DeepSeek создаёт весь алгоритм <code>act(obs)</code>, определяет подцель, способ её наблюдения, гипотезу, фазы, восстановление, способы повторного измерения, варианты V и перенос. Измеритель H и критерий смены родителя заданы исследователем. Критерий самой модели пока используется как обратная связь. Обучение весов отсутствует.</p>
+<h2 id="откуда-берутся-пять-случаев">Откуда берутся пять случаев</h2>
+<p>Проверяем 142 продолжения после первых двух программ во всех трёх автономных пилотах. В своих доступных ранее версиях ранжируем по числу успехов, затем по меньшему числу ошибок. При равенстве <code>recent</code> предпочитает более позднюю программу, затем меньший V. <code>hold</code> сначала добавляет к развязке число сцен с H без ошибок. Сверяем первого победителя с реально переданным идентификатором. Из 17 смен версии у 15 меняется исходный текст. Для каждой уникальной политики <code>hold</code> берём первый такой случай по порядку пилота, повтора и вызова. Сохраняем обе версии и их исходные учебные счётчики. <a href="../retention/archive.py">Реализация</a> читает учебные решения и исходные ответы. Реплики из последующих этапов в карточки не входят.</p>
+<ul>
+<li>Десять исходных политик взяты из ответов DeepSeek как есть, включая значение V. Проверяем байты по хешу. Четыре случая относятся к PegInsertionSide-v1 и один к ThreePieceAssembly_D2.</li>
+<li>H вычисляется <a href="../intent/markers.py">прежним алгоритмом</a> по командам и прямой кинематике из показаний суставов. После отрицательной команды пальцам, пока нет положительной, на интервале от трёх наблюдений инструмент поднялся более чем на 30 мм. Раскрытие на всём интервале в пределах 5–75 мм и менялось не более чем на 2 мм. Округление до миллиметров. H может сработать на другой детали или без нужного контакта.</li>
+<li>Вспомогательный источник X одинаков в обеих ветках. Для штифта это архивная версия <code>hold</code> из случая 3, для сборки из случая 4. Передаются только идея, сигналы, собственные комментарии, старые учебные счётчики и при наличии места код. Источник нельзя выбрать напрямую. Факт использования по комментарию модели считаем заявлением. Независимый эффект переноса таким сравнением установить нельзя.</li>
+</ul>
+<h2 id="дизайн">Дизайн</h2>
+<ul>
+<li>Пять случаев × два повтора, в каждом три последовательных поколения по паре запросов. Итого 60, включая отклонённые ответы и прерывания. Каждая пара обращается к одной и той же истории. Сначала составить оба запроса и записать оба ответа. Лишь затем проверить синтаксис обеих программ, исполнить их и поместить в общую историю этого повтора. Соседи в паре не влияют на допуск друг друга. Между повторами новых программ и результатов не передавать.</li>
+<li>В каждом повторе дать двум входным политикам нейтральные имена A/B, затем C/D, E/F и G/H. Независимые перестановки для каждой пары букв. Для четырёх случаев со штифтом сбалансировать позиции внутри повтора. Какая ветка вызывается первой, определить отдельно и чередовать по поколениям. Во втором повторе случая инвертировать все эти назначения. Порядок случаев перемешать внутри повторов. Ключ расписания 2026122302.</li>
+<li>Первая пара воспроизводит исходное разногласие, даже если на новых учебных запусках оценки изменились. В следующих двух выбирать по свежим шести сценам из общего архива этого повтора, включая обе входные политики и всех допущенных потомков. Приоритеты двух правил те же, что при отборе случаев. Приоритет давности от старой архивной версии <code>hold</code> к <code>recent</code> и далее по номеру поколения, затем меньший V, затем первая буква по алфавиту. При совпадении рекомендаций запросы остаются одинаковыми. Считаем такие пары отдельно, печатаем также долю совпадений заявленного и рекомендованного родителя.</li>
+<li>В теле двух запросов одной пары различается только последняя строка с рекомендуемым идентификатором, когда он разный. Общие сводки включают исходы, H и собственные сигналы для каждой сцены. Показываем, на каких сценах были приобретены или потеряны H и успех относительно предложенной версии и, если указан однозначно, фактического родителя по заявлению модели. Обе ветки могут использовать любую показанную идею. Изучаем рекомендацию в общем архиве. Эффекты долгого раздельного развития по этому дизайну оценить нельзя.</li>
+<li>Одинаковые для пары пределы 112 КиБ и 24 000 входных токенов по <a href="../lessons/tokens.py">локальному токенизатору</a>. При переполнении <a href="../retention/messages.py">фиксированный алгоритм</a> сокращает примеры, затем отбрасывает необязательные тексты. Коды обоих рекомендуемых источников оставляются до последнего, факт сокращения записывается. Запрос содержит общий контракт робота, пояснения и только отобранные учебные данные. Сравнить фактические токены с расчётом. Никаких скрытых состояний, промежуточных оценок симулятора, идентификаторов сцен, результатов отбора или теста.</li>
+<li><code>deepseek-flash</code>, температура 0,6, без рассуждений и потоковой выдачи, до 6144 токенов ответа. Фиксировать семя сервиса не предполагается. Повторно запросы не отправлять, включая утрату ответа. До обращения резервировать слот. Зафиксировать все ответы и расходы. Байты и хеши обеспечивают проверяемость локальной записи, а не независимое удостоверение со стороны провайдера.</li>
+<li>Проверка программы в отдельном ограниченном процессе, не более 24 КиБ. При потере ответа, обрыве, статической ошибке или совпадении синтаксического дерева с более ранней программой в этом повторе слот использован без нового кандидата. Если V читается, исполнять 0, 1, 2, иначе только 0. Программа использует наблюдения робота и разрешённые функции, без модели во время эпизода. Команды задаёт основная изолированная программа. Отдельная копия пишет <code>trace</code> только на обучении, принимать запись при совпадении команд. Для новых программ метка 255 с первым числом 0 или 1 кодирует критерий самой модели. Вердикт за сцену равен 1, если встретилась хотя бы одна единица, 0 при одних нулях. При пропуске, недопустимом значении или расхождении копии вердикт неизвестен. Остальные теги доступны как числовые образцы. Оценка от меток не зависит.</li>
+</ul>
+<h2 id="исполнение-выбор-и-тест">Исполнение, выбор и тест</h2>
+<ol>
+<li>До первого запроса зафиксировать реализацию, документ и отдельным коммитом регистрацию. Разделить 1500 новых ключей сцен на 10 групп по 6 учебных, 16 отборочных и 128 тестовых. Ключ генератора 2026122301. Исключить 0–127, основной набор <code>benchmarks/splits.json</code> и панели трёх пилотов. Исключить повтор наблюдённых физических раскладок внутри этой работы. В пределах группы сравнивать на тех же стартах, проверять совпадение исходной физики, подавать одинаковую начальную картинку. Сохранять единичные отклонения округления рендера.</li>
+<li>Исполнение с четырьмя рабочими процессами в общем наборе CPU 2, 4, 6, 14 на производительных ядрах одной машины. Для каждой программы действуют прежние пределы CPU 10 секунд на эпизод и до 5 секунд на запрос команды. Горизонт 100 действий для штифта, 1000 для сборки. Измерять потери рабочих процессов и время отдельно. Прерванная запись считается ошибкой. Одинаковую политику на одном старте в пределах панели исполнять один раз. До 1200 назначений на обучении, 3200 при отборе, 5120 в тесте. Учесть дубли и число команд.</li>
+<li>После завершения всего поиска опубликовать хеши учебных записей в Git. Проверить все допущенные варианты на отборочных сценах. Для каждой ветки независимо выбирать только среди её новых вариантов. Ранжировать по успехам на отборе, меньшему числу ошибок там, затем успехам на обучении, меньшему числу ошибок там, более позднему поколению и меньшему V. При пустом пуле считать все тестовые исходы этой ветки неудачными. Оба исходных варианта отдельно входят в отбор и тест в качестве ориентиров.</li>
+<li>Дополнительный вариант применения <code>protected</code> использует уже выбранного потомка, если кортеж (успехи и минус ошибки на отборе, успехи и минус ошибки на обучении, число учебных H без ошибок) строго больше, чем у неизменённого архивного <code>hold</code>. Иначе сохраняет архивную программу. Правило одинаково для двух веток. Выбор <code>new</code> остаётся основным.</li>
+<li>Зафиксировать оба решения и хеши отбора до открытия тестов. Выполнить один тест зафиксированных программ. Никогда не переизбирать на основе тестовых результатов или повторного воспроизведения. Пересобрать решения из записей перед публикацией. Независимый повтор физики по командам и повтор исполнения политик по наблюдениям рассматривать отдельно от исходного эксперимента. Не тратить на них запросы модели.</li>
+</ol>
+<h2 id="анализ">Анализ</h2>
+<p>Главный результат — средняя парная разность долей штатных полных решений <code>new</code> в процентных пунктах. У каждого из 10 поисков равный вес, сцены парные внутри поиска. Показать по задачам, случаям и повторам, сколько партнёров выиграли, проиграли и решили одновременно. Отдельно сравнить с каждым родителем и правилом <code>protected</code>. Результат с равными весами двух задач приводить как дополнительный. Пять отобранных случаев и два повтора не позволяют оценить универсальный эффект. Не считать 1280 сцен независимыми экспериментами по поиску. Показывать разброс между случаями и изменение оценки при исключении каждого из пяти. Не заявлять эквивалентность при одинаковом счёте.</p>
+<p>Вторичные измерения не переопределяют успех. Сопоставлять H с реальным подъёмом целевой детали. Считать захват и подъём штифта, достижение окрестности отверстия его концом (<code>entered</code>), захват и подъём первой детали сборки, её установку, захват и подъём второй детали. Это отметки «хотя бы раз», порядок и одновременность не подразумеваются. Дополнительно посчитать, сколько навыков родителя сохранено, потеряно и приобретено на парных сценах. Описать переходы по поколениям, долю реально разных рекомендаций и заявленные заимствования. Отделить самоотчёт от совпадений кода, поведения и физических результатов. Любые новые исследования после теста обозначить отдельно.</p>
+</template>
+<template data-page="retention/REPACK_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="можно-ли-показать-парные-примеры-в-том-же-бюджете">Можно ли показать парные примеры в том же бюджете?</h1>
+<p><a href="#retention/FEEDBACK_RU.md">Что получили реальные запросы</a> · <a href="#retention/PROTOCOL.md">Протокол пилота</a></p>
+<p>План отдельной офлайн-проверки после завершения пилота. Уже известно, что в первых двух поколениях оказалось 100 пар «рекомендованная версия и потомок», в которых обе версии подняли деталь и только одна дошла до следующего этапа. Для этих стартов не нашлось ни одного следующего сообщения с подробными примерами руки обеих программ. Проверяем, сколько пар поместилось бы в тех же запросах при других правилах выбора примеров. Ответов на изменённые запросы нет. Не оцениваем изменение поведения модели или успеха робота.</p>
+<h2 id="ограничения">Ограничения</h2>
+<ul>
+<li>Воспроизводим 20 пар входных сообщений второго и третьего поколений из их оригиналов. Меняется только необязательный блок <code>Examples</code>. Сохраняются инструкции, карточки, код, порядок источников и две финальные рекомендации. Исторический запрос берём для сравнения целиком.</li>
+<li>Общий блок в паре один. В каждой из двух версий сообщения локально проверяем полный вход тем же словарём DeepSeek. Входы в паре равны по токенам, не превышают исходного числа токенов этой пары и остаются в пределах 112 КиБ и 24 000 токенов. Число отдельных образцов «версия на старте» ограничено исходным числом в блоке. Не дополняем остаток искусственным текстом.</li>
+<li>Только учебные данные, которые уже были доступны к моменту составления сообщения. На вход алгоритму выбора поступают идентификаторы программ, номера позиций от 1 до 6, рекомендация при их создании, результат программы, H и те же краткие выборки <code>steps</code>, <code>hand</code> и <code>readings</code>, что в исходном коде. Не используем закрытые события, истинные позы, ключи сцен, отбор или тест. Нового кода управления нет.</li>
+<li>Сначала сохраняем блоки примеров и контрольные суммы сообщений обоих способов. Только потом сопоставляем выбор с физическими событиями. План зафиксирован после просмотра результатов пилота, поэтому сравнение остаётся разведочным.</li>
+</ul>
+<h2 id="два-способа-отбора">Два способа отбора</h2>
+<p>У каждого принятого ответа предыдущего поколения образуем список всех пар из его рекомендованной версии и одного из трёх новых вариантов на одном старте. Оба исполнения должны пройти без сбоя и иметь показания руки. По очереди берём по одной паре из списков в порядке букв ответа. При добавлении пары уже показанный образец не дублируем. Проверяем полный бюджет до добавления. Если пара не помещается, пробуем следующую. Поодиночке образцы не добавляем.</p>
+<ol>
+<li>Вариант <code>paired</code> упорядочивает список по SHA-256 компактной JSON-записи <code>[unit, turn, child, index]</code>, где <code>turn</code> — номер поколения ребёнка, а <code>index</code> — позиция учебного старта. Фиксированный порядок задаёт один вариант перемешивания.</li>
+<li>Вариант <code>paired_h</code> перед тем же упорядочиванием ставит в начало пары с двумя единицами H, затем с одной, затем с двумя нулями. Приоритет основан на доступном признаке руки. В пилоте его значение уже было в обеих подсказках.</li>
+</ol>
+<h2 id="что-считаем">Что считаем</h2>
+<p>Сохраняем стоимость, число образцов и долю пар с двумя выборками <code>hand</code> на том же старте. По правилам <a href="#retention/FEEDBACK_RU.md">аудита</a> отдельно показываем две задачи и изменение следующего этапа после подъёма обеими программами. Считаем также изменение подъёма, отсутствие изменения следующего этапа и отсутствие обоих подъёмов. Проверяем, не теряются ли подробные данные о других примерах. При совпадении образцов всё равно учитываем их наличие и отдельно считаем различия. Помимо сравнений с родителем повторяем подсчёт для вариантов одного ответа. Между строками есть общие запуски. Ни один показатель не означает независимой проверки нового метода эволюции.</p>
+</template>
+<template data-page="retention/REPLAY_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="проверка-воспроизводимости-программ">Проверка воспроизводимости программ</h1>
+<p><a href="#retention/PROTOCOL.md">Эксперимент</a> · <a href="../retention/replay.py">Реализация повторов</a> · <a href="#discovery/README.md">Датчики и команды</a></p>
+<p>Принятый порядок сохраняет исходные оценки и не использует API. План подробной диагностики составлен во время обучения до открытия отборочных и тестовых сцен. Включаются все уникальные сохранённые траектории из трёх этапов, включая обоих родителей. Потеря записи целиком видна как пропуск. Один запуск с несколькими назначениями проверяется один раз.</p>
+<ol>
+<li>Воспроизвести записанные действия на исходном старте. Проверить состояние после сброса и каждой команды, длину, сигналы симулятора, прогресс и окончание попытки. Потерянная команда при программном сбое отсутствует в записи. Завершение потока команд в таком случае воспроизводит отклонение команды, но не причину исходной ошибки в Python.</li>
+<li>Отдельно запустить каждую программу с теми же байтами и V, с сохранённым первым кадром, новыми последующими наблюдениями и без диагностического дубля. Исполнять только в песочнице. Сверить действия, состояния, исход, события и длины. Время и отклонения округления первого кадра допускаются отдельно. Сохранить дельту, достаточную для восстановления повторного результата, и разницу до первой разошедшейся команды. Изменения отдельно показать как смену команд, различие только длины общего префикса, либо иной исход при тех же командах.</li>
+<li>Хранить промежуточные записи по хешу исходной записи. При возобновлении пропускать все завершённые проверки, указывать неполное время. Для каждого режима использовать тот же набор из четырёх производительных ядер и четырёх исполнителей. Считать неоплаченные дополнительные проверки отдельно от расходов собственно поиска.</li>
+</ol>
+<h2 id="что-означают-близкие-попытки">Что означают близкие попытки</h2>
+<p>Во время повтора команд на тесте измерить одновременное выполнение штатных условий на <strong>каждом</strong> действии, а не только отдельные события за эпизод. Использовать <a href="../intent/conditions.py">датчик третьего пилота</a>. Сверить конъюнкцию с признаком успеха самой среды на каждом шаге. Сохранить измерения и пересчитываемую таблицу. Это послетестовая диагностика. Она закрыта для модели и отбора.</p>
+<ul>
+<li>Для штифта три превышения допуска в метрах. Продольная граница −0,015 м, поперечные координаты по абсолютной величине в пределах радиуса квадратного отверстия. Для каждого условия допустим ноль. Выделить случаи, когда в один момент выполнены поперечные условия, а глубины не хватает, и наоборот. Отдельно считать моменты начиная с первого зафиксированного подъёма. Геометрическая близость сама по себе не подтверждает удержание штифта.</li>
+<li>Для сборки проверить оба расстояния в горизонтальной плоскости, высоту крышки и обе проверки отсутствия контакта с захватом. Допуск линейных условий 20 мм со строгим сравнением. Отмечать также первую потерю установленной детали. В дополнительном срезе учитывать время с первого подъёма крышки, если он произошёл после первой установки до её первой потери.</li>
+<li>Для единственного нарушенного линейного условия сохранять минимальный избыток именно при выполнении остальных, включая освобождение деталей. Никаких сумм минимумов из разных кадров. Пары считаются на одинаковых сценах и зафиксированных программах. Даже сколь угодно малое превышение допуска остаётся неудачей по штатной метрике.</li>
+</ul>
+<h2 id="незапланированная-проверка-потерь-сигнала">Незапланированная проверка потерь сигнала</h2>
+<p>После просмотра программы H в случае 4, повтор 1, возникла отдельная гипотеза. Код отправляет <code>trace(255, crit)</code>, затем <code>trace(1, ...)</code> на том же шаге. В текущем интерфейсе передаётся последний вызов. Критерий дополнительно расходится с заявлением о проверке угла. Канал обратной связи в самом пилоте остаётся прежним.</p>
+<p>При повторе команд всех уникальных учебных записей новых кандидатов запускать дополнительный изолированный наблюдатель. К неизменному тексту программы добавить только <a href="../retention/visibility.py">определение регистратора</a>, который хранит последний вызов <strong>метки 255</strong> на шаге, пропуская остальные метки. Бинарный формат, входы, изоляция и права те же. Его команды сравниваются с записью и не действуют на робота. Никакой новой оценки кандидату или информации модели. Повтор с независимым исполнением исходной политики идёт отдельно без обоих наблюдателей.</p>
+<p>Считать показатель восстановленным на эпизоде только при совпадении команд у обоих наблюдателей, отсутствии исходного события 255 и наличии допустимого флага у нового. Также считать расхождения ранее наблюдаемых записей и появление дополнительных шагов. Неверный или пропущенный флаг отличать от явного нуля. Физический смысл выбранного автором признака проверять отдельно. Интерфейс с фиксированным числом полей дополняет их нулями, поэтому отсутствие значения при переданной метке неотличимо от нуля.</p>
+</template>
+<template data-page="retention/REPRODUCTION.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="как-воспроизвести-четвёртый-пилот">Как воспроизвести четвёртый пилот</h1>
+<p>Команды выполняются из корня репозитория в Linux. <a href="#retention/PROTOCOL.md">Как устроен эксперимент</a> · <a href="#retention/REPLAY_RU.md">Что проверяют повторы</a> · <a href="retention/index.html">Просмотр результатов</a></p>
+<h2 id="1-без-установки-и-без-сети">1. Без установки и без сети</h2>
+<p>Для быстрого просмотра откройте <code>retention/index.html</code> в браузере или его копию <code>docs/retention/index.html</code>. Видео лежат рядом в <code>movies/</code>. При распаковке сохраняйте структуру папок. Для просмотра и проверки опубликованных данных ключ DeepSeek не нужен.</p>
+<pre><code class="language-bash">python3 -I -S retention/check.py
+python3 -I -S retention/check.py --replays
+python3 -I -S retention/check.py --raw --replays
+</code></pre>
+<p>Скрипт на стандартной библиотеке Python 3.10+ не импортирует проект и не исполняет сгенерированный Python. Первая команда проверяет слоты запросов, совпадение контекста в парах, происхождение байтов контроллера, тренировочные рекомендации, решения отбора, связность эпизодов и парный итог. Она не пересчитывает рендер, прогноз следующей команды или статический допуск программы.</p>
+<p>С <code>--replays</code> сверяются повторные измерения, совпадения команд, геометрические допуски и записи отдельного канала. С <code>--raw</code> проверка читает все части из <code>retention/evidence/</code> прямо из архивов, сверяет каждый старт и эпизод и независимо вычисляет H скользящим окном. Вместе с <code>--replays</code> она также восстанавливает каждый повторный результат из исходной траектории и записи различий, сверяет хеш, исход, события и позиции первого расхождения команд и состояний. Для проверки <code>--raw</code> нужны все части. Ни одна из команд не отправляет запросов модели. Контрольные суммы выявляют несовпадения с опубликованными записями. Отдельно проверяйте происхождение самого репозитория.</p>
+<p>Для отдельного пересчёта опыта, который дошёл до модели, из корня проекта или распакованного архива выполните команду ниже. Она использует только стандартную библиотеку и модули проверки из папки <code>retention/</code>. Пересчитываются все 1 323 сравнения и три замены примеров без запуска контроллеров. Подтверждаются исходные сообщения, принадлежность образцов подходящим запускам, хеши, байты и записанные лимиты. Для независимого пересчёта токенов нужен словарь из раздела 3.</p>
+<pre><code class="language-bash">python3 -S -m retention.exposure
+</code></pre>
+<h2 id="2-зависимости-и-запуск-отдельной-программы">2. Зависимости и запуск отдельной программы</h2>
+<p>Для повторов с физикой установите зависимости симуляторов, как описано в <a href="#PROJECT.md#install">главном руководстве</a>. Требуются Linux, изоляция Bubblewrap и seccomp, рабочие драйверы для камер ManiSkill и robosuite. Использовалась одна видеокарта RTX 3060 Ti. Команды ниже продолжают друг друга в одном терминале.</p>
+<pre><code class="language-bash">uv sync --locked --python 3.12
+py=.venv/bin/python
+mkdir -p runs
+work=$(mktemp -d &quot;$PWD/runs/retention-review.XXXXXXXX&quot;)
+data=&quot;$work/study&quot;
+unset DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+&quot;$py&quot; -m retention.demo --case 4 --repeat 1 --version H.0 --seed 41 --out &quot;$work/peg&quot;
+&quot;$py&quot; -m retention.demo --case 3 --repeat 2 --version C.0 --seed 41 --out &quot;$work/assembly&quot;
+</code></pre>
+<p>В каждом новом каталоге появятся <code>program.py.txt</code> с точными байтами, <code>episode.json</code> с ходом попытки, <code>summary.json</code> с результатом, первый кадр и <code>video.mp4</code>. Ключ 41 служит демонстрацией. Эти попытки не входят в научную выборку. Вместо имени версии можно указать <code>--version recent</code> или <code>--version hold</code> для победителя соответствующей ветки. Параметр <code>--no-video</code> пропускает кодирование видео. Исходная программа запускается только в изоляции. Для перехода к конкретному записанному опыту используйте <a href="retention/index.html?case=4&amp;repeat=1&amp;letter=H#programs">сцену и код в просмотрщике</a>.</p>
+<h2 id="3-пересобрать-решения-из-записей">3. Пересобрать решения из записей</h2>
+<p>Нужны полная история Git и файлы из четырёх пилотов. Точный состав входов и версии среды указаны в <a href="retention/registration.json">регистрации</a>. Для сверки истории используйте полный локальный клон. Проверки ниже оставляют опубликованные файлы неизменными.</p>
+<pre><code class="language-bash">&quot;$py&quot; -m retention.archive
+&quot;$py&quot; -m retention history --through test
+&quot;$py&quot; -m retention.evidence --verify all
+&quot;$py&quot; -m retention.evidence --restore &quot;$data&quot;
+</code></pre>
+<p>Если для локального подсчёта длины запросов ещё нет фиксированного словаря, загрузите его один раз. Вспомогательный пакет токенизации устанавливается отдельно от зафиксированного окружения симулятора.</p>
+<pre><code class="language-bash">dir=runs/lessons-tools/DeepSeek-V4.1-Flash
+mkdir -p &quot;$dir&quot;
+if [ ! -f &quot;$dir/tokenizer.json&quot; ]; then
+  curl --fail --location --output &quot;$dir/tokenizer.json&quot; \
+    https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json
+fi
+printf '%s  %s\n' c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b \
+  &quot;$dir/tokenizer.json&quot; | sha256sum --check
+uv run --locked --with tokenizers==0.23.3 python -m retention audit --root &quot;$data&quot;
+&quot;$py&quot; -m retention.export --root &quot;$data&quot;
+&quot;$py&quot; -m retention.ancestry --root &quot;$data&quot;
+&quot;$py&quot; -m retention.analysis
+&quot;$py&quot; -m retention.interruption --root &quot;$data&quot;
+&quot;$py&quot; -m retention.missing --root &quot;$data&quot;
+&quot;$py&quot; -m retention.missing --test-faults --root &quot;$data&quot;
+&quot;$py&quot; -m retention.retry --root &quot;$data&quot;
+&quot;$py&quot; -m retention.variation
+&quot;$py&quot; -m retention.feedback
+uv run --locked --with tokenizers==0.23.3 python -m retention.repack
+uv run --locked --with tokenizers==0.23.3 python -m retention.repack --family
+&quot;$py&quot; -m retention.exposure
+&quot;$py&quot; -m retention.films --root &quot;$data&quot;
+&quot;$py&quot; -m retention.view
+</code></pre>
+<p>Здесь <code>audit</code> заново строит 30 пар сообщений, проверяет решение о допуске, идентичность команд и состояний по хешам записей, панели, время и цепочку публикаций. Это чтение сохранённых данных с повторным применением правил. Вызовов провайдера и физических прогонов в <code>audit</code> нет. Анализ происхождения кода требует исходных траекторий. <a href="#retention/MISSING_RU.md">Дополнительная проверка распознавания</a> относится к подмножеству второго случая. Первая версия наблюдателя обращалась к недоступным после преобразования имён Python переменным. <a href="retention/missing/attempt-01.json">Запись первой попытки</a> сохранена вместе с её временем. Исправление <code>c0a37ae</code> затронуло только пассивный наблюдатель и его тест. Команда воспроизводит исправленную версию. При сборке статьи сверяется неизменность всех 176 входных записей. Дополнительный флаг <code>--test-faults</code> относится к <a href="retention/faults/episodes.csv">отдельным 75 записям</a>. После полного завершения теста на всех 25 сценах, где архивная недавняя версия выдала ошибку Python, этим же способом проверены она и оба заранее отобранных потомка. Обе диагностики оставляют первичные данные без изменений. В третьем случае проверяются <a href="#retention/RETRY_RU.md">ветка восстановления</a> и <a href="#retention/INTERRUPTION_RU.md">четыре прерванных назначения</a>. Команда <code>variation</code> пересчитывает <a href="#retention/VARIANTS_RU.md">различия вариантов одной программы</a> по опубликованным эпизодам и двум каналам записи.</p>
+<p>После теста проверили, какие подробные наблюдения попадали в следующие запросы. Команда <code>feedback</code> извлекает <a href="#retention/FEEDBACK_RU.md">содержимое реальных подсказок</a>. Обе команды <code>repack</code> заново подбирают <a href="#retention/REPACK_RU.md">пары</a> и <a href="#retention/FAMILY_RU.md">группы программ</a> без отправки, токенизируют полные варианты запросов и проверяют совпадение с зафиксированными блоками. Команда <code>exposure</code> проверяет содержимое, размеры и контрольные суммы этих сообщений, затем сопоставляет их с событиями оценщика. Для повторного подсчёта токенов нужны именно обе команды <code>repack</code>.</p>
+<h2 id="4-повторы-с-симулятором">4. Повторы с симулятором</h2>
+<p>Проверка уже выполненных повторов по восстановленным записям не требует рендера.</p>
+<pre><code class="language-bash">&quot;$py&quot; -m retention.replay audit physics --root &quot;$data&quot;
+&quot;$py&quot; -m retention.replay audit policy --root &quot;$data&quot;
+</code></pre>
+<p>Собрать новый повтор в отдельных каталогах можно на зафиксированной конфигурации. Это многочасовые проверки. Режим <code>run</code> сверяет машину и набор процессоров, чтобы сравнения времени и потерь процесса имели смысл. Команда для одного робота из раздела 2 не привязана к этому набору ядер.</p>
+<pre><code class="language-bash">for mode in physics policy; do
+  taskset --cpu-list 2,4,6,14 nice -n 8 &quot;$py&quot; -m retention.replay run &quot;$mode&quot; \
+    --root &quot;$data&quot; --work &quot;$work/$mode&quot;
+  &quot;$py&quot; -m retention.replay save &quot;$mode&quot; --root &quot;$data&quot; \
+    --work &quot;$work/$mode&quot; --out &quot;$work/replay&quot;
+done
+for mode in interruption missing retry; do
+  taskset --cpu-list 2,4,6,14 nice -n 8 &quot;$py&quot; -m &quot;retention.$mode&quot; \
+    --run --root &quot;$data&quot; --out &quot;$work/$mode&quot;
+done
+taskset --cpu-list 2,4,6,14 nice -n 8 &quot;$py&quot; -m retention.missing \
+  --test-faults --run --root &quot;$data&quot; --out &quot;$work/faults&quot;
+&quot;$py&quot; -m retention.films --root &quot;$data&quot; --render --dest &quot;$work/films&quot;
+</code></pre>
+<p><code>physics</code> воспроизводит команды и проверяет физику. Во время части повторов работают дополнительные пассивные наблюдатели. <code>policy</code> заново исполняет контроллер на новых наблюдениях после сохранённого кадра сброса. Для продолжения прерванного запуска используйте тот же <code>--work</code>. Скорость, длительности и кодирование видео могут измениться. Повторные показатели не используются для нового назначения победителей. Реализация поискового этапа закрыта после публикации квитанций. Воспроизведение не требует повторной оплаты 60 ответов. Полные повторы проходят только для эпизодов, в которых сохранилась траектория. Четыре неполных назначения измерены отдельно и не меняют первоначальную оценку.</p>
+<h2 id="5-статья-и-архивы-для-чтения">5. Статья и архивы для чтения</h2>
+<p>Для статьи использован Tectonic 0.17.0, проверенный архив оформления ICML 2025 и графики из опубликованных таблиц. Первый запуск Tectonic может загрузить набор шрифтов и пакеты. На заполненном кэше добавьте <code>--only-cached</code> к команде сборки. Флаг <code>--check</code> сверяет байты PDF и семи графиков с опубликованными. Проверка не перезаписывает готовый отчёт. На другой версии шрифтов, Matplotlib или TeX байты могут отличаться.</p>
+<pre><code class="language-bash">curl --fail --location --output &quot;$work/icml2025.zip&quot; \
+  https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip
+&quot;$py&quot; -m retention.paper --style &quot;$work/icml2025.zip&quot; --check
+&quot;$py&quot; -m retention.release --out &quot;$work/review.zip&quot;
+&quot;$py&quot; -m retention.release --root &quot;$data&quot; --raw --out &quot;$work/review-raw.zip&quot;
+python3 scripts/sync_docs.py --check
+</code></pre>
+<p>Первый ZIP содержит <a href="retention/index.html">журнал</a>, все видео с кадрами для предварительного просмотра, <a href="retention/retention.pdf">статью</a>, исходники этого пилота, таблицы и оба набора проверок повторов. Во втором также есть все части исходной записи. Параметр <code>--series</code> добавит просмотрщики и материалы первых трёх пилотов. В каждом архиве есть общие файлы, на которые ведут прямые ссылки из тринадцати руководств четвёртого пилота. Для переходов дальше, например из общего руководства к инженерным экспериментам, нужен полный репозиторий.</p>
+<p>Распакуйте архив в пустой каталог, выполните <code>sha256sum --check SHA256SUMS</code> из его корня и откройте <code>retention/index.html</code>. При отключённых скриптах доступны <a href="retention/index.html#downloads">прямые ссылки на MP4</a>. Для локальной проверки по разделу 1 достаточно Python. Для запуска симуляторов, проверки истории и пересборки необходимы сам проект, его окружение и предыдущие исследования.</p>
+<h2 id="6-где-искать-нужные-данные">6. Где искать нужные данные</h2>
+<table>
+<thead>
+<tr>
+<th>Вопрос</th>
+<th>Файл</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Какие случаи отобраны из прежних опытов?</td>
+<td><a href="retention/screen.csv">142 решения</a> и <a href="retention/archive.json">пять пар политик</a></td>
+</tr>
+<tr>
+<td>Что увидела и ответила модель?</td>
+<td><a href="retention/results/journal.json">Полные запросы и ответы</a> и <a href="retention/results/calls.csv">индекс обращений</a></td>
+</tr>
+<tr>
+<td>Когда совпали рекомендации, тексты и команды?</td>
+<td><a href="retention/results/descent.csv">Происхождение</a> и <a href="retention/index.html#programs">программы</a></td>
+</tr>
+<tr>
+<td>Что сохранили по каждой сцене?</td>
+<td><a href="retention/results/trials.csv">Все назначения</a>, <a href="retention/receipts/test.json">контрольные суммы</a> и первичные файлы в <code>evidence/</code></td>
+</tr>
+<tr>
+<td>Как часто совпали H и фактический подъём?</td>
+<td><a href="retention/results/markers.csv">Сопоставление</a>. <code>recorded</code> берёт все сохранившиеся траектории, <code>without_fault</code> дополнительно исключает сбои программ. <code>interrupted</code> отдельно сообщает число назначений без записи для соответствующей группы.</td>
+</tr>
+<tr>
+<td>Какой опыт получила модель на следующем шаге?</td>
+<td><a href="retention/index.html#feedback">Входы</a>, <a href="retention/results/feedback.csv">исходные пары</a>, <a href="retention/results/exposure_groups.csv">три варианта без отправки</a> и <a href="retention/results/exposure_budget.csv">лимит на пару</a></td>
+</tr>
+<tr>
+<td>Какие запросы породили победителей?</td>
+<td><a href="retention/results/winner_prompts.csv">Сопоставление поколений и выбранных версий</a></td>
+</tr>
+<tr>
+<td>Какие версии выбраны до теста?</td>
+<td><a href="retention/receipts/choices.json">Решения</a> и <a href="retention/results/programs.csv">все версии</a></td>
+</tr>
+<tr>
+<td>Сколько результатов приобретено и потеряно?</td>
+<td><a href="retention/results/pairs.csv">Пары</a>, <a href="retention/results/totals.csv">сводка</a> и <a href="retention/results/changes.csv">сравнение с рекомендованным родителем</a></td>
+</tr>
+<tr>
+<td>Что менялось при смене V?</td>
+<td><a href="retention/results/variants.csv">Тройки</a>, <a href="retention/results/direction.csv">какое изменение видно по H</a> и <a href="retention/results/immediate.csv">сравнение пар V=0</a></td>
+</tr>
+<tr>
+<td>Сошлись ли повторные наблюдения?</td>
+<td><a href="retention/replay/physics.json">Состояния</a>, <a href="retention/replay/policy.csv">запуски программ</a>, <a href="retention/replay/visibility.csv">диагностика тегов</a> и <a href="retention/replay/geometry.csv">совместные условия</a></td>
+</tr>
+<tr>
+<td>Какие затраты относятся к поиску?</td>
+<td><a href="retention/results/timing.csv">Время и команды</a> и <a href="retention/results/summary.json">результат с бюджетом</a></td>
+</tr>
+</tbody>
+</table>
+</template>
+<template data-page="retention/RETRY_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="работает-ли-предложенная-deepseek-повторная-попытка">Работает ли предложенная DeepSeek повторная попытка?</h1>
+<p><a href="#retention/PROTOCOL.md">Исходный опыт</a> · <a href="../retention/retry.py">Наблюдатель</a> · <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=F#programs">Код F в журнале</a></p>
+<p>Это дополнительная проверка одной программы. Выбрана после просмотра учебных результатов во время первого повтора отбора. Второй повтор сборки на отборочных сценах и все тесты ещё не запускались. Не менять кандидатов или сообщения, не предъявлять результаты модели.</p>
+<p>В случае 3, повтор 2 программа F предлагает провести несколько попыток установить крышку под разными углами. Вариант F.0 начинает с ориентации, оценённой по вставке, и имеет четыре угла. F.1 использует одну ориентацию крышки. F.2 имеет один угол, общий с первым углом F.0. На третьей из шести учебных сцен все три установили первую деталь и подняли вторую. Лишь F.1 потерял первую установку на шаге 279. При этом у F.0 и F.2 совпали записанные команды и состояния на всех шести учебных сценах. Отличие F.1 от F.0 нельзя приписать повтору, поскольку отличается и начальный выбор угла.</p>
+<p>У автора F восстановление начинается переходом из фазы 21 в фазу 25. Код сравнивает текущую высоту инструмента с целевой 98 мм. Сначала проверяет абсолютную ошибку менее 6 мм. Лишь затем проверяет открытый интервал от 4 до 12 мм выше цели. Для перехода к повтору остаётся диапазон от 104 мм включительно до 110 мм исключительно с учётом точности чисел. Длительность остановки и сила контакта в условие не входят. В первых комментариях к программе автор ожидал не менее двух попыток хотя бы на одной сцене.</p>
+<h2 id="проверка-после-завершения-основного-теста">Проверка после завершения основного теста</h2>
+<p>На всех трёх версиях и всех 22 исходных сценах обучения и отбора заново подать сохранённые действия. Запустить в изоляции наблюдатель состояния программы. Принять диагностику только при совпадении всей последовательности команд. Отметить недоступные проверки отдельно. По одной попытке считать каждый вход в фазу 21, включая первый. Возврат в фазу 20 сам по себе ещё не подтверждает нового спуска.</p>
+<p>Для каждой версии сохранить число входов в спуск, переходов к восстановлению, новых углов после первого, достижений освобождения крышки и эпизодов, заканчивающихся в фазе 21. Для каждого спуска сопоставить высоту инструмента на входе в контроллер с границей 110 мм. Наблюдается положение руки по кинематике, высота детали при этом неизвестна. Отдельно проверить равенство всех команд и состояний F.0 и F.2. Условие успеха остаётся штатным. Если разницы в исполнении не будет, это ограничит вывод по конкретной реализации и наблюдавшимся стартам. Ценность других способов восстановления эта проверка не измеряет.</p>
+</template>
+<template data-page="retention/VARIANTS_RU.md" data-title="" data-section="Preserving skills during program search">
+<h1 id="может-ли-модель-отличить-полезное-изменение-v">Может ли модель отличить полезное изменение V?</h1>
+<p><a href="#retention/PROTOCOL.md">Задача эксперимента</a> · <a href="#retention/REPLAY_RU.md">Наблюдение меток</a> · <a href="../retention/variation.py">Расчёт</a></p>
+<p>Каждую допущенную новую программу DeepSeek проверяем при V=0, 1 и 2. Смысл V определяет сам автор. За одним числом может скрываться смена алгоритма. По числу запущенных вариантов нельзя узнать, меняют ли они действия и что об этом может узнать агент.</p>
+<p>Диагностика добавлена после просмотра учебных записей при незавершённом отборе. Известно, что в 54 из 56 программ хотя бы один вариант менял команды или длину эпизода относительно V=0. В 11 различался признак H, в двух для одной сцены получены разные бинарные метки автора. Никаких изменений отбора, дополнительных обращений или новых запусков ради этой таблицы.</p>
+<ul>
+<li>Единица сравнения — три версии одного ответа на <strong>одном старте</strong>. Команды V=1 и V=2 сопоставляются с V=0 на учебной панели до первой разницы больше 0,00001 хотя бы в одной координате или до конца более короткой записи. Для проверки собственных меток достаточно, чтобы у каких-либо двух версий в тройке были явные 0 и 1. Знак вопроса означает пропуск. Переход от пропуска к единице сам по себе не даёт отрицательного примера.</li>
+<li>Считать тройки и ответы, для которых различались H, успех, сбой, захват, подъём, следующий этап и, для сборки, подъём крышки после установки до первой потери. Отдельно записать, сколько изменений подъёма и следующего этапа сопровождалось изменением H или критерия автора. Совпадение на тройке ничего не говорит о направлении изменения или о том, сравниваются ли те же две версии.</li>
+<li>При отборе использовать все полные тройки этого этапа. Для прерванной записи ход попытки неизвестен, поэтому исключаем из этой диагностики всю тройку, а в основном эксперименте сохраняем предусмотренный протоколом сбой. Просмотр флагов с отдельным каналом только на обучении и только если у всех трёх версий совпали команды обоих наблюдателей с исходными.</li>
+<li>Показатели не образуют этапов одной цепочки. В частности, H может меняться без фактического подъёма. Точное совпадение бинарных значений не означает совпадения непрерывных движений. Эти измерения не назначают победителей и не оценивают эффект другого сообщения модели.</li>
+</ul>
+<p>Дополнительно при разборе отбора проверяем, различается ли у вариантов наличие первой установки без последующей потери до конца данной записи (<code>placement_kept</code>). Это исследовательская метрика для сборки. Даже успешный подъём крышки после установки может сопровождаться последующей потерей вставки. Анализ этой метрики добавлен после начала основного теста. Правила отбора и теста неизменны.</p>
+<h2 id="совпал-ли-сигнал-с-направлением-изменения">Совпал ли сигнал с направлением изменения</h2>
+<p>После просмотра обучения и отбора возник более узкий вопрос. Может ли H выделить из двух конкретных версий ту, у которой появился результат? Для этой разведочной проверки используем <a href="../retention/analysis.py">отдельный расчёт</a> и <a href="retention/results/direction.csv">таблицу направлений</a>. Тестовые сцены не входят.</p>
+<ul>
+<li><code>recommended</code> сравнивает каждую новую версию с рекомендованным родителем, даже когда DeepSeek назвала другой источник. <code>variants</code> сравнивает внутри полной тройки V=0 с 1, 0 с 2 и 1 с 2. Направление в последнем случае задаёт только порядок номеров. Более высокий номер не обязан быть улучшением.</li>
+<li>Каждая пара относится к одной сцене. Исключаем пары, если хотя бы одна из двух версий завершилась с ошибкой. Для <code>lift</code> проверяем различие в подъёме. Для <code>next</code> обе версии должны поднять деталь, а одна из двух должна достичь следующего этапа хотя бы один раз. События могли произойти в разном порядке. <code>valid</code> и <code>both_lift</code> дают соответствующие знаменатели.</li>
+<li>Если H есть только у версии с результатом, это <code>H_correct</code>. Обратная ситуация — <code>H_reversed</code>. При совпадении H различаем обе единицы и оба нуля. Для <code>next</code> также приводим приобретения и потери, число ответов с такими парами. <code>rounds=1-2</code> ограничивает расчёт первыми двумя поколениями. На обучении у них оставалась возможность повлиять на следующий запрос.</li>
+<li>Сравнения могут включать одного родителя или одну версию несколько раз. Это описательная диагностика. По ней нельзя проверить, как бы повёл себя DeepSeek с изменённой обратной связью. Эта проверка касается только бинарной метки H. В запросах были также сведения о ходе попытки.</li>
+</ul>
+</template>
 <template data-page="cross/PILOT.md" data-title="" data-section="Engineering pilots">
 <h1 id="can-one-controller-reach-all-three-tasks">Can one controller reach all three tasks?</h1>
 <p><strong>Engineering pilot only.</strong> We stopped the proposed parameter comparison before registration. The development rehearsal used 36 additional attempts on familiar starts. No candidate from here enters the <a href="#discovery/README.md">autonomous discovery experiment</a>.</p>
@@ -23917,6 +24781,9 @@ uv run --locked --offline python -m pytest -q -o addopts= tests/test_cross_motio
 <blockquote>
 <p><strong>После эксперимента.</strong> Предложенное ниже сравнение проведено. <a href="#lessons/README.md">Второй пилот</a> дал 0 успехов из 768 с гипотезами и 2 из 768 со сводками. <a href="#lessons/OBSERVATIONS_RU.md">Разбор действий</a> и <a href="lessons/index.html#results">результаты по каждому повтору</a> опубликованы отдельно. Ниже сохранена исходная постановка до запуска.</p>
 </blockquote>
+<blockquote>
+<p><strong>23 декабря 2026 года.</strong> В четвёртом пилоте проверили один вариант идеи из раздела «Следующее отдельное сравнение». При ничьей рекомендовали продолжать недавнюю программу или учитывать признак удержания. Обе ветки получили 0 полных решений на 1 280 парных сценах. Во всех 143 учебных сравнениях, где обе программы подняли нужную деталь и только одна продвинулась дальше, признак удержания был одинаковым. Подробности и видео находятся в полном репозитории в <code>retention/README.md</code> и <code>retention/index.html</code>.</p>
+</blockquote>
 <p>21 декабря 2026 года · Предложение для следующего опыта · <a href="#discovery/START_RU.md">Результаты первого пилота</a> · <a href="#discovery/LAB_RU.md">Что уже умеет лаборатория</a></p>
 <p><strong>Мой первый выбор — передавать DeepSeek описание эксперимента вместе с примером, который ставит вывод под сомнение.</strong> Модель сама решает, применима ли идея на другой задаче, как её реализовать и каким наблюдением проверить. Симулятор сравнивает два варианта с одинакового старта. Цель остаётся прежней — больше полностью решённых задач на новых сценах при одинаковых затратах.</p>
 <p>Это исследовательское предложение. Пилот завершён, его <a href="#discovery/PROTOCOL.md">протокол</a> и оценки зафиксированы. <a href="#joint/grip/README.md">Инженерный ориентир 96,8%</a> относится к другой серии на штифте. Программы, траектории и подсказки из неё остаются за пределами поиска.</p>
@@ -24073,8 +24940,10 @@ with (base / &quot;trials.csv&quot;).open() as stream:
         if t[&quot;stage&quot;] in (&quot;prefix&quot;, &quot;fork&quot;):
             motion[t[&quot;version&quot;], int(t[&quot;index&quot;])] = t[&quot;motion_sha256&quot;]
 
+
 def sequence(v):
     return tuple(motion[v[&quot;name&quot;], i] for i in range(6))
+
 
 counts = Counter()
 for slot in design.schedule():
@@ -24088,10 +24957,12 @@ for slot in design.schedule():
     if evolution.rank(parent, best)[:2] != (0, 0):
         continue
     counts[k, &quot;zero&quot;] += 1
-    if any(row[&quot;turn&quot;] &lt; parent[&quot;turn&quot;]
-           and evolution.rank(row, v)[:2] == (0, 0)
-           and sequence(v) != sequence(best)
-           for row, v in evolution.variants(history)):
+    if any(
+        row[&quot;turn&quot;] &lt; parent[&quot;turn&quot;]
+        and evolution.rank(row, v)[:2] == (0, 0)
+        and sequence(v) != sequence(best)
+        for row, v in evolution.variants(history)
+    ):
         counts[k, &quot;tie&quot;] += 1
 for k in design.TASKS:
     print(k, counts[k, &quot;zero&quot;], counts[k, &quot;tie&quot;])

@@ -228,6 +228,18 @@ The [third pilot](intent/README.md) gives DeepSeek a way to ask a quantitative q
 
 Read the [case notes](intent/OBSERVATIONS_RU.md) or [repeat the comparison](intent/REPRODUCTION.md). The [checks on four tasks](intent/ARCHIVES_RU.md) use earlier programs to ask whether a lift of the hand indicates a lift of the intended object.
 
+## 12. Trace which parent the agent revised
+
+The [fourth pilot](retention/README.md) lets both calls in a pair inspect the same archive. The intervention fits on one line. The agent can ignore it, combine examples, or try a different algorithm.
+
+1. **Find a disagreement.** [The archive builder](../retention/archive.py) checks 142 historical continuation decisions and keeps the first occurrence of each distinct alternative program. [The signal H](../intent/markers.py) measures a rise of the hand with stable finger opening. Its inputs are grip commands and readings derived from the robot's joints.
+2. **Compare the two prompts.** Open [case 4, run 1, D](retention/index.html?case=4&repeat=1&letter=D#programs) and choose «Запрос». Switch to C in the same round. [The builder](../retention/messages.py) changes only the suggested parent at the end. [The runner](../retention/study.py) saves both replies before simulating either. [The exposure table](retention/results/calls.csv) contains the shared context hash, two identifiers and token counts.
+3. **Inspect an actual transfer claim.** In D open the disclosure about X, then choose «Пример X». [The fragment checker](../retention/transfer.py) finds rotation code unique to the donor among the programs shown. A suggestion, a text match and a matching sequence of commands provide different evidence.
+4. **Compare variants.** [Three versions of one response](retention/index.html?case=5&repeat=1&letter=C&panel=fork&change=next&scene=6#contrast) all raised the peg, but only two brought the tip to the hole. The agent could see the hand signal and its own flag. Both gave the same value in this example. [The calculations](../retention/variation.py) keep missing measurements separate from zero.
+5. **Follow the final decision.** [The selector](../retention/credit.py) chooses each winner using training and selection scenes. Compare [frozen choices](retention/receipts/choices.json) with [paired test results](retention/index.html#test). In the second deployment rule an archived policy can still be used. The four interrupted selection episodes were charged as faults. [A sensitivity study](retention/INTERRUPTION_RU.md) checks which choices could change.
+6. **Follow an observation into the next request.** [C.0 and E.0](retention/index.html?sample=4.1-C.0-E.0-5#feedback) have identical timing summaries. Use «Открыть исходный запрос» to see what the model received. [Feedback](../retention/feedback.py) reads the sent messages. [Repack](../retention/repack.py) changes only the examples offline. [Exposure](../retention/exposure.py) connects those saved choices to evaluator events after selection. The alternatives never drove the robot.
+7. **Run one program.** [The reproduction guide](retention/REPRODUCTION.md) shows how to take a particular controller to a fresh layout. The [demo command](../retention/demo.py) verifies the source and variant, runs in isolation and plays back the actions for a video. It never requests a replacement from DeepSeek.
+
 ## Where to go next
 
 * **Read results** in the [study index](RESULTS.md). Each row links to the question, evidence and interpretation.
@@ -245,9 +257,10 @@ python3 -I -S discovery/check.py --replays
 python3 -I -S lessons/check.py --replays
 python3 -I -S intent/check.py --replays --signals --runtime --archives --conditions
 python3 -I -S intent/sensitivity.py
+python3 -I -S retention/check.py --replays
 ```
 
-The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last four commands check the autonomous pilots, including the replay counts and the CPU comparison. None of these commands repeat the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
+The first command reconstructs the saved StackCube and peg requests, programs and rankings. The second recomputes the two branch studies from the compact records. The third recounts the rewind experiment from the archived trajectories. The fourth checks the joint searches and later camera, timing and pickup experiments. The last five commands check the autonomous pilots, including the replay counts and the CPU comparison. None of these commands repeat the physics. The local `runs/` directory contains working files and is ignored by Git. The linked transcripts and study tables are tracked.
 
 
 ### How can we tell whether another task contributed?

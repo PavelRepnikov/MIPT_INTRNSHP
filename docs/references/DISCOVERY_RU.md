@@ -2,6 +2,8 @@
 
 > **После эксперимента.** Предложенное ниже сравнение проведено. [Второй пилот](../lessons/README.md) дал 0 успехов из 768 с гипотезами и 2 из 768 со сводками. [Разбор действий](../lessons/OBSERVATIONS_RU.md) и [результаты по каждому повтору](../lessons/index.html#results) опубликованы отдельно. Ниже сохранена исходная постановка до запуска.
 
+> **23 декабря 2026 года.** В четвёртом пилоте проверили один вариант идеи из раздела «Следующее отдельное сравнение». При ничьей рекомендовали продолжать недавнюю программу или учитывать признак удержания. Обе ветки получили 0 полных решений на 1 280 парных сценах. Во всех 143 учебных сравнениях, где обе программы подняли нужную деталь и только одна продвинулась дальше, признак удержания был одинаковым. Подробности и видео находятся в полном репозитории в `retention/README.md` и `retention/index.html`.
+
 21 декабря 2026 года · Предложение для следующего опыта · [Результаты первого пилота](../discovery/START_RU.md) · [Что уже умеет лаборатория](../discovery/LAB_RU.md)
 
 **Мой первый выбор — передавать DeepSeek описание эксперимента вместе с примером, который ставит вывод под сомнение.** Модель сама решает, применима ли идея на другой задаче, как её реализовать и каким наблюдением проверить. Симулятор сравнивает два варианта с одинакового старта. Цель остаётся прежней — больше полностью решённых задач на новых сценах при одинаковых затратах.
@@ -104,8 +106,10 @@ with (base / "trials.csv").open() as stream:
         if t["stage"] in ("prefix", "fork"):
             motion[t["version"], int(t["index"])] = t["motion_sha256"]
 
+
 def sequence(v):
     return tuple(motion[v["name"], i] for i in range(6))
+
 
 counts = Counter()
 for slot in design.schedule():
@@ -119,10 +123,12 @@ for slot in design.schedule():
     if evolution.rank(parent, best)[:2] != (0, 0):
         continue
     counts[k, "zero"] += 1
-    if any(row["turn"] < parent["turn"]
-           and evolution.rank(row, v)[:2] == (0, 0)
-           and sequence(v) != sequence(best)
-           for row, v in evolution.variants(history)):
+    if any(
+        row["turn"] < parent["turn"]
+        and evolution.rank(row, v)[:2] == (0, 0)
+        and sequence(v) != sequence(best)
+        for row, v in evolution.variants(history)
+    ):
         counts[k, "tie"] += 1
 for k in design.TASKS:
     print(k, counts[k, "zero"], counts[k, "tie"])

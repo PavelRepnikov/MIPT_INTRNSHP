@@ -4,7 +4,7 @@
 
 The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
 
-[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Cross-task hypotheses](#cross-task-hypotheses) · [Checking motion forecasts](#checking-motion-forecasts) · [Engineering pilots](#engineering-pilots) · [Literature](#literature)
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Cross-task hypotheses](#cross-task-hypotheses) · [Checking motion forecasts](#checking-motion-forecasts) · [Preserving skills during program search](#preserving-skills-during-program-search) · [Engineering pilots](#engineering-pilots) · [Literature](#literature)
 
 ## Project guide
 
@@ -296,6 +296,25 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Прогноз и движение · DeepSeek в симуляторе](intent/index.html) · `intent/index.html`
 - [Does Checking a Robot Program’s Motion Forecast Help It Solve the Task?](intent/intent.pdf) · `intent/intent.pdf`
 - [Paper source](intent/intent.tex) · `intent/intent.tex`
+
+## Preserving skills during program search
+
+- [Какую программу стоит дорабатывать после неудачи?](retention/README.md) · `retention/README.md`
+- [Как проверять влияние рекомендации](retention/ANALYSIS_RU.md) · `retention/ANALYSIS_RU.md`
+- [Что меняется, если показывать родителя со всеми вариантами?](retention/FAMILY_RU.md) · `retention/FAMILY_RU.md`
+- [Что из опыта действительно дошло до следующего запроса?](retention/FEEDBACK_RU.md) · `retention/FEEDBACK_RU.md`
+- [Как на отбор могла повлиять остановка процесса](retention/INTERRUPTION_RU.md) · `retention/INTERRUPTION_RU.md`
+- [Проверка сбоя при отсутствии цели](retention/MISSING_RU.md) · `retention/MISSING_RU.md`
+- [Что придумала DeepSeek и что получилось у робота](retention/OBSERVATIONS_RU.md) · `retention/OBSERVATIONS_RU.md`
+- [Четвёртый пилот. Что даёт рекомендация сохранить навык](retention/PROTOCOL.md) · `retention/PROTOCOL.md`
+- [Можно ли показать парные примеры в том же бюджете?](retention/REPACK_RU.md) · `retention/REPACK_RU.md`
+- [Проверка воспроизводимости программ](retention/REPLAY_RU.md) · `retention/REPLAY_RU.md`
+- [Как воспроизвести четвёртый пилот](retention/REPRODUCTION.md) · `retention/REPRODUCTION.md`
+- [Работает ли предложенная DeepSeek повторная попытка?](retention/RETRY_RU.md) · `retention/RETRY_RU.md`
+- [Может ли модель отличить полезное изменение V?](retention/VARIANTS_RU.md) · `retention/VARIANTS_RU.md`
+- [Удержание навыка · Четвёртый пилот DeepSeek](retention/index.html) · `retention/index.html`
+- [Which Failed Robot Program Should an Agent Revise?](retention/retention.pdf) · `retention/retention.pdf`
+- [Paper source](retention/retention.tex) · `retention/retention.tex`
 
 ## Engineering pilots
 

@@ -2,7 +2,9 @@
 
 **[Search offline](index.html)** · [Full catalog](CATALOG.md) · [Project overview](PROJECT.md) · [Assignment PDF](test_task_evolve%20%283%29.pdf) · [Plan](PLAN.md)
 
-**[С чего начать](START_HERE.md)** · [Что придумала DeepSeek](intent/README.md) · [Код и видео](intent/index.html) · [Разбор действий](intent/OBSERVATIONS_RU.md) · [Повторить измерения](intent/REPRODUCTION.md)
+**[С чего начать](START_HERE.md)** · [Четвёртый пилот](retention/README.md) · [Код и видео](retention/index.html) · [Опыт для DeepSeek](retention/index.html#feedback) · [Разбор действий](retention/OBSERVATIONS_RU.md) · [Повторить измерения](retention/REPRODUCTION.md)
+
+The [fourth pilot](retention/retention.pdf) tests which earlier program to recommend when the robot has learned to lift a part. Ten paired searches and 60 model calls gave **0/1,280 completions for both rules**. [Watch the robot lose an earlier placement](retention/index.html?clip=14&frame=164#films), [see a prediction that failed](retention/index.html?case=3&repeat=2&letter=F#programs) or [compare the two test winners](retention/index.html?case=5&repeat=2&metric=next#test). Both winners in that example had the same prompt.
 
 The [third pilot](intent/intent.pdf) compared checking a motion forecast against an equally long recap. DeepSeek wrote the controller and predicted the change. Six forecasts held again on selection layouts. Only one variant increased target lifts compared with its control. Both arms finished **0/768** test assignments. [Compare two runs of the same program](intent/index.html?clip=7&frame=20#watch), [inspect a missed correction](intent/index.html?clip=15&frame=45#watch) or [check the distances to the goal](intent/index.html#conditions).
 
