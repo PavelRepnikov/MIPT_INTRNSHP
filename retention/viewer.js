@@ -789,4 +789,36 @@
     x.append(node("p", text));
     checks.append(x);
   }
+  /* Locations in the guide are one-based, except the camera reset at frame zero. */
+  const params = new URLSearchParams(location.search);
+  const sceneUnit = ids.find(
+    (k) => U[k].case === +params.get("case") && U[k].repeat === (+params.get("repeat") || 1)
+  );
+  function setOption(id, value) {
+    if (Array.from($(id).options).some((o) => o.value === value)) $(id).value = value;
+  }
+  if (sceneUnit) $("unit").value = sceneUnit;
+  if (params.has("metric")) {
+    setOption("metric", params.get("metric"));
+    $("whyMetric").hidden = true;
+  }
+  if (params.has("rule")) setOption("rule", params.get("rule"));
+  if (params.has("scene"))
+    scene = Math.max(0, Math.min(127, (Number.parseInt(params.get("scene"), 10) || 1) - 1));
+  if (params.size) showOverall();
+  const proposal = all.find((p) => +p.p.call.slot === +params.get("slot"));
+  if (proposal) openProgram(proposal.id, proposal.n);
+  else if (sceneUnit && params.has("letter"))
+    openProgram(sceneUnit, params.get("letter").toUpperCase());
+  if (params.has("clip")) {
+    setOption("film", String(Number(params.get("clip")) - 1));
+    showFilm();
+    if (params.has("frame")) seek(Number.parseInt(params.get("frame"), 10) || 0);
+  }
+  if (
+    location.hash &&
+    ["test", "films", "evolution", "programs", "audit"].includes(location.hash.slice(1))
+  ) {
+    requestAnimationFrame(() => $(location.hash.slice(1))?.scrollIntoView());
+  }
 })();
