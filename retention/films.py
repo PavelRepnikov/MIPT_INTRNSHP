@@ -126,11 +126,12 @@ def select(rows, choices):
                     examples.append(pair(direction, c, b))
                     break
 
-    # Pre-identified training examples. Never use these episodes for testing.
+    # Illustrative training examples, with no role in the test.
     for case, repeat, label, ref, index, kind in (
         (4, 1, "H.0", None, 1, "signal"),
         (2, 1, "C.0", "G.0", 3, "error"),
         (3, 2, "F.0", "F.1", 3, "angle"),
+        (5, 1, "C.0", "C.1", 6, "timing"),
     ):
         path = plan.name(case, repeat)
         if ref is None:
