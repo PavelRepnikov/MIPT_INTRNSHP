@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__HASH__'; style-src 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Что меняют парные примеры? · Пилот 05</title>
+<link rel="icon" href="data:,">
+<style>__STYLE__</style>
+</head>
+<body>
+<header><nav aria-label="Разделы исследования">
+<a class="brand" href="#top"><svg viewBox="0 0 34 29" aria-hidden="true"><path d="M1 22h9l5-7 6 6h12M1 8h9l5 7 6-10h12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="23" cy="5" r="4" fill="var(--sea)"/><circle cx="23" cy="21" r="4" fill="var(--rust)"/></svg>Пилот 05</a>
+<a href="#results">Результат</a><a href="#evidence">Опыт</a><a href="#source">Код</a><a href="#film">Видео</a><a href="#audit">Данные</a>
+<a class="pdf" href="contrast.pdf">Статья ↗</a>
+</nav></header>
+<noscript><p>Интерактивному журналу нужен JavaScript. Доступны <a href="README.md">выводы</a>, <a href="contrast.pdf">статья</a> и <a href="#downloads">прямые ссылки на видео</a>.</p></noscript>
+<main id="top">
+<div class="hero">
+<div><p class="eyebrow">DeepSeek · Автономное управление роботом</p>
+<h1>Что меняют парные примеры?</h1>
+<p class="intro">Модель пишет код, наблюдает за попытками робота и меняет алгоритм. Мы проверили, помогает ли ей сравнение старой и новой программ на одной сцене.</p>
+<div class="legend"><span>60 запросов</span><span>10 пар поисков</span><span>2 задачи</span></div></div>
+<div class="score card" id="score"></div>
+</div>
+<section id="results">
+<div class="step">01 / Закрытая проверка</div>
+<h2>Довёл ли робот задачу до конца?</h2>
+<p class="lede">В каждом поиске у двух веток одни и те же четыре стартовые программы и по три запроса. Для каждой ветки на 12 проверочных сценах выбрали одну новую версию. Её проверили на 128 закрытых сценах вместе с исходной версией B.0.</p>
+<div class="filters">
+<label>Задача<select id="task"><option value="peg">Штифт</option><option value="assembly">Сборка</option></select></label>
+<label>Что считать<select id="metric"></select></label>
+<p class="aside" id="definition"></p>
+</div>
+<div class="card">
+<div id="contrast" class="key"></div>
+<div class="columns"><div id="searches"></div><div>
+<div class="row"><strong id="starts-title"></strong><button class="minor" id="disagree" type="button">К различию ↷</button></div>
+<div id="grid" role="group" aria-label="Выберите одну из 128 сцен"></div>
+<div class="legend small"><span class="both">Обе</span><span class="standard">Обычная</span><span class="paired">Парная</span><span>Ни одна</span></div>
+<p class="aside" id="start" aria-live="polite"></p>
+</div></div>
+</div>
+<p class="note" id="paired-explanation"></p>
+</section>
+<section id="evidence">
+<div class="step">02 / Что увидела модель</div>
+<h2>Одна история, две подборки</h2>
+<p class="lede">Обычное правило выбирает наблюдения отдельно для каждой версии. Парное старается показать базу и три варианта на одном старте. Нажмите на ячейку, чтобы прочитать числа из сообщения. Во втором и третьем раундах у веток уже свои истории.</p>
+<div id="exposure" class="tiles"></div>
+<div class="filters">
+<label>Поиск<select id="search" class="cases"></select></label>
+<label>Отправленный запрос<select id="which"></select></label>
+<label>Подборка<select id="mode"><option value="actual">Отправленная</option><option value="other">Альтернатива офлайн</option></select></label>
+</div>
+<div class="card">
+<div id="message-meta" class="row"></div>
+<div class="columns matrix">
+<div><div id="samples"></div>
+<p class="note">Столбцы — одни и те же учебные сцены, строки — версии кода. Заливка показывает подробный пример. Краткие сводки есть у всех версий. Здесь показаны локальные имена из запроса.</p></div>
+<div id="sample-card" aria-live="polite"></div>
+</div>
+<details><summary>Прочитать точный запрос</summary><pre id="prompt"></pre></details>
+</div>
+<div class="card follow">
+<div id="response"></div>
+<div class="row"><button id="open-program" type="button">Посмотреть ответ и код ↓</button><span id="xref" class="aside"></span></div>
+</div>
+</section>
+<section id="source">
+<div class="step">03 / Независимая проверка</div>
+<h2>Сработала ли правка?</h2>
+<p class="lede">Модель сама задаёт два признака. R отмечает исполнение изменения. L означает, что позже модель увидела ожидаемый эффект. Мы отдельно проверили, какие строки кода выполнялись, и измерили физические события в симуляторе.</p>
+<div id="funnel"></div>
+<div class="filters">
+<label>Поиск<select id="unit" class="cases"></select></label>
+<label>Программа<select id="version"></select></label>
+<label>Панель<select id="stage"></select></label>
+<label>Сцена<select id="scene"></select></label>
+</div>
+<div id="program-info" class="card"></div>
+<div class="workspace">
+<div class="card inspector"><div id="sample-status" aria-live="polite"></div>
+<div class="jump"><button type="button" id="show-trace">Проверка</button><button type="button" id="show-edit">Новая ветка</button><button type="button" id="show-error">Ошибка</button><button type="button" id="show-start">Начало кода</button></div></div>
+<div class="editor"><div class="row editor-title"><strong id="filename"></strong><span>Python 3.12</span></div>
+<div id="code" tabindex="0" role="region" aria-label="Исходный код и исполненные строки"></div>
+<div class="row editor-key"><span>● Достигнута</span><span>○ Не отмечена</span><span>◆ Запись 255</span><span>! Ошибка</span></div></div>
+</div>
+<p class="note">Бирюзовая точка рядом со строкой означает, что независимая копия дошла до отмеченного участка на этой сцене. Пустая точка означает отсутствие срабатывания при доступной записи. Часть строк оставлена без отметок. Изменение кода само по себе не доказывает изменения движения.</p>
+</section>
+<section id="film">
+<div class="step">04 / Воспроизведение</div>
+<h2>Две попытки на одной сцене</h2>
+<p class="lede">Сравните движение по кадрам. Большая камера показывает вид со стороны, справа расположены две камеры робота. Внизу видны текущие показания и события, доступные только при проверке.</p>
+<div class="filters"><label>Записи<select id="pair"></select></label><p class="aside" id="why"></p></div>
+<div class="deck">
+<div class="players" id="players"></div>
+<div class="transport">
+<button id="play" type="button">Пуск</button>
+<button id="back" aria-label="Кадр назад" type="button">−1</button>
+<input type="range" id="time" min="0" max="1" value="0" aria-label="Общий кадр двух записей">
+<button id="forward" aria-label="Кадр вперёд" type="button">+1</button>
+<output id="tick" for="time"></output>
+</div>
+<div id="jumps"></div>
+<p class="note" id="player-note"></p>
+</div>
+<p class="note">Есть первые по порядку сцены и специально подобранные эпизоды с расхождениями. Для оценки частоты успеха используйте полную таблицу испытаний.</p>
+</section>
+<section id="audit">
+<div class="step">05 / Открытые материалы</div>
+<h2>Как проверить результат</h2>
+<div class="tiles" id="checks"></div>
+<div class="card linklist">
+<div><h3>Читать</h3><a href="contrast.pdf">Статья с графиками</a><a href="README.md">Главные выводы</a><a href="PROTOCOL.md">Протокол до запуска</a><a href="REPLAY_RU.md">Проверка исполнения</a><a href="REPRODUCTION.md">Команды воспроизведения</a></div>
+<div><h3>Проверять</h3><a href="registration.json">Регистрация</a><a href="results/calls.csv">Все запросы</a><a href="results/journal.json">Журнал и ответы</a><a href="results/trials.csv">Все испытания</a><a href="results/learning.csv">Ход поиска</a><a href="results/budget.csv">Расход ресурсов</a></div>
+<div><h3>Сравнивать</h3><a href="results/pairs.csv">Пары испытаний</a><a href="results/forecast.csv">Прогнозы модели</a><a href="results/exposure.csv">Состав примеров</a><a href="replay/alignment.csv">События на момент проверки</a><a href="replay/reach.csv">Достижимость строк</a><a href="replay/policy.csv">Повторный запуск кода</a></div>
+</div>
+<details id="downloads" open><summary>Прямые ссылки на видео MP4</summary><div class="links">__GALLERY__</div></details>
+</section>
+<footer>Пилот 05 · Данные загружены из локального журнала. Интернет и токен DeepSeek для просмотра не нужны.</footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>__SCRIPT__</script>
+</body></html>

@@ -1,0 +1,227 @@
+"""Build the offline experiment log using verified data. No resolution of external URLs."""
+
+import argparse
+import base64
+import hashlib
+import json
+import re
+from html import escape
+from pathlib import Path
+
+from retention.view import encode
+
+from . import check
+
+HERE = Path(__file__).resolve().parent
+PAGE = HERE / "index.html"
+TEMPLATE = HERE / "viewer.html.in"
+COLUMNS = (
+    "steps",
+    "seed",
+    "success",
+    "fault",
+    "H",
+    "lift",
+    "next",
+    "second_lift",
+    "hold",
+    "run",
+    "witness",
+    "effect",
+    "run_at",
+    "witness_at",
+    "effect_at",
+    "samples",
+    "checks",
+    "after_checks",
+    "line",
+)
+REACH = (
+    "report_at",
+    "report_steps",
+    "edit_hit",
+    "branch_hit",
+    "camera_at",
+    "camera_later",
+    "camera_after_run",
+)
+
+
+def pack(t, reach):
+    row = [int(t[k]) if t[k] else None for k in COLUMNS]
+    row.extend(int(reach[k]) if reach.get(k) else None for k in REACH)
+    row.extend(t[k] for k in ("outcome", "status", "error"))
+    row.extend([reach.get("hit"), reach.get("status")])
+    row.append([int(t["step_" + k] or 0) for k in check.TAGS[t["task"]]])
+    return row
+
+
+def proposal(row, req, call, bet):
+    _, user = req["body"]["messages"]
+    text = user["content"]
+    sample = json.loads(text.split("\n\nExamples\n", 1)[1].split("\n\nSource ", 1)[0])
+    return {
+        "name": row["name"],
+        "turn": row["turn"],
+        "arm": row["arm"],
+        "parent": row["parent"],
+        "declared": row["declared"],
+        "base": row["base"],
+        "slot": int(call["slot"]),
+        "in": int(call["input_tokens"] or 0),
+        "out": int(call["output_tokens"] or 0),
+        "prompt": text,
+        "examples": sample,
+        "report": row["reports"],
+        "forecast": bet,
+        "reuse": call["mentions_X"] == "1",
+        **{
+            k: req[k] for k in ("local", "aliases", "latest", "sample", "fallback", "shown", "cuts")
+        },
+    }
+
+
+def movie_data(home):
+    manifest = check.read(home / "movies/manifest.json")
+    check.require(
+        manifest["result"] == check.digest(check.read(home / "receipts/result.json")),
+        "movies from this result",
+    )
+    clips = {}
+    for c in manifest["items"]:
+        name = c["name"]
+        check.require(
+            re.fullmatch(r"c\d+-(fork|validation|test)-\d+-[A-H]\.[012]-\d{3}", name),
+            "safe movie stem",
+        )
+        for suffix, key in (("mp4", "sha256"), ("png", "still_sha256")):
+            path = home / "movies" / f"{name}.{suffix}"
+            check.require(check.sha(path.read_bytes()) == c[key], "movie file")
+        clips[c["record"]] = {k: c[k] for k in ("name", "steps", "still", "hz", "hand", "declared")}
+    for pair in manifest["pairs"]:
+        check.require(
+            len(pair["clips"]) == 2
+            and all(
+                c["record"] in clips and c["seed"] == pair["seed"] and c["unit"] == pair["unit"]
+                for c in pair["clips"]
+            ),
+            "matched films",
+        )
+    return {"pairs": manifest["pairs"], "clips": clips}
+
+
+def collect(home=HERE):
+    audit = check.verify(home)
+    results, repeat = home / "results", home / "replay"
+    movies = movie_data(home)
+
+    def attach(t, detail):
+        if c := movies["clips"].get(t["record"]):
+            c["states"] = detail["frames"]
+            c["reach"] = detail.get("reach", {}).get("changes", [])
+
+    repeats = check.replays(home, on_physics=attach)
+    check.require(all("states" in c for c in movies["clips"].values()), "matched movie timelines")
+    files = check.read(results / "journal.json")["files"]
+    summary = check.read(results / "summary.json")
+    design = files["manifest.json"]["design"]
+    calls = {(r["unit"], r["name"]): r for r in check.table(results / "calls.csv")}
+    bets = {r["slot"]: r for r in check.table(results / "forecast.csv")}
+    sites = check.read(repeat / "sites.json")
+    reach = {r["record"]: r for r in check.table(repeat / "reach.csv")}
+    sources = {x["case"]: x for x in check.read(home / "archive.json")["cases"]}
+    by_path = {}
+    system = set()
+    for path, u in sorted(design["units"].items()):
+        rows = check.stamp(files, path, u, "fork")["data"]["rows"]
+        item = {
+            **{k: u[k] for k in ("case", "task", "repeat", "donor")},
+            "slot": sources[u["case"]]["slot"],
+            "path": path,
+            "programs": {},
+            "calls": [],
+            "picks": files["choices.json"]["choices"][path]["new"],
+            "panels": {p: {} for p in check.PHASES},
+        }
+        for k, r in sorted(rows.items()):
+            item["programs"][k] = {
+                **{f: r[f] for f in ("claims", "arm", "turn", "text", "problem")},
+                "versions": [v["name"] for v in r["versions"]],
+                "sites": sites[path].get(k, {}).get("sites", []),
+                "eligible": sites[path].get(k, {}).get("eligible", 0),
+            }
+            if r["arm"] == "anchor":
+                continue
+            req = files[f"{path}/requests/{k}/request.json"]
+            system.add(req["body"]["messages"][0]["content"])
+            c = calls[path, k]
+            item["calls"].append(proposal(r, req, c, bets[c["slot"]]))
+        by_path[path] = item
+    for t in check.table(results / "trials.csv"):
+        panels = by_path[t["unit"]]["panels"][t["stage"]]
+        group = panels.setdefault(t["version"], [])
+        check.require(len(group) + 1 == int(t["index"]), "scene order")
+        group.append(pack(t, reach.get(t["record"], {})))
+    check.require(len(system) == 1, "one common contract")
+    tables = {
+        key: check.table(results / (key + ".csv"))
+        for key in ("totals", "signals", "learning", "budget", "delivery", "overlap")
+    }
+    shown = [
+        r
+        for r in check.table(results / "exposure_groups.csv")
+        if r["task"] == "all" and r["arm"] == "all" and r["phase"] in ("first", "later")
+    ]
+    return {
+        "verified": audit,
+        "replay": repeats,
+        "summary": summary,
+        "system": system.pop(),
+        "units": list(by_path.values()),
+        "tags": check.TAGS,
+        "fields": [*COLUMNS, *REACH, "outcome", "status", "error", "hit", "observer", "marks"],
+        "movies": movies,
+        "exposure": shown,
+        **tables,
+    }
+
+
+def gallery(data):
+    entries = []
+    for c in data["movies"]["clips"].values():
+        key = escape(c["name"], quote=True)
+        entries.append(f'<a href="movies/{key}.mp4">{key}</a>')
+    return "\n".join(entries)
+
+
+def render(data):
+    page = TEMPLATE.read_text()
+    script = (HERE / "viewer.js").read_text()
+    style = (HERE / "viewer.css").read_text()
+    sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    for tag, value in (
+        ("__HASH__", sha),
+        ("__STYLE__", style),
+        ("__SCRIPT__", script),
+        ("__GALLERY__", gallery(data)),
+        ("__DATA__", encode(data)),
+    ):
+        check.require(page.count(tag) == 1, "one template " + tag)
+        page = page.replace(tag, value)
+    return page.encode()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--save", action="store_true")
+    args = parser.parse_args()
+    data = collect()
+    content = render(data)
+    if args.save:
+        PAGE.write_bytes(content)
+    check.require(PAGE.read_bytes() == content, "same offline viewer")
+    print(PAGE.name, len(content), "bytes", len(data["movies"]["pairs"]), "pairs")
+
+
+if __name__ == "__main__":
+    main()

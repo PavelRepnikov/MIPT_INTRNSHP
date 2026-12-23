@@ -867,7 +867,7 @@ def batches(folder, mode, meta, rows):
     require(not blobs, "replay inventory")
 
 
-def replays(home=HERE, *, repeats=None):
+def replays(home=HERE, *, repeats=None, on_physics=None):
     directory = home / "replay"
     rows = [
         r
@@ -921,6 +921,8 @@ def replays(home=HERE, *, repeats=None):
                     coverage(t, spec, detail["reach"], diagnostics.pop(name))
                     count["shadows"] += 1
                     count["matched"] += detail["reach"]["status"] == "matched"
+                if on_physics:
+                    on_physics(t, detail)
             else:
                 repeat = report.pop(name)
                 require(

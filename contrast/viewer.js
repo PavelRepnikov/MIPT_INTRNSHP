@@ -1,0 +1,981 @@
+"use strict";
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const D = JSON.parse($("data").textContent);
+  const arms = ["standard", "paired"];
+  const branches = { standard: "Обычная", paired: "Парная", anchor: "Архив" };
+  const taskNames = { peg: "Штифт", assembly: "Сборка" };
+  const stages = { fork: "Обучение", validation: "Проверка", test: "Закрытые сцены" };
+  const eventNames = {
+    peg: ["рядом", "захват", "подъём", "вход"],
+    assembly: [
+      "рядом с деталью",
+      "захват детали",
+      "подъём детали",
+      "установка",
+      "рядом с крышкой",
+      "захват крышки",
+      "подъём крышки",
+      "потеря установки",
+    ],
+  };
+  const measure = {
+    success: [
+      "Полное решение",
+      "Все условия задачи выполнены одновременно. Это единственный основной исход.",
+    ],
+    lift: ["Подъём детали", "Подъём нужной детали при подтверждённом захвате больше чем на 30 мм."],
+    next: [
+      "Следующий этап",
+      "Для штифта это вход в отверстие. Для сборки достаточно установить и отпустить первую деталь.",
+    ],
+    second_lift: [
+      "Подъём крышки",
+      "Подъём второй детали в любой момент. Предыдущая установка могла быть уже потеряна.",
+    ],
+    H: [
+      "Движение кисти H",
+      "По суставам видно, что кисть поднялась с устойчивым раскрытием. Это возможно и без захвата нужного объекта.",
+    ],
+    fault: ["Сбой", "Ошибка исполнения, недопустимое действие или прерывание. Здесь меньше значит лучше."],
+  };
+  const statusText = {
+    matched: "измерения доступны",
+    missing: "нет отметок 255",
+    invalid: "некорректная запись",
+    archive: "старый формат",
+    diverged: "разошлись команды",
+    unavailable: "нет данных копии",
+  };
+  const outcomes = {
+    success: "решено",
+    terminated: "без успеха",
+    truncated: "исчерпаны шаги",
+    step_limit: "исчерпаны шаги",
+    policy_error: "ошибка программы",
+    invalid_action: "ошибка команды",
+    policy_timeout: "лимит времени",
+    interrupted: "прервано",
+  };
+  const number = (n) => Number(n).toLocaleString("ru-RU");
+  const dec = (n, k = 1) =>
+    Number(n).toLocaleString("ru-RU", { minimumFractionDigits: k, maximumFractionDigits: k });
+  const pct = (n, d) => (d ? dec((100 * n) / d) + "%" : "—");
+  const delta = (n, d) => (n > 0 ? "+" : "") + dec((n * 100) / d, 2) + " п. п.";
+  const title = (u) => taskNames[u.task] + " · поиск " + u.case;
+  const unit = (id) => D.units.find((u) => u.case === Number(id));
+  const short = (x) => (x == null ? "—" : String(x));
+  const answer = (x) => (x == null || x === -1 ? "нет данных" : x === 1 ? "да" : x === 0 ? "нет" : "ошибка");
+  const el = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  const span = (text, cls) => el("span", text, cls);
+  const p = (text, cls) => el("p", text, cls);
+  const strong = (text, cls) => el("strong", text, cls);
+  function block(cls, ...nodes) {
+    const div = el("div", null, cls);
+    div.append(...nodes);
+    return div;
+  }
+  function button(text, action, cls) {
+    const b = el("button", text, cls);
+    b.type = "button";
+    b.addEventListener("click", action);
+    return b;
+  }
+  function options(id, choices, preferred) {
+    const control = $(id);
+    control.replaceChildren(...choices.map(([value, text]) => new Option(text, String(value))));
+    if (preferred != null && choices.some((v) => String(v[0]) === String(preferred)))
+      control.value = String(preferred);
+    control.disabled = choices.length <= 1;
+  }
+  function tile(label, value, text, cls) {
+    return block("card", p(label, "over"), strong(value, cls), p(text, "aside"));
+  }
+  function facts(records) {
+    return block("status", ...records.map(([label, value]) => block("", span(label), strong(value))));
+  }
+  function notes(entries) {
+    return block(
+      "report",
+      ...entries.filter((e) => e[1]).map(([label, value]) => block("", el("b", label), p(value))),
+    );
+  }
+  function navigate(id) {
+    location.hash = id;
+    $(id).scrollIntoView();
+  }
+  function trial(u, stage, key, index) {
+    const a = u.panels[stage]?.[key]?.[index];
+    return a ? Object.fromEntries(D.fields.map((k, i) => [k, a[i]])) : null;
+  }
+  function series(u, stage, key) {
+    return (u.panels[stage]?.[key] || []).map((_, i) => trial(u, stage, key, i));
+  }
+  function headline() {
+    const primary = D.summary.primary,
+      n = primary.n;
+    const prob = primary.assignment_test.two_sided_p;
+    const score = (arm, v) =>
+      block(arm, smallLegend(arm), el("div", pct(v, n), "big"), p(number(v) + " из " + number(n), "aside"));
+    function smallLegend(k) {
+      return block("legend", span(branches[k], k));
+    }
+    $("score").replaceChildren(
+      p("Завершение на новых сценах", "over"),
+      block("twins", score(arms[0], primary.base), score(arms[1], primary.candidate)),
+      block(
+        "row divider",
+        strong(delta(primary.candidate - primary.base, n)),
+        span("p = " + dec(prob, 3) + " · 200 назначений", "meta"),
+      ),
+      p(
+        prob < 0.05
+          ? "Результат различается по основному критерию."
+          : "Преимущество парной подборки по основной метрике не установлено. Равенство методов из этого не следует.",
+        "note",
+      ),
+    );
+    const first = D.exposure.find(
+      (x) => x.kind === "parent" && x.phase === "first" && x.group === "different_next",
+    );
+    const a = first ? +first.standard_pairs : 0,
+      b = first ? +first.paired_pairs : 0,
+      total = first ? +first.pairs : 0;
+    const slots = D.delivery.reduce((v, r) => v + (+r.full_families > 0 ? 1 : 0), 0);
+    $("exposure").replaceChildren(
+      tile(
+        "Обычная подборка",
+        number(a) + " из " + number(total),
+        "Сравнения с подробностями с обеих сторон",
+        "standard",
+      ),
+      tile(
+        "Парная подборка",
+        number(b) + " из " + number(total),
+        "Те же сравнения в первом раунде",
+        "paired",
+      ),
+      tile("Все раунды", slots + " из 60", "Запросы с базой и всеми тремя вариантами на одном старте"),
+    );
+    const caption = p(
+      "Первые два числа относятся к стартовым парам на одинаковых сценах, где обе версии подняли деталь и только одна прошла дальше. Во время поиска модель этих событий не видела.",
+      "note",
+    );
+    $("exposure").after(caption);
+    const v = D.signals.find((t) => t.stage === "validation" && t.arm === "all" && t.task === "all");
+    const f = D.summary.forecasts;
+    $("funnel").replaceChildren(
+      block(
+        "tiles",
+        tile("Проверочные сцены", number(v.n), "Назначения новых программ по всем запросам"),
+        tile("Исполнение R", number(v.count_run_seen), "Был хотя бы один положительный сигнал запуска"),
+        tile("Проверка L", number(v.count_positive), "Был положительный сигнал позже запуска"),
+      ),
+      p(
+        "Модель заранее указала, какая из двух версий чаще покажет L. Точных прогнозов " +
+          number(f.hit || 0) +
+          ", ничьих " +
+          number(f.tie || 0) +
+          ", противоположных исходов " +
+          number(f.reversed || 0) +
+          ", без проверяемой пары " +
+          number(f.unavailable || 0) +
+          ". В счёт сигналов входят и показания до сбоев.",
+        "note",
+      ),
+    );
+    const cost = D.summary.cost.all,
+      replay = D.replay;
+    $("checks").replaceChildren(
+      tile(
+        "Симулятор",
+        number(cost.distinct),
+        "Уникальные запуски на " + number(D.verified.layouts) + " сценах",
+      ),
+      tile(
+        "Время эксперимента",
+        dec(cost.active_s / 3600, 2) + " ч",
+        "Без повторов, анализа, видео и пауз между этапами",
+      ),
+      tile(
+        "Повтор кода",
+        number(replay.policy.match) + " из " + number(replay.physics.trajectories),
+        "Повторы с совпадением записи после исключения времени, особенностей сброса и диагностики",
+      ),
+    );
+  }
+
+  // An individual start is paired across both selected versions and the archive.
+  let selected = 1,
+    scene = 0;
+  function taskChanged(id) {
+    const task = $("task").value;
+    selected = id || D.units.find((x) => x.task === task).case;
+    scene = 0;
+    options(
+      "metric",
+      Object.entries(measure)
+        .filter(([k]) => k !== "second_lift" || task === "assembly")
+        .map(([k, v]) => [k, v[0]]),
+      $("metric").value,
+    );
+    showTest();
+  }
+  function testRows(u) {
+    const names = [u.picks.standard, u.picks.paired, "B.0"];
+    return Array.from({ length: u.panels.test["B.0"].length }, (_, i) =>
+      names.map((n) => trial(u, "test", n, i)),
+    );
+  }
+  const scoreOf = (t, k) => Number(t?.[k] || 0);
+  function showTest() {
+    const task = $("task").value,
+      key = $("metric").value;
+    $("definition").textContent = measure[key][1];
+    const subset = D.units.filter((u) => u.task === task);
+    const all = subset.flatMap(testRows);
+    const count = (x) => [0, 1, 2].map((j) => x.reduce((n, r) => n + scoreOf(r[j], key), 0));
+    const [a, b] = count(all);
+    const gains = all.filter((x) => scoreOf(x[1], key) > scoreOf(x[0], key)).length;
+    const losses = all.filter((x) => scoreOf(x[1], key) < scoreOf(x[0], key)).length;
+    $("contrast").replaceChildren(
+      block(
+        "row",
+        strong(taskNames[task] + " · " + measure[key][0]),
+        strong(pct(a, all.length) + " → " + pct(b, all.length) + "   (" + delta(b - a, all.length) + ")"),
+      ),
+    );
+    $("paired-explanation").textContent =
+      "В " +
+      gains +
+      " из " +
+      all.length +
+      " сравнений событие есть только у парной ветки, в " +
+      losses +
+      " — только у обычной. Каждая строка представляет одну пару историй поиска. Пять поисков по сборке происходят из двух прежних историй, по штифту — из пяти.";
+    const rows = [
+      block(
+        "table-row rowhead",
+        span("Поиск"),
+        span("Обычная", "standard"),
+        span("Парная", "paired"),
+        span("B.0"),
+      ),
+    ];
+    const column = (n, d, cls) => {
+      const s = span(n + " / " + d, "column " + cls),
+        bar = el("i");
+      bar.style.width = (100 * n) / d + "%";
+      s.append(bar);
+      return s;
+    };
+    for (const u of subset) {
+      const row = testRows(u),
+        [x, y, z] = count(row);
+      const b = button(
+        "",
+        () => {
+          selected = u.case;
+          scene = 0;
+          showTest();
+          $("search").value = selected;
+          searchChanged();
+          loadVersion(selected, u.picks.paired || "B.0", "test", 0);
+          $("searches").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+        },
+        "table-row",
+      );
+      b.setAttribute("aria-pressed", String(u.case === selected));
+      b.setAttribute(
+        "aria-label",
+        title(u) + ". Обычная " + x + ", парная " + y + ", архив " + z + " из " + row.length,
+      );
+      b.append(
+        strong("№ " + u.case),
+        column(x, row.length, "standard"),
+        column(y, row.length, "paired"),
+        column(z, row.length, "archive"),
+      );
+      rows.push(b);
+    }
+    $("searches").replaceChildren(...rows);
+    showGrid();
+  }
+  function showGrid() {
+    const u = unit(selected),
+      rows = testRows(u),
+      metric = $("metric").value;
+    const state = ([a, b]) => scoreOf(a, metric) + 2 * scoreOf(b, metric);
+    const status = ["ни одна", "только обычная", "только парная", "обе"];
+    const cls = ["", "bg-standard", "bg-paired", "bg-both"];
+    function inspect(index, focus = false) {
+      scene = index;
+      const [a, b, c] = rows[index];
+      $("starts-title").textContent = "Поиск " + u.case + " · сцена " + (index + 1);
+      $("start").replaceChildren(
+        p(
+          "Старт " + c.seed + " · " + status[state(rows[index])] + ". Архив B.0 — " + answer(c[metric]) + ".",
+        ),
+        ...[a, b].map((t, j) =>
+          t
+            ? button(
+                branches[arms[j]] + " " + u.picks[arms[j]] + " ↘",
+                () => openVersion(u.case, u.picks[arms[j]], "test", index),
+                "minor",
+              )
+            : span("Нет версии"),
+        ),
+      );
+      [...$("grid").children].forEach((b, i) => {
+        b.setAttribute("aria-pressed", String(i === index));
+        b.tabIndex = i === index ? 0 : -1;
+      });
+      if (focus) $("grid").children[index].focus({ preventScroll: true });
+    }
+    $("grid").replaceChildren(
+      ...rows.map((entry, i) => {
+        const b = button("", () => inspect(i), cls[state(entry)]);
+        b.title = "Сцена " + (i + 1) + " · " + status[state(entry)];
+        b.setAttribute("aria-label", b.title);
+        return b;
+      }),
+    );
+    $("grid").onkeydown = (e) => {
+      const cols = getComputedStyle($("grid")).gridTemplateColumns.split(" ").length;
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+      if (step) {
+        e.preventDefault();
+        inspect(Math.max(0, Math.min(rows.length - 1, scene + step)), true);
+      }
+    };
+    const different = rows
+      .map((e, i) => [state(e), i])
+      .filter(([k]) => k === 1 || k === 2)
+      .map(([_, i]) => i);
+    $("disagree").disabled = !different.length;
+    $("disagree").onclick = () => inspect(different.find((i) => i > scene) ?? different[0]);
+    inspect(scene);
+  }
+  function searchChanged(slot) {
+    const u = unit($("search").value);
+    const calls = u.calls.slice().sort((a, b) => a.slot - b.slot);
+    options(
+      "which",
+      calls.map((c) => [c.slot, c.slot + " · раунд " + c.turn + " · " + branches[c.arm]]),
+      slot,
+    );
+    messageChanged();
+  }
+  function messageChanged() {
+    $("mode").value = "actual";
+    message();
+  }
+  function message() {
+    const u = unit($("search").value),
+      c = u.calls.find((x) => x.slot === +$("which").value);
+    const real = $("mode").value === "actual";
+    const scheme = real ? c.arm : arms.find((a) => a !== c.arm);
+    const selected = c.sample[scheme],
+      indices = selected.indices;
+    const map = Object.fromEntries(Object.entries(c.aliases).map(([a, b]) => [b, a]));
+    const globals = Object.keys(c.aliases).flatMap((k) => u.programs[k].versions);
+    const local = (k) => c.aliases[k[0]] + k.slice(1);
+    const pctText = number(selected.tokens) + " токенов · " + selected.size + " примеров";
+    $("message-meta").replaceChildren(
+      strong(
+        (real ? "Отправлено" : "Только расчёт") + " · " + branches[scheme].toLowerCase() + " подборка",
+        scheme,
+      ),
+      span(pctText, "meta"),
+    );
+    const grid = $("samples");
+    const own = (k) => map[k[0]] + k.slice(1);
+    const included = (k, i) => indices[k]?.includes(String(i)) || false;
+    const cells = [];
+    function display(n, i) {
+      const global = own(n),
+        t = trial(u, "fork", global, i - 1);
+      const inBlock = included(n, i),
+        original = c.examples[n]?.[i];
+      const details = $("sample-card");
+      const label = n + " · сцена " + i;
+      details.replaceChildren(
+        el("h3", label),
+        p(
+          "В общем журнале " +
+            global +
+            ". " +
+            (inBlock
+              ? real
+                ? "Есть подробный пример."
+                : "Вошёл бы в подборку."
+              : "В подборке нет подробностей."),
+          "aside",
+        ),
+        facts([
+          ["Шаги", t.steps],
+          ["Исход", outcomes[t.outcome] || t.outcome],
+          ["Движение H", answer(t.H)],
+        ]),
+      );
+      if (inBlock && original) {
+        const readings = original.readings;
+        details.append(
+          el("h3", "Кисть · мм"),
+          p("Шаг, X, Y, Z, раскрытие и знак следующей команды пальцам.", "aside"),
+          el(
+            "pre",
+            (original.hand || []).map((line) => line.map((v) => short(v).padStart(4)).join(" ")).join("\n") ||
+              "Нет наблюдений",
+          ),
+        );
+        if (readings)
+          details.append(
+            el("h3", "Измерения программы"),
+            el(
+              "pre",
+              Array.isArray(readings) ? readings.map((line) => line.join("  ")).join("\n") : "Недоступны",
+            ),
+          );
+      } else if (inBlock) {
+        details.append(
+          p(
+            "Числа из этой ячейки не передавались. Состав альтернативы восстановлен по тем же учебным запускам.",
+            "note",
+          ),
+        );
+      }
+      details.append(
+        p("Можно открыть исходную попытку с разбором событий симулятора.", "note"),
+        button("К программе " + global, () => openVersion(u.case, global, "fork", i - 1), "minor"),
+      );
+      for (const [b, key, j] of cells) b.setAttribute("aria-pressed", String(n === key && i === j));
+    }
+    grid.replaceChildren(span("Код"), ...Array.from({ length: 6 }, (_, i) => span(i + 1)));
+    for (const k of globals) {
+      const alias = local(k);
+      const label = span(alias + (alias === c.local ? " ★" : ""), "label");
+      if (alias === c.local) label.title = "Рекомендованная версия";
+      grid.append(label);
+      for (let j = 1; j <= 6; j++) {
+        const has = included(alias, j);
+        const b = button(has ? "●" : "·", () => display(alias, j), has ? "included" : "");
+        b.setAttribute("aria-label", alias + ", сцена " + j + (has ? ", с примером" : ", только сводка"));
+        grid.append(b);
+        cells.push([b, alias, j]);
+      }
+    }
+    const first = Object.keys(indices)[0];
+    display(first, Number(indices[first][0]));
+    $("prompt").textContent = "SYSTEM\n" + D.system + "\n\nUSER\n" + c.prompt;
+    const r = u.programs[c.name],
+      alias = String.fromCharCode(66 + c.turn);
+    $("response").replaceChildren(
+      el("h3", "Ответ " + c.name + " · раунд " + c.turn + " · " + branches[c.arm].toLowerCase() + " ветка"),
+      p(
+        "★ Рекомендация " +
+          c.local +
+          " в локальных именах. Программа " +
+          c.name +
+          (c.turn < 3 ? " в следующем раунде обозначена буквой " + alias + ". " : " завершает поиск. ") +
+          number(c.out) +
+          " выходных токенов.",
+        "aside",
+      ),
+      notes([
+        ["Вывод модели", r.claims.learned],
+        ["Гипотеза", r.claims.hypothesis],
+        ["Перенос", r.claims.transfer],
+        ["Допуск", r.problem],
+      ]),
+    );
+    const overlap = D.overlap.find((x) => +x.slot === c.slot);
+    $("xref").textContent =
+      "Источник X из поиска " +
+      u.donor +
+      ". " +
+      (overlap.donor_overlap !== ""
+        ? "Токенов в совпадающих фрагментах только с X — " + overlap.donor_overlap + "."
+        : "Полный код X для сравнения недоступен.");
+    $("open-program").onclick = () => openVersion(u.case, r.versions[0] || c.name, "fork", 0);
+  }
+
+  function loadVersion(id, name, phase, index) {
+    const u = unit(id);
+    $("unit").value = u.case;
+    const choices = [];
+    for (const [letter, r] of Object.entries(u.programs)) {
+      const mark = branches[r.arm] + (r.turn > 0 ? " · " + r.turn : "");
+      if (!r.versions.length) choices.push([letter, letter + " · отклонена"]);
+      for (const v of r.versions) choices.push([v, v + " · " + mark + (u.picks[r.arm] === v ? " ✓" : "")]);
+    }
+    options("version", choices, name || u.picks.paired || "B.0");
+    stagesChanged(phase, index);
+  }
+  function openVersion(id, name, phase, index) {
+    loadVersion(id, name, phase, index);
+    navigate("source");
+  }
+  function stagesChanged(phase, index) {
+    const u = unit($("unit").value),
+      n = $("version").value;
+    const choices = Object.keys(stages)
+      .filter((k) => u.panels[k]?.[n])
+      .map((k) => [k, stages[k]]);
+    options("stage", choices.length ? choices : [["", "Нет запуска"]], phase);
+    sceneChanged(index);
+  }
+  function sceneChanged(index) {
+    const u = unit($("unit").value),
+      n = $("version").value;
+    const trials = series(u, $("stage").value, n);
+    const choices = trials.map((t, i) => [
+      i,
+      i +
+        1 +
+        " · " +
+        (t.fault
+          ? "сбой"
+          : t.success
+            ? "решено"
+            : t.effect === 1
+              ? "L = 1"
+              : t.run === 1
+                ? "R = 1"
+                : t.status === "archive"
+                  ? "архив"
+                  : "R " + answer(t.run)),
+    ]);
+    options("scene", choices.length ? choices : [["", "Нет запуска"]], index);
+    source();
+  }
+  function jump(line) {
+    const panel = $("code");
+    const target = panel.children[line - 1];
+    if (!target) return;
+    for (const n of panel.querySelectorAll(".arrival")) n.classList.remove("arrival");
+    target.classList.add("arrival");
+    panel.scrollTop += target.getBoundingClientRect().top - panel.getBoundingClientRect().top - 50;
+    panel.scrollLeft = 0;
+    if (document.body.clientWidth < 710) panel.scrollIntoView({ block: "center" });
+  }
+  function source() {
+    const u = unit($("unit").value),
+      key = $("version").value;
+    const letter = key[0],
+      phase = $("stage").value;
+    const r = u.programs[letter],
+      c = u.calls.find((x) => x.name === letter);
+    const t = trial(u, phase, key, +$("scene").value);
+    const content = $("program-info");
+    const name = title(u) + "  /  " + key + "  /  " + branches[r.arm];
+    content.replaceChildren(el("h3", name));
+    if (c) {
+      const f = c.forecast;
+      const verdict = {
+        hit: "подтвердился",
+        tie: "ничья",
+        reversed: "обратный результат",
+        unavailable: "сравнение недоступно",
+      };
+      const budget =
+        f.usable === "1"
+          ? "V=" +
+            f.i +
+            " против V=" +
+            f.j +
+            " · " +
+            f.val_i_positive +
+            " : " +
+            f.val_j_positive +
+            " на 12 стартах. Проверок после R было на " +
+            f.val_i_checked +
+            " и " +
+            f.val_j_checked +
+            " стартах."
+          : "Нет двух сопоставимых вариантов.";
+      content.append(
+        p(
+          "Запрос " +
+            c.slot +
+            " · база " +
+            c.base +
+            (c.declared ? " по заявлению модели." : " по рекомендации.") +
+            " Прогноз " +
+            (c.report.bet || "отсутствует") +
+            " · " +
+            verdict[f.verdict] +
+            ". " +
+            budget,
+          "aside",
+        ),
+        notes([
+          ["Исполнение R", c.report.run],
+          ["Свидетельство E", c.report.effect],
+          ["Варианты", r.claims.variants],
+          ["Допуск", r.problem],
+        ]),
+        button(
+          "К запросу " + c.slot + " ↑",
+          () => {
+            $("search").value = u.case;
+            searchChanged(c.slot);
+            navigate("evidence");
+          },
+          "minor",
+        ),
+      );
+    } else {
+      content.append(
+        p(
+          "Архив прошлого пилота. Источник — запрос " +
+            u.slot +
+            " и его родитель. Прежняя отметка 255 имела другое значение.",
+          "aside",
+        ),
+        notes([
+          ["Гипотеза", r.claims.hypothesis],
+          ["Варианты", r.claims.variants],
+        ]),
+      );
+    }
+    const info = $("sample-status");
+    info.replaceChildren(el("h3", t ? "Старт " + t.seed : "Нет исполнения"));
+    if (t) {
+      info.append(
+        strong((outcomes[t.outcome] || t.outcome) + " · " + t.steps + " шагов"),
+        p(statusText[t.status] || t.status, "aside"),
+      );
+      if (t.error || t.line) info.append(p((t.error || "Ошибка") + " · строка " + short(t.line), "standard"));
+      if (c) {
+        const warning =
+          t.run == null
+            ? "Без данных R нельзя определить, сработала ли правка."
+            : !t.run
+              ? "Есть отрицательные ответы R. Их частота может быть недостаточной."
+              : t.effect == null
+                ? "После исполнения нет явной проверки эффекта."
+                : t.witness_at != null && t.witness_at <= t.run_at
+                  ? "Признак был положительным ещё до действия или на том же шаге."
+                  : "Свидетельство относится к критерию самой модели.";
+        info.append(
+          facts([
+            ["R · запуск", answer(t.run)],
+            ["Первый R", short(t.run_at)],
+            ["W · любая отметка E", answer(t.witness)],
+            ["L · позже R", answer(t.effect)],
+            ["Первый L", short(t.effect_at)],
+            ["Проверки после R", t.after_checks],
+          ]),
+          p(warning, "aside"),
+        );
+      }
+      const signs = eventNames[u.task].map((k, i) => [k, t.marks[i] || "—"]);
+      info.append(
+        el("h3", "Этапы по симулятору"),
+        facts(signs),
+        p("Номера первых наблюдений после действий. Доступны только при анализе.", "aside"),
+      );
+      if (c) {
+        const known = Boolean(t.hit);
+        info.append(el("h3", "Исполнение кода"));
+        if (known) {
+          const tracked = r.sites.filter((s) => s.kind !== "trace255").length;
+          info.append(
+            facts([
+              ["Новые участки", t.edit_hit + " из " + tracked],
+              ["Стороны условий", short(t.branch_hit)],
+              ["Шаги с вызовом 255", short(t.report_steps)],
+              ["Камера после старта", short(t.camera_later)],
+              ["Камера после R", short(t.camera_after_run)],
+            ]),
+          );
+          if (r.eligible > r.sites.length)
+            info.append(p("Отмечено " + r.sites.length + " из " + r.eligible + " участков.", "aside"));
+        } else info.append(p("Нет подтверждённого наблюдения строк.", "aside"));
+      }
+    } else info.append(p("Ответ сохранился в журнале. Его не удалось оценить.", "aside"));
+    $("filename").textContent =
+      key + (phase ? " · " + stages[phase] + " · " + (Number($("scene").value) + 1) : "");
+    const panel = $("code");
+    panel.replaceChildren();
+    const lines = r.text ? r.text.trimEnd().split("\n") : ["# Нет исходного текста ответа"];
+    const hits = t?.hit ? BigInt("0x" + t.hit) : null;
+    const map = new Map();
+    const marked = r.sites.map((s, i) => ({
+      ...s,
+      active: hits != null && Boolean(hits & (1n << BigInt(i))),
+    }));
+    for (const s of marked) {
+      if (!map.has(s.line)) map.set(s.line, []);
+      map.get(s.line).push(s);
+    }
+    lines.forEach((text, i) => {
+      const n = i + 1,
+        sites = map.get(n) || [];
+      const active = sites.some((x) => x.active),
+        signal = sites.some((x) => x.kind === "trace255");
+      const error = n === t?.line;
+      const marker = error ? "!" : signal ? "◆" : sites.length && hits != null ? (active ? "●" : "○") : " ";
+      const css = [
+        "code-line",
+        active ? "active" : "",
+        signal ? "reporter" : "",
+        error ? "has-error" : "",
+        text.trimStart().startsWith("#") ? "comment" : "",
+      ].join(" ");
+      const line = block(css, span(marker + " " + String(n).padStart(3), "gutter"), span(text || " "));
+      if (sites.length)
+        line.title = sites
+          .map((x) => x.kind + (hits != null ? (x.active ? " · достигнуто" : " · не отмечено") : ""))
+          .join(", ");
+      panel.append(line);
+    });
+    const trace =
+      marked.find((x) => x.kind === "trace255" && x.active) || marked.find((x) => x.kind === "trace255");
+    const branch =
+      marked.find((x) => ["then", "else"].includes(x.kind) && x.active) ||
+      marked.find((x) => ["then", "else"].includes(x.kind));
+    for (const [id, n] of [
+      ["show-trace", trace?.line],
+      ["show-edit", branch?.line],
+      ["show-error", t?.line],
+      ["show-start", 1],
+    ]) {
+      $(id).disabled = !n;
+      $(id).onclick = () => jump(n);
+    }
+    panel.scrollTop = 0;
+    panel.scrollLeft = 0;
+  }
+
+  const reasons = {
+    first: "Первая доступная сцена задачи",
+    success: "Успех на закрытой сцене",
+    branches: "Показательное сравнение двух веток",
+    delivered: "Обе попытки попали в следующий запрос",
+    witness: "Отметка эффекта и продвижение",
+    witness_only: "Отметка эффекта без следующего этапа",
+    native_fork: "Успех на обучении",
+    native_validation: "Успех на проверке",
+    native_test: "Успех на закрытой сцене",
+  };
+  let videos = [],
+    raf = 0,
+    playing = false,
+    revision = 0;
+  function pause() {
+    playing = false;
+    cancelAnimationFrame(raf);
+    for (const v of videos) v.video.pause();
+    $("play").textContent = "Пуск";
+  }
+  function sync(t, seek) {
+    const max = Number($("time").max);
+    t = Math.min(max, Math.max(0, Math.round(t)));
+    $("time").value = t;
+    $("tick").textContent = t + " / " + max;
+    for (const side of videos) {
+      const { c, clip, video, label, fields } = side,
+        i = Math.min(c.steps, t);
+      if (seek && video.readyState >= 1) video.currentTime = (i + 0.05) / c.hz;
+      const [, , z, gap] = c.hand[i];
+      const signs = i ? parseInt(c.states.slice((i - 1) * 2, i * 2), 16) : 0;
+      const names = eventNames[clip.task].filter((_, j) => signs & (1 << j));
+      const tag = side.tags.get(i);
+      const mark = tag ? "R " + answer(tag[1]) + " · E " + answer(tag[2]) : "нет отсчёта R/E";
+      const reached = side.points[i];
+      label.textContent = "кадр " + i + " · " + dec(i / c.hz, 2) + " c" + (t > i ? " · конец" : "");
+      fields.replaceChildren(
+        p("Z " + z + " мм · зазор " + gap + " мм · " + (clip.arm === "anchor" ? "архив" : mark)),
+        p("Сейчас · " + (names.join(", ") || (i ? "нет событий" : "начало")), "physical"),
+        p(
+          reached
+            ? "Участки кода · " + reached
+            : clip.arm === "anchor"
+              ? ""
+              : i === c.steps
+                ? "Конец записи"
+                : "Нет отмеченных строк",
+        ),
+      );
+    }
+  }
+  function seek(t) {
+    pause();
+    sync(t, true);
+  }
+  async function play() {
+    if (playing) {
+      pause();
+      return;
+    }
+    const current = revision;
+    if (+$("time").value >= +$("time").max) sync(0, true);
+    playing = true;
+    $("play").textContent = "Пауза";
+    const leader = videos.reduce((a, b) => (a.c.steps >= b.c.steps ? a : b));
+    const start = +$("time").value;
+    try {
+      await Promise.all(videos.filter((v) => v.c.steps > start).map((v) => v.video.play()));
+      if (current !== revision || !playing) return;
+      const frame = () => {
+        if (!playing || current !== revision) return;
+        const t = leader.video.currentTime * leader.c.hz;
+        sync(Math.floor(t), false);
+        if (leader.video.ended) {
+          seek(leader.c.steps);
+          return;
+        }
+        for (const v of videos) {
+          if (v !== leader && !v.video.ended && Math.abs(v.video.currentTime * v.c.hz - t) > 2)
+            v.video.currentTime = Math.min(v.c.steps, t) / v.c.hz;
+        }
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    } catch (error) {
+      if (current !== revision || !playing) return;
+      pause();
+      $("player-note").textContent =
+        "Встроенное видео недоступно. Скачайте MP4 по ссылке у каждой попытки. Показания доступны по шкале кадров.";
+    }
+  }
+  function pairChanged() {
+    revision++;
+    pause();
+    $("players").replaceChildren();
+    videos = [];
+    const pair = D.movies.pairs[+$("pair").value],
+      u = unit(pair.case);
+    $("why").textContent = pair.reasons.map((k) => reasons[k]).join(". ") + ".";
+    $("player-note").textContent =
+      "Кадр 0 — начальное наблюдение. Отметка R на кадре t относится к следующей команде. События показаны после t действий.";
+    const marks = [];
+    for (const [i, clip] of pair.clips.entries()) {
+      const c = D.movies.clips[clip.record],
+        video = el("video"),
+        label = span(),
+        fields = block("telemetry");
+      const t = trial(u, clip.stage, clip.version, clip.index - 1);
+      const prefix = i === 0 ? "① " : "② ";
+      const name = prefix + branches[clip.arm] + " · " + clip.version;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.poster = "movies/" + c.name + ".png";
+      video.setAttribute("aria-label", name);
+      video.src = "movies/" + c.name + ".mp4";
+      video.addEventListener("loadedmetadata", () => {
+        if (!playing) sync(+$("time").value, true);
+      });
+      const a = el("a", "Открыть MP4 ↗");
+      a.href = video.getAttribute("src");
+      a.target = "_blank";
+      a.rel = "noopener";
+      const code = button("Код " + clip.version, () =>
+        openVersion(u.case, clip.version, clip.stage, clip.index - 1),
+      );
+      const sites = u.programs[clip.version[0]].sites;
+      const points = [];
+      for (let j = 0; j < c.reach.length; j++) {
+        const [start, bits] = c.reach[j],
+          end = c.reach[j + 1]?.[0] ?? clip.steps;
+        const mask = BigInt("0x" + bits);
+        const lines = sites
+          .filter((_, k) => mask & (1n << BigInt(k)))
+          .map((s) => s.line)
+          .sort((a, b) => a - b);
+        const value = [...new Set(lines)].join(", ");
+        for (let t = start; t < end; t++) points.push(value);
+      }
+      videos.push({ c, clip, video, label, fields, points, tags: new Map(c.declared.map((x) => [x[0], x])) });
+      $("players").append(
+        block(
+          "",
+          block("row", strong(name), label),
+          video,
+          fields,
+          block("row", code, span(outcomes[clip.outcome] || clip.outcome), a),
+        ),
+      );
+      for (const [text, step] of [
+        ["R", t.run_at],
+        ["L", t.effect_at],
+        ["подъём", t.marks[2] || null],
+        [u.task === "peg" ? "вход" : "установка", t.marks[3] || null],
+        ["крышка", t.marks[6] || null],
+      ]) {
+        if (step != null) marks.push([prefix + text + " · " + step, step]);
+      }
+    }
+    $("jumps").replaceChildren(
+      ...marks.sort((a, b) => a[1] - b[1]).map(([s, t]) => button(s, () => seek(t))),
+    );
+    $("time").max = Math.max(...videos.map((v) => v.c.steps));
+    seek(0);
+  }
+  // URL parameters are used only to look up valid rows. All paths come from the verified manifest.
+  const query = new URLSearchParams(location.search);
+  const initial = unit(query.get("case")) || D.units[0];
+  const choices = D.units.map((u) => [u.case, title(u)]);
+  headline();
+  options("search", choices, initial.case);
+  options("unit", choices, initial.case);
+  $("task").value = initial.task;
+  taskChanged(initial.case);
+  $("task").onchange = () => {
+    taskChanged();
+    $("search").value = selected;
+    searchChanged();
+    loadVersion(selected, unit(selected).picks.paired || "B.0", "test", 0);
+  };
+  $("metric").onchange = showTest;
+  $("search").onchange = () => searchChanged();
+  $("which").onchange = messageChanged;
+  $("mode").onchange = message;
+  searchChanged(query.get("slot"));
+  $("unit").onchange = () => loadVersion($("unit").value);
+  $("version").onchange = () => stagesChanged($("stage").value, +$("scene").value);
+  $("stage").onchange = () => sceneChanged(0);
+  $("scene").onchange = source;
+  loadVersion(
+    initial.case,
+    query.get("v") || initial.picks.paired,
+    query.get("phase") || "test",
+    Number(query.get("i")) - 1,
+  );
+  options(
+    "pair",
+    D.movies.pairs.map((pair, i) => [
+      i,
+      i +
+        1 +
+        ". " +
+        title(pair) +
+        " · " +
+        stages[pair.stage] +
+        " · " +
+        pair.index +
+        " · " +
+        pair.clips.map((c) => c.version).join(" / "),
+    ]),
+    Number(query.get("pair")) - 1,
+  );
+  $("pair").onchange = pairChanged;
+  $("time").oninput = () => seek(+$("time").value);
+  $("play").onclick = play;
+  $("back").onclick = () => seek(+$("time").value - 1);
+  $("forward").onclick = () => seek(+$("time").value + 1);
+  pairChanged();
+  if (query.has("frame")) seek(Number(query.get("frame")) || 0);
+  if (location.hash && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+})();
