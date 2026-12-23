@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from contrast import around, telemetry
+from contrast import around, intervals, signals, telemetry
 
 
 def history():
@@ -170,3 +170,99 @@ def test_hand_measurement_requires_precise_origin(monkeypatch):
         around.project(files, rows[1:], maps)
     with pytest.raises(ValueError, match="public sample"):
         around.training([dict(rows[0], gap_mm=12345)])
+
+
+def packet(events, n=25):
+    return {
+        "notes": {"status": "matched", "events": events},
+        "hand": [[0, 0, i, 300 - i] for i in range(n + 1)],
+        "episode": {"actions": [[0, -1] for _ in range(n)]},
+    }
+
+
+@pytest.mark.parametrize(
+    ("events", "kind", "expected"),
+    [
+        ([(0, 255, 1, 1), (2, 255, 1, 0), (3, 255, 1, 1)], "L+", 3),
+        ([(0, 255, 1, 0), (7, 255, 1, -1), (8, 255, 0, 0), (12, 255, 1, 0)], "L0", 8),
+        ([(0, 255, 1, 1), (5, 255, 0, -1)], "R", 0),
+        ([(2, 255, 0, 0)], "R0", None),
+        ([(0, 255, 0, 4)], "?", None),
+        ([], "?", None),
+    ],
+)
+def test_control_changes_only_time_and_samples(events, kind, expected):
+    item = packet(events)
+    mark = signals.read(item)
+    a, b = intervals.compare("u", 1, 2, 1, {"result": "truncated", "steps": 25}, mark, item)
+    assert a[:4] == b[:4] == [2, 1, kind, expected]
+    if expected is not None:
+        assert a[4] == expected
+    else:
+        assert a == b
+    assert b[4] == intervals.random_time("u", 1, 1, 25)
+    assert [r[0] for r in a[-1]] == [r[0] for r in b[-1]]
+    for x in (a, b):
+        for offset, z, gap, sign in x[-1]:
+            assert z == offset + x[4] and gap == 300 - z and sign == (None if z == 25 else -1)
+
+
+def test_control_keeps_both_endpoints_without_fabricating_data():
+    for steps in (1, 9, 15, 16, 100, 1000):
+        for tick in (0, steps - 1):
+            t = packet([(tick, 255, 1, 0)], steps)
+            a, b = intervals.compare(
+                "u", 1, 0, 6, {"result": "success", "steps": steps}, signals.read(t), t
+            )
+            assert len(a[-1]) == len(b[-1]) > 0
+            assert a[4] == tick and 0 <= b[4] < steps
+            assert all(0 <= x[4] + obs[0] <= steps for x in (a, b) for obs in x[-1])
+
+
+def test_only_same_history_training_measurements_may_shift_the_window(monkeypatch):
+    files, _, _ = history()
+    v = files["u/fork/peg/seal.json"]["data"]["rows"]["D"]["versions"][0]
+    t = packet([(0, 255, 1, 0), (7, 255, 1, 0)])
+    trials = []
+    for i, r in enumerate(v["train"], 1):
+        r["steps"] = 25
+        trials.append(
+            {
+                "unit": "u",
+                "task": "peg",
+                "arm": "standard",
+                "version": "D.0",
+                "stage": "fork",
+                "outcome": r["result"],
+                "index": i,
+            }
+        )
+    v["signals"] = [{"self": signals.read(t)} for _ in trials]
+
+    def fetch(row):
+        assert row["stage"] == "fork" and row["index"] <= 4 and row["version"] == "D.0"
+        return t
+
+    def count(body):
+        text = body["messages"][1]["content"]
+        return 10 if intervals.HEADER not in text else 24000
+
+    result = intervals.schedule(files, trials, fetch, count=count)
+    assert result["interval_cost"][0]["usable"] == 1
+    assert [r["kind"] for r in result["interval_events"]] == ["L0"] * 4 + ["fault"] * 2
+    trials.extend(
+        [
+            dict(trials[0], stage="validation"),
+            dict(trials[0], stage="test"),
+            dict(trials[0], version="C.0"),
+        ]
+    )
+    t["episode"].update(seed=98, milestones={"lift": 10}, layout_hash="unrelated")
+    for hand in t["hand"]:
+        hand[:2] = [20, 30]
+    assert intervals.schedule(files, trials, fetch, count=count) == result
+    monkeypatch.setattr(intervals.d, "MAX_BYTES", 30)
+    assert intervals.schedule(files, trials, fetch, count=count)["interval_cost"][0]["usable"] == 0
+    trials[1]["arm"] = "paired"
+    with pytest.raises(ValueError, match="matching history"):
+        intervals.schedule(files, trials, fetch, count=count)
