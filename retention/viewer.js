@@ -1114,6 +1114,165 @@
     }
     checks.append(x);
   }
+  // Actual user turns and offline-only substitutions share every field except Examples.
+  const packets = D.feedback;
+  const methods = {
+    original: "Исходный запрос",
+    paired: "Пара на одном старте",
+    paired_h: "Пара с приоритетом H",
+    family: "Родитель и три варианта",
+  };
+  function sampleName(r) {
+    const u = U[r.unit];
+    return [u.case + "." + u.repeat, r.first, r.second, r.index].join("-");
+  }
+  const comparisons = new Map(packets.comparisons.map((r) => [sampleName(r), r]));
+  let sampleMode = "original";
+  function showPacket() {
+    const r = comparisons.get($("sampleCase").value);
+    if (!r) return;
+    const context = packets.inputs[r.unit + "/" + r.turn];
+    const budget = context.budget[sampleMode];
+    const select = $("sampleCase");
+    const { selectedIndex, options } = select;
+    let match = null;
+    for (let j = 1; j < options.length; ++j) {
+      const index = (selectedIndex + j) % options.length;
+      const ex = comparisons.get(options[index].value);
+      const records = packets.inputs[ex.unit + "/" + ex.turn].samples[sampleMode];
+      if (records[ex.first]?.[ex.index]?.hand && records[ex.second]?.[ex.index]?.hand) {
+        match = index;
+        break;
+      }
+    }
+    $("sampleNext").disabled = match === null;
+    $("sampleNext").onclick = () => {
+      if (match === null) return;
+      select.selectedIndex = match;
+      showPacket();
+    };
+    const examples = context.samples[sampleMode];
+    const indices = context.slots.join(" и ");
+    const sent = sampleMode === "original";
+    const label = sent
+      ? "В запросах " + indices + " модель получила эти сведения."
+      : "Модель этого не видела. Альтернатива для запросов " + indices + " из тех же записей.";
+    $("sampleStatus").textContent =
+      label + " Вход на запрос — " + count(budget.tokens) + " токенов" +
+      (sent ? "" : " при лимите " + count(context.budget.original.tokens)) +
+      ". Образцов во всём сообщении — " + budget.size + ".";
+    put($("samplePair"));
+    const u = U[r.unit];
+    for (const version of [r.first, r.second]) {
+      const data = context.cards[version];
+      const i = r.index - 1;
+      const at = examples[version]?.[r.index];
+      const raw = u.panels.fork[version][i];
+      const card = node("article");
+      const times = data.times?.[i]?.map((t) => t ?? "—").join(" · ") || "—";
+      card.append(
+        node("h3", version + " · Сцена " + r.index),
+        line("Задача", data.results[i] === "S" ? "Решена" : "Не решена"),
+        line("H по руке", data.H[i]),
+        line("Подцель модели", data.own?.[i] ?? "нет в карточке"),
+        line("Времена", times)
+      );
+      if (at?.hand) {
+        const [step, x, y, z, gap] = at.hand[at.hand.length - 1];
+        card.append(node("p", "Шаг " + step + ". Рука в точке (" + [x, y, z].join(", ") +
+          ") мм, раскрытие " + gap + " мм.", "sampleData"));
+        const trace = node("details");
+        trace.append(node("summary", "Показания руки и метки"),
+          node("pre", "hand\n" + JSON.stringify(at.hand) + "\nreadings\n" +
+            (at.readings ? JSON.stringify(at.readings) : "нет записи")));
+        card.append(trace);
+      } else {
+        const note = examples[version]
+          ? "Показания руки есть только для других стартов."
+          : "Для этой программы в блоке примеров нет показаний руки.";
+        card.append(node("p", note, "sampleData"));
+      }
+      const event = (s) => raw[s] ? "шаг " + raw[s] : "нет";
+      card.append(node("p", "Только у оценщика · подъём — " + event(6) +
+        ", " + (u.task === "peg" ? "у отверстия" : "установка") + " — " + event(7) + ".", "note"));
+      $("samplePair").append(card);
+    }
+    function follow(slot, request) {
+      const item = all.find((a) => Number(a.p.call.slot) === Number(slot));
+      openProgram(item.id, item.n);
+      if (request) {
+        const link = Array.from($("sources").children).find((b) => b.textContent === "Запрос");
+        link.click();
+        location.hash = "codeTitle";
+        $("code").focus({preventScroll:true});
+      } else {
+        location.hash = "programs";
+        $("proposal").focus({preventScroll:true});
+      }
+    }
+    $("samplePrompt").textContent = "Открыть исходный запрос " + context.slots[0];
+    $("samplePrompt").onclick = () => follow(context.slots[0], true);
+    $("sampleCode").textContent = "Открыть ответ " + r.slot + " с программой";
+    $("sampleCode").onclick = () => follow(r.slot, false);
+  }
+  function showMethods() {
+    const source = $("sampleSource").value, task = $("sampleTask").value, group = $("sampleEvent").value;
+    const records = packets.totals.filter((r) => r.source === source && r.task === task && r.group === group);
+    const chosen = records.find((r) => r.method === sampleMode);
+    for (const r of records) {
+      const b = $("sampleMethods").querySelector('[data-kind="' + r.method + '"]');
+      put(b, node("span", methods[r.method]), node("b", r.hand_paired + " из " + r.pairs),
+        node("small", "Сцен " + r.covered_layouts + " из " + r.layouts));
+      b.setAttribute("aria-pressed", String(r.method === sampleMode));
+    }
+    $("sampleItem").hidden = !chosen.pairs;
+    if (!chosen.pairs) {
+      $("sampleStats").textContent = "Сравнений с такими условиями нет.";
+      return;
+    }
+    const note = sampleMode === "original"
+      ? "Эти данные передавались DeepSeek."
+      : "Без отправки модели. Из исходных пар с двумя примерами руки сохранилось " +
+        chosen.kept + ", потеряно " + chosen.lost + ", добавлено " + chosen.gained + ".";
+    $("sampleStats").textContent = note + (chosen.hand_paired
+      ? " Пары с разными показаниями руки — " + chosen.hand_different + " из " + chosen.hand_paired + " с двумя образцами."
+      : " Для выбранных сравнений нет двух образцов руки на одном старте.");
+    showPacket();
+  }
+  function showFeedback(prefer) {
+    const source = $("sampleSource").value, task = $("sampleTask").value, group = $("sampleEvent").value;
+    const previous = $("sampleCase").value;
+    put($("sampleCase"));
+    for (const [k,r] of comparisons) {
+      const u = U[r.unit];
+      if (r.source !== source || r.group !== group || (task !== "all" && u.task !== task)) continue;
+      const desc = tasks[u.task] + " " + u.case + "." + u.repeat + " · № " + r.index + " · " + r.first +
+        (source === "recommended" ? " → " : " и ") + r.second;
+      option("sampleCase", k, desc);
+    }
+    setOption("sampleCase", prefer || previous);
+    showMethods();
+  }
+  function initFeedback(params) {
+    const example = params.get("sample") || "4.1-C.0-E.0-5";
+    const item = comparisons.get(example);
+    if (item) {
+      $("sampleSource").value = item.source;
+      $("sampleEvent").value = item.group;
+    }
+    for (const key of Object.keys(methods)) {
+      if (params.get("format") === key) sampleMode = key;
+      const b = button(methods[key], () => {
+        sampleMode = key;
+        showMethods();
+      });
+      b.dataset.kind = key;
+      $("sampleMethods").append(b);
+    }
+    for (const id of ["sampleSource", "sampleTask", "sampleEvent"]) $(id).onchange = () => showFeedback();
+    $("sampleCase").onchange = showPacket;
+    showFeedback(example);
+  }
   /* Locations in the guide are one-based, except the camera reset at frame zero. */
   const params = new URLSearchParams(location.search);
   const sceneUnit = ids.find(
@@ -1122,6 +1281,7 @@
   function setOption(id, value) {
     if (Array.from($(id).options).some((o) => o.value === value)) $(id).value = value;
   }
+  initFeedback(params);
   setOption("changeStage", params.get("panel"));
   setOption("changeMetric", params.get("change"));
   showDifferences();
@@ -1156,7 +1316,7 @@
   }
   if (
     location.hash &&
-    ["test", "conditions", "films", "evolution", "contrast", "programs", "audit"].includes(location.hash.slice(1))
+    ["test", "conditions", "films", "evolution", "contrast", "feedback", "programs", "audit"].includes(location.hash.slice(1))
   ) {
     requestAnimationFrame(() => $(location.hash.slice(1))?.scrollIntoView());
   }

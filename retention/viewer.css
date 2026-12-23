@@ -846,3 +846,72 @@ footer {
     padding: 0.64rem;
   }
 }
+
+#sampleMethods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+#sampleMethods button {
+  text-align: left;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+#sampleMethods b {
+  display: block;
+  font-size: clamp(1.2rem, 3vw, 1.7rem);
+  margin: 0.3em 0;
+  font-variant-numeric: tabular-nums;
+}
+#sampleMethods small {
+  color: inherit;
+}
+#sampleMethods + p,
+#sampleItem + p,
+#sampleStatus {
+  margin-top: 1rem;
+}
+#samplePair article {
+  min-width: 0;
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 1rem;
+}
+#samplePair details {
+  margin: 0.65rem 0;
+  padding: 0.55rem 0.8rem;
+}
+#samplePair pre {
+  padding: 0.6em 0;
+}
+#samplePair .sampleData {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  font-weight: 580;
+}
+@media (max-width: 850px) {
+  #sampleMethods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #sampleMethods button {
+    font-size: 0.88rem;
+    padding: 0.72rem;
+  }
+}
+#sampleSelect {
+  margin: 0;
+}
+#sampleSelect button:disabled {
+  display: none;
+}
+@media (max-width: 425px) {
+  #sampleSelect button {
+    font-size: 0.9rem;
+    width: 100%;
+  }
+  #sampleSelect select,
+  #sampleEvent {
+    padding: 0.5rem;
+    font-size: 0.85rem;
+  }
+}

@@ -12,7 +12,7 @@
 <body>
 <header><nav aria-label="Разделы"><a class="brand" href="#top" aria-label="Пилот 04, к началу"><span aria-hidden="true">◫</span><b>Пилот 04</b></a>
 <a href="#test">Тест</a><a href="#films">Видео</a><a href="#evolution">Поиск</a>
-<a href="#programs">Код</a><a href="#audit">Проверка</a></nav></header>
+<a href="#feedback">Опыт</a><a href="#programs">Код</a><a href="#audit">Проверка</a></nav></header>
 <noscript><p>Для интерактивного разбора включите JavaScript. Доступны <a href="#downloads">прямые ссылки на видео</a>. <a href="retention.pdf">PDF</a> и <a href="README.md">текстовый отчёт</a> открываются отдельно.</p></noscript>
 <main id="top">
 <div class="intro">
@@ -120,8 +120,29 @@
 <p class="note">Захват, подъём и следующий этап видны оценщику. В поиске доступны H, исход и собственные записи программы. Для подцели засчитывается только различие двух явных значений, 0 и 1. Знак вопроса означает пропущенную запись. Из сравнения троек исключены тройки с прерванным запуском. В сравнение с рекомендованным родителем входят только пары без сбоев. Во втором таком фильтре обе версии подняли деталь, а до следующего этапа дошла одна. Для сборки можно отдельно сравнить установку без потери до конца записи и первый подъём крышки после установки до первой потери.</p>
 </div>
 </section>
+<section id="feedback">
+<p class="kicker">04 · Содержимое подсказки</p>
+<h2>Что увидела модель в следующем запросе?</h2>
+<p>Для скольких пар в следующем запросе есть подробные показания руки обеих программ с одной сцены? Нажмите на карточку, чтобы сменить способ отбора примеров. Модель получила только исходный запрос. Три альтернативы мы составили после эксперимента в пределах того же числа токенов.</p>
+<div class="settings">
+<label>Сравнение<select id="sampleSource"><option value="recommended">Родитель и потомок</option><option value="variants">Два варианта V</option></select></label>
+<label>Что случилось<select id="sampleEvent"><option value="different_next">Оба подняли, продвинулся один</option><option value="different_lift">Поднял один</option><option value="same_next">Оба подняли, дальше одинаково</option><option value="neither_lift">Оба не подняли</option></select></label>
+<label>Задача<select id="sampleTask"><option value="all">Обе задачи</option><option value="peg">Штифт</option><option value="assembly">Сборка</option></select></label>
+</div>
+<div id="sampleMethods" role="group" aria-label="Как отобраны примеры"></div>
+<p class="note" id="sampleStats" role="status"></p>
+<div id="sampleItem" class="paper">
+<div class="settings" id="sampleSelect"><label>Пара на учебной сцене<select id="sampleCase"></select></label>
+<button id="sampleNext">Следующая пара с показаниями</button></div>
+<p id="sampleStatus" role="status"></p>
+<div id="samplePair" class="two"></div>
+<div class="settings"><button id="samplePrompt">Открыть исходный запрос</button><button id="sampleCode">Открыть ответ с программой</button></div>
+<p class="note">Времена идут в порядке закрытия, подъёма руки и H. Первая команда имеет индекс 0, первое измерение после неё — 1. Знак вопроса означает неизвестную метку. Номера шагов физических событий приведены отдельно по журналу оценщика.</p>
+</div>
+<p class="note">Пары могут относиться к одной и той же сцене. Разные показания сами по себе не доказывают, что модель сможет сделать правильный вывод. <a href="FEEDBACK_RU.md">Принципы подсчёта</a> · <a href="REPACK_RU.md">Выбор пар</a> · <a href="FAMILY_RU.md">Родитель с тремя вариантами</a></p>
+</section>
 <section id="programs">
-<p class="kicker">04 · Лабораторный журнал</p>
+<p class="kicker">05 · Лабораторный журнал</p>
 <h2>Что придумал DeepSeek</h2>
 <p>Выберите любой из 60 ответов. Текст гипотезы и код приведены на языке оригинала. Отметка модели о достижении подцели может расходиться с фактическим результатом.</p>
 <label>Предложение<select id="proposal"></select></label>
@@ -134,7 +155,7 @@
 <p class="note">Старые имена в комментариях относятся к прежним опытам. Архивные программы A и B проверяются только при указанном значении V. Запрос содержит доступный на этом шаге контекст. Никакая программа из журнала не исполняется в браузере.</p>
 </section>
 <section id="audit">
-<p class="kicker">05 · Ограничения и данные</p>
+<p class="kicker">06 · Ограничения и данные</p>
 <h2>Что можно проверить</h2>
 <div id="checks" class="two"></div>
 <p>Пять исходных случаев специально выбраны из прошлых разногласий. Четыре из них относятся к штифту. Одна тысяча двести восемьдесят пар сцен приходятся на десять поисков. Обобщение на новые задачи потребует отдельного эксперимента.</p>
@@ -162,6 +183,10 @@
 <a href="faults/counts.csv">25 сцен со сбоем</a><a href="faults/episodes.csv">Поиск цели на тесте</a>
 <a href="missing/counts.csv">Повторное измерение</a><a href="missing/episodes.csv">Поиск цели</a>
 <a href="retry/counts.csv">Попытки установки</a><a href="retry/episodes.csv">Решения при спуске</a>
+<a href="results/feedback.csv">Следующий запрос</a><a href="results/feedback_groups.csv">Охват исходных подсказок</a>
+<a href="results/paired_prompts.json">Парные примеры без отправки</a><a href="results/family_prompts.json">Блоки вариантов без отправки</a>
+<a href="results/exposure.csv">Состав примеров</a><a href="results/exposure_groups.csv">Охват по способам</a>
+<a href="results/exposure_budget.csv">Бюджет подсказок</a>
 <a href="results/winner_prompts.csv">Запросы выбранных версий</a>
 <a href="results/direction.csv">Видимость изменений по H</a>
 <a href="results/variation.json">Различия вариантов</a><a href="results/variants.csv">Тройки версий</a>

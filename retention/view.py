@@ -8,7 +8,7 @@ import re
 from html import escape
 from pathlib import Path
 
-from . import check, transfer
+from . import check, exposure, feedback, transfer
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "viewer.html.in"
@@ -57,6 +57,26 @@ def timeline(task, flags, row):
             excess = float(row["all_" + name + "_mm"]) if k < 3 else None
             single.append([k, int(at), excess])
     return [spans, single]
+
+
+def next_requests(home=HERE):
+    """Keep actual cards and unsent sample blocks separate from the scored study."""
+    inputs = exposure.inputs(home)
+    audit = feedback.derive(home / "results")
+    totals = exposure.derive(inputs, audit)["exposure_groups"]
+    cases = []
+    for r in audit["feedback"]:
+        cases.append(
+            {
+                k: r[k]
+                for k in ("unit", "turn", "slot", "source", "first", "second", "index", "group")
+            }
+        )
+    return {
+        "inputs": {f"{u}/{turn}": msg for (u, turn), msg in inputs.items()},
+        "comparisons": cases,
+        "totals": totals,
+    }
 
 
 def collect(home=HERE):
@@ -175,6 +195,7 @@ def collect(home=HERE):
     replays = {m: check.read(home / f"replay/{m}.json") for m in ("physics", "policy")}
     return {
         "summary": data,
+        "feedback": next_requests(home),
         "system": common,
         "units": units,
         "movies": movies,
