@@ -1,0 +1,124 @@
+{
+  "study": "deepseek-contrast-01",
+  "primary": {
+    "n": 1280,
+    "base": 0,
+    "candidate": 0,
+    "both": 0,
+    "gains": 0,
+    "losses": 0,
+    "neither": 1280,
+    "delta_pp": 0.0,
+    "kept_pct": null,
+    "differences": {
+      "case-06/repeat-01": 0,
+      "case-05/repeat-05": 0,
+      "case-03/repeat-03": 0,
+      "case-04/repeat-04": 0,
+      "case-02/repeat-02": 0,
+      "case-08/repeat-03": 0,
+      "case-07/repeat-02": 0,
+      "case-01/repeat-01": 0,
+      "case-09/repeat-04": 0,
+      "case-10/repeat-05": 0
+    },
+    "assignment_test": {
+      "units": 10,
+      "paired_first": [
+        "case-01/repeat-01",
+        "case-03/repeat-03",
+        "case-05/repeat-05",
+        "case-06/repeat-01",
+        "case-10/repeat-05"
+      ],
+      "observed": 0,
+      "distribution": {
+        "0": 200
+      },
+      "allocations": 200,
+      "extreme": 200,
+      "two_sided_p": 1.0
+    }
+  },
+  "cost": {
+    "fork": {
+      "assigned": 1266,
+      "distinct": 1266,
+      "commands": 644715,
+      "faults": 31,
+      "interrupted": 0,
+      "probes": 1266,
+      "lost_probes": 5,
+      "rounded": 3,
+      "active_s": 4470.916165,
+      "episode_seconds": 13245.106866,
+      "probe_seconds": 1410.180649,
+      "partial": 0
+    },
+    "validation": {
+      "assigned": 2052,
+      "distinct": 2052,
+      "commands": 1026551,
+      "faults": 66,
+      "interrupted": 0,
+      "probes": 2052,
+      "lost_probes": 0,
+      "rounded": 0,
+      "active_s": 5477.157289,
+      "episode_seconds": 21125.909911,
+      "probe_seconds": 2482.387862,
+      "partial": 0
+    },
+    "test": {
+      "assigned": 3840,
+      "distinct": 3840,
+      "commands": 2108668,
+      "faults": 6,
+      "interrupted": 0,
+      "probes": 3840,
+      "lost_probes": 2,
+      "rounded": 6,
+      "active_s": 10316.94748,
+      "episode_seconds": 40004.203825,
+      "probe_seconds": 4008.471273,
+      "partial": 0
+    },
+    "all": {
+      "assigned": 7158,
+      "distinct": 7158,
+      "commands": 3779934,
+      "faults": 103,
+      "interrupted": 0,
+      "probes": 7158,
+      "lost_probes": 7,
+      "rounded": 9,
+      "active_s": 20265.020935,
+      "episode_seconds": 74375.220602,
+      "probe_seconds": 7901.039784,
+      "partial": 0
+    },
+    "model": {
+      "input_tokens": 976350,
+      "output_tokens": 216173,
+      "seconds": 633.097864,
+      "reply": 60
+    }
+  },
+  "forecasts": {
+    "tie": 42,
+    "hit": 15,
+    "unavailable": 3
+  },
+  "training_action_relation": {
+    "no_run": 457,
+    "fault": 31,
+    "later": 127,
+    "same_step": 93,
+    "earlier": 239,
+    "same": 79
+  },
+  "families": 32,
+  "calls_with_X_match": 9,
+  "complete_donor": 57,
+  "checksum": "d682dd91cab06423841010612d8e0532c7d9bb1cdaf0e99d240cf391a7da922d"
+}
