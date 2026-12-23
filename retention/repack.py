@@ -1,4 +1,4 @@
-"""Rebuild two offline alternatives to the Examples block using past training data only."""
+"""Rebuild offline alternatives to the Examples block using past training data only."""
 
 import argparse
 import json
@@ -8,6 +8,7 @@ from . import check, feedback
 
 SCHEMES = ("paired", "paired_h")
 OUTPUT = check.HERE / "results/paired_prompts.json"
+FAMILY = check.HERE / "results/family_prompts.json"
 
 
 def sample(t):
@@ -54,14 +55,31 @@ def size(examples):
     return sum(map(len, examples.values()))
 
 
-def choose(pairs, pool, limit, fits):
+def blocks(pairs, family):
+    if family:
+        pairs = list(pairs)
+        candidates = set(pairs)
+        visited = set()
+        for parent, child, i in pairs:
+            key = child[0], i
+            if key in visited:
+                continue
+            visited.add(key)
+            siblings = tuple(f"{child[0]}.{v}" for v in range(3))
+            if all((parent, v, i) in candidates for v in siblings):
+                yield (parent, *siblings), i
+    for parent, child, i in pairs:
+        yield (parent, child), i
+
+
+def choose(pairs, pool, limit, fits, *, family=False):
     """Only add a complete comparison. Samples shared by several pairs cost one slot."""
     selected = {}
-    for parent, child, i in pairs:
+    for names, i in blocks(pairs, family):
         proposed = {k: v.copy() for k, v in selected.items()}
-        if not all(pool[v][i].get("hand") for v in (parent, child)):
+        if not all(pool[v][i].get("hand") for v in names):
             continue
-        for v in (parent, child):
+        for v in names:
             proposed.setdefault(v, {})[str(i + 1)] = pool[v][i]
         if proposed != selected and size(proposed) <= limit and fits(proposed):
             selected = proposed
@@ -89,7 +107,7 @@ def facts(bodies, counter):
     }
 
 
-def pack(unit, turn, rows, calls, files, counter):
+def pack(unit, turn, rows, calls, files, counter, schemes=SCHEMES):
     cards, original = feedback.common(files, unit, calls)
     pool, parents = public_pool(rows, cards, turn)
     bodies = [files[f"{unit}/requests/{c['name']}/request.json"]["body"] for c in calls]
@@ -121,9 +139,10 @@ def pack(unit, turn, rows, calls, files, counter):
         "slots": [int(c["slot"]) for c in calls],
         "original": {**old, "size": size(original)},
     }
-    for scheme in SCHEMES:
-        pairs = priority(unit, turn, scheme, cards, parents)
-        examples = choose(pairs, pool, size(original), fits)
+    for scheme in schemes:
+        family = scheme == "family"
+        pairs = priority(unit, turn, "paired_h" if family else scheme, cards, parents)
+        examples = choose(pairs, pool, size(original), fits, family=family)
         check.require(fits(examples), "final sample budget")
         info[scheme] = {
             **facts(modified(examples), counter),
@@ -133,7 +152,7 @@ def pack(unit, turn, rows, calls, files, counter):
     return info
 
 
-def build(base=check.HERE):
+def build(base=check.HERE, *, schemes=SCHEMES):
     from lessons import tokens
 
     source = base / "results"
@@ -146,9 +165,9 @@ def build(base=check.HERE):
         rows = check.stamp(files, path, unit, "fork")["data"]["rows"]
         for turn in (1, 2):
             after = [c for c in calls if c["unit"] == path and int(c["turn"]) == turn + 1]
-            record = pack(path, turn, rows, after, files, tokens.count)
+            record = pack(path, turn, rows, after, files, tokens.count, schemes)
             records.append(record)
-            print(path, turn, *(record[k]["tokens"] for k in ("original", *SCHEMES)), flush=True)
+            print(path, turn, *(record[k]["tokens"] for k in ("original", *schemes)), flush=True)
     check.require(len(records) == 20, "all follow-up pairs")
     return {"offline_only": True, "tokenizer": tokens.DIGEST, "records": records}
 
@@ -156,13 +175,15 @@ def build(base=check.HERE):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--save", action="store_true")
+    parser.add_argument("--family", action="store_true", help="Separate exploratory comparison")
     args = parser.parse_args()
-    data = build()
-    if args.save and not OUTPUT.exists():
+    path = FAMILY if args.family else OUTPUT
+    data = build(schemes=("family",) if args.family else SCHEMES)
+    if args.save and not path.exists():
         from search import logs
 
-        logs.write(OUTPUT, data)
-    check.require(check.read(OUTPUT) == data, "same offline examples")
+        logs.write(path, data)
+    check.require(check.read(path) == data, "same offline examples")
     print("Verified", len(data["records"]), "pairs of requests, no new model calls")
 
 

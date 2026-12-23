@@ -71,3 +71,16 @@ def test_only_complete_pairs_can_be_added_and_shared_examples_count_once():
     assert accepted == {v: {"2": pair} for v in "ABC"}
     pool["B"] = [{}, {}]
     assert not repack.choose(choices[:2], pool, 3, lambda x: True)
+
+
+def test_one_missing_sibling_only_allows_individual_pairs():
+    rows = [("A.0", "D." + str(v), 0) for v in (2, 1, 0)]
+    assert list(repack.blocks(rows[:-1], True)) == list(repack.blocks(rows[:-1], False))
+    blocks = list(repack.blocks(rows, True))
+    assert blocks[0] == (("A.0", "D.0", "D.1", "D.2"), 0)
+    assert blocks[1:] == list(repack.blocks(rows, False))
+    pool = {k: [{"hand": [[1, 2]]}] for k in blocks[0][0]}
+    assert repack.choose(rows, pool, 4, lambda x: True, family=True) == {
+        k: {"1": pool[k][0]} for k in pool
+    }
+    assert list(repack.choose(rows, pool, 2, lambda x: True, family=True)) == ["A.0", "D.2"]
