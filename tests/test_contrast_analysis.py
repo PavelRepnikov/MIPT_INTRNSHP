@@ -118,6 +118,12 @@ def test_forecast_uses_only_validation_and_unchecked_ties_are_visible():
         return next(analysis.forecasts(data, index, [row]))
 
     assert rate()["verdict"] == "reversed"
+    assert rate()["val_j_without_i"] == 12 and rate()["val_both_checked"] == 0
+    assert rate()["train_i_without_j"] == 6 and rate()["train_both_i"] == 0
+    index["u", "validation", "C.2"] = [dict(t, effect=0, effect_at=None, witness_at=None)] * 12
+    assert rate()["val_j_without_i"] == 0 and rate()["val_both_checked"] == 12
+    assert rate()["val_both_j"] == 12 and rate()["val_both_i"] == 0
+    index["u", "validation", "C.2"] = [missing] * 12
     index["u", "validation", "C.1"] = [missing] * 12
     assert rate()["verdict"] == "tie" and rate()["val_j_checked"] == 0
     data["rows"]["u"]["C"]["versions"] = []

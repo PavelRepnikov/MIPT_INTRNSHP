@@ -184,6 +184,25 @@ def details(data, index, calls):
                 }
 
 
+def paired_checks(a, b):
+    """Decompose a signed BET count, without assigning a negative to a missing value."""
+    fields = ("both_checked", "both_i", "both_j", "i_without_j", "j_without_i")
+    if not a and not b:
+        return dict.fromkeys(fields)
+    x = dict.fromkeys(fields, 0)
+    for first, second in zip(a, b, strict=True):
+        i, j = first["effect"], second["effect"]
+        if i is not None and j is not None:
+            x["both_checked"] += 1
+            x["both_i"] += i
+            x["both_j"] += j
+        elif i == 1:
+            x["i_without_j"] += 1
+        elif j == 1:
+            x["j_without_i"] += 1
+    return x
+
+
 def forecasts(data, index, calls):
     for c in calls:
         path, key = c["unit"], c["name"]
@@ -197,8 +216,10 @@ def forecasts(data, index, calls):
             i, j = bet
             values.update(i=i, j=j)
         for label, prefix in (("fork", "train"), ("validation", "val")):
+            sides = []
             for side, variant in zip(("i", "j"), bet or (None, None), strict=True):
                 panel = index[path, label, f"{key}.{variant}"] if usable else []
+                sides.append(panel)
                 evaluated = [{**t, **classify(t)} for t in panel]
                 for metric in (
                     "positive",
@@ -212,6 +233,15 @@ def forecasts(data, index, calls):
                 ):
                     total = sum(t[metric] for t in evaluated)
                     values[f"{prefix}_{side}_{metric}"] = total if usable else None
+            joint = paired_checks(*sides)
+            values.update({prefix + "_" + k: v for k, v in joint.items()})
+            if usable:
+                for side, other in (("i", "j"), ("j", "i")):
+                    check(
+                        values[prefix + "_" + side + "_positive"]
+                        == joint["both_" + side] + joint[side + "_without_" + other],
+                        "positive split by simultaneous availability",
+                    )
         if usable:
             a, b = values["val_i_positive"], values["val_j_positive"]
             values["verdict"] = "hit" if a > b else ("reversed" if a < b else "tie")
