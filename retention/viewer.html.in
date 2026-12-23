@@ -94,6 +94,22 @@
 <div class="two" id="curves"></div>
 <p class="note">Для каждого поиска взята лучшая доля на шести учебных сценах, затем подсчитано среднее по поискам. Начальная точка учитывает соответствующего родителя или ноль для пустого набора. Признаки могут достигать максимума у разных программ. Симулятор сообщает агенту исход задачи и разрешённые наблюдения. Разметка фактического подъёма и следующего этапа используется только в отчёте.</p>
 <div id="recommend" class="paper"></div>
+<div id="contrast" class="paper">
+<h3>Чем различались три версии одной программы?</h3>
+<p>DeepSeek выбирает, что меняется при V=0, 1 и 2. Сравните их на одной сцене. Если деталь поднялась только в одном варианте, узнала ли об этом модель?</p>
+<div class="settings">
+<label>Этап<select id="changeStage"><option value="fork">Обучение</option><option value="validation">Отбор</option></select></label>
+<label>Что изменилось на сцене<select id="changeMetric"><option value="next">Следующий этап</option><option value="lift">Подъём детали</option><option value="grasp">Захват</option><option value="H">Признак удержания H</option><option value="own">Подцель модели</option><option value="success">Полная задача</option></select></label>
+</div>
+<p id="changeStats" role="status"></p>
+<div id="examples">
+<label>Три версии с разными результатами<select id="changeCase"></select></label>
+<div id="changeVersions" class="variants"></div>
+<p class="note" id="changeNote"></p>
+<button id="goExample">Открыть гипотезу и код</button>
+</div>
+<p class="note">Захват, подъём и следующий этап видны оценщику. В поиске доступны H, исход и собственные записи программы. Для подцели засчитывается только различие двух явных значений, 0 и 1. Знак вопроса означает пропущенную запись. Тройки с прерванным запуском пропущены в этом разборе.</p>
+</div>
 </section>
 <section id="programs">
 <p class="kicker">04 · Лабораторный журнал</p>

@@ -584,6 +584,76 @@
       x.key,
       "№ " + x.p.call.slot + " · " + title(x.u) + " · " + x.n + " · " + titles[x.p.arm]
     );
+  /* Recompute same-start, within-answer differences directly from the three episode rows. */
+  let examples = [];
+  function different(rows, metric) {
+    if (metric === "own")
+      return rows.some((r) => r[3] === "1") && rows.some((r) => r[3] === "0");
+    return new Set(rows.map((r) => hit(r, metric))).size > 1;
+  }
+  function showExample() {
+    const e = examples[$("changeCase").selectedIndex];
+    if (!e) return;
+    const { x, rows, index, stage } = e;
+    const root = $("changeVersions");
+    put(root);
+    for (const [j, r] of rows.entries()) {
+      const card = paper(x.p.versions[j]);
+      const event = (s) => (r[s] ? "Шаг " + r[s] : "—");
+      card.append(
+        line("Захват", event(5)),
+        line("Подъём", event(6)),
+        line(x.u.task === "peg" ? "У отверстия" : "Установка", event(7)),
+        line("Удержание H", r[2] ? "Да" : "Нет")
+      );
+      if (stage === "fork") card.append(line("Подцель", r[3] === "" ? "?" : r[3]));
+      card.append(node("p", outcomes[r[0]], "note"));
+      root.append(card);
+    }
+    $("changeNote").textContent =
+      title(x.u) + ". Ключ сцены " + x.u.seeds[stage][index] + ". " +
+      (stage === "validation" ? "Во время отбора подцель не записывалась." : "Указан шаг первого события.");
+    $("goExample").onclick = () => {
+      openProgram(x.id, x.n);
+      location.hash = "programs";
+      $("proposal").focus({preventScroll:true});
+    };
+  }
+  function showDifferences() {
+    const stage = $("changeStage").value;
+    const select = $("changeMetric");
+    select.querySelector('[value="own"]').disabled = stage !== "fork";
+    if (stage !== "fork" && select.value === "own") select.value = "next";
+    const m = select.value;
+    examples = [];
+    let total = 0;
+    put($("changeCase"));
+    for (const x of all) {
+      if (x.p.versions.length !== 3) continue;
+      for (let i = 0; i < x.u.seeds[stage].length; i++) {
+        const rows = x.p.versions.map((v) => x.u.panels[stage][v][i]);
+        if (rows.some((r) => r[0] === "interrupted")) continue;
+        total++;
+        if (!different(rows, m)) continue;
+        const key = x.key + "/" + (i + 1);
+        examples.push({x, rows, stage, index:i});
+        const short = tasks[x.u.task] + " · " + x.u.case + "." + x.u.repeat;
+        option("changeCase", key, short + " · " + x.n + " · Сцена " + (i + 1));
+      }
+    }
+    let text = "Результат различается в " + examples.length + " из " + total + " троек.";
+    const changed = (key) => examples.filter((e) => different(e.rows, key)).length;
+    if (examples.length && m !== "H")
+      text += " Из них с разными значениями H — " + changed("H") + ".";
+    if (examples.length && stage === "fork" && m !== "own")
+      text += " С явными 0 и 1 у модели — " + changed("own") + ".";
+    $("changeStats").textContent = text;
+    $("examples").hidden = !examples.length;
+    showExample();
+  }
+  $("changeStage").onchange = showDifferences;
+  $("changeMetric").onchange = showDifferences;
+  $("changeCase").onchange = showExample;
   function openProgram(id, n) {
     const key = id + "/" + n;
     if (all.some((x) => x.key === key)) $("proposal").value = key;
@@ -850,7 +920,14 @@
   function setOption(id, value) {
     if (Array.from($(id).options).some((o) => o.value === value)) $(id).value = value;
   }
-  if (sceneUnit) $("unit").value = sceneUnit;
+  setOption("changeStage", params.get("panel"));
+  setOption("changeMetric", params.get("change"));
+  showDifferences();
+  if (sceneUnit) {
+    $("unit").value = sceneUnit;
+    setOption("changeCase", sceneUnit + "/" + params.get("letter") + "/" + params.get("scene"));
+    showExample();
+  }
   if (params.has("metric")) {
     setOption("metric", params.get("metric"));
     $("whyMetric").hidden = true;
