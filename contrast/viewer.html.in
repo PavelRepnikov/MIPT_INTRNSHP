@@ -43,6 +43,19 @@
 </div></div>
 </div>
 <p class="note" id="paired-explanation"></p>
+<details class="card" id="transfer">
+<summary>Дополнительно · Помогают ли показания кисти распознать подъём в другой задаче?</summary>
+<p class="note" id="model-intro"></p>
+<p class="aside">Берём три замера высоты кисти, раскрытия и команды пальцам вблизи проверки эффекта или исполнения правки. Сравниваем с теми же замерами в случайное время.</p>
+<div class="filters">
+<label>Обучить на задаче<select id="fit-task"><option value="peg">Штифт</option><option value="assembly">Сборка</option></select></label>
+<label>Проверить на задаче<select id="predict-task"><option value="assembly">Сборка</option><option value="peg">Штифт</option></select></label>
+<p class="aside">Ошибка Брайера показывает средний квадрат разности между вероятностью и реальным исходом. Меньше — лучше.</p>
+</div>
+<div class="columns"><div id="probabilities"></div><div id="stability"></div></div>
+<p id="model-total" class="divider"></p>
+<p class="note"><a href="TRANSFER_RU.md">Как читать результат</a> · <a href="DECODE_RU.md">Правила до расчёта</a> · <a href="results/decode_scores.csv">Ошибки по поискам</a> · <a href="results/decode_controls.csv">Повторные сравнения</a> · <a href="results/targets.csv">Что было поднято</a></p>
+</details>
 </section>
 <section id="evidence">
 <div class="step">02 / Что увидела модель</div>

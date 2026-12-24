@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 if __name__ == "__main__" and not __package__:
     sys.path.append(str(HERE.parent))
 
-from contrast import cameras, cap, check, goals, refits, windows
+from contrast import cameras, cap, check, goals, refits, transfer, windows
 
 PAGE = HERE / "index.html"
 TEMPLATE = HERE / "viewer.html.in"
@@ -164,6 +164,7 @@ def collect(home=HERE):
     gripper = goals.audit(home)
     timelines, masks, tracker = {}, {}, {}
     observations, _ = refits.audit(home)
+    scores, controls, targets = transfer.audit(home)
     for o in observations:
         tracker.setdefault(o["record"], []).append(
             [o[k] for k in ("step", "first_pose", "same_pose", "points", "kept", "line")]
@@ -180,6 +181,7 @@ def collect(home=HERE):
             coverage,
             tracker.get(key),
             key == clip["record"],
+            goals.lifts(t["task"], bytes.fromhex(detail["frames"])),
         ]
         if key == clip["record"]:
             # This extra example is kept separate from all systematic pairs.
@@ -279,6 +281,11 @@ def collect(home=HERE):
         "patterns": list(masks),
         "cap": {k: clip[k] for k in ("hand", "steps", "hz", "still")},
         "movies": movies,
+        "decoding": {
+            "scores": scores,
+            "controls": controls,
+            "n_validation": sum(1 for r in targets if r["stage"] == "validation" and r["eligible"]),
+        },
         "exposure": shown,
         "intervals": priced(files, results, "intervals"),
         "availability": sensors,

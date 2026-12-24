@@ -44,6 +44,14 @@ def mask(task, v):
     return (v[0] < 0) | ((v[1] < 0) << 1) | ((v[2] < 0) << 2) | (v[3] << 3) | (v[4] << 4)
 
 
+def lifts(task, frames):
+    """Emit first-object and cap lift bits on post-action observations."""
+    names = check.TAGS[task]
+    first = 1 << names.index("lifted" if task == "peg" else "piece_1_lifted")
+    second = (1 << names.index("piece_2_lifted")) if task == "assembly" else 0
+    return segments((int(bool(b & first)) + 2 * bool(b & second) for b in frames), 1)
+
+
 def observe(t, data):
     """Truth is available only after actions 1..n. A code trace describes input 0..n-1."""
     n = int(t["steps"])

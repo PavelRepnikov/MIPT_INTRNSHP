@@ -57,3 +57,14 @@ def test_empty_episode_does_not_invent_release():
     goals.check_commands([row], {"a": []})
     with pytest.raises(ValueError):
         goals.check_commands([row], {"a": [[0, -1]]})
+
+
+def test_first_lift_is_distinct_from_cap():
+    assert goals.lifts("assembly", bytes([1, 4, 36, 64, 68, 0])) == [
+        [1, 0],
+        [2, 1],
+        [4, 2],
+        [5, 3],
+        [6, 0],
+    ]
+    assert goals.lifts("peg", bytes([3, 5, 4, 8])) == [[1, 0], [2, 1], [4, 0]]

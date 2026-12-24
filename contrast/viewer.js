@@ -116,6 +116,89 @@
   function series(u, stage, key) {
     return (u.panels[stage]?.[key] || []).map((_, i) => trial(u, stage, key, i));
   }
+  function decoding() {
+    const source = $("fit-task").value,
+      target = $("predict-task").value;
+    const matches = (r) => r.source === source && r.target === target;
+    const rows = D.decoding.scores.filter(matches);
+    const all = rows.find((r) => r.unit === "mean");
+    const cases = rows.filter((r) => r.unit !== "mean");
+    const controls = D.decoding.controls.filter((r) => matches(r) && Number(r.draw) > 0);
+    const signed = (x) => (Number(x) > 0 ? "+" : "") + dec(x, 5);
+    const better = Number(all.control_minus_event) > 0;
+    $("model-intro").textContent =
+      "Отдельная модель по показаниям кисти оценивает, удалось ли хоть раз поднять штифт или вставку. Всего " +
+      D.decoding.n_validation +
+      " записей с проверочных сцен. Закрытые сцены не использовались. Эти прогнозы не передавали DeepSeek.";
+    const combined = D.decoding.controls.find(
+      (r) => r.source === "both" && r.target === "both" && +r.draw === 0,
+    );
+    $("model-total").textContent =
+      "Средняя разность по двум направлениям переноса " +
+      signed(combined.control_minus_event) +
+      ". В сборке и на штифте результат различается по знаку.";
+    const item = el("a", "Посмотреть, что поднялось на шаге 174 →");
+    item.href = "?case=7&v=D.0&phase=fork&i=3&step=174#goal";
+    $("probabilities").replaceChildren(
+      strong(taskNames[source] + " → " + taskNames[target]),
+      p(
+        "Записей для обучения · " +
+          all.n_fit +
+          ". Для проверки · " +
+          all.n +
+          ", из них с подъёмом · " +
+          all.lifts +
+          ".",
+        "aside",
+      ),
+      facts([
+        ["Без трёх отсчётов", dec(all.base, 5)],
+        ["В случайный момент", dec(all.control, 5)],
+        ["У отметки программы", dec(all.event, 5)],
+      ]),
+      block(
+        "row divider",
+        strong(better ? "У отметки ошибка ниже" : "У отметки ошибка выше"),
+        strong(signed(all.control_minus_event), "meta"),
+      ),
+      p(
+        "Разность = ошибка в случайный момент минус ошибка у отметки. У каждого поиска с данными одинаковый вес.",
+        "note",
+      ),
+      p("На сборке кисть может удерживать другую деталь.", "aside"),
+      item,
+    );
+    const present = cases.filter((r) => Number(r.n) > 0);
+    const wins = (list) => list.filter((r) => Number(r.control_minus_event) > 0).length;
+    $("stability").replaceChildren(
+      strong("Разность по поискам"),
+      facts(
+        cases.map((r) => [
+          "Поиск " + parseInt(r.unit.slice(5, 7), 10) + " · n = " + r.n,
+          +r.n ? signed(r.control_minus_event) : "—",
+        ]),
+      ),
+      p(
+        "Измерения у отметки снизили ошибку в сравнении со случайным временем в " +
+          wins(present) +
+          " из " +
+          present.length +
+          " поисков с данными.",
+        "note",
+      ),
+      p(
+        controls.length
+          ? "При смене случайного времени ошибка у отметки ниже в " +
+              wins(controls) +
+              " из " +
+              controls.length +
+              " проверок. Во всех проверках использовали те же записи."
+          : "Здесь меняются сцены. Программы и поиски в обучении и проверке могут совпадать.",
+        "note",
+      ),
+      p("Меньшая ошибка не означает, что робот научился чаще поднимать деталь.", "aside"),
+    );
+  }
   function headline() {
     const primary = D.summary.primary,
       n = primary.n;
@@ -1070,7 +1153,7 @@
     host.replaceChildren();
     details.hidden = !t?.steps || !t.timeline;
     if (details.hidden) return;
-    const [goals, grip, lines, tracker, special] = t.timeline;
+    const [goals, grip, lines, tracker, special, lifts] = t.timeline;
     const n = t.steps,
       assembly = u.task === "assembly";
     const constraints = assembly
@@ -1255,6 +1338,20 @@
         const [, , z, gap] = D.cap.hand[i];
         readout.textContent += " · высота кисти " + z + " мм · зазор " + gap + " мм";
       }
+      if (i > 0) {
+        const flags = nearest(lifts, i);
+        const object =
+          flags === 3
+            ? "обе детали"
+            : flags === 2
+              ? "крышка"
+              : flags === 1
+                ? assembly
+                  ? "вставка"
+                  : "штифт"
+                : "нет";
+        readout.textContent += " · подъём сейчас — " + object;
+      }
       inspected.replaceChildren();
       let summary =
         i === n
@@ -1324,6 +1421,7 @@
       if (i != null && i >= 0 && i <= n) stops.set(i, [...(stops.get(i) || []), label]);
     }
     if (special) stop(D.cap.still, "Позиция");
+    if (t.H) stop(t.hold, "Удержание H");
     stop(t.run_at, "R");
     stop(t.effect_at, "L");
     if (tracker) stop(tracker[0][0], "Камера");
@@ -1721,6 +1819,9 @@
   const initial = unit(query.get("case")) || D.units[0];
   const choices = D.units.map((u) => [u.case, title(u)]);
   headline();
+  decoding();
+  $("fit-task").onchange = $("predict-task").onchange = decoding;
+  if (location.hash === "#transfer") $("transfer").open = true;
   for (const id of ["sib-task", "sib-arm", "sib-event"]) $(id).onchange = readPairs;
   $("sib-sign").onchange = exampleList;
   $("sib-example").onchange = exampleSelected;
