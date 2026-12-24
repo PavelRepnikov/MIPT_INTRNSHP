@@ -52,7 +52,7 @@
     terminated: "без успеха",
     truncated: "исчерпаны шаги",
     step_limit: "исчерпаны шаги",
-    policy_error: "ошибка программы",
+    policy_error: "ошибка исполнения",
     invalid_action: "ошибка команды",
     policy_timeout: "лимит времени",
     interrupted: "прервано",
