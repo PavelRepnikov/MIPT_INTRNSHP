@@ -121,3 +121,49 @@ def test_identical_self_reports_can_accompany_opposite_outcomes_in_validation():
     assert [[c["next"] for c in r["clips"]] for r in pairs] == [[0, 1], [1, 0]]
     with pytest.raises(ValueError, match="development panels"):
         films.select(rows, {}, [], [("example", "test", 1, 11, "C.0", "C.2")])
+
+
+def test_policy_discrepancy_keeps_original_length(monkeypatch, tmp_path):
+    trial = {
+        "case": "7",
+        "version": "B.0",
+        "stage": "test",
+        "index": "119",
+        "record": "id",
+        "steps": "9",
+        "seed": "12",
+        "outcome": "policy_error",
+        "distinct": "1",
+    }
+    report = {
+        "record": "id",
+        "commands": "length_only",
+        "repeat_steps": "6",
+        "repeat_outcome": "policy_error",
+        "match": "False",
+        "same_prefix_states": "True",
+        "same_success": "True",
+        "first_action_difference": "6",
+        "first_state_difference": "7",
+    }
+    episode = {
+        "actions": [None] * 6,
+        "outcome": "policy_error",
+        "seed": 12,
+        "error_type": "CandidateExited",
+    }
+    monkeypatch.setattr(view.check, "read", lambda _: {"summary": {"match": 0}})
+    monkeypatch.setattr(view.check, "table", lambda _: [report])
+    monkeypatch.setattr(
+        view.check, "batches", lambda *a: iter([(trial, "id", {"new": {"episode": episode}})])
+    )
+    (row,) = view.deviations(tmp_path, [trial])
+    assert (row["original"], row["repeat"], row["error"]) == (9, 6, "CandidateExited")
+    assert row["prefix"] and row["same"] and row["v"] == "B.0"
+    report["first_state_difference"] = "6"
+    with pytest.raises(ValueError, match="matching states"):
+        view.deviations(tmp_path, [trial])
+    report["first_state_difference"] = "7"
+    episode["seed"] = 20
+    with pytest.raises(ValueError, match="same start"):
+        view.deviations(tmp_path, [trial])

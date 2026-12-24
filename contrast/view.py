@@ -156,6 +156,57 @@ def priced(files, results, table, common=()):
     return by_slot
 
 
+def deviations(directory, trials):
+    """Include the new execution for every discrepancy, without overwriting the first one."""
+    meta = check.read(directory / "policy.json")
+    rows = {r["record"]: r for r in check.table(directory / "policy.csv") if r["match"] == "False"}
+    actual = [t for t in trials if t["distinct"] == "1" and t["outcome"] != "interrupted"]
+    output = []
+    for t, name, detail in check.batches(directory, "policy", meta, actual):
+        if "new" not in detail:
+            continue
+        row = rows.pop(name)
+        ep = detail["new"]["episode"]
+        n, m = int(t["steps"]), len(ep["actions"])
+        check.require(
+            row["repeat_outcome"] == ep["outcome"]
+            and row["repeat_steps"] == str(m)
+            and ep["seed"] == int(t["seed"])
+            and row["commands"] in ("same_commands", "length_only", "command_change"),
+            "repeated execution for the same start",
+        )
+        if row["commands"] == "length_only":
+            check.require(
+                n != m and row["first_action_difference"] == str(min(n, m)), "different stop time"
+            )
+            if row["same_prefix_states"] == "True":
+                check.require(
+                    row["first_state_difference"] == str(min(n, m) + 1),
+                    "matching states through common actions",
+                )
+        output.append(
+            {
+                "case": int(t["case"]),
+                "v": t["version"],
+                "phase": t["stage"],
+                "i": int(t["index"]),
+                "original": n,
+                "repeat": m,
+                "outcome": t["outcome"],
+                "new": ep["outcome"],
+                "error": ep.get("error_type"),
+                "commands": row["commands"],
+                "prefix": row["same_prefix_states"] == "True",
+                "same": row["same_success"] == "True",
+            }
+        )
+    check.require(
+        not rows and len(output) + meta["summary"]["match"] == len(actual),
+        "all replay discrepancies",
+    )
+    return output
+
+
 def collect(home=HERE):
     audit = check.verify(home)
     results, repeat = home / "results", home / "replay"
@@ -261,6 +312,7 @@ def collect(home=HERE):
     return {
         "verified": audit,
         "replay": repeats,
+        "deviations": deviations(repeat, trials),
         "summary": summary,
         "system": system.pop(),
         "units": list(by_path.values()),

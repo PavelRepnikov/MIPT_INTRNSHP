@@ -265,6 +265,64 @@
       p("Меньшая ошибка не означает, что робот научился чаще поднимать деталь.", "aside"),
     );
   }
+  function discrepancy(r) {
+    const sameEnd = r.same
+      ? "Результат по основному критерию сохранился."
+      : "Результат по основному критерию изменился.";
+    const why =
+      r.commands === "length_only" && r.prefix
+        ? "Все команды на общей части записи и соответствующие им состояния совпали."
+        : r.commands === "command_change"
+          ? "Изменились команды."
+          : r.commands === "length_only"
+            ? "Различаются длина записи и состояния."
+            : "Команды совпали, прочие поля различаются.";
+    const reason = r.error ? " (" + r.error + ")" : "";
+    return (
+      "Исходный запуск · " +
+      r.original +
+      " шагов, " +
+      (outcomes[r.outcome] || r.outcome) +
+      ". Повтор · " +
+      r.repeat +
+      " шагов, " +
+      (outcomes[r.new] || r.new) +
+      reason +
+      ". " +
+      why +
+      " " +
+      sameEnd
+    );
+  }
+  function showRepeats() {
+    const node = $("replay-differences");
+    node.hidden = !D.deviations.length;
+    if (node.hidden) return;
+    node.replaceChildren(el("h3", "Где повтор расходится с исходной записью"));
+    for (const r of D.deviations) {
+      const label = title(unit(r.case)) + " · " + r.v + " · " + stages[r.phase] + " · " + r.i;
+      const link = el("a", label + " →");
+      link.href =
+        "?case=" +
+        r.case +
+        "&v=" +
+        r.v +
+        "&phase=" +
+        r.phase +
+        "&i=" +
+        r.i +
+        "&step=" +
+        Math.min(r.original, r.repeat) +
+        "#goal";
+      node.append(p(discrepancy(r), "note"), link);
+    }
+    node.append(
+      p(
+        "В итогах остаётся оценка исходного запуска. Причину остановки процесса по времени выполнения установить нельзя.",
+        "note",
+      ),
+    );
+  }
   function headline() {
     const primary = D.summary.primary,
       n = primary.n;
@@ -1315,6 +1373,10 @@
       inspected,
       perception,
     );
+    const rerun = D.deviations.find(
+      (r) => r.case === u.case && r.v === key && r.phase === phase && r.i === 1 + Number($("scene").value),
+    );
+    if (rerun) part.append(p(discrepancy(rerun) + " Шкала показывает исходный запуск.", "note"));
     host.append(part);
     host.classList.toggle("extra-clip", special);
     if (special) {
@@ -1487,6 +1549,7 @@
       if (i != null && i >= 0 && i <= n) stops.set(i, [...(stops.get(i) || []), label]);
     }
     if (special) stop(D.cap.still, "Позиция");
+    if (rerun && rerun.repeat < n) stop(rerun.repeat, "Конец повтора");
     if (t.H) stop(t.hold, "Удержание H");
     stop(t.run_at, "R");
     stop(t.effect_at, "L");
@@ -1885,6 +1948,7 @@
   const initial = unit(query.get("case")) || D.units[0];
   const choices = D.units.map((u) => [u.case, title(u)]);
   headline();
+  showRepeats();
   const fromProbe = location.hash === "#probe";
   if (fromProbe) {
     $("predict-task").value = initial.task;
