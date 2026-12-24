@@ -164,7 +164,7 @@ def collect(home=HERE):
     gripper = goals.audit(home)
     timelines, masks, tracker = {}, {}, {}
     observations, _ = refits.audit(home)
-    scores, controls, targets = transfer.audit(home)
+    scores, controls, targets, probes = transfer.audit(home, include_probes=True)
     for o in observations:
         tracker.setdefault(o["record"], []).append(
             [o[k] for k in ("step", "first_pose", "same_pose", "points", "kept", "line")]
@@ -283,6 +283,7 @@ def collect(home=HERE):
         "movies": movies,
         "decoding": {
             "scores": scores,
+            "probes": probes,
             "controls": controls,
             "n_validation": sum(1 for r in targets if r["stage"] == "validation" and r["eligible"]),
         },

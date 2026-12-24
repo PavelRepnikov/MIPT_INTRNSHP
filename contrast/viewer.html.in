@@ -54,7 +54,16 @@
 </div>
 <div class="columns"><div id="probabilities"></div><div id="stability"></div></div>
 <p id="model-total" class="divider"></p>
-<p class="note"><a href="TRANSFER_RU.md">Как читать результат</a> · <a href="DECODE_RU.md">Правила до расчёта</a> · <a href="results/decode_scores.csv">Ошибки по поискам</a> · <a href="results/decode_controls.csv">Повторные сравнения</a> · <a href="results/targets.csv">Что было поднято</a></p>
+<details id="probe">
+<summary>Сравнить прогнозы на одной записи</summary>
+<p class="note">Выберите запуск из проверочной выборки. В каждом варианте обе модели видят одни и те же показания. Различается задача, на которой их обучили.</p>
+<div class="filters">
+<label>Программа на проверке<select id="probe-program"></select></label>
+<label>Сцена<select id="probe-scene"></select></label>
+</div>
+<div class="columns" id="probe-out" aria-live="polite"></div>
+</details>
+<p class="note"><a href="TRANSFER_RU.md">Как читать результат</a> · <a href="DECODE_RU.md">Правила до расчёта</a> · <a href="results/decode_scores.csv">Ошибки по поискам</a> · <a href="results/decode_controls.csv">Повторные сравнения</a> · <a href="results/targets.csv">Что было поднято</a> · <a href="results/decode_predictions.csv">Прогнозы по запускам</a> · <a href="results/decode_models.json">Коэффициенты</a></p>
 </details>
 </section>
 <section id="evidence">

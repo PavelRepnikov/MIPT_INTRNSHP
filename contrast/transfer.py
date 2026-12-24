@@ -152,7 +152,62 @@ def evaluate(trials, predictions, scores, controls):
     require(not expected, "all sensitivity draws")
 
 
-def audit(home=HERE, *, save=False):
+def paired_predictions(trials, predictions):
+    """Match both fits to the same eligible validation attempt and marked times."""
+    index = {}
+    for row in predictions:
+        key = (row["record"], row["source"])
+        require(row["source"] in TASKS and key not in index, "distinct sources per attempt")
+        index[key] = row
+    probes = []
+    for t in trials:
+        if t["stage"] != "validation" or not eligible(t):
+            continue
+        key = t["record"]
+        require(all((key, s) in index for s in TASKS), "two training tasks per attempt")
+        sources = {s: index.pop((key, s)) for s in TASKS}
+        a, b = sources.values()
+        require(
+            all(a[k] == b[k] for k in ("kind", "time", "control_time", "observations")),
+            "same measurement times",
+        )
+        n = int(t["steps"])
+        start = int(t["run_at"])
+        slot = int(a["time"])
+        kind = {"1": "L+", "0": "L0", "": "R"}[t["effect"]]
+        require(
+            n >= 15
+            and a["kind"] == kind
+            and 0 <= start <= slot < n
+            and (slot == start if kind == "R" else slot > start)
+            and (kind != "L+" or slot == int(t["effect_at"]))
+            and int(a["observations"]) == 1 + int(slot >= 5) + int(slot + 10 <= n),
+            "reported marker and offsets",
+        )
+        # The signed design uses a shared draw for all variants of the same length
+        # on one unit, search round and position. Only the validation key is valid here.
+        draw = [2026122401, t["unit"] + "/validation", int(t["turn"]), int(t["index"])]
+        other = 5 + int(check.digest(draw), 16) % (n - 14)
+        require(int(a["control_time"]) == other, "preselected validation comparison")
+        probes.append(
+            {
+                "case": int(t["case"]),
+                "v": t["version"],
+                "i": int(t["index"]),
+                "kind": kind,
+                "step": slot,
+                "control": other,
+                "fit": {
+                    s: [float(r[k]) for k in ("base", "control0", "event")]
+                    for s, r in sources.items()
+                },
+            }
+        )
+    require(not index, "no projections outside eligible validation panel")
+    return sorted(probes, key=lambda p: (p["case"], p["v"], p["i"]))
+
+
+def audit(home=HERE, *, save=False, include_probes=False):
     base = home / "results"
     trials = check.table(base / "trials.csv")
     fits = check.read(base / "decode_models.json")
@@ -161,7 +216,9 @@ def audit(home=HERE, *, save=False):
     )
     scores = check.table(base / "decode_scores.csv")
     controls = check.table(base / "decode_controls.csv")
-    evaluate(trials, check.table(base / "decode_predictions.csv"), scores, controls)
+    predictions = check.table(base / "decode_predictions.csv")
+    evaluate(trials, predictions, scores, controls)
+    probes = paired_predictions(trials, predictions)
     directory = home / "replay"
     meta = check.read(directory / "physics.json")
     require(
@@ -173,6 +230,8 @@ def audit(home=HERE, *, save=False):
         if row := holds(t, bytes.fromhex(detail["frames"])):
             samples.append(row)
     windows.emit(base / "targets.csv", samples, save)
+    if include_probes:
+        return scores, controls, samples, probes
     return scores, controls, samples
 
 

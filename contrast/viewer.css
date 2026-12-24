@@ -352,3 +352,8 @@ footer { border-top:1px solid var(--line); padding:23px 0 55px; color:var(--seco
   .sense-row>*:first-child { grid-column:1/-1; }
   .sense-row code { font-size:.79rem; }
 }
+#probe-out .note { margin-bottom:1.2rem; }
+#probe-out .jump { margin:.6rem 0 1.1rem; }
+#probe-out .jump a { display:inline-block; padding:6px 9px; border:1px solid var(--line); border-radius:8px; text-decoration:none; font-size:.86rem; }
+#probe-out .jump a:hover { background:var(--ice); }
+#probe-out .status { margin:.42rem 0 .85rem; }

@@ -116,6 +116,72 @@
   function series(u, stage, key) {
     return (u.panels[stage]?.[key] || []).map((_, i) => trial(u, stage, key, i));
   }
+  function probePrograms(preferred, index) {
+    const target = $("predict-task").value;
+    const records = D.decoding.probes.filter((r) => unit(r.case).task === target);
+    const labels = new Map(records.map((r) => [r.case + "/" + r.v, title(unit(r.case)) + " · " + r.v]));
+    options("probe-program", [...labels], preferred);
+    probeScenes(index);
+  }
+  function probeScenes(index) {
+    const records = D.decoding.probes.filter((r) => r.case + "/" + r.v === $("probe-program").value);
+    options(
+      "probe-scene",
+      records.map((r) => [r.i, r.i + " · старт " + trial(unit(r.case), "validation", r.v, r.i - 1).seed]),
+      index,
+    );
+    probeDetails();
+  }
+  function probeDetails() {
+    const row = D.decoding.probes.find(
+      (r) => r.case + "/" + r.v === $("probe-program").value && r.i === +$("probe-scene").value,
+    );
+    const u = unit(row.case),
+      t = trial(u, "validation", row.v, row.i - 1);
+    const root = "?case=" + row.case + "&v=" + row.v + "&phase=validation&i=" + row.i;
+    const here = el("a", "Ссылка на запись");
+    here.href = root + "#probe";
+    const links = block("jump");
+    for (const [text, step] of [
+      [row.kind, row.step],
+      ["Контроль", row.control],
+      ["H", t.hold],
+      ["Подъём", t.marks[2] || null],
+      ["Крышка", t.marks[6] || null],
+    ]) {
+      if (step == null) continue;
+      const link = el("a", text + " · " + step);
+      link.href = root + "&step=" + step + "#goal";
+      links.append(link);
+    }
+    const label = u.task === "peg" ? "Подъём штифта" : "Подъём вставки";
+    const legend = {
+      R: "Сообщение об исполнении без последующей проверки",
+      "L+": "Первая положительная проверка",
+      L0: "Первая из отрицательных проверок",
+    };
+    const elements = Object.entries(row.fit).map(([task, values]) =>
+      block(
+        "",
+        strong("Обучение · " + taskNames[task]),
+        facts(["База", "В случайный момент", "У отметки"].map((k, i) => [k, dec(100 * values[i]) + "%"])),
+      ),
+    );
+    $("probe-out").replaceChildren(
+      block(
+        "",
+        strong(label + " за эпизод · " + answer(t.lift)),
+        p(
+          legend[row.kind] + " на шаге " + row.step + ". Вероятности рассчитаны после опыта по всей записи.",
+          "note",
+        ),
+        p("Проверить движения по шагам", "over"),
+        links,
+        here,
+      ),
+      block("", p("Вероятность подъёма", "over"), ...elements),
+    );
+  }
   function decoding() {
     const source = $("fit-task").value,
       target = $("predict-task").value;
@@ -1819,9 +1885,25 @@
   const initial = unit(query.get("case")) || D.units[0];
   const choices = D.units.map((u) => [u.case, title(u)]);
   headline();
+  const fromProbe = location.hash === "#probe";
+  if (fromProbe) {
+    $("predict-task").value = initial.task;
+    $("fit-task").value = initial.task === "assembly" ? "peg" : "assembly";
+    $("probe").open = true;
+  }
   decoding();
-  $("fit-task").onchange = $("predict-task").onchange = decoding;
-  if (location.hash === "#transfer") $("transfer").open = true;
+  probePrograms(
+    fromProbe ? initial.case + "/" + query.get("v") : "7/D.0",
+    fromProbe ? Number(query.get("i")) : 1,
+  );
+  $("probe-program").onchange = () => probeScenes();
+  $("probe-scene").onchange = probeDetails;
+  $("fit-task").onchange = decoding;
+  $("predict-task").onchange = () => {
+    decoding();
+    probePrograms();
+  };
+  if (location.hash === "#transfer" || fromProbe) $("transfer").open = true;
   for (const id of ["sib-task", "sib-arm", "sib-event"]) $(id).onchange = readPairs;
   $("sib-sign").onchange = exampleList;
   $("sib-example").onchange = exampleSelected;
