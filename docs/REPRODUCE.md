@@ -44,6 +44,15 @@ uv run --locked python lab.py -m contrast history --through test
 
 Первая проверка показывает объём зарегистрированного исследования, включая 325 поисков. Вторая выводит идентификаторы реализации, регистрации, ветвления, выбора и теста пятого пилота.
 
+Для проверки остальных чисел из [обзора](RESULTS_RU.md) можно независимо пересчитать статистику основного исследования и инженерный ориентир на штифте.
+
+```bash
+uv run --locked python lab.py -m report.release
+python3 lab.py -IBS joint/check.py --route --aperture --pace --grip --raw
+```
+
+В инженерной проверке найдите строку `pickup · double · 1982/2048`. Обе команды читают архивы и могут занять несколько минут.
+
 **Как читать команды в старых статьях и руководствах.** Вместо `python -m contrast …` из корня используйте `uv run --locked python lab.py -m contrast …`. Для длинного раздела с несколькими командами удобнее открыть исходное дерево в отдельном терминале и выполнять инструкции там.
 
 ```bash
@@ -55,16 +64,40 @@ cd .git-local/lab
 
 ## 3. Собрать архив для рецензента
 
-Следующие команды снова выполняются из корня полной копии после установки. Новый временный каталог исключает случайную перезапись прошлых результатов.
+Все три архива для пятого пилота в `runs/` можно восстановить по файлам из Git. После установки вернитесь в корень полной копии. Создайте новый каталог и выполните нужную команду сборки.
 
 ```bash
 python3 lab.py --prepare
 work=$(mktemp -d "$PWD/runs/review.XXXXXXXX")
-uv run --locked python lab.py -m contrast.release --out "$work/review.zip"
-printf '%s\n' "$work/review.zip"
+printf '%s\n' "$work"
 ```
 
-Для архива всех пяти пилотов добавьте `--series` и используйте новое имя ZIP. Содержимое можно проверить после распаковки командой `sha256sum --check --quiet SHA256SUMS` из каталога с этим файлом. [Полная инструкция по пятому пилоту](pilots/contrast/REPRODUCTION.md) описывает и архив с исходными записями.
+| Что передать | Параметр | Размер в байтах | Файлов в контрольном списке |
+|---|---|---:|---:|
+| Пятый пилот для чтения и проверки | Без параметра | 104 608 889 | 273 |
+| Журналы и материалы всех пяти пилотов | `--series` | 270 360 949 | 925 |
+| Пятый пилот вместе с исходными записями | `--raw` | 546 832 415 | 301 |
+
+```bash
+uv run --locked python lab.py -m contrast.release --out "$work/contrast-review.zip"
+uv run --locked python lab.py -m contrast.release --out "$work/contrast-review-series.zip" --series
+uv run --locked python lab.py -m contrast.release --out "$work/contrast-review-raw.zip" --raw
+```
+
+После распаковки выполните `sha256sum --check --quiet SHA256SUMS` из каталога с этим файлом. [Полная инструкция по пятому пилоту](pilots/contrast/REPRODUCTION.md) описывает также проверку с восстановлением журналов.
+
+<details>
+<summary>Контрольные суммы трёх ZIP для сверки с исходными архивами</summary>
+
+При пересборке в чистой копии все три ZIP совпали побайтово с исходными. При другой реализации сжатия внешняя сумма может отличаться. Проверяйте и отдельные файлы по `SHA256SUMS` внутри ZIP.
+
+```text
+0594a5f04ac237c980a19867502980a6c2bac0e582828dc0cf6e273e2d1406ff  contrast-review.zip
+207cdfeaeb99ff9d0d3ca3fbbdcb980ac52d6ad322e01e1d40f00b1dfd556d68  contrast-review-series.zip
+d31b9387edaf29eb0ece33fdeabe1825b1f2a460ddc7dc470fb76048c4c89b13  contrast-review-raw.zip
+```
+
+</details>
 
 ## 4. Заново запустить одну программу
 
