@@ -671,6 +671,7 @@
       a.href = "?case=" + u.case + "&v=" + identity + "&phase=fork&i=" + sample + "#goal";
       links.append(a);
     }
+    const together = D.combined[c.slot];
     region.append(
       p(
         "К запросу " +
@@ -684,6 +685,21 @@
       ),
       block("columns sense-tables", camera, places),
       links,
+      p(
+        "Оценка длины всего запроса в токенах. Исходный — " +
+          number(+together.original_tokens) +
+          ", со сводками строк и камеры — " +
+          number(+together.common_tokens) +
+          ". Если добавить ещё и отсчёты кисти, получим " +
+          number(+together.event_tokens) +
+          " при выборе момента по событию и " +
+          number(+together.random_tokens) +
+          " при случайном выборе. " +
+          (together.usable === "1"
+            ? "Оба варианта укладываются в лимиты."
+            : "Для этого запроса сравнение выходит за бюджет."),
+        "note joint-cost",
+      ),
     );
   }
 

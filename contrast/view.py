@@ -118,12 +118,12 @@ def movie_data(home):
     return {"pairs": manifest["pairs"], "clips": clips}
 
 
-def priced(files, results, table):
+def priced(files, results, table, common=()):
     """Rebuild the prices' exact prompt hashes before showing offline rows."""
-    data = check.read(results / (table + ".json"))
-    ledger_name = (
-        "map" if table == "maps" else "interval" if table == "intervals" else "availability"
-    )
+    timed = table in ("intervals", "combined")
+    source = "intervals" if timed else table
+    data = check.read(results / (source + ".json"))
+    ledger_name = {"maps": "map", "intervals": "interval"}.get(table, table)
     ledger = files["manifest.json"]["design"]["ledger"]
     by_slot = {}
     for r in check.table(results / (ledger_name + "_cost.csv")):
@@ -134,8 +134,12 @@ def priced(files, results, table):
         text, mark, parent = user["content"].rpartition("\n\nRecommended parent\n")
         check.require(key not in by_slot and mark and parent == req["local"], "offline source")
         pair = data["by_slot"][key]
-        for mode in ("event", "random") if table == "intervals" else ("expanded",):
-            block = pair[mode] if table == "intervals" else pair
+        if table == "combined":
+            text += "".join("\n" + extras[key]["appendix"] for extras in common)
+            prefix = {**body, "messages": [first, {**user, "content": text + mark + parent}]}
+            check.require(check.digest(prefix) == r["common_hash"], "common feedback")
+        for mode in ("event", "random") if timed else ("expanded",):
+            block = pair[mode] if timed else pair
             check.require(req["latest"] == block["experiment"], "same predecessor")
             payload = json.dumps(block, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
             message = text + "\n" + data["note"] + payload + mark + parent
@@ -145,8 +149,8 @@ def priced(files, results, table):
                 and len(json.dumps(updated).encode()) == int(r[mode + "_bytes"]),
                 "exact offline message",
             )
-        by_slot[key] = {**pair, "pricing": r}
-        if table != "intervals":
+        by_slot[key] = r if table == "combined" else {**pair, "pricing": r}
+        if not timed:
             by_slot[key]["appendix"] = data["note"] + payload
     check.require(by_slot.keys() == data["by_slot"].keys(), "all offline prices")
     return by_slot
@@ -250,6 +254,8 @@ def collect(home=HERE):
         for r in check.table(results / "exposure_groups.csv")
         if r["task"] == "all" and r["arm"] == "all" and r["phase"] in ("first", "later")
     ]
+    sensors = priced(files, results, "availability")
+    maps = priced(files, results, "maps")
     return {
         "verified": audit,
         "replay": repeats,
@@ -275,8 +281,9 @@ def collect(home=HERE):
         "movies": movies,
         "exposure": shown,
         "intervals": priced(files, results, "intervals"),
-        "availability": priced(files, results, "availability"),
-        "maps": priced(files, results, "maps"),
+        "availability": sensors,
+        "maps": maps,
+        "combined": priced(files, results, "combined", (maps, sensors)),
         **tables,
     }
 

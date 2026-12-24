@@ -139,6 +139,51 @@ def project(files, measured, *, count=tokens.count):
     return {"availability": {"note": HEADER, "by_slot": blocks}, "availability_cost": costs}
 
 
+def combined(files, maps, returns, intervals, *, count=tokens.count):
+    """Hold the two independent observations fixed and vary only the hand timing."""
+    for slot, unit, task, req, latest, _ in telemetry.predecessors(files):
+        key = str(slot)
+        body = req["body"]
+        check(count(body) == req["input_estimate"], "original estimated cost")
+        for extra in (maps, returns):
+            item = extra["by_slot"][key]
+            check(item["experiment"] == req["latest"], "same local history")
+            body = telemetry.extend(body, item, header=extra["note"])
+        full = req["latest"] in req["shown"] and req["latest"] not in req["cuts"]
+        row = {
+            "slot": slot,
+            "unit": unit,
+            "task": task,
+            "arm": req["arm"],
+            "prior": latest,
+            "original_tokens": req["input_estimate"],
+            "full_source": int(full),
+            "common_hash": logs.digest(body),
+            "common_tokens": count(body),
+        }
+        for mode, block in intervals["by_slot"][key].items():
+            check(
+                mode in ("event", "random") and block["experiment"] == req["latest"],
+                "same timed history",
+            )
+            message = telemetry.extend(body, block, header=intervals["note"])
+            size = prompts.bytes_used(message)
+            total = count(message)
+            row.update(
+                {
+                    mode + "_bytes": size,
+                    mode + "_tokens": total,
+                    mode + "_hash": logs.digest(message),
+                    mode + "_fits": int(size <= d.MAX_BYTES and total <= tokens.LIMIT),
+                }
+            )
+        row.update(
+            usable=int(full and row["event_fits"] and row["random_fits"]),
+            changed=int(row["event_hash"] != row["random_hash"]),
+        )
+        yield row
+
+
 def training():
     """Reconstruct only the calls made in training, without consulting the test policy reruns."""
     meta = independent.read(replay.OUT / "physics.json")
@@ -158,7 +203,11 @@ def training():
 
 def derive():
     files = independent.read(export.OUT / "journal.json")["files"]
-    return project(files, training())
+    outputs = project(files, training())
+    maps = independent.read(export.OUT / "maps.json")
+    intervals = independent.read(export.OUT / "intervals.json")
+    outputs["combined_cost"] = list(combined(files, maps, outputs["availability"], intervals))
+    return outputs
 
 
 def main():

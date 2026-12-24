@@ -88,3 +88,35 @@ def test_trigger_on_last_frame_has_no_subsequent_observation():
     )
     assert obs[1] == {"landmarks": "1"}
     assert obs[2:] == [None, None]
+
+
+def test_joint_calculation_holds_common_payload_fixed_and_marks_both_limits():
+    files, measured = fixture()
+    returns = project(files, measured)["availability"]
+    maps = {"note": "\nlines\n", "by_slot": {"1": {"experiment": "C", "log": []}}}
+    windows = {
+        "note": "\nclock\n",
+        "by_slot": {
+            "1": {
+                "event": {"experiment": "C", "rows": [1]},
+                "random": {"experiment": "C", "rows": [9]},
+            }
+        },
+    }
+    calls = []
+
+    def count(body):
+        text = body["messages"][-1]["content"]
+        calls.append(text)
+        return 25000 if "[9]" in text else 10
+
+    (row,) = api.combined(files, maps, returns, windows, count=count)
+    assert (
+        row["event_fits"] == 1 and row["random_fits"] == row["usable"] == 0 and row["changed"] == 1
+    )
+    assert calls[-1].replace("[9]", "[1]") == calls[-2]
+    assert calls[-1].index("lines") < calls[-1].index("Return status") < calls[-1].index("clock")
+    assert files["u/requests/F/request.json"]["body"]["messages"][-1]["content"] == calls[0]
+    maps["by_slot"]["1"]["experiment"] = "D"
+    with pytest.raises(ValueError, match="same local history"):
+        list(api.combined(files, maps, returns, windows, count=count))
