@@ -40,7 +40,10 @@
   <template data-page="README.md" data-title="Documentation home" data-section="Project guide">
 <h1 id="robot-motion-planning">Robot motion planning</h1>
 <p><strong><a href="index.html">Search offline</a></strong> · <a href="#CATALOG.md">Full catalog</a> · <a href="#PROJECT.md">Project overview</a> · <a href="test_task_evolve%20%283%29.pdf">Assignment PDF</a> · <a href="#PLAN.md">Plan</a></p>
-<p><strong><a href="#START_HERE.md">С чего начать</a></strong> · <a href="#retention/README.md">Четвёртый пилот</a> · <a href="retention/index.html">Код и видео</a> · <a href="retention/index.html#feedback">Опыт для DeepSeek</a> · <a href="#retention/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#retention/REPRODUCTION.md">Повторить измерения</a></p>
+<p><strong><a href="#START_HERE.md">С чего начать</a></strong> · <a href="#contrast/README.md">Пятый пилот</a> · <a href="contrast/index.html">Код и видео</a> · <a href="#contrast/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#contrast/ANALYSIS_RU.md">Проверка результатов</a> · <a href="#contrast/TRANSFER_RU.md">Перенос между задачами</a> · <a href="#contrast/REPRODUCTION.md">Воспроизведение</a></p>
+<p>The <a href="contrast/contrast.pdf">fifth pilot</a> let DeepSeek decide how to measure its own edits. Both sampling rules scored <strong>0/1,280</strong> on two tasks. <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3#hand">Follow a mistaken grasp</a> from the fingers to the next model input. <a href="contrast/index.html?pair=23&amp;frame=77#film">Compare two variants</a> and <a href="contrast/index.html?pair=24&amp;frame=58#film">repeat on the next scene</a>. Their reports stay the same while physical progress switches sides.</p>
+<p><a href="contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">Почему робот не отпустил крышку</a> · <a href="contrast/index.html?case=1&amp;slot=47#sense">Что вернула камера</a> · <a href="#contrast/TELEMETRY_RU.md">Три варианта обратной связи</a></p>
+<p><a href="#retention/README.md">Четвёртый пилот</a> · <a href="retention/index.html">Код и видео</a> · <a href="retention/index.html#feedback">Опыт для DeepSeek</a> · <a href="#retention/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#retention/REPRODUCTION.md">Повторить измерения</a></p>
 <p>The <a href="retention/retention.pdf">fourth pilot</a> tests which earlier program to recommend when the robot has learned to lift a part. Ten paired searches and 60 model calls gave <strong>0/1,280 completions for both rules</strong>. <a href="retention/index.html?clip=14&amp;frame=164#films">Watch the robot lose an earlier placement</a>, <a href="retention/index.html?case=3&amp;repeat=2&amp;letter=F#programs">see a prediction that failed</a> or <a href="retention/index.html?case=5&amp;repeat=2&amp;metric=next#test">compare the two test winners</a>. Both winners in that example had the same prompt.</p>
 <p>The <a href="intent/intent.pdf">third pilot</a> compared checking a motion forecast against an equally long recap. DeepSeek wrote the controller and predicted the change. Six forecasts held again on selection layouts. Only one variant increased target lifts compared with its control. Both arms finished <strong>0/768</strong> test assignments. <a href="intent/index.html?clip=7&amp;frame=20#watch">Compare two runs of the same program</a>, <a href="intent/index.html?clip=15&amp;frame=45#watch">inspect a missed correction</a> or <a href="intent/index.html#conditions">check the distances to the goal</a>.</p>
 <p><a href="#lessons/README.md">Помогают ли гипотезы</a> · <a href="lessons/index.html">Интерактивная проверка</a> · <a href="#lessons/OBSERVATIONS_RU.md">Разбор действий</a> · <a href="#references/DISCOVERY_RU.md">Что взять из новых статей</a></p>
@@ -177,7 +180,7 @@ python3 scripts/sync_docs.py --check
 <h1 id="documentation-catalog">Documentation catalog</h1>
 <p><a href="#README.md">Start here</a> · <a href="index.html">Search all guides offline</a></p>
 <p>The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the <a href="#references/README.md">bibliography</a>.</p>
-<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#autonomous-controller-discovery">Autonomous controller discovery</a> · <a href="#CATALOG.md#cross-task-hypotheses">Cross-task hypotheses</a> · <a href="#CATALOG.md#checking-motion-forecasts">Checking motion forecasts</a> · <a href="#CATALOG.md#preserving-skills-during-program-search">Preserving skills during program search</a> · <a href="#CATALOG.md#engineering-pilots">Engineering pilots</a> · <a href="#CATALOG.md#literature">Literature</a></p>
+<p><a href="#CATALOG.md#project-guide">Project guide</a> · <a href="#CATALOG.md#program-search">Program search</a> · <a href="#CATALOG.md#benchmarks">Benchmarks</a> · <a href="#CATALOG.md#development-experiments">Development experiments</a> · <a href="#CATALOG.md#parallel-collection">Parallel collection</a> · <a href="#CATALOG.md#study-design">Study design</a> · <a href="#CATALOG.md#main-study-and-follow-ups">Main study and follow-ups</a> · <a href="#CATALOG.md#wrist-camera-feedback">Wrist camera feedback</a> · <a href="#CATALOG.md#search-allocation">Search allocation</a> · <a href="#CATALOG.md#autonomous-failure-repair">Autonomous failure repair</a> · <a href="#CATALOG.md#branch-restricted-repair">Branch-restricted repair</a> · <a href="#CATALOG.md#recovery-during-insertion">Recovery during insertion</a> · <a href="#CATALOG.md#joint-grasp-and-alignment">Joint grasp and alignment</a> · <a href="#CATALOG.md#autonomous-controller-discovery">Autonomous controller discovery</a> · <a href="#CATALOG.md#cross-task-hypotheses">Cross-task hypotheses</a> · <a href="#CATALOG.md#checking-motion-forecasts">Checking motion forecasts</a> · <a href="#CATALOG.md#preserving-skills-during-program-search">Preserving skills during program search</a> · <a href="#CATALOG.md#comparing-robot-programs-on-matched-starts">Comparing robot programs on matched starts</a> · <a href="#CATALOG.md#engineering-pilots">Engineering pilots</a> · <a href="#CATALOG.md#literature">Literature</a></p>
 <h2 id="project-guide">Project guide</h2>
 <ul>
 <li><a href="#README.md">Documentation home</a> · <code>README.md</code></li>
@@ -488,6 +491,26 @@ python3 scripts/sync_docs.py --check
 <li><a href="retention/retention.pdf">Which Failed Robot Program Should an Agent Revise?</a> · <code>retention/retention.pdf</code></li>
 <li><a href="retention/retention.tex">Paper source</a> · <code>retention/retention.tex</code></li>
 </ul>
+<h2 id="comparing-robot-programs-on-matched-starts">Comparing robot programs on matched starts</h2>
+<ul>
+<li><a href="#contrast/README.md">Может ли DeepSeek понять, сработала ли её правка?</a> · <code>contrast/README.md</code></li>
+<li><a href="#contrast/ANALYSIS_RU.md">Что показал пятый пилот</a> · <code>contrast/ANALYSIS_RU.md</code></li>
+<li><a href="#contrast/DECODE_RU.md">Проверка переноса сведений о подъёме между задачами</a> · <code>contrast/DECODE_RU.md</code></li>
+<li><a href="#contrast/DELAY_RU.md">Что было видно через десять команд после отметки</a> · <code>contrast/DELAY_RU.md</code></li>
+<li><a href="#contrast/DISCRIMINATION_RU.md">Заметит ли самопроверка различие между двумя вариантами одной программы?</a> · <code>contrast/DISCRIMINATION_RU.md</code></li>
+<li><a href="#contrast/INTERVALS_RU.md">Как честно сравнить показания в разные моменты</a> · <code>contrast/INTERVALS_RU.md</code></li>
+<li><a href="#contrast/OBSERVATIONS_RU.md">Что DeepSeek поняла правильно и в чём ошиблась</a> · <code>contrast/OBSERVATIONS_RU.md</code></li>
+<li><a href="#contrast/PREFERENCE_RU.md">Можно ли доверить модели выбор V при ничьей?</a> · <code>contrast/PREFERENCE_RU.md</code></li>
+<li><a href="#contrast/PROTOCOL.md">Пилот 5 · Сравнение примеров на общей сцене</a> · <code>contrast/PROTOCOL.md</code></li>
+<li><a href="#contrast/REFIT_RU.md">Почему повторное измерение штифта возвращает пустой ответ?</a> · <code>contrast/REFIT_RU.md</code></li>
+<li><a href="#contrast/REPLAY_RU.md">Как проверяем, что случилось с программой</a> · <code>contrast/REPLAY_RU.md</code></li>
+<li><a href="#contrast/REPRODUCTION.md">Как воспроизвести пятый пилот</a> · <code>contrast/REPRODUCTION.md</code></li>
+<li><a href="#contrast/TELEMETRY_RU.md">Что следующая версия агента могла бы узнать об исполнении кода</a> · <code>contrast/TELEMETRY_RU.md</code></li>
+<li><a href="#contrast/TRANSFER_RU.md">Можно ли узнать по движению кисти, что поднялась нужная деталь?</a> · <code>contrast/TRANSFER_RU.md</code></li>
+<li><a href="contrast/contrast.pdf">Can a Robot Program Tell When Its Own Edit Worked?</a> · <code>contrast/contrast.pdf</code></li>
+<li><a href="contrast/contrast.tex">Paper source</a> · <code>contrast/contrast.tex</code></li>
+<li><a href="contrast/index.html">Что меняют парные примеры? · Пилот 05</a> · <code>contrast/index.html</code></li>
+</ul>
 <h2 id="engineering-pilots">Engineering pilots</h2>
 <ul>
 <li><a href="#cross/PILOT.md">Can one controller reach all three tasks?</a> · <code>cross/PILOT.md</code></li>
@@ -503,7 +526,7 @@ python3 scripts/sync_docs.py --check
 <h1 id="from-a-deepseek-reply-to-a-robot-action">From a DeepSeek reply to a robot action</h1>
 <p><a href="#README.md">All documentation</a> · <a href="stackcube.html">Step through both StackCube clips together</a> · <a href="rewind/index.html?case=2/319086487&amp;move=22#examples">Watch a stalled peg recover</a></p>
 <p><strong>The Python program drives the arm during an attempt.</strong> Between attempts DeepSeek can write Python or suggest settings for a compiler. The search evolves the program. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.</p>
-<p>For the autonomous loop, <a href="#CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm">start with a full program</a> or <a href="#CODE_TOUR.md#11-check-the-motion-the-model-predicted">see how a forecast changes the next request</a>. The first sections explain the older structured search.</p>
+<p>The <a href="#CODE_TOUR.md#13-inspect-the-moment-of-a-self-check">fifth pilot</a> follows a self-check from a program to the next model input. For the autonomous loop, <a href="#CODE_TOUR.md#9-let-the-model-choose-the-whole-algorithm">start with a full program</a> or <a href="#CODE_TOUR.md#11-check-the-motion-the-model-predicted">see how a forecast changes the next request</a>. The first sections explain the older structured search.</p>
 <p>Start with two short clips of the same StackCube layout. Watch the fingers at the end of <a href="benchmarks/search/stack-4-scene-3.mp4">the parent program</a> and <a href="benchmarks/search/stack-5-scene-3.mp4">its edited child</a>. Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.</p>
 <h2 id="1-follow-one-command">1. Follow one command</h2>
 <p>Open <a href="../search/program.py"><code>search/program.py</code></a> at <code>DRIVER</code>. This is the part we wrote. DeepSeek supplies four functions that run in order.</p>
@@ -801,6 +824,19 @@ PY
 <li><strong>Follow an observation into the next request.</strong> <a href="retention/index.html?sample=4.1-C.0-E.0-5#feedback">C.0 and E.0</a> have identical timing summaries. Use «Открыть исходный запрос» to see what the model received. <a href="../retention/feedback.py">Feedback</a> reads the sent messages. <a href="../retention/repack.py">Repack</a> changes only the examples offline. <a href="../retention/exposure.py">Exposure</a> connects those saved choices to evaluator events after selection. The alternatives never drove the robot.</li>
 <li><strong>Run one program.</strong> <a href="#retention/REPRODUCTION.md">The reproduction guide</a> shows how to take a particular controller to a fresh layout. The <a href="../retention/demo.py">demo command</a> verifies the source and variant, runs in isolation and plays back the actions for a video. It never requests a replacement from DeepSeek.</li>
 </ol>
+<h2 id="13-inspect-the-moment-of-a-self-check">13. Inspect the moment of a self-check</h2>
+<p><a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3#hand">Open assembly search 7 at step 45</a>. The agent chose to treat the gap between the fingers as evidence of a grasp. The plots show why a single reading can mislead it. Move the slider ten steps to the right. Then click the button for request 39 to see the observations available to the next revision.</p>
+<ol>
+<li><strong>DeepSeek sets the test.</strong> In <a href="../contrast/messages.py">the prompt</a> we ask for two signals. The model decides what physical behavior it wants to change and which observation would count as evidence. In reply 38 the model chose the interval 5–75 mm for the finger opening and used an observation after the hand had risen by 30 mm. It also chose the motion and wrote the entire program.</li>
+<li><strong>The program reports.</strong> <a href="../contrast/signals.py">The parser</a> reads <code>trace(255, r, e, ...)</code> from an isolated copy with matching actions. The first positive <code>r</code> was at step 40. The first positive <code>e</code> strictly later, called L, was at step 45. A reported 0 means the program checked and found no evidence. A question mark leaves the value unknown.</li>
+<li><strong>Check the physical observation.</strong> The finger gap was 79 mm at step 40, 53 mm at step 45 and 3 mm at step 55. The simulator recorded no grasp of the first part during this episode. The simulator's contact information stays out of the model input. The <a href="contrast/results/hand_windows.csv">observations used for this plot</a> come from joints and commands.</li>
+<li><strong>Inspect the next request.</strong> In <a href="contrast/index.html?case=7&amp;slot=39#evidence">message 39</a> the local alias of D.0 is C.0. Select scene 3. The summary contained 45, while the detailed observation times were 0, 40, 99, 158 and 1,000. The model had to reason across that gap. Its next reply assumed that all three variants had lifted the part. The other two variants had reported no explicit check after their trigger.</li>
+<li><strong>See how selection works.</strong> <a href="../contrast/credit.py">The election</a> uses native completion, faults and a fixed tie order on separate validation layouts. A program cannot win by printing a favorable diagnosis. The <a href="contrast/receipts/choices.json">recorded choices</a> predate the final evaluations.</li>
+</ol>
+<p>The <a href="#contrast/TELEMETRY_RU.md">offline supplement</a> shows how the model could receive the three observations on its next turn. The <a href="contrast/results/around.json">saved projections</a> show the proposed payload for every eligible request. No generation received this change.</p>
+<p><strong>Follow any recorded action.</strong> The <a href="contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">goal inspector</a> shows the native conditions after step 320 and the code that chose action 321. <a href="../contrast/goals.py">Timeline construction</a> leaves geometry blank before the first action and commands blank after the last. The <a href="contrast/cap/episode.mp4">cap example</a> was selected after reviewing all assembly records.</p>
+<p><strong>Trace a failed measurement.</strong> In <a href="contrast/index.html?case=1&amp;slot=47#sense">request 47</a>, the extra feedback would have shown the preceding controller repeatedly calling tracking and getting an empty answer. The <a href="../contrast/availability.py">camera status projection</a> uses public helper results from training only. The <a href="../contrast/refit_run.py">separate replay</a> records where the original tracker returned. Those internal measurements are reserved for analysis.</p>
+<p><strong>Check what transferred.</strong> The <a href="../contrast/decode.py">diagnostic classifier</a> uses public hand observations and fits only on training layouts. Its <a href="../contrast/transfer.py">independent verifier</a> joins the first hold to the physical object at the same instant, and recomputes all Brier scores from the stored predictions. <a href="contrast/index.html#transfer">Switch tasks in the viewer</a>, <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=validation&amp;i=1#probe">compare both predictions on one recording</a> or inspect the <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">first hold in search 7</a>. The classifier and simulator labels are analysis tools only.</p>
 <h2 id="where-to-go-next">Where to go next</h2>
 <ul>
 <li><strong>Read results</strong> in the <a href="#RESULTS.md">study index</a>. Each row links to the question, evidence and interpretation.</li>
@@ -852,13 +888,25 @@ python3 -I -S retention/check.py --replays
 </template>
 <template data-page="PLAN.md" data-title="Assignment plan and progress" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
-<h2 id="current-priority--can-the-agent-tell-that-a-new-behavior-actually-ran">Current priority · Can the agent tell that a new behavior actually ran?</h2>
+<h2 id="current-priority--let-the-agent-identify-the-object-and-attempt-behind-each-observation">Current priority · Let the agent identify the object and attempt behind each observation</h2>
+<p>The <a href="#contrast/README.md">fifth pilot</a> is complete. It used the <a href="#contrast/PROTOCOL.md">registered protocol</a>, ten paired searches, 60 DeepSeek calls and 7,158 executions across training, validation and test. Both branches received the same means to report execution and a later sensor check. Matched examples exposed both sides of 13 out of 56 informative comparisons in the initial requests. Ordinary per-version sampling exposed none. On 1,280 new layouts per branch, <strong>neither sampling rule produced a complete solution</strong>. <a href="contrast/contrast.pdf">Paper</a> · <a href="contrast/index.html">Interactive log</a> · <a href="#contrast/REPRODUCTION.md">Reproduction</a></p>
+<ul>
+<li>The agent created new control logic, including a repeated wrist measurement and an attempt to infer orientation from a point cloud. <a href="#contrast/OBSERVATIONS_RU.md">Contrasting cases</a> show that the declared measurement, executed instructions and movement can disagree. Only five of 15 correct self-report predictions still had a positive margin on starts where both variants issued an explicit later check.</li>
+<li>In <a href="contrast/index.html?case=1&amp;v=E.0&amp;phase=validation&amp;i=10&amp;step=37#goal">reply 46</a> the tracker received a pose identical to the first estimate in all 2,201 calls. Its spatial filter retained zero points in every one. <a href="contrast/results/tracking.csv">All 25,269 calls</a> across the pilot yielded only five poses. Return availability can be shown to the agent using its own observations. Internal filter details remain part of the evaluation.</li>
+<li>On assembly the paired branch reached more first placements but retained the same number as the fixed starting program. Both branches lost peg entries relative to the starting program. Counts vary substantially between searches. Keep the 96.8% engineered insertion result separate.</li>
+<li>All <a href="contrast/results/around_delivery.csv">142 distinct positive checks</a> eligible as the latest program's feedback appeared without a hand sample at that step or in the next ten. Including <a href="#contrast/TELEMETRY_RU.md">three readings per event</a> would add 4,908 estimated input tokens over the pilot. Some earlier readings were already visible.</li>
+<li>A <a href="#contrast/INTERVALS_RU.md">dry run with matched observation counts</a> used 39 existing prompts with a previous proposal. The timing rule changed observations in 27, of which 19 were insertion and eight assembly. All 27 fit both budgets. The count of input tokens differed by at most three per prompt. The model received none of these alternatives.</li>
+<li><a href="contrast/results/combined_cost.csv">Replaying the assembled prompts offline</a> held the line and camera summaries fixed between timing options. Both options fit for 37 of 39 histories, including all 27 whose readings changed. Neither fit on requests 5 and 35. The timing rule made no difference to either of those requests. Precompute both sizes on each new history and return to the original message for either assignment if one version exceeds its limit.</li>
+<li>A <a href="#contrast/TRANSFER_RU.md">separate diagnostic on training and validation records</a> found better recognition of lifts from event-aligned hand measurements on new layouts within each task. The advantage reversed in one direction across tasks. The hand can rise while holding the other object, as seen on <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">step 174</a>. Do not use this classifier for ranking, or assume a shared physical meaning for all reports.</li>
+<li><strong>Proposed next experiment.</strong> Let DeepSeek name the object, phase and attempt of a self-check. Keep this option common to both arms. Randomize whether to show sensor samples around the model's declared events or equally many samples at a random time in the same attempt. Include explicit negatives and opportunities with no trigger so a program cannot gain an advantage by reporting early. Give both arms the same execution coverage, prior code, sample selection and resource ceilings. Keep feedback limited to the program's own accessible sensors and verified execution, with no simulator events in generation or selection. The model decides what to change and whether to remeasure. Before collection, register a common fallback when attempts are missing or too short, a rule for measurement gaps, new search units, budgets and criteria. Recheck costs once these fields have a concrete format. Retain native completion as the primary endpoint. No calls have been made for this proposal.</li>
+</ul>
+<h2 id="fourth-pilot--which-program-should-the-agent-revisit">Fourth pilot · Which program should the agent revisit?</h2>
 <p>The <a href="#retention/README.md">fourth pilot</a> is complete. We used the <a href="retention/archive.json">five archived disagreements</a> to start ten paired searches, with three generations and 60 DeepSeek requests in total. The <a href="#retention/PROTOCOL.md">registered intervention</a> varied the recommended parent while holding the available code and experience fixed within each pair. The primary outcome was <strong>0/1,280 completions for each rule</strong>. <a href="retention/retention.pdf">Paper</a> · <a href="retention/index.html">Offline viewer</a> · <a href="#retention/REPRODUCTION.md">Reproduction</a></p>
 <ul>
 <li>A gripper-motion indicator captured most changes in lifting the target. It stayed positive for both versions in all 143 fault-free training comparisons where both lifted but only one reached the next stage. <a href="retention/results/direction.csv">Matched comparisons</a> and <a href="#retention/OBSERVATIONS_RU.md">concrete examples</a> show how skills can disappear behind the same indicator.</li>
 <li>Four selection assignments were interrupted and counted as faults. The <a href="retention/interruption/summary.json">separate sensitivity check</a> leaves the primary choices unchanged when using the four observed repeat outcomes. It changes both protected choices in one search.</li>
 <li>A <a href="retention/index.html#feedback">post-test audit of the actual messages</a> found no detailed hand samples covering both programs on the same layout in the 100 such changes with another round left. <a href="retention/results/exposure_groups.csv">Offline substitutions</a> could cover up to 33 of the 100. They also displaced examples of variation within a single proposal. None were sent to DeepSeek.</li>
-<li><strong>Proposed next experiment.</strong> Let DeepSeek name one observation that shows its edit ran and a second that tests the intended physical effect. Give both arms the same reporting interface and the same initial archive. Compare the original sampler with paired samples on identical starts chosen using public signals only. Keep the two search histories separate after branching. Match the call, token and rollout budgets, use new layouts and include enough assembly searches to analyze each task separately. Freeze one sampling rule and native completion as the primary endpoint before collection. No requests have been spent on this follow-up.</li>
+<li>This motivated the <a href="#contrast/PROTOCOL.md">fifth pilot's comparison of example selection rules</a>.</li>
 </ul>
 <h2 id="third-pilot--can-autonomous-search-keep-a-useful-skill-when-every-program-fails">Third pilot · Can autonomous search keep a useful skill when every program fails?</h2>
 <p>The <a href="#intent/README.md">third pilot</a> is complete. We <a href="#intent/PROTOCOL.md">registered</a> a 60-request comparison of checking a model's motion forecast against a recap of matched length. Each of six paired searches began from two proposals. DeepSeek chose the code, changes and prediction. Both branches received the same earlier Kits observations. We observed <strong>0/768 completions per branch</strong> on peg insertion and three-piece assembly. <a href="intent/intent.pdf">Read the paper</a>, <a href="intent/index.html">inspect the code and films</a> or <a href="#intent/REPRODUCTION.md">reproduce the measurements</a>.</p>
@@ -1193,8 +1241,16 @@ python3 -I -S retention/check.py --replays
 <template data-page="PROJECT.md" data-title="Project overview, setup and evaluator" data-section="Project guide">
 <h1 id="evolutionary-discovery-of-robot-motion-planners">Evolutionary discovery of robot motion planners</h1>
 <p><strong><a href="#README.md">All documentation</a></strong> · <a href="index.html">Search and read offline</a> · <a href="stackcube.html">Compare two StackCube programs</a></p>
-<p><strong><a href="retention/index.html">Can DeepSeek preserve a skill across edits?</a></strong> · <a href="#retention/README.md">По-русски</a> · <a href="#START_HERE.md">Watch the four pilots</a> · <a href="retention/retention.pdf">Paper</a> · <a href="#retention/REPRODUCTION.md">Reproduce</a> · <a href="#PROJECT.md#install">Installation</a></p>
+<p><strong><a href="contrast/index.html">Can a robot program check its own edit?</a></strong> · <a href="#contrast/README.md">По-русски</a> · <a href="#START_HERE.md">Watch the five pilots</a> · <a href="contrast/contrast.pdf">Paper</a> · <a href="#contrast/REPRODUCTION.md">Reproduce</a> · <a href="#PROJECT.md#install">Installation</a></p>
 <p>The <a href="test_task_evolve%20%283%29.pdf">MIPT assignment</a> asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.</p>
+<p><strong>Fifth pilot · <a href="#contrast/README.md">Do examples from the same scene help?</a></strong></p>
+<p>In <a href="#contrast/PROTOCOL.md">ten randomized pairs of searches</a>, DeepSeek designed the controller, the change to test and a sensor check for its intended effect. One branch sampled each version's history separately. The other showed the parent and its revisions on the same initial layout. Both received the complete training summaries. The 60 calls produced 57 accepted responses with 171 variants.</p>
+<p><strong>Both branches finished 0 of 1,280 held-out layouts.</strong> The paired branch reached a first assembly placement on 254 of 640 layouts versus 77 for ordinary sampling. Of those 254 placements, 117 persisted without a loss, matching the fixed starting program's count. The new programs reached the peg opening on 31 and 20 of 640 layouts respectively, down from 116 for the archive. <a href="#contrast/ANALYSIS_RU.md">See the breakdown by task and search</a>.</p>
+<p><a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3#hand">Inspect one grasp at step 45</a>. The agent reported a grasp while the fingers were still closing. The next request included the timestamp but skipped the critical measurements. The same omission affected <a href="#contrast/TELEMETRY_RU.md">all 142 eligible positive reports</a> from the most recent programs in a history. A <a href="#contrast/INTERVALS_RU.md">dry run</a> of two ways to place the measurements fit the prompt limits in every case where they differed. Neither version was sent.</p>
+<p><a href="#contrast/TRANSFER_RU.md">Do these measurements transfer across tasks?</a> A separate classifier recognized lifts more accurately on the peg task after training on assembly. Reversing the direction increased its error. In 50 of 51 relevant assembly validation episodes with a hand hold but no insert lift, the robot was <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">holding a raised cap</a>. These checks did not change the search.</p>
+<p><a href="contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">Step through all five assembly conditions</a>. One robot held the cap at an acceptable position for the last 681 steps without releasing it. The viewer connects each frame to the next gripper command and executed statements. <a href="contrast/index.html?case=1&amp;slot=47#sense">Check which camera calls returned a value</a> in the preceding program's training runs. In <a href="contrast/index.html?case=1&amp;v=E.0&amp;phase=validation&amp;i=10&amp;step=37#goal">one revision</a>, all 2,201 calls to the wrist tracker used a pose identical to the initial estimate. Every call found zero points inside its predicted region.</p>
+<p><a href="contrast/index.html?pair=23&amp;frame=77#film">Watch two programs on the same scene</a> · <a href="contrast/index.html#siblings">Compare explicit checks</a> · <a href="contrast/index.html#evidence">Read the exact prompts</a> · <a href="#contrast/OBSERVATIONS_RU.md">Investigate a missed measurement</a></p>
+<p>Run <code>python3 -IBS contrast/check.py</code> from the repository root with Python 3.12 or later to verify the decisions and primary result offline. Add <code>--raw --replays</code> to check original trajectories and the two independent repeats. No API key is needed.</p>
 <p><strong>Fourth pilot · <a href="#retention/README.md">Which program should DeepSeek revisit after a failure?</a></strong></p>
 <p>We <a href="#retention/PROTOCOL.md">registered</a> a 60-call experiment starting from five disagreements in the archives. Both requests in a pair share the same history. One recommends the most recent tied controller. The other favors controllers whose gripper rose with a stable opening. DeepSeek decides which code to use and what to change.</p>
 <p>The two branches each solved <strong>0 of 1,280 held-out scenes</strong>. The second branch brought the peg to the opening more often (202 vs 40 of 1,024) and seated the first assembly part less often (25 vs 84 of 256). The <a href="retention/results/winner_prompts.csv">requests to the selected programs</a> were identical in five searches, including large contrasts in both directions. Both programs in <a href="retention/results/direction.csv">143 matched training comparisons</a> lifted the target and only one reached the next stage. The gripper indicator was positive for both in every such comparison.</p>
@@ -1950,7 +2006,7 @@ uv run --locked ruff format --check .
 <h1 id="project-results">Project results</h1>
 <p><a href="#CODE_TOUR.md">Code tour</a> · <a href="report/final.pdf">Main paper</a> · <a href="#RESULTS.md#steps-711">Steps 7–11</a> · <a href="#RESULTS.md#development-results-through-step-6">Steps 1–6</a> · <a href="#report/REPRODUCTION.md">Main study verification</a></p>
 <h2 id="which-results-answer-my-question">Which results answer my question?</h2>
-<p>The original study compared <strong>whole searches</strong> across tasks. Several follow-ups isolated decisions on peg insertion. Four subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.</p>
+<p>The original study compared <strong>whole searches</strong> across tasks. Several follow-ups isolated decisions on peg insertion. Five subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.</p>
 <p>The <a href="#PROTOCOL.md">original protocol</a>, <a href="#PREFLIGHT.md">preflight review</a> and <a href="#report/IMPROVEMENTS.md">recommendations after Step 11</a> describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.</p>
 <table>
 <thead>
@@ -1961,6 +2017,21 @@ uv run --locked ruff format --check .
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Did showing the parent and its edits on the same initial layout help?</td>
+<td><a href="#contrast/README.md">Fifth pilot</a> · <a href="contrast/contrast.pdf">Paper</a> · <a href="contrast/index.html#results">Ten matched searches</a></td>
+<td><strong>0/1,280</strong> complete for each rule. Standard and Paired reached 77 and 254 first placements in assembly. With no subsequent loss the counts were 25 and 117. The fixed archive also retained 117.</td>
+</tr>
+<tr>
+<td>Did measurements at self-checks identify lifts on the other task?</td>
+<td><a href="#contrast/TRANSFER_RU.md">Diagnostic</a> · <a href="contrast/index.html#transfer">Switch tasks</a></td>
+<td>Brier error fell from 0.141 to 0.105 going from assembly to insertion and rose from 0.236 to 0.282 in reverse. No test layouts or additional model calls.</td>
+</tr>
+<tr>
+<td>Could DeepSeek check the physical effect of an edit?</td>
+<td><a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3#hand">Reported observations</a> · <a href="#contrast/TELEMETRY_RU.md">What the model saw</a> · <a href="contrast/results/forecast.csv">Predictions</a></td>
+<td>15 of 57 testable predictions matched, 42 tied. Only five retained a positive margin on starts where both versions checked. None of the 142 eligible positive reports came with a hand sample at that step or within ten subsequent commands.</td>
+</tr>
 <tr>
 <td>Did a recommendation to retain a skill help?</td>
 <td><a href="#retention/README.md">Fourth pilot</a> · <a href="retention/retention.pdf">Paper</a> · <a href="retention/index.html#test">Test panels</a></td>
@@ -2471,6 +2542,12 @@ PY
 <template data-page="START_HERE.md" data-title="" data-section="Project guide">
 <h1 id="как-посмотреть-чему-научилась-deepseek">Как посмотреть, чему научилась DeepSeek</h1>
 <p>Распакуйте ZIP целиком и откройте нужную страницу в браузере. Для просмотра ни ключ, ни симулятор не нужны. В <a href="test_task_evolve%20%283%29.pdf">исходном задании</a> сформулирован главный вопрос о самостоятельном открытии программ управления.</p>
+<h2 id="пятый-пилот--как-программа-проверяет-собственное-изменение">Пятый пилот · как программа проверяет собственное изменение</h2>
+<p>Откройте <code>contrast/index.html</code> в репозитории или архиве пятого пилота. В разделе «Код» выберите сборку, поиск 7, программу D.0, обучение и сцену 3. На шаге 45 пальцы раскрыты на 53 мм. Программа сообщает, что захват состоялся. Передвиньте ползунок до шага 55. Теперь осталось 3 мм. Первая деталь так и не поднялась. Перейдите к запросу 39 под графиком. Модель получила время проверки и показания с шагов 40 и 99, пропустив всё движение между ними.</p>
+<p>Вернитесь в <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">ту же попытку на шаге 174</a>. Кисть теперь что-то держит. По журналу симулятора видно, что это крышка. В <a href="contrast/index.html#transfer">сравнении задач</a> поменяйте местами обучение и проверку. Замеры у отметки в одном направлении помогли распознать подъём нужной детали, в другом увеличили ошибку.</p>
+<p>В разделе «Видео» откройте пару 20 на шаге 45, затем пару 22 на шаге 57. Видно, чем отличается удержание от закрывания пустых пальцев. В парах 23 и 24 у двух вариантов программы неизменны ответы на собственную проверку. При этом на каждом старте к отверстию попадает другой вариант.</p>
+<p>В <a href="contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">эпизоде с крышкой</a> выполнены четыре условия из пяти. Перейдите с шага 319 на 320. Высота крышки попала в допуск. Под шкалой выберите строку 349, чтобы увидеть условие перехода к следующей фазе. В разделе «Опыт» откройте <a href="contrast/index.html?case=1&amp;slot=47#sense">запрос 47</a>, чтобы сравнить то, что получила модель, с двумя предложенными дополнениями.</p>
+<p>Обе ветки получили <strong>0 завершений на 1 280 закрытых стартах</strong>. Ищите разбор в <code>contrast/README.md</code> и <code>contrast/OBSERVATIONS_RU.md</code>. Краткое сравнение программ и правила проверки доступны в <code>contrast/contrast.pdf</code>.</p>
 <h2 id="четвёртый-пилот--как-сохранить-навык-после-доработки">Четвёртый пилот · как сохранить навык после доработки</h2>
 <p>В репозитории и архиве четвёртого пилота откройте <code>retention/index.html</code>. В разделе «Движение в симуляторе» выберите «Потеря установки» и версию G.0. На шаге 164 видно, как после доработки теряется уже установленная вставка. В разделе «Что изменилось на одной сцене?» можно сравнить любую из таких доработок с рекомендованной программой. Кнопка под сравнением открывает гипотезу и код.</p>
 <p>В разделе «Опыт» посмотрите, что увидела модель в запросах 17 и 18. Обе программы подняли штифт на шаге 17. Только E.0 подвела его к отверстию. Выберите «Родитель и три варианта», чтобы увидеть измерения, которые можно было добавить при том же лимите токенов. Эти альтернативы в эксперименте не отправлялись.</p>
@@ -24569,6 +24646,1412 @@ python3 scripts/sync_docs.py --check
 <li>Если H есть только у версии с результатом, это <code>H_correct</code>. Обратная ситуация — <code>H_reversed</code>. При совпадении H различаем обе единицы и оба нуля. Для <code>next</code> также приводим приобретения и потери, число ответов с такими парами. <code>rounds=1-2</code> ограничивает расчёт первыми двумя поколениями. На обучении у них оставалась возможность повлиять на следующий запрос.</li>
 <li>Сравнения могут включать одного родителя или одну версию несколько раз. Это описательная диагностика. По ней нельзя проверить, как бы повёл себя DeepSeek с изменённой обратной связью. Эта проверка касается только бинарной метки H. В запросах были также сведения о ходе попытки.</li>
 </ul>
+</template>
+<template data-page="contrast/README.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="может-ли-deepseek-понять-сработала-ли-её-правка">Может ли DeepSeek понять, сработала ли её правка?</h1>
+<p><strong><a href="contrast/index.html">Открыть опыт, код и видео</a></strong> · <a href="contrast/contrast.pdf">Статья на английском</a> · <a href="#contrast/ANALYSIS_RU.md">Числа и выводы</a> · <a href="#contrast/OBSERVATIONS_RU.md">Разбор пяти случаев</a> · <a href="#contrast/REPRODUCTION.md">Воспроизведение</a> · <a href="test_task_evolve%20%283%29.pdf">Задание</a></p>
+<p>В пятом пилоте DeepSeek писала алгоритм управления, придумывала варианты и сама решала, как по датчикам узнать, сработало ли изменение. Мы проверили, помогает ли показ программ до и после правки на одной и той же сцене. <strong>По 0 полных решений на 1 280 закрытых стартах у каждого способа подачи опыта.</strong> По этому пилоту нет оснований предпочесть один способ для завершения задач.</p>
+<p>Нашли конкретный пробел в обратной связи. В 14 последующих запросах были сведения о 142 положительных проверках предыдущей программы. Каждый раз модель получала номер шага. Ни в одном случае в примеры не попало показание кисти на этом шаге или в следующие десять команд. Передача трёх отсчётов вокруг каждой отметки <a href="#contrast/TELEMETRY_RU.md">стоила бы</a> примерно 0,5% входных токенов пилота. Влияние такой добавки на успех мы ещё не измеряли.</p>
+<p>В <a href="#contrast/INTERVALS_RU.md">дополнительном сравнении без отправки</a> учли также отрицательные и пропущенные проверки. На <a href="contrast/index.html?case=7&amp;slot=39&amp;sample=C.0&amp;layout=3#interval">одной и той же сцене</a> можно сравнить отсчёты у отметки программы и у случайного момента. Во всех 27 случаях, где сообщения различаются, оба варианта помещаются в бюджет. Разница в длине не превышает трёх токенов.</p>
+<p>Нашли и конкретный сбой измерения. В <a href="#contrast/OBSERVATIONS_RU.md">ответе 46</a> модель повторно вызвала трекер штифта при вставке. На <a href="contrast/index.html?case=1&amp;v=E.0&amp;phase=validation&amp;i=10&amp;step=37#goal">шаге 37</a> из 35 121 точки в область поиска не попала ни одна. Во всех 2 201 обращениях этой программы трекер искал в области, заданной исходной позой, и каждый раз возвращал <code>None</code>. Все 54 пары запусков исходной и изменённой программ на обучении и проверке дали одинаковые команды.</p>
+<h2 id="посмотреть-за-три-минуты">Посмотреть за три минуты</h2>
+<ol>
+<li><a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3#hand">Откройте показания кисти</a>. Модель решила считать захват состоявшимся, если при подъёме кисти пальцы остались достаточно раскрыты. На шаге 45 расстояние было 53 мм. Прокрутите до 55. Теперь всего 3 мм. Пальцы ещё закрывались в момент первой проверки.</li>
+<li>Нажмите «Запрос 39» под графиком. Это <a href="contrast/index.html?case=7&amp;slot=39#evidence">следующий запрос той же ветки</a>. В его локальных обозначениях D.0 называется C.0. Для третьей сцены между шагами 40 и 99 нет измерений кисти. Прочитайте поле <code>LEARNED</code> в новом ответе. Модель решила, что все версии подняли деталь.</li>
+<li><a href="contrast/index.html?pair=20&amp;frame=45#film">Посмотрите на робота</a> и сравните с <a href="contrast/index.html?pair=22&amp;frame=57#film">проверочной сценой, где деталь удержалась</a>. Можно двигаться по шагам и переходить к исходному коду обеих программ.</li>
+<li><a href="#contrast/OBSERVATIONS_RU.md">Сравните ответы 43, 46 и 47</a>. Здесь DeepSeek самостоятельно нашла ошибку своего измерения, добавила повторный вызов камеры, а потом написала новый расчёт по облаку точек. <a href="contrast/index.html?case=1&amp;slot=47#sense">Сводка для запроса 47</a> показывает, почему резервный расчёт остался важен.</li>
+<li><a href="contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">Разберите шаг 320</a>. Здесь обе детали на нужном месте, но робот держит крышку. Отступите на один шаг и проверьте, какое условие изменилось. Номера под шкалой ведут к коду, с помощью которого программа выбирала следующее действие.</li>
+</ol>
+<h2 id="как-организован-поиск">Как организован поиск</h2>
+<p>В <a href="#retention/README.md">четвёртом пилоте</a> две программы могли одинаково хорошо поднимать деталь и по-разному справляться со следующим движением. Подробные измерения редко доходили до агента вместе. Поэтому изменили правило выбора примеров.</p>
+<p>Обе ветки начинают с одних и тех же программ прежнего пилота. Модель получает опыт этой задачи и код с другой задачи, а затем трижды может написать новый Python-код и выбрать варианты. Симулятор выполняет их на общих сценах. Следующий запрос содержит результаты своей ветки. Веса модели не меняются.</p>
+<table>
+<thead>
+<tr>
+<th>Что видит модель</th>
+<th>Обычная ветка</th>
+<th>Парная ветка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сводки</td>
+<td>Все локальные версии, шесть учебных сцен</td>
+<td>То же</td>
+</tr>
+<tr>
+<td>Подробные примеры</td>
+<td>Сцены выбираются отдельно для каждой версии</td>
+<td>Сначала стараемся показать базу и три варианта на одной сцене</td>
+</tr>
+<tr>
+<td>Сравнения с разницей в продвижении при первом запросе</td>
+<td>0 из 56 сравнений с обеими подробными записями</td>
+<td>13 из 56</td>
+</tr>
+<tr>
+<td>Лимит</td>
+<td>30 запросов</td>
+<td>30 запросов</td>
+</tr>
+</tbody>
+</table>
+<p>В 56 сравнениях из таблицы обе программы подняли нужную деталь и только одна дошла до следующего этапа. Такие случаи мы выделили для анализа. Контроллеры видели только разрешённые наблюдения. Скрытые события симулятора, номера сцен в генераторе и траектории другой ветки в опыт не попадали.</p>
+<p>Каждая программа могла передавать два числа через <code>trace(255, r, e, ...)</code>. Первое — исполнила ли она задуманную правку, второе — подтверждают ли датчики её следствие. У каждой проверки три ответа — да, проверено и нет, неизвестно. В просмотрщике R означает, что программа отметила исполнение, W — что она хотя бы раз увидела ожидаемый эффект, L — что она увидела его после первого R. Из этих ответов нельзя заключить, что возник причинный эффект.</p>
+<p>После обучения проверили 171 вариант. Для каждого взяли 12 новых сцен из его поиска. Дальше открыли 128 закрытых сцен на каждый поиск для двух выбранных версий и фиксированной B.0. При выборе программы учитывали штатное завершение, сбои и заданный порядок при ничьей. Для всех десяти поисков было 60 запросов, 57 допущенных ответов и 7 158 исполнений вместе с контрольными. Инженерный ориентир 96,8% оставлен отдельно.</p>
+<h2 id="что-изменилось-в-движении">Что изменилось в движении</h2>
+<table>
+<thead>
+<tr>
+<th>Событие из 640 закрытых сцен каждой задачи</th>
+<th align="right">Архив B.0</th>
+<th align="right">Обычная</th>
+<th align="right">Парная</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт вошёл в отверстие</td>
+<td align="right">116</td>
+<td align="right">20</td>
+<td align="right">31</td>
+</tr>
+<tr>
+<td>Вставка хотя бы раз встала на место</td>
+<td align="right">184</td>
+<td align="right">77</td>
+<td align="right">254</td>
+</tr>
+<tr>
+<td>Установка сохранилась без потери</td>
+<td align="right">117</td>
+<td align="right">25</td>
+<td align="right">117</td>
+</tr>
+<tr>
+<td>Первый подъём крышки после установки и до её потери</td>
+<td align="right">29</td>
+<td align="right">4</td>
+<td align="right">29</td>
+</tr>
+</tbody>
+</table>
+<p>Больше первых установок ещё не означает, что агент научился собирать конструкцию. По сравнению с исходной B.0 в парной ветке 14 установок без потери появились на других стартах и столько же исчезли. По штифту обе новые ветки уступили архиву в числе входов. <a href="#contrast/ANALYSIS_RU.md">Все сравнения и ограничения</a></p>
+<h2 id="переносится-ли-смысл-измерения">Переносится ли смысл измерения</h2>
+<p>В <a href="#contrast/TRANSFER_RU.md">дополнительной проверке</a> попробовали распознать по данным кисти, поднималась ли нужная деталь. Для этого хватило записей обучения и проверки. Время замеров имело значение. Если обучить диагностическую модель на сборке и проверить на штифте, ошибка у отметки программы ниже, чем у случайно выбранного момента. В обратном направлении ошибка выше. Сравните прогнозы на <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=validation&amp;i=1#probe">первой</a> и <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=validation&amp;i=7#probe">седьмой</a> сценах. На <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">шаге 174</a> видно одну из трудностей. Робот действительно держит объект, но это крышка, а вставка осталась на столе. Дальше стоит дать DeepSeek возможность связать наблюдение с конкретным предметом и попыткой.</p>
+<h2 id="как-устроен-код">Как устроен код</h2>
+<table>
+<thead>
+<tr>
+<th>Что нужно понять</th>
+<th>Где читать</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Как выбраны задачи, архивы и сцены</td>
+<td><a href="#contrast/PROTOCOL.md">Протокол</a>, <a href="../contrast/archive.py">архив</a>, <a href="../contrast/plan.py">план</a></td>
+</tr>
+<tr>
+<td>Что увидела модель в каждом раунде</td>
+<td><a href="../contrast/messages.py">Тексты и подборка</a>, <a href="contrast/results/delivery.csv">доставленные примеры</a></td>
+</tr>
+<tr>
+<td>Что считается исполнением и эффектом</td>
+<td><a href="../contrast/signals.py">Разбор отметок</a>, <a href="contrast/results/forecast.csv">прогнозы</a></td>
+</tr>
+<tr>
+<td>Как программа проходит отбор</td>
+<td><a href="../contrast/credit.py">Ранжирование</a>, <a href="../contrast/study.py">порядок этапов</a>, <a href="contrast/receipts/choices.json">выбор версий</a></td>
+</tr>
+<tr>
+<td>Как проверялась научная часть</td>
+<td><a href="../contrast/stats.py">Разбиение на пары</a>, <a href="#contrast/REPLAY_RU.md">воспроизведение</a>, <a href="../contrast/check.py">автономная проверка</a></td>
+</tr>
+<tr>
+<td>Что можно было бы вернуть модели</td>
+<td><a href="#contrast/TELEMETRY_RU.md">Посещение строк и датчики</a>, <a href="#contrast/DELAY_RU.md">отсроченное измерение</a></td>
+</tr>
+<tr>
+<td>Как распознать подъём в другой задаче</td>
+<td><a href="#contrast/DECODE_RU.md">План сравнения</a>, <a href="../contrast/decode.py">расчёт</a>, <a href="../contrast/transfer.py">сопоставление с деталями</a></td>
+</tr>
+<tr>
+<td>Что случилось с измерением штифта</td>
+<td><a href="#contrast/REFIT_RU.md">План проверки</a>, <a href="contrast/results/refits.csv">все вызовы</a>, <a href="contrast/results/tracking.csv">сводка</a>, <a href="../contrast/refits.py">метод проверки</a></td>
+</tr>
+<tr>
+<td>Какие условия выполнились одновременно</td>
+<td><a href="contrast/replay/geometry.csv">Физические допуски</a>, <a href="contrast/results/gripper.json">команды</a>, <a href="contrast/cap/episode.mp4">пример с крышкой</a></td>
+</tr>
+<tr>
+<td>Можно ли использовать самооценку для выбора</td>
+<td><a href="#contrast/PREFERENCE_RU.md">Проверка отбора</a>, <a href="#contrast/DISCRIMINATION_RU.md">различимость вариантов</a></td>
+</tr>
+</tbody>
+</table>
+<p>Для чтения распакуйте архив целиком и откройте <code>index.html</code> в обычном браузере. В репозитории есть копия в <code>docs/contrast/</code>. Первая <a href="#contrast/REPRODUCTION.md">проверка без ключа и симулятора</a> из корня проекта занимает несколько секунд.</p>
+<pre><code class="language-bash">python3 -IBS contrast/check.py
+</code></pre>
+</template>
+<template data-page="contrast/ANALYSIS_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="что-показал-пятый-пилот">Что показал пятый пилот</h1>
+<p><a href="contrast/index.html">Результат и видео</a> · <a href="#contrast/PROTOCOL.md">Протокол и правила подсчёта</a> · <a href="contrast/contrast.pdf">Статья</a> · <a href="#contrast/OBSERVATIONS_RU.md">Пять примеров с кодом</a> · <a href="#contrast/REPRODUCTION.md">Как пересчитать</a></p>
+<h2 id="1-удалось-ли-довести-задачу-до-конца">1. Удалось ли довести задачу до конца</h2>
+<p><strong>Парные примеры не дали дополнительных решений.</strong> Обычная и парная ветки получили по 0 завершений на 1 280 закрытых стартах. Для каждой задачи у каждой ветки 0 из 640. Ни на одной сцене не было выигрыша одной ветки при проигрыше другой. Разность 0 процентных пунктов, все 200 допустимых назначений дают такую же разность, двустороннее p = 1. При сплошных нулях тест не различает ветки. Эти данные не доказывают равную эффективность или бесполезность обратной связи.</p>
+<p>Инженерный ориентир 96,8% относится к отдельной работе со штифтом. Архивы пятого пилота содержат только программы, ранее созданные самой моделью. Код инженерного решения, его удачные параметры и закрытые траектории не включались в запросы. Данный опыт проверяет подборку сравнений при общем интерфейсе самопроверки. Для оценки вклада самой самопроверки понадобилась бы отдельная ветка.</p>
+<p>В каждой ветке одного поиска DeepSeek написала до трёх новых программ, по одной за запрос, с возможностью проверить до трёх вариантов одной идеи. Отбор использовал отдельные 12 сцен. После него на закрытые старты вышли две новые версии, по одной из каждой ветки, и фиксированный ориентир B.0. Подробнее в <a href="contrast/receipts/choices.json">таблице выбора</a>, <a href="contrast/results/pairs.csv">результатах по поискам</a> и <a href="contrast/results/totals.csv">сводке по задачам</a>.</p>
+<p>Основное сравнение охватывает десять пар поисков, пять для штифта и пять для сборки. Обе цепочки внутри каждой пары начинались с одного архива и на каждой стадии имели одни и те же сцены. Единица рандомизации — история поиска. Для проверки брали все 200 вариантов назначения веток в рамках заданного баланса, с учётом равенств. Всего было 1 460 разных стартов, из них 1 280 закрытых. Эти старты измеряют качество выбранных программ. Они не заменяют независимых генераций. Архивы штифта происходят из пяти поисков, сборки из двух. Обобщение результатов ограничено этими семействами и данным бюджетом.</p>
+<h3 id="на-каком-этапе-появилась-разница">На каком этапе появилась разница</h3>
+<p>Ниже приведено число закрытых эпизодов с каждым событием из 640 на задачу. «Только парная» и «только обычная» относятся к двум новым версиям на одном старте. Отдельная колонка B.0 показывает результат до новых генераций. События берутся из симулятора и не участвовали в ранжировании.</p>
+<table>
+<thead>
+<tr>
+<th>Задача и событие</th>
+<th align="right">B.0</th>
+<th align="right">Обычная</th>
+<th align="right">Парная</th>
+<th align="right">Только парная</th>
+<th align="right">Только обычная</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт, захват</td>
+<td align="right">602</td>
+<td align="right">549</td>
+<td align="right">577</td>
+<td align="right">38</td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>Штифт, подъём</td>
+<td align="right">598</td>
+<td align="right">517</td>
+<td align="right">566</td>
+<td align="right">54</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Штифт, вход</td>
+<td align="right">116</td>
+<td align="right">20</td>
+<td align="right">31</td>
+<td align="right">17</td>
+<td align="right">6</td>
+</tr>
+<tr>
+<td>Сборка, подъём вставки</td>
+<td align="right">398</td>
+<td align="right">397</td>
+<td align="right">398</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Первая установка хотя бы раз</td>
+<td align="right">184</td>
+<td align="right">77</td>
+<td align="right">254</td>
+<td align="right">183</td>
+<td align="right">6</td>
+</tr>
+<tr>
+<td>Первая установка без дальнейшей потери</td>
+<td align="right">117</td>
+<td align="right">25</td>
+<td align="right">117</td>
+<td align="right">94</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Подъём крышки хотя бы раз</td>
+<td align="right">85</td>
+<td align="right">53</td>
+<td align="right">89</td>
+<td align="right">41</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Первый подъём крышки после установки и до её потери</td>
+<td align="right">29</td>
+<td align="right">4</td>
+<td align="right">29</td>
+<td align="right">25</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>«Без потери» означает непрерывное сохранение первой установки до конца доступной записи. Если установка однажды потеряна и впоследствии восстановлена, этот показатель уже не засчитывается. Последняя строка требует, чтобы первый подъём крышки зарегистрировали строго после первой установки и до первой потери, если та была. Установка в отдельный момент не требует, чтобы все предыдущие события произошли в заданном порядке.</p>
+<ul>
+<li><strong>Штифт.</strong> В парной ветке был 31 вход, все в поиске 1. В нём у обычной ветки было 19 входов. В поиске 4 у обычной был ещё один. В поисках 3 и 4 вместе у парной ветки не было ни одного входа, у обычной был один и у архива 86. Из 116 входов B.0 парная ветка сохранила 27 и добавила четыре на других сценах.</li>
+<li><strong>Сборка.</strong> Разность по первой установке +177 складывается из +103 в поиске 6, +7 в поиске 7 и +67 в поиске 10. У двух других поисков равенство. По сравнению с B.0 парная ветка получила 76 установок на других стартах и потеряла шесть. После первой установки потеряли её 137 раз в парной ветке, 52 в обычной и 67 у B.0. В поиске 10 из 90 установок парной ветки удержались четыре. Все 25 дополнительных первых подъёмов крышки в правильном порядке относительно обычной ветки пришлись на один поиск 6.</li>
+<li><strong>Совпадение общего числа скрывает обмен.</strong> У парной ветки и B.0 по 117 установок без потери, с 14 выигрышами и 14 потерями на разных сценах. Аналогично по 29 первых подъёмов крышки в правильном порядке при трёх выигрышах и трёх потерях. На всех 7 158 исходных запусках, включая обучение, проверку и архив, полных решений ноль. Окончательный отбор не мог выбрать программу, уже продемонстрировавшую полное решение на этих панелях.</li>
+</ul>
+<h3 id="какие-условия-совпали-по-времени">Какие условия совпали по времени</h3>
+<p>Мы проверили <a href="contrast/replay/geometry.csv">каждое состояние после каждой команды</a>. В таблице ниже для штифта учитываем шаг первого подъёма и все последующие. Для сборки берём шаг первого подъёма крышки, если он произошёл после первой установки до её потери, и последующие шаги. Подсчёт идёт по закрытым эпизодам. В строках с несколькими условиями они должны быть выполнены на одном шаге.</p>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th align="right">B.0</th>
+<th align="right">Обычная</th>
+<th align="right">Парная</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт поднят</td>
+<td align="right">598</td>
+<td align="right">517</td>
+<td align="right">566</td>
+</tr>
+<tr>
+<td>Обе поперечные координаты в допуске после подъёма</td>
+<td align="right">430</td>
+<td align="right">238</td>
+<td align="right">312</td>
+</tr>
+<tr>
+<td>Требуемая глубина достигнута после подъёма</td>
+<td align="right">0</td>
+<td align="right">2</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Подъём крышки в нужном порядке</td>
+<td align="right">29</td>
+<td align="right">4</td>
+<td align="right">29</td>
+</tr>
+<tr>
+<td>Первая деталь установлена, крышка на нужной высоте</td>
+<td align="right">28</td>
+<td align="right">4</td>
+<td align="right">29</td>
+</tr>
+<tr>
+<td>Первая деталь установлена, крышка на нужной высоте и в нужной горизонтальной позиции</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>То же с крышкой вне захвата</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>При поперечном совмещении минимальный недобор глубины у штифта за все эти шаги составлял 44,1 мм у B.0, 62,2 у обычной ветки и 44,1 у парной. Даже там, где штифт входил в отверстие по промежуточному критерию, до полной вставки оставалось заметное расстояние. У двух случаев достаточной глубины в обычной ветке одновременно не выполнялось поперечное совмещение.</p>
+<p>В единственной <a href="contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">сборке с совпавшими положениями</a> программой всё ещё подавалась команда закрывать пальцы. Такое состояние держалось 681 шаг подряд. Получилась полезная для разбора остановка в одной фазе. Закрытые старты остаются вне подсказок. <a href="#contrast/OBSERVATIONS_RU.md">Запись и строки решения</a> позволяют проверить этот вывод.</p>
+<h3 id="что-происходило-между-раундами">Что происходило между раундами</h3>
+<p><a href="contrast/plots/learning.png">Кривые обучения</a> показывают лучший результат целой программы в каждом поиске. Для удобства можно сложить число сцен с лучшим результатом по пяти поискам, по шесть сцен в каждом. На штифте для входа в отверстие общий архив давал 15 из 30, к третьему раунду при сохранении архива максимум вырос до 16 в обычной ветке и остался 15 в парной. Для первой установки при сборке стартовали с 15, закончили с 15 и 17. Это максимумы по отдельным промежуточным событиям. При реальном отборе они не использовались.</p>
+<h2 id="2-увидела-ли-модель-другие-примеры">2. Увидела ли модель другие примеры</h2>
+<p>Да. На старте каждого из десяти поисков изменился только раздел <code>Examples</code>. Сводки, исходники и рекомендация совпадали. В обеих ветках были результаты всех вариантов на всех шести учебных сценах. Подробные наблюдения подбирались по-разному. Обычная ветка искала контраст движения кисти для каждой версии отдельно. Парная старалась показать базу и три её модификации на одной сцене. У обоих методов есть цена.</p>
+<table>
+<thead>
+<tr>
+<th>Данные в 30 сообщениях каждой ветки</th>
+<th align="right">Обычная</th>
+<th align="right">Парная</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Примеры с указанием конкретного старта и версии</td>
+<td align="right">186</td>
+<td align="right">142</td>
+</tr>
+<tr>
+<td>Полные группы из базы и трёх вариантов на одной сцене</td>
+<td align="right">2</td>
+<td align="right">30</td>
+</tr>
+<tr>
+<td>Сравнения на общей сцене с показаниями кисти у базы и варианта</td>
+<td align="right">6</td>
+<td align="right">101</td>
+</tr>
+<tr>
+<td>Сравнения на общей сцене с показаниями кисти у двух вариантов</td>
+<td align="right">172</td>
+<td align="right">90</td>
+</tr>
+</tbody>
+</table>
+<p>Последние две строки учитывают каждое появление сравнения в сообщении. Первая строка учитывает сами примеры. Один пример может входить в несколько сравнений. Ни разу не понадобилось возвращаться к обычному правилу из-за нехватки места. Состав обеих возможных подборок и фактический запрос доступны в <a href="contrast/index.html#evidence">просмотрщике</a> и <a href="contrast/results/delivery.csv">журнале</a>.</p>
+<p>Особенно интересны сцены, где обе программы подняли нужную деталь и только одна продвинулась дальше. Для штифта это вход в отверстие, для сборки первая установка. Такие события мы определяли при анализе. Модель не видела этих меток.</p>
+<ul>
+<li>В первом раунде среди общих архивных примеров было 56 таких сравнений. Обычная подборка показала две стороны в 0 случаях, парная в 13 на семи разных сценах. Если взять все 180 сравнений с базой, получили 0 и 35.</li>
+<li>Во втором и третьем раундах истории уже различались. В обычной ветке из 29 таких сравнений подробно видно 0, в парной из 32 видно 11. При пересборке обеих подборок на каждой истории парная дала бы 17 из 61, обычная 0. Эта замена в журнале оценивает доступность данных. Модель не получала второй вариант сообщения. Как он повлиял бы на последующую эволюцию, неизвестно.</li>
+</ul>
+<h2 id="3-сработала-ли-самопроверка">3. Сработала ли самопроверка</h2>
+<p>В начале кода модель объясняла, что именно поменяла, и выбирала сенсорный критерий. R обозначает сообщение об исполнении, W положительный ответ датчика когда угодно, L положительный ответ строго после первого R. У каждой пробы три возможных состояния — да, проверено и нет, неизвестно. В таблице ниже сбой имеет приоритет. Архивные программы не использовали новый протокол, поэтому исключены.</p>
+<table>
+<thead>
+<tr>
+<th>Взаимоисключающие исходы одной попытки</th>
+<th align="right">Обучение</th>
+<th align="right">Проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сбой программы</td>
+<td align="right">31</td>
+<td align="right">66</td>
+</tr>
+<tr>
+<td>Нет пригодной записи</td>
+<td align="right">169</td>
+<td align="right">310</td>
+</tr>
+<tr>
+<td>Проверяла исполнение и ни разу не отметила R</td>
+<td align="right">288</td>
+<td align="right">678</td>
+</tr>
+<tr>
+<td>Есть R, нет явной последующей проверки</td>
+<td align="right">132</td>
+<td align="right">250</td>
+</tr>
+<tr>
+<td>После R проверила, положительного ответа не было</td>
+<td align="right">192</td>
+<td align="right">406</td>
+</tr>
+<tr>
+<td>После R хотя бы раз получила положительный ответ</td>
+<td align="right">214</td>
+<td align="right">342</td>
+</tr>
+<tr>
+<td>Всего</td>
+<td align="right">1 026</td>
+<td align="right">2 052</td>
+</tr>
+</tbody>
+</table>
+<p>Программа отметила действие в 998 из 2 052 проверочных запусков. В 748 из них затем выразила результат проверки явным «да» или «нет». Из 342 положительных L в 289 первое положительное показание возникло строго позже первого R. В 53 случаях такое показание уже появлялось раньше или одновременно с R. У 122 из 342 запусков с положительной L симулятор не зарегистрировал подъём первой детали. Некоторые программы проверяют другое событие. Нельзя считать все 122 ложными срабатываниями.</p>
+<p>На обучении 79 запусков с R дали ту же последовательность команд, что и у базы, при пороге 0,00001 на компоненту. В 31 из них была положительная L. Даже честно отмеченное действие могло не изменить движение. <a href="contrast/results/reports.csv">Сравнение с базой</a> · <a href="contrast/results/signals.csv">Сводка отметок</a> · <a href="contrast/replay/alignment.csv">Моменты физических событий</a></p>
+<h3 id="отдельная-проверка-исполнения">Отдельная проверка исполнения</h3>
+<p>В изолированной копии для всех 5 638 запусков новых версий повторились исходные команды. Мы отмечали прямые вызовы <code>trace(255, ...)</code> и новые относительно базы выражения, присваивания, возвраты или стороны условий. У каждой программы было не больше 97 подходящих мест при лимите 108. На 989 траекториях ни один прямой вызов не исполнился. В 428 из них наблюдатель видел хотя бы одно изменение по сравнению с базой. Если исключить сбои, останется 326 из 887, из них на обучении 70 из 169.</p>
+<p>Новая строка могла относиться к подготовке вычислений и ничего не менять в движении. Но в <a href="contrast/index.html?case=6&amp;v=C.0&amp;phase=fork&amp;i=3&amp;step=93#goal">одном проверенном случае</a> сработала именно та ветка, которую модель сочла недостижимой. Для проверки заявленного действия нужно знать его место в программе. Одного счётчика внешних отметок недостаточно. <a href="#contrast/REPLAY_RU.md">Метод</a> · <a href="contrast/replay/sites.json">Места наблюдения</a> · <a href="contrast/replay/reach.csv">Результаты</a></p>
+<h3 id="какое-измерение-доступно-в-момент-проверки">Какое измерение доступно в момент проверки</h3>
+<p>Для каждой первой положительной L у новых программ сверили, завершился ли на том же шаге вызов одной из шести наблюдаемых функций камеры. Вызовов на шаге может быть несколько. В каждом эпизоде считаем только один момент. Если хотя бы одна функция вернула значение, относим весь момент в последний столбец.</p>
+<table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Задача</th>
+<th align="right">Первых L</th>
+<th align="right">Нет возвратов</th>
+<th align="right">Только <code>None</code></th>
+<th align="right">Есть значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Обучение</td>
+<td>Штифт</td>
+<td align="right">136</td>
+<td align="right">43</td>
+<td align="right">93</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Обучение</td>
+<td>Сборка</td>
+<td align="right">78</td>
+<td align="right">18</td>
+<td align="right">43</td>
+<td align="right">17</td>
+</tr>
+<tr>
+<td>Проверка</td>
+<td>Штифт</td>
+<td align="right">189</td>
+<td align="right">56</td>
+<td align="right">133</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Проверка</td>
+<td>Сборка</td>
+<td align="right">153</td>
+<td align="right">26</td>
+<td align="right">80</td>
+<td align="right">47</td>
+</tr>
+<tr>
+<td>Закрытые сцены</td>
+<td>Штифт</td>
+<td align="right">257</td>
+<td align="right">15</td>
+<td align="right">242</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Закрытые сцены</td>
+<td>Сборка</td>
+<td align="right">232</td>
+<td align="right">3</td>
+<td align="right">93</td>
+<td align="right">136</td>
+</tr>
+<tr>
+<td><strong>Всего</strong></td>
+<td></td>
+<td align="right"><strong>1 045</strong></td>
+<td align="right"><strong>161</strong></td>
+<td align="right"><strong>684</strong></td>
+<td align="right"><strong>200</strong></td>
+</tr>
+</tbody>
+</table>
+<p>По штифту в 468 из 582 моментов отмечены только пустые ответы. В остальных 114 нет завершившегося вызова. Это не опровергает все проверки штифта. Программа может проверять движение кисти, использовать старые данные или напрямую обработать кадр. Подсчёт относится только к <a href="contrast/results/cameras.csv">наблюдаемым функциям и шагу самой L</a>. В <a href="#contrast/TELEMETRY_RU.md">проверке возможных сообщений</a> есть более узкая выборка из 142 учебных эпизодов с продолжением. В таблице выше учтены также последняя генерация, проверочные и закрытые запуски, которые уже не попадали к DeepSeek.</p>
+<h3 id="почему-повторное-измерение-штифта-возвращало-none">Почему повторное измерение штифта возвращало <code>None</code></h3>
+<p>В 1 367 из 2 900 запусков новых программ на штифте завершился хотя бы один вызов <code>track_peg</code>. Для всех этих эпизодов заново воспроизвели команды и выполнили инструментированную копию контроллера. Измерения заняли 9,90 мин. Копии повторили команды и на каждом шаге воспроизвели признак возврата из функции камеры. Код управления и показания для отбора остались прежними.</p>
+<p>Первым делом трекер отбирает точки нужного цвета с ненулевой глубиной. Затем оставляет только точки в заданной программой области. Если осталось меньше 100, функция сразу возвращает <code>None</code>. Во всех 25 269 обращениях перед проверкой области было не меньше 20 150 точек. В 21 202 случаях после неё осталось меньше 100, в том числе в 20 380 не осталось ни одной.</p>
+<table>
+<thead>
+<tr>
+<th>Причина завершения вызова</th>
+<th align="right">Вызовов</th>
+<th align="right">Запусков с таким исходом хотя бы раз</th>
+<th align="right">Вызовов на первой L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Меньше 100 точек в области поиска</td>
+<td align="right">21 202</td>
+<td align="right">1 304</td>
+<td align="right">306</td>
+</tr>
+<tr>
+<td>Недостаточно точек или мала протяжённость поверхности</td>
+<td align="right">2 384</td>
+<td align="right">89</td>
+<td align="right">23</td>
+</tr>
+<tr>
+<td>Не прошла проверка плоскости</td>
+<td align="right">1 427</td>
+<td align="right">56</td>
+<td align="right">35</td>
+</tr>
+<tr>
+<td>Не прошла проверка ширины</td>
+<td align="right">215</td>
+<td align="right">18</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Не найден ориентир вдоль оси</td>
+<td align="right">36</td>
+<td align="right">5</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Возвращена поза</td>
+<td align="right">5</td>
+<td align="right">5</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td><strong>Всего</strong></td>
+<td align="right"><strong>25 269</strong></td>
+<td align="right"><strong>1 367 разных запусков</strong></td>
+<td align="right"><strong>364</strong></td>
+</tr>
+</tbody>
+</table>
+<p>В этом наборе на каждом шаге с обращением был один возврат из <code>track_peg</code>. Сумма чисел в столбце запусков превышает число записей, поскольку за один эпизод функция может завершаться по-разному. На первой L к трекеру обращались только в 364 из 582 эпизодов со штифтом и положительной L.</p>
+<p>В 12 754 вызовах из 1 041 запуска ожидаемая поза в точности совпадала с первой оценкой на шаге 0. <strong>Во всех 12 754 случаях внутри области поиска осталось ноль точек.</strong> В других 12 515 вызовах из 326 запусков ожидаемая поза отличалась. Из них 8 448 также закончились на проверке области. Все пять непустых результатов относятся к этой второй группе. Пример — <a href="contrast/index.html?case=1&amp;v=F.0&amp;phase=validation&amp;i=7&amp;step=44#goal">шаг 44 седьмой проверочной сцены F.0</a>. В области осталось 5 049 из 31 465 точек. Входа в отверстие в этой записи не было.</p>
+<p>Эти данные указывают, на каком этапе перестала работать проверка. Нельзя считать каждый вызов отдельным экспериментом или приписывать разницу исключительно выбранной позе. Программы, моменты обращения и сцены у двух групп различаются. Даже при получении позы остаются вопросы точности и использования ответа в управлении.</p>
+<p><a href="#contrast/REFIT_RU.md">План этой проверки</a> · <a href="contrast/results/refits.csv">Все вызовы</a> · <a href="contrast/results/tracking.csv">Сводка с тремя единицами подсчёта</a> · <a href="../evaluator/vision/peg.py">Код трекера</a> · <a href="#contrast/OBSERVATIONS_RU.md">Пример ответа 46</a></p>
+<h2 id="4-смогла-ли-модель-предсказать-эффект">4. Смогла ли модель предсказать эффект</h2>
+<p>До испытаний DeepSeek предсказывала, у какого из двух вариантов одной программы будет больше положительных L. Среди 60 запросов оказалось 57 пригодных прогнозов. Каждый сравнили на 12 проверочных стартах. Прогноз подтвердился 15 раз, в 42 случаях была ничья, обратных исходов не было. Модель сама выбирала критерий и сопоставляемые варианты. В запросе V = 0 обозначал основное предложение. Модель отдала ему предпочтение в 55 из 57 прогнозов, из них в 43 случаях сравнила с V = 1.</p>
+<ul>
+<li>В 9 из 15 совпадений <strong>не было ни одной сцены</strong>, где оба варианта явно проверили эффект после R. В одном дополнительном случае счёт на сценах с двумя проверками был равным. В остальных пяти направление сохранилось.</li>
+<li>Из 684 пар «прогноз × сцена» было 185 с двумя явными ответами. По исходному правилу более перспективный вариант набрал 151 положительную отметку, другой 77. На 185 общих проверках эти числа составили 88 и 77. Из общего разрыва в 74 отметки 63 пришлись на случаи, когда другая версия не дала явного ответа. Это описательное разложение. Для основного подсчёта правило не менялось.</li>
+</ul>
+<p><a href="contrast/results/forecast.csv">Все прогнозы</a> · <a href="contrast/index.html#siblings">Проверка различий между вариантами</a></p>
+<h2 id="5-когда-физический-результат-различается">5. Когда физический результат различается</h2>
+<p>Сопоставили все три пары вариантов каждого принятого ответа на каждой проверочной сцене. Среди 2 052 сравнений было 1 966 без сбоя с обеих сторон. Один и тот же вариант участвует в двух парах на одной сцене.</p>
+<ul>
+<li>В 48 парах только у одной версии был подъём. Показатель H по движению кисти различил все 48 в пользу поднявшей версии. На всех отдельных проверочных запусках без сбоя H дал три пропуска подъёма на штифте и 86 положительных отметок без подъёма первой детали на сборке. Ни в одной из этих пар не было двух явных ответов L.</li>
+<li>В 172 парах обе версии подняли деталь, но только одна дошла до следующего этапа. Показатель H у них совпал во всех 172 случаях. Явное значение L было с двух сторон в 68 парах. В 11 случаях L различалась. В пяти положительный сигнал дала продвинувшаяся версия, в шести другая. Десять из 11 сравнений приходятся на поиск 1, одно на поиск 4. Всего здесь пять разных стартов.</li>
+<li>Если учитывать W без требования порядка, две явные проверки были в 76 из 172 пар. В десяти ответы различались. Четыре указывали в сторону физического продвижения и шесть в обратную.</li>
+</ul>
+<p>Это <a href="#contrast/DISCRIMINATION_RU.md">дополнительный анализ</a> условий, при которых наблюдения помогают разделить варианты. Разные программы имеют разные цели проверки. Для истинной диагностики ошибки положительный сигнал бывает как раз у проигрывающей версии. <a href="contrast/results/siblings.csv">Полная таблица пар</a> · <a href="contrast/results/discrimination.csv">Сводка</a></p>
+<h2 id="6-стоит-ли-выбирать-по-самооценке">6. Стоит ли выбирать по самооценке</h2>
+<p>Сделали <a href="#contrast/PREFERENCE_RU.md">дополнительный выбор</a> по обучению внутри одного ответа, когда штатные успехи и сбои равны. Решения зафиксированы вместе с обучением. В основной отбор они не попали. У каждого правила 720 назначений на проверке, включая 36 без исполнения из-за трёх отклонённых ответов. Штатных решений не было ни у одного правила, сбоев у каждого по 13.</p>
+<table>
+<thead>
+<tr>
+<th>Последнее правило при ничьей</th>
+<th align="right">Изменилось решений из 60</th>
+<th align="right">Подъём</th>
+<th align="right">Следующий этап</th>
+<th align="right">Положительная L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Меньший номер V</td>
+<td align="right">0</td>
+<td align="right">487</td>
+<td align="right">107</td>
+<td align="right">151</td>
+</tr>
+<tr>
+<td>Больше L</td>
+<td align="right">2</td>
+<td align="right">485</td>
+<td align="right">107</td>
+<td align="right">148</td>
+</tr>
+<tr>
+<td>Более строгий порядок R и W</td>
+<td align="right">2</td>
+<td align="right">485</td>
+<td align="right">107</td>
+<td align="right">148</td>
+</tr>
+<tr>
+<td>Больше H</td>
+<td align="right">5</td>
+<td align="right">491</td>
+<td align="right">110</td>
+<td align="right">146</td>
+</tr>
+</tbody>
+</table>
+<p>Сигнал L и строгий вариант изменили те же два решения. При выборе по H было семь дополнительных подъёмов и три потери. Меняется слишком мало решений, чтобы переносить этот результат на другие задачи. <a href="contrast/results/preference.csv">Решения по запросам</a> · <a href="contrast/results/preference_totals.csv">Суммы</a></p>
+<h2 id="7-что-агент-перенёс-между-задачами">7. Что агент перенёс между задачами</h2>
+<p>В каждом сообщении был полный исходник X из другой задачи. В 50 ответах модель упомянула X в поле переноса. В 9 из 57 допущенных ответов нашёлся хотя бы один фрагмент из 12 подряд идущих токенов Python, общий с X и отсутствующий в остальных переданных полных исходниках. Совпадение может отражать общую идиому программирования, а адаптация может изменить все токены. Обе ветки получили X. Чтобы оценить пользу переноса, потребовалось бы сравнить с веткой без X.</p>
+<p>В <a href="#contrast/OBSERVATIONS_RU.md">поиске 7</a> модель прямо связала контроль раскрытия пальцев с опытом штифта. Перенос идеи сопровождался ошибкой измерения. В 10 из 12 проверочных сцен положительная отметка о захвате прошла во время закрывания пальцев, через десять команд раскрытие стало меньше 5 мм и захвата вставки за эпизод не было. В двух остальных случаях деталь поднялась, а раскрытие оставалось 33–34 мм. <a href="contrast/results/overlap.csv">Совпадения в коде</a> · <a href="contrast/results/delay.csv">Проверка прогноза по 18 сценам</a></p>
+<h3 id="переносится-ли-смысл-измерения">Переносится ли смысл измерения</h3>
+<p>В отдельном <a href="#contrast/TRANSFER_RU.md">сравнении на 538 учебных и 998 проверочных запусках</a> простой классификатор распознавал подъём нужной детали по показаниям кисти. На новых сценах обеих задач измерения у отметки снижали ошибку относительно случайного момента. При переносе со сборки на штифт ошибка Брайера уменьшилась с 0,14126 до 0,10540. Со штифта на сборку выросла с 0,23617 до 0,28167. Ожидание общей пользы при переносе не подтвердилось. При первом H в 50 из 51 подходящего проверочного эпизода сборки без подъёма вставки <a href="contrast/results/targets.csv">в захвате находилась поднятая крышка</a>. Эти проверки не меняли отбор или последующие запросы.</p>
+<h2 id="8-сколько-потребовалось-ресурсов">8. Сколько потребовалось ресурсов</h2>
+<table>
+<thead>
+<tr>
+<th>Показатель</th>
+<th align="right">Обычная</th>
+<th align="right">Парная</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Запросы к DeepSeek</td>
+<td align="right">30</td>
+<td align="right">30</td>
+</tr>
+<tr>
+<td>Допущено ответов</td>
+<td align="right">29</td>
+<td align="right">28</td>
+</tr>
+<tr>
+<td>Входные токены</td>
+<td align="right">487 856</td>
+<td align="right">488 494</td>
+</tr>
+<tr>
+<td>Выходные токены</td>
+<td align="right">108 701</td>
+<td align="right">107 472</td>
+</tr>
+<tr>
+<td>Время запросов, секунды</td>
+<td align="right">314,6</td>
+<td align="right">318,5</td>
+</tr>
+</tbody>
+</table>
+<p>Два из 60 ответов повторили синтаксис предыдущей программы, один содержал синтаксическую ошибку. Эти три ответа тоже вошли в бюджет. Все 57 допущенных программ имели по три версии. На обучении было 240 архивных запусков и 1 026 новых, на проверке 2 052 новых. Все сбои пришлись на одну историю сборки в обычной ветке. На обучении был 31 сбой, на проверке 66. В коде использована локальная переменная до присвоения значения.</p>
+<p>На закрытых панелях было 3 840 запусков. В обычной ветке осталось пять ошибок <code>UnboundLocalError</code> в поиске 6. В парной ветке ошибок не зафиксировано. В поиске 7 у архивной B.0 оборвалось исполнение после 975 команд на <a href="contrast/index.html?case=7&amp;v=B.0&amp;phase=test&amp;i=119&amp;step=970#goal">закрытом старте 119</a>. В строке сводки нет ошибки из кода агента. В полном протоколе исполнения есть <code>CandidateExited</code>. Процесс завершился, но по этой записи нельзя установить причину. Все эти попытки остались в знаменателях.</p>
+<p>Всего 7 158 уникальных исполнений и 3 779 934 команды. Ни одного пропущенного назначения. Для семи траекторий не удалось получить параллельный журнал самопроверки. Пять относятся к старой программе A.0 в поиске 2, две к закрытой сцене 119 поиска 7. Молчание или недоступность наблюдателя сохраняются отдельно от отрицательного ответа. Исходные этапы заняли 5,63 ч активной работы, включая 633,1 с запросов. Это сумма измеренных интервалов, без проверок после фиксации, подготовки видео и перерывов. <a href="contrast/results/budget.csv">Ресурсы</a> · <a href="contrast/results/timing.csv">Интервалы по этапам</a></p>
+<h3 id="повторная-проверка">Повторная проверка</h3>
+<p><a href="#contrast/REPLAY_RU.md">Повтор команд</a> занял 4,73 ч. Проверены все 3 787 092 состояния после сброса и каждого действия. Хеши состояний совпали. В 5 638 запусках новых версий параллельно выполнялся диагностический код. На всех этих запусках его команды совпали с записью.</p>
+<p><a href="contrast/index.html#replay-differences">Отдельное исполнение программ</a> заняло 4,61 ч. В 7 157 из 7 158 повторов совпали исходы, команды и состояния вплоть до конца. В единственном оставшемся случае, у архивной B.0 в поиске 7, вместо 975 команд выполнилось 970. Совпали все 970 общих команд и 971 состояние, считая начальное. Оба исполнения остановились с <code>CandidateExited</code>. Все 7 158 меток штатного успеха сохранились. Повторы не добавлялись к числу стартов и не меняли оценки. <a href="contrast/replay/policy.csv">Сравнение по запускам</a> · <a href="contrast/replay/physics.json">Сводка по повторам команд</a> · <a href="contrast/replay/policy.json">Сводка по исполнениям</a></p>
+<h2 id="9-где-проходит-граница-эксперимента">9. Где проходит граница эксперимента</h2>
+<p>Заранее определены одна основная проверка, бюджеты, выбор архивов и правила отбора. Код опыта зафиксирован в <code>8b3fd56</code>, регистрация в <code>d562750</code>, обучение и дополнительный выбор по ничьим в <code>f15d49e</code>, выбор перед закрытыми сценами в <code>f176c34</code>, итог в <code>2bd1591</code>. Состав примеров, прогнозы и сопоставления с событиями помогают объяснять результат. В них не ищем отдельной статистической значимости.</p>
+<p>Разбор отдельных строк, прогноз задержки для поиска 7, участки кода, разделение по полноте измерений, набор показательных видео и оценка стоимости новых подсказок возникли по ходу анализа. В <a href="#contrast/TELEMETRY_RU.md">разборе обратной связи</a> видно, что во всех 142 эпизодах с L, которые могли попасть к следующей версии как последний опыт, отсутствовали прямые показания кисти в момент L и десять шагов после неё. Такие подсказки остались офлайн. Для проверки их влияния на успех нужна отдельная рандомизация.</p>
+</template>
+<template data-page="contrast/DECODE_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="проверка-переноса-сведений-о-подъёме-между-задачами">Проверка переноса сведений о подъёме между задачами</h1>
+<h2 id="вопрос-до-расчёта">Вопрос до расчёта</h2>
+<p>Может ли простой алгоритм по показаниям кисти распознать, поднимал ли робот первую деталь в течение эпизода, если учить его на другой задаче? Полезнее ли снимать показания вблизи проверки самой программы, чем в случайный момент?</p>
+<p>Это дополнительное исследование после пятого пилота. К моменту его планирования известны итоги пилота, связь отдельных показаний с физическими событиями и стоимость <a href="#contrast/INTERVALS_RU.md">контрольного сравнения</a>. Мы видели, как раскрытие пальцев во время закрывания дало ложное подтверждение подъёма. Выбор разметки и трёх отсчётов мотивирован этими наблюдениями. Решения ниже записаны до подгонки моделей и расчёта их ошибок. Таким способом нельзя доказать эффект передачи сведений в DeepSeek. В частности, предсказуемость подъёма не означает, что агент сможет его выполнить.</p>
+<h2 id="данные">Данные</h2>
+<p>Берём все допущенные <strong>новые</strong> версии трёх раундов обеих веток, включая последние ответы, у которых нет продолжения. Берём все их учебные и проверочные запуски на общих сценах. Каждую исходную запись учитываем один раз. Включаем только завершённые без сбоя эпизоды, где есть R и сопоставимая запись самопроверки. Для остальных момент не определён или данные ненадёжны. Численность и охват по поискам публикуем. В испытание не входят архивные программы или закрытые старты основной проверки.</p>
+<p>Целевая переменная равна единице, если хоть раз за весь эпизод симулятор зафиксировал подъём штифта или вставки соответственно. Фиксировать подъём крышки вместо вставки нельзя. Учитывается весь эпизод, в том числе наблюдения до отметки. Так мы проверяем различимость исходов попытки без требования, чтобы в момент самой отметки захват ещё сохранялся. Значение L в разных программах может относиться к разным этапам и предметам.</p>
+<h2 id="три-сравниваемые-модели">Три сравниваемые модели</h2>
+<p>Все три используют одни и те же строки данных. Каждую обучаем отдельно методом логистической регрессии. Минимизируем сумму отрицательных логарифмов правдоподобия по учебным примерам плюс половину суммы квадратов <strong>всех</strong> коэффициентов, включая свободный член. У каждого примера единичный вес. Коэффициент штрафа, наборы признаков и масштабы фиксированы. Настройки на проверочной панели не подбираем.</p>
+<ol>
+<li><strong>База.</strong> Свободный член, двоичный прежний показатель H, два индикатора L+ и L0, доля прошедших шагов в момент отметки, два индикатора наличия раннего и позднего отсчёта. Выбор отметки задан в <a href="#contrast/INTERVALS_RU.md">протоколе времени</a>. При наличии положительного ответа после R берём первый такой ответ. При одних отрицательных берём первый из них. Если после R нет явной проверки, берём первый R. Флаги L+ и L0 в этом последнем случае равны нулю.</li>
+<li><strong>У отметки.</strong> К базе добавляем высоту кисти, раскрытие и знак следующей команды пальцам за пять шагов до отметки, в этот момент и десять шагов спустя.</li>
+<li><strong>В контрольное время.</strong> Состав измерений тот же, время выбирается по контрольному правилу. Общие признаки базы остаются неизменными, включая время отметки. Абсолютное время контрольного центра не передаём.</li>
+</ol>
+<p>Координаты из журнала переводим из миллиметров в дециметры делением на 100. Отсутствующий на краю интервала отсчёт кодируем тремя нулями и общим флагом отсутствия. Для конечного состояния знак следующей команды равен нулю. Используются только смещения, доступные в обоих вариантах. Модели видят только указанный набор чисел. Названия программ и задач, код, номера стартов и положения деталей исключены. Разметка симулятора используется исключительно для обучения и оценки диагностической модели. Прогнозы не передаются контроллерам или DeepSeek и не влияют на отбор.</p>
+<p>Для контроля на учебной панели применяем <code>intervals.random_time</code> с исходными параметрами поиска, раунда, позиции и числа команд. В проверочной панели добавляем к имени поиска <code>/validation</code> перед выбором времени. Одинаковое время используется в сравнимых вариантах на одном старте. Отдельно проверим чувствительность к случайному выбору, дописав к основному имени <code>/control-1</code>, …, <code>/control-16</code>. Для каждой повторной проверки снова учим контрольную модель и пересчитываем результат. Все 16 вариантов показываем как проверку устойчивости. Основной контроль не меняем.</p>
+<h2 id="как-читать-ошибку">Как читать ошибку</h2>
+<p>Основной расчёт идёт в двух направлениях. Обучаем на шести учебных стартах каждого поиска одной задачи, оцениваем на новых двенадцати проверочных стартах каждого поиска другой задачи. Для сопоставления дополнительно показываем перенос на новые сцены своей задачи. Там программы и поиски могут совпадать, сами стартовые состояния различаются.</p>
+<p>Ошибка Брайера — средний квадрат разности между прогнозом вероятности и фактом подъёма, чем меньше, тем лучше. Печатаем результаты по каждому поиску. Внутри поиска каждому пригодному запуску даём одинаковый вес. Внутри задачи всем её поискам с данными даём одинаковый вес. Итог по переносу — среднее двух направлений. Учитываем и поиски, где у всех пригодных программ один исход.</p>
+<p>Основная разность — ошибка контрольного времени минус ошибка у отметки. Положительное число говорит в пользу привязки к отметке. Ожидаем положительное среднее. Чтобы назвать преимущество устойчивым между задачами, дополнительно требуем, чтобы у отметки ошибка была меньше, чем у обоих конкурентов, в каждом направлении по отдельности. Для каждого направления покажем, сколько из 16 контрольных повторов дали тот же знак преимущества. Они измеряют чувствительность к времени, а не число независимых опытов.</p>
+<p>Разные алгоритмы на одном старте зависимы. Есть общие предки и всего по пять поисков на задачу. Не строим доверительные интервалы по отдельным эпизодам и не используем этот опыт для подбора новой архитектуры. Независимая проверка на новых программах и задачах остаётся открытой.</p>
+</template>
+<template data-page="contrast/DELAY_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="что-было-видно-через-десять-команд-после-отметки">Что было видно через десять команд после отметки</h1>
+<p>Это разведочный разбор. Идея возникла после фиксации учебных запусков (<code>f15d49e</code>), когда проверочная панель уже была открыта для поиска 6. Правило ниже фиксируется <strong>до начала проверочных испытаний поиска 7</strong>. Оно не меняет ни одну ветку, решение по отбору или основной исход пилота.</p>
+<h2 id="ошибка-на-учебных-сценах">Ошибка на учебных сценах</h2>
+<p>Поиск 7, запрос 38, локальная новая программа C, сохранённый код D.0. В комментарии <code>EFFECT</code> модель ожидает подъёма удерживаемой детали. При подъёме кисти более чем на 30 мм она проверяет раскрытие пальцев один раз. Интервал от 5 до 75 мм принимает за признак удержания. Все шесть учебных запусков дали L. Эталонный детектор симулятора не подтвердил захват первой детали ни в одном. В момент первой L раскрытие было от 38 до 53 мм. Спустя десять команд оно было от 2 до 3 мм. Это показание датчика после кратковременного прохождения через выбранный моделью интервал.</p>
+<h2 id="дополнительный-прогноз-на-других-стартах">Дополнительный прогноз на других стартах</h2>
+<p>Смотрим только на <strong>D.0 в поиске 7</strong>, один заранее названный вариант. Ожидаем повторения следующего сочетания на большинстве из 12 проверочных сцен.</p>
+<ol>
+<li>Программа не дала сбоя, запись доступна и есть L.</li>
+<li>В момент первой L полное раскрытие по суставам в интервале 5–75 мм включительно. Через десять команд оно меньше 5 мм.</li>
+<li>Во всём эпизоде нет зарегистрированного подъёма первой детали.</li>
+</ol>
+<p>Показываем число совпадений из 12, каждую составляющую, собственно захват и данные всех сцен. Используем измерения кисти в целых миллиметрах, сохранённые в журнале. Индекс наблюдения равен числу совершённых команд. Пропущенная отметка, сбой или короткая запись не дают совпадения. Значения вне записанных наблюдений не восстанавливаем. Не считаем доверительных интервалов и не меняем основной вывод эксперимента на основании этого случая.</p>
+<h2 id="как-читать-записи">Как читать записи</h2>
+<p>В <code>results/hand_windows.csv</code> для любой новой программы с L сохраняем ход высоты кисти, раскрытия и знака команды пальцам за пять шагов до первой L и десять шагов после неё. Края обрезаем по границам записи. Сохраняем отдельные отметки наличия сбоя и полного интервала. На последнем наблюдении следующей команды нет.</p>
+<p><code>results/delay.csv</code> содержит все 18 сцен указанной программы из обучения и проверки, включая случаи без L. Контрольное условие подъёма первой детали требует её захвата и увеличения высоты более чем на 30 мм относительно старта. Оно применяется только при внешней проверке.</p>
+<p>Окно наблюдений вокруг события выбрано для анализа уже исполненного кода. Его не было в отправленных запросах. Нельзя автоматически распространить критерий этой конкретной программы на другие захваты или заменять им штатный успех. Предоставить автору программы последовательность доступных датчиков вокруг его собственной отметки можно без передачи состояния симулятора.</p>
+</template>
+<template data-page="contrast/DISCRIMINATION_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="заметит-ли-самопроверка-различие-между-двумя-вариантами-одной-программы">Заметит ли самопроверка различие между двумя вариантами одной программы?</h1>
+<p>В <a href="#retention/FAMILY_RU.md">предыдущем пилоте</a> две программы могли поднять одну и ту же деталь, а поставить на место удавалось лишь одной. По одному движению кисти отличить попытки было трудно. В пятом пилоте DeepSeek дополнительно задаёт собственные наблюдаемые признаки. Этот описательный анализ определён во время обучения, до открытия проверочных сцен. Главный исход и правила отбора остаются в <a href="#contrast/PROTOCOL.md">протоколе</a>.</p>
+<p>Сравниваем только варианты <strong>одного ответа</strong> на <strong>одной сцене</strong>. Тогда для них предполагается один смысл признаков. Модель может нарушить это условие. Каждая полная тройка V даёт три неупорядоченные пары на каждом старте. Одиночные предложения не дают пар. Отдельно считаем шесть учебных и 12 проверочных стартов. Веткам на закрытых стартах доступна только одна выбранная версия, там такого сравнения нет.</p>
+<p>В <code>results/siblings.csv</code> у каждой пары есть группа. Если хотя бы одна версия дала сбой, пара остаётся в числе назначенных, но не оценивается по событиям. При наличии двух корректных прогонов отдельно смотрим два случая.</p>
+<ol>
+<li>Подъём удался только одной версии (<code>different_lift</code>).</li>
+<li>Обе версии подняли деталь и только одна достигла следующего события (<code>different_next</code>). Для штифта это вход, для сборки установка первой детали. События могли произойти в любой момент. Дополнительный показатель <code>after</code> в основных таблицах требует, чтобы первое достижение следующего события было не раньше первого подъёма.</li>
+</ol>
+<p>На каждой такой паре проверяем H, R, W и L. Сравнение двух известных значений даёт один из четырёх исходов. <code>forward</code> означает единицу только у варианта с событием, <code>reverse</code> — только у второго, <code>both</code> и <code>neither</code> — совпадение. Когда программа пропустила проверку, сохраняем положительный или отрицательный ответ второго участника рядом с пропуском (<code>positive_gap</code> и <code>negative_gap</code>). Два пропуска идут отдельно (<code>no_checks</code>).</p>
+<p><code>results/discrimination.csv</code> даёт число пар с различающимися явными ответами (<code>separated</code>), число пар с известными значениями с обеих сторон (<code>known</code>) и общее число подходящих пар (<code>n</code>). В том же срезе указаны число поисков, ответов модели и стартов с такими парами. <code>pairs</code>, <code>clean</code>, <code>exact</code> и <code>exact_unequal</code> относятся ко <strong>всем</strong> парам среза до разбиения по физическому событию. Эти столбцы повторяются для двух групп. <code>exact</code> требует тождественных записанных команд по хешу. Для отдельного сравнения с родителем в <code>reports.csv</code> используется допуск 0,00001.</p>
+<p>Различающийся ответ может отражать полезное измерение, срабатывание восстановления после неудачи или различие самой логики отметок. R описывает исполнение, физическую гипотезу задаёт автор программы. Нельзя считать каждый <code>reverse</code> ошибкой детектора. Нельзя также объявлять пары независимыми испытаниями. Возможность отличить варианты и возможность <a href="#contrast/PREFERENCE_RU.md">выбрать полезный вариант заранее</a> отвечают на разные вопросы.</p>
+<p>Воспроизведение по таблице испытаний выполняется командой <code>python -m contrast.discrimination</code>.</p>
+</template>
+<template data-page="contrast/INTERVALS_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="как-честно-сравнить-показания-в-разные-моменты">Как честно сравнить показания в разные моменты</h1>
+<p>Это подготовка будущего эксперимента на уже известных учебных данных. Решения пятого пилота зафиксированы в <code>2bd1591</code>. Мы видели его результаты и <a href="#contrast/TELEMETRY_RU.md">пропуски в исходных сообщениях</a>. Ни один вариант ниже не отправляем модели. Опыт проверяет техническую возможность сравнения и его стоимость. О влиянии на действия робота он не говорит.</p>
+<h2 id="вопрос">Вопрос</h2>
+<p>Можем ли мы вернуть агенту показания непосредственно у его собственной проверки и дать контрольной ветке столько же замеров той же версии на тех же стартах, сдвинув только время? Если использовать лишь положительные отметки, программа, чаще выдающая «да», получит больше обратной связи. Поэтому включаем и отрицательные ответы, и отсутствие проверки.</p>
+<h2 id="правило-до-пересчёта">Правило до пересчёта</h2>
+<p>Для каждого из состоявшихся запросов, у которого в своей истории есть предыдущее допущенное новое предложение, берём только последнее такое предложение, все его V и шесть учебных стартов. Один предыдущий опыт может встречаться дважды, если между запросами отклонён ответ. Публикуем также число разных исполнений. Для каждой позиции назначаем один из шести случаев в указанном порядке.</p>
+<ol>
+<li><code>fault</code> — испытание прервано или закончилось ошибкой программы. Оставляем позицию без показаний.</li>
+<li><code>L+</code> — есть положительный ответ строго после первого исполнения R. Берём первый такой ответ.</li>
+<li><code>L0</code> — есть явная проверка после R, положительных ответов нет. Берём первый такой отрицательный ответ.</li>
+<li><code>R</code> — исполнение было, позднее не было явной проверки. Берём первый R.</li>
+<li><code>R0</code> — нет положительного R при наличии явных ответов. Момент не назначаем.</li>
+<li><code>?</code> — отсутствует пригодное измерение исполнения. Момент не назначаем.</li>
+</ol>
+<p>Для каждой подходящей позиции собираем два блока. У них одинаковое пояснение, название локальной программы, порядок строк, отметки и названное программой время. Первая версия показывает высоту кисти, раскрытие и знак следующей команды пальцам за пять шагов до назначенного момента, в этот момент и через десять команд. Контрольная версия показывает те же показатели с теми же смещениями от псевдослучайного момента. Если момент не назначен, оба блока получают одинаковые случайные показания. При ошибке оба пусты. На границах берём только смещения, доступные в обоих блоках. В последнем наблюдении эпизода следующей команды нет.</p>
+<p>Для воспроизводимого контроля берём целое значение SHA-256 от канонической записи списка <code>[2026122401, unit, turn, position]</code>, где <code>turn</code> — раунд предыдущего предложения, <code>position</code> — порядковый номер учебной сцены от 1 до 6. Остаток по длине интервала задаёт позицию в нём. При n командах выбираем от 5 до n − 10 включительно. Для n &lt; 15 выбираем от 0 до n − 1. При одинаковой длине испытаний в одном поиске варианты на общей сцене получают один и тот же контрольный момент. Номер старта симулятора, события и оценки из него при выборе времени не используются. Если контрольный отсчёт случайно совпал с нужным, сохраняем совпадение.</p>
+<h2 id="что-проверяем">Что проверяем</h2>
+<p>Вставляем каждый из двух блоков по отдельности в исходный запрос без сокращений. Не меняем другие сведения, не включаем карту строк. При одинаковом числе отсчётов число токенов может различаться. Пересчитываем размеры каждого полного запроса в байтах и токенах. Считаем пару пригодной, если оба сообщения укладываются в старые пределы и виден полный исходник предыдущей программы. Не заменяем данные и не подбираем другое случайное время при переполнении.</p>
+<p>Проверяем число вариантов с разными блоками, число наблюдений, доступность измерений в назначенный момент, число случаев каждого вида и распределение расходов. Отдельно даём пересечение контрольных отсчётов с назначенными. Это один воспроизводимый набор времён. Из него нельзя получить точное среднее по всем возможным контрольным временам. Анализ следует считать разведочным.</p>
+<h2 id="результат">Результат</h2>
+<p><a href="contrast/index.html?case=7&amp;slot=39&amp;sample=C.0&amp;layout=3#interval">Сравнить отсчёты для запроса 39</a> · <a href="contrast/results/interval_cost.csv">Сводка расходов</a> · <a href="contrast/results/interval_events.csv">Моменты и категории</a> · <a href="contrast/results/intervals.json">Данные для двух сообщений</a></p>
+<p>Правило записано в <code>26d9719</code>, <a href="../contrast/intervals.py">реализация</a> и тесты в <code>f589b7e</code> до пересчёта вариантов. В 39 запросах был предшественник с подходящими собственными запусками. Получилось 702 позиции, 666 разных исполнений. В обеих копиях запроса суммарно по 2 035 отсчётов. Для восьми проверок из-за границы записи сохранили по два вместо трёх.</p>
+<table>
+<thead>
+<tr>
+<th>Источник момента</th>
+<th align="right">Позиций</th>
+<th align="right">Из них разных исполнений</th>
+<th align="right">Отсчётов на вариант подачи</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Положительная L</td>
+<td align="right">142</td>
+<td align="right">142</td>
+<td align="right">426</td>
+</tr>
+<tr>
+<td>Отрицательная L</td>
+<td align="right">129</td>
+<td align="right">129</td>
+<td align="right">379</td>
+</tr>
+<tr>
+<td>R без явной последующей проверки</td>
+<td align="right">122</td>
+<td align="right">104</td>
+<td align="right">366</td>
+</tr>
+<tr>
+<td>Явные отрицательные R</td>
+<td align="right">152</td>
+<td align="right">152</td>
+<td align="right">456</td>
+</tr>
+<tr>
+<td>R неизвестно</td>
+<td align="right">136</td>
+<td align="right">118</td>
+<td align="right">408</td>
+</tr>
+<tr>
+<td>Сбой</td>
+<td align="right">21</td>
+<td align="right">21</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>В 393 позициях время было определено. При привязке к отметке программа следующего поколения увидела бы измерения на всех 393 шагах. В контрольном варианте случайно совпали три. Все три относятся к положительной отметке. В одной позиции совпал сам центр, ещё в двух попал боковой отсчёт. Это ожидаемое различие в доступности наблюдения. Действительно ли нужное измерение информативно, надо проверять отдельно.</p>
+<p>В 27 сообщениях из 39 изменилось содержимое. Во всех 27 оба варианта укладываются в бюджет. Суммарно именно для этих 27 исходные сообщения стоили 480 499 входных токенов. С привязкой к событию оценка составила 501 832, с контрольными отсчётами 501 827. В 25 из этих 27 сообщений размеры в токенах равны. Остальные два различаются на два и три токена. По всем 39 оценка добавки составила 30 138 и 30 133 токена соответственно.</p>
+<p>В 12 сообщениях не было ни одной временной отметки, за которую можно зацепиться по этому правилу. Оба блока получились идентичными. Это 11 запросов для сборки и один для штифта. Два из 12 сообщений с добавкой превышают лимит 24 000 токенов. Для запросов 5 и 35 получились 24 022 и 24 722 токена. В обоих случаях превышение одинаково для двух версий. Ничего не сокращали. В итоге оба варианта помещаются в 37 случаях, из них дают разную информацию в 27. Перед будущим экспериментом стоит заранее зафиксировать, что при нехватке места или отсутствии отметки обе ветки оставляют исходный запрос без дополнения. Такие случаи по-прежнему входят в расходы и итоговый счёт.</p>
+<h3 id="как-прочитать-пример">Как прочитать пример</h3>
+<p>В запросе 39 для C.0 на третьей сцене исходная сводка содержит шаг 45. Обычные примеры его пропустили. В окне у отметки шаги 40, 45 и 55 показывают раскрытие 79, 53 и 3 мм. В контрольном окне на шагах 230, 235 и 245 показания одинаковы, 41 мм. В обоих вариантах сохранилось всё остальное сообщение, включая первоначальные примеры. Отправки этих двух блоков не было.</p>
+<p>Пересчёт по восстановленному архиву входит в <a href="#contrast/REPRODUCTION.md">проверку воспроизводимости</a>. Для сборки сообщений используются лишь учебные записи от своей ветки. Хеш исходной записи служит для проверки соответствия. В дополнение модели попадают только локальное обозначение, положение сцены в последовательности, вид и время отчёта, номер шага и данные кисти.</p>
+</template>
+<template data-page="contrast/OBSERVATIONS_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="что-deepseek-поняла-правильно-и-в-чём-ошиблась">Что DeepSeek поняла правильно и в чём ошиблась</h1>
+<p>Модель сама выбрала действие, сообщила о нём через R и определила датчик для проверки ожидаемого эффекта. L означает, что после первого положительного R программа хотя бы раз получила положительный ответ на свою проверку. Симулятор независимо сообщает, что в этот момент происходило с деталями. Эти события не входили в подсказки.</p>
+<p>Первые четыре примера выбраны по учебным и проверочным данным. Последний найден при разборе причин неудачи уже после закрытого теста. Они объясняют механизм ошибки. Частоты оценены отдельно <a href="#contrast/ANALYSIS_RU.md">на всех программах</a>. В просмотрщике буквы соответствуют журналу. Внутри запроса модель видела собственные эксперименты как C, D и E. Откройте «Опыт», чтобы сверить реальные обозначения и полный текст каждого запроса.</p>
+<h2 id="1-молчание-программы-легко-понять-неправильно">1. Молчание программы легко понять неправильно</h2>
+<p><strong>Сборка, поиск 6, третья учебная сцена.</strong> <a href="contrast/index.html?pair=19&amp;frame=118#film">Смотреть две версии</a> · <a href="contrast/index.html?case=6&amp;v=C.0&amp;phase=fork&amp;i=3#source">Код C.0</a> · <a href="contrast/index.html?case=6&amp;slot=4#evidence">Следующий запрос</a></p>
+<p>В ответе 1 DeepSeek предложила попробовать несколько углов при установке вставки. В ветви с вычислением угла код записывает вспомогательные значения. Единственный прямой вызов <code>trace(255, 1)</code> находится гораздо позже, на строке 286. В нём к тому же нет второго признака. Если бы он исполнился, короткая запись была бы признана некорректной. На 18 учебных запусках C.0–C.2 программа ни разу не оставила отметку 255.</p>
+<p>В ответе 4 модель сочла это свидетельством, что до ветки поиска невозможно добраться. Эту гипотезу можно проверить. В отдельной копии мы измерили достижимость выражений, сохранив команды исходной программы.</p>
+<p>В C.0 на <a href="contrast/index.html?case=6&amp;v=C.0&amp;phase=fork&amp;i=3&amp;step=93#goal">шаге 93</a> отмечены строки 139, 144, 147 и 153. Программа прочла номер попытки, вычислила угол, присвоила <code>search = 1</code> и дошла до возврата команды. На обучении строки 139 и 153 исполнились в 15 из 18 запусков, на проверке в 33 из 36. В C.2 специально выбран другой путь. Среди C.0 и C.1 до вычисления угла на строке 144 дошли в 10 из 12 запусков на обучении и в 22 из 24 на проверке. До отметки на строке 286 не дошли ни в одном из 54 запусков.</p>
+<p>Это опровергает конкретное предположение о недостижимости. Сам факт вычисления угла не говорит, что робот попробовал второй угол или что поворот помог.</p>
+<p>У C.0 первая деталь встала на место на шаге 118. На шаге 186 поднята вторая. В ответе 5 модель сама перенесла вызовы в отдельные этапы движения. В этой же сцене G.0 дала R на шаге 96, первая деталь встала на место на шаге 119, на шаге 133 появилась L. Крышку эта версия уже не подняла. Появление самопроверки и продвижение по задаче здесь разошлись.</p>
+<h2 id="2-убедительный-сигнал-при-пустом-захвате">2. Убедительный сигнал при пустом захвате</h2>
+<p><strong>Сборка, поиск 7, третья учебная сцена.</strong> <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3#hand">Датчики на шаге 45</a> · <a href="contrast/index.html?pair=20&amp;frame=45#film">Видео двух программ</a> · <a href="contrast/index.html?case=7&amp;slot=39#evidence">Запрос 39</a></p>
+<p>В ответе 38 модель пишет, что перенесла из программы для штифта способ проверки захвата по пальцам. Между текстами действительно есть общий фрагмент кода с суммой двух координат пальцев. По нему нельзя установить сам факт обучения переносу. В частности, измерение раскрытия уже присутствовало в общем описании робота и в признаке H.</p>
+<p>В комментариях модель ожидает, что раскрытие <strong>установится</strong> в интервале от 5 до 75 мм. На строках 86–89 она один раз проверяет его при подъёме кисти более чем на 30 мм. Это конкретное место, где её объяснение расходится с программой.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Шаг</th>
+<th align="right">Высота кисти, мм</th>
+<th align="right">Раскрытие, мм</th>
+<th>Наблюдение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">40</td>
+<td align="right">71</td>
+<td align="right">79</td>
+<td>Программа отмечает исполнение изменения</td>
+</tr>
+<tr>
+<td align="right">45</td>
+<td align="right">102</td>
+<td align="right">53</td>
+<td>Первая L, программа считает подъём состоявшимся</td>
+</tr>
+<tr>
+<td align="right">50</td>
+<td align="right">152</td>
+<td align="right">14</td>
+<td>Пальцы продолжают закрываться</td>
+</tr>
+<tr>
+<td align="right">55</td>
+<td align="right">195</td>
+<td align="right">3</td>
+<td>Раскрытие уже меньше выбранной границы</td>
+</tr>
+</tbody>
+</table>
+<p>Штатный детектор захвата вставки ни разу не сработал за 1 000 команд. Вторая деталь действительно поднялась, но лишь на шаге 172. На всех шести учебных сценах D.0 регистрировала эффект и ни разу не захватила первую деталь.</p>
+<p>Вернёмся к <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">шагу 174 на третьей сцене</a>. Впервые появился признак устойчивого удержания H. В этот момент робот держал поднятую крышку. Нельзя использовать итоговый H как подтверждение проверки на шаге 45 без уточнения, какой предмет отслеживала программа и к какой попытке относится показание. На проверочных стартах сборки среди 51 подходящего эпизода с H без подъёма вставки <a href="#contrast/TRANSFER_RU.md">50 показали ту же связь с крышкой</a>.</p>
+<p>По шести учебным неудачам мы сформулировали <a href="#contrast/DELAY_RU.md">отдельный прогноз</a>. Он записан в коммите <code>29b825a</code> до первого проверочного запуска поиска 7. Предсказывали, что в большинстве новых сцен положительная отметка снова совпадёт с кратковременным раскрытием при отсутствии подъёма вставки. Совпало <strong>10 из 12</strong>. Всюду было L = 1, но только в двух сценах симулятор зарегистрировал захват и подъём вставки. Через десять команд пальцы там оставались на расстоянии 33 и 34 мм друг от друга. На остальных десяти стартах расстояние сократилось до 2–3 мм. <a href="contrast/results/delay.csv">Все 18 строк</a> · <a href="contrast/index.html?pair=22&amp;frame=57#film">Пример удержания на седьмой проверочной сцене</a>.</p>
+<p>На первой отметке раскрытие 38 мм встретилось и в случае промаха на обучении, и в обоих случаях подъёма при проверке. Для этой программы изменение показаний оказалось информативнее отдельного отсчёта. Нельзя считать десять шагов или границу 5 мм универсальным критерием захвата.</p>
+<h3 id="что-произошло-в-следующем-запросе">Что произошло в следующем запросе</h3>
+<p>Запрос 39 содержал точные результаты предыдущего ответа. Под локальной буквой C пришли следующие три строки.</p>
+<table>
+<thead>
+<tr>
+<th>Вариант в запросе</th>
+<th>Исполнение R</th>
+<th>Любая положительная проверка W</th>
+<th>Эффект после R, L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C.0</td>
+<td><code>111111</code></td>
+<td><code>111111</code></td>
+<td><code>111111</code></td>
+</tr>
+<tr>
+<td>C.1</td>
+<td><code>000000</code></td>
+<td><code>111111</code></td>
+<td><code>??????</code></td>
+</tr>
+<tr>
+<td>C.2</td>
+<td><code>111111</code></td>
+<td><code>111111</code></td>
+<td><code>??????</code></td>
+</tr>
+</tbody>
+</table>
+<p>По отчётам в C.1 не было запуска изменения, а в C.2 положительная проверка шла раньше запуска. На всех трёх вариантах остались шесть неудач. В следующем ответе модель обобщила вывод о захвате на все варианты и сместила внимание на позиционирование. Именно поэтому полезно показывать <a href="contrast/index.html?case=7&amp;v=F.0&amp;phase=fork&amp;i=3#source">исходный текст</a>, время измерений и их полноту.</p>
+<p>Для C.0 из третьей сцены в <a href="contrast/index.html?case=7&amp;slot=39#evidence">запросе 39</a> указано время L, шаг 45. Подробные наблюдения кисти пришли с шагов 0, 40, 99, 158 и 1 000. Из четырёх строк таблицы выше в сообщении была только первая. Если бы мы передали три замера вокруг L, модель увидела бы изменение раскрытия 79 → 53 → 3 мм. <a href="#contrast/TELEMETRY_RU.md">Проверка всех таких сообщений</a> показала, что ни для одного из 142 учебных срабатываний L у последних допущенных программ с продолжением в примерах не было измерения кисти в этот момент или в десять следующих. По журналам можно установить, что именно было доступно. Реакцию DeepSeek на добавление измерений мы пока не проверяли.</p>
+<p>В F.0 есть дополнительная тонкость. Положительная E появилась на шаге 45, первое исполнение R на шаге 55 и следующая положительная E на шаге 173, уже при работе со второй деталью. Условие «позже» выполнено. По нему одному нельзя установить, что программа проверяла ту же деталь или следствие именно этой коррекции.</p>
+<h2 id="3-измерить-продвижение-вдоль-оси-недостаточно">3. Измерить продвижение вдоль оси недостаточно</h2>
+<p><strong>Штифт, поиск 2, четвёртая учебная сцена.</strong> <a href="contrast/index.html?case=2&amp;v=C.1&amp;phase=fork&amp;i=4#source">Код и проверка</a> · <a href="contrast/index.html?pair=21&amp;frame=62#film">Видео двух вариантов</a></p>
+<p>В запросе 25 программа сравнивает варианты захвата. Версия C.1 подняла штифт на шаге 43 и дала положительный сигнал на шаге 62. Условие модели использовало оценку продвижения вдоль оси и угловой ошибки. Детектор входа в симуляторе также требует попадания кончика в отверстие сразу по двум поперечным координатам. За весь эпизод вход не зарегистрирован. Конечный критерий ещё строже.</p>
+<p>На <a href="contrast/index.html?case=2&amp;v=C.1&amp;phase=fork&amp;i=4&amp;step=62#goal">шаге 62</a> обе поперечные координаты уже удовлетворяли допускам с запасом 2,2 и 18,0 мм. До обязательной глубины для <strong>полного решения</strong> не хватало 137,6 мм. Это расстояние до порога успеха вдоль оси. Для промежуточного входа действует другой, менее строгий порог.</p>
+<h2 id="4-модель-меняет-способ-измерения">4. Модель меняет способ измерения</h2>
+<p><strong>Штифт, поиск 1, ответ 43.</strong> <a href="contrast/index.html?pair=23&amp;frame=77#film">Сцена 10</a> · <a href="contrast/index.html?pair=24&amp;frame=58#film">Сцена 11</a> · <a href="contrast/index.html?case=1&amp;v=C.0&amp;phase=validation&amp;i=10#source">Код</a></p>
+<p>Два варианта из одного ответа дают противоположные показания на одних и тех же проверочных стартах. Для обоих вариантов в обоих случаях программа сообщила об исполнении и 40 раз проверила следствие после него.</p>
+<table>
+<thead>
+<tr>
+<th>Сцена</th>
+<th>Версия</th>
+<th align="right">Подъём</th>
+<th align="right">Первое R</th>
+<th align="right">Первое L</th>
+<th align="right">Вход по симулятору</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>C.0</td>
+<td align="right">22</td>
+<td align="right">35</td>
+<td align="right">37</td>
+<td align="right">отсутствует</td>
+</tr>
+<tr>
+<td>10</td>
+<td>C.2</td>
+<td align="right">22</td>
+<td align="right">35</td>
+<td align="right">отрицательно</td>
+<td align="right">77</td>
+</tr>
+<tr>
+<td>11</td>
+<td>C.0</td>
+<td align="right">28</td>
+<td align="right">46</td>
+<td align="right">49</td>
+<td align="right">58</td>
+</tr>
+<tr>
+<td>11</td>
+<td>C.2</td>
+<td align="right">28</td>
+<td align="right">46</td>
+<td align="right">отрицательно</td>
+<td align="right">отсутствует</td>
+</tr>
+</tbody>
+</table>
+<p>На двух сценах сработал один и тот же индикатор у C.0 и ни разу у C.2. На сцене 10 вошёл только C.2, на сцене 11 только C.0. Вход фиксируется за эпизод. Он может случиться позже самой проверки. Полную задачу эти версии не решили. Модель и симулятор используют разные критерии. В комментарии <code>EFFECT</code> заявлена оценка по камере на кисти. На деле в C.0 обращение к <code>_refit(obs)</code> относится к фазе выравнивания (строки 202–215). При проверке глубины используются координаты инструмента от <code>robot.fk(qpos)</code>, направление отверстия и половина длины штифта (строки 240–252).</p>
+<p>В <a href="contrast/index.html?case=1&amp;v=E.0&amp;phase=validation&amp;i=10#source">ответе 46</a> DeepSeek сама нашла расхождение. Она правильно заметила, что положительный сигнал не гарантировал успех. При этом приписала всем трём версиям шесть положительных отметок. В журнале у C.2 таких отметок две. Мы не сообщали ей о десятом и одиннадцатом проверочных стартах. Обе новые программы были написаны до проверки.</p>
+<p>В E.0–E.2 в фазе вставки появился ещё один вызов камеры со старым расчётом на случай <code>None</code> (строки 240–248). На каждой из 18 учебных и 36 проверочных пар «тот же V на том же старте» команды, последовательности состояний и первые L, включая отсутствие, совпали с C. Поменялся способ измерения, а команда движения в этой фазе по-прежнему определяется отдельно от величины измеренной глубины.</p>
+<p>Проверка фактических возвратов оказалась решающей. У C.0–C.2 в момент каждой из 30 первых L нет ни одного зарегистрированного обращения к шести методам камеры. У E.0–E.2 во всех 30 случаях <code>track_peg</code> вернул <code>None</code>. Во всех 48 запусках с R после этой отметки были вызовы, но ни одного результата с позой. В остальных шести R не было. Поэтому на первой L программа каждый раз использовала запасной расчёт. <a href="contrast/index.html?case=1&amp;v=E.0&amp;phase=validation&amp;i=10&amp;step=37#goal">Шаг 37 в E.0</a> · <a href="contrast/results/cameras.csv">Возвраты всех программ</a></p>
+<p><a href="#contrast/REFIT_RU.md">Отдельный повтор измерений</a> показывает, почему функция возвращала <code>None</code>. Во всех 2 201 обращениях E.0–E.2 из 48 запусков ей передали ожидаемую позу, численно совпадающую с первой оценкой на шаге 0. На <a href="contrast/index.html?case=1&amp;v=E.0&amp;phase=validation&amp;i=10&amp;step=37#goal">шаге 37</a> в десятой проверочной сцене трекер отобрал по цвету и глубине 35 121 точку. После проверки попадания в область поиска не осталось ни одной. Проверка на строке 221 <a href="../evaluator/vision/peg.py">функции трекера</a> требует хотя бы 100 точек и останавливает расчёт. Во всех 2 201 случаях, включая 30 первых L, в области было ноль точек.</p>
+<p>Для сравнения откройте <a href="contrast/index.html?case=1&amp;v=F.0&amp;phase=validation&amp;i=7&amp;step=44#goal">шаг 44 у F.0</a> из другой ветки того же поиска. Ожидаемая поза отличается от начальной. В области осталось 5 049 точек, и трекер вернул оценку. Сцена и алгоритм здесь другие. Этот пример помогает понять работу фильтра. Успех при смене способа прогноза позы он не гарантирует. <a href="#contrast/ANALYSIS_RU.md">Итоги по всем 25 269 вызовам</a> · <a href="contrast/results/tracking.csv">Сводная таблица</a></p>
+<p>В <a href="contrast/index.html?case=1&amp;v=G.0&amp;phase=validation&amp;i=10#source">ответе 47</a> модель написала дополнительную функцию для оценки оси по облаку точек. В 20 из 36 проверочных пар с C команды уже отличаются. Вход зарегистрирован 7 раз против 9 у C, полных решений по-прежнему нет. Это конкретный пример самостоятельной смены метода при отсутствии выигрыша по задаче.</p>
+<h2 id="5-все-позиции-совпали-крышка-осталась-в-захвате">5. Все позиции совпали, крышка осталась в захвате</h2>
+<p><strong>Сборка, поиск 6, G.0, закрытая сцена 38.</strong> <a href="contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">Смотреть шаг 320</a> · <a href="contrast/cap/episode.mp4">MP4 без интерфейса</a> · <a href="contrast/cap/episode.png">Первый такой кадр</a></p>
+<p>Этот случай выбран после проверки всех 3 498 записей сборки по одному признаку. Был ли хотя бы один момент, когда для победы выполнены все требования, кроме отсутствия захвата крышки? Нашёлся один эпизод. Это отдельная иллюстрация к журналу, вне подборки пар. Закрытая сцена и условия симулятора недоступны модели.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Шаг</th>
+<th>Что подтверждает запись</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="right">117</td>
+<td>Первая установка. До конца записи она не потеряна</td>
+</tr>
+<tr>
+<td align="right">131</td>
+<td>Модель сообщает положительную L о первой детали</td>
+</tr>
+<tr>
+<td align="right">204</td>
+<td>Крышка поднята</td>
+</tr>
+<tr>
+<td align="right">258</td>
+<td>Программа переходит к фазе 27 на строке 349</td>
+</tr>
+<tr>
+<td align="right">319</td>
+<td>До попадания в допуск по высоте крышки ещё около 0,025 мм</td>
+</tr>
+<tr>
+<td align="right">320</td>
+<td>Все три допуска положения соблюдены, первая деталь свободна, крышка в захвате</td>
+</tr>
+<tr>
+<td align="right">1 000</td>
+<td>По-прежнему выполнены четыре условия из пяти</td>
+</tr>
+</tbody>
+</table>
+<p>В фазе 27 программа задаёт кисти высоту 128 мм и ждёт отклонения меньше 8 мм. С шага 258 до конца минимальное зарегистрированное значение высоты кисти, округлённое до миллиметра, равно 162 мм. Строки 349 и 355 исполнились на каждом из 742 оставшихся решений, строка 354 с переходом к следующей фазе ни разу. От наблюдения 188 до последней команды включительно каждый раз шла команда закрывать пальцы.</p>
+<p>С шага 320 все 681 наблюдение до окончания удовлетворяли четырём условиям сразу. Первая L самой программы относилась к предыдущему этапу. При отпускании физическое состояние могло измениться. Запись не позволяет утверждать, что одной команды на раскрытие было бы достаточно для успеха.</p>
+<h2 id="как-проверить-интерпретацию">Как проверить интерпретацию</h2>
+<p>Сначала посмотрите, какой сигнал описан в комментарии <code>EFFECT</code>. Затем выберите конкретный запуск в <a href="contrast/index.html#source">разделе «Код»</a> и проверьте его временную привязку. Цифры у записей о подъёме и установке получены после опыта. Контроллер их не получает. Для других примеров доступны <a href="contrast/index.html#siblings">сравнение вариантов одного ответа</a>, <a href="contrast/results/hand_windows.csv">окна датчиков</a>, <a href="contrast/replay/alignment.csv">моменты физических событий</a> и <a href="contrast/replay/reach.csv">карта посещения строк</a>.</p>
+<p>Данные подсказывают следующий эксперимент. Пусть агент сам укажет, о каком объекте, этапе и попытке идёт речь, и получит короткий отрезок измерений этой попытки вместе со <a href="#contrast/TELEMETRY_RU.md">сводкой посещённых строк</a>. Тогда он может сам решить, нужно ли повторное измерение, другая проверка, новый этап или изменение алгоритма движения. Пользу такой обратной связи для полных решений предстоит проверить в отдельном сравнении.</p>
+</template>
+<template data-page="contrast/PREFERENCE_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="можно-ли-доверить-модели-выбор-v-при-ничьей">Можно ли доверить модели выбор V при ничьей?</h1>
+<p>Это дополнительный описательный разбор. Идея возникла во время обучения, когда результаты части запросов и шести учебных сцен для первых поисков уже были видны. Правила ниже фиксируем до открытия проверочной панели. <a href="#contrast/PROTOCOL.md">Зарегистрированный эксперимент</a>, его запросы, бюджет, рейтинги и окончательный выбор остаются без изменений.</p>
+<h2 id="какая-информация-могла-бы-повлиять-на-выбор">Какая информация могла бы повлиять на выбор</h2>
+<p>В каждом из 60 ответов рассматриваем только версии <strong>этого</strong> ответа. Например, смысл слова «эффект» может меняться от одной программы к следующей. Между такими программами числа положительных отметок не сравниваем.</p>
+<p>Обычный выбор повторяет учебную сортировку внутри одного поколения. Сначала больше штатных успехов на шести учебных сценах, затем меньше сбоев, затем меньший V. Проверяем три отдельных способа разрешить ничью после подсчёта успехов и сбоев, перед сравнением V. Предпочитаем вариант с большим числом сцен, удовлетворяющих признаку.</p>
+<ul>
+<li><strong>L</strong> — программа сама сообщила об исполнении изменения и позже хотя бы раз сообщила о наблюдаемом эффекте. Это главный интерес этого разбора.</li>
+<li><strong>S</strong> — более строгая проверка. Первое положительное сообщение об эффекте за весь эпизод появилось строго позже первой положительной отметки исполнения.</li>
+<li><strong>H</strong> — контроль по общей кинематике кисти из исходного протокола. Он одинаков для всех программ.</li>
+</ul>
+<p>Сбои, отсутствие записи, отрицательный результат или отсутствие упорядоченной пары отметок не дают очка за соответствующий признак. Отсутствие наблюдения оставляем неизвестным в исходных данных. При полном равенстве сохраняем меньший V. В отсутствие допущенных версий оба выбора пусты.</p>
+<p>До первого проверочного запуска сохраняем в <code>preference.json</code> числа по всем V и все четыре решения для каждого слота. Решения зависят только от учебных данных, сверенных по контрольным суммам. В репозитории сохраняется их связь с хешем учебной квитанции. Скрипт отделён от кода запуска.</p>
+<h2 id="проверка-на-других-сценах">Проверка на других сценах</h2>
+<p>Все допущенные варианты и так будут испробованы на 12 общих проверочных стартах. Для каждого правила считаем число смен выбора. Сравниваем с обычным выбором на каждом старте, публикуем случаи выигрыша и проигрыша в обе стороны. Выводим штатные успехи, сбои, подъём, следующее событие задачи (вход или первая установка), наличие L без сбоя. Для пустого ответа оставляем 12 назначений без успеха, событий и исполнения. Раздельно показываем число таких назначений, чтобы они не выглядели безошибочной работой.</p>
+<p>В каждом сравнении 60 × 12 = 720 назначений на правило. Показываем общие числа, отдельно для двух задач и для двух веток. Сцены внутри поиска многократно используются. Результаты зависимы. Не рассчитываем значимость и не выбираем лучшее правило для текущего пилота по итогам. Рост L без физического прогресса будет означать лишь большую воспроизводимость заявленного признака.</p>
+<p>Проверка характеризует однократный выбор из уже полученных вариантов. Другая программа могла бы изменить дальнейший диалог. Этой альтернативной истории у нас нет. Закрытое тестирование в расчёте не используется. Новых симуляций и вызовов DeepSeek не требуется.</p>
+<p>Фиксация выполняется один раз командой <code>python3 -IBS contrast/preference.py --freeze</code> перед проверкой. После выгрузки результатов команда <code>python3 -IBS contrast/preference.py --save</code> создаёт две таблицы. Воспроизведение сохранённых решений и пересчёт таблиц выполняются командой <code>python3 -IBS contrast/preference.py</code>. Для всех команд нужен Python от 3.12.</p>
+</template>
+<template data-page="contrast/PROTOCOL.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="пилот-5--сравнение-примеров-на-общей-сцене">Пилот 5 · Сравнение примеров на общей сцене</h1>
+<p>Этот протокол фиксируем до новых симуляций и обращений к DeepSeek. Он продолжает <a href="#retention/FAMILY_RU.md">разбор четвёртого пилота</a>.</p>
+<h2 id="вопрос-и-единственная-основная-проверка">Вопрос и единственная основная проверка</h2>
+<p>Помогает ли подробное наблюдение за родительской программой и её изменениями на одном старте чаще довести задачу до конца? В обеих ветках модель сама определяет, как заметить исполнение изменения и какой последующий сенсорный признак подтвердил бы ожидаемый физический эффект. Варьируем только правило подбора подробных примеров. Отдельный эффект интерфейса самопроверки здесь оценить нельзя.</p>
+<p>Основной исход — штатное завершение <strong>новой</strong> программы, выбранной по проверочной панели, на закрытых стартах. Для каждого из десяти поисков считаем долю успехов <code>paired</code> минус доля <code>standard</code> на одних и тех же 128 стартах. Итог — среднее десяти разностей. У каждой задачи вес 1/2. Гипотеза улучшения предполагает положительный знак. Печатаем абсолютные числа, выигрыши и потери по парам, результат каждой задачи и каждого поиска. Знаменатель 1 280 на ветку даже при сбоях и отсутствии допущенных кандидатов.</p>
+<p>Единица назначения — пара поисковых историй. Перебираем все 200 возможных назначений правил на две цепочки при зафиксированных группах задач и ограничениях баланса. Для двусторонней проверки при резкой нулевой гипотезе берём долю назначений с модулем среднего не меньше наблюдаемого, включая равенства, уровень 0,05. Проверка условна на выбранных семействах и порядке, предполагает переставимость назначения по зарегистрированной схеме и отсутствие взаимного влияния поисков. Отдельные сцены не заменяют независимых повторов генерации. Равенство оценок не доказывает эквивалентность. Остальные результаты описательные.</p>
+<h2 id="откуда-берутся-программы">Откуда берутся программы</h2>
+<ul>
+<li>Единственный источник стартового кода — модельные программы предыдущего пилота. В <a href="contrast/screen.csv">скрининге</a> все 60 обращений в прежнем порядке. Используем только учебную часть. Для допуска нужны три версии предложения, совпадение заявленного и предложенного родителя и хотя бы один совместный H у родителя и версии на одном старте. H определяется ниже. Никаких закрытых траекторий или промежуточных событий симулятора в отборе.</li>
+<li>По каждой задаче берём пять предложений. Упорядочиваем по убыванию числа совместных H из 18, затем по номеру запроса. За проход берём максимум одно предложение из каждого старого поиска, повторяем без уже выбранных. В <a href="contrast/archive.json">архиве</a> под A фиксируем конкретную прежнюю версию родителя, под B — предложение с V от 0 до 2. Прежние строки кода и параметры сохраняем. У сборки всего два источника историй, у штифта пять. Общие предки ограничивают переносимость выводов.</li>
+<li>X — код и сжатые заявления B с тем же порядковым номером внутри второй задачи. Подсказка одинакова для двух веток данного поиска. Прямой выбор X запрещён. Упоминание X в комментарии — заявление модели об использовании. Для эффекта переноса нужна отдельная абляция. Инженерный ориентир 96,8% исключён из всех источников и сравнений.</li>
+</ul>
+<h2 id="ресурсы-и-порядок">Ресурсы и порядок</h2>
+<ul>
+<li><code>PegInsertionSide-v1</code> в ManiSkill с горизонтом 100 и <code>ThreePieceAssembly_D2</code> в robosuite с горизонтом 1 000. По пять пар поисков, три раунда, один запрос на ветку в раунде. Всего максимум <strong>60</strong>. В бюджет входят потерянные, отклонённые, повторные по содержанию и оборванные ответы. Порядок глобальный, резервируем до отправки, повторно за ним не обращаемся. Все запросы без состояния и с одним системным сообщением, <code>deepseek-flash</code>, без режима размышлений, температура 0,6. До 24 000 входных токенов по закреплённому токенизатору и 112 КиБ JSON на запрос, до 6 144 выходных токенов. Учитываем фактический расход без искусственных заполнителей.</li>
+<li>Генератор панелей с ключом 2026122305 исключает 0–127, все зарегистрированные ранние панели и повторные номера. Для каждого поиска шесть учебных, 12 проверочных и 128 закрытых сцен, все новые. Проверяем раздельность физических стартов и тождество начальных наблюдений внутри сравнения. Все участники данной панели видят одинаковые старты. Порядок поисков и назначение веток задаются вторым ключом 2026122306.</li>
+<li>Две внутренние цепочки C→E→G и D→F→H. Вызовы в порядке CD, FE, GH. Случайно выбираем, в какой задаче три из пяти первых цепочек получат парные примеры, в другой таких цепочек две. Внутри задачи выбор равномерный без возвращения. Для каждой пары составить оба запроса и записать оба ответа прежде, чем оценивать программы. Модель видит локальные обозначения A, B, C, D, E без названия варианта эксперимента. Первая пара имеет общий контекст вплоть до замены блока примеров. Далее каждая история использует ровно свои запросы и общий стартовый архив. Нового обмена между ветками и поисками нет.</li>
+<li>Переоцениваем четыре архивные версии на шести учебных сценах. Каждое новое предложение содержит от одной до трёх версий. При отсутствии V запускается одна. Максимальные назначения за всё исследование — 1 320 учебных, 2 160 проверочных и 3 840 закрытых. Совпадающие байты программы на той же сцене внутри этапа одного поиска допускают один физический запуск с сохранением всех назначений. Четыре процесса на CPU 2, 4, 6, 14. Исполнение модели ограничено 10 секундами CPU за эпизод и изолировано прежним исполнителем. Рабочий процесс не получает ключа API или путей к данным опыта.</li>
+</ul>
+<h2 id="что-меняется-между-ветками">Что меняется между ветками</h2>
+<p>Общие данные — все учебные статусы и сводки локальных версий по шести сценам, те же правила выбора кода и рекомендованной базы, те же верхние границы. Пример содержит число шагов, до пяти отсчётов положения инструмента, раскрытия и знака команды пальцам, до четырёх записей самой программы. Все примеры выбираются по публичной проекции наблюдений. Геометрия мира, номера стартов, внутренние события и ответы другой ветки недоступны.</p>
+<ol>
+<li><code>standard</code> повторяет принцип четвёртого пилота. Берём все версии последнего допущенного семейства и семейства рекомендованной версии без повторов. Для каждой версии независимо берём первую сцену с H, первую без H, затем по порядку до двух сцен, при нехватке места до одной.</li>
+<li><code>paired</code> применяет <a href="../retention/repack.py">ранее испытанное офлайн правило family</a>. На той же истории сначала определяем размер и число токенов обычного запроса. Используем последнюю допущенную семью и её заявленную базу, при отсутствии точной локальной ссылки — рекомендованную при её создании. В начале это B и A. Исключаем сбои и недостающие отсчёты руки. Сначала пробуем полные группы из базы и всех трёх вариантов на одном старте, затем отдельные пары. Приоритет по сумме H двух участников, при равенстве по хешу пути поиска, номера раунда, локальной версии и позиции сцены. Повторный отсчёт на том же старте стоит одно место. Принимаем только целые сравнения в пределах числа примеров обычного запроса и его токенов. Если не вошла ни одна пара, оставляем обычную подборку. Фиксируем такие случаи.</li>
+<li>Для любой конкретной истории сохраняем состав и хеш обоих возможных сообщений. В API попадает только назначенное. Очерёдность сокращения источников задана в <a href="../contrast/messages.py">messages.py</a> до вычисления парной замены. В приоритете полный исходник рекомендованного варианта, затем последняя программа, её база и X. После разветвления разные истории могут иметь разную фактическую длину.</li>
+<li>H — показатель движения кисти из команд и прямой кинематики по суставам. После отрицательной команды пальцам до следующей положительной высота инструмента выросла более чем на 30 мм за интервал от трёх наблюдений. Раскрытие всё время в диапазоне 5–75 мм и менялось не более чем на 2 мм. Округление до миллиметров. При сбое H равен нулю. H сам по себе не доказывает захват нужной детали.</li>
+</ol>
+<h2 id="самопроверка-модели">Самопроверка модели</h2>
+<p>DeepSeek пишет весь алгоритм <code>act(obs)</code>, включая выбор измерений, гипотезы, альтернатив, этапов и способов восстановления. Инфраструктура задаёт только формат. С объявлениями <code>RUN</code> и <code>EFFECT</code> модель вызывает <code>trace(255, r, e, ...)</code>. Первая переменная сообщает об исполнении выбранного действия, вторая — о проверке его физического следствия доступным датчиком. Значения 1, 0, −1 означают соответственно да, проверено и нет, неизвестно. Вспомогательные признаки выбирает модель.</p>
+<ul>
+<li>Используем только сообщения из изолированной копии программы при совпадении всей последовательности команд. Индекс ноль относится к наблюдению перед первой командой. В каждом вызове приоритет последней записи 255. Короткая или недопустимая запись исключает самопроверку всего эпизода. Старые A и B использовали иной смысл 255 и не получают новых оценок.</li>
+<li>R и W показывают, был ли хотя бы один положительный r или e соответственно. L учитывает только e <strong>строго позже</strong> первого положительного r. Ноль ставим при явных отрицательных проверках без положительных, пропуск оставляем неизвестным. Публикуем покрытие, первые срабатывания, W до или при R, отсутствие последующей проверки, L при неизменных командах относительно базы на том же старте. Для сравнения действий допуск 0,00001 на координату, различие длин тоже учитываем. Самоотчёт не доказывает действие или его причинный эффект.</li>
+<li>В <code>BET</code> до испытаний модель указывает два разных V в форме <code>i&gt;j</code>. На 12 новых проверочных стартах сравниваем количество L=1 для i и j. В знаменателе все 12, отсутствие положительного свидетельства не даёт балла. Показываем отдельно долю пригодных прогнозов среди всех запросов, попадания, ничьи, обратный результат и покрытие. Значение L может различаться между программами.</li>
+<li>После фиксации итогов сверяем показания с независимыми событиями симулятора. Для штифта это подъём и вход, для сборки подъём и установка первой детали. Сравниваем видимость подробных пар на одних стартах в действительных сообщениях и альтернативном составе. Отдельно смотрим эпизоды, где обе программы подняли нужную деталь, но только одна дошла до следующего этапа. Такие промежуточные события помогают интерпретации. Возвращать их в поиск запрещено.</li>
+</ul>
+<h2 id="отбор-и-фиксация">Отбор и фиксация</h2>
+<p>На обучении рекомендуем версию с наибольшим числом штатных завершений, затем меньшим числом сбоев, более поздним поколением и меньшим V. На проверочной панели оцениваем все допущенные новые версии. В каждой ветке выбираем по числу проверочных успехов, затем меньшему числу проверочных сбоев, затем учебному порядку. Повтор синтаксиса внутри собственной истории отклоняется. Все ошибки и прерывания входят в исходные знаменатели. Ни H, ни самоотчёты, ни частичный прогресс не входят в отбор.</p>
+<p>Перед каждым этапом сохраняем решение предыдущего отдельным коммитом. После регистрации открываем обучение, после его фиксации открываем проверку, после фиксации выбора открываем закрытые сцены. На них исполняются только две выбранные новые версии и фиксированный ориентир B.0. При отсутствии версии ветке засчитываются 128 неудач. B.0 показываем отдельно. Повторные воспроизведения служат проверке и не заменяют исходные измерения.</p>
+</template>
+<template data-page="contrast/REFIT_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="почему-повторное-измерение-штифта-возвращает-пустой-ответ">Почему повторное измерение штифта возвращает пустой ответ?</h1>
+<p>План дополнительной диагностики пятого пилота. Составлен после получения итогов, разбора ответа 46 и измерения <a href="#contrast/REPLAY_RU.md">возвратов камеры</a> при повторе команд. Данные не участвуют в отборе. Результаты этой проверки не предъявляются модели.</p>
+<h2 id="что-уже-известно">Что уже известно</h2>
+<p>По <a href="contrast/replay/reach.csv">журналу посещения строк</a> в 1 367 из 2 900 запусков новых программ на штифте завершился хотя бы один вызов <code>robot.track_peg</code>. В пяти запусках был хотя бы один непустой результат. Это подсчёт запусков, без сведений о числе вызовов. У ответа 46 при 30 первых положительных проверках после исполнения на обучении и валидации виден только <code>None</code>. В исходнике <code>E</code> предусмотрено запасное вычисление по положению инструмента.</p>
+<p>Метод использует небольшую область вокруг переданной ему ожидаемой позы. Предполагаем, что передача старой позы, измеренной до подъёма, может оставить эту область без точек. В руководстве для модели упомянут случай перекрытия. Один <code>None</code> не показывает, что именно произошло.</p>
+<h2 id="какие-наблюдения-собрать">Какие наблюдения собрать</h2>
+<p>Берём все 1 367 траекторий с возвратами, на всех панелях, включая пять с непустыми результатами. Во время третьего проигрывания этих команд сверяем состояния, события и итог с исходной записью. Изолированная диагностическая копия повторно вычисляет команды по датчикам. Считаем пригодными только данные при полном совпадении команд и воспроизведении на каждом шаге флагов «вернулась поза» и «вернулся <code>None</code>» из первого повтора.</p>
+<p>Внутри копии регистрируем возвращение из штатной функции <code>held</code> файла <code>evaluator/vision/peg.py</code>. Не меняем входы, фильтры, код самого измерения, расчёт движений или возвращаемое значение. В журнал входят следующие поля.</p>
+<ul>
+<li>Шаг обращения и номер возврата внутри шага. Берём завершившиеся вызовы. Вызов, прерванный исключением, в эту совокупность не входит.</li>
+<li>Шаг первого предшествующего непустого результата <code>landmarks(obs, 'peg')</code>, если был. Сравниваем с ним координаты центра, матрицу позы и половинные размеры на точное численное совпадение. Совпадение значений не доказывает, что хранился именно первый результат.</li>
+<li>Число точек с ненулевой глубиной, прошедших цветовую маску, и число оставшихся в области поиска.</li>
+<li>Место завершения. Строка 221 означает меньше 100 точек в области. Строки 230, 238, 248 и 257 означают соответственно недостаточную выборку или протяжённость поверхности, качество плоскости или её наклон, ширину, отсутствие пригодной границы цветов или конца штифта. Строка 260 возвращает позу.</li>
+</ul>
+<h2 id="как-читать-результаты">Как читать результаты</h2>
+<p>Покажем распределение причин по вызовам, отдельно по запускам и у первой положительной проверки L. Разделим случаи, где ожидаемая поза совпадает с первым измерением и где она отличается или недоступна для сравнения. Отдельно проверим объяснение для ответа 46.</p>
+<p>При числе точек до пространственного фильтра меньше 100 первый отказ был бы неизбежен при любой позе. Даже большое количество прошедших цветовой фильтр точек не гарантирует, что в поле зрения виден нужный предмет. Из наблюдений нельзя заключить, что другая ожидаемая поза дала бы правильный результат или улучшила управление. Последовательные вызовы и варианты на одной раскладке зависимы. Не используем их в качестве независимых статистических повторов.</p>
+<p>Во внешнюю обратную связь можно включать лишь факт обращения и доступность результата на учебных сценах. Внутренние условия отказа оставляем для аудита. Никаких дополнительных запросов к DeepSeek в этой проверке нет.</p>
+</template>
+<template data-page="contrast/REPLAY_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="как-проверяем-что-случилось-с-программой">Как проверяем, что случилось с программой</h1>
+<p>Это дополнительный разбор после основного отбора. Мы составили его во время генерации, увидев в первой паре, что модель может принять отсутствие отметок за доказательство недостижимости ветки. Он не меняет <a href="#contrast/PROTOCOL.md">заранее зафиксированный эксперимент</a>. Измерения ниже выполняются только после публикации итогов. Все выводы о достижимости кода и геометрии, выходящие за рамки протокола, носят разведочный характер.</p>
+<h2 id="два-повтора-каждой-уникальной-сохранённой-траектории">Два повтора каждой уникальной сохранённой траектории</h2>
+<ol>
+<li><strong>Физика.</strong> Воспроизводим команды из журнала с теми же настройками симулятора и проверяем хеш состояния после сброса и каждого действия, стартовое наблюдение, события и завершение эпизода. Новые измерения не управляют роботом. Сохраняем значения условий успеха и маску физических событий после каждого действия.</li>
+<li><strong>Программа.</strong> Независимо запускаем в изоляции исходные байты кандидата на том же старте. После сброса кандидат видит новые наблюдения. Второго процесса наблюдения нет. Сравниваем команды, состояние, итог и события с исходным эпизодом. Даже при полном совпадении сохраняем новые времена и описание захваченного кадра. При расхождении сохраняем и новую полную запись.</li>
+</ol>
+<p>Оба повтора охватывают все три панели. Совпадающие назначения используют одну и ту же запись, которую проверяем один раз. Если прерванный эпизод не оставил траектории, воспроизводить нечего. Его исход в основной таблице остаётся неудачей. Результаты повторов не используются для замены наблюдений и отбора.</p>
+<h2 id="проверка-кода-отдельно-от-заявлений">Проверка кода отдельно от заявлений</h2>
+<p>В режиме повтора команд проверяем новые предложения ещё в одной копии, получающей только наблюдения робота. Изолированный синтаксический анализ сравнивает программу с заявленной базой, при отсутствии определённой ссылки используется рекомендация. Мы ставим счётчики в следующих местах внутри функций.</p>
+<ul>
+<li>Перед прямым вызовом <code>trace(255, ...)</code> как отдельным выражением, в том числе унаследованным. Динамические номера, псевдонимы, вложенные вызовы и ранний выход до этой строки могут давать иную картину.</li>
+<li>Перед присваиванием, возвратом и простым выражением, если выражение такого типа с таким синтаксическим деревом нигде не встречалось в базе. Сообщения <code>trace</code> и строки документации не входят в этот набор.</li>
+<li>В начале каждой стороны <code>if</code> с парой «условие, сторона», отсутствовавшей в базе. Попадание засчитывается при входе на эту сторону.</li>
+</ul>
+<p>Приоритет у прямых вызовов 255. Если всего мест больше 108, выбираем равномерно распределённое подмножество остальных по позиции в тексте. Число доступных и наблюдаемых мест сохраняем. Сравнение синтаксиса чувствительно к переименованиям и не отражает изменение параметров окружения прежней строки. Измеряется достижимость отмеченного участка программы, без предположений о его назначении. По этому признаку нельзя судить об исполнении конкретной физической стратегии. Отдельно проверяем совпадение команд с родителем на тех же стартах.</p>
+<p>Дополнительно отмечаем обращения к шести методам камеры и наличие результата для каждого. Флаги хранятся отдельно для возврата <code>None</code> и значения. Для двух обращений за один шаг возможны оба флага. Прямой разбор пикселей вне этих методов остаётся за пределами измерения. Каждое изменение 120-битной маски передаём в журнал. Маска упакована в шесть точно представимых 20-битных чисел. Каждая команда дополнительной копии должна совпасть с записанной на исходном запуске. Любое несовпадение или недоступность такого работника исключает весь его диагностический поток. При нуле принятых команд нет проверяемой точки вызова.</p>
+<h2 id="синхронизация">Синхронизация</h2>
+<p>Команда с индексом t видит состояние после t действий. Поэтому отметку L на шаге t сверяем с физическими событиями после t-й команды при счёте команд от единицы. В точке 0 предшествующего действия нет. В таблице <code>alignment.csv</code> различаем событие в момент проверки, любое событие между R и L, событие позже первого R и самое первое событие за эпизод позже R. Одновременность движения, захвата или входа и сигнала модели сама по себе не доказывает причинной связи. Значение E выбирает каждая программа самостоятельно. Глобальная «точность E» относительно одного события не определена.</p>
+<ul>
+<li>Для штифта записываем близость, захват, подъём и вход. Эпизод считается решённым только при одновременном выполнении штатных условий по глубине и двум поперечным координатам.</li>
+<li>Для сборки записываем близость, захват и подъём каждой детали и состояние первой установки. Проверяем момент первой потери установки. Штатный успех требует одновременного выполнения всех пяти условий по положению и отпусканию.</li>
+<li>Хеши, порядок и содержимое сверяем независимо от расчёта основных метрик. Файлы <code>physics-*.jsonl.xz</code> и <code>policy-*.jsonl.xz</code> индексированы по хешу исходной записи. Описание диагностических строк и хеши их копий находятся в <code>sites.json</code>. Совпадение программ проверяется заново по результатам режима <code>policy</code>.</li>
+</ul>
+<h2 id="камера-в-момент-измерения">Камера в момент измерения</h2>
+<p>При разборе проверочной панели мы заметили в ответе 43, что описание проверки ссылается на камеру, а глубина рассчитывается по суставам робота. В ответе 46 DeepSeek добавила повторный вызов <code>track_peg</code> именно в эту часть кода. Чтобы проверить, что меняется на самом деле, <a href="../contrast/cameras.py">отдельный скрипт</a> сопоставляет уже записанные флаги с моментами сообщений программы. Дополнительного запуска для этого не требуется.</p>
+<p>В <a href="contrast/results/cameras.csv">таблице</a> на каждое отдельное воспроизведение новой программы приведены четыре интервала. <code>episode</code> охватывает все шаги с записанными действиями, <code>at_R</code> только шаг первой положительной отметки исполнения, <code>after_R</code> все последующие шаги, <code>at_L</code> только момент первой положительной проверки после R. В интерфейсе откройте «Код», выберите сцену и раскройте «Что вернули функции камеры?».</p>
+<p>Значение <code>value</code> означает хотя бы один возврат значения, отличного от <code>None</code>. Значение <code>None</code> означает, что все отмеченные возвраты были пустыми. При наличии обеих ситуаций стоит <code>both</code>. Дефис означает, что в наблюдаемом интервале ни один из шести методов не вернул результат даже в виде <code>None</code>. Пустое поле указывает, что сам интервал или согласованная копия отсутствуют. При R на последнем шаге интервал <code>after_R</code> пуст.</p>
+<p>Проверяются <code>landmarks</code>, <code>track_peg</code>, <code>track_piece</code>, <code>hook</code>, <code>point_cloud</code> и <code>box_pose</code>. Наблюдатель отмечает только завершившиеся вызовы. Он не видит вызов, прерванный исключением, или прямую работу с пикселями. Доступность результата сама по себе не устанавливает ни точность измерения, ни влияние на принятое программой решение.</p>
+</template>
+<template data-page="contrast/REPRODUCTION.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="как-воспроизвести-пятый-пилот">Как воспроизвести пятый пилот</h1>
+<p><a href="contrast/index.html">Открыть опыт</a> · <a href="#contrast/PROTOCOL.md">Протокол</a> · <a href="contrast/contrast.pdf">Отчёт</a> · <a href="#contrast/REPLAY_RU.md">Повтор исполнения</a></p>
+<p>Ключ DeepSeek для проверки не нужен. Все команды ниже запускаются из корня репозитория в Linux. Раздел 1 работает и из отдельного архива для чтения. Остальные разделы предполагают полное дерево проекта с историей Git, без изменения зафиксированных исходников.</p>
+<h2 id="1-проверка-опубликованного-результата-без-сети">1. Проверка опубликованного результата без сети</h2>
+<p>Откройте <code>contrast/index.html</code> в браузере или <code>docs/contrast/index.html</code> в каталоге документации. Сохраните расположение файлов в <code>movies/</code> и <code>cap/</code>. При отключённых скриптах можно открыть <a href="contrast/index.html#downloads">видео по отдельности</a>.</p>
+<pre><code class="language-bash">python3 -IBS contrast/check.py
+python3 -IBS contrast/preference.py
+python3 -IBS contrast/windows.py
+python3 -IBS contrast/cameras.py
+python3 -IBS contrast/goals.py
+python3 -IBS contrast/refits.py
+python3 -IBS contrast/tracking.py
+python3 -IBS contrast/transfer.py
+python3 -IBS contrast/view.py
+python3 -IBS contrast/check.py --replays
+python3 -IBS contrast/check.py --raw --replays
+</code></pre>
+<p>Для этих команд нужен Python от 3.12. Они используют стандартную библиотеку и локальные средства проверки. Код модели обрабатывается как текст и данные.</p>
+<ul>
+<li>Первая команда проверяет все слоты, соответствие контекста и примеров, источники программ, панели сцен, выбор по валидации, первичные исходы, квитанции и распределение всех 200 допустимых назначений веток. Сравнение работает с поисками целиком. Эпизоды в каждом поиске остаются вместе.</li>
+<li><code>preference.py</code> восстанавливает <a href="#contrast/PREFERENCE_RU.md">дополнительный выбор V</a> из обучения, затем сверяет таблицы этого сравнения на валидации.</li>
+<li><code>windows.py</code> сверяет последовательности вокруг первой отметки L и <a href="#contrast/DELAY_RU.md">проверку через десять команд</a>. Команда <code>python3 -IBS contrast/windows.py --raw</code> повторно извлекает эти показания из исходных пакетов.</li>
+<li><code>cameras.py</code> сопоставляет время исполнения и проверки с показаниями шести вспомогательных функций камеры по сохранённому повтору.</li>
+<li><code>goals.py</code> проверяет последовательность команд пальцам. С ключом <code>--raw</code> заново извлекает её из всех исходных пакетов и сравнивает с опубликованной. Шаг 0 обозначает наблюдение при сбросе. На последнем шаге нет команды.</li>
+<li><code>refits.py</code> воспроизводит таблицу <a href="contrast/results/refits.csv">условий возврата</a> из отдельного журнала. Проверяет совпадение вызовов с первым повтором и связь с оригиналом каждой программы, действиями и состояниями. Для сбора нового журнала есть отдельная команда в разделе 4.</li>
+<li><code>tracking.py</code> проверяет <a href="contrast/results/tracking.csv">сводку по вызовам, шагам и запускам</a>. При нескольких вызовах на одном шаге причины могут быть разными. Один запуск может одновременно входить в несколько столбцов.</li>
+<li><code>transfer.py</code> пересчитывает ошибки Брайера из сохранённых прогнозов и сопоставляет первый H с поднятым в тот же момент предметом. Исходная <a href="#contrast/DECODE_RU.md">постановка</a> отделена от <a href="#contrast/TRANSFER_RU.md">результатов</a>.</li>
+<li><code>view.py</code> собирает страницу в памяти, проверяет записи повторов, хеши видео, содержимое встроенных данных и совпадение HTML. Для просмотра в браузере этот шаг необязателен.</li>
+<li><code>--replays</code> сверяет измерения, полученные при воспроизведении команд и отдельном повторном запуске программ. Физические события сопоставляются с ходом самопроверки. Проверяется карта посещений строк.</li>
+<li><code>--raw</code> требует всех частей <code>contrast/evidence/</code>. Проверяются исходные файлы, старты, команды, состояния, записи самопроверки, движение руки и связь каждой траектории со сводными таблицами. С обоими флагами дополнительно восстанавливаются и сверяются повторные траектории.</li>
+</ul>
+<p>Контрольные суммы выявляют расхождения с опубликованными файлами. Происхождение самой копии репозитория проверяйте отдельно. Для пересчёта допуска, подбора примеров, токенов, восстановления процедуры и физической проверки нужны следующие шаги.</p>
+<h2 id="2-запуск-одной-опубликованной-программы">2. Запуск одной опубликованной программы</h2>
+<p>Установите зависимости по <a href="#PROJECT.md#install">главному руководству</a>. Исполнитель использует Linux, Bubblewrap и seccomp. Симуляторам нужны рабочие драйверы камер. Для пилота использована RTX 3060 Ti. Переменные ниже понадобятся и дальше.</p>
+<pre><code class="language-bash">uv sync --locked --python 3.12
+py=.venv/bin/python
+mkdir -p runs
+work=$(mktemp -d &quot;$PWD/runs/contrast-review.XXXXXXXX&quot;)
+data=&quot;$work/study&quot;
+unset DISPLAY WAYLAND_DISPLAY
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+&quot;$py&quot; -m contrast.demo --case 1 --version paired --seed 41 --out &quot;$work/peg&quot;
+&quot;$py&quot; -m contrast.demo --case 6 --version G.0 --seed 41 --out &quot;$work/assembly&quot;
+</code></pre>
+<p>Можно выбрать любой из десяти поисков (<code>--case</code>) и любую его допущенную версию. <code>standard</code> и <code>paired</code> обозначают зафиксированные решения, буква с цифрой — конкретную программу из журнала. Поиски 1–5 относятся к штифту, 6–10 к сборке. Пример с <code>41</code> использует старт за пределами эксперимента. Для своих опытов указывайте новый путь <code>--out</code>. Получите точный исходник <code>program.py.txt</code>, эпизод, <code>summary.json</code> с событиями и самопроверкой, стартовое наблюдение и видео. Флаг <code>--no-video</code> оставляет воспроизведение команд без записи MP4. Никогда не запускайте код ответа из журнала напрямую.</p>
+<h2 id="3-пересобрать-историю-поиска-и-таблицы">3. Пересобрать историю поиска и таблицы</h2>
+<p><a href="contrast/registration.json">Регистрация</a> содержит хеши, список программных входов, версии пакетов, порядок запросов, идентификаторы сцен и назначение веток. Для каждого этапа есть отдельная квитанция. Архив восстанавливается в новый каталог. Команды не открывают оплачиваемую генерацию.</p>
+<pre><code class="language-bash">&quot;$py&quot; -m contrast.archive
+&quot;$py&quot; -m contrast history --through test
+&quot;$py&quot; -m contrast.evidence --restore &quot;$data&quot;
+</code></pre>
+<p>Словарь DeepSeek достаточно получить один раз. Проверяется фиксированный SHA-256. Пакет токенизации добавляем через <code>uv</code> отдельно от окружения симулятора.</p>
+<pre><code class="language-bash">dir=runs/lessons-tools/DeepSeek-V4.1-Flash
+mkdir -p &quot;$dir&quot;
+if [ ! -f &quot;$dir/tokenizer.json&quot; ]; then
+  curl --fail --location --output &quot;$dir/tokenizer.json&quot; \
+    https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json
+fi
+printf '%s  %s\n' c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b \
+  &quot;$dir/tokenizer.json&quot; | sha256sum --check
+uv run --locked --with tokenizers==0.23.3 python -m contrast audit --root &quot;$data&quot;
+&quot;$py&quot; -m contrast.export --root &quot;$data&quot;
+&quot;$py&quot; -m contrast.analysis
+&quot;$py&quot; -m contrast.discrimination
+uv run --locked --with tokenizers==0.23.3 python -m contrast.telemetry
+uv run --locked --with tokenizers==0.23.3 python -m contrast.availability
+uv run --locked --with tokenizers==0.23.3 python -m contrast.around
+uv run --locked --with tokenizers==0.23.3 python -m contrast.intervals --root &quot;$data&quot;
+&quot;$py&quot; -m contrast.films --root &quot;$data&quot;
+&quot;$py&quot; -m contrast.cap --root &quot;$data&quot;
+&quot;$py&quot; -m contrast.decode --root &quot;$data&quot;
+</code></pre>
+<p><code>audit</code> повторно строит оба допустимых набора примеров для каждой истории, сверяет конкретные сообщения, проверяет допуск, сверяет запуск с назначением и заново выбирает версию из всех допущенных кандидатов по исходному правилу. Файлы опыта и модельные программы остаются без изменений. <code>export</code> пересобирает журнал и таблицы из исходных записей. <code>analysis</code> проверяет сводки, прогнозы, сравнение команд, попадание примеров в запросы и совпадение фрагментов исходного кода. <code>discrimination</code> пересчитывает <a href="#contrast/DISCRIMINATION_RU.md">различия соседних вариантов</a>. <code>telemetry</code> проверяет <a href="#contrast/TELEMETRY_RU.md">дополнительные сводки об исполнении</a> и их стоимость без отправки. <code>availability</code> пересобирает короткие сводки доступности камеры для всех историй с новым предшественником из <a href="contrast/results/availability.json">журнала возвратов</a>. В них нет внутренних критериев фильтрации точек. <code>around</code> сверяет с сообщениями показания кисти в момент L и считает стоимость показа трёх отсчётов. <code>intervals</code> пересобирает два <a href="#contrast/INTERVALS_RU.md">дополнения с одинаковым числом отсчётов</a> для всех подходящих историй. <code>films</code> проверяет выбор и длительность роликов, контрольные суммы и кадры. <code>cap</code> отдельно проверяет <a href="contrast/cap/episode.mp4">иллюстрацию с крышкой</a>, выбранную после анализа геометрии, и её привязку к исходной записи. <code>decode</code> заново извлекает наблюдения из обучения и валидации, обучает классификаторы и сверяет коэффициенты, индивидуальные прогнозы и все варианты выбора времени.</p>
+<h2 id="4-воспроизведение-команд-и-повторное-исполнение-программ">4. Воспроизведение команд и повторное исполнение программ</h2>
+<p>Две команды ниже проверяют уже собранные повторы без рендера. В <a href="contrast/index.html#replay-differences">журнале расхождений</a> есть переход к границе общей части записей. Например, на <a href="contrast/index.html?case=7&amp;v=B.0&amp;phase=test&amp;i=119&amp;step=970#goal">закрытом старте 119</a> исходная программа B.0 выполнила 975 команд, а при повторе остановилась на 970. Сравнение по каждой траектории сохранено в <a href="contrast/replay/policy.csv">таблице повторов</a>.</p>
+<pre><code class="language-bash">&quot;$py&quot; -m contrast.replay audit physics --root &quot;$data&quot;
+&quot;$py&quot; -m contrast.replay audit policy --root &quot;$data&quot;
+</code></pre>
+<p>Новые повторы требуют многочасового запуска. Для сравнимости времени режим <code>run</code> сверяет конфигурацию машины и закреплённый набор ядер. Раздел 2 доступен без такой привязки. Режим <code>physics</code> применяет сохранённые команды, повторно измеряет физические условия и запускает независимую копию новых программ для контроля исполнения строк. <code>policy</code> заново исполняет исходные байты программы в изоляции на наблюдениях симулятора. В обоих случаях используйте отдельные рабочие каталоги. Запуск можно возобновить с теми же входами. Хеши состояния и новая длительность сохраняются отдельно. Новый результат не подменяет первоначальное наблюдение.</p>
+<pre><code class="language-bash">for mode in physics policy; do
+  taskset --cpu-list 2,4,6,14 nice -n 8 &quot;$py&quot; -m contrast.replay run &quot;$mode&quot; \
+    --root &quot;$data&quot; --work &quot;$work/$mode&quot;
+  &quot;$py&quot; -m contrast.replay save &quot;$mode&quot; --root &quot;$data&quot; \
+    --work &quot;$work/$mode&quot; --out &quot;$work/replay&quot;
+done
+&quot;$py&quot; -m contrast.films --root &quot;$data&quot; --render --dest &quot;$work/films&quot;
+&quot;$py&quot; -m contrast.cap --root &quot;$data&quot; --save --dest &quot;$work/cap&quot;
+</code></pre>
+<p>Для отдельного <a href="#contrast/REFIT_RU.md">разбора повторного измерения штифта</a> можно выполнить два дополнительных шага. <code>run</code> заново собирает диагностический журнал в изолированных процессах для всех 1 367 записей с вызовом функции. <code>compare</code> сверяет его с опубликованным, исключая время работы. Все эти опыты можно проводить без ключа DeepSeek.</p>
+<pre><code class="language-bash">taskset --cpu-list 2,4,6,14 nice -n 8 &quot;$py&quot; -m contrast.refit_run run \
+  --root &quot;$data&quot; --work &quot;$work/refits&quot;
+&quot;$py&quot; -m contrast.refit_run compare --root &quot;$data&quot; --work &quot;$work/refits&quot;
+</code></pre>
+<p>При независимом запуске могут измениться время, результат выполнения программы и байты видео. Панели и исходные решения в репозитории останутся прежними. Повторить ровно ту же генерацию заново у внешней модели невозможно гарантировать. Воспроизводятся присланные программы, обработка наблюдений и все вычислимые решения.</p>
+<h2 id="5-отчёт-и-переносимый-архив">5. Отчёт и переносимый архив</h2>
+<p>Для отчёта использованы Tectonic 0.17.0, закреплённый архив оформления ICML 2025, таблицы и материалы пилота. В первый раз могут загружаться шрифты. На готовом кэше можно добавить <code>--only-cached</code>. С <code>--check</code> проверяются байты опубликованных графиков и PDF. При других версиях шрифтов и окружения для независимой сборки укажите новые пути.</p>
+<pre><code class="language-bash">curl --fail --location --output &quot;$work/icml2025.zip&quot; \
+  https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip
+&quot;$py&quot; -m contrast.paper --style &quot;$work/icml2025.zip&quot; --check
+&quot;$py&quot; -m contrast.paper --style &quot;$work/icml2025.zip&quot; \
+  --out &quot;$work/paper.pdf&quot; --plots &quot;$work/plots&quot;
+&quot;$py&quot; -m contrast.release --out &quot;$work/review.zip&quot;
+&quot;$py&quot; -m contrast.release --out &quot;$work/full.zip&quot; --raw --root &quot;$data&quot;
+</code></pre>
+<p>В первом архиве есть материалы для чтения и проверки из раздела 1, кроме исходных пакетов <code>--raw</code>. Во втором добавлены исходные записи пятого пилота. Параметр <code>--series</code> добавляет материалы четырёх предыдущих пилотов для чтения. Архив собирается по списку опубликованных файлов. Распакуйте в пустой каталог, выполните <code>sha256sum --check SHA256SUMS</code> и откройте <code>contrast/index.html</code>. Полная разработка, симуляторы и проверка истории требуют репозитория.</p>
+</template>
+<template data-page="contrast/TELEMETRY_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="что-следующая-версия-агента-могла-бы-узнать-об-исполнении-кода">Что следующая версия агента могла бы узнать об исполнении кода</h1>
+<p>Разбор возник по ходу пятого пилота. В первом поиске по сборке модель заключила, что её алгоритм поиска угла не сработал, поскольку в журнале нет отметок. Из текста программы видно, что место записи отделено от поиска. Нужна проверка того, какие участки исполнились.</p>
+<p><a href="#contrast/REPLAY_RU.md">Отдельный наблюдатель</a> при воспроизведении команд передаёт биты посещения строк. Из этих битов <code>telemetry.py</code> собирает короткую сводку об одном предыдущем эксперименте. Это прототип обратной связи для будущей работы. В пятом пилоте <strong>ни одна из этих сводок не отправлялась в DeepSeek</strong>. Он проверяет доступность сведений и стоимость добавления к запросу. Он не оценивает влияние на успех.</p>
+<h2 id="из-чего-получается-сводка">Из чего получается сводка</h2>
+<p>Для каждого фактического запроса берём последнюю допущенную новую программу в истории получателя. Пропускаем случаи, где это ещё архив. Используем её локальную букву из исходного сообщения, карту мест в тексте и результаты отдельного наблюдателя только на шести учебных стартах. Для попавших в сводку траекторий должны совпасть все команды с исходным запуском. Сбои и пропуски оставляем неизвестными.</p>
+<p>Строки по порядку соответствуют V, символы внутри строки обозначают шесть сцен. <code>1</code> означает, что при исполнении был отмечен участок, <code>0</code> — не был отмечен, <code>?</code> — надёжного наблюдения нет. Если в карте нет участков нужной категории, оставляем пустой список.</p>
+<ul>
+<li><code>log</code> указывает, что исполнение дошло хотя бы до одного отмеченного прямого вызова <code>trace(255, ...)</code>. Это не гарантирует, что запись имеет правильный формат.</li>
+<li><code>edit</code> указывает, что исполнение дошло до одного из отмеченных изменений относительно базы. Для другой величины параметра может не оказаться новой строки. Переименование переменной может дать новую строку без изменения движения.</li>
+<li><code>locations</code> содержит группы с одинаковой картиной посещения. Для каждой сохраняем вид, до четырёх номеров строк и маски. <code>then</code> и <code>else</code> указывают, на какую сторону условия зашло исполнение. Для каждой приведён номер строки условия. Показываем до восьми групп. Приоритет получают места записи, затем участки, для которых наблюдались и посещение и пропуск, затем стороны условий и более ранние строки.</li>
+<li><code>sampled_sites</code> и <code>eligible_sites</code> показывают число включённых мест и число доступных в синтаксическом дереве. Оба числа важны при оценке пропуска.</li>
+</ul>
+<p>В сводке нет чисел из геометрии, закрытых событий, значений с проверочной и тестовой панелей, ответов другой ветки, времени исполнения или признаков вызова камер. Вход в участок может предшествовать раннему возврату. Условие может выполняться и при неизменных командах. Задача сводки — отличить молчание программы от наблюдаемого пропуска конкретных строк.</p>
+<h2 id="как-проверяется-стоимость">Как проверяется стоимость</h2>
+<p>Вставляем пояснение и JSON перед рекомендацией родителя в <strong>копию</strong> ранее отправленного сообщения. Считаем размер всего тела запроса по исходным правилам. Считаем токены закреплённым токенизатором. В <code>results/map_cost.csv</code> сохраняем номер запроса, реальное приращение оценки, размеры, хеш альтернативы и возможность добавления. Для <code>usable</code> нужен полный исходник предыдущей программы в запросе и соблюдение обоих исходных потолков. Ничего из контекста не удаляем. Расчёт не включает дополнительную стоимость исполнения наблюдателя. Наблюдатель проверен в отдельном повторе после отбора.</p>
+<p>Сводки и точный текст пояснения в <code>results/maps.json</code> привязаны к номерам запросов, где они могли бы появиться. Номер снаружи сводки используется при проверке материалов. Пересчёт выполняется командой <code>python -m contrast.telemetry</code> в окружении с закреплённым токенизатором. Для проверки утечек предусмотрены тесты <code>tests/test_contrast_telemetry.py</code>.</p>
+<h2 id="показания-в-момент-который-выбрала-сама-программа">Показания в момент, который выбрала сама программа</h2>
+<p>Запрос 39 содержал время положительной отметки L, но ближайшие отсчёты кисти для этого примера были за пять команд до и через 54 команды после отметки. По этому наблюдению после обучения <a href="../contrast/around.py">добавили второй разбор</a>. Время L выбирает исполняемая программа. Интервал от пяти команд до L до десяти команд после L выбран при анализе эпизода из <a href="#contrast/DELAY_RU.md">поиска 7</a>. Ни добавки к сообщениям, ни выбор такого интервала не проверялись на новых генерациях.</p>
+<p>Берём последнюю допущенную новую программу в локальной истории каждого запроса. Для каждой её версии ищем учебные сцены без ошибки с положительной L. Последнему раунду уже некому сообщать результаты. Номер шага L есть в поле <code>at</code> у всех подходящих записей. Из блока <code>Examples</code> <strong>исходного сообщения</strong> независимо извлекаем номера шагов в <code>hand</code> и <code>readings</code>. Сохраняем в <code>results/around_delivery.csv</code>, был ли пример, показание кисти в момент L, в любой из десяти следующих моментов, ровно через десять команд и был ли в момент L числовой отчёт с меткой 255. Отдельно проверяем, можно ли было получить второе показание до конца записи. Отсутствие прямого замера ничего не говорит о том, что можно вывести из исходного кода, сводок и других шагов.</p>
+<p>В 14 запросах были положительные отметки последней программы. Из 142 разных исполнений с L в 35 случаях пример содержал показания кисти. Из 142 ни одно не сопровождалось показанием кисти в момент L или в следующие десять команд. В исходных журналах во всех 142 случаях есть оба отсчёта L и L + 10. У парной ветки таких исполнений 82, у обычной 60. Эти знаменатели зависят от программ, уже созданных после назначения веток. По их различию нельзя установить действие способа подбора примеров.</p>
+<p>Офлайн добавляем короткие показания <strong>по всем этим сценам</strong> без замены исходных примеров. Одна строка содержит V, номер сцены в запросе, шаг L и три наблюдения на шагах L − 5, L и L + 10. В каждом высота инструмента и раскрытие пальцев в мм, затем знак предстоящей команды пальцам. На границах используем <code>null</code>. Это диагностический материал о положительных отметках. Чтобы оценить пропущенные эффекты или неудачные попытки, потребуются также примеры отрицательных и отсутствующих отметок.</p>
+<p>В <code>results/around.json</code> можно прочитать эти данные и пояснение для модели. В <code>results/around_cost.csv</code> по каждому сообщению проверены добавление только трёх отсчётов (<code>hand</code>) и совместное добавление отсчётов и карты строк (<code>both</code>). Для обоих вариантов пересчитываются токены и байты всего тела по прежним правилам. Флаг <code>fits</code> проверяет размеры. Флаг <code>full_source</code> отдельно показывает наличие исходника. Суммарная оценка для одних наблюдений в 14 сообщениях — 4 908 дополнительных входных токенов. Это 0,50% от полученных по API 976 350 входных токенов за весь пилот. Все 14 сообщений уложились бы в исходные ограничения. Все результаты сравнения веток относятся к фактически отправленным сообщениям.</p>
+<h2 id="что-именно-вернула-камера">Что именно вернула камера</h2>
+<p>В <a href="contrast/index.html?case=1&amp;v=E.0&amp;phase=validation&amp;i=10&amp;step=37#goal">ответе 46</a> модель самостоятельно добавила наблюдение штифта при вставке. Если функция возвращала <code>None</code>, проверка продолжалась на основании положения кисти. По существующим сводкам следующей программе нельзя было напрямую увидеть, сколько таких отказов было. Содержимое исходных запросов сохраняется под кнопкой «Прочитать точный запрос».</p>
+<p>Проверили ещё одно возможное дополнение <a href="contrast/results/availability_cost.csv">в 39 историях с предыдущим предложением</a>. Оно использует ту же программу-предшественника и только шесть её учебных сцен. <a href="../contrast/availability.py">Код</a> переносит из наблюдателя только факт завершения вызова и наличие возвращённого значения. Повторно поступают те же учебные позиции, если предыдущий ответ был отклонён. Внутренние причины отказа, параметры поиска, реальные координаты предметов, суждения наблюдателя об успехе и данные других испытаний в текст не входят.</p>
+<p>Для каждой функции и варианта идут четыре последовательности по шесть знаков. Они относятся ко всему эпизоду, шагу первого R, времени строго после него и первому L. Символ <code>0</code> обозначает только <code>None</code>, <code>1</code> только непустые ответы, <code>b</code> оба случая, <code>-</code> отсутствие завершённого вызова. Символ <code>?</code> означает, что момент не определён или нет надёжной записи. Сбой программы исключает все её наблюдения на данной сцене. Если ни разу не зарегистрировано завершённого вызова функции, строка этой функции отсутствует.</p>
+<p><a href="contrast/index.html?case=1&amp;slot=46#sense">Сравните сообщения 46</a> и <a href="contrast/index.html?case=1&amp;slot=47#sense">47</a>. На шаге первой L в первой сводке <code>track_peg</code> не вызывалась. Во второй сводке есть 14 возвратов <code>None</code> и четыре неопределённых момента. Видно, что новая проверка вызывалась и что измеренная величина не могла прийти из её возвращённого значения.</p>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th align="right">Случаи с первой L</th>
+<th align="right">Нет завершившегося вызова</th>
+<th align="right">Только <code>None</code></th>
+<th align="right">Есть значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт</td>
+<td align="right">90</td>
+<td align="right">38</td>
+<td align="right">52</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Сборка</td>
+<td align="right">52</td>
+<td align="right">18</td>
+<td align="right">28</td>
+<td align="right">6</td>
+</tr>
+<tr>
+<td>Всего</td>
+<td align="right">142</td>
+<td align="right">56</td>
+<td align="right">80</td>
+<td align="right">6</td>
+</tr>
+</tbody>
+</table>
+<p>Это 142 отдельных эпизода с положительным сигналом. Учитываются шесть методов из <a href="#contrast/REPLAY_RU.md">описания повторов</a>. Здесь не измеряется качество всех проверок. В качестве доказательства модель могла использовать датчики кисти, предыдущий кадр или собственный анализ изображения. Непустой словарь может содержать незаполненные поля.</p>
+<p>Для <a href="contrast/results/availability.json">дополнения</a> пересчитан размер полного сообщения. Отдельно от карты строк или дополнительных отсчётов оно укладывалось в лимиты в 38 из 39 случаев, в том числе во всех 14 запросах с L. Запрос 35 вышел бы на 24 111 входных токенов при лимите 24 000. Суммарная оценка для 38 допустимых сообщений — 6 209 дополнительных токенов. Сам запрос 47 вырос бы с 20 560 до 20 751. Влияние на поведение модели пока не измерено.</p>
+<h2 id="вместе-с-выбором-времени-наблюдения">Вместе с выбором времени наблюдения</h2>
+<p>Дополнительно пересобрали два полных сообщения для каждой из тех же историй. Перед рекомендацией родителя в неизменном порядке вставлены карта строк, затем сводка камеры и один из двух <a href="#contrast/INTERVALS_RU.md">наборов показаний кисти</a>. Общая часть одинакова вплоть до байта. Меняется только выбор времени по событию или по контрольному правилу. В <a href="contrast/results/combined_cost.csv">таблице</a> по каждой истории сохранены хеши, оценки токенов и фактические размеры обоих сообщений.</p>
+<table>
+<thead>
+<tr>
+<th>Истории</th>
+<th align="right">Количество</th>
+<th align="right">До добавления</th>
+<th align="right">Строки и камера</th>
+<th align="right">Ещё и кисть по событию</th>
+<th align="right">Ещё и кисть по контрольному времени</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Все с новым предшественником</td>
+<td align="right">39</td>
+<td align="right">709 247</td>
+<td align="right">727 382</td>
+<td align="right">757 520</td>
+<td align="right">757 515</td>
+</tr>
+<tr>
+<td>Оба полных сообщения укладываются</td>
+<td align="right">37</td>
+<td align="right">662 027</td>
+<td align="right">679 305</td>
+<td align="right">707 919</td>
+<td align="right">707 914</td>
+</tr>
+<tr>
+<td>Правило времени изменило сообщение</td>
+<td align="right">27</td>
+<td align="right">480 499</td>
+<td align="right">493 320</td>
+<td align="right">514 653</td>
+<td align="right">514 648</td>
+</tr>
+</tbody>
+</table>
+<p>Суммы относятся к локальному подсчёту входных токенов. Все 27 изменённых пар вошли в число 37 допустимых. В 25 изменённых парах длина в токенах одинакова, в остальных она различается на два и три токена. В запросах 5 и 35 бюджет был бы превышен для обоих вариантов, при этом правила выбрали в точности одинаковые сообщения. Если проверять время наблюдения в будущем, можно заранее зафиксировать возврат к исходному запросу для обеих альтернатив одной истории, когда хотя бы одна из них выходит за лимит. Этот расчёт проверяет выполнимость сравнения на уже имеющихся историях. Новые истории будут другими.</p>
+</template>
+<template data-page="contrast/TRANSFER_RU.md" data-title="" data-section="Comparing robot programs on matched starts">
+<h1 id="можно-ли-узнать-по-движению-кисти-что-поднялась-нужная-деталь">Можно ли узнать по движению кисти, что поднялась нужная деталь?</h1>
+<p><strong>Показания рядом с отметкой программы помогли на новых сценах обеих знакомых задач. При переносе на другую задачу они помогли только в одном направлении.</strong> Измерения на сборке позволили распознавать подъём штифта точнее. После обучения на штифте распознавание подъёма вставки ухудшилось.</p>
+<p><a href="contrast/index.html#transfer">Сменить направление проверки</a> · <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">Разобрать один шаг</a> · <a href="#contrast/DECODE_RU.md">Правила перед расчётом</a> · <a href="#contrast/ANALYSIS_RU.md">Результаты основного опыта</a></p>
+<h2 id="что-проверили">Что проверили</h2>
+<p>Из предыдущего <a href="#contrast/TELEMETRY_RU.md">разбора сообщений</a> мы узнали, что модели недоставало показаний рядом с её собственной проверкой. Содержат ли такие показания полезную информацию о физическом событии и сохраняется ли эта информация в другой задаче?</p>
+<p>На ранее записанных траекториях обучили простой классификатор. Его задача — оценить вероятность, что робот хоть раз поднял штифт или вставку, в зависимости от задания. Подъём крышки не засчитывается. Подъём мог произойти до или после отметки. Это проверка по всей записи, для неё доступны и более поздние измерения.</p>
+<p>Сравниваем три версии логистической регрессии.</p>
+<ol>
+<li><strong>База</strong> видит признак удержания H, тип и время отметки, а также наличие крайних отсчётов. Временем служит первая положительная проверка после сообщения об исполнении правки. Если есть лишь отрицательные проверки, берём первую из них. Когда проверки нет, берём само сообщение об исполнении.</li>
+<li><strong>У отметки</strong> дополнительно даём высоту кисти, раскрытие и знак следующей команды пальцам за пять шагов до отметки, в этот момент и десять шагов спустя.</li>
+<li><strong>В случайное время</strong> даём столько же измерений с теми же смещениями от случайно выбранной точки записи. Время самой отметки остаётся в базовых признаках. У края записи обе версии теряют одинаковые отсчёты.</li>
+</ol>
+<p>Гипотезу, выбор записей и меру ошибки <a href="#contrast/DECODE_RU.md">зафиксировали</a> после разбора основного опыта и до обучения классификаторов. Метки симулятора использованы для этой отдельной проверки. Контроллеры и DeepSeek не получали меток, коэффициентов или прогнозов. Выбор лучшей программы остался прежним. Дополнительных обращений к DeepSeek не было.</p>
+<h2 id="какие-данные-вошли">Какие данные вошли</h2>
+<p>Берём все три раунда, обе ветки и все допущенные новые варианты без сбоя с сообщением об исполнении правки R и совпадением действий при записи самопроверки. В знаменателях указаны все запуски новых программ без сбоя на соответствующем этапе. Закрытые старты в расчёт не входят.</p>
+<table>
+<thead>
+<tr>
+<th>Задача</th>
+<th align="right">Для обучения</th>
+<th align="right">Подъём среди них</th>
+<th align="right">Для проверки</th>
+<th align="right">Подъём среди них</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт</td>
+<td align="right">357 из 540</td>
+<td align="right">320</td>
+<td align="right">628 из 1 080</td>
+<td align="right">551</td>
+</tr>
+<tr>
+<td>Сборка</td>
+<td align="right">181 из 455</td>
+<td align="right">76</td>
+<td align="right">370 из 906</td>
+<td align="right">190</td>
+</tr>
+<tr>
+<td>Всего</td>
+<td align="right">538 из 995</td>
+<td align="right">396</td>
+<td align="right">998 из 1 986</td>
+<td align="right">741</td>
+</tr>
+</tbody>
+</table>
+<p>У штифта есть данные во всех пяти поисках. В поиске 8 на сборке ни один из 90 учебных и 180 проверочных запусков не прошёл условия включения. Пустая строка в <a href="contrast/results/decode_scores.csv">таблице по поискам</a> не означает нулевую ошибку.</p>
+<h2 id="что-получилось">Что получилось</h2>
+<p>Ошибка Брайера — средний квадрат разности между вероятностью и фактом подъёма. Чем она ниже, тем лучше. Сначала усредняем внутри поиска, затем поровну между поисками с данными, затем поровну по двум направлениям переноса. Положительная разность означает, что измерения у отметки лучше случайных. Числа округлены после расчёта разности.</p>
+<table>
+<thead>
+<tr>
+<th>Обучение → проверка</th>
+<th align="right">База</th>
+<th align="right">Случайно</th>
+<th align="right">У отметки</th>
+<th align="right">Случайно минус у отметки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Штифт → сборка</td>
+<td align="right">0,15024</td>
+<td align="right">0,23617</td>
+<td align="right">0,28167</td>
+<td align="right">−0,04550</td>
+</tr>
+<tr>
+<td>Сборка → штифт</td>
+<td align="right">0,25303</td>
+<td align="right">0,14126</td>
+<td align="right">0,10540</td>
+<td align="right">+0,03586</td>
+</tr>
+<tr>
+<td><strong>Перенос в среднем</strong></td>
+<td align="right"><strong>0,20163</strong></td>
+<td align="right"><strong>0,18872</strong></td>
+<td align="right"><strong>0,19353</strong></td>
+<td align="right"><strong>−0,00482</strong></td>
+</tr>
+<tr>
+<td>Штифт → штифт</td>
+<td align="right">0,00423</td>
+<td align="right">0,00524</td>
+<td align="right">0,00297</td>
+<td align="right">+0,00227</td>
+</tr>
+<tr>
+<td>Сборка → сборка</td>
+<td align="right">0,11309</td>
+<td align="right">0,07739</td>
+<td align="right">0,03528</td>
+<td align="right">+0,04211</td>
+</tr>
+</tbody>
+</table>
+<p><img src="contrast/plots/transfer.png" alt="Ошибка распознавания подъёма по направлениям переноса. Ромбы показывают основной выбор времени, точки показывают шестнадцать других выборов." /></p>
+<p>При переносе на сборку измерения у отметки выиграли у случайных в <strong>0 из 4</strong> поисков, при переносе на штифт в <strong>3 из 5</strong>. Для каждого из <a href="contrast/results/decode_controls.csv">16 дополнительных выборов контрольного времени</a> мы заново обучали контрольную модель. Меньшая ошибка у отметки получилась в 2 из 16 случаев на сборке, в 14 из 16 на штифте и в 3 из 16 в среднем по направлениям. Эти повторы меняют только время, все записи остаются теми же.</p>
+<p>Ожидали положительную среднюю разность и преимущество над обеими альтернативами в каждом направлении. <strong>Оба условия нарушены.</strong> При проверке на новых сценах той же задачи измерения у отметки дали наименьшую ошибку. Там в обучении и проверке встречаются одни и те же программы.</p>
+<h2 id="кисть-поднялась-с-чем">Кисть поднялась. С чем?</h2>
+<p><a href="#contrast/PROTOCOL.md">Признак H</a> срабатывает после команды закрытия, если кисть поднялась более чем на 30 мм с устойчивым раскрытием пальцев. Он вычисляется из доступных роботу данных. На штифте H совпал с фактом подъёма во всех 985 подходящих запусках. Если включить и программы без подходящего отчёта, среди 1 620 запусков без сбоя были три подъёма без H.</p>
+<p>На сборке встретился другой случай. В 51 проверочном эпизоде с H вставка вообще не поднималась. <strong>В 50 из них при первом H робот держал поднятую крышку.</strong> На обучении таких совпадений 36 из 36. Если взять все записи новых вариантов сборки без сбоя, включая запуски без R, числа будут 83 из 86 на проверке и 72 из 72 на обучении. Знаменатели здесь охватывают только эпизоды с H без подъёма вставки.</p>
+<p>Пример из <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=fork&amp;i=3&amp;step=174#goal">поиска 7, D.0, третья учебная сцена</a>. На шаге 40 программа отметила исполнение правки. На шаге 45 она сообщила об удачном захвате. Вставка не поднялась. На шаге 172 робот поднял крышку. Через два шага сработал H. По данным за весь эпизод легко приписать позднее измерение другой попытке. Эти совпадения показывают, почему важна привязка к объекту. Они не устанавливают причину различий в ошибках моделей.</p>
+<h2 id="как-сравнить-прогнозы-на-одной-записи">Как сравнить прогнозы на одной записи</h2>
+<p>В <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=validation&amp;i=1#probe">первой проверочной сцене</a> той же программы вставка осталась на столе. На шаге 190 сработал H, тогда робот поднял крышку. По данным у отметки программа распознавания, обученная на штифте, оценила вероятность подъёма вставки в 99,8%. Модель, обученная на сборке, дала 5,3%.</p>
+<p>Теперь выберите <a href="contrast/index.html?case=7&amp;v=D.0&amp;phase=validation&amp;i=7#probe">седьмую сцену</a>. Робот поднял вставку. Модель со штифта снова дала 99,8%, со сборки — только 21,8%. Для этой иллюстрации мы выбрали два известных исхода. Обе модели в одном из случаев сильно ошибаются. Чтобы судить о качестве, используйте таблицу по всем запускам выше. В просмотрщике доступны оба прогноза для каждой из 998 записей и переход к отмеченным шагам.</p>
+<h2 id="вывод-для-следующего-пилота">Вывод для следующего пилота</h2>
+<p>Предлагаем дать программе возможность назвать предмет, фазу и номер попытки, к которым относится её проверка. Возвращать агенту можно его собственную отметку и измерения той же попытки. Как проверить нужный предмет по доступным датчикам и как изменить управление, решает модель. Полезность времени замеров для решения задач нужно проверить в отдельном эксперименте со случайным назначением и одинаковыми бюджетами. Малое число связанных поисков и отбор по наличию R ограничивают обобщение.</p>
+<p><a href="../contrast/decode.py">Код обучения</a> · <a href="contrast/results/decode_models.json">Коэффициенты</a> · <a href="contrast/results/decode_predictions.csv">Прогнозы на отдельных запусках</a> · <a href="contrast/results/targets.csv">Какая деталь поднята при первом H</a> · <a href="../contrast/transfer.py">Независимый пересчёт</a> · <a href="#contrast/REPRODUCTION.md">Команды воспроизведения</a></p>
 </template>
 <template data-page="cross/PILOT.md" data-title="" data-section="Engineering pilots">
 <h1 id="can-one-controller-reach-all-three-tasks">Can one controller reach all three tasks?</h1>

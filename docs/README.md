@@ -2,7 +2,13 @@
 
 **[Search offline](index.html)** · [Full catalog](CATALOG.md) · [Project overview](PROJECT.md) · [Assignment PDF](test_task_evolve%20%283%29.pdf) · [Plan](PLAN.md)
 
-**[С чего начать](START_HERE.md)** · [Четвёртый пилот](retention/README.md) · [Код и видео](retention/index.html) · [Опыт для DeepSeek](retention/index.html#feedback) · [Разбор действий](retention/OBSERVATIONS_RU.md) · [Повторить измерения](retention/REPRODUCTION.md)
+**[С чего начать](START_HERE.md)** · [Пятый пилот](contrast/README.md) · [Код и видео](contrast/index.html) · [Разбор действий](contrast/OBSERVATIONS_RU.md) · [Проверка результатов](contrast/ANALYSIS_RU.md) · [Перенос между задачами](contrast/TRANSFER_RU.md) · [Воспроизведение](contrast/REPRODUCTION.md)
+
+The [fifth pilot](contrast/contrast.pdf) let DeepSeek decide how to measure its own edits. Both sampling rules scored **0/1,280** on two tasks. [Follow a mistaken grasp](contrast/index.html?case=7&v=D.0&phase=fork&i=3#hand) from the fingers to the next model input. [Compare two variants](contrast/index.html?pair=23&frame=77#film) and [repeat on the next scene](contrast/index.html?pair=24&frame=58#film). Their reports stay the same while physical progress switches sides.
+
+[Почему робот не отпустил крышку](contrast/index.html?case=6&v=G.0&phase=test&i=38&step=320#goal) · [Что вернула камера](contrast/index.html?case=1&slot=47#sense) · [Три варианта обратной связи](contrast/TELEMETRY_RU.md)
+
+[Четвёртый пилот](retention/README.md) · [Код и видео](retention/index.html) · [Опыт для DeepSeek](retention/index.html#feedback) · [Разбор действий](retention/OBSERVATIONS_RU.md) · [Повторить измерения](retention/REPRODUCTION.md)
 
 The [fourth pilot](retention/retention.pdf) tests which earlier program to recommend when the robot has learned to lift a part. Ten paired searches and 60 model calls gave **0/1,280 completions for both rules**. [Watch the robot lose an earlier placement](retention/index.html?clip=14&frame=164#films), [see a prediction that failed](retention/index.html?case=3&repeat=2&letter=F#programs) or [compare the two test winners](retention/index.html?case=5&repeat=2&metric=next#test). Both winners in that example had the same prompt.
 

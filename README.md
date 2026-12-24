@@ -2,9 +2,25 @@
 
 **[All documentation](docs/README.md)** · [Search and read offline](docs/index.html) · [Compare two StackCube programs](docs/stackcube.html)
 
-**[Can DeepSeek preserve a skill across edits?](retention/index.html)** · [По-русски](retention/README.md) · [Watch the four pilots](START_HERE.md) · [Paper](retention/retention.pdf) · [Reproduce](retention/REPRODUCTION.md) · [Installation](#install)
+**[Can a robot program check its own edit?](contrast/index.html)** · [По-русски](contrast/README.md) · [Watch the five pilots](START_HERE.md) · [Paper](contrast/contrast.pdf) · [Reproduce](contrast/REPRODUCTION.md) · [Installation](#install)
 
 The [MIPT assignment](test_task_evolve%20%283%29.pdf) asks whether a coding agent can discover robot controllers that work on unseen layouts. DeepSeek writes a Python program, the simulator runs it in isolation and the next request can use the earlier code, outcomes and measurements. During a rollout the program controls a Panda arm from color, depth and joint measurements. No live model call occurs during a robot movement.
+
+**Fifth pilot · [Do examples from the same scene help?](contrast/README.md)**
+
+In [ten randomized pairs of searches](contrast/PROTOCOL.md), DeepSeek designed the controller, the change to test and a sensor check for its intended effect. One branch sampled each version's history separately. The other showed the parent and its revisions on the same initial layout. Both received the complete training summaries. The 60 calls produced 57 accepted responses with 171 variants.
+
+**Both branches finished 0 of 1,280 held-out layouts.** The paired branch reached a first assembly placement on 254 of 640 layouts versus 77 for ordinary sampling. Of those 254 placements, 117 persisted without a loss, matching the fixed starting program's count. The new programs reached the peg opening on 31 and 20 of 640 layouts respectively, down from 116 for the archive. [See the breakdown by task and search](contrast/ANALYSIS_RU.md).
+
+[Inspect one grasp at step 45](contrast/index.html?case=7&v=D.0&phase=fork&i=3#hand). The agent reported a grasp while the fingers were still closing. The next request included the timestamp but skipped the critical measurements. The same omission affected [all 142 eligible positive reports](contrast/TELEMETRY_RU.md) from the most recent programs in a history. A [dry run](contrast/INTERVALS_RU.md) of two ways to place the measurements fit the prompt limits in every case where they differed. Neither version was sent.
+
+[Do these measurements transfer across tasks?](contrast/TRANSFER_RU.md) A separate classifier recognized lifts more accurately on the peg task after training on assembly. Reversing the direction increased its error. In 50 of 51 relevant assembly validation episodes with a hand hold but no insert lift, the robot was [holding a raised cap](contrast/index.html?case=7&v=D.0&phase=fork&i=3&step=174#goal). These checks did not change the search.
+
+[Step through all five assembly conditions](contrast/index.html?case=6&v=G.0&phase=test&i=38&step=320#goal). One robot held the cap at an acceptable position for the last 681 steps without releasing it. The viewer connects each frame to the next gripper command and executed statements. [Check which camera calls returned a value](contrast/index.html?case=1&slot=47#sense) in the preceding program's training runs. In [one revision](contrast/index.html?case=1&v=E.0&phase=validation&i=10&step=37#goal), all 2,201 calls to the wrist tracker used a pose identical to the initial estimate. Every call found zero points inside its predicted region.
+
+[Watch two programs on the same scene](contrast/index.html?pair=23&frame=77#film) · [Compare explicit checks](contrast/index.html#siblings) · [Read the exact prompts](contrast/index.html#evidence) · [Investigate a missed measurement](contrast/OBSERVATIONS_RU.md)
+
+Run `python3 -IBS contrast/check.py` from the repository root with Python 3.12 or later to verify the decisions and primary result offline. Add `--raw --replays` to check original trajectories and the two independent repeats. No API key is needed.
 
 **Fourth pilot · [Which program should DeepSeek revisit after a failure?](retention/README.md)**
 

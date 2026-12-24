@@ -352,7 +352,10 @@ def gallery(data):
     entries = []
     for c in data["movies"]["clips"].values():
         key = escape(c["name"], quote=True)
-        entries.append(f'<a href="movies/{key}.mp4">{key}</a>')
+        entries.append(
+            f'<span><a href="movies/{key}.mp4">{key}</a> · '
+            f'<a href="movies/{key}.png" aria-label="Кадр из {key}">кадр</a></span>'
+        )
     return "\n".join(entries)
 
 

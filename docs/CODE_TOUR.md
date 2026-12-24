@@ -4,7 +4,7 @@
 
 **The Python program drives the arm during an attempt.** Between attempts DeepSeek can write Python or suggest settings for a compiler. The search evolves the program. The model weights stay fixed. You can follow this tour from a checkout without a GPU, a model key or a running simulator.
 
-For the autonomous loop, [start with a full program](#9-let-the-model-choose-the-whole-algorithm) or [see how a forecast changes the next request](#11-check-the-motion-the-model-predicted). The first sections explain the older structured search.
+The [fifth pilot](#13-inspect-the-moment-of-a-self-check) follows a self-check from a program to the next model input. For the autonomous loop, [start with a full program](#9-let-the-model-choose-the-whole-algorithm) or [see how a forecast changes the next request](#11-check-the-motion-the-model-predicted). The first sections explain the older structured search.
 
 Start with two short clips of the same StackCube layout. Watch the fingers at the end of [the parent program](benchmarks/search/stack-4-scene-3.mp4) and [its edited child](benchmarks/search/stack-5-scene-3.mp4). Both carry the red cube over the green one. Only the child commands a release in time. The large image is for the viewer. The program sees the two camera views on the right, plus their depth and the robot's joint measurements.
 
@@ -239,6 +239,24 @@ The [fourth pilot](retention/README.md) lets both calls in a pair inspect the sa
 5. **Follow the final decision.** [The selector](../retention/credit.py) chooses each winner using training and selection scenes. Compare [frozen choices](retention/receipts/choices.json) with [paired test results](retention/index.html#test). In the second deployment rule an archived policy can still be used. The four interrupted selection episodes were charged as faults. [A sensitivity study](retention/INTERRUPTION_RU.md) checks which choices could change.
 6. **Follow an observation into the next request.** [C.0 and E.0](retention/index.html?sample=4.1-C.0-E.0-5#feedback) have identical timing summaries. Use «Открыть исходный запрос» to see what the model received. [Feedback](../retention/feedback.py) reads the sent messages. [Repack](../retention/repack.py) changes only the examples offline. [Exposure](../retention/exposure.py) connects those saved choices to evaluator events after selection. The alternatives never drove the robot.
 7. **Run one program.** [The reproduction guide](retention/REPRODUCTION.md) shows how to take a particular controller to a fresh layout. The [demo command](../retention/demo.py) verifies the source and variant, runs in isolation and plays back the actions for a video. It never requests a replacement from DeepSeek.
+
+## 13. Inspect the moment of a self-check
+
+[Open assembly search 7 at step 45](contrast/index.html?case=7&v=D.0&phase=fork&i=3#hand). The agent chose to treat the gap between the fingers as evidence of a grasp. The plots show why a single reading can mislead it. Move the slider ten steps to the right. Then click the button for request 39 to see the observations available to the next revision.
+
+1. **DeepSeek sets the test.** In [the prompt](../contrast/messages.py) we ask for two signals. The model decides what physical behavior it wants to change and which observation would count as evidence. In reply 38 the model chose the interval 5–75 mm for the finger opening and used an observation after the hand had risen by 30 mm. It also chose the motion and wrote the entire program.
+2. **The program reports.** [The parser](../contrast/signals.py) reads `trace(255, r, e, ...)` from an isolated copy with matching actions. The first positive `r` was at step 40. The first positive `e` strictly later, called L, was at step 45. A reported 0 means the program checked and found no evidence. A question mark leaves the value unknown.
+3. **Check the physical observation.** The finger gap was 79 mm at step 40, 53 mm at step 45 and 3 mm at step 55. The simulator recorded no grasp of the first part during this episode. The simulator's contact information stays out of the model input. The [observations used for this plot](contrast/results/hand_windows.csv) come from joints and commands.
+4. **Inspect the next request.** In [message 39](contrast/index.html?case=7&slot=39#evidence) the local alias of D.0 is C.0. Select scene 3. The summary contained 45, while the detailed observation times were 0, 40, 99, 158 and 1,000. The model had to reason across that gap. Its next reply assumed that all three variants had lifted the part. The other two variants had reported no explicit check after their trigger.
+5. **See how selection works.** [The election](../contrast/credit.py) uses native completion, faults and a fixed tie order on separate validation layouts. A program cannot win by printing a favorable diagnosis. The [recorded choices](contrast/receipts/choices.json) predate the final evaluations.
+
+The [offline supplement](contrast/TELEMETRY_RU.md) shows how the model could receive the three observations on its next turn. The [saved projections](contrast/results/around.json) show the proposed payload for every eligible request. No generation received this change.
+
+**Follow any recorded action.** The [goal inspector](contrast/index.html?case=6&v=G.0&phase=test&i=38&step=320#goal) shows the native conditions after step 320 and the code that chose action 321. [Timeline construction](../contrast/goals.py) leaves geometry blank before the first action and commands blank after the last. The [cap example](contrast/cap/episode.mp4) was selected after reviewing all assembly records.
+
+**Trace a failed measurement.** In [request 47](contrast/index.html?case=1&slot=47#sense), the extra feedback would have shown the preceding controller repeatedly calling tracking and getting an empty answer. The [camera status projection](../contrast/availability.py) uses public helper results from training only. The [separate replay](../contrast/refit_run.py) records where the original tracker returned. Those internal measurements are reserved for analysis.
+
+**Check what transferred.** The [diagnostic classifier](../contrast/decode.py) uses public hand observations and fits only on training layouts. Its [independent verifier](../contrast/transfer.py) joins the first hold to the physical object at the same instant, and recomputes all Brier scores from the stored predictions. [Switch tasks in the viewer](contrast/index.html#transfer), [compare both predictions on one recording](contrast/index.html?case=7&v=D.0&phase=validation&i=1#probe) or inspect the [first hold in search 7](contrast/index.html?case=7&v=D.0&phase=fork&i=3&step=174#goal). The classifier and simulator labels are analysis tools only.
 
 ## Where to go next
 

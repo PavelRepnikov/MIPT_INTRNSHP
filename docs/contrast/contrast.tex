@@ -1,0 +1,498 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[accepted,nohyperref]{icml2025}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[
+ Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+ SlantedFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{lmmono10-regular.otf}[Scale=0.93]
+\usepackage{hyperref}
+\definecolor{teal}{HTML}{007467}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Can a Robot Program Tell When Its Own Edit Worked?},pdfauthor={}}
+\makeatletter
+\renewcommand{\Notice@String}{Research report for the MIPT internship assignment.}
+\makeatother
+\icmltitlerunning{Can a Robot Program Tell When Its Own Edit Worked?}
+\newcommand{\src}[2]{\href{https://arxiv.org/abs/#1}{arXiv:#1, #2.}}
+\input{values.tex}
+\brokenpenalty=10000
+\begin{document}
+\twocolumn[
+\icmltitle{Can a Robot Program Tell When Its Own Edit Worked?}
+\begin{center}
+\small Autonomous program discovery \quad $\cdot$ \quad MIPT research pilot 05 \quad $\cdot$ \quad December 2026
+\end{center}
+\vskip .14in
+]
+\raggedbottom
+
+
+\begin{abstract}
+A coding agent can propose a new recovery motion, fail a manipulation task and still have no evidence that the recovery ever ran. We ask the agent to write an execution check and a sensor test for the expected effect alongside its controller. Across ten pairs of searches we randomize how DeepSeek receives detailed examples. One rule samples each version separately. The other shows the parent and its revisions starting from the same scene. Both rules give the model the same means to instrument and rewrite its Python programs. We test the selected revisions on 1,280 fresh layouts spanning horizontal peg insertion and three-piece assembly.
+\abstractFinding{}
+\end{abstract}
+
+\section{Introduction}
+
+A robot that drops a cap and one that never reaches it receive the same reward in a binary assembly task. Even with a trajectory for each, a coding agent may have difficulty deciding which edit helped. Differences in the initial locations, the grasp and the final placement can all explain a change in outcome.
+
+In an earlier search we encountered the opposite problem. Several policies carried a part in much the same way, yet only some of them reached the next milestone. In 143 comparisons in which both parent and revision lifted the target and only one advanced, a simple indicator of stable finger opening during hand ascent was positive on \emph{both} sides every time. Those were training observations. They suggested two changes to the information available to the agent.
+
+First, the program itself could say which behavior it executed and what observation it expected afterwards. A controller that checks whether the tool moved may reach a different conclusion from one that localizes the part again. The author of the controller knows which consequence its edit is meant to have. Second, detailed traces of the old and new behavior could come from the same initial conditions.
+
+The first change supplies a common measurement interface to both arms of our experiment. The second is the intervention we randomize. Our hypothesis is that, at a fixed request budget, showing matched examples increases native task completion on fresh layouts. We trace the intervention from the exact messages sent to the model through the commands, the self-reports and the independently reconstructed physical events.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.pdf}
+\caption{One paired search. The example rule is assigned to an entire three-call history. The model can replace its code on every turn. Both histories receive the same archive, access to the same training starts and the same sensor interface. Selection uses disjoint validation starts.}
+\label{fig:pipeline}
+\end{figure*}
+
+\section{Related work}
+
+\paragraph{Evolution of programs.}
+FunSearch and AlphaEvolve search for programs using external evaluation \citep{funsearch,alpha}. GigaEvo and ShinkaEvolve study how to maintain and explore populations of such programs \citep{kh,shinka}. In a physical task, many different programs can collapse to the same score. Our experiment retains the simulator's native objective and changes what the model can learn about a tie.
+
+\paragraph{Robot coding agents.}
+Generated policies can invoke perception and control functions \citep{cap}, reuse a library of behaviors \citep{voyager} or draw on demonstrations \citep{rapid}. Eureka uses performance feedback to revise executable reward functions \citep{eureka}. RAX and ASPIRE study exploration and skill improvement through execution \citep{rax,aspire}. Here the language model writes the controller and its own diagnostic code. Only the controller acts during a rollout.
+
+\paragraph{Local evidence for revision.}
+GigaEvo-Robotics compares policies on common layouts and builds reusable skills from experience \citep{giga}. ReSkill distinguishes task organization from local capability failures, with paired evaluations before adoption \citep{sun}. SCALPEL studies repair and the cost of checking changes scoped to particular actions \citep{ren}. We isolate a question about feedback under a prompt limit. Given measurements on common layouts in \emph{both} histories, which subsets of those measurements should the model see together? We can verify whether an intended contrast appeared in the actual context, including when a budget rule removed it.
+
+\section{Method}
+
+\subsection{Starting from prior model programs}
+
+We screen all 60 proposals of a previous pilot using only its training records. Each eligible proposal supplies a declared parent $A$ matching the recommendation, a new source $B$ with three variants and at least one common start where $A$ and a $B$ variant both produce the hand signal $H$ defined below. We order proposals by the count of such pairs out of 18, breaking ties by earlier request. We take one per previous history in each pass until we have five per task. The five insertion families came from five histories. The assembly families share two histories.
+
+Each new search starts with these four archived programs on six fresh scenes. We include a description of a model program from the other task with the same selection index, denoted $X$, and its source when space allows. The agent can adapt the idea but cannot submit $X$ by reference. No engineered benchmark controller enters this archive, the prompts or the comparison. Figure~\ref{fig:pipeline} summarizes the design.
+
+\subsection{The program also designs the measurement}
+
+DeepSeek returns the entire Python function \texttt{act(obs)} and its helpers. The model can change sensing, state transitions, motion, recovery and parameters. It can design three alternatives in one source by reading $V\in\{0,1,2\}$. An unused $V$ yields one trial version. We request a brief hypothesis, an explicit parent, a description of the edited behavior, a test of its physical consequence and a forecast of the form $i>j$ for two versions. Comments state the model's claims. We check them against execution.
+
+\paragraph{Timing.}
+At observation $t$ the controller has issued $t$ actions, starting at $t=0$. The program calls \texttt{trace(255,r,e,...)}. The flag $r$ reports whether the program ran its proposed change. The flag $e$ describes sensor evidence of the expected consequence. Each may be positive, explicitly negative or unknown. The developer supplies the message format. The model chooses which effects to check and how to measure them.
+
+We look for the first positive $r$ at time $t_R$. Let $R$ and $W$ indicate any positive $r$ and $e$, respectively. Delayed evidence $L$ requires a positive $e$ in the window $t>t_R$. A zero requires at least one explicit negative and no positive in the relevant window. With no valid check the value stays unknown. $L$ can be positive even if there was also a positive $e$ before $t_R$. We examine that possibility separately.
+
+\paragraph{Integrity.}
+A separate isolated copy runs on the same observations. Its log is admissible only if its commands agree throughout. The last tag 255 in a step takes precedence over debug output. A malformed record invalidates the episode's self-report. The old sources used a different format. We assign no new reports to them. No self-report confers a fitness advantage.
+
+\subsection{Which examples enter the next request?}
+
+The model sees outcomes on every training layout, compact timing and command comparisons, a ranking recommendation, code and a subset of detailed examples. A detailed example contains up to five hand samples and four program readings. We compute $H$ from joint measurements, forward kinematics and gripper commands. Following a closing command and before any opening command, the tool must rise more than 30\,mm over at least three observations. The finger gap must remain between 5 and 75\,mm with at most 2\,mm variation, using rounded millimeters. A fault scores zero. The same test can fire while holding the wrong object.
+
+\paragraph{Standard.}
+We take the latest admitted family and the family of the recommended program, once each. Within each version we prioritize the first scene with $H$ and the first without it, then fill in scene order. We use up to two detailed examples per version, reducing to one if necessary.
+
+\paragraph{Paired.}
+For the same history, start with the latest family and its declared base, falling back to the prior recommendation if needed. Prefer a complete group on one start containing the parent and three alternatives, then individual parent--variant pairs. Consider only fault-free pairs with hand samples. Prioritize a high sum of $H$ on the two sides. A fixed hash breaks ties. Reuse an existing sample if it completes another pair. If no pair fits, use Standard. The rule has no access to the physical milestones used in our analysis.
+
+\paragraph{Cost control.}
+For each history we build both possible requests with the same context outside the example block. Paired must fit the example count and estimated token cost of Standard on that history. Each must fit 112\,KiB and an estimated 24,000 input tokens. After the first round, histories develop separately. The intervention can change the number of examples, their content and coverage, and the length of the prompt. We log the alternative for coverage checks and send one message per history and round.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{heldout.pdf}
+\caption{Held-out outcomes for each of the ten searches. Each mark gives the frequency of one event on 128 common scenes. A circle centered on a square denotes equal rates. The next event is peg entry or first-piece placement, which can later be lost. Archive $B.0$ is fixed before the search.}
+\label{fig:heldout}
+\end{figure*}
+
+\section{Experiments}
+
+\paragraph{Tasks and observations.}
+In ManiSkill3's \texttt{PegInsertionSide-v1}, grasping the peg must lead to a horizontal insertion within 100 actions. The depth and both lateral constraints have to hold simultaneously \citep{maniskill}. In MimicGen's \texttt{ThreePieceAssembly\_D2} on robosuite, placing a second piece can undo a correct first placement. Both pieces must satisfy the position and release checks within 1,000 actions \citep{mimicgen,robosuite}. Programs use proprioception, robot kinematics and calibrated RGB-D observations with public perception helpers. The evaluator reserves object state, reset identifiers and intermediate task events for scoring and diagnostics.
+
+\paragraph{Randomization.}
+For each family we interleave two streams of three stateless calls. We randomize which task assigns Paired to the first stream three times and which does so twice. Within each task the subset is uniform at the fixed count. The first stream goes first in rounds one and three. We write both responses before evaluating either. Local program names are independent of stream assignment. Later replies see only their own history and the common archive.
+
+\paragraph{Budget.}
+Each of 60 reserved slots permits one call to \texttt{deepseek-flash} at temperature 0.6 with thinking disabled and a 6,144-token reply limit. Rejections, duplicates within a history and lost responses consume the slot. Each controller runs in isolation for up to ten CPU seconds per episode. All programs in a panel use the same starts. We check the initial observations, record any reuse of an identical program on the same start and count all assignments.
+
+\paragraph{Selection.}
+We freeze training before scoring each new admitted version on 12 fresh validation scenes. We maximize validation successes, then minimize validation faults. Further ties use training success, fewer training faults, later generation and smaller $V$, in that order. We commit both choices before running either on the 128 held-out scenes of that search. An arm without an eligible program receives 128 failures. We score archived $B.0$ separately on the same scenes. All 1,460 layouts across searches and panels are distinct.
+
+\paragraph{Primary comparison.}
+Write $Y^a_{us}$ for native binary success of the selected program in arm $a$ on scene $s$ of search $u$. Our precommitted difference in percentage points is
+\[
+ \widehat{\Delta}=\frac{100}{10}\sum_{u=1}^{10}
+ \frac{1}{128}\sum_{s=1}^{128}
+ \left(Y^{\rm Paired}_{us}-Y^{\rm Standard}_{us}\right).
+\]
+Under a sharp null, no interference and exchangeable assignments within our design, we enumerate all $2\binom{5}{3}\binom{5}{2}=200$ assignments to the two streams. We count assignments with an absolute difference at least as large as observed and divide by 200. The two-sided level is 0.05. The unit is a paired search. Its scenes are repeated measurements. All additional comparisons are descriptive.
+
+\section{Results}
+
+\subsection{Task completion on held-out layouts}
+
+\begin{table}[t]
+\centering
+\caption{Native successes. A gain means only Paired succeeded. A loss means only Standard succeeded. Each task contributes $5\times128$ comparisons.}
+\label{tab:primary}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Task & $n$ & Standard & Paired & Gains & Losses\\
+\midrule
+\primaryRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\primaryFinding{}
+\primaryContext{}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{exposure.pdf}
+\caption{Availability of paired hand samples under each packing rule. On the left we count each initial comparison once. On the right each request provides its own history for recomputing both options, so a comparison can recur. Both lift and advance are labeled by the evaluator after search. The model sees only the samples and its training summary.}
+\label{fig:exposure}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{reporting.pdf}
+\caption{Disjoint outcomes for the validation runs of all new variants. A fault takes precedence over any report. No usable $R$ includes silence, invalid traces and abstention. The last three categories require a positive $R$. Later negatives require at least one check after the reported behavior and no later positive.}
+\label{fig:reports}
+\end{figure*}
+
+\subsection{What actually changed in the prompt?}
+
+\deliveryFinding{}
+
+A comparison is visible in detail if the model receives hand samples from both sides of that comparison on the same start. The model still receives compact measurements of all versions. We first measure visibility for the identical archive histories, where the unused alternative in one request is the actual example block in the other. We then replay the sampling rule on each later history, keeping all other prompt fields fixed (Figure~\ref{fig:exposure}).
+
+The initial panel contains 180 parent--variant comparisons. Standard delivered both sides of zero comparisons and Paired delivered both sides of 35. In the subset where both lifted but only one advanced, the counts were zero and 13 out of 56. This was the information gap that motivated the study. On the later histories, we found 61 opportunities of the latter kind. Repacking each such request with Standard covered zero, while Paired could cover 17. The messages actually sent included 11 of those comparisons. Details on one version alone could still be informative.
+
+\subsection{Did the agent test its own hypothesis?}
+
+\selfFinding{}
+
+\paragraph{Predictions.}
+We score the forecast $i>j$ by comparing how often each version produces a positive $L$ on the same 12 validation layouts. A missing positive contributes no point. The forecast concerns the self-report. It does not predict native completion directly.
+\forecastFinding{} \jointFinding{}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{aperture.pdf}
+\caption{A check performed while the fingers are closing. The frames show training scene 3 of assembly search 7, variant D.0. The graph aligns this program's trajectories with their first positive $L$ and shows the gap from joint observations. The horizontal line marks 5\,mm, the lower limit in the program's own check. Overlapping traces can obscure each other.}
+\label{fig:gap}
+\end{figure*}
+
+\paragraph{Paired variation.}
+To check what the diagnostics distinguish we compare all unordered pairs of alternatives from the same source on the same validation scene. We consider explicit positives versus explicit negatives, keeping missing values separate. A signal can mark a recovery after a failure, so its direction has to be read in context. \differenceFinding{}
+
+\subsection{What did the robot do?}
+
+\paragraph{A missing report can coexist with progress.}
+In assembly search 6 the first Paired proposal described a search over orientations. It placed its only literal self-report at the end of the controller, after the seating logic. The next reply inferred from zero logged checks that the search branch was unreachable. The first program nevertheless reached an intermediate placement in two of six training trials with $V=0$. We used an independent instrumented copy to test the narrower question of whether the code that computes a candidate angle actually ran (Appendix~\ref{app:reach}).
+
+\paragraph{A positive report can precede a failed grasp.}
+In assembly search 7 the model proposed using finger opening during ascent as evidence of a grasp. It explicitly attributed the idea to $X$, an insertion program. It described a settled aperture. The code took one measurement when the hand first rose more than 30\,mm. Variant D.0 produced a positive $L$ on six training scenes out of six. In all six, the simulator registered no grasp of the first part at any time.
+
+When the report fired, the fingers were 38--53\,mm apart. Ten commands later the gap had fallen to 2--3\,mm. Figure~\ref{fig:gap} shows how a transient measurement can fit the declared interval of 5--75\,mm. After seeing this pattern, we recorded a separate prediction for the twelve unused validation scenes of this case. Validation of the previous case had already started. We expected the same sequence on a majority of new starts. \delayFinding{}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{learning.pdf}
+\caption{Cumulative best training performance, averaged over the five histories per task. The first point includes the four common archive versions. Each point maximizes a rate across whole programs, separately for each event. No oracle combines the successes of different versions on individual layouts. The search ranks only by native success, faults and deterministic tie breaks.}
+\label{fig:learning}
+\end{figure*}
+
+\paragraph{Reading the evidence.}
+The next request showed a positive $L$ for D.0, an explicitly inactive $R$ for D.1, and positive $W$ preceding $R$ on D.2. Neither of the latter two provided an explicit check after a positive $R$. The model's summary generalized the positive result to the three versions and proceeded to revise the placement strategy. The example reveals two distinct opportunities for error. A sensor can be sampled too early, and the next proposal can overstate the evidence reaching it.
+
+\paragraph{What could the next program see?}
+For training scene 3 the example showed the hand at steps 0, 40, 99, 158 and 1,000. The program had reported the grasp at step 45. We used this observation to audit the exact contents of the messages. \contextFinding{}
+
+\subsection{Learning and transfer}
+
+\learningFinding{} See Figure~\ref{fig:learning}.
+
+\transferFinding{}
+
+\section{Discussion}
+
+\discussionFinding{}
+
+\paragraph{Limits of the comparison.}
+We have ten pairs in two simulators. Shared ancestors and repeated scenes limit diversity. Interleaving calls does not pair the sampling noise of a remote model. The saved programs can be executed again even if the service changes.
+
+Paired changes both example composition and prompt length. Both arms can report effects and read code from the other task, so we cannot isolate either contribution. Shared code alone cannot establish skill transfer. In a separate diagnostic, even the usefulness of hand measurements for recognizing a lift varied with the transfer direction (Appendix~\ref{app:transfer}).
+
+\section{Conclusion}
+
+\conclusionFinding{}
+
+\section*{Impact and safety}
+
+The evidence concerns code executed on simulated robots. Generated code is untrusted. We limit its interface, computation and observation access, retain errors and store complete responses for inspection. A program's own claims cannot authorize deployment. A physical implementation would require separate checks of perception, limits and contact behavior.
+
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem[Cherepanov et~al.(2026)]{giga}
+Cherepanov, E., Kachaev, N., Ermakov, A., et~al.
+GigaEvo-Robotics: From failed rollouts to reusable skills for long-horizon tasks in simulation and on real robots.
+\src{2612.02290v2}{2026}
+
+\bibitem[Huang et~al.(2026)]{rax}
+Huang, R., Zhang, X., Chen, H., et~al.
+Scaling online exploration for robot agents.
+\src{2610.22496v1}{2026}
+
+\bibitem[Khrulkov et~al.(2025)]{kh}
+Khrulkov, V., Galichin, A., Bashkirov, D., et~al.
+GigaEvo: An open source optimization framework powered by LLMs and evolution algorithms.
+\src{2511.17592v1}{2025}
+
+\bibitem[Lange et~al.(2025)]{shinka}
+Lange, R.~T., Imajuku, Y., and Cetin, E.
+ShinkaEvolve: Towards open-ended and sample-efficient program evolution.
+\src{2509.19349v1}{2025}
+
+\bibitem[Liang et~al.(2023)]{cap}
+Liang, J., Huang, W., Xia, F., et~al.
+Code as policies: Language model programs for embodied control.
+In \emph{ICRA}, 2023. \href{https://arxiv.org/abs/2209.07753}{arXiv:2209.07753}.
+
+\bibitem[Liu et~al.(2026)]{rapid}
+Liu, Y., Mao, J., Hsu, D., Kaelbling, L.~P., and Lozano-Pérez, T.
+RAPID: Robot agentic programming from demonstrations.
+\src{2609.30249v1}{2026}
+
+\bibitem[Lu et~al.(2026)]{aspire}
+Lu, R., Wu, Y., Kou, E., et~al.
+ASPIRE: Agentic /Skills discovery for robotics.
+\src{2607.00272v2}{2026}
+
+\bibitem[Ma et~al.(2024)]{eureka}
+Ma, Y.~J., Liang, W., Wang, G., et~al.
+Eureka: Human-level reward design via coding large language models.
+In \emph{ICLR}, 2024. \href{https://arxiv.org/abs/2310.12931v2}{arXiv:2310.12931v2}.
+
+\bibitem[Mandlekar et~al.(2023)]{mimicgen}
+Mandlekar, A., Nasiriany, S., Wen, B., et~al.
+MimicGen: A data generation system for scalable robot learning using human demonstrations.
+\href{https://proceedings.mlr.press/v229/mandlekar23a.html}{\emph{CoRL}, 2023}.
+
+\bibitem[Novikov et~al.(2025)]{alpha}
+Novikov, A., et~al.
+AlphaEvolve: A coding agent for scientific and algorithmic discovery.
+\src{2506.13131}{2025}
+
+\bibitem[Ren et~al.(2026)]{ren}
+Ren, Y., Yu, Z., Tan, J., et~al.
+SCALPEL: A scoped action-level patching and evaluation loop for robot code policies.
+\src{2612.23648v1}{2026}
+
+\bibitem[Romera-Paredes et~al.(2024)]{funsearch}
+Romera-Paredes, B., Barekatain, M., Novikov, A., et~al.
+Mathematical discoveries from program search with large language models.
+\href{https://doi.org/10.1038/s41586-023-06924-6}{\emph{Nature}, 625, 468--475, 2024}.
+
+\bibitem[Sun et~al.(2026)]{sun}
+Sun, Z., Li, Z., Li, Z., et~al.
+ReSkill: Selective self-improvement for robot manipulation.
+\src{2611.10510v2}{2026}
+
+\bibitem[Tao et~al.(2025)]{maniskill}
+Tao, S., Xiang, F., Shukla, A., et~al.
+Demonstrating GPU parallelized robot simulation and rendering for generalizable embodied AI with ManiSkill3.
+In \href{https://www.roboticsproceedings.org/rss21/p021.html}{\emph{Robotics: Science and Systems}, 2025}.
+
+\bibitem[Wang et~al.(2023)]{voyager}
+Wang, G., et~al.
+Voyager: An open-ended embodied agent with large language models.
+\src{2305.16291}{2023}
+
+\bibitem[Zhu et~al.(2020)]{robosuite}
+Zhu, Y., Wong, J., Mandlekar, A., et~al.
+robosuite: A modular simulation framework and benchmark for robot learning.
+\src{2009.12293}{2020}
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\onecolumn
+\section{Experimental units and individual outcomes}
+
+Cases 1--5 refer to insertion and 6--10 to assembly. The archive is drawn from training histories in the previous pilot. Its screening ledger includes every request in original order. A case has one new pair of histories. A letter and digit identify one generated source and one value of $V$ inside the case. The first API stream uses C, E, G and the second uses D, F, H. Responses are requested in order CD, FE, GH. Both streams see their own new programs under local aliases C, D, E. The case and the global labels stay with the evaluator.
+
+\begin{table}[h]
+\centering
+\caption{Each row compares the two programs selected by validation on the same 128 held-out layouts. The four central counts partition the layouts by native success. The two right columns give the next-event counts.}
+\label{tab:cases}
+\small
+\begin{tabular}{rlccrrrrrr}
+\toprule
+& & \multicolumn{2}{c}{Winner} & \multicolumn{4}{c}{Native success} & \multicolumn{2}{c}{Next event}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(lr){9-10}
+Case & Task & Standard & Paired & Std.\ only & Pair.\ only & Both & Neither & Standard & Paired\\
+\midrule
+\caseRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Progress and regression on held-out layouts. $B.0$ is the fixed archive reference. Gains and losses compare Paired to Standard. The second lift in order requires the first placement to have occurred and still be intact at the first lift of the second piece.}
+\label{tab:partial}
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+Task & Event & $B.0$ & Standard & Paired & Gains & Losses & Both & Neither\\
+\midrule
+\partialRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\geometryFinding{}
+
+\section{Checks of intermediate evidence}
+
+\paragraph{Which reports differ on physically distinct trials?}
+We compare the three unordered pairs of variants in each complete reply on each validation scene, excluding pairs with a fault. Two disjoint groups distinguish cases in which only one variant lifted the target from those in which both lifted and only one reached the next milestone. We consider the occurrence of milestones at any time. The released table also tracks whether the first next milestone occurred at or after the first lift. The number of pairs is larger than the number of source programs. The comparisons are dependent.
+
+\begin{table}[h]
+\centering
+\caption{Explicit evidence on the validation panel, pooled over both tasks. Forward means a positive only for the variant reaching the event. Reverse means a positive only for the other. A gap requires an unknown on one or both sides. All five categories sum to the pair count.}
+\label{tab:signals}
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+Event difference & Signal & Replies & Pairs & Forward & Reverse & Both yes & Both no & Gap\\
+\midrule
+\signalRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Could an earlier choice have used $L$?}
+During training, after seeing partial search results, we specified a supplementary analysis and froze the choices before opening validation. For each response we choose one variant by training wins, fewer faults and lower $V$. We compare this default to inserting a single additional tie break before the final index. Prefer more fault-free training scenes with a positive $L$, with a strict positive $S$ requiring the first $e=1$ after the first $r=1$, or with $H=1$. The meaning of the self-report may differ between proposals. We never compare their counts across sources.
+
+\begin{table}[h]
+\centering
+\caption{Supplementary choices assessed on 12 fresh validation scenes per response. A rejected slot stays in the denominator of 720 and has no execution. A switch counts a changed choice of $V$ once per response. The final two columns count gains and losses of the next task event against the default.}
+\label{tab:preference}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Tie break & Switches & Missing & Success & Fault & $L$ & Lift & Next gain & Next loss\\
+\midrule
+\preferenceRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\preferenceFinding{}
+The archive contains outcomes for each eligible alternative, but a different recommendation during search could have changed all later proposals. This analysis measures one-step selection in the recorded population. It has no effect on the two submitted programs.
+
+\section{Execution audit}\label{app:reach}
+
+\paragraph{Logging.}
+An $r$ or $e$ value of $-1$ means unknown. A short tag 255 record cannot introduce spurious zero values through binary padding. Observations are indexed before each action. At time $t>0$ the evaluator aligns the self-report with its physical checks after the $t$th action. At time zero there is no corresponding post-action check. Late reports may repeat an observation already made earlier.
+
+\paragraph{Independent coverage measurement.}
+We defined an auxiliary replay after noticing silent reporting in the first search. A separate copy of the program marks entry to selected statements and branches that differ syntactically from its stated base, falling back to the recommendation when necessary. We include explicit calls to the logging function with literal tag 255, prioritizing those locations in a budget of 108 sites. We also flag invocation and availability of results from six camera helpers. Direct pixel access is outside this count. We discard a copy's diagnostics on any command mismatch. Statement coverage cannot establish the intended meaning of the changed code.
+
+\reachFinding{}
+
+\paragraph{Examples of delayed evidence.}
+Three deliberately selected pairs from training supplement a fixed rule for selecting film clips. In search 6 we compare C.0 and G.0 on scene 3, with first placements at steps 118 and 119. Only G.0 has a delayed positive, at step 133. In search 7 we compare D.0 and F.0 on scene 3. F.0 records a positive $e$ at step 45 before the execution flag at 55. Another positive at 173 counts as $L$ even though the hand is now attempting the second part. In insertion search 2, scene 4, C.1 reports the estimated axial displacement and angle as sufficient at step 62. Both transverse coordinates already meet their tolerances, but at that instant the tip is \gapDepth{}\,mm short of the depth threshold for native success. The simulator never registers even the shallower entry event during this run.
+
+\paragraph{Auditing a proposed measurement.}
+We added three validation illustrations after reviewing those data. In assembly search 7, scene 7, the hand still has a gap of 34\,mm ten actions after the first positive, and the part rises. In insertion search 1 we have the same two reports on two scenes. C.0 reports a positive and C.2 an explicit negative. Only C.2 reaches the opening on scene 10. Only C.0 does on scene 11. The source describes measuring depth with the wrist camera, but lines 240--249 use forward kinematics and cached geometry. In reply 46 the agent itself questioned this measurement and added a tracking call during insertion, falling back to the original estimate. \cameraFinding{}
+
+\paragraph{What did the tracker see?}
+We traced return sites in the public wrist tracker during a separate replay of the recorded actions. The instrumented program had to reproduce all commands and the earlier per-step flags for empty and nonempty returns. These internal measurements were never provided to the model. \refitFinding{}
+
+\begin{table}[ht]
+\centering
+\caption{Wrist tracking on insertion. The last four columns partition calls. Sparse means fewer than 100 points passed the color and depth mask. Crop means at least 100 passed that mask but fewer than 100 remained in the predicted region. Later denotes any subsequent rejection. A reference is the first nonempty peg pose from the landmark helper. Pose comparisons are exact. A run can contribute to multiple subsets.}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Calls included & Runs & Calls & Sparse & Crop & Later & Pose returned\\
+\midrule
+\trackerRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A potential addition to the feedback.}
+We assembled an offline map of measured lines for each request with a previous admitted new program. Each mask shows only the history's own six training positions. A failed trial, missing copy or action mismatch leaves an unknown. We group identically visited sites and show up to eight groups with line numbers. No object positions or task milestones enter this projection. \mapFinding{} No request with these maps was sent. The token comparison excludes the additional cost of collecting this diagnostic channel.
+
+\paragraph{A matched control for observation timing.}
+After evaluating the held-out programs we constructed an additional offline comparison using the earlier training records. To avoid rewarding frequent positive reporting with more observations, we included every variant and training scene of the last admitted new proposal. We placed a window around the first positive $L$, the first explicit later negative when all later checks failed, or the first $R$ when no explicit check followed. A control used the same offsets at a pseudorandom time. Without a trigger both used the control. Faults received no observations. We retained only offsets available in both windows and added each alternative to the original message without a line map. \timingFinding{}
+
+\combinedFinding{} These comparisons measure access to the observations. They provide no estimate of the effect on subsequent programs.
+
+\section{Do hand measurements transfer?}\label{app:transfer}
+
+\paragraph{Additional diagnostic.}
+We specified this comparison after inspecting the task outcomes and before fitting any classifiers. We used all three rounds of new programs, requiring a fault-free run with an action-matched self-report and a positive $R$. The target is whether the simulator recorded a lift of the peg or insert \emph{at any time} in the episode. This retrospective label can precede the report. Lifting the cap does not count. We used no held-out test layouts, and predictions did not enter the search.
+
+\paragraph{Method.}
+The base logistic regression uses an intercept, $H$, two indicators for positive and negative later reports, the relative time of the event and two flags for the availability of the outer samples. Event adds wrist height and gripper aperture in decimeters and the sign of the next finger command at offsets $-5$, $0$ and $+10$. Random adds the same measurements around a random time instead. Both retain identical offsets, with zeros for missing readings and for a missing final command. We minimized summed log loss plus half the squared norm of all coefficients. We averaged squared probability errors first within each search and then equally across eligible searches. We specified a positive mean difference and required the event model to beat both alternatives in each direction for a consistent benefit.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{transfer.pdf}
+\caption{Recognition of a lift in recorded trajectories. The first two rows use different tasks for fitting and evaluation. The last two use new layouts of the same task. Dots show sensitivity to the control times, with each control model fitted anew on the same examples.}
+\label{fig:transfer}
+\end{figure}
+
+\decodeFinding{}
+
+\newpage
+\paragraph{Which object moved?}
+\objectFinding{} Better recognition need not yield more successful control. A future study could let the model label the object, phase and attempt for each claim before testing which observations to return.
+
+\section{Resources and reproducibility}
+
+\paragraph{Ledger.}
+The chronological record includes the frozen source archive, scene schedule, model calls, programs, per-episode observations and stage decisions. The layout and assignment generators use keys 2026122305 and 2026122306. The layout generator excludes seeds 0--127 and the registered earlier panels. Hardware and software are recorded in \texttt{registration.json}. We used four workers on CPU IDs 2, 4, 6 and 14. The training clock includes waiting for the model. The replay clocks are separate from discovery.
+
+\begin{table}[h]
+\centering
+\caption{Usage by arm across both tasks. An accepted response supplies at least one version. A comparison is counted as changed when substituting the other example rule would have changed the request on its actual history.}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Arm & Calls & Accepted & Versions & Changed & Samples & Input tokens & Output tokens\\
+\midrule
+\budgetRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Study cost. Assigned runs include any cache hits. Commands refer to distinct executions. Wall time sums active stage clocks. Waiting between stage commitments and the cost of the earlier archive are outside these clocks.}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Stage & Assigned & Distinct & Commands & Faults & Interrupted & Active min\\
+\midrule
+\costRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\computeFinding{}
+
+\paragraph{Independent replay.}
+We reproduce the recorded commands from reset and check state hashes after each action. Separately, we run each original program again on fresh observations from the same start. An interruption without a saved episode remains a failure and supplies no trajectory to replay. We keep the original score even if a replay differs.
+\replayFinding{}
+
+\paragraph{Verification without executing generated code.}
+The \texttt{contrast} directory contains the design, receipts, data, videos, source for this report and an offline viewer. A standard-library checker rebuilds the assignments, choices, paired outcomes and command logs from the stored data. From the repository root, run \texttt{python3 -IBS contrast/check.py -{}-raw -{}-replays} with Python 3.12 or later. The supplementary selection audit uses \texttt{contrast/preference.py}. For Figure~\ref{fig:transfer}, \texttt{contrast/transfer.py} recomputes all scores from the predictions. The reproduction guide documents simulator setup, individual program evaluation, the full audit, and the locked plotting environment.
+
+\end{document}

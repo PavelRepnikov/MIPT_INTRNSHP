@@ -4,12 +4,15 @@
 
 ## Which results answer my question?
 
-The original study compared **whole searches** across tasks. Several follow-ups isolated decisions on peg insertion. Four subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.
+The original study compared **whole searches** across tasks. Several follow-ups isolated decisions on peg insertion. Five subsequent pilots study autonomous controller discovery, cross-task transfer and the feedback a model uses to revise its programs. Compare methods within a row. The studies use different programs, budgets and layouts.
 
 The [original protocol](PROTOCOL.md), [preflight review](PREFLIGHT.md) and [recommendations after Step 11](report/IMPROVEMENTS.md) describe decisions at the time they were written. Use the rows below to see which ideas were tested and what happened.
 
 | Question | Experiment | What happened |
 |---|---|---|
+| Did showing the parent and its edits on the same initial layout help? | [Fifth pilot](contrast/README.md) · [Paper](contrast/contrast.pdf) · [Ten matched searches](contrast/index.html#results) | **0/1,280** complete for each rule. Standard and Paired reached 77 and 254 first placements in assembly. With no subsequent loss the counts were 25 and 117. The fixed archive also retained 117. |
+| Did measurements at self-checks identify lifts on the other task? | [Diagnostic](contrast/TRANSFER_RU.md) · [Switch tasks](contrast/index.html#transfer) | Brier error fell from 0.141 to 0.105 going from assembly to insertion and rose from 0.236 to 0.282 in reverse. No test layouts or additional model calls. |
+| Could DeepSeek check the physical effect of an edit? | [Reported observations](contrast/index.html?case=7&v=D.0&phase=fork&i=3#hand) · [What the model saw](contrast/TELEMETRY_RU.md) · [Predictions](contrast/results/forecast.csv) | 15 of 57 testable predictions matched, 42 tied. Only five retained a positive margin on starts where both versions checked. None of the 142 eligible positive reports came with a hand sample at that step or within ten subsequent commands. |
 | Did a recommendation to retain a skill help? | [Fourth pilot](retention/README.md) · [Paper](retention/retention.pdf) · [Test panels](retention/index.html#test) | **0/1,280** for each rule. With retention, the peg reached the mouth on 202 vs 40 scenes and the first assembly part was seated on 25 vs 84. Each rule had the same code and evidence available. |
 | Were the winning requests different? | [All ten searches](retention/results/winner_prompts.csv) · [Identical inputs on assembly](retention/index.html?case=3&repeat=2&metric=next#test) | Five pairs of winners had identical prompts, three received different recommendations in one round, and two came from different rounds. The next-stage contrasts depend strongly on the case. |
 | Could the signal reveal a lost skill? | [Paired changes](retention/results/direction.csv) · [Watch E.0 and G.0](retention/index.html?clip=14&frame=164#films) | When both lifted but only one advanced, both received H in all 143 training comparisons and all 433 selection comparisons. These counts compare each new variant to its recommended parent. |

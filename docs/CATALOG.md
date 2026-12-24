@@ -4,7 +4,7 @@
 
 The entries below include guides, viewers, reports and their TeX sources. For third-party papers, see the [bibliography](references/README.md).
 
-[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Cross-task hypotheses](#cross-task-hypotheses) · [Checking motion forecasts](#checking-motion-forecasts) · [Preserving skills during program search](#preserving-skills-during-program-search) · [Engineering pilots](#engineering-pilots) · [Literature](#literature)
+[Project guide](#project-guide) · [Program search](#program-search) · [Benchmarks](#benchmarks) · [Development experiments](#development-experiments) · [Parallel collection](#parallel-collection) · [Study design](#study-design) · [Main study and follow-ups](#main-study-and-follow-ups) · [Wrist camera feedback](#wrist-camera-feedback) · [Search allocation](#search-allocation) · [Autonomous failure repair](#autonomous-failure-repair) · [Branch-restricted repair](#branch-restricted-repair) · [Recovery during insertion](#recovery-during-insertion) · [Joint grasp and alignment](#joint-grasp-and-alignment) · [Autonomous controller discovery](#autonomous-controller-discovery) · [Cross-task hypotheses](#cross-task-hypotheses) · [Checking motion forecasts](#checking-motion-forecasts) · [Preserving skills during program search](#preserving-skills-during-program-search) · [Comparing robot programs on matched starts](#comparing-robot-programs-on-matched-starts) · [Engineering pilots](#engineering-pilots) · [Literature](#literature)
 
 ## Project guide
 
@@ -315,6 +315,26 @@ The entries below include guides, viewers, reports and their TeX sources. For th
 - [Удержание навыка · Четвёртый пилот DeepSeek](retention/index.html) · `retention/index.html`
 - [Which Failed Robot Program Should an Agent Revise?](retention/retention.pdf) · `retention/retention.pdf`
 - [Paper source](retention/retention.tex) · `retention/retention.tex`
+
+## Comparing robot programs on matched starts
+
+- [Может ли DeepSeek понять, сработала ли её правка?](contrast/README.md) · `contrast/README.md`
+- [Что показал пятый пилот](contrast/ANALYSIS_RU.md) · `contrast/ANALYSIS_RU.md`
+- [Проверка переноса сведений о подъёме между задачами](contrast/DECODE_RU.md) · `contrast/DECODE_RU.md`
+- [Что было видно через десять команд после отметки](contrast/DELAY_RU.md) · `contrast/DELAY_RU.md`
+- [Заметит ли самопроверка различие между двумя вариантами одной программы?](contrast/DISCRIMINATION_RU.md) · `contrast/DISCRIMINATION_RU.md`
+- [Как честно сравнить показания в разные моменты](contrast/INTERVALS_RU.md) · `contrast/INTERVALS_RU.md`
+- [Что DeepSeek поняла правильно и в чём ошиблась](contrast/OBSERVATIONS_RU.md) · `contrast/OBSERVATIONS_RU.md`
+- [Можно ли доверить модели выбор V при ничьей?](contrast/PREFERENCE_RU.md) · `contrast/PREFERENCE_RU.md`
+- [Пилот 5 · Сравнение примеров на общей сцене](contrast/PROTOCOL.md) · `contrast/PROTOCOL.md`
+- [Почему повторное измерение штифта возвращает пустой ответ?](contrast/REFIT_RU.md) · `contrast/REFIT_RU.md`
+- [Как проверяем, что случилось с программой](contrast/REPLAY_RU.md) · `contrast/REPLAY_RU.md`
+- [Как воспроизвести пятый пилот](contrast/REPRODUCTION.md) · `contrast/REPRODUCTION.md`
+- [Что следующая версия агента могла бы узнать об исполнении кода](contrast/TELEMETRY_RU.md) · `contrast/TELEMETRY_RU.md`
+- [Можно ли узнать по движению кисти, что поднялась нужная деталь?](contrast/TRANSFER_RU.md) · `contrast/TRANSFER_RU.md`
+- [Can a Robot Program Tell When Its Own Edit Worked?](contrast/contrast.pdf) · `contrast/contrast.pdf`
+- [Paper source](contrast/contrast.tex) · `contrast/contrast.tex`
+- [Что меняют парные примеры? · Пилот 05](contrast/index.html) · `contrast/index.html`
 
 ## Engineering pilots
 
