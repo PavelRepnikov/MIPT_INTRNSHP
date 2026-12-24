@@ -15,6 +15,19 @@ fetch() {
         return 1
     fi
 }
+case ${1-} in
+    --all)
+        # ASPIRE is in both lists. Fetch the registered version first.
+        bash download.sh --discovery
+        bash download.sh
+        fetch benchmark-mimicgen.pdf "https://proceedings.mlr.press/v229/mandlekar23a/mandlekar23a.pdf"
+        fetch benchmark-robomimic.pdf "https://arxiv.org/pdf/2108.03298"
+        echo "Verified 21 reference PDFs. Run python3 scripts/sync_docs.py from the project root."
+        exit 0
+        ;;
+    --discovery|--check-discovery|"") ;;
+    *) echo "Usage: bash references/download.sh [--all|--discovery|--check-discovery]" >&2; exit 2 ;;
+esac
 if [[ ${1-} == --discovery || ${1-} == --check-discovery ]]; then
     command -v sha256sum >/dev/null
     count=0

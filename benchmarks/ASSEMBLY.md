@@ -1,5 +1,7 @@
 # MimicGen Three Piece Assembly D2
 
+> [Current setup](../docs/REPRODUCE.md). In a full checkout, run `python3 lab.py --prepare` and then `cd .git-local/lab`. The instructions below use that directory as the project root.
+
 **Research question.** Can a coding agent locate, reorient and assemble two parts when the first placement creates the target for the second? All three wooden parts start at new positions and angles. A slightly crooked insert can jam the cap. A planner must recover from occlusion and avoid disturbing the insert when releasing the cap.
 
 | Base camera at development reset 17 | Wrist camera at the same instant |
@@ -14,17 +16,17 @@ In [Mandlekar et al., Table I.1](https://proceedings.mlr.press/v229/mandlekar23a
 
 ## What runs here
 
-The [D2 environment](../evaluator/mimicgen/d2.py) is a port of [MimicGen's task](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/three_piece_assembly.py), [composite object](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/models/robosuite/objects/composite/box_pattern_object.py) and [full camera](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/single_arm_env_mg.py) to the repository's robosuite 1.5.2 and MuJoCo stack. The [NVIDIA license](../evaluator/mimicgen/LICENSE) applies to that port and limits its use to non-commercial research or evaluation. No extra asset download is needed for normal use.
+The [D2 environment](../src/evaluator/mimicgen/d2.py) is a port of [MimicGen's task](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/three_piece_assembly.py), [composite object](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/models/robosuite/objects/composite/box_pattern_object.py) and [full camera](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/single_arm_env_mg.py) to the repository's robosuite 1.5.2 and MuJoCo stack. The [NVIDIA license](../src/evaluator/mimicgen/LICENSE) applies to that port and limits its use to non-commercial research or evaluation. No extra asset download is needed for normal use.
 
-- The Panda has 1,000 actions at 20 Hz. Both RGB-D views are 256 × 256. The [shared adapter](../evaluator/osc.py) converts joints, camera calibration and metric depths to the same table frame as ToolHang. The adapter uses single-sample rendering, the robosuite 1.5 manipulation base class, full physics stepping and seeded placement samplers. A seed here need not reproduce a scene on the original robotics stack.
+- The Panda has 1,000 actions at 20 Hz. Both RGB-D views are 256 × 256. The [shared adapter](../src/evaluator/osc.py) converts joints, camera calibration and metric depths to the same table frame as ToolHang. The adapter uses single-sample rendering, the robosuite 1.5 manipulation base class, full physics stepping and seeded placement samplers. A seed here need not reproduce a scene on the original robotics stack.
 - Each center is sampled in the same 44 × 44 cm square with rejection of overlapping placements. The ring rotates by up to 45° either way. Each movable piece has a 180° yaw range. The heavy base can move.
 - **Scoring** follows the upstream sparse predicate. The insert center must be within 20 mm of the ring center in the horizontal plane. The cap center must be within 20 mm of the insert horizontally and within 20 mm of a height 80 mm above the ring center. Each inequality is strict. Neither part may be grasped according to robosuite. All checks must pass at the same step. The scorer does not check yaw, the insert height or sustained seating. Inspect replays before interpreting a score as a stable physical assembly.
-- **Search** receives the native binary outcome, sensor measurements and public progress estimates. Private reference poses, contacts, first-piece completion and subsequent loss never enter candidate inputs or repair prompts. The [vision helpers](../evaluator/vision/assembly.py) fit the top surfaces of upright parts and infer slot direction from visible material below the cap. The [observer](../search/repair/tracking.py) requires two views of a released, aligned insert with the hand away before monitoring cap pickup. These estimates can miss progress. Only joint success counts.
+- **Search** receives the native binary outcome, sensor measurements and public progress estimates. Private reference poses, contacts, first-piece completion and subsequent loss never enter candidate inputs or repair prompts. The [vision helpers](../src/evaluator/vision/assembly.py) fit the top surfaces of upright parts and infer slot direction from visible material below the cap. The [observer](../src/search/repair/tracking.py) requires two views of a released, aligned insert with the hand away before monitoring cap pickup. These estimates can miss progress. Only joint success counts.
 - **Scope** is development only. The manager supports unrestricted and phase-only edits. Clearance-based comparisons need a separate model of the slot and the already placed insert. The three original split allocations and the primary two-task comparison are unchanged.
 
 ## Check the evidence
 
-Run from the [installed environment](../README.md#install). Neither command needs an API key.
+Run from the [installed environment](../docs/DEVELOPMENT.md#install). Neither command needs an API key.
 
 ```bash
 uv run --locked python -m benchmarks.check_assembly
@@ -51,17 +53,17 @@ uv run --locked python -m benchmarks.compare_assembly runs/mimicgen
 
 ## Autonomous integration trial
 
-The [frozen probe](../experiments/configs/assembly-probe.json) ran locally at project revision `e915d9e` with `deepseek-flash`. The [verified journal](../experiments/results/discovery/assembly-probe.tar.xz) contains all three replies, including the first one that hit the 4,096-token limit. The second founder and its mutation each ran on both search layouts. The mutation won the sensor-based tie-break 398 to 395 after both scored zero. It also scored 0/2 on validation and 0/2 on the research panel.
+The [frozen probe](../studies/experiments/configs/assembly-probe.json) ran locally at project revision `e915d9e` with `deepseek-flash`. The [verified journal](../studies/experiments/results/discovery/assembly-probe.tar.xz) contains all three replies, including the first one that hit the 4,096-token limit. The second founder and its mutation each ran on both search layouts. The mutation won the sensor-based tie-break 398 to 395 after both scored zero. It also scored 0/2 on validation and 0/2 on the research panel.
 
-Across **ten assigned episodes**, two assignments were consumed by the truncated reply. All eight executions reached the 1,000-action horizon. The evaluator measured the tool within 60 mm of the insert on all eight. None established a two-pad grasp, lifted the insert or completed the assembly. The [selected program replay on layout 2](../experiments/results/discovery/assembly-2.mp4) illustrates the pickup failure. The camera fit at reset alone cannot close this gap.
+Across **ten assigned episodes**, two assignments were consumed by the truncated reply. All eight executions reached the 1,000-action horizon. The evaluator measured the tool within 60 mm of the insert on all eight. None established a two-pad grasp, lifted the insert or completed the assembly. The [selected program replay on layout 2](../studies/experiments/results/discovery/assembly-2.mp4) illustrates the pickup failure. The camera fit at reset alone cannot close this gap.
 
 Three calls used 8,260 input and 10,894 output tokens. Active time was 146.8 s. An independent replay in a clean checkout without credentials reproduced all eight executions, with 8,000 actions and 8,008 state hashes in the audited trajectory records. The additional replay is excluded from discovery cost.
 
-To read the original costs and responses offline, follow the [journal instructions](../report/README.md#autonomous-discovery-journals).
+To read the original costs and responses offline, follow the [journal instructions](../studies/report/README.md#autonomous-discovery-journals).
 
 ### Original design
 
-The [probe](../experiments/configs/assembly-probe.json) asks for two independent founders and one further proposal. Rank on two layouts, validate on two others and evaluate the selected program on two further development layouts. Report invalid proposals, reach, grasp, lift and joint success. The small panel tests the pipeline and cannot establish a success rate. There is no supplied controller.
+The [probe](../studies/experiments/configs/assembly-probe.json) asks for two independent founders and one further proposal. Rank on two layouts, validate on two others and evaluate the selected program on two further development layouts. Report invalid proposals, reach, grasp, lift and joint success. The small panel tests the pipeline and cannot establish a success rate. There is no supplied controller.
 
 ```bash
 uv run --locked python -m experiments plan experiments/configs/assembly-probe.json
@@ -76,9 +78,9 @@ uv run --locked python -m experiments verify runs/experiments/assembly-probe --a
 
 ## First placement in autonomous search
 
-In [Step 7](../experiments/OBJECTS.md#three-piece-assembly-d2) we ran three new six-proposal searches without supplied code or trajectories. In search 801 one generated edit of `grasp` released the insert above the ring and later lifted the cap on development scene 23. A descendant repeated the first placement on that same layout. The cap tipped onto its side in the first execution. Neither completed the second placement. [Watch the first execution](../experiments/results/discovery/assembly-801-5-23.mp4) from reset. The left pane is an evaluator view. Only the two right views went to the controller, together with depth, calibration and proprioception.
+In [Step 7](../studies/experiments/OBJECTS.md#three-piece-assembly-d2) we ran three new six-proposal searches without supplied code or trajectories. In search 801 one generated edit of `grasp` released the insert above the ring and later lifted the cap on development scene 23. A descendant repeated the first placement on that same layout. The cap tipped onto its side in the first execution. Neither completed the second placement. [Watch the first execution](../studies/experiments/results/discovery/assembly-801-5-23.mp4) from reset. The left pane is an evaluator view. Only the two right views went to the controller, together with depth, calibration and proprioception.
 
-Reconstruct this episode from its [journal](../experiments/results/discovery/object-discovery.tar.xz) on a GPU with no API key. The command checks the program execution against the archived actions and state hashes, then renders those actions at 20 Hz. Use a new video path.
+Reconstruct this episode from its [journal](../studies/experiments/results/discovery/object-discovery.tar.xz) on a GPU with no API key. The command checks the program execution against the archived actions and state hashes, then renders those actions at 20 Hz. Use a new video path.
 
 ```bash
 mkdir -p runs
@@ -88,7 +90,7 @@ uv run --locked python -m report.recheck experiments/results/discovery/object-di
 
 ## Did the insert fit inside the ring?
 
-[Step through the four recordings and compare measurements at each command](../experiments/results/discovery/assembly.html). Open the HTML page beside the movies in a checkout.
+[Step through the four recordings and compare measurements at each command](../studies/experiments/results/discovery/assembly.html). Open the HTML page beside the movies in a checkout.
 
 **Once in four recorded cases.** This is a follow-up on every Step 7 episode that passed the first-piece check. All came from one search. The difference matters because the native check tests release and horizontal position alone. When the check first passed, even the lowest corner of the insert foot was **24.9–52.5 mm above** the rim. Only on validation layout 4 did the foot subsequently fit laterally and remain below the rim. No program completed the assembly.
 
@@ -96,15 +98,15 @@ Each link opens the entire episode, with one reset frame and one frame per comma
 
 | Panel and layout | Proposal | First check | Lowest point then (mm) | Highest point at 1,000 (mm) | Steps fitting below rim |
 |---|---:|---:|---:|---:|---:|
-| [Search 23](../experiments/results/discovery/assembly-801-5-23.mp4) | 5 | 236 | +24.9 | +24.8 | 0 |
-| [Search 23](../experiments/results/discovery/assembly-801-6-23.mp4) | 6 | 246 | +25.2 | +31.5 | 0 |
-| [Validation 4](../experiments/results/discovery/assembly-801-5-4.mp4) | 5 | 236 | +52.5 | −4.0 | 762 |
-| [Validation 5](../experiments/results/discovery/assembly-801-5-5.mp4) | 5 | 236 | +34.1 | +39.0 | 0 |
+| [Search 23](../studies/experiments/results/discovery/assembly-801-5-23.mp4) | 5 | 236 | +24.9 | +24.8 | 0 |
+| [Search 23](../studies/experiments/results/discovery/assembly-801-6-23.mp4) | 6 | 246 | +25.2 | +31.5 | 0 |
+| [Validation 4](../studies/experiments/results/discovery/assembly-801-5-4.mp4) | 5 | 236 | +52.5 | −4.0 | 762 |
+| [Validation 5](../studies/experiments/results/discovery/assembly-801-5-5.mp4) | 5 | 236 | +34.1 | +39.0 | 0 |
 
 **The same program on two new layouts.** In validation, both first checks passed at 11.80 seconds. On layout 4 the highest point dropped below the rim at command 239 and stayed there through 1,000. From command 260 the foot had 3.44 mm of side clearance and its top was 4.01 mm below the rim. On layout 5 the center moved 21.42 mm from the ring center at command 241, outside the 20 mm tolerance. The check passed again at command 242 with a 17.09 mm offset. Even at the end the foot extended 17.09 mm beyond the opening laterally and its top was 38.98 mm above the rim.
 
-**How we checked.** The [replay code](../report/assembly.py) checks the collision boxes and expresses all eight corners of the 102 × 102 × 34 mm foot in the moving ring frame. Side clearance equals half the opening (57 mm) minus the largest absolute horizontal coordinate of any corner. Relative to the rim, the ring extends down 38 mm. We measured the center distance separately in world coordinates to match the scorer.
+**How we checked.** The [replay code](../studies/report/assembly.py) checks the collision boxes and expresses all eight corners of the 102 × 102 × 34 mm foot in the moving ring frame. Side clearance equals half the opening (57 mm) minus the largest absolute horizontal coordinate of any corner. Relative to the rim, the ring extends down 38 mm. We measured the center distance separately in world coordinates to match the scorer.
 
 **Contact matters.** On layout 4 the lowest point passed 8.17 mm below the nominal lower plane on impact. The residual overlap was about 0.011 mm by command 260. If we also require every point to stay on or above that plane with zero tolerance, **no step** meets all conditions. A fit below the rim therefore says little about physical stability outside simulation. This diagnostic uses private state in replay only. Search, selection and the benchmark score are unchanged.
 
-[Inspect all 4,000 measurements](../experiments/results/discovery/assembly-fit.csv) or [replay all four cases](../report/README.md#checking-first-placements-in-three-piece-assembly-d2). The replays check 4,004 state hashes including the resets.
+[Inspect all 4,000 measurements](../studies/experiments/results/discovery/assembly-fit.csv) or [replay all four cases](../studies/report/README.md#checking-first-placements-in-three-piece-assembly-d2). The replays check 4,004 state hashes including the resets.

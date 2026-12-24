@@ -9,7 +9,7 @@ const browse = byId("browse");
 const pages = new Map();
 const groups = new Map();
 const resources = [];
-const normalize = s => s.replace(/\s+/g, " ").trim().toLowerCase();
+const normalize = s => s.replace(/\s+/g, " ").trim().toLowerCase().replaceAll("ё", "е");
 let current;
 
 function element(tag, text, parent) {
@@ -55,7 +55,7 @@ function search() {
   library.scrollTop = 0;
   const term = normalize(query.value);
   if (!term) {
-    byId("matches").textContent = pages.size + " guides";
+    byId("matches").textContent = "Страниц · " + pages.size;
     for (const [section, entries] of groups) {
       const group = element("details", "", results);
       const summary = element("summary", section, group);
@@ -74,14 +74,14 @@ function search() {
     found.push({item, score});
   }
   found.sort((a, b) => b.score - a.score);
-  byId("matches").textContent = found.length === 1 ? "1 result" : found.length + " results";
-  if (!found.length) element("p", "Try a shorter phrase or a file name.", results);
+  byId("matches").textContent = "Найдено · " + found.length;
+  if (!found.length) element("p", "Попробуйте сократить запрос или ввести имя файла.", results);
   for (const {item} of found) addLink(results, item);
 }
 
 function mobileSearch(open) {
   browse.setAttribute("aria-expanded", String(open));
-  browse.textContent = open ? "Close" : "Search";
+  browse.textContent = open ? "Закрыть" : "Поиск";
   library.classList.toggle("visible", open);
   if (open) query.focus();
 }
@@ -103,7 +103,7 @@ function navigate() {
   const item = pages.get(name) || pages.get("README.md");
   if (current !== item) {
     current = item;
-    document.title = item.title + " · Documentation";
+    document.title = item.title + " · Документация";
     byId("section").textContent = item.section;
     byId("raw").textContent = item.page;
     byId("raw").href = encodeURI(item.page);
@@ -117,7 +117,7 @@ function navigate() {
     const outline = byId("outline");
     outline.replaceChildren();
     const headings = article.querySelectorAll("h2");
-    if (headings.length) element("p", "On this page", outline).className = "eyebrow";
+    if (headings.length) element("p", "На этой странице", outline).className = "eyebrow";
     for (const head of headings) {
       element("a", head.textContent, outline).href = "#" + encodeURI(item.page) + "#" + head.id;
     }

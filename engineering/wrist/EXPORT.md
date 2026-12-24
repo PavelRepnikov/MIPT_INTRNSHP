@@ -1,0 +1,9 @@
+# Recovering a rejected duplicate for the static code count
+
+**Export contingency, 16 December 2026 UTC.** Identified while the pilot was generating proposals, before reviewing those proposals or any outcomes. The earlier study contains this edge case, for example peg search 202717, unrestricted slot 9. We do not yet know whether this pilot will need the contingency.
+
+[Preparation](../../src/search/engine.py) computes the byte hash and the syntax identity before checking for duplicate syntax. A duplicate consumes its proposal slot and earns no evaluations. Preparation returns no program, so the journal keeps the reply and both hashes without writing `program.py`. The registered [trace](analysis.py) reads `program.py` for every nonempty byte hash to count direct calls in the placement function. In this case the read would stop the export. Comparing exact source hashes alone cannot recover a program that differs only in formatting or comments.
+
+After the original read-only audit, if and only if a duplicate is present, [tabulation](tabulate.py) supplies a temporary copy of the search inputs. In this copy alone, assemble any absent duplicate source using the original generation, immutable anchor and phase permission with the original bounded parser. Check the exact byte hash, syntax identity, earlier match and zero executions. Leave all other files and records unchanged and run the original table writer. Never infer the program from the previous source, run the duplicate or give it a new score. An absent evaluated source or a hash mismatch still fails. Without duplicates use the ordinary export directly.
+
+The registration, estimator, requests, budget, simulator, selection and diagnostic eligibility are unchanged. The portable viewer can display the verified duplicate as inert text. An exported call count describes syntax even on an ineligible proposal. All removal and archive comparisons continue to require eligibility.

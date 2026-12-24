@@ -1,10 +1,19 @@
 # Assignment bibliography
 
+[Задание МФТИ](assignment.pdf) · [Обзор методов на русском](DISCOVERY_RU.md) · [Как проверить результаты](../docs/REPRODUCE.md)
+
+The assignment and our own reports are included in Git. The papers below are third-party downloads. To restore all 21 external PDFs, including both benchmark papers, and their copies under `docs/`, run these commands from the project root after [installing the documentation tools](../docs/REPRODUCE.md).
+
+```bash
+bash references/download.sh --all
+python3 scripts/sync_docs.py
+```
+
 For the autonomous DeepSeek pilot, see the [review of recent work and proposed experiment on cross-task learning (in Russian)](DISCOVERY_RU.md).
 
 See the [literature review](REVIEW.md) for a comparison of the 11 papers, related studies and the resulting [research hypothesis](../PLAN.md).
 
-Run `bash references/download.sh` from the project root with network access, curl and Poppler's pdfinfo. The script skips readable PDFs and reports failed downloads. Numbering follows page 2. PDFs are ignored by Git.
+Run `bash references/download.sh` from the project root with network access, curl and Poppler's pdfinfo. The script skips readable PDFs and reports failed downloads. Numbering follows page 2 of the assignment. Downloaded PDFs are ignored by Git.
 
 | File | Paper | PDF |
 |---|---|---|
@@ -26,11 +35,11 @@ The two additional web resources in the brief are the [ManiSkill documentation](
 
 For [Three Piece Assembly D2](../benchmarks/ASSEMBLY.md), see Mandlekar et al., [MimicGen, Table I.1](https://proceedings.mlr.press/v229/mandlekar23a/mandlekar23a.pdf#page=26). The [pinned code](https://github.com/NVlabs/mimicgen/blob/c0fbff22ba40060f05a917a80817f3f5c20731e7/mimicgen/envs/robosuite/three_piece_assembly.py) specifies the D2 placement ranges and completion predicates. The additional paper is saved locally as `benchmark-mimicgen.pdf`.
 
-For [ToolHang](../PLAN.md#why-toolhang), see Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations for Robot Manipulation](https://arxiv.org/pdf/2108.03298), `3.1 and Appendix E. The [robosuite 1.5.2 implementation](https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py) defines the randomization and completion checks used in the plan. This paper is separate from the eleven assignment references.
+For [ToolHang](../PLAN.md#why-toolhang), see Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations for Robot Manipulation](https://arxiv.org/pdf/2108.03298), Section 3.1 and Appendix E. The [robosuite 1.5.2 implementation](https://github.com/ARISE-Initiative/robosuite/blob/v1.5.2/robosuite/environments/manipulation/tool_hang.py) defines the randomization and completion checks used in the plan. The local copy is named `benchmark-robomimic.pdf`.
 
 ## Papers used to design the matched memory experiment
 
-[Experiment guide](../lessons/README.md) · [Research notes in Russian](DISCOVERY_RU.md) · [Pinned versions and SHA-256 digests](discovery-pdfs.txt)
+[Experiment guide](../pilots/lessons/README.md) · [Research notes in Russian](DISCOVERY_RU.md) · [Pinned versions and SHA-256 digests](discovery-pdfs.txt)
 
 Run `bash references/download.sh --discovery` to fetch the eight additional papers and verify these nine PDFs with `sha256sum` and `pdfinfo`. ASPIRE is also in the original list. Existing files are checked in place. To verify the local copies without a network request use `bash references/download.sh --check-discovery`. Run `python3 scripts/sync_docs.py` to copy downloaded papers into `docs/references/`. PDFs remain local to the checkout.
 

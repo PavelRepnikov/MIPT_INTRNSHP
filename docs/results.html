@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>Что робот смог сделать сам? · Пять пилотов</title>
+  <style>
+    :root {
+      --paper:#f5f5ee; --panel:#fffefa; --text:#192f34; --soft:#475d62; --line:#d6ded9;
+      --a:#146866; --b:#a3481c; --pale:#e3efea; --ink:#163e40; --on:#fff;
+      --mono:ui-monospace, "DejaVu Sans Mono", monospace;
+    }
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --paper:#101b1f; --panel:#18272a; --text:#eaf1ee; --soft:#b6c8c9; --line:#344949;
+        --a:#74d5c7; --b:#ffab79; --pale:#263f3e; --ink:#b6ecdf; --on:#102527;
+      }
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0; color:var(--text); background:var(--paper); font:1rem/1.53 system-ui,sans-serif}
+    header,main,footer{width:min(1160px,94%);margin:auto}
+    header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    header{padding:18px 0;border-bottom:1px solid var(--line);font-size:.91rem}
+    a{color:var(--a);text-underline-offset:3px;text-decoration-thickness:1px}
+    a:hover{text-decoration-thickness:2px}
+    header a{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+    header a:first-child{color:inherit;font-weight:650}
+    nav,.links{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+    h1,h2,h3,p{margin:0;text-wrap:pretty}
+    h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.04;letter-spacing:-.043em;font-weight:720}
+    h2{font-size:clamp(1.45rem,2.4vw,2rem);line-height:1.18;letter-spacing:-.025em}
+    .lede{max-width:70ch;font-size:1.05rem;margin-top:12px;color:var(--soft)}
+    .intro{padding:34px 0 24px}
+    .muted,footer{color:var(--soft);font-size:.91rem}
+    .label{font:600 .77rem/1.4 var(--mono);letter-spacing:.07em;color:var(--soft);text-transform:uppercase}
+    .workspace{display:grid;grid-template-columns: minmax(230px, .34fr) 1fr;gap:18px;align-items:start}
+    .workspace > *{min-width:0}
+    #pilots{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+    button{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+    button:focus-visible,a:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+    #pilots button{padding:15px 16px;border-radius:12px;line-height:1.35;display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:baseline;font-weight:530}
+    #pilots button span{font: .85rem var(--mono);color:var(--soft)}
+    #pilots button[aria-pressed=true], #tasks button[aria-pressed=true]{color:var(--on);background:var(--ink)}
+    #pilots button[aria-pressed=true] span{color:inherit}
+    button[aria-pressed=false]:hover,.metric:hover,.metric[aria-pressed=true]{background:var(--pale)}
+    aside>.label{margin:8px 0 12px 16px}
+    aside>.muted{margin:20px 10px 0 16px}
+    .panel{border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.7vw,32px);background:var(--panel)}
+    .head{margin:6px 0 12px}
+    #detail{color:var(--soft);max-width:66ch}
+    #tasks{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 15px}
+    #tasks button{border:1px solid var(--line);border-radius:22px;padding:8px 14px;font-size:.9rem;font-weight:550}
+    #tasks button[aria-pressed=true]{border-color:var(--ink)}
+    .methods{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 10px}
+    .a{color:var(--a)} .b{color:var(--b)}
+    .methods strong{font-size:clamp(1.5rem,3.4vw,2.35rem);font-weight:690;letter-spacing:-.045em;line-height:1.25}
+    .methods small{font-size:.8rem;color:var(--soft)}
+    .method{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+    .method p{width:100%;font-weight:600;line-height:1.3}
+    .methods,.pair,.metric,.numbers{font-variant-numeric:tabular-nums}
+    #figures{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+    .metric{display:grid;width:100%;grid-template-columns:minmax(155px,.9fr) 1fr 1fr;gap:10px;align-items:center;min-height:48px;padding:8px 10px;border-radius:8px}
+    .metric .name{font-size:.94rem;line-height:1.35}
+    .metric[aria-pressed=true] .name{font-weight:700}
+    .series{display:grid;grid-template-columns:1fr minmax(65px,auto);gap:10px;align-items:center}
+    .series b{font-size:.91rem;text-align:right;font-weight:600}
+    .series small{font-weight:420;color:var(--soft)}
+    .track{height:9px;overflow:hidden;border-radius:2px;background:var(--line)}
+    .track i{display:block;background:currentColor;height:100%}
+    .legend{min-height:0;padding-block:0;color:var(--soft);font-size:.84rem;margin:10px 0 4px;line-height:1.3}
+    .legend:hover{background:none}
+    .pair{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:11px 0 13px}
+    .pair>div{border-left:2px solid var(--line);padding-left:12px}
+    .pair b{display:block;font-size:1.5rem;line-height:1.22}
+    .pair span{font-size:.87rem;font-weight:500;line-height:1.2}
+    .readout{border-block:1px solid var(--line);margin:18px 0 22px;padding:18px 0}
+    .readout h3{font-size:1rem}
+    #finding{font-weight:610}
+    #caveat{margin:.45rem 0 1.15rem}
+    .links{font-size:.93rem}
+    .extra{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(24px,6vw,92px);margin:32px 0 38px}
+    .extra h2{font-size:1.35rem;margin:5px 0 12px}
+    .extra p:not(.label){color:var(--soft);margin-bottom:10px}
+    .extra strong{color:var(--text)}
+    footer{padding:17px 0 32px;border-top:1px solid var(--line)}
+    @media(max-width:890px){
+      .workspace{display:block}
+      #pilots{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px}
+      #pilots button{display:block;min-height:52px;padding:10px 9px;font-size:.92rem}
+      #pilots button span{display:block;margin-bottom:4px}
+      aside>.muted,aside>.label{display:none}
+      .extra{gap:26px}
+    }
+    @media(max-width:690px){
+      header,main,footer{width:min(95%,100% - 24px)}
+      header{padding:12px 0}
+      header nav{gap:14px}
+      .intro{padding:23px 4px 16px}
+      .lede{font-size:.95rem}
+      #pilots{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px}
+      #pilots button{display:flex;align-items:baseline;gap:5px;padding:8px;min-height:41px;font-size:.86rem}
+      #pilots button span{font-size:.73rem;margin-bottom:0}
+      .panel{padding:16px 13px;border-radius:14px}
+      .methods{gap:12px}
+      .method{display:block}
+      .method p{font-size:.89rem}
+      .method strong,.method small{display:block}
+      .method strong{font-size:1.5rem;margin:.3rem 0 0}
+      .extra{grid-template-columns:1fr;margin:26px 4px}
+      .metric{grid-template-columns:1fr 1fr;gap:3px 15px;padding:8px 5px}
+      .name{grid-column:span 2}
+      .legend>span:first-child{display:none}
+      .series{display:flex;flex-wrap:wrap-reverse;gap:4px 10px}
+      .series b{font-size:.87rem}
+      .track{flex:1;min-width:36px}
+      .pair{grid-template-columns:1fr 1fr;gap:16px 10px}
+      #tasks{gap:5px;margin:15px 0}
+      #tasks button{padding:7px 10px}
+      .links{gap:14px}
+    }
+    @media(pointer:coarse){button, #tasks button, #pilots button{min-height:44px}}
+    @media print{header,#pilots,aside,.extra,footer,.links{display:none}.workspace{display:block}.panel{padding:0;border:none}}
+  </style>
+</head>
+<body>
+<header>
+  <a href="index.html">
+    <svg aria-hidden="true" width="38" height="28" viewBox="0 0 38 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24h15M10 24v-5l11-12 9 6m-2-2 2-3 5 4-2 3M6 20l-1-3L17 4l4 3"/><circle cx="10" cy="18" r="3" fill="var(--a)"/><circle cx="20" cy="6" r="3" fill="var(--b)"/></svg>
+    Робот и DeepSeek
+  </a>
+  <nav aria-label="Документация"><a href="index.html#RESULTS_RU.md">Выводы</a><a href="results.csv">Сводка CSV</a><a href="index.html">Поиск по тексту</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Что робот смог сделать сам?</h1>
+    <p class="lede">В первом пилоте DeepSeek написала программы, которые собрали три детали и уложили фигуру в выемку. В следующих четырёх мы проверяли, как помочь модели учиться на собственных попытках.</p>
+  </div>
+  <noscript>Для переключения задач нужен JavaScript. <a href="RESULTS_RU.md">Те же результаты в тексте</a> · <a href="results.csv">Таблица</a></noscript>
+  <div class="workspace" id="workspace" hidden>
+    <aside>
+      <p class="label">Выберите пилот</p>
+      <nav id="pilots" aria-label="Пилот"></nav>
+      <p class="muted">У каждого пилота свой вопрос и 60 запросов к DeepSeek. Сравнивайте методы внутри одного пилота. Состав задач и начальный код менялись.</p>
+    </aside>
+    <article class="panel">
+      <div class="row"><span class="label" id="number"></span><a id="paper">Статья PDF ↗</a></div>
+      <h2 class="head" id="question"></h2>
+      <p id="detail"></p>
+      <nav id="tasks" aria-label="Задача"></nav>
+      <div aria-live="polite">
+        <p class="label">Полностью завершили задачу</p>
+        <div class="methods" id="score"></div>
+        <p class="muted" id="denominator"></p>
+      </div>
+      <section id="figures" aria-labelledby="breakdown">
+        <strong id="breakdown"></strong>
+        <div class="metric legend"><span id="axis">Событие</span><strong class="a" id="head-a"></strong><strong class="b" id="head-b"></strong></div>
+        <div id="rows"></div>
+      </section>
+      <div class="readout" aria-live="polite">
+        <h3 id="paired"></h3>
+        <div class="pair" id="pair"></div>
+        <p class="muted" id="meaning"></p>
+      </div>
+      <p class="label" style="margin-bottom:6px">Вывод по пилоту в целом</p>
+      <p id="finding"></p>
+      <p class="muted" id="caveat"></p>
+      <nav class="links" aria-label="Материалы пилота"><a id="example">Разобрать пример ↗</a><a id="journal">Журнал и видео</a><a id="records">Все попытки CSV</a></nav>
+    </article>
+  </div>
+  <section class="extra">
+    <div>
+      <p class="label">Отдельный инженерный эксперимент</p>
+      <h2 id="reference">Как вставить штифт</h2>
+      <p>Люди задали способы захвата. Поиск подобрал правило выбора по первому кадру. На одних и тех же стартах это дало <strong id="change">больше полных вставок</strong>. Алгоритм не участвовал в пяти пилотах.</p>
+      <nav class="links"><a href="engineering/joint/grip/index.html">Смотреть захваты ↗</a><a href="engineering/joint/grip/results/test.csv">Таблица</a></nav>
+    </div>
+    <div>
+      <p class="label">Как читать результат</p>
+      <h2>Почему много нулей?</h2>
+      <p>Симулятор засчитывает успех, когда выполнены все условия задачи. Даже если обе детали на месте, робот может всё ещё держать крышку. В таком случае решение не засчитывается.</p>
+      <nav class="links"><a href="pilots/contrast/index.html?case=6&amp;v=G.0&amp;phase=test&amp;i=38&amp;step=320#goal">Открыть шаг 320 ↗</a><a href="index.html#REPRODUCE.md">Пересчитать</a></nav>
+    </div>
+  </section>
+</main>
+<footer><span>Только закрытая проверка двух основных методов в каждом пилоте.</span><a href="index.html#STRUCTURE.md">Где лежат файлы</a></footer>
+<script id="data" type="application/json">{"pilots":{"discovery":{"calls":60,"tasks":{"all":{"n":512,"layouts":512,"searches":4,"metrics":{"success":{"a":4,"b":20,"both":0,"only_a":4,"only_b":20,"neither":488}}},"peg":{"n":128,"layouts":128,"searches":1,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":128},"grasped":{"a":0,"b":78,"both":0,"only_a":0,"only_b":78,"neither":50},"lifted":{"a":0,"b":78,"both":0,"only_a":0,"only_b":78,"neither":50},"entered":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":128}}},"assembly":{"n":128,"layouts":128,"searches":1,"metrics":{"success":{"a":2,"b":14,"both":0,"only_a":2,"only_b":14,"neither":112},"piece_1_grasped":{"a":127,"b":128,"both":127,"only_a":0,"only_b":1,"neither":0},"piece_1_lifted":{"a":127,"b":128,"both":127,"only_a":0,"only_b":1,"neither":0},"first_piece_assembled":{"a":118,"b":124,"both":117,"only_a":1,"only_b":7,"neither":3},"kept":{"a":96,"b":89,"both":71,"only_a":25,"only_b":18,"neither":14},"piece_2_lifted":{"a":85,"b":119,"both":83,"only_a":2,"only_b":36,"neither":7}}},"kits":{"n":128,"layouts":128,"searches":1,"metrics":{"success":{"a":2,"b":6,"both":0,"only_a":2,"only_b":6,"neither":120},"grasped":{"a":115,"b":112,"both":110,"only_a":5,"only_b":2,"neither":11},"lifted":{"a":114,"b":112,"both":109,"only_a":5,"only_b":3,"neither":11},"at_slot":{"a":110,"b":111,"both":105,"only_a":5,"only_b":6,"neither":12},"aligned":{"a":18,"b":27,"both":13,"only_a":5,"only_b":14,"neither":96}}},"hang":{"n":128,"layouts":128,"searches":1,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":128},"frame_lifted":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":128},"assembled":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":128},"tool_near":{"a":0,"b":127,"both":0,"only_a":0,"only_b":127,"neither":1},"tool_lifted":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":128},"hanging":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":128}}}}},"lessons":{"calls":60,"tasks":{"all":{"n":768,"layouts":256,"searches":6,"metrics":{"success":{"a":2,"b":0,"both":0,"only_a":2,"only_b":0,"neither":766}}},"peg":{"n":384,"layouts":128,"searches":3,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":384},"grasped":{"a":338,"b":337,"both":337,"only_a":1,"only_b":0,"neither":46},"lifted":{"a":329,"b":330,"both":329,"only_a":0,"only_b":1,"neither":54},"entered":{"a":26,"b":26,"both":26,"only_a":0,"only_b":0,"neither":358}}},"assembly":{"n":384,"layouts":128,"searches":3,"metrics":{"success":{"a":2,"b":0,"both":0,"only_a":2,"only_b":0,"neither":382},"piece_1_grasped":{"a":256,"b":31,"both":31,"only_a":225,"only_b":0,"neither":128},"piece_1_lifted":{"a":203,"b":28,"both":28,"only_a":175,"only_b":0,"neither":181},"first_piece_assembled":{"a":186,"b":19,"both":19,"only_a":167,"only_b":0,"neither":198},"kept":{"a":57,"b":6,"both":0,"only_a":57,"only_b":6,"neither":321},"piece_2_lifted":{"a":116,"b":108,"both":1,"only_a":115,"only_b":107,"neither":161}}}}},"intent":{"calls":60,"tasks":{"all":{"n":768,"layouts":256,"searches":6,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":768}}},"peg":{"n":384,"layouts":128,"searches":3,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":384},"grasped":{"a":262,"b":196,"both":179,"only_a":83,"only_b":17,"neither":105},"lifted":{"a":217,"b":110,"both":100,"only_a":117,"only_b":10,"neither":157},"entered":{"a":65,"b":31,"both":19,"only_a":46,"only_b":12,"neither":307}}},"assembly":{"n":384,"layouts":128,"searches":3,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":384},"piece_1_grasped":{"a":106,"b":383,"both":105,"only_a":1,"only_b":278,"neither":0},"piece_1_lifted":{"a":82,"b":243,"both":81,"only_a":1,"only_b":162,"neither":140},"first_piece_assembled":{"a":29,"b":112,"both":28,"only_a":1,"only_b":84,"neither":271},"kept":{"a":3,"b":45,"both":2,"only_a":1,"only_b":43,"neither":338},"piece_2_lifted":{"a":45,"b":156,"both":14,"only_a":31,"only_b":142,"neither":197}}}}},"retention":{"calls":60,"tasks":{"all":{"n":1280,"layouts":1280,"searches":10,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":1280}}},"peg":{"n":1024,"layouts":1024,"searches":8,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":1024},"grasped":{"a":600,"b":605,"both":597,"only_a":3,"only_b":8,"neither":416},"lifted":{"a":598,"b":602,"both":594,"only_a":4,"only_b":8,"neither":418},"entered":{"a":40,"b":202,"both":36,"only_a":4,"only_b":166,"neither":818}}},"assembly":{"n":256,"layouts":256,"searches":2,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":256},"piece_1_grasped":{"a":127,"b":141,"both":127,"only_a":0,"only_b":14,"neither":115},"piece_1_lifted":{"a":127,"b":141,"both":127,"only_a":0,"only_b":14,"neither":115},"first_piece_assembled":{"a":84,"b":25,"both":19,"only_a":65,"only_b":6,"neither":166},"kept":{"a":29,"b":0,"both":0,"only_a":29,"only_b":0,"neither":227},"piece_2_lifted":{"a":9,"b":21,"both":0,"only_a":9,"only_b":21,"neither":226}}}}},"contrast":{"calls":60,"tasks":{"all":{"n":1280,"layouts":1280,"searches":10,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":1280}}},"peg":{"n":640,"layouts":640,"searches":5,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":640},"grasped":{"a":549,"b":577,"both":539,"only_a":10,"only_b":38,"neither":53},"lifted":{"a":517,"b":566,"both":512,"only_a":5,"only_b":54,"neither":69},"entered":{"a":20,"b":31,"both":14,"only_a":6,"only_b":17,"neither":603}}},"assembly":{"n":640,"layouts":640,"searches":5,"metrics":{"success":{"a":0,"b":0,"both":0,"only_a":0,"only_b":0,"neither":640},"piece_1_grasped":{"a":397,"b":398,"both":397,"only_a":0,"only_b":1,"neither":242},"piece_1_lifted":{"a":397,"b":398,"both":397,"only_a":0,"only_b":1,"neither":242},"first_piece_assembled":{"a":77,"b":254,"both":71,"only_a":6,"only_b":183,"neither":380},"kept":{"a":25,"b":117,"both":23,"only_a":2,"only_b":94,"neither":521},"piece_2_lifted":{"a":53,"b":89,"both":48,"only_a":5,"only_b":41,"neither":546}}}}}},"reference":{"n":2048,"previous":1951,"success":1982}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {pilots, reference} = JSON.parse($("data").textContent);
+const names = {
+  all:"Все задачи", peg:"Штифт", assembly:"Сборка", kits:"Фигуры", hang:"Инструмент"
+};
+const labels = {
+  success:"Полное решение", grasped:"Захват", lifted:"Подъём",
+  entered:"Вход в отверстие", at_slot:"У выемки", aligned:"Положение и поворот совпали",
+  piece_1_grasped:"Захват вставки", piece_1_lifted:"Подъём вставки",
+  first_piece_assembled:"Первая установка", kept:"Установка без потери",
+  piece_2_lifted:"Подъём крышки", frame_lifted:"Подъём стойки",
+  assembled:"Стойка установлена", tool_near:"Подход к ключу", tool_lifted:"Подъём ключа", hanging:"Ключ висит"
+};
+const guide = {
+  discovery: {
+    tab:"Чужой опыт", title:"Помогли ли примеры с других задач?",
+    methods:["Своя история","С чужим опытом"],
+    note:"Поиск начинался с пустой истории. После пяти общих запросов одна ветка получила доступ к примерам и коду с трёх других задач.",
+    finding:"Больше всего разошлись результаты на сборке. На 128 сценах программа с чужими примерами завершила её 14 раз, со своей историей — 2.",
+    caveat:"Ветка с чужими примерами получала больше текста. На задачу была только одна пара поисков. Отделить влияние примеров от этих факторов нельзя.",
+    example:"?task=kits&arm=transfer&turn=4&v=0&panel=remeasure&scene=117&frame=3#replay"
+  },
+  lessons: {
+    tab:"Гипотезы", title:"Стоит ли передавать объяснение вместе с фактами?",
+    methods:["Факты","С гипотезами"],
+    note:"Обе ветки видели одни и те же наблюдения из задачи с фигурой. Во второй ветке модель получала ещё и предположение о причине, ограничение и способ проверки.",
+    finding:"Две удачи со сводкой фактов пришлись на одну программу сборки в одном из трёх повторов.",
+    caveat:"На таком малом числе решений данных для выбора лучшего способа передачи опыта недостаточно.",
+    example:"?clip=1&frame=10#watch"
+  },
+  intent: {
+    tab:"Прогноз", title:"Помогла ли проверка прогноза движения?",
+    methods:["Сводка","С проверкой"],
+    note:"DeepSeek предсказывала, как изменится движение. Одна ветка получала дополнительную сводку результатов, вторая узнавала, совпало ли движение с прогнозом.",
+    finding:"Для шести численных прогнозов эффект повторился на отборочных сценах. Завершить задачу не удалось.",
+    caveat:"Изменение команды или высоты кисти ещё не гарантирует, что робот правильно захватил деталь.",
+    example:"?task=peg&repeat=1&arm=audit&turn=4&line=40#program"
+  },
+  retention: {
+    tab:"Выбор программы", title:"Какую программу взять за основу следующей правки?",
+    methods:["Недавняя","С удержанием"],
+    note:"Модель могла следовать рекомендации или выбрать другую программу. В первой ветке ей советовали недавнюю версию, во второй учитывали признак удержания детали по движению кисти.",
+    finding:"На штифте вторая ветка чаще доводила деталь до отверстия. Полностью вставить штифт не получилось.",
+    caveat:"У штифта было восемь пар поисков, у сборки две. Число тестовых запусков для этих задач различается.",
+    example:"?clip=11&frame=37#films"
+  },
+  contrast: {
+    tab:"Самопроверка", title:"Увидела ли модель пользу своей правки?",
+    methods:["Отдельные","Парные"],
+    note:"В обеих ветках модель сама писала проверку изменения. В первой ей показывали примеры по отдельности, во второй старались показать исходную программу и правки на одной сцене.",
+    finding:"На сборке парная ветка установила первую деталь в 254 случаях из 640. До конца записи установка сохранилась в 117.",
+    caveat:"Для сравнения, исходная программа сохранила установку тоже в 117 случаях. На штифте все входы парной ветки в отверстие пришлись на один поиск.",
+    example:"?case=7&v=D.0&phase=fork&i=3#hand"
+  }
+};
+const keys = Object.keys(pilots);
+const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");
+const rate = (n,total,digits=2) => (100*n/total).toLocaleString("ru-RU",{maximumFractionDigits:digits})+"%";
+const two = n => String(n).padStart(2,"0");
+const element = (tag,text="",className="") => {
+  const e=document.createElement(tag);
+  e.textContent=text;
+  if (className) e.className=className;
+  return e;
+};
+function button(text, selected, target, key, className=""){
+  const b=element("button",text,className);
+  b.type="button";
+  b.setAttribute("aria-pressed", String(selected));
+  b.dataset.focus=key;
+  b.addEventListener("click",()=>{
+    if (location.hash.slice(1)!==target) location.hash=target;
+  });
+  return b;
+}
+function series(value,total,className){
+  const cell=element("span","", "series "+className);
+  const track=element("span","","track");
+  const bar=element("i");
+  bar.style.width=(100*value/total)+"%";
+  track.append(bar);
+  const totalText=element("b",num(value));
+  totalText.append(element("small"," / "+num(total)));
+  cell.append(track,totalText);
+  return cell;
+}
+function draw(){
+  const focus=document.activeElement?.dataset.focus;
+  const [pilot,requested,metric]=location.hash.slice(1).split("/");
+  const id=Object.hasOwn(pilots,pilot)?pilot:"discovery";
+  const meta=guide[id], data=pilots[id];
+  const task=Object.hasOwn(data.tasks,requested)?requested:"all";
+  const item=data.tasks[task];
+  const event=Object.hasOwn(item.metrics,metric)?metric:"success";
+  const all=task==="all", selected=item.metrics[event];
+  const link="pilots/"+id+"/";
+  $("number").textContent="Пилот "+two(keys.indexOf(id)+1)+" / 05 · "+data.calls+" запросов";
+  $("question").textContent=meta.title;
+  $("detail").textContent=meta.note;
+  $("pilots").replaceChildren(...keys.map((k,i)=>{
+    const b=button(guide[k].tab,k===id,k,"pilot-"+k);
+    b.prepend(element("span",two(i+1)));
+    return b;
+  }));
+  $("tasks").replaceChildren(...Object.keys(data.tasks).map(k=>
+    button(names[k],k===task,id+"/"+k,"task-"+k)
+  ));
+  $("score").replaceChildren(...["a","b"].map((arm,i)=>{
+    const count=item.metrics.success[arm];
+    const m=element("div","","method "+arm);
+    const title=(i?"Б · ":"А · ")+meta.methods[i];
+    m.append(element("p",title),element("strong",num(count)+" / "+num(item.n)),element("small",rate(count,item.n)));
+    $("head-"+arm).textContent=title;
+    return m;
+  }));
+  $("denominator").textContent="Разных сцен — "+num(item.layouts)+". "+
+    (item.n>item.layouts?"Каждую проверяли в трёх повторах поиска. ":"")+
+    "Пар поисков — "+item.searches+". В каждой паре два метода проверяли на одинаковых стартах.";
+  $("axis").textContent=all?"Задача":"Событие";
+  $("breakdown").textContent=all?"Решения по задачам · выберите строку":"Что случилось хотя бы раз · выберите событие";
+  const rows=all?Object.keys(data.tasks).slice(1):Object.keys(item.metrics);
+  $("rows").replaceChildren(...rows.map(k=>{
+    const row=all?data.tasks[k]:item;
+    const values=all?row.metrics.success:row.metrics[k];
+    const target=all?id+"/"+k:id+"/"+task+"/"+k;
+    const b=button("",!all&&k===event,target,"row-"+k,"metric");
+    const name=all?names[k]+" ↗":labels[k];
+    b.setAttribute("aria-label",name+". "+meta.methods[0]+" "+values.a+" из "+row.n+", "+meta.methods[1]+" "+values.b+" из "+row.n);
+    b.append(element("span",name,"name"),series(values.a,row.n,"a"),series(values.b,row.n,"b"));
+    return b;
+  }));
+  $("paired").textContent=labels[event]+". Что совпало на одних и тех же стартах?";
+  $("pair").replaceChildren(...[
+    ["only_a","Только А","a"],["both","У обоих",""],["only_b","Только Б","b"],["neither","Ни у кого",""]
+  ].map(([k,name,cls])=>{
+    const v=element("div","",cls);
+    v.append(element("b",num(selected[k])),element("span",name));
+    return v;
+  }));
+  $("meaning").textContent=all?"Каждую проверку пары учли один раз. Полоса показывает долю от числа испытаний на соответствующей задаче.":
+    (event==="kept"?"Первая установка сохранилась до конца доступной записи. Если робот терял её и восстанавливал, такую попытку здесь не учитываем.":
+    event==="success"?"Успех определяется симулятором. Промежуточные события могут пересекаться, их нельзя складывать.":"Здесь учтён любой эпизод с этим событием. Робот мог потерять деталь позже. Это ещё не полное решение.");
+  $("finding").textContent=meta.finding;
+  $("caveat").textContent=meta.caveat;
+  $("example").href=link+"index.html"+meta.example;
+  $("journal").href=link+"index.html";
+  $("paper").href=link+id+".pdf";
+  $("records").href=link+"results/trials.csv";
+  $("workspace").hidden=false;
+  if (focus){
+    const same=[...document.querySelectorAll("button")].find(b=>b.dataset.focus===focus);
+    (same||$("tasks").querySelector('[aria-pressed="true"]')).focus({preventScroll:true});
+  }
+}
+$("reference").textContent="Откуда взялись "+rate(reference.success,reference.n,1)+" на штифте?";
+$("change").textContent=num(reference.success)+" вставки из "+num(reference.n)+" вместо "+num(reference.previous);
+window.addEventListener("hashchange",draw);
+draw();
+</script>
+</body>
+</html>

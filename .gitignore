@@ -3,8 +3,10 @@
 .env.*
 !.env.example
 /references/*.pdf
+!/references/assignment.pdf
 /references/*.part
 /docs/references/*.pdf
+!/docs/references/assignment.pdf
 /docs/references/*.part
 .venv/
 __pycache__/

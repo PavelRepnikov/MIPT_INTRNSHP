@@ -198,6 +198,7 @@ td { border-top: 1px solid var(--rule) }
   :root { --bar: 58px }
   .workspace { display: block; padding: 0 1.15rem }
   .top { gap: .9rem; padding-inline: 1.15rem }
+  .top > a:not(.brand) { font-size: .85rem }
   #browse { display: inline-block }
   #library { display: none; position: fixed; inset-inline: 0; background: var(--bg); z-index: 2 }
   #library.visible { display: block }
@@ -207,7 +208,7 @@ td { border-top: 1px solid var(--rule) }
   kbd { display: none }
   button { min-height: 44px }
 }
-@media (max-width: 490px) {
+@media (max-width: 670px) {
   .top > a:not(.brand) { display: none }
   .brand { font-size: .94rem; gap: .55rem }
   .brand::before { width: 1.2rem }

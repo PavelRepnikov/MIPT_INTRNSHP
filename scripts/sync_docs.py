@@ -14,49 +14,77 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
+if __package__:
+    from . import results
+    from .layout import ASSIGNMENT, GROUPS, public
+else:
+    import results
+    from layout import ASSIGNMENT, GROUPS, public
+
 DOCS = Path("docs")
 HOME = DOCS / "README.md"
 CATALOG = DOCS / "CATALOG.md"
 READER = DOCS / "index.html"
 ASSETS = DOCS / "_reader"
 SUPPORT = {ASSETS / file for file in ("layout.html.in", "read.js", "style.css")}
-SUPPORT.add(DOCS / ".gitattributes")
-# These are original documents. The protocol is part of the frozen registration.
+SUPPORT.update({DOCS / ".gitattributes", DOCS / "results.csv"})
+# Authored guides. The original signed protocol remains available via lab.py.
 ORIGINALS = {
     HOME,
     DOCS / "CODE_TOUR.md",
+    DOCS / "DEVELOPMENT.md",
     DOCS / "PROTOCOL.md",
     DOCS / "PREFLIGHT.md",
     DOCS / "RESULTS.md",
+    DOCS / "RESULTS_RU.md",
+    DOCS / "REPRODUCE.md",
+    DOCS / "GITHUB.md",
+    DOCS / "STRUCTURE.md",
+    DOCS / "results.html",
     DOCS / "stackcube.html",
 }
 SECTIONS = {
-    "": "Project guide",
-    "search": "Program search",
-    "benchmarks": "Benchmarks",
-    "experiments": "Development experiments",
-    "collection": "Parallel collection",
-    "study": "Study design",
-    "report": "Main study and follow-ups",
-    "wrist": "Wrist camera feedback",
-    "quartet": "Search allocation",
-    "recovery": "Autonomous failure repair",
-    "guard": "Branch-restricted repair",
-    "rewind": "Recovery during insertion",
-    "joint": "Joint grasp and alignment",
-    "discovery": "Autonomous controller discovery",
-    "lessons": "Cross-task hypotheses",
-    "intent": "Checking motion forecasts",
-    "retention": "Preserving skills during program search",
-    "contrast": "Comparing robot programs on matched starts",
-    "cross": "Engineering pilots",
-    "references": "Literature",
+    "": "Как читать результаты",
+    "pilots": "Автономные пилоты",
+    "discovery": "01 · Самостоятельный поиск",
+    "lessons": "02 · Перенос гипотез",
+    "intent": "03 · Прогноз движения",
+    "retention": "04 · Сохранение навыка",
+    "contrast": "05 · Самопроверка и парные примеры",
+    "engineering": "Инженерные эксперименты",
+    "studies": "Основное исследование",
+    "src": "Код и инфраструктура",
+    "examples": "Примеры программ",
+    "tests": "Тесты",
+    "scripts": "Инструменты проекта",
+    "search": "Поиск программ",
+    "benchmarks": "Задачи",
+    "experiments": "Разработка и сравнения",
+    "collection": "Параллельное исполнение",
+    "study": "План и регистрация",
+    "report": "Основное исследование и анализ",
+    "wrist": "Камера на кисти",
+    "quartet": "Распределение бюджета",
+    "recovery": "Самостоятельное исправление",
+    "guard": "Правка одной ветки",
+    "rewind": "Восстановление при вставке",
+    "joint": "Захват и выравнивание",
+    "cross": "Перенос между задачами",
+    "references": "Литература",
 }
 TITLES = {
-    "README.md": "Documentation home",
-    "PROJECT.md": "Project overview, setup and evaluator",
-    "PLAN.md": "Assignment plan and progress",
-    "test_task_evolve (3).pdf": "MIPT assignment",
+    "README.md": "Документация проекта",
+    "PROJECT.md": "О проекте",
+    "DEVELOPMENT.md": "Полное техническое руководство",
+    "PLAN.md": "План и ход исследования",
+    "results.html": "Сравнить методы на одних сценах",
+    "PREFLIGHT.md": "Проверка окружения (EN)",
+    "PROTOCOL.md": "Протокол исследования (EN)",
+    "CODE_TOUR.md": "Как программа управляет роботом (EN)",
+    "START_HERE.md": "Один пример по шагам",
+    "RESULTS.md": "Подробные результаты (EN)",
+    "RESULTS_RU.md": "Результаты простыми словами",
+    str(ASSIGNMENT): "Исходное задание МФТИ",
     "experiments/results/development.html": "Development runs",
     "experiments/results/discovery/searches.html": "Autonomous discovery runs",
     "intent/intent.pdf": "Does Checking a Robot Program’s Motion Forecast Help It Solve the Task?",
@@ -66,6 +94,18 @@ TITLES = {
     "guard/REVIEW.txt": "Review the branch restriction archive",
     "recovery/REVIEW.txt": "Review the autonomous repair archive",
 }
+TITLES = {str(public(Path(name))): text for name, text in TITLES.items()}
+FRONT = (
+    "README.md",
+    "RESULTS_RU.md",
+    "results.html",
+    "START_HERE.md",
+    "REPRODUCE.md",
+    "STRUCTURE.md",
+    "GITHUB.md",
+    "PROJECT.md",
+    "CATALOG.md",
+)
 ATTR = re.compile(r'\b(href|src)="([^"]*)"')
 HEADING = re.compile(r"<(h[1-6])>(.*?)</\1>", re.DOTALL)
 
@@ -113,6 +153,10 @@ def copy_markdown(data, source, copies):
         target = local_path(source, url)
         if target is None or not urlsplit(url).path:
             continue
+        # Three byte-checked guides link to the original evaluator next door.
+        # The public mirror must work without following a Git symlink on GitHub.
+        if target.parts[:2] == ("pilots", "evaluator"):
+            target = Path("src", *target.parts[1:])
         new = relative_url(copies.get(target, target), copies[source], url)
         if new == url:
             continue
@@ -158,9 +202,9 @@ def inventory(tracked):
     files.update(
         public
         & {
-            Path("wrist/.gitattributes"),
-            Path("rewind/.gitattributes"),
-            Path("joint/.gitattributes"),
+            Path("engineering/wrist/.gitattributes"),
+            Path("engineering/rewind/.gitattributes"),
+            Path("engineering/joint/.gitattributes"),
             Path("benchmarks/search/stack.json"),
         }
     )
@@ -178,7 +222,7 @@ def inventory(tracked):
     files.update(
         p
         for p in links
-        if p.suffix in {".csv", ".json"} or p == Path("intent/conditions/margins.jsonl.xz")
+        if p.suffix in {".csv", ".json"} or p == Path("pilots/intent/conditions/margins.jsonl.xz")
     )
     if missing := links - files:
         raise ValueError(f"Viewer links outside the library: {sorted(missing)}")
@@ -193,6 +237,8 @@ def inventory(tracked):
 
 def section(path):
     key = path.parts[0] if len(path.parts) > 1 else ""
+    if key in GROUPS and len(path.parts) > 2:
+        key = path.parts[1]
     return SECTIONS.get(key, key.replace("_", " ").capitalize())
 
 
@@ -203,6 +249,7 @@ def order(path):
     group = section(relative)
     return (
         groups.index(group) if group in groups else len(groups),
+        FRONT.index(str(relative)) if str(relative) in FRONT else len(FRONT),
         relative.name != "README.md",
         len(relative.parts),
         relative,
@@ -239,13 +286,13 @@ def catalog(pages):
         name = path.relative_to(DOCS)
         groups[section(name)].append(f"- [{title(path)}]({relative_url(path, CATALOG)}) · `{name}`")
     lines = [
-        "# Documentation catalog",
+        "# Каталог документации",
         "",
-        "[Start here](README.md) · [Search all guides offline](index.html)",
+        "[С чего начать](README.md) · [Поиск по тексту без сети](index.html)",
         "",
         (
-            "The entries below include guides, viewers, reports and their TeX sources. "
-            "For third-party papers, see the [bibliography](references/README.md)."
+            "Здесь собраны руководства, журналы экспериментов, статьи и исходники TeX. "
+            "Ссылки на внешние публикации есть в [библиографии](references/README.md)."
         ),
         "",
     ]
@@ -400,8 +447,9 @@ def main():
     if not shutil.which("cmark-gfm"):
         parser.error("Install the cmark-gfm CLI to rebuild or check docs/")
     try:
+        results.update(check=args.check)
         return sync(args.check)
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 
 

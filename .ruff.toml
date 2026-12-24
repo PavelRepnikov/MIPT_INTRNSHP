@@ -1,0 +1,3 @@
+# Keep the original module names in the same import group after the move.
+extend = "pyproject.toml"
+src = [".", "src", "studies", "engineering", "pilots"]

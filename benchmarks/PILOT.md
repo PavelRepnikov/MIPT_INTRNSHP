@@ -1,5 +1,7 @@
 # Hard-task development pilot
 
+> [Current setup](../docs/REPRODUCE.md). In a full checkout, run `python3 lab.py --prepare` and then `cd .git-local/lab`. The instructions below use that directory as the project root.
+
 **Neither the random control nor the first DeepSeek programs solved a task.** The evaluator reproduced all 48 development episodes across 12,808 executed actions. The useful finding for search is how early progress stopped. None of the three generated programs reached a verified grasp, so these runs cannot test the proposed rule for redirecting placement edits.
 
 ## Design
@@ -8,7 +10,7 @@ We ran each task on seeds 0, 1, 2, 3, 17, 23, 42 and 43. The [runner](pilot.py) 
 
 The [random policy](../examples/random_control.py) draws seven independent uniform commands in [−1, 1] each tick. Its fixed random stream restarts on every layout. The [initial proposals](initial/) each came from a single DeepSeek Flash request with thinking disabled, temperature 0.2 and a 6,000-token completion cap. No rollouts, example solutions, private layouts or prior failures entered the prompt. The three calls used 2,083 input and 7,068 output tokens in 19.9 seconds. We scored the returned source without repairs.
 
-The [recorded results](pilot.json) include settings, per-scene outcomes, digests and timings. The [reproduction commands](../README.md#reproduce-the-hard-task-pilot) use the saved source without calling the API. All scores below describe development scenes. No search, validation or test run contributed.
+The [recorded results](pilot.json) include settings, per-scene outcomes, digests and timings. The [reproduction commands](../docs/DEVELOPMENT.md#reproduce-the-hard-task-pilot) use the saved source without calling the API. All scores below describe development scenes. No search, validation or test run contributed.
 
 ## Results
 
@@ -27,7 +29,7 @@ Elapsed times divide each eight-episode run by eight. They include simulator set
 - **ProceduralKits.** Neither policy approached within 6 cm of the loose piece. The generated program included all points above 3 cm in its piece estimate, including the robot. It assumed 5 cm socket spacing on a 13 cm grid and selected by distance without testing shape compatibility.
 - **ToolHang.** The generated helper `_move_to` read an out-of-scope `obs` on its first call after one hold action. Each episode counted as a failure. The random control passed within 6 cm of the frame origin on 4/8 and the wrench origin on 5/8. Each policy assembled the frame on 0/8, lost assembly on 0/8 and achieved joint success on 0/8. Conditional completion is undefined because no episode reached assembly.
 
-[Milestones](../evaluator/simulator.py) record the first control tick satisfying each condition. A lift requires a simulator-confirmed grasp and a rise of more than 3 cm. Peg entry requires the tip to reach the front plane within the aperture bounds. Kit alignment requires both planar position and symmetry-adjusted yaw. [ToolHang](../evaluator/toolhang.py) checks assembly and hanging independently. Only the evaluator sees this information. Native success is the sole binary score.
+[Milestones](../src/evaluator/simulator.py) record the first control tick satisfying each condition. A lift requires a simulator-confirmed grasp and a rise of more than 3 cm. Peg entry requires the tip to reach the front plane within the aperture bounds. Kit alignment requires both planar position and symmetry-adjusted yaw. [ToolHang](../src/evaluator/toolhang.py) checks assembly and hanging independently. Only the evaluator sees this information. Native success is the sole binary score.
 
 ## What the pilot changed
 
@@ -47,7 +49,7 @@ Across the 36 resets, maximum absolute forward-kinematics matrix error was below
 
 **ToolHang rendering.** An exact replay check caught two different reset frames on seed 17. With the robot frozen, four color values across two wrist pixels varied by one level. Depth, joints and calibration stayed fixed. We disabled offscreen multisampling before MuJoCo allocated the framebuffer. All 5,100 repeat renders then produced the same sensor digest. Each of the eight pilot seeds also reproduced its own digest across eight fresh environments. We reran the pilot and the ToolHang control with this setting and kept the exact comparison.
 
-**Kit modification.** The [official host](https://github.com/mani-skill/ManiSkill/issues/1489) timed out. We used [ProceduralKits-v1](../evaluator/kits.py), a separately registered modification of [AssemblingKits](https://github.com/haosulab/ManiSkill/blob/v3.0.1/mani_skill/envs/tasks/tabletop/assembling_kits.py). It inherits episode sampling, loose-piece placement and native success criteria and keeps the 200-step time limit. The generator provides 512 boards, six sockets per board, three pre-seated pieces, 20 possible loose shapes and 1.5 mm edge clearance. Early collision meshes left zero clearance at some inside corners. We corrected the geometry, verified that all 20 aligned pieces dropped into their openings under gravity, and reran the entire pilot. The table contains only the corrected run. No score is claimed for the unavailable original archive.
+**Kit modification.** The [official host](https://github.com/mani-skill/ManiSkill/issues/1489) timed out. We used [ProceduralKits-v1](../src/evaluator/kits.py), a separately registered modification of [AssemblingKits](https://github.com/haosulab/ManiSkill/blob/v3.0.1/mani_skill/envs/tasks/tabletop/assembling_kits.py). It inherits episode sampling, loose-piece placement and native success criteria and keeps the 200-step time limit. The generator provides 512 boards, six sockets per board, three pre-seated pieces, 20 possible loose shapes and 1.5 mm edge clearance. Early collision meshes left zero clearance at some inside corners. We corrected the geometry, verified that all 20 aligned pieces dropped into their openings under gravity, and reran the entire pilot. The table contains only the corrected run. No score is claimed for the unavailable original archive.
 
 ## Separate controls
 
