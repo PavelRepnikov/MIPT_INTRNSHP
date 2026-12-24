@@ -166,6 +166,10 @@ def send(repo, destination, branch, batches, *, local=False):
                 "-C",
                 repo,
                 "-c",
+                # A sparse walk can resend moved archives even when the previous
+                # commit is already on the receiver. Match rev-list's full walk.
+                "pack.useSparse=false",
+                "-c",
                 "pack.window=0",
                 "-c",
                 "pack.threads=2",

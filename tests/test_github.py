@@ -1,5 +1,7 @@
 """Use tiny independent local repositories. These tests never contact GitHub."""
 
+import random
+
 import pytest
 
 from scripts import github as gh
@@ -56,6 +58,31 @@ def test_publish_to_empty_branch_then_resume_real_fast_forwards(repo):
     assert gh.git(destination, "rev-parse", "HEAD").strip() == tip.encode()
     assert gh.git(destination, "rev-list", "HEAD") == gh.git(repo, "rev-list", tip)
     assert not gh.git(destination, "tag")
+
+
+def test_moved_directories_do_not_resend_existing_large_records(repo):
+    destination = remote(repo)
+    branch = "refs/heads/main"
+    gh.git(repo, "config", "pack.useSparse", "true")
+    commit(repo, "experiment/data/part.xz", random.Random(12).randbytes(130_000))
+    before = commit(repo, "experiment/data/README.md", b"links")
+    sizes, *_ = gh.inventory(repo, before)
+    gh.send(repo, "origin", branch, gh.plan(repo, before, sizes))
+    # Only the small guide and its ancestors are new. A sparse tree walk may
+    # send the renamed archive again, exceeding the receiver's remaining cap.
+    (repo / "pilots").mkdir()
+    (repo / "experiment").rename(repo / "pilots/experiment")
+    (repo / "pilots/experiment/data/README.md").write_text("new links")
+    gh.git(repo, "add", "-A")
+    gh.git(repo, "commit", "-qm", "group experiment")
+    tip = gh.git(repo, "rev-parse", "HEAD").decode().strip()
+    sizes, *_ = gh.inventory(repo, tip)
+    gh.git(destination, "config", "receive.maxInputSize", "8192")
+    batches = gh.plan(repo, tip, sizes, start=before, limit=8192)
+    assert len(batches) == 1
+    gh.send(repo, "origin", branch, batches)
+    assert gh.remote_tip(repo, "origin", branch) == tip
+    assert gh.git(repo, "config", "--get", "pack.useSparse").strip() == b"true"
 
 
 def test_rehearsal_never_publishes_to_the_configured_remote(repo):
