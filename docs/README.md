@@ -6,7 +6,7 @@
 
 The [fifth pilot](contrast/contrast.pdf) let DeepSeek decide how to measure its own edits. Both sampling rules scored **0/1,280** on two tasks. [Follow a mistaken grasp](contrast/index.html?case=7&v=D.0&phase=fork&i=3#hand) from the fingers to the next model input. [Compare two variants](contrast/index.html?pair=23&frame=77#film) and [repeat on the next scene](contrast/index.html?pair=24&frame=58#film). Their reports stay the same while physical progress switches sides.
 
-[Почему робот не отпустил крышку](contrast/index.html?case=6&v=G.0&phase=test&i=38&step=320#goal) · [Что вернула камера](contrast/index.html?case=1&slot=47#sense) · [Три варианта обратной связи](contrast/TELEMETRY_RU.md)
+[Что захватили на шаге 174](contrast/index.html?case=7&v=D.0&phase=fork&i=3&step=174#goal) · [Сравнение задач](contrast/index.html#transfer) · [Почему робот не отпустил крышку](contrast/index.html?case=6&v=G.0&phase=test&i=38&step=320#goal) · [Что вернула камера](contrast/index.html?case=1&slot=47#sense) · [Три варианта обратной связи](contrast/TELEMETRY_RU.md)
 
 [Четвёртый пилот](retention/README.md) · [Код и видео](retention/index.html) · [Опыт для DeepSeek](retention/index.html#feedback) · [Разбор действий](retention/OBSERVATIONS_RU.md) · [Повторить измерения](retention/REPRODUCTION.md)
 
