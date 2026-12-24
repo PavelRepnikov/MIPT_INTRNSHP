@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 if __name__ == "__main__" and not __package__:
     sys.path.append(str(HERE.parent))
 
-from contrast import cameras, check, windows
+from contrast import cameras, cap, check, goals, refits, windows
 
 PAGE = HERE / "index.html"
 TEMPLATE = HERE / "viewer.html.in"
@@ -118,21 +118,24 @@ def movie_data(home):
     return {"pairs": manifest["pairs"], "clips": clips}
 
 
-def intervals(files, results):
+def priced(files, results, table):
     """Rebuild the prices' exact prompt hashes before showing offline rows."""
-    data = check.read(results / "intervals.json")
+    data = check.read(results / (table + ".json"))
+    ledger_name = (
+        "map" if table == "maps" else "interval" if table == "intervals" else "availability"
+    )
     ledger = files["manifest.json"]["design"]["ledger"]
     by_slot = {}
-    for r in check.table(results / "interval_cost.csv"):
+    for r in check.table(results / (ledger_name + "_cost.csv")):
         key = r["slot"]
         req = files[ledger[int(key) - 1] + "/request.json"]
         body = req["body"]
         first, user = body["messages"]
         text, mark, parent = user["content"].rpartition("\n\nRecommended parent\n")
-        check.require(key not in by_slot and mark and parent == req["local"], "interval source")
+        check.require(key not in by_slot and mark and parent == req["local"], "offline source")
         pair = data["by_slot"][key]
-        for mode in ("event", "random"):
-            block = pair[mode]
+        for mode in ("event", "random") if table == "intervals" else ("expanded",):
+            block = pair[mode] if table == "intervals" else pair
             check.require(req["latest"] == block["experiment"], "same predecessor")
             payload = json.dumps(block, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
             message = text + "\n" + data["note"] + payload + mark + parent
@@ -143,6 +146,8 @@ def intervals(files, results):
                 "exact offline message",
             )
         by_slot[key] = {**pair, "pricing": r}
+        if table != "intervals":
+            by_slot[key]["appendix"] = data["note"] + payload
     check.require(by_slot.keys() == data["by_slot"].keys(), "all offline prices")
     return by_slot
 
@@ -151,8 +156,33 @@ def collect(home=HERE):
     audit = check.verify(home)
     results, repeat = home / "results", home / "replay"
     movies = movie_data(home)
+    clip = cap.read(home)
+    gripper = goals.audit(home)
+    timelines, masks, tracker = {}, {}, {}
+    observations, _ = refits.audit(home)
+    for o in observations:
+        tracker.setdefault(o["record"], []).append(
+            [o[k] for k in ("step", "first_pose", "same_pose", "points", "kept", "line")]
+        )
 
     def attach(t, detail):
+        # The same condition mask can describe many observations. Only store changes.
+        key = t["record"]
+        conditions, lines = goals.observe(t, detail)
+        coverage = [[step, masks.setdefault(h, len(masks))] for step, h in lines]
+        timelines[key] = [
+            conditions,
+            gripper[key],
+            coverage,
+            tracker.get(key),
+            key == clip["record"],
+        ]
+        if key == clip["record"]:
+            # This extra example is kept separate from all systematic pairs.
+            check.require(
+                conditions[-1] == [clip["still"], 15] and all(v != 15 for _, v in conditions[:-1]),
+                "continuous missing release in cap example",
+            )
         if c := movies["clips"].get(t["record"]):
             c["states"] = detail["frames"]
             c["reach"] = detail.get("reach", {}).get("changes", [])
@@ -205,7 +235,11 @@ def collect(home=HERE):
         check.require(len(group) + 1 == int(t["index"]), "scene order")
         window = measurements.get(t["record"], {})
         samples = [[tick, *values] for tick, values in window.items()]
-        group.append([*pack(t, reach.get(t["record"], {})), samples, reports.get(t["record"])])
+        trace = timelines.get(t["record"])
+        check.require((trace is None) == (t["outcome"] == "interrupted"), "available timeline")
+        group.append(
+            [*pack(t, reach.get(t["record"], {})), samples, reports.get(t["record"]), trace]
+        )
     check.require(len(system) == 1, "one common contract")
     tables = {
         key: check.table(results / (key + ".csv"))
@@ -234,10 +268,15 @@ def collect(home=HERE):
             "marks",
             "window",
             "cameras",
+            "timeline",
         ],
+        "patterns": list(masks),
+        "cap": {k: clip[k] for k in ("hand", "steps", "hz", "still")},
         "movies": movies,
         "exposure": shown,
-        "intervals": intervals(files, results),
+        "intervals": priced(files, results, "intervals"),
+        "availability": priced(files, results, "availability"),
+        "maps": priced(files, results, "maps"),
         **tables,
     }
 

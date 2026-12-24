@@ -568,6 +568,125 @@
     $("mode").value = "actual";
     message(focus);
   }
+  function feedback(c, real) {
+    const returns = D.availability?.[c.slot],
+      coverage = D.maps?.[c.slot];
+    const pane = $("sense"),
+      region = $("sense-body");
+    pane.hidden = !real || !returns || !coverage;
+    region.replaceChildren();
+    if (pane.hidden) return;
+    const label = c.latest;
+    const u = unit($("search").value);
+    const sizes = coverage.log.length || coverage.edit.length;
+    const names = Array.from({ length: sizes }, (_, i) => label + "." + i);
+    function cells(name, series) {
+      const row = block("sense-row", span(name));
+      for (const seq of series) {
+        const glyphs = el("code");
+        for (const letter of seq)
+          glyphs.append(span(letter, letter === "1" ? "paired" : letter === "0" ? "standard" : ""));
+        row.append(glyphs);
+      }
+      return row;
+    }
+    function titleRow(text) {
+      return block("sense-row sense-head", strong(text), ...names.map((n) => strong(n)));
+    }
+    function literal(item) {
+      const details = el("details");
+      const cost = item.pricing;
+      const ok = cost.usable === "1";
+      details.append(
+        el(
+          "summary",
+          "Сводка · прирост в токенах +" + cost.added_tokens + " · " + (ok ? "помещается" : "не помещается"),
+        ),
+        el("pre", item.appendix.trimStart()),
+      );
+      return details;
+    }
+    const labelKey = returns.pricing.prior;
+    const camera = block(
+      "sense-part",
+      el("h3", "Что вернула камера?"),
+      p(
+        "0 — только None, 1 — только значения, b — встречались оба исхода. Прочерк означает отсутствие завершённого вызова, ? — нет интервала или надёжной записи.",
+        "aside",
+      ),
+    );
+    for (const key of Object.keys(returns)) {
+      if (!Array.isArray(returns[key])) continue;
+      camera.append(titleRow(key));
+      ["За эпизод", "При R", "После R", "При L"].forEach((caption, i) => {
+        camera.append(
+          cells(
+            caption,
+            returns[key].map((v) => v[i]),
+          ),
+        );
+      });
+    }
+    camera.append(
+      p(
+        "Значение может быть неточным или не участвовать в решении. Прямой анализ пикселей и исключения здесь не видны.",
+        "aside",
+      ),
+      literal(returns),
+    );
+    const places = block(
+      "sense-part",
+      el("h3", "Какие строки выполнились?"),
+      p(
+        "1 — отмечено исполнение, 0 — нет, ? — нет надёжной записи. Строки, которые выполнялись на одних и тех же сценах, объединены в группы.",
+        "aside",
+      ),
+      titleRow("Строки"),
+    );
+    const tags = { log: "Отметка", edit: "Правка", then: "Если", else: "Иначе" };
+    for (const [kind, lines, seen] of coverage.locations)
+      places.append(cells(tags[kind] + " " + lines.join(", "), seen));
+    places.append(
+      p(
+        "Видно групп — " +
+          coverage.locations.length +
+          " из " +
+          coverage.patterns +
+          ". Точек наблюдения — " +
+          coverage.sampled_sites +
+          " из " +
+          coverage.eligible_sites +
+          ".",
+        "aside",
+      ),
+      literal(coverage),
+    );
+    const links = block("jump");
+    for (const [i, name] of names.entries()) {
+      const identity = labelKey + "." + i;
+      const records = u.panels.fork[identity];
+      const first = records.findIndex((_, j) => trial(u, "fork", identity, j)?.effect_at != null);
+      const sample = first < 0 ? 1 : first + 1;
+      const a = el("a", name + " → " + identity + " · сцена " + sample);
+      a.href = "?case=" + u.case + "&v=" + identity + "&phase=fork&i=" + sample + "#goal";
+      links.append(a);
+    }
+    region.append(
+      p(
+        "К запросу " +
+          c.slot +
+          " мы подготовили две возможные сводки. Стоимость каждой посчитана отдельно. Ни одна не отправлялась. Здесь видны только учебные сцены предыдущей программы " +
+          labelKey +
+          ", обозначенной в запросе как " +
+          label +
+          ". В каждой строке по шесть знаков в порядке сцен.",
+        "note",
+      ),
+      block("columns sense-tables", camera, places),
+      links,
+    );
+  }
+
   function message(focus) {
     const u = unit($("search").value),
       c = u.calls.find((x) => x.slot === +$("which").value);
@@ -667,6 +786,7 @@
     const first = Object.keys(indices)[0];
     if (Array.isArray(focus) && cells.some(([, n, j]) => n === focus[0] && j === focus[1])) display(...focus);
     else display(first, Number(indices[first][0]));
+    feedback(c, real);
     $("prompt").textContent = "SYSTEM\n" + D.system + "\n\nUSER\n" + c.prompt;
     const r = u.programs[c.name],
       alias = String.fromCharCode(66 + c.turn);
@@ -926,6 +1046,289 @@
     );
     return rows;
   }
+  // A state on the plot follows i actions. The code at i will choose action i+1.
+  function nativeTimeline(t, u, key, phase) {
+    const host = $("conditions");
+    const details = $("goal");
+    host.querySelector("video")?.pause();
+    host.replaceChildren();
+    details.hidden = !t?.steps || !t.timeline;
+    if (details.hidden) return;
+    const [goals, grip, lines, tracker, special] = t.timeline;
+    const n = t.steps,
+      assembly = u.task === "assembly";
+    const constraints = assembly
+      ? [
+          "Вставка над основанием · XY",
+          "Крышка над вставкой · XY",
+          "Высота крышки",
+          "Кисть не держит вставку",
+          "Кисть не держит крышку",
+        ]
+      : ["Глубина вставки", "Отклонение по Y", "Отклонение по Z"];
+    const bars = block("goal-bars");
+    const caret = [],
+      labels = [];
+    const thumb = el("input");
+    thumb.id = "goal-step";
+    thumb.type = "range";
+    thumb.min = 0;
+    thumb.max = n;
+    thumb.setAttribute("aria-label", "Шаг для проверки условий");
+    const nearest = (series, i) => {
+      let value = null;
+      for (const [step, v] of series) {
+        if (step > i) break;
+        value = v;
+      }
+      return value;
+    };
+    const position = (i) => (100 * i) / (n + 1) + "%";
+    function lane(name, data, stop, positive) {
+      const rail = block("goal-rail"),
+        current = span("", "goal-tick");
+      const status = strong("", "meta");
+      const segments = [];
+      for (const [at, v] of data) {
+        const status = positive(v);
+        if (segments.at(-1)?.[1] !== status) segments.push([at, status]);
+      }
+      for (const [j, [start, color]] of segments.entries()) {
+        if (!color) continue;
+        const left = position(start);
+        const segment = span("", color);
+        segment.style.left = left;
+        segment.style.width = position((segments[j + 1]?.[0] ?? stop) - start);
+        rail.append(segment);
+      }
+      rail.append(current);
+      rail.setAttribute("aria-hidden", "true");
+      rail.onclick = (event) => {
+        const bounds = rail.getBoundingClientRect();
+        show(Math.floor(((event.clientX - bounds.left) * (n + 1)) / bounds.width));
+      };
+      bars.append(block("goal-lane", span(name), rail, status));
+      caret.push(current);
+      labels.push(status);
+    }
+    constraints.forEach((name, j) => lane(name, goals, n + 1, (v) => (v & (1 << j) ? "met" : "")));
+    lane("Следующая команда", grip, n, (v) => (v > 0 ? "loosen" : v < 0 ? "tighten" : ""));
+    const readout = el("output");
+    readout.setAttribute("for", "goal-step");
+    const previous = button("−1", () => show(+thumb.value - 1));
+    previous.setAttribute("aria-label", "Предыдущий шаг");
+    const next = button("+1", () => show(+thumb.value + 1));
+    next.setAttribute("aria-label", "Следующий шаг");
+    thumb.oninput = () => show(+thumb.value);
+    const jumps = block("jump");
+    const links = el("a", "Ссылка на шаг");
+    const base =
+      "?case=" + u.case + "&v=" + key + "&phase=" + phase + "&i=" + (1 + Number($("scene").value)) + "&step=";
+    const caption = block(
+      "row",
+      strong(title(u) + " · " + key + " · " + stages[phase] + " · " + (1 + Number($("scene").value))),
+      links,
+    );
+    const context = p("", "note");
+    const inspected = block("jump");
+    const perception = p("", "aside");
+    const explanation = assembly
+      ? "Для обеих горизонтальных ошибок допускается меньше 20 мм. Высота крышки относительно основания должна быть в пределах 20 мм от 80 мм. Обе детали должны быть вне захвата."
+      : "Цель требует, чтобы кончик штифта прошёл до отметки −15 мм или дальше вдоль оси отверстия. По обеим поперечным координатам отклонение должно быть не больше радиуса отверстия.";
+    const legend = p(
+      "Бирюзовый участок — условие выполнено. Внизу синий цвет означает команду закрыть, оранжевый — открыть. После последнего действия новой команды нет.",
+      "aside",
+    );
+    let video;
+    const part = block(
+      "goal-main",
+      caption,
+      bars,
+      block("goal-scrub", previous, thumb, next),
+      block("row goal-nav", readout, jumps),
+      context,
+      inspected,
+      perception,
+    );
+    host.append(part);
+    host.classList.toggle("extra-clip", special);
+    if (special) {
+      video = el("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.controls = true;
+      video.preload = "metadata";
+      video.poster = "cap/episode.png";
+      video.src = "cap/episode.mp4";
+      video.setAttribute("aria-label", "Первая деталь установлена, крышка остаётся в захвате");
+      video.onloadedmetadata = () => show(+thumb.value);
+      function tick() {
+        if (video.isConnected && !video.seeking)
+          show(Math.min(n, Math.floor(video.currentTime * D.cap.hz + 1e-5)), false);
+      }
+      video.ontimeupdate = tick;
+      video.onseeked = tick;
+      video.onended = () => show(n, false);
+      video.onerror = () =>
+        video.insertAdjacentElement(
+          "afterend",
+          p("Видео недоступно. Условия и показания можно изучить по журналу.", "aside"),
+        );
+      host.append(
+        block(
+          "cap-film",
+          video,
+          p(
+            "Только в этом эпизоде одновременно выполнились все условия, кроме отпускания крышки. Выбрана после опыта. Нельзя узнать, сохранилась бы установка при отпускании.",
+            "aside",
+          ),
+        ),
+      );
+    }
+    host.append(
+      block(
+        "goal-note",
+        legend,
+        p(explanation + " Эти условия симулятора видны только при анализе.", "aside"),
+      ),
+    );
+    let lastStep = -1;
+    function show(i, seek = true) {
+      i = Math.max(0, Math.min(n, Math.round(i)));
+      if (video && seek) {
+        video.pause();
+        if (video.readyState >= 1) video.currentTime = (i + 0.05) / D.cap.hz;
+      }
+      if (i === lastStep) return;
+      lastStep = i;
+      thumb.value = i;
+      previous.disabled = i <= 0;
+      next.disabled = i >= n;
+      const bits = nearest(goals, i);
+      const cmd = i < n ? nearest(grip, i) : null;
+      links.href = base + i + "#goal";
+      let count = 0;
+      caret.forEach((tick, k) => {
+        tick.style.left = position(i + 0.5);
+        const met = Boolean(bits & (1 << k));
+        if (k < constraints.length && met) count++;
+        labels[k].textContent =
+          k === constraints.length
+            ? cmd == null
+              ? "конец"
+              : cmd > 0
+                ? "открыть"
+                : cmd < 0
+                  ? "закрыть"
+                  : "ноль"
+            : bits == null
+              ? "—"
+              : met
+                ? "да"
+                : "нет";
+        labels[k].classList.toggle("paired", k < constraints.length && met);
+      });
+      readout.textContent =
+        "Шаг " +
+        i +
+        " / " +
+        n +
+        " · " +
+        (bits == null ? "старт" : "выполнено " + count + " из " + constraints.length);
+      if (special) {
+        const [, , z, gap] = D.cap.hand[i];
+        readout.textContent += " · высота кисти " + z + " мм · зазор " + gap + " мм";
+      }
+      inspected.replaceChildren();
+      let summary =
+        i === n
+          ? "Конец записи. Программа больше не выбирает действие."
+          : i === 0
+            ? "Ещё нет шага физики. "
+            : "";
+      if (lines.length && i < n) {
+        const mask = BigInt("0x" + D.patterns[nearest(lines, i)]);
+        const visible = u.programs[key[0]].sites.filter((_, k) => mask & (1n << BigInt(k)));
+        const lineNumbers = [...new Set(visible.map((x) => x.line))].sort((a, b) => a - b);
+        if (!lineNumbers.length) summary += "При выборе следующей команды нет отмеченных строк.";
+        else {
+          summary += "Перед следующей командой наблюдатель отметил эти строки";
+          for (const k of lineNumbers)
+            inspected.append(
+              button(String(k), () => {
+                jump(k);
+                $("code").scrollIntoView({ block: "center" });
+              }),
+            );
+        }
+      } else if (i < n) summary += "Для этой программы нет отдельной записи посещения строк.";
+      context.textContent = summary;
+      perception.hidden = !tracker;
+      if (tracker) {
+        const called = tracker.filter((r) => r[0] === i);
+        const reasons = {
+          221: "меньше 100 точек",
+          230: "недостаточная поверхность",
+          238: "проверка плоскости",
+          248: "проверка ширины",
+          257: "не найден ориентир вдоль оси",
+          260: "получена поза",
+        };
+        perception.textContent = called.length
+          ? called
+              .map(([, at, same, points, kept, line]) => {
+                const source =
+                  at == null
+                    ? "Пока нет исходной оценки."
+                    : same
+                      ? "Ожидаемая поза совпадает с оценкой на шаге " + at + "."
+                      : "Ожидаемая поза отличается от оценки на шаге " + at + ".";
+                return (
+                  "track_peg · " +
+                  reasons[line] +
+                  " (строка " +
+                  line +
+                  "). " +
+                  source +
+                  " После отбора по цвету и глубине осталось " +
+                  points +
+                  " точек, внутри области поиска " +
+                  kept +
+                  "."
+                );
+              })
+              .join(" ")
+          : i === n
+            ? ""
+            : "На этом шаге нет завершённого вызова track_peg.";
+      }
+    }
+    const stops = new Map();
+    function stop(i, label) {
+      if (i != null && i >= 0 && i <= n) stops.set(i, [...(stops.get(i) || []), label]);
+    }
+    if (special) stop(D.cap.still, "Позиция");
+    stop(t.run_at, "R");
+    stop(t.effect_at, "L");
+    if (tracker) stop(tracker[0][0], "Камера");
+    const good = tracker?.find((x) => x[5] === 260);
+    if (good) stop(good[0], "Поза");
+    for (const [step, text] of [...stops].sort((a, b) => a[0] - b[0]))
+      jumps.append(button(text.join(" + ") + " · " + step, () => show(step)));
+    const offered = query.get("step");
+    const here =
+      Number(query.get("case")) === u.case &&
+      query.get("v") === key &&
+      query.get("phase") === phase &&
+      +query.get("i") === 1 + +$("scene").value;
+    const requested = here && offered != null && /^\d{1,4}$/.test(offered) ? Number(offered) : null;
+    show(requested ?? (special ? D.cap.still : null) ?? t.effect_at ?? tracker?.[0][0] ?? t.run_at ?? n);
+    if (location.hash === "#goal" && here) details.open = true;
+    details.ontoggle = () => {
+      if (!details.open) video?.pause();
+    };
+  }
+
   function source() {
     const u = unit($("unit").value),
       key = $("version").value;
@@ -935,6 +1338,7 @@
       c = u.calls.find((x) => x.name === letter);
     const t = trial(u, phase, key, +$("scene").value);
     handWindow(t, u, key, phase);
+    nativeTimeline(t, u, key, phase);
     const content = $("program-info");
     const name = title(u) + "  /  " + key + "  /  " + branches[r.arm];
     content.replaceChildren(el("h3", name));
@@ -1321,6 +1725,7 @@
   $("which").onchange = messageChanged;
   $("mode").onchange = message;
   searchChanged(query.get("slot"), [query.get("sample"), Number(query.get("layout"))]);
+  if (location.hash === "#sense" && !$("sense").hidden) $("sense").open = true;
   if (location.hash === "#interval" && !$("interval").hidden) $("interval").open = true;
   $("unit").onchange = () => loadVersion($("unit").value);
   $("version").onchange = () => stagesChanged($("stage").value, +$("scene").value);
