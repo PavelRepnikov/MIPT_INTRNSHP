@@ -189,6 +189,8 @@ th, td { padding: .65rem .72rem; vertical-align: top; overflow-wrap: normal }
 th { background: var(--surface); font-weight: 600; text-align: left }
 th[align="right"] { text-align: right }
 th[align="center"] { text-align: center }
+td[align="right"] { white-space: nowrap; font-variant-numeric: tabular-nums }
+td code { white-space: nowrap }
 td { border-top: 1px solid var(--rule) }
 @media (max-width: 1160px) {
   .workspace { grid-template-columns: 270px minmax(0, 1fr); gap: 2rem }
@@ -207,6 +209,9 @@ td { border-top: 1px solid var(--rule) }
   h2 { font-size: 1.35rem }
   kbd { display: none }
   button { min-height: 44px }
+}
+@media (max-width: 490px) {
+  th, td { padding: .55rem .4rem }
 }
 @media (max-width: 670px) {
   .top > a:not(.brand) { display: none }

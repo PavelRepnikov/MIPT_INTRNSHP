@@ -72,11 +72,11 @@ work=$(mktemp -d "$PWD/runs/review.XXXXXXXX")
 printf '%s\n' "$work"
 ```
 
-| Что передать | Параметр | Размер в байтах | Файлов в контрольном списке |
-|---|---|---:|---:|
-| Пятый пилот для чтения и проверки | Без параметра | 104 608 889 | 273 |
-| Журналы и материалы всех пяти пилотов | `--series` | 270 360 949 | 925 |
-| Пятый пилот вместе с исходными записями | `--raw` | 546 832 415 | 301 |
+| Материалы | Байт | Файлов |
+|---|---:|---:|
+| Пилот 5 | 104 608 889 | 273 |
+| Пилоты 1–5 (`--series`) | 270 360 949 | 925 |
+| Пилот 5 с исходными записями (`--raw`) | 546 832 415 | 301 |
 
 ```bash
 uv run --locked python lab.py -m contrast.release --out "$work/contrast-review.zip"
@@ -84,7 +84,7 @@ uv run --locked python lab.py -m contrast.release --out "$work/contrast-review-s
 uv run --locked python lab.py -m contrast.release --out "$work/contrast-review-raw.zip" --raw
 ```
 
-После распаковки выполните `sha256sum --check --quiet SHA256SUMS` из каталога с этим файлом. [Полная инструкция по пятому пилоту](pilots/contrast/REPRODUCTION.md) описывает также проверку с восстановлением журналов.
+В последнем столбце указано число файлов в контрольном списке. После распаковки выполните `sha256sum --check --quiet SHA256SUMS` из каталога с этим файлом. [Полная инструкция по пятому пилоту](pilots/contrast/REPRODUCTION.md) описывает также проверку с восстановлением журналов.
 
 <details>
 <summary>Контрольные суммы трёх ZIP для сверки с исходными архивами</summary>
@@ -122,6 +122,29 @@ uv run --locked python -m pytest -q -m sim
 python3 scripts/sync_docs.py --check
 ```
 
-Вторая команда запускает реальные симуляторы. Для тестов подсчёта токенов есть дополнительная зависимость. Полный первый набор можно запустить командой `uv run --locked --with tokenizers==0.23.3 python -m pytest -q`. Для полной проверки и сборки документации нужен исполняемый файл `cmark-gfm`. Правьте исходные руководства, добавляйте новые файлы в Git и выполняйте `python3 scripts/sync_docs.py`. Эта команда заново строит сводку, копии, каталог и поиск. Для обновления только графиков и CSV достаточно `python3 scripts/results.py --write`.
+Вторая команда запускает реальные симуляторы. Если нужны только проверки данных из журналов, достаточно раздела 1.
+
+### Четыре проверки длины запросов
+
+В чистой копии эти четыре теста могут быть отмечены как `skipped`. Для них нужны библиотека `tokenizers==0.23.3` и [публичный словарь DeepSeek](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json) объёмом около 6,4 МБ. Команды сохраняют словарь в `runs/`, проверяют его контрольную сумму и запускают весь набор без симулятора. Словарь содержит правила разбиения текста на токены. Секретный ключ для этого не нужен.
+
+```bash
+(
+  set -e
+  dir=runs/lessons-tools/DeepSeek-V4.1-Flash
+  mkdir -p "$dir"
+  if [ ! -e "$dir/tokenizer.json" ]; then
+    curl --fail --location --remove-on-error --output "$dir/tokenizer.json" \
+      https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/314113f8a7dadb388215396ba5fbee2c610a04d6/tokenizer.json
+  fi
+  printf '%s  %s\n' c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b \
+    "$dir/tokenizer.json" | sha256sum --check
+  uv run --locked --with tokenizers==0.23.3 python -m pytest -q -rs
+)
+```
+
+### Как обновить документацию
+
+Для полной проверки и сборки документации нужен исполняемый файл `cmark-gfm`. Правьте исходные руководства, добавляйте новые файлы в Git и выполняйте `python3 scripts/sync_docs.py`. Эта команда заново строит сводку, копии, каталог и поиск. Для обновления только графиков и CSV достаточно `python3 scripts/results.py --write`.
 
 [Как читать тесты](tests/README.md) · [Карта кода](src/README.md) · [Историческое руководство](DEVELOPMENT.md) · [Инструкция для GitHub](GITHUB.md)
