@@ -90,3 +90,21 @@ def test_truncated_and_imprecise_packets_cannot_pass():
     for event in ([0, 253, 1, 0, 0, 0, 0, 1], [0, 253, 1, 0, 0], [0, 253, 0.00021, 0, 0, 0, 0, 0]):
         with pytest.raises(ValueError):
             refit_run.unpack({"status": "matched", "events": [event]})
+
+
+def test_compare_excludes_wall_time_but_keeps_all_measurements():
+    import json
+
+    from contrast import check
+
+    def packet(seconds, step=0):
+        payload = {
+            "binding": 1,
+            "data": {"trial": {"events": [step], "seconds": seconds}},
+            "timing": {"active_s": seconds + 1, "running": False},
+        }
+        raw = json.dumps({**payload, "checksum": check.digest(payload)}).encode()
+        return refit_run.comparable(raw)
+
+    assert packet(1) == packet(2)
+    assert packet(1) != packet(2, step=1)

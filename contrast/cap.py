@@ -21,14 +21,15 @@ def binding(home):
     }
 
 
-def read(home=HERE):
-    clip = check.read(home / META)
+def read(home=HERE, *, dest=None):
+    dest = home / "cap" if dest is None else dest
+    clip = check.read(dest / "manifest.json")
     check.require(
         all(clip[k] == v for k, v in binding(home).items())
         and clip["hz"] > 0
         and len(clip["hand"]) == clip["steps"] + 1
-        and check.sha((home / MP4).read_bytes()) == clip["sha256"]
-        and check.sha((home / PNG).read_bytes()) == clip["poster"],
+        and check.sha((dest / "episode.mp4").read_bytes()) == clip["sha256"]
+        and check.sha((dest / "episode.png").read_bytes()) == clip["poster"],
         "post-hoc assembly illustration",
     )
     return clip
@@ -49,23 +50,24 @@ def tape(root):
     return info, job, result
 
 
-def verify(root):
+def verify(root, dest=HERE / "cap"):
     import imageio_ffmpeg
 
     from lessons import films
 
     expected, _, _ = tape(root)
-    clip = read()
+    clip = read(dest=dest)
     check.require(all(clip[k] == v for k, v in expected.items()), "episode metadata")
     check.require(
-        imageio_ffmpeg.count_frames_and_secs(str(HERE / MP4))[0] == clip["steps"] + 1
-        and films.poster(HERE / MP4, clip["still"]) == (HERE / PNG).read_bytes(),
+        imageio_ffmpeg.count_frames_and_secs(str(dest / "episode.mp4"))[0] == clip["steps"] + 1
+        and films.poster(dest / "episode.mp4", clip["still"])
+        == (dest / "episode.png").read_bytes(),
         "synchronized frames",
     )
     return clip
 
 
-def create(root):
+def create(root, dest):
     from discovery import design
     from evaluator import recording, simulator
     from evaluator.rollout import Episode
@@ -73,11 +75,11 @@ def create(root):
     from search import logs
     from search.resets import MatchedStarts
 
-    dest = HERE / "cap"
+    dest.parent.mkdir(parents=True, exist_ok=True)
     check.require(not dest.exists() and not dest.is_symlink(), "unused destination")
     info, job, result = tape(root)
     start = time.monotonic()
-    with tempfile.TemporaryDirectory(dir=HERE) as name:
+    with tempfile.TemporaryDirectory(dir=dest.parent) as name:
         tmp = Path(name)
         (tmp / "cap").mkdir()
         env = simulator.make_env(design.TASKS["assembly"], False)
@@ -107,10 +109,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--save", action="store_true")
+    parser.add_argument("--dest", type=Path, default=HERE / "cap")
     args = parser.parse_args()
     if args.save:
-        create(args.root)
-    clip = verify(args.root)
+        create(args.root, args.dest)
+    clip = verify(args.root, args.dest)
     print("Cap", clip["record"], clip["steps"], clip["still"])
 
 

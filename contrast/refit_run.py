@@ -17,6 +17,7 @@ from retention.replay import jobs_from
 from search import logs
 from study import register
 
+from . import check as independent
 from . import credit, dataset, plan, refits, replay, timeline
 
 # This suffix only runs in the isolated diagnostic worker. A Python return
@@ -201,9 +202,18 @@ def save(root, work):
     return raw
 
 
+def comparable(raw):
+    """A fresh session must reproduce every datum except its own timings."""
+    packet = independent.signed(raw)
+    check(not packet.pop("timing")["running"], "finished playback")
+    for record in packet["data"].values():
+        record.pop("seconds")
+    return packet
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("run", "save", "audit"))
+    parser.add_argument("command", choices=("run", "save", "audit", "compare"))
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)
     args = parser.parse_args()
@@ -215,8 +225,12 @@ def main():
     if args.command == "save" and not path.exists():
         with path.open("xb") as f:
             f.write(lzma.compress(raw))
-    check(lzma.decompress(path.read_bytes()) == raw, "same measurements")
     rows, times = refits.audit(save=args.command == "save")
+    published = lzma.decompress(path.read_bytes())
+    if args.command == "compare":
+        check(comparable(raw) == comparable(published), "same measurements excluding clocks")
+    else:
+        check(published == raw, "same measurements")
     print(refits.summarize(rows), times)
 
 
